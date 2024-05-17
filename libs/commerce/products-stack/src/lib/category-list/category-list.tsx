@@ -667,72 +667,66 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               justifyContent: 'flex-end',
             }}
           >
-            {_.isEmpty(item?.childrenData) &&
-              item?.productCount &&
-              item?.productCount > 0 && (
-                <Hoverable>
-                  {({ hovered }) => (
-                    <TouchableOpacity
-                      onPress={() => {
-                        const newValue = categoryInputItems?.map(
-                          (each: any) => {
-                            if (each?.id === item?.categoryCode) {
-                              return {
-                                ...each,
-                                selected: true,
-                              };
-                            } else {
-                              return each;
-                            }
-                          }
-                        );
-                        dispatch(
-                          updateListInputItem({
-                            value: newValue,
-                            key: ListInputItemOptions.categories,
-                          })
-                        );
-                        dispatch(updateAppliedFilters());
-                        setSelectedTab(0);
-                      }}
+            {_.isEmpty(item?.childrenData) && (item?.productCount ?? 0) > 0 && (
+              <Hoverable>
+                {({ hovered }) => (
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newValue = categoryInputItems?.map((each: any) => {
+                        if (each?.id === item?.categoryCode) {
+                          return {
+                            ...each,
+                            selected: true,
+                          };
+                        } else {
+                          return each;
+                        }
+                      });
+                      dispatch(
+                        updateListInputItem({
+                          value: newValue,
+                          key: ListInputItemOptions.categories,
+                        })
+                      );
+                      dispatch(updateAppliedFilters());
+                      setSelectedTab(0);
+                    }}
+                  >
+                    <View
+                      style={[
+                        styles.buttonStyle,
+                        {
+                          width: 165,
+                          marginBottom: 1.5,
+                          backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                          borderColor: hovered ? '#78c4ef' : 'transparent',
+                        },
+                      ]}
                     >
-                      <View
-                        style={[
-                          styles.buttonStyle,
-                          {
-                            width: 165,
-                            marginBottom: 1.5,
-                            backgroundColor: hovered
-                              ? '#e8f4fb'
-                              : 'transparent',
-                            borderColor: hovered ? '#78c4ef' : 'transparent',
-                          },
-                        ]}
+                      <Icon
+                        type={'entypo'}
+                        name={'eye'}
+                        size={16}
+                        color={'#33A7E8'}
+                        style={{
+                          marginTop: 4,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: '#33A7E8',
+                          fontFamily: theme.fontConfig.medium.fontFamily,
+                          fontSize: 14,
+                          marginLeft: 5,
+                        }}
                       >
-                        <Icon
-                          type={'entypo'}
-                          name={'eye'}
-                          size={16}
-                          color={'#33A7E8'}
-                          style={{
-                            marginTop: 4,
-                          }}
-                        />
-                        <Text
-                          style={{
-                            color: '#33A7E8',
-                            fontFamily: theme.fontConfig.medium.fontFamily,
-                            fontSize: 14,
-                            marginLeft: 5,
-                          }}
-                        >
-                          View Products
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  )}
-                </Hoverable>
-              )}
+                        View Products
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+              </Hoverable>
+            )}
 
             {loggedInUserType === 'principal' ? (
               <View
