@@ -6,8 +6,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CustomPopUp,
   ThemeContext,
-  UploadToS3,
-  RemoveFromS3,
   imageTitle,
   isWeb,
   imagePicker,
@@ -23,6 +21,7 @@ import {
   User,
 } from '@zonofi/seller-rtk-store';
 import { UserDetails } from './UserProfile';
+import { UploadToS3, RemoveFromS3 } from '@zonofi/common';
 
 enum ActionType {
   UPDATE = 'UPDATE',

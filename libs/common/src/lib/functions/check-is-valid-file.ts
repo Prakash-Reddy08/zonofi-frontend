@@ -7,8 +7,11 @@ const ALLOWED_MIME_TYPES = [
   'application/pdf',
 ];
 
-export const checkIsValidFile = (file: File | any) => {
-  if (!ALLOWED_MIME_TYPES.includes(file.type)) return false;
+export const checkIsValidFile = (
+  file: File,
+  allowedMimeTypes = ALLOWED_MIME_TYPES
+) => {
+  if (!allowedMimeTypes.includes(file.type)) return false;
   const fileNameParts = file.name.split('.');
   if (fileNameParts.length === 2) return true;
   const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
