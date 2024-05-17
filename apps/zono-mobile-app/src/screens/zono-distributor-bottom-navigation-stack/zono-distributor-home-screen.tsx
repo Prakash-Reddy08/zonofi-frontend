@@ -98,6 +98,7 @@ export const ZonoDistributorHomeScreen: React.FC<
       params: {
         pageNo: 1,
         pageSize: 20,
+        sellerWorkspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       },
       body: {
         searchKey: '',
