@@ -1,6 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Facets, ProductVariants, Value, ModifiedProducts } from './model';
+import {
+  Facets,
+  ProductVariants,
+  Value,
+  ModifiedProducts,
+  CategoryObj,
+} from './model';
 import { Division, divisionApi, DivisionResponse } from '../division';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
@@ -14,6 +20,9 @@ export interface ProductsState {
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
+  categoriesList: CategoryObj[];
+  selectedCategory: CategoryObj | null;
+  subCategoriesList: CategoryObj[];
 }
 
 export const initialProductsState: ProductsState = {
@@ -25,6 +34,15 @@ export const initialProductsState: ProductsState = {
   createProduct: false,
   modifiedProductsList: [],
   divisionsList: [],
+  categoriesList: [],
+  subCategoriesList: [],
+  selectedCategory: {
+    id: 0,
+    categoryName: 'All',
+    categoryCode: '',
+    childrenData: [],
+    parentData: null,
+  },
 };
 
 export const productsSlice = createSlice({
@@ -47,6 +65,15 @@ export const productsSlice = createSlice({
     ) {
       state.modifiedProductsList = action.payload;
     },
+    updateCategoriesChipList(state, action: PayloadAction<CategoryObj[]>) {
+      state.categoriesList = action.payload;
+    },
+    updateSelectedChipCategory(state, action: PayloadAction<CategoryObj>) {
+      state.selectedCategory = action.payload;
+    },
+    updateSubCategoriesChipList(state, action: PayloadAction<CategoryObj[]>) {
+      state.subCategoriesList = action.payload;
+    },
     addDivisions(state, action: PayloadAction<DivisionResponse>) {
       state.divisionsList = action.payload.divisions;
     },
@@ -67,7 +94,10 @@ export const {
   addProducts,
   addFacetData,
   updateCreateProduct,
+  updateCategoriesChipList,
+  updateSelectedChipCategory,
   updateModifiedProductsList,
+  updateSubCategoriesChipList,
 } = productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
@@ -81,6 +111,21 @@ export const getProductsData = createSelector(
 export const getFacetsData = createSelector(
   getProductsSliceState,
   (state) => state.facetData
+);
+
+export const getCategoriesList = createSelector(
+  getProductsSliceState,
+  (state) => state.categoriesList
+);
+
+export const getSelectedChipCategory = createSelector(
+  getProductsSliceState,
+  (state) => state.selectedCategory
+);
+
+export const getSubCategoryChipList = createSelector(
+  getProductsSliceState,
+  (state) => state.subCategoriesList
 );
 
 export const getCreateProduct = createSelector(

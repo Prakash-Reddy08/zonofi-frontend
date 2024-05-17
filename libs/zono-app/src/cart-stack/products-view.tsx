@@ -3,21 +3,29 @@ import {
   ActivityIndicator,
   RefreshControl,
   Animated as RNAnimated,
-  View,
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
+  Categories,
+  CategoryItem,
+  CategoryObj,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getSelectedChipCategory,
   getSelectedPrincipalAccount,
+  getSubCategoryChipList,
   getUserData,
   store,
+  updateCategoriesChipList,
+  updateSelectedChipCategory,
+  updateSubCategoriesChipList,
   useAppSelector,
+  useGetCategoriesMutation,
   useGetCfaProductsListMutation,
   useGetProductsList,
   useGetProductsListMutation,
@@ -75,6 +83,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
+  const [getCategories, categoriesResponse] = useGetCategoriesMutation();
+
+  const selectedCategory = useAppSelector(getSelectedChipCategory);
+
+  const subCategoriesList = useAppSelector(getSubCategoryChipList);
+
+  const userDetails = useAppSelector(getUserData);
+
+  const [getCategoryByCode, getCategoryByCodeResponse] =
+    useGetCategoriesMutation();
 
   const totalManualSkuCounts = cartData?.reduce(
     (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
@@ -104,6 +122,134 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
   };
+
+  const returnChildernData = (categoriesList: Categories[]) => {
+    let categoriesObjData: CategoryItem = {};
+    categoriesResponse?.data?.categories.forEach((item) => {
+      categoriesObjData = {
+        ...categoriesObjData,
+        [item?.id]: {
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+        },
+      };
+    });
+    const children = categoriesList?.[0]?.children?.map((item) => {
+      const selected = categoriesResponse?.data?.categories?.find(
+        (x) => x?.id === item?.id
+      );
+      return {
+        id: item?.id,
+        categoryName: categoriesObjData[item?.id]?.categoryName,
+        categoryCode: categoriesObjData[item?.id]?.categoryCode,
+        childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
+        parentData: null,
+      };
+    });
+
+    dispatch(
+      updateSubCategoriesChipList(
+        selectedCategory?.categoryName === 'All'
+          ? []
+          : [
+              ...subCategoriesList,
+              {
+                ...selectedCategory,
+                childrenData: children,
+              },
+            ]
+      )
+    );
+  };
+
+  React.useEffect(() => {
+    getCategories({
+      workspaceId: isSalesRoleEnabled
+        ? userDetails?.workspaceId
+        : selectedPrincipal?.principalWorkspaceId ?? '',
+      sellerWorkspaceId: isSalesRoleEnabled
+        ? userDetails?.workspaceId
+        : selectedPrincipal?.principalWorkspaceId ?? '',
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (
+      selectedCategory?.childrenData &&
+      selectedCategory?.childrenData?.length > 0 &&
+      subCategoriesList?.[subCategoriesList?.length - 1]?.id !==
+        selectedCategory?.id
+    ) {
+      getCategoryByCode({
+        workspaceId: isSalesRoleEnabled
+          ? userDetails?.workspaceId
+          : selectedPrincipal?.principalWorkspaceId ?? '',
+        sellerWorkspaceId: isSalesRoleEnabled
+          ? userDetails?.workspaceId
+          : selectedPrincipal?.principalWorkspaceId ?? '',
+        toplevelOnly: false,
+        includeProductCount: true,
+        categoryCode: selectedCategory?.categoryCode,
+      });
+    }
+  }, [selectedCategory]);
+
+  React.useEffect(() => {
+    if (
+      getCategoryByCodeResponse?.data &&
+      getCategoryByCodeResponse?.isSuccess &&
+      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
+    ) {
+      returnChildernData(getCategoryByCodeResponse?.data?.categories);
+    }
+  }, [getCategoryByCodeResponse]);
+
+  React.useEffect(() => {
+    if (
+      categoriesResponse?.data &&
+      categoriesResponse?.isSuccess &&
+      !_.isEmpty(categoriesResponse?.data?.categories)
+    ) {
+      let categoriesObjData: CategoryItem = {};
+      categoriesResponse?.data?.categories.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+          },
+        };
+      });
+      const categoriesRoots = categoriesResponse?.data?.categories.map(
+        (item) => ({
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          parentData: categoriesObjData[item?.parent?.id] ?? null,
+        })
+      );
+      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+      dispatch(
+        updateCategoriesChipList([
+          {
+            id: 0,
+            categoryName: 'All',
+            categoryCode: '',
+            childrenData: [],
+            parentData: null,
+          },
+          ...rootCategories,
+        ])
+      );
+    }
+  }, [categoriesResponse]);
 
   const getCartList = () => {
     if (
@@ -181,6 +327,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
+        dispatch(updateCategoriesChipList([]));
+        dispatch(updateSubCategoriesChipList([]));
+        dispatch(
+          updateSelectedChipCategory({
+            id: 0,
+            categoryName: 'All',
+            categoryCode: '',
+            childrenData: [],
+            parentData: null,
+          })
+        );
       };
     }, [])
   );

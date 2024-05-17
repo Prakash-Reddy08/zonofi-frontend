@@ -18,6 +18,7 @@ interface CategoryChipProps {
   handleChipRemove?: (item: any) => void;
   item?: Category[];
   chipStyles?: StyleProp<ViewStyle>;
+  hasSubCategories: boolean;
 }
 
 const CategoryChip: React.FC<CategoryChipProps> = ({
@@ -28,6 +29,7 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
   handleChipRemove,
   item,
   chipStyles,
+  hasSubCategories,
 }) => {
   return (
     <TouchableOpacity
@@ -35,9 +37,11 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.mH4,
+        globalStyles.pH18,
         globalStyles.pV6,
-        globalStyles.pH14,
         globalStyles.mV8,
+        hasSubCategories && globalStyles.pR8,
+        hasSubCategories && globalStyles.pV4,
         {
           backgroundColor: isSelected
             ? colors['lightTheme'].black
@@ -49,7 +53,7 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
         chipStyles,
       ]}
     >
-      <View>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
         <Text
           style={[
             {
@@ -62,6 +66,16 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
           ]}
         >
           {filterText}
+        </Text>
+        <Text>
+          {hasSubCategories && (
+            <Icon
+              type="material"
+              name="keyboard-arrow-right"
+              size={24}
+              color={colors['lightTheme'].darkGrey}
+            />
+          )}
         </Text>
       </View>
       {showClear && (
