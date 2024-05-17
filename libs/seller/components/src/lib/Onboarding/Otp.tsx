@@ -9,7 +9,7 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;

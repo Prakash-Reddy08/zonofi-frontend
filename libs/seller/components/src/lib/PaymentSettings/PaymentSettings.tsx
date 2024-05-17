@@ -11,12 +11,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { PreferenceSelectionCard } from './PreferenceSelectionCard';
 import { AddBankAccountModal } from './AddBankAccount';
 import _ from 'lodash';
-import {
-  ThemeContext,
-  LinearGradientCard,
-  isWeb,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard, colors } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { BankAccountList } from './BankAccountList';
 import { Button } from 'react-native-paper';
@@ -30,6 +25,7 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

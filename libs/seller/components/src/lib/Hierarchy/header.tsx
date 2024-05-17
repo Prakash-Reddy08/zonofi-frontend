@@ -3,8 +3,9 @@ import { Text, Pressable, View, StatusBar, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, fontConfig, isWeb } from '@zonofi/shared';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
+import { isWeb } from '@zonofi/common';
 
 export default (props) => {
   const {

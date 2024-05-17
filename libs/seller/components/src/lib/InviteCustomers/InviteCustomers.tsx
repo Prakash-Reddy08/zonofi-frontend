@@ -11,7 +11,6 @@ import ContactPerson from './ContactPerson';
 import FirmDetails from './FirmDetails';
 import { AlertMessage } from '../AlertMessage';
 import {
-  isWeb,
   isValidPhone,
   isValidName,
   AnalyticsService,
@@ -28,6 +27,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
+
 const Container = (props) => {
   const totalSteps = 3;
   const navigation = useNavigation();

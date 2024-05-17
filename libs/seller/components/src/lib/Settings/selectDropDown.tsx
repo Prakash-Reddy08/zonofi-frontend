@@ -14,7 +14,7 @@ import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import {
   ThemeContext,
   colors,

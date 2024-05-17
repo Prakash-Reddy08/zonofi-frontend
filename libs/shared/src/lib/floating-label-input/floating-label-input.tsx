@@ -11,9 +11,8 @@ import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import { InputKeyboardType } from '../types/enum';
 import { useInput } from '../hooks/';
-import { ValidationRule, isNative } from '../helpers';
+import { ValidationRule } from '../helpers';
 import { fontConfig } from '../fonts/fonts';
-
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
 import { colors } from '../colors/colors';
@@ -22,6 +21,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { isNative } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -217,34 +217,34 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             left={
               !_.isUndefined(prefixIcon)
                 ? prefixIcon.length > 0 &&
-                focus && (
-                  <TextInput.Icon
-                    name={prefixIcon}
-                    animated
-                    color={prefixIconColor}
-                    size={22}
-                    style={prefixIconStyle}
-                  />
-                )
+                  focus && (
+                    <TextInput.Icon
+                      name={prefixIcon}
+                      animated
+                      color={prefixIconColor}
+                      size={22}
+                      style={prefixIconStyle}
+                    />
+                  )
                 : !_.isUndefined(prefixText) &&
-                prefixText?.length > 0 && (
-                  <TextInput.Affix
-                    text={prefixText}
-                    textStyle={[
-                      {
-                        fontFamily:
-                          fontConfig.default.circularStdMedium.fontFamily,
-                        fontSize: 16,
-                        lineHeight: 22,
-                        textAlign: 'left',
-                        color: disabled
-                          ? colors.disabledGrey.color
-                          : colors.zonoWhite.color,
-                        paddingRight: wp(1),
-                      },
-                    ]}
-                  />
-                )
+                  prefixText?.length > 0 && (
+                    <TextInput.Affix
+                      text={prefixText}
+                      textStyle={[
+                        {
+                          fontFamily:
+                            fontConfig.default.circularStdMedium.fontFamily,
+                          fontSize: 16,
+                          lineHeight: 22,
+                          textAlign: 'left',
+                          color: disabled
+                            ? colors.disabledGrey.color
+                            : colors.zonoWhite.color,
+                          paddingRight: wp(1),
+                        },
+                      ]}
+                    />
+                  )
             }
           />
         </View>

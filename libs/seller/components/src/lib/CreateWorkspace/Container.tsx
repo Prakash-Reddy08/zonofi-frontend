@@ -8,7 +8,8 @@ import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { FloatingTextInput } from '../FloatingTextInput';
 import Header from './header';
 import { PNGS } from '../Assets';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();

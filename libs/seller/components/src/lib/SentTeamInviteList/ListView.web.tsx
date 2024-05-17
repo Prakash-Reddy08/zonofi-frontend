@@ -13,8 +13,9 @@ import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
-import { ThemeContext, Avatar, isWeb, imageTitle } from '@zonofi/shared';
+import { ThemeContext, Avatar, imageTitle } from '@zonofi/shared';
 import CustomAvatar from '../CustomAvatar';
+import { isWeb } from '@zonofi/common';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
