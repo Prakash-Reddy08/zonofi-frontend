@@ -54,11 +54,11 @@ function parseTemplate(templateName) {
   return capitalizedWords.join(' ');
 }
 
-function AccordionNonExpandDefault(
-  item: GetWhatsappTemplateResponse,
-  setSelectedTemplate,
-  selectedTemplate
-) {
+const AccordionNonExpandDefault: React.FC<{
+  item: GetWhatsappTemplateResponse;
+  setSelectedTemplate: any;
+  selectedTemplate: any;
+}> = ({ item, setSelectedTemplate, selectedTemplate }) => {
   const { theme } = useContext(ThemeContext);
 
   const previewArray = [];
@@ -168,7 +168,7 @@ function AccordionNonExpandDefault(
       </Accordion>
     </div>
   );
-}
+};
 
 const AccordionExpandDefault: React.FC<{
   item: any;
@@ -205,13 +205,22 @@ const AccordionExpandDefault: React.FC<{
                 background: '#ECF0F4',
                 border: '1px #29346280 solid',
                 borderRadius: 6,
+                ...theme.fontConfig.regular,
               }}
             />
           </>
         );
       } else {
         // If it doesn't match, return it as a text
-        return part;
+        return (
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {part}
+          </span>
+        );
       }
     });
     return (
@@ -511,10 +520,12 @@ export const ChatDrawerForSendTemplate: React.FC<
                     />
                   );
                 } else {
-                  return AccordionNonExpandDefault(
-                    item,
-                    setSelectedTemplate,
-                    selectedTemplate
+                  return (
+                    <AccordionNonExpandDefault
+                      item={item}
+                      setSelectedTemplate={setSelectedTemplate}
+                      selectedTemplate={selectedTemplate}
+                    />
                   );
                 }
               })
