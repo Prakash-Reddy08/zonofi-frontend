@@ -140,6 +140,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
+      
       setInvoiceDetails({
         ...invoiceDetails,
         invoiceNumber: !_.isUndefined(
