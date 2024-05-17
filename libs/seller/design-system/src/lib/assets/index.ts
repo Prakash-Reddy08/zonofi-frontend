@@ -144,7 +144,7 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
-import Help from './svgs/help.svg';
+import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import ActionNeeded from './svgs/action_needed.svg';
 import BilledOrders from './svgs/billed_orders.svg';

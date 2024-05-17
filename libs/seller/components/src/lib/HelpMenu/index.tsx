@@ -3,6 +3,7 @@ import {
   CustomSvg,
   Environment,
   HoverablePopUp,
+  SVGComponent,
   Strings,
   ThemeContext,
   getConfigValue,
@@ -58,7 +59,7 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             },
           ]}
         >
-          <CustomSvg
+          <SVGComponent
             svg={Z_SVGS.Help}
             height={24}
             width={24}
