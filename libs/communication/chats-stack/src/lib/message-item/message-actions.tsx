@@ -149,9 +149,13 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       />
     ),
     forward: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
+    star: <div />,
+    pin: <div />,
   };
 
-  const requiredActions = useGetMessageActionsMap(messageActionIcons, envelope);
+  const requiredActions = Object.values(
+    useGetMessageActionsMap(messageActionIcons, envelope)
+  );
 
   let chatActionPostionStyle = {};
 

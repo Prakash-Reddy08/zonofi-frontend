@@ -10,6 +10,7 @@ import {
 import { isOwnMessage } from '../functions';
 import { isUndefined } from 'lodash';
 import { useMemo } from 'react';
+import { isWeb } from '@zonofi/common';
 
 export type MessageActionKeys =
   | 'copy'
@@ -17,7 +18,9 @@ export type MessageActionKeys =
   | 'reply'
   | 'forward'
   | 'thread'
-  | 'delete';
+  | 'delete'
+  | 'star'
+  | 'pin';
 
 export interface MessageActionInterface {
   tooltip: string;
@@ -28,7 +31,7 @@ export interface MessageActionInterface {
 export const useGetMessageActionsMap = (
   icons: Record<MessageActionKeys, JSX.Element>,
   envelope: MessageEnvelope
-): MessageActionInterface[] => {
+): Record<string, MessageActionInterface> => {
   const { message, actions, channel } = envelope;
   const { text, type, sId, template } = message;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
@@ -98,6 +101,8 @@ export const useGetMessageActionsMap = (
           (channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
             [MessageType.TEXT].includes(type)),
       },
+      star: { tooltip: 'Star Message', icon: icons['star'], condition: false },
+      pin: { tooltip: 'Pin Message', icon: icons['pin'], condition: false },
     };
 
     const channelActions: Record<ChannelTypeEnum, MessageActionKeys[]> = {
@@ -107,24 +112,19 @@ export const useGetMessageActionsMap = (
         ? ['copy', 'edit', 'forward', 'thread', 'delete']
         : ['copy', 'edit', 'forward', 'delete'],
       [ChannelTypeEnum.THREAD]: [],
-      [ChannelTypeEnum.CUSTOMERTHREAD]: [
-        'copy',
-        'reply',
-        'forward',
-        'thread',
-        'delete',
-      ],
-      [ChannelTypeEnum.ISSUETHREAD]: [
-        'copy',
-        'edit',
-        'reply',
-        'forward',
-        'delete',
-      ],
+      [ChannelTypeEnum.CUSTOMERTHREAD]: isWeb()
+        ? ['copy', 'reply', 'forward', 'thread', 'delete']
+        : ['copy', 'reply', 'delete'],
+      [ChannelTypeEnum.ISSUETHREAD]: isWeb()
+        ? ['copy', 'edit', 'reply', 'forward', 'delete']
+        : ['copy', 'reply', 'delete'],
       [ChannelTypeEnum.ZOAI]: [],
     };
-    const result = channelActions?.[channelType as ChannelTypeEnum]?.map(
-      (action) => requiredActions[action]
+    const result: Record<string, MessageActionInterface> = Object.fromEntries(
+      channelActions?.[channelType as ChannelTypeEnum]?.map((action) => [
+        action,
+        requiredActions[action],
+      ])
     );
     return result;
   }, [
