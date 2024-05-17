@@ -57,6 +57,7 @@
     "react-native-chart-kit": "*",
     "@react-native-community/blur": "*",
     "@react-native-community/netinfo": "*",
+    "@react-native-clipboard/clipboard": "*",
     "react-native-confirmation-code-field": "*",
     "react-native-countdown-component": "*",
     "lottie-react-native": "*",

@@ -53,7 +53,7 @@ import { useLocation } from 'react-router-dom';
 export interface CategoryProps {
   setSelectedTab: React.Dispatch<number>;
   selectedTab: number;
-  categoryFilters: CategoryFilterItem[]
+  categoryFilters: CategoryFilterItem[];
 }
 interface TostMsg {
   toast: boolean;
@@ -65,7 +65,7 @@ interface TostMsg {
 export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
   selectedTab,
-  categoryFilters
+  categoryFilters,
 }) => {
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
@@ -313,13 +313,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   };
 
   const handleSearch = (key: string) => {
-    const searchKey = searchTerm?.toLowerCase()?.replace(' ', '');
+    const searchKey = searchTerm?.toLowerCase();
     const filteredList = categoriesList?.filter(
       (x) =>
         x?.categoryName?.toLowerCase()?.includes(searchKey) ||
         x?.categoryCode?.toLowerCase()?.includes(searchKey) ||
         x?.parentData?.categoryName?.toLowerCase()?.includes(searchKey) ||
-        x?.parentData?.categoryCode.toLowerCase()?.includes(searchKey)
+        x?.parentData?.categoryCode?.toLowerCase()?.includes(searchKey)
     );
     if (key === 'Enter' && searchKey?.length > 2) {
       setCategorySearchEnterList(filteredList);
@@ -552,6 +552,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     </Hoverable>
   );
 
+  const renderTotalCount = () => (
+    <Text
+      style={{
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        fontSize: 16,
+        color: theme.text.primary,
+      }}
+    >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
+  );
+
   useEffect(() => {
     if (location?.state && location?.state?.selectedTab === 0) {
       setSelectedTab(0);
@@ -573,7 +583,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           right={
             selectedTab === 0
               ? ['other']
-              : ['search', 'other', 'break', 'pagination']
+              : ['search', 'other', 'break', 'text']
           }
           heading={{ text: '' }}
           pagination={{
@@ -603,6 +613,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             isLoading: false,
           }}
           iconViewColor={theme.table.linearGradient.primary}
+          textJsxElement={renderTotalCount()}
           extraJSXElements={
             isZonoDigital &&
             loggedInUserType === 'principal' && [createCategoryPopup()]

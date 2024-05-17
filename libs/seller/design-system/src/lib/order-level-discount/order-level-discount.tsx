@@ -127,6 +127,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             fontSize: 14,
             width: 250,
           }}
+          value={discountInputValue}
           onChange={(e) => {
             if (
               (Number(e.target.value) > -1 && Number(e.target.value) < 101) ||

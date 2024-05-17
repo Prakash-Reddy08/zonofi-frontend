@@ -550,6 +550,7 @@ export interface ProductDetailsInputData {
   taxCategory: number;
   facets?: Facets[];
   taxCategoryName: string | undefined;
+  categories: CategoryFilterItem[];
   ZINS?: boolean;
   division?: Divisions[];
   MRP?: string;
