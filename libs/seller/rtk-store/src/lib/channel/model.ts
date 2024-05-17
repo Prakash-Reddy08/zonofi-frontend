@@ -212,12 +212,17 @@ interface Component {
 }
 
 export interface GetWhatsappTemplateResponse {
-  name: string;
-  components: Component[];
-  language: string;
+  code: number;
+  error_data: any;
   status: string;
-  category: string;
-  id: string;
+  data: {
+    name: string;
+    components: Component[];
+    language: string;
+    status: string;
+    category: string;
+    id: string;
+  };
 }
 
 export interface LogZoAIActionsRequest {
@@ -230,4 +235,3 @@ interface LogZoAIActionsRequestBody {
   entityName: 'order' | 'invoice';
   entityIds?: number[] | string[];
 }
-

@@ -1,6 +1,12 @@
 import React, { useContext, useState } from 'react';
 import { Button } from '@mui/material';
-import { MessageType, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  MessageType,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import uuid from 'react-native-uuid';
 import { Avatar } from '../../../avatar';
 import {
@@ -57,8 +63,9 @@ function AccordionNonExpandDefault(
 
   const previewArray = [];
 
-  const str = item.components[0]?.text;
-  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
+  const str = item?.data?.components[0]?.text;
+  const placeHolderArray =
+    item?.data?.components?.[0]?.example?.body_text?.[0] || [];
 
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
@@ -77,8 +84,8 @@ function AccordionNonExpandDefault(
   return (
     <div style={{ marginBottom: 16 }}>
       <Accordion
-        expanded={item.name === selectedTemplate}
-        onClick={() => setSelectedTemplate(item.name)}
+        expanded={item?.data?.name === selectedTemplate}
+        onClick={() => setSelectedTemplate(item?.data?.name)}
       >
         <AccordionSummary
           expandIcon={
@@ -123,7 +130,7 @@ function AccordionNonExpandDefault(
                   ...theme.fontConfig.semiBold,
                 }}
               >
-                {parseTemplate(item.name)}
+                {parseTemplate(item?.data?.name)}
               </div>
 
               <div
@@ -163,14 +170,21 @@ function AccordionNonExpandDefault(
   );
 }
 
-function AccordionExpandDefault(
+const AccordionExpandDefault: React.FC<{
+  item: any;
+  setSelectedTemplate: any;
+  selectedTemplate: any;
+  createPayload: any;
+  setInputValue: any;
+  inputValues: any;
+}> = ({
   item,
   setSelectedTemplate,
   selectedTemplate,
   createPayload,
   setInputValue,
-  inputValues
-) {
+  inputValues,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   const str = item.components[0]?.text;
@@ -339,7 +353,7 @@ function AccordionExpandDefault(
       </Accordion>
     </div>
   );
-}
+};
 export const ChatDrawerForSendTemplate: React.FC<
   ChatDrawerForSendTemplateProps
 > = () => {
@@ -411,9 +425,9 @@ export const ChatDrawerForSendTemplate: React.FC<
     };
 
     const textData = getTemplatesResponse?.data
-      ?.find((item) => item.name === selectedTemplate)
-      .components[0]?.text?.split(/(\{\{\d+\}\})/)
-      .map((part, index) => {
+      ?.find((item) => item?.data?.name === selectedTemplate)
+      ?.data?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
+      ?.map((part, index) => {
         // Check if the part matches the pattern {{number}}
         if (part.match(/\{\{\d+\}\}/)) {
           // If it matches, render it as a separate component
@@ -480,26 +494,33 @@ export const ChatDrawerForSendTemplate: React.FC<
         </div>
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.data
-            ?.filter((i) => i.name.includes('custom'))
-            .map((item) => {
-              if (selectedTemplate === item.name) {
-                return AccordionExpandDefault(
-                  item,
-                  setSelectedTemplate,
-                  selectedTemplate,
-                  createPayload,
-                  setInputValue,
-                  inputValues
-                );
-              } else {
-                return AccordionNonExpandDefault(
-                  item,
-                  setSelectedTemplate,
-                  selectedTemplate
-                );
-              }
-            })}
+          {getTemplatesResponse?.isSuccess &&
+          getTemplatesResponse?.data?.length !== 0 ? (
+            getTemplatesResponse?.data
+              ?.filter((i) => i?.data?.name?.includes('custom'))
+              ?.map((item) => {
+                if (selectedTemplate === item?.data?.name) {
+                  return (
+                    <AccordionExpandDefault
+                      item={item?.data}
+                      setSelectedTemplate={setSelectedTemplate}
+                      selectedTemplate={selectedTemplate}
+                      createPayload={createPayload}
+                      setInputValue={setInputValue}
+                      inputValues={inputValues}
+                    />
+                  );
+                } else {
+                  return AccordionNonExpandDefault(
+                    item,
+                    setSelectedTemplate,
+                    selectedTemplate
+                  );
+                }
+              })
+          ) : (
+            <LoadingSpinner size={'small'} />
+          )}
         </div>
       </div>
     </DrawerWrapper>
