@@ -653,5 +653,6 @@
   "PIN": "Pin",
   "COPY": "Copy",
   "DELETE": "Delete",
-  "ALL": "All"
+  "ALL": "All",
+  "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon"
 }
