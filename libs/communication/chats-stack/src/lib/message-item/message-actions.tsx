@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
@@ -8,19 +8,14 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
-  getUnreadMesssageCount,
-  getUserData,
   getWorkspaceId,
   updateActionToastData,
-  updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
-  ChannelTypeEnum,
-  MessageType,
   MultiToastType,
   WarningModal,
   actionToastContent,
@@ -29,7 +24,13 @@ import {
   COMMS_SVGS,
   updateMessageForThread,
 } from '@zonofi/communication-components';
-import { isOwnMessage, usePublishMessage } from '@zonofi/pubnub-common';
+import {
+  MessageActionKeys,
+  deleteMessage,
+  isOwnMessage,
+  useGetMessageActionsMap,
+  usePublishMessage,
+} from '@zonofi/pubnub-common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -38,20 +39,6 @@ interface MessageActionsProps {
   onCreateThread: () => void;
   chatBubbleWidth: number;
   onReplyMessage: () => void;
-}
-
-type MessageActionKeys =
-  | 'copy'
-  | 'edit'
-  | 'reply'
-  | 'forward'
-  | 'thread'
-  | 'delete';
-
-interface MessageActionInterface {
-  tooltip: string;
-  icon: JSX.Element;
-  condition: boolean;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -77,62 +64,27 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[
     channel || ''
   ];
-  const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
-  const userData = useAppSelector(getUserData);
   const [createIssue, response] = useCreateIssueThreadMutation();
   const selectedPrincipalId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const { type: channelType } = currentChannel || {};
-  const { inviteUserType = '' } = userData || {};
-  const { text, type, _id, sId, template } = message;
-  const isPrinicpalTeamMember =
-    loggedInUser !== 'distributor' &&
-    ['Member', 'CFA'].includes(inviteUserType);
+  const { text, type, _id, sId } = message;
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const isOwn = isOwnMessage(sId, currentChannel);
-  const msgThreads = Object.values(actions?.['thread'] || {});
-  const ownThread =
-    msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
 
   const onDeleteMessage = () => {
-    try {
-      pubnub.addMessageAction({
-        channel: channel,
-        messageTimetoken: timetoken as string,
-        action: { type: 'deleted', value: '.' },
+    const onSuccess = () => {
+      const actionsContent = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'message',
+        status: MultiToastType.SUCCESS,
       });
-      pubnub.deleteMessages(
-        {
-          channel: channel,
-          start: Number(timetoken) - 1,
-          end: Number(timetoken),
-        },
-        () => {
-          const actionsContent = actionToastContent({
-            actionPerformed: 'deleted',
-            entity: 'message',
-            status: MultiToastType.SUCCESS,
-          });
-          if (unReadMessagesCount !== 0) {
-            dispatch(
-              updateUnreadMessageCount({
-                [channel]: {
-                  count: unReadMessagesCount - 1,
-                },
-              })
-            );
-          }
-          setOpenWarningModal(false);
-          dispatch(
-            updateActionToastData({ ...actionsContent, visibility: true })
-          );
-        }
-      );
-    } catch (error) {
+      setOpenWarningModal(false);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
+    };
+    const onError = () => {
       const actionsContent = actionToastContent({
         actionPerformed: 'deleted',
         entity: 'message',
@@ -140,7 +92,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       });
       setOpenWarningModal(false);
       dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
-    }
+    };
+    deleteMessage(pubnub, envelope, onSuccess, onError);
   };
 
   const createIssueThread = () => {
@@ -174,96 +127,31 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     }
   }, [response]);
 
-  const requiredActions = useMemo(() => {
-    const allActions: Record<MessageActionKeys, MessageActionInterface> = {
-      copy: {
-        tooltip: 'Copy Message',
-        icon: (
-          <COMMS_SVGS.CopyIcon
-            onClick={() => handleCopy(editedText || text || '')}
-          />
-        ),
-        condition:
-          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
-          (editedText || text)?.length !== 0,
-      },
-      edit: {
-        tooltip: 'Edit Message',
-        icon: <COMMS_SVGS.EditIcon onClick={onEditMessage} />,
-        condition: isOwn && msgThreads.length === 0,
-      },
-      thread: {
-        tooltip: 'Create Thread',
-        icon: <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />,
-        condition:
-          channelType === ChannelTypeEnum.CUSTOMERTHREAD
-            ? currentChannel?.status && !ownThread
-            : !ownThread,
-      },
-      forward: {
-        tooltip: 'Forward Message',
-        icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
-        condition:
-          channelType === ChannelTypeEnum.CUSTOMER ||
-          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-            !_.isUndefined(template)),
-      },
-      reply: {
-        tooltip: 'Reply',
-        icon: (
-          <COMMS_SVGS.ForwardArrow
-            style={{ transform: 'scale(-1, 1)' }}
-            onClick={onReplyMessage}
-          />
-        ),
-        condition: true,
-      },
-      delete: {
-        tooltip: 'Delete Message',
-        icon: (
-          <COMMS_SVGS.DeleteIcon
-            onClick={() => {
-              setOpenWarningModal(true);
-            }}
-          />
-        ),
-        condition: isOwn && msgThreads.length === 0,
-      },
-    };
+  const messageActionIcons: Record<MessageActionKeys, JSX.Element> = {
+    delete: (
+      <COMMS_SVGS.DeleteIcon
+        onClick={() => {
+          setOpenWarningModal(true);
+        }}
+      />
+    ),
+    edit: <COMMS_SVGS.EditIcon onClick={onEditMessage} />,
+    thread: <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />,
+    copy: (
+      <COMMS_SVGS.CopyIcon
+        onClick={() => handleCopy(editedText || text || '')}
+      />
+    ),
+    reply: (
+      <COMMS_SVGS.ForwardArrow
+        style={{ transform: 'scale(-1, 1)' }}
+        onClick={onReplyMessage}
+      />
+    ),
+    forward: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
+  };
 
-    const channelActions: Record<ChannelTypeEnum, MessageActionKeys[]> = {
-      [ChannelTypeEnum.APP]: [],
-      [ChannelTypeEnum.PRINCIPAL]: ['copy', 'forward', 'thread'],
-      [ChannelTypeEnum.CUSTOMER]: isPrinicpalTeamMember
-        ? ['copy', 'edit', 'forward', 'thread', 'delete']
-        : ['copy', 'edit', 'forward', 'delete'],
-      [ChannelTypeEnum.THREAD]: [],
-      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward', 'thread'],
-      [ChannelTypeEnum.ISSUETHREAD]: [
-        'copy',
-        'edit',
-        'reply',
-        'forward',
-        'delete',
-      ],
-      [ChannelTypeEnum.ZOAI]: [],
-    };
-
-    return (channelActions[channelType] as MessageActionKeys[]).map(
-      (action) => allActions[action]
-    );
-  }, [
-    type,
-    editedText,
-    text,
-    isOwn,
-    msgThreads.length,
-    channelType,
-    currentChannel?.status,
-    ownThread,
-    template,
-    isPrinicpalTeamMember,
-  ]);
+  const requiredActions = useGetMessageActionsMap(messageActionIcons, envelope);
 
   let chatActionPostionStyle = {};
 

@@ -43,7 +43,6 @@ export * from './lib/empty-check-wrapper/empty-check-wrapper';
 // export * from './lib/check-indicator-button/check-indicator-button';
 export * from './lib/floating-label-input/floating-label-input';
 export * from './lib/fast-image';
-export * from './lib/helpers/s3-upload';
 export * from './lib/react-table/react-table';
 export * from './lib/alert-message/AlertMessage';
 export * from './lib/linear-background-wrapper/linear-background-wrapper';

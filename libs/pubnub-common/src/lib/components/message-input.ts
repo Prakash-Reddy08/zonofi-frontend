@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import {
@@ -11,15 +11,15 @@ import {
   getReplyingToMessage,
   dispatch,
   updateReplyingToMessage,
-} from '@zonofi/seller-rtk-store';
-import {
-  FileUploadOutput,
   MessageType,
-  ResizeImages,
-  UploadToS3,
-} from '@zonofi/shared';
+  FileUploadOutput,
+  ChannelTypeEnum,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getPresignedUrl, usePublishMessage } from '@zonofi/pubnub-common';
+import { usePublishMessage } from '../hooks';
+import { getPresignedUrl, timeDiffIs24Hrs } from '../functions';
+import { ResizeImages, UploadToS3 } from '@zonofi/common';
+import { isUndefined } from 'lodash';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -53,12 +53,12 @@ export interface CommonMessageInputProps {
  * Allows users to compose messages using text and emojis
  * and automatically publish them on PubNub channels upon sending.
  */
-export const useMessageInputCore = (props: CommonMessageInputProps) => {
+export const useMessageInputCore = () => {
   const pubnub = usePubNub();
   const userDetails = useAppSelector(getUserData);
-  const { draftMessage, typingIndicator } = props;
+  // const { draftMessage, typingIndicator } = props;
 
-  const [text, setText] = useState(draftMessage || '');
+  const [text, setText] = useState('');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
@@ -66,7 +66,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const channel = useAppSelector(getCurrentChannel);
   const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
-  const publishFunction = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage(pubnub);
   const replyingToMessage = useAppSelector(getReplyingToMessage);
 
   /*
@@ -75,6 +75,16 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const isValidInputText = () => {
     return !!text.trim().length || !!file?.length;
   };
+
+  const disabled = useMemo(() => {
+    const { latestWaMessageTimeToken, type } = channel || {};
+    if (
+      type === ChannelTypeEnum.CUSTOMERTHREAD &&
+      !isUndefined(latestWaMessageTimeToken)
+    )
+      return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
+    return false;
+  }, [currentChannel]);
 
   /*
   /* Commands
@@ -149,13 +159,8 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           console.error(error);
         }
       }
-      publishFunction.publishMessage(
-        currentChannel,
-        message,
-        userDetails?.id,
-        localFiles
-      );
-      if (typingIndicator) stopTypingIndicator();
+      publishMessage(currentChannel, message, userDetails?.id, localFiles);
+      // if (typingIndicator) stopTypingIndicator();
       clearInput();
     } catch (e) {
       console.error('ERROR: ', e);
@@ -195,7 +200,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   };
 
   const clearInput = () => {
-    setFile(null);
+    setFile([]);
     setText('');
   };
 
@@ -203,7 +208,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   /* Lifecycle
   */
   useEffect(() => {
-    let timer = null;
+    let timer = undefined;
 
     if (typingIndicatorSent) {
       timer = setTimeout(() => {
@@ -227,5 +232,6 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     stopTypingIndicator,
     messageType,
     setMessageType,
+    disabled,
   };
 };
