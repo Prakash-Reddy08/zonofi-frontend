@@ -1,16 +1,32 @@
 import { useNavigation } from '@react-navigation/native';
 import {
+  ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
   store,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { MessageList, TopHeader, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  MessageInput,
+  MessageList,
+  TopHeader,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {
   const channel = getCurrentChannel(store.getState());
-  const { channelName, customers = [], teamMembers = [] } = channel;
+  const {
+    channelName,
+    customers = [],
+    teamMembers = [],
+    id: channelId,
+    type,
+    isActive,
+  } = channel;
   const subHeaderText = `${customers.length + teamMembers.length} Members`;
   const navigation = useNavigation();
   const onGoBack = () => {
@@ -18,26 +34,37 @@ export const ConversationScreen: React.FC = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
+  const isClosedThread = type.includes('TH') && !isActive;
+
+  const canType = useMemo(
+    () =>
+      !isEmpty(channelId) &&
+      !isClosedThread &&
+      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [channelId, isClosedThread, type]
+  );
+
   return (
-    <View style={globalStyles.flex1}>
+    <View
+      style={[
+        globalStyles.flex1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
+      ]}
+    >
       <TopHeader
         headerText={channelName}
         subHeaderText={subHeaderText}
         onGoBack={onGoBack}
       />
 
-      <View
-        style={[
-          globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].white,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-          },
-        ]}
-      >
+      <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
         <MessageList />
       </View>
+      <MessageInput hidden={!canType} />
     </View>
   );
 };

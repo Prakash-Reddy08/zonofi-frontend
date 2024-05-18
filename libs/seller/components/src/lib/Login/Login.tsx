@@ -16,7 +16,8 @@ import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
 import OTP from './OTP.web';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;

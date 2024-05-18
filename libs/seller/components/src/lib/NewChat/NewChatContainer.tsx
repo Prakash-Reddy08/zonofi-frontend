@@ -7,7 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 // interface NewChatProps {
 //   channels: ChannelPayload[];

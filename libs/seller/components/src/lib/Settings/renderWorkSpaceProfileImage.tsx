@@ -5,7 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
-import { ThemeContext, imagePicker, imageTitle, isWeb } from '@zonofi/shared';
+import { ThemeContext, imagePicker, imageTitle } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 export default (props) => {
   const { workspaceData, updateWorkspaceDetails } = props;

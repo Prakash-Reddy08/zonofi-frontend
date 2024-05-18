@@ -6,7 +6,7 @@ import { Header } from '../header/header';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
 import { StyleProp, ViewStyle } from 'react-native';
-import { isWeb } from '../helpers';
+import { isWeb } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {

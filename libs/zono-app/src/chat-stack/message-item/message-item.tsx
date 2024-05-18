@@ -1,44 +1,56 @@
 import Clipboard from '@react-native-clipboard/clipboard';
-import { Media, MessageType } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import {
-  LayoutChangeEvent,
-  Pressable,
-  Vibration,
-  View
-} from 'react-native';
+  MessageEnvelope,
+  dispatch,
+  getAllChannelsAndThreads,
+  store,
+  updateReplyingToMessage,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { LayoutChangeEvent, Pressable, Vibration, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Avatar } from '../../common';
-import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { MessageTooltip } from './message-tooltip';
-interface Props {
-  title?: string;
+import {
+  MessageActionKeys,
+  deleteMessage,
+  isOwnMessage,
+  useGetMessageActionsMap,
+} from '@zonofi/pubnub-common';
+import { ActionsTooltip, TooltipItem } from '../actions-tooltip';
+import { usePubNub } from 'pubnub-react';
+interface MessageItemProps {
   children: JSX.Element;
-  isOwn: boolean;
-  messageType: string;
-  media?: Media[];
-  data?: any;
-  text?: string;
+  envelope: MessageEnvelope;
 }
 
 const YOffSet = 100;
 const XOffSet = 16;
-export const MessageItem: React.FC<Props> = ({
-  title,
+export const MessageItem: React.FC<MessageItemProps> = ({
   children,
-  isOwn,
-  messageType,
-  media,
-  data,
-  text,
+  envelope,
 }) => {
+  const pubnub = usePubNub();
   const itemRef = React.useRef(null);
+
+  const { message, channel, actions } = envelope;
+  const currentChannel = getAllChannelsAndThreads(store.getState())?.[channel];
+  const { sId, user, text } = message;
+  const { fName = '-' } = user || {};
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const isOwn = isOwnMessage(sId, currentChannel);
+
   const [showToolTip, setShowToolTip] = React.useState(false);
   const [tooltipPosition, setTooltipPosition] = React.useState({
     y: YOffSet,
     x: XOffSet,
   });
+
+  const onShowToolTip = () => setShowToolTip(true);
+  const onHideTooltip = () => setShowToolTip(false);
 
   const onLayoutChange = (e: LayoutChangeEvent) => {
     setTooltipPosition({
@@ -47,77 +59,78 @@ export const MessageItem: React.FC<Props> = ({
     });
   };
 
-  const onShowToolTip = () => setShowToolTip(true);
-  const onHideTooltip = () => setShowToolTip(false);
-  const onLongPress = () => {
-    updateToolTipPosition();
-    if (filteredTooltipItems.length) {
-      Vibration.vibrate(200);
-      onShowToolTip();
-    }
-  };
-
-  const AllTooltipItems = [
-    {
-      key: [MessageType.TEXT, Strings.ALL],
-      name: Strings.REPLY,
-      icon: <SVGS.Reply />,
+  const messageActionIcons: Record<
+    MessageActionKeys,
+    { icon: JSX.Element; onPress: () => void; color?: string }
+  > = {
+    copy: {
+      icon: <SVGS.Copy />,
       onPress: () => {
+        Clipboard.setString(editedText || text || '');
         onHideTooltip();
       },
     },
-    {
-      key: [MessageType.TEXT],
-      name: Strings.FORWARD,
-      icon: <SVGS.Forward />,
-      onPress: () => {
-        onHideTooltip();
-      },
-    },
-    {
-      key: [MessageType.TEXT],
-      name: Strings.EDIT,
+    edit: {
       icon: <SVGS.EditGrey />,
       onPress: () => {
         onHideTooltip();
       },
     },
-    {
-      key: [MessageType.TEXT],
-      name: Strings.STAR,
+    reply: {
+      icon: <SVGS.Reply />,
+      onPress: () => {
+        dispatch(updateReplyingToMessage(message));
+        onHideTooltip();
+      },
+    },
+    forward: {
+      icon: <SVGS.Forward />,
+      onPress: () => {
+        onHideTooltip();
+      },
+    },
+    thread: {
+      icon: <View />,
+      onPress: () => {
+        onHideTooltip();
+      },
+    },
+    delete: {
+      icon: <SVGS.Delete />,
+      onPress: () => {
+        deleteMessage(
+          pubnub,
+          envelope,
+          () => {},
+          () => {}
+        );
+        onHideTooltip();
+      },
+      color: colors['lightTheme'].red70Opacity,
+    },
+    star: {
       icon: <SVGS.Star />,
       onPress: () => {
         onHideTooltip();
       },
     },
-    {
-      key: [MessageType.TEXT],
-      name: Strings.PIN,
+    pin: {
       icon: <SVGS.Pin />,
       onPress: () => {
         onHideTooltip();
       },
     },
-    {
-      key: [MessageType.TEXT],
-      name: Strings.COPY,
-      icon: <SVGS.Copy />,
-      onPress: () => {
-        Clipboard.setString(text);
-        onHideTooltip();
-      },
-    },
-    {
-      key: [MessageType.TEXT, Strings.ALL],
-      name: Strings.DELETE,
-      icon: <SVGS.Delete />,
-      onPress: () => {},
-      color: colors['lightTheme'].red70Opacity,
-    },
-  ];
+  };
 
-  const filteredTooltipItems = AllTooltipItems.filter(
-    (item) => item.key.includes(messageType) || item.key.includes(Strings.ALL)
+  const actionItems = Object.fromEntries(
+    Object.entries(messageActionIcons).map(([key, { icon, onPress }]) => [
+      key,
+      <TooltipItem onPress={onPress} icon={icon} name={key} />,
+    ])
+  ) as Record<MessageActionKeys, JSX.Element>;
+
+  const msgActions = Object.values(
+    useGetMessageActionsMap(actionItems, envelope)
   );
 
   const updateToolTipPosition = () => {
@@ -130,6 +143,15 @@ export const MessageItem: React.FC<Props> = ({
       });
     }
   };
+
+  const onLongPress = () => {
+    updateToolTipPosition();
+    if (msgActions.length) {
+      Vibration.vibrate(200);
+      onShowToolTip();
+    }
+  };
+
   return (
     <>
       <Pressable
@@ -155,7 +177,7 @@ export const MessageItem: React.FC<Props> = ({
               },
         ]}
       >
-        {!isOwn && title && (
+        {!isOwn && fName && (
           <View
             style={[
               {
@@ -163,16 +185,16 @@ export const MessageItem: React.FC<Props> = ({
               },
             ]}
           >
-            <Avatar title={title} size={34} styles={[{ marginLeft: 0 }]} />
+            <Avatar title={fName} size={34} styles={[{ marginLeft: 0 }]} />
           </View>
         )}
         {children}
       </Pressable>
-      <MessageTooltip
+      <ActionsTooltip
         showToolTip={showToolTip}
         onClose={onHideTooltip}
         tooltipPosition={tooltipPosition}
-        tooltipItems={filteredTooltipItems}
+        msgActions={msgActions}
       />
     </>
   );

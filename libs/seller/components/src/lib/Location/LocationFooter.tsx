@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();

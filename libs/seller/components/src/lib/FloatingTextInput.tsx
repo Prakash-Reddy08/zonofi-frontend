@@ -13,7 +13,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import {
   ThemeContext,
   colors,

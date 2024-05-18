@@ -12,14 +12,14 @@ import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import { Strings, checkIsValidFile, getDocumentAsync } from '../helpers';
+import { Strings, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
-import { UploadToS3 } from '../helpers';
 import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
+import { UploadToS3, checkIsValidFile } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {

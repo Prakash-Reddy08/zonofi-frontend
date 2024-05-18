@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import IframeComm from 'react-iframe-comm';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const TermsAndConditions = () => {
   const attributes = {
