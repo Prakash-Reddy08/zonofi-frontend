@@ -4,7 +4,8 @@ import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, isWeb } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const CustomerGroupItem = (props) => {
   const theme2: any = useTheme();

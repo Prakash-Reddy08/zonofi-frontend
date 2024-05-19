@@ -2,12 +2,11 @@ import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import { ActionSheetForMobile } from '../Chats';
+import { isWeb } from '@zonofi/common';
 import {
   CustomPopUp,
   ThemeContext,
   imageTitle,
-  isWeb,
   imagePicker,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';

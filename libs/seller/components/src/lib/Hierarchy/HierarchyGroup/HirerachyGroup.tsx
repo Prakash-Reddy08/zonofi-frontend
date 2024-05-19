@@ -1,12 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Header from '../header';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
 import GroupSegmentation from './GroupSegmentation';
 import _ from 'lodash';
 import {
@@ -19,11 +13,10 @@ import {
   useUpdateHierarchyCustomerGroupNameMutation,
   useUpdateHierarchyNameMutation,
 } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import {
   ThemeContext,
   LinearGradientCard,
-  PHARMA_COMMUNICATION_ROUTES,
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
 } from '@zonofi/shared';

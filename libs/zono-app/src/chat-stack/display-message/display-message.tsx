@@ -213,14 +213,6 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   };
 
   return (
-    <MessageItem
-      children={getMessageContents()}
-      isOwn={isOwn}
-      title={fname}
-      messageType={messageType}
-      media={msgMedia}
-      data={data}
-      text={initialText}
-    />
+    <MessageItem children={getMessageContents()} envelope={messageEnvelope} />
   );
 };

@@ -6,7 +6,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { FloatingTextInput } from '../FloatingTextInput';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
