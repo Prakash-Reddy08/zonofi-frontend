@@ -14,7 +14,7 @@ import {
   useRemoveCustomersGroupAssignmentMutation,
   useRemoveGroupAssignmentMutation,
 } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 
 const GroupOperations = (props: any) => {

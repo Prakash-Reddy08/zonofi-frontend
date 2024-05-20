@@ -338,8 +338,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   }, [workspaceId, searchTerm]);
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
     handleSearch('Enter');
+    setShowSearchCard(false);
   };
 
   useEffect(() => {
@@ -635,7 +635,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
           <CategoryList
             data={
-              _.isEmpty(categorySearchEnterList)
+              _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
                 ? categoriesList
                 : categorySearchEnterList
             }

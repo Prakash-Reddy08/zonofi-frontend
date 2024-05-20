@@ -5,7 +5,6 @@ import {
   FileUploadOutput,
   Strings,
   ThemeContext,
-  UploadToS3,
   colors,
   getDocumentAsync,
   getFileSize,
@@ -36,6 +35,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
+import { UploadToS3 } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -140,6 +140,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
+      
       setInvoiceDetails({
         ...invoiceDetails,
         invoiceNumber: !_.isUndefined(

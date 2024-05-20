@@ -3,7 +3,7 @@ import { View, StatusBar, Pressable, Text } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 

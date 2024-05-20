@@ -12,8 +12,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { FloatingTextInput } from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext, fontConfig, colors } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {

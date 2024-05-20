@@ -10,7 +10,6 @@ import { ToastComponent } from '@zonofi/seller-components';
 import { BrowserRouter as Router } from 'react-router-dom';
 import {
   SharedDataProvider,
-  isWeb,
   ThemeContextProvider,
   loadFacebookSDK,
 } from '@zonofi/shared';
@@ -23,6 +22,7 @@ import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
 import './styles.css';
 import './fonts.css';
+import { isWeb } from '@zonofi/common';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;

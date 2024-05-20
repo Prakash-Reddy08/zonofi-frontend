@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { AppearAnimatedComponent } from '../appear-animated-component/appear-animated-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 type SnackbarProps = PropsWithChildren<{
   borderRadius: number;

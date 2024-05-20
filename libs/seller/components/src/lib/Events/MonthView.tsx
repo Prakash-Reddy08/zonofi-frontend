@@ -4,7 +4,7 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 // LocaleConfig.locales[LocaleConfig.defaultLocale].dayNamesShort = [
 //   'S',

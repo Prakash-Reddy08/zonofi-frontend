@@ -7,14 +7,9 @@ import {
   hideToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  ErrorVariants,
-  Strings,
-  colors,
-  fontConfig,
-  isWeb,
-} from '@zonofi/shared';
+import { ErrorVariants, Strings, colors, fontConfig } from '@zonofi/shared';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 
@@ -58,41 +53,39 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         dispatch(hideToast());
       }}
     >
-      <>
-        {isWebPlatform ? (
-          <View style={styles.webContainer}>
-            <View style={styles.wrapper}>
-              <View style={styles.textView}>
-                <Text style={styles.headerText}>{toast?.responseStatus}</Text>
-                <Text style={styles.bodyText}>{toast?.message}</Text>
-              </View>
-              <View style={styles.dismissView}>
-                <Text
-                  onPress={() => dispatch(hideToast())}
-                  style={styles.dimissText}
-                >
-                  DISMISS
-                </Text>
-              </View>
+      {isWebPlatform ? (
+        <View style={styles.webContainer}>
+          <View style={styles.wrapper}>
+            <View style={styles.textView}>
+              <Text style={styles.headerText}>{toast?.responseStatus}</Text>
+              <Text style={styles.bodyText}>{toast?.message}</Text>
+            </View>
+            <View style={styles.dismissView}>
+              <Text
+                onPress={() => dispatch(hideToast())}
+                style={styles.dimissText}
+              >
+                DISMISS
+              </Text>
             </View>
           </View>
-        ) : (
-          <View style={styles.container}>
-            <View style={styles.leftContainer}>
-              <Text style={styles.headerText}>{toast.message}</Text>
-              <Text style={styles.bodyText}>{toast.responseStatus}</Text>
-            </View>
-            <TouchableOpacity
-              style={styles.rightContainer}
-              onPress={() => {
-                dispatch(hideToast());
-              }}
-            >
-              <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
-            </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={styles.container}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.headerText}>{toast.message}</Text>
+            <Text style={styles.bodyText}>{toast.responseStatus}</Text>
           </View>
-        )}
-      </>
+          <TouchableOpacity
+            style={styles.rightContainer}
+            onPress={() => {
+              dispatch(hideToast());
+            }}
+          >
+            <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Snackbar>
   );
 };
