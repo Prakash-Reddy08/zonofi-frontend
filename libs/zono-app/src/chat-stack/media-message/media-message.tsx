@@ -24,7 +24,9 @@ export const MediaMessage: React.FC<Props> = ({
   fname,
 }) => {
   const firstMedia = media?.[0];
-  const { path, name, _id, cntType } = firstMedia;
+  const name = firstMedia?.name;
+  const cntType = firstMedia?.cntType;
+
   const part = isOwn ? 'right' : 'left';
   return (
     <View
@@ -65,16 +67,16 @@ export const MediaMessage: React.FC<Props> = ({
             fileName={name}
             format={'image/jpeg'}
             onClose={() => {}}
-            apiEndPoint={firstMedia.path || firstMedia.cUrl}
+            apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
             isUrl={true}
             isShowText={false}
             iconColor={colors['lightTheme'].grey}
             isSignedUrl={true}
           />
         </TouchableOpacity>
-        {firstMedia.cntType.startsWith('image') ? (
+        {firstMedia?.cntType.startsWith('image') ? (
           <Image
-            source={{ uri: firstMedia.path || firstMedia.cUrl }}
+            source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
             width={ACTUAL_WIDTH * 0.7}
             height={ACTUAL_HEIGHT * 0.2}
             style={[isOwn && globalStyles.borderRdTop16]}
