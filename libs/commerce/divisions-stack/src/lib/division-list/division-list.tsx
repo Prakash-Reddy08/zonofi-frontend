@@ -8,6 +8,7 @@ import {
   AllInclusiveTable,
   CustomSvg,
   Environment,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   getConfigValue,
@@ -46,7 +47,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;

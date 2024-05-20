@@ -147,7 +147,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

@@ -4,6 +4,7 @@ import {
   AllInclusiveTable,
   CustomPopUp,
   CustomSvg,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
@@ -181,7 +182,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }
   );

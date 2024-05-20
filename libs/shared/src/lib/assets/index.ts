@@ -51,7 +51,7 @@ import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
-import UploadFile from './svgs/upload_file.svg';
+import { ReactComponent as UploadFile } from './svgs/upload_file.svg';
 import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
 import DTERP from './svgs/dterp.svg';
 import { ReactComponent as SearchProperty } from './svgs/search_property.svg';

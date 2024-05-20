@@ -128,7 +128,6 @@ import FileGreen from './svgs/FileGreen.svg';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import TeamMemberInviteCardBg from './svgs/TeamMemberInviteCardBg.svg';
-import SortIcon from './svgs/sort.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
@@ -303,7 +302,6 @@ export const Z_SVGS = {
   FileGreen: FileGreen,
   DeleteIcon_: DeleteIcon_,
   TeamMemberInviteCardBg: TeamMemberInviteCardBg,
-  SortIcon: SortIcon,
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,

@@ -319,7 +319,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     setSortBy,
     '',
     () => ({}),
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => ({})
   );
 

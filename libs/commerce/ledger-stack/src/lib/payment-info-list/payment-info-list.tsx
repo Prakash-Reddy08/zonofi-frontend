@@ -61,7 +61,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {}
   );
 

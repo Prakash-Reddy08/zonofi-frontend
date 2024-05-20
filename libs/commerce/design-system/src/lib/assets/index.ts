@@ -43,7 +43,6 @@ import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
 import OtherInfo from './svgs/OtherInfo.svg';
-import SortIcon from './svgs/sort.svg';
 import Default from './svgs/Default.svg';
 import HoverActive from './svgs/HoverActive.svg';
 import UserGreen from './svgs/UserGreen.svg';
@@ -86,8 +85,7 @@ import { ReactComponent as BotLargeComponent } from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
 import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
-import UploadFileLarge from './svgs/upload_file_large.svg';
-import { ReactComponent as UploadFileLargeComponent } from './svgs/upload_file_large.svg';
+import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
@@ -191,7 +189,6 @@ export const SVGS = {
   Details: Details,
   OtherInfoGreen: OtherInfoGreen,
   OtherInfo: OtherInfo,
-  SortIcon: SortIcon,
   Default: Default,
   HoverActive: HoverActive,
   UserGreen: UserGreen,
@@ -233,7 +230,6 @@ export const SVGS = {
   CheckCircleIconPrimary: checkCircleIcon,
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
-  UploadFileLargeComponent,
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,

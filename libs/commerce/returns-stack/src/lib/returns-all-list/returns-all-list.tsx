@@ -181,7 +181,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

@@ -175,7 +175,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

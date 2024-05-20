@@ -8,6 +8,7 @@ import {
   LoadingSpinner,
   Theme,
   CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -668,7 +669,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );

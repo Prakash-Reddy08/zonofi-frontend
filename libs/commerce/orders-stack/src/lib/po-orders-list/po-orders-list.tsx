@@ -12,6 +12,7 @@ import {
   AllInclusiveTable,
   ThemeContext,
   OrderStatusTags,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -160,7 +161,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

@@ -6,6 +6,7 @@ import {
   OrderStatusTags,
   ProductQuantityInfo,
   CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { TouchableOpacity, View, Image, Text } from 'react-native';
 import {
@@ -58,7 +59,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

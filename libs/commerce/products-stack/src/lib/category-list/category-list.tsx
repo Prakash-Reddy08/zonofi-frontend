@@ -27,6 +27,7 @@ import {
   colors,
   fontConfig,
   WarningModal,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -266,7 +267,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const CreateAndEditCategoryPopup = ({ item, isEdit, defaultOpen }) => {

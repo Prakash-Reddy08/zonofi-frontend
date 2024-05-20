@@ -234,7 +234,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

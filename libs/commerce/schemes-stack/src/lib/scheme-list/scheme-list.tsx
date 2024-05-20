@@ -308,7 +308,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     onOpenDrawer,
     checkboxData
   );

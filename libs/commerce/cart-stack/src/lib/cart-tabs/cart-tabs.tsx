@@ -72,7 +72,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLargeComponent,
+          icon: SVGS.UploadFileLarge,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
@@ -91,7 +91,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLargeComponent,
+          icon: SVGS.UploadFileLarge,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
