@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   dispatch,
@@ -7,17 +8,26 @@ import {
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import {
+  ConversationModalGroup,
+  ConversationModalRef,
   MessageInput,
   MessageList,
   TopHeader,
+  WarningModal,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {
+  const ref = React.useRef<ConversationModalRef>(null);
+
+  const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
+    delete: () => ref?.current?.onDeleteMessage(),
+  };
+
   const channel = getCurrentChannel(store.getState());
   const {
     channelName,
@@ -47,24 +57,27 @@ export const ConversationScreen: React.FC = () => {
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
-      ]}
-    >
-      <TopHeader
-        headerText={channelName}
-        subHeaderText={subHeaderText}
-        onGoBack={onGoBack}
-      />
+    <>
+      <View
+        style={[
+          globalStyles.flex1,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        <TopHeader
+          headerText={channelName}
+          subHeaderText={subHeaderText}
+          onGoBack={onGoBack}
+        />
 
-      <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
-        <MessageList />
+        <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
+          <MessageList onMessageActionPress={onMessageActionPress} />
+        </View>
+        <MessageInput hidden={!canType} />
       </View>
-      <MessageInput hidden={!canType} />
-    </View>
+      <ConversationModalGroup ref={ref} />
+    </>
   );
 };

@@ -1,11 +1,11 @@
 import {
+  ListInputItem,
   ListInputItemOptions,
   dispatch,
   getFilters,
   updateListInputItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ListInputItem } from '../types';
 import { CheckBoxItem } from '../common';
 
 interface FilterListCheckBoxItemProps {

@@ -14,7 +14,7 @@ import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
-import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MessageActionKeys, isOwnMessage } from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
@@ -32,6 +32,7 @@ interface Props {
   isReply?: boolean;
   onScrollToReplyMessage: (index: number) => void;
   allMessages: (string | MessageEnvelope)[];
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
 
 export const DisplayMessage: React.FC<Props> = ({
@@ -39,6 +40,7 @@ export const DisplayMessage: React.FC<Props> = ({
   isReply,
   onScrollToReplyMessage,
   allMessages,
+  onMessageActionPress,
 }) => {
   const initialText = messageEnvelope.message?.text || '';
 
@@ -46,13 +48,11 @@ export const DisplayMessage: React.FC<Props> = ({
   // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const fname = message?.user?.fName || '';
-  const data = message.data;
-  const messageType = message.type;
-  const isOwn = isOwnMessage(message.sId, currentChannel);
+  const { user, data, type: messageType, sId, media, rFor } = message || {};
+  const fname = user?.fName || '';
+  const isOwn = isOwnMessage(sId, currentChannel);
   // const isReply = false;
-  const msgMedia = message?.media || [];
-  const rFor = message.rFor;
+  const msgMedia = media || [];
 
   // To Do
   const onProductDetails = (id: string) => {
@@ -69,7 +69,9 @@ export const DisplayMessage: React.FC<Props> = ({
   }, [allMessages, rFor]);
 
   const replyForMessage: MessageEnvelope | undefined =
-    replyForMessageIndex !== -1 ? allMessages[replyForMessageIndex] : undefined;
+    replyForMessageIndex !== -1
+      ? (allMessages[replyForMessageIndex] as MessageEnvelope)
+      : undefined;
 
   const onPressReplyMessage = () => {
     if (replyForMessageIndex !== -1) {
@@ -244,12 +246,16 @@ export const DisplayMessage: React.FC<Props> = ({
     // ),
   };
 
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  if (deleted) return null;
+
   return (
     <MessageItem
       children={getMessageContents()}
       envelope={messageEnvelope}
       replyMessageEnvelope={replyForMessage}
       onPressReplyMessage={onPressReplyMessage}
+      onMessageActionPress={onMessageActionPress}
     />
   );
 };
