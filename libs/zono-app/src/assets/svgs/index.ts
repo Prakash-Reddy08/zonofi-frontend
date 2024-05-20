@@ -195,8 +195,20 @@ import Forward from './forward.svg';
 import Pin from './pin.svg';
 import Reply from './reply.svg';
 import Star from './star.svg';
+import InfoIcon from './Group_378071.svg';
+import OrderIcon from './Group 378686.svg';
+import InovoiceThread from './Invoices-thread-detail.svg';
+import PaymentsThread from './payments-thread-detail.svg';
+import MediaThread from './media-thread.svg';
+import StarThread from './star-thread.svg';
 
 export const SVGS = {
+  InfoIcon: InfoIcon,
+  OrderIcon: OrderIcon,
+  MediaThread: MediaThread,
+  StarThread: StarThread,
+  PaymentsThread: PaymentsThread,
+  InovoiceThread: InovoiceThread,
   SpeedoMeter: SpeedoMeter,
   LendMoney: LendMoney,
   OpeningBalance: OpeningBalance,

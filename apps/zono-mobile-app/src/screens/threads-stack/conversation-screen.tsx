@@ -5,7 +5,13 @@ import {
   store,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { MessageList, TopHeader, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  MessageList,
+  TopHeader,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {
@@ -24,6 +30,8 @@ export const ConversationScreen: React.FC = () => {
         headerText={channelName}
         subHeaderText={subHeaderText}
         onGoBack={onGoBack}
+        showInfoIcon={true}
+        onClikInfoIcon={() => navigation.navigate(ZONOAPPROUTES.Thread_Details)}
       />
 
       <View
