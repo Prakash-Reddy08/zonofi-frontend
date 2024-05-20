@@ -30,9 +30,13 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
       }
     }
     if (svgElement && colors?.fill) {
-      const pathElement = svgElement.querySelector('path');
-      if (!pathElement) return;
-      pathElement.setAttribute('fill', colors?.fill);
+      const pathElements = svgElement.querySelectorAll('path');
+      if (!pathElements || pathElements?.length === 0) return;
+      pathElements?.forEach((pathElement) => {
+        if (colors?.fill) {
+          pathElement.setAttribute('fill', colors?.fill);
+        }
+      });
     }
   }, [colors?.fill]);
 
