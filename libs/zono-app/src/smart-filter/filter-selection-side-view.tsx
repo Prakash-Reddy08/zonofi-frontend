@@ -29,7 +29,7 @@ export const FilterSelectionSideView: React.FC<
 }) => {
   const filterInputs = getFilters(store.getState());
   const sanitizedListInputOptions = listInputItemOptions?.filter((val) => {
-    return !_.isUndefined(filterInputs.listInputItem[val]);
+    return !_.isUndefined(filterInputs.listInputItem?.[val]);
   });
   const totalFilterOptions = [
     ...(stringInputItemOptions ?? []),
