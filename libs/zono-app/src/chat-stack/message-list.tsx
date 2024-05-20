@@ -1,22 +1,24 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  MessageActionKeys,
   displayDateTime,
   groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
-import React, { Ref, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
-import { ConversationModalRef } from '../types';
 
 interface MessageListProps {
-  modalRef: Ref<ConversationModalRef>;
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
 
-export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
+export const MessageList: React.FC<MessageListProps> = ({
+  onMessageActionPress,
+}) => {
   const {
     channel,
     fetchHistory,
@@ -123,10 +125,9 @@ export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
       return (
         <DisplayMessage
           messageEnvelope={item}
-          index={index}
-          modalRef={modalRef}
           onScrollToReplyMessage={onScrollToReplyMessage}
           allMessages={groupedMessages}
+          onMessageActionPress={onMessageActionPress}
         />
       );
     }

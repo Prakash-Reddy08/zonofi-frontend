@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   dispatch,
@@ -22,6 +23,10 @@ import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
+
+  const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
+    delete: () => ref?.current?.onDeleteMessage(),
+  };
 
   const channel = getCurrentChannel(store.getState());
   const {
@@ -68,7 +73,7 @@ export const ConversationScreen: React.FC = () => {
         />
 
         <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
-          <MessageList modalRef={ref} />
+          <MessageList onMessageActionPress={onMessageActionPress} />
         </View>
         <MessageInput hidden={!canType} />
       </View>

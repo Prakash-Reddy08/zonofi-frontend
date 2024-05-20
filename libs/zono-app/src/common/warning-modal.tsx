@@ -16,17 +16,24 @@ import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 
 interface WarningModalProps {
-  content: { text: string; highlight?: boolean }[];
+  content: string;
   isLoading?: boolean;
   primaryButtonOnPress: () => void;
   cancelButtonOnPress: () => void;
-  //   onClose: () => void;
+  cancelButtonText?: string;
+  primaryButtonText: string;
 }
 
 export const WarningModal = forwardRef(
   (props: WarningModalProps, ref: Ref<BottomSheetModal>) => {
-    const { content, isLoading, primaryButtonOnPress, cancelButtonOnPress } =
-      props;
+    const {
+      content,
+      isLoading,
+      primaryButtonOnPress,
+      cancelButtonOnPress,
+      cancelButtonText = Strings.CANCEL,
+      primaryButtonText,
+    } = props;
     const snapPoints = React.useMemo(() => ['45%', '70%'], []);
 
     return (
@@ -82,26 +89,10 @@ export const WarningModal = forwardRef(
                 style={[
                   globalStyles.poppinMedium14,
                   globalStyles.textAlignCenter,
-                  { color: colors['lightTheme'].grey },
+                  { color: colors['lightTheme'].black },
                 ]}
               >
-                {content.map((val) => {
-                  if (val.highlight) {
-                    return (
-                      <Text
-                        style={[
-                          {
-                            color: colors['lightTheme'].black,
-                          },
-                        ]}
-                      >
-                        {` ${val.text} `}
-                      </Text>
-                    );
-                  } else {
-                    return val.text;
-                  }
-                })}
+                {content}
               </Text>
             </View>
           </View>
@@ -119,7 +110,7 @@ export const WarningModal = forwardRef(
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                Cancel
+                {cancelButtonText}
               </Text>
             </TouchableOpacity>
             <Divider style={[globalStyles.verticalDivider]} />
@@ -143,7 +134,7 @@ export const WarningModal = forwardRef(
                     },
                   ]}
                 >
-                  {'Delete'}
+                  {primaryButtonText}
                 </Text>
               )}
             </TouchableOpacity>

@@ -14,7 +14,7 @@ import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
-import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MessageActionKeys, isOwnMessage } from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
@@ -32,6 +32,7 @@ interface Props {
   isReply?: boolean;
   onScrollToReplyMessage: (index: number) => void;
   allMessages: (string | MessageEnvelope)[];
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
 
 export const DisplayMessage: React.FC<Props> = ({
@@ -39,6 +40,7 @@ export const DisplayMessage: React.FC<Props> = ({
   isReply,
   onScrollToReplyMessage,
   allMessages,
+  onMessageActionPress,
 }) => {
   const initialText = messageEnvelope.message?.text || '';
 
@@ -253,6 +255,7 @@ export const DisplayMessage: React.FC<Props> = ({
       envelope={messageEnvelope}
       replyMessageEnvelope={replyForMessage}
       onPressReplyMessage={onPressReplyMessage}
+      onMessageActionPress={onMessageActionPress}
     />
   );
 };

@@ -4,42 +4,39 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   store,
+  updateDeleteMessage,
   updateReplyingToMessage,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import {
-  LayoutChangeEvent,
-  Pressable,
-  Vibration,
-  View,
-} from 'react-native';
+import { LayoutChangeEvent, Pressable, Vibration, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Avatar } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import {
   MessageActionKeys,
-  deleteMessage,
   isOwnMessage,
   useGetMessageActionsMap,
 } from '@zonofi/pubnub-common';
 import { ActionsTooltip, TooltipItem } from '../actions-tooltip';
-import { usePubNub } from 'pubnub-react';
+
 interface MessageItemProps {
   children: JSX.Element;
   envelope: MessageEnvelope;
   replyMessageEnvelope: MessageEnvelope | undefined;
   onPressReplyMessage: () => void;
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
 
 const YOffSet = 100;
 const XOffSet = 16;
+
 export const MessageItem: React.FC<MessageItemProps> = ({
   children,
   envelope,
   replyMessageEnvelope,
   onPressReplyMessage,
+  onMessageActionPress,
 }) => {
-  const pubnub = usePubNub();
   const itemRef = React.useRef(null);
 
   const { message, channel, actions } = envelope;
@@ -106,12 +103,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
     delete: {
       icon: <SVGS.Delete />,
       onPress: () => {
-        deleteMessage(
-          pubnub,
-          envelope,
-          () => {},
-          () => {}
-        );
+        dispatch(updateDeleteMessage(envelope));
+        onMessageActionPress?.['delete'] && onMessageActionPress?.['delete']();
         onHideTooltip();
       },
       color: colors['lightTheme'].red70Opacity,

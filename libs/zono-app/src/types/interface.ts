@@ -3,7 +3,6 @@ import { PagerViewProps } from 'react-native-pager-view';
 import {
   CumulativeProduct,
   InviteDetails,
-  MessageEnvelope,
   POLineData,
   Principal,
 } from '@zonofi/seller-rtk-store';
@@ -175,6 +174,5 @@ export interface DatePickerState {
 }
 
 export interface ConversationModalRef {
-  envelope: MessageEnvelope;
   onDeleteMessage: () => void;
 }
