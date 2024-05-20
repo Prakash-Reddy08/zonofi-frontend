@@ -142,7 +142,14 @@ export const ThreadsScreen: React.FC<
           key="3"
           style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
         >
-          <Text>Group threads Coming Soon</Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium18,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {Strings.EMPTY_GROUP_THREAD_TEXT}
+          </Text>
         </View>
       </PagerView>
       <FeedsModal

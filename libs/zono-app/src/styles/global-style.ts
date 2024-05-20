@@ -177,6 +177,10 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
   },
+  alCentJcCenter: {
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
   flexWrap: {
     flexWrap: 'wrap',
   },
@@ -319,6 +323,7 @@ export const globalStyles = StyleSheet.create({
   mR20: {
     marginRight: 20,
   },
+  m2: { margin: 2 },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
@@ -1145,6 +1150,9 @@ export const globalStyles = StyleSheet.create({
   posBottom40: {
     bottom: 40,
   },
+  posBottom12: {
+    bottom: 12,
+  },
   posRight0: {
     right: 0,
   },
@@ -1242,6 +1250,15 @@ export const globalStyles = StyleSheet.create({
   tooltip: {
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
+  },
+  dotStyle: {
+    height: 7,
+    borderRadius: 4,
+    marginHorizontal: 3,
+  },
+  swiperStyle: {
+    width: '90%',
+    height: '100%',
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */

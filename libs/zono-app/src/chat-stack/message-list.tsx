@@ -36,11 +36,15 @@ export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
   } = useMessageListCore({ isZoey: false });
 
   const [loadMore, setLoadMore] = useState(false);
-
+  const flatlistRef = React.useRef<FlashList<(string | MessageEnvelope)[]>>();
   async function fetchMoreHistory() {
     await fetchHistory();
     setLoadMore(false);
   }
+
+  const onScrollToReplyMessage = React.useCallback((index: number) => {
+    flatlistRef.current?.scrollToIndex({ animated: true, index });
+  }, []);
 
   useEffect(() => {
     if (!loadMore || !initMessagesLoaded[channel]) return;
@@ -121,6 +125,8 @@ export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
           messageEnvelope={item}
           index={index}
           modalRef={modalRef}
+          onScrollToReplyMessage={onScrollToReplyMessage}
+          allMessages={groupedMessages}
         />
       );
     }
@@ -130,6 +136,7 @@ export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
     <ActivityIndicator />
   ) : (
     <FlashList
+      ref={flatlistRef}
       data={groupedMessages}
       renderItem={renderItem}
       // stickyHeaderIndices={stickyHeaderIndices}

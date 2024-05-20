@@ -168,6 +168,7 @@ const common = {
   cerulean: '#DBE9FF',
   cloudedPearl: '#F1F2F4',
   breeze: '#B6D4FF',
+  verdelite: '#986600'
 };
 
 const zonoDigitalColors = {
