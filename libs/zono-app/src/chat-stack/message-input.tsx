@@ -43,7 +43,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   );
 
   const replyToMessage = useAppSelector(getReplyingToMessage);
-  const isReplyMessageExist = !isEmpty(getReplyingToMessage);
+  const isReplyMessageExist = !isEmpty(replyToMessage);
   const handleSendClick = () => {
     sendMessage();
   };

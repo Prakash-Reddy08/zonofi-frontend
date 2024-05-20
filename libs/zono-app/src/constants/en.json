@@ -654,5 +654,6 @@
   "COPY": "Copy",
   "DELETE": "Delete",
   "ALL": "All",
-  "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon"
+  "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon",
+  "YOU": "You"
 }

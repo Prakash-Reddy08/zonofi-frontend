@@ -25,28 +25,56 @@ import {
   PriceListMessage,
   SchemeListMessage,
 } from '../list-message';
+import React from 'react';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
-  index: number;
+  isReply?: boolean;
+  onScrollToReplyMessage: (index: number) => void;
+  allMessages: (string | MessageEnvelope)[];
 }
 
-export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
+export const DisplayMessage: React.FC<Props> = ({
+  messageEnvelope,
+  isReply,
+  onScrollToReplyMessage,
+  allMessages,
+}) => {
   const initialText = messageEnvelope.message?.text || '';
 
   const { message, channel, timetoken, actions } = messageEnvelope;
+  // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
   const fname = message?.user?.fName || '';
   const data = message.data;
   const messageType = message.type;
   const isOwn = isOwnMessage(message.sId, currentChannel);
-  const isReply = false;
+  // const isReply = false;
   const msgMedia = message?.media || [];
+  const rFor = message.rFor;
 
   // To Do
   const onProductDetails = (id: string) => {
     //  open modal to show product details related to id
+  };
+
+  const replyForMessageIndex = React.useMemo(() => {
+    if (rFor) {
+      return allMessages?.findIndex(
+        (x) => typeof x !== 'string' && x?.message?._id === rFor
+      );
+    }
+    return -1;
+  }, [allMessages, rFor]);
+
+  const replyForMessage: MessageEnvelope | undefined =
+    replyForMessageIndex !== -1 ? allMessages[replyForMessageIndex] : undefined;
+
+  const onPressReplyMessage = () => {
+    if (replyForMessageIndex !== -1) {
+      onScrollToReplyMessage(replyForMessageIndex);
+    }
   };
 
   const getMessageContents = () => {
@@ -87,6 +115,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        replyMessageEnvelope={replyForMessage}
         isEdit={false}
       />
     ),
@@ -96,6 +125,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        replyMessageEnvelope={replyForMessage}
         isEdit={false}
       />
     ),
@@ -106,6 +136,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         latestTimeToken={messageTimetoken}
         fname={fname}
         isEdit={false}
+        replyMessageEnvelope={replyForMessage}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (
@@ -117,6 +148,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         latestTimeToken={messageTimetoken}
         fname={fname}
         isEdit={false}
+        replyMessageEnvelope={replyForMessage}
       />
     ),
     [MessageType.PRICE_LIST]: (
@@ -213,6 +245,11 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   };
 
   return (
-    <MessageItem children={getMessageContents()} envelope={messageEnvelope} />
+    <MessageItem
+      children={getMessageContents()}
+      envelope={messageEnvelope}
+      replyMessageEnvelope={replyForMessage}
+      onPressReplyMessage={onPressReplyMessage}
+    />
   );
 };

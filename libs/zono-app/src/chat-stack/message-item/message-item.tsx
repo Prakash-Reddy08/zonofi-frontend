@@ -7,7 +7,12 @@ import {
   updateReplyingToMessage,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { LayoutChangeEvent, Pressable, Vibration, View } from 'react-native';
+import {
+  LayoutChangeEvent,
+  Pressable,
+  Vibration,
+  View,
+} from 'react-native';
 import { SVGS } from '../../assets';
 import { Avatar } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -22,6 +27,8 @@ import { usePubNub } from 'pubnub-react';
 interface MessageItemProps {
   children: JSX.Element;
   envelope: MessageEnvelope;
+  replyMessageEnvelope: MessageEnvelope | undefined;
+  onPressReplyMessage: () => void;
 }
 
 const YOffSet = 100;
@@ -29,6 +36,8 @@ const XOffSet = 16;
 export const MessageItem: React.FC<MessageItemProps> = ({
   children,
   envelope,
+  replyMessageEnvelope,
+  onPressReplyMessage,
 }) => {
   const pubnub = usePubNub();
   const itemRef = React.useRef(null);
@@ -42,7 +51,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   ).shift() as string;
 
   const isOwn = isOwnMessage(sId, currentChannel);
-
   const [showToolTip, setShowToolTip] = React.useState(false);
   const [tooltipPosition, setTooltipPosition] = React.useState({
     y: YOffSet,
@@ -158,6 +166,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         ref={itemRef}
         onLayout={onLayoutChange}
         onLongPress={onLongPress}
+        onPress={onPressReplyMessage}
         style={[
           globalStyles.flexRow,
           globalStyles.mV4,

@@ -1,9 +1,16 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
-import { MessagePayload } from '@zonofi/seller-rtk-store';
+import {
+  MessagePayload,
+  dispatch,
+  getCurrentChannel,
+  updateReplyingToMessage,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 
 interface ReplyMessageViewProps {
   message: MessagePayload;
@@ -14,6 +21,14 @@ export const ReplyMessageView: React.FC<ReplyMessageViewProps> = ({
 }) => {
   const textMessage = message?.text;
   const fName = message?.user?.fName;
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  const onCancelReplyMessage = () => {
+    dispatch(updateReplyingToMessage());
+  };
+  
+  const isOwn = isOwnMessage(message.sId, currentChannel);
+  const title = isOwn ? Strings.YOU : fName || '-';
   return (
     <View
       style={[
@@ -37,7 +52,7 @@ export const ReplyMessageView: React.FC<ReplyMessageViewProps> = ({
             { color: colors['lightTheme'].verdelite },
           ]}
         >
-          {fName || 'N / A'}
+          {title}
         </Text>
         <Text
           numberOfLines={1}
@@ -49,7 +64,7 @@ export const ReplyMessageView: React.FC<ReplyMessageViewProps> = ({
           {textMessage || ''}
         </Text>
       </View>
-      <TouchableOpacity>
+      <TouchableOpacity onPress={onCancelReplyMessage}>
         <Icon
           name={'close'}
           type={'material-community'}
