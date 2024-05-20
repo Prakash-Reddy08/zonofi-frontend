@@ -11,6 +11,7 @@ import { ImportSourceEnum } from '../types';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface CheckoutButtonProps {
   onPress: () => void;
@@ -33,35 +34,42 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
   }, [cartData, selectedPos, currentTabIndex]);
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={[
-        globalStyles.mV8,
-        globalStyles.pV20,
-        globalStyles.mH4,
-        globalStyles.borderRd8,
-        globalStyles.alignItemsCenter,
-        globalStyles.alignSelfStretch,
-        {
-          backgroundColor: disableCheckout
-            ? colors['lightTheme'].grey25Opacity
-            : colors['lightTheme'].primary,
-        },
-      ]}
-      disabled={disableCheckout}
+    <LinearGradient
+      colors={
+        disableCheckout
+          ? [
+              colors['lightTheme'].grey25Opacity,
+              colors['lightTheme'].grey25Opacity,
+            ]
+          : Object.values(colors['lightTheme'].shadowGreenGradient)
+      }
+      start={{ x: 0, y: 1 }}
+      end={{ x: 1, y: 1 }}
+      style={[globalStyles.mV8, globalStyles.mH4, globalStyles.borderRd8]}
     >
-      <Text
+      <TouchableOpacity
+        onPress={onPress}
+        disabled={disableCheckout}
         style={[
-          globalStyles.poppinBold16,
-          {
-            color: disableCheckout
-              ? colors['lightTheme'].grey
-              : colors['lightTheme'].textTertiary,
-          },
+          globalStyles.alignSelfStretch,
+          globalStyles.alignItemsCenter,
+          globalStyles.pV20,
+          globalStyles.borderRd8,
         ]}
       >
-        {Strings.CHECK_OUT}
-      </Text>
-    </TouchableOpacity>
+        <Text
+          style={[
+            globalStyles.poppinBold16,
+            {
+              color: disableCheckout
+                ? colors['lightTheme'].grey
+                : colors['lightTheme'].textTertiary,
+            },
+          ]}
+        >
+          {Strings.CHECK_OUT}
+        </Text>
+      </TouchableOpacity>
+    </LinearGradient>
   );
 };

@@ -9,6 +9,9 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useMessageInputCore } from '@zonofi/pubnub-common';
+import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ReplyMessageView } from './reply-message-view';
+import { isEmpty } from 'lodash';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -39,6 +42,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     [disabled, isValidInputText, loader]
   );
 
+  const replyToMessage = useAppSelector(getReplyingToMessage);
+  const isReplyMessageExist = !isEmpty(replyToMessage);
   const handleSendClick = () => {
     sendMessage();
   };
@@ -55,9 +60,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   ) : (
     <View
       style={[
-        globalStyles.flexRowAlCenterJcFlexStart,
-        globalStyles.pH16,
-        globalStyles.pV16,
+        globalStyles.pB16,
+        globalStyles.pT16,
+        isReplyMessageExist && globalStyles.pT2,
         globalStyles.borderRdTop16,
         globalStyles.shadowEffect,
         {
@@ -65,68 +70,73 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         },
       ]}
     >
-      <Icon
-        type="antdesign"
-        name="pluscircle"
-        color={colors['lightTheme'].brandiesBlue}
-        size={34}
-      />
-
+      {isReplyMessageExist && <ReplyMessageView message={replyToMessage} />}
       <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.flexRowAlCenterJcFlexStart,
-          globalStyles.mH16,
-          globalStyles.pH16,
-          globalStyles.borderRd8,
-          {
-            backgroundColor: colors['lightTheme'].background,
-          },
-        ]}
+        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH16]}
       >
-        <TextInput
-          placeholder="Type your message..."
+        <Icon
+          type="antdesign"
+          name="pluscircle"
+          color={colors['lightTheme'].brandiesBlue}
+          size={34}
+        />
+
+        <View
           style={[
             globalStyles.flex1,
+            globalStyles.flexRowAlCenterJcFlexStart,
+            globalStyles.mH16,
+            globalStyles.pH16,
+            globalStyles.borderRd8,
             {
               backgroundColor: colors['lightTheme'].background,
             },
           ]}
-          onChangeText={handleInputChange}
-          value={text}
-          onKeyPress={(e) => {
-            if (e.nativeEvent.key === 'Enter') {
-              sendMessage();
-            }
-          }}
-          keyboardType="default"
-          returnKeyType="done"
-        />
-        <TouchableOpacity
-          disabled={loader || inputDisabled}
-          onPress={handleSendClick}
         >
-          {loader ? (
-            <ActivityIndicator
-              color={colors['lightTheme'].lynxBlue}
-              size={'small'}
-            />
-          ) : (
-            <SVGS.Airplane
-              style={{
-                color: inputDisabled
-                  ? colors['lightTheme'].silverSand
-                  : colors['lightTheme'].lynxBlue,
-              }}
-            />
-          )}
-        </TouchableOpacity>
-        {/* <Icon
+          <TextInput
+            placeholder="Type your message..."
+            style={[
+              globalStyles.flex1,
+              {
+                backgroundColor: colors['lightTheme'].background,
+              },
+            ]}
+            onChangeText={handleInputChange}
+            value={text}
+            onKeyPress={(e) => {
+              if (e.nativeEvent.key === 'Enter') {
+                sendMessage();
+              }
+            }}
+            keyboardType="default"
+            returnKeyType="done"
+          />
+          <TouchableOpacity
+            disabled={loader || inputDisabled}
+            onPress={handleSendClick}
+          >
+            {loader ? (
+              <ActivityIndicator
+                color={colors['lightTheme'].lynxBlue}
+                size={'small'}
+              />
+            ) : (
+              <SVGS.Airplane
+                style={{
+                  color: inputDisabled
+                    ? colors['lightTheme'].silverSand
+                    : colors['lightTheme'].lynxBlue,
+                }}
+              />
+            )}
+          </TouchableOpacity>
+          {/* <Icon
           type="font-awesome"
           name="microphone"
           color={colors['lightTheme'].textPrimaryGrey}
           size={24}
         /> */}
+        </View>
       </View>
     </View>
   );
