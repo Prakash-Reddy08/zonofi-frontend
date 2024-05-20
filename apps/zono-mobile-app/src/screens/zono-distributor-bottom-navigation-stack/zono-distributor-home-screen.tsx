@@ -175,20 +175,16 @@ export const ZonoDistributorHomeScreen: React.FC<
       globalStyles.posAbsolute,
       globalStyles.width100,
       globalStyles.flexColAlCenterJcCenter,
-      {
-        bottom: 12,
-      }]}>
-      <View style={{ flexDirection: 'row' }}>
+      globalStyles.posBottom12
+    ]}>
+      <View style={[globalStyles.flexRow]}>
         {campaigns.map((_, index) => (
           <View
             key={index}
-            style={{
+            style={[globalStyles.dotStyle, {
               width: currentIndex === index ? 18 : 7,
-              height: 7,
-              borderRadius: 4,
-              marginHorizontal: 3,
-              backgroundColor: currentIndex === index ? 'white' : 'gray'
-            }}
+              backgroundColor: currentIndex === index ? colors['lightTheme'].white : colors['lightTheme'].slategray
+            }]}
           />
         ))}
       </View>
@@ -230,12 +226,11 @@ export const ZonoDistributorHomeScreen: React.FC<
               keyExtractor={(item, index) => index.toString()}
               showsHorizontalScrollIndicator={false}
               renderItem={({ item: campaign, index }) => (
-                <View style={{
-                  width: width - 47,
-                  height: imageContainerHeight,
-                  justifyContent: 'center',
-                  alignItems: 'center'
-                }}>
+                <View style={[
+                  globalStyles.alCentJcCenter, {
+                    width: width - 47,
+                    height: imageContainerHeight
+                  }]}>
                   <TouchableOpacity
                     key={index}
                     activeOpacity={1}
@@ -243,10 +238,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       handleCampaign(campaign);
                     }}
                     disabled={campaignsRes.isError || campaignsRes.isFetching ? true : false}
-                    style={{
-                      width: '90%',
-                      height: '100%',
-                    }}
+                    style={globalStyles.swiperStyle}
                   >
                     {campaignsRes.isError || campaignsRes.isFetching ? (
                       <Skeleton
