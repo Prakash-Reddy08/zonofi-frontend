@@ -5,6 +5,7 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   ColumnConfig,

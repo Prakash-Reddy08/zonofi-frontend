@@ -6,6 +6,7 @@ import {
   colors,
   fontConfig,
   PaymentStatusCode,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';

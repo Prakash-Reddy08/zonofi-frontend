@@ -5,7 +5,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import { getDocType } from '../ledger-list/ledger-list';

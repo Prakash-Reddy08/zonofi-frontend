@@ -9,6 +9,7 @@ import {
   AllInclusiveTable,
   colors,
   LoadingSpinner,
+  SHARED_SVGS,
   textInputValidate,
   ThemeContext,
 } from '@zonofi/shared';
