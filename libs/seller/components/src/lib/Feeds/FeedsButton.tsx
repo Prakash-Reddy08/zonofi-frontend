@@ -1,4 +1,4 @@
-import { CustomSvg, HoverablePopUp, SVGComponent, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, HoverablePopUp, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import { View, StyleSheet, Text, Image } from 'react-native';
 import { SVGS } from '../Assets';
@@ -51,7 +51,7 @@ export const FeedsButton: React.FC<Props> = ({ showBorder, nativeId }) => {
             ]}
             nativeID={nativeId}
           >
-            <SVGComponent
+            <CustomSvg
               svg={
                 unreadNotifications
                   ? SVGS.NotificationUnread

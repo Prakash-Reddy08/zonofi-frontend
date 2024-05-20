@@ -242,7 +242,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         className="comms-font-size-small"
       >
         <img
-          src={SHARED_SVGS.PromotionPurple}
+          src={SHARED_SVGS.PromotionPurplePath}
           style={{
             height: 10,
             color: '#5B3EF4',
@@ -284,7 +284,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
             onClick={handleClick}
           >
             <SvgIcon
-              viewBox={SHARED_SVGS.PromotionPurple}
+              viewBox={SHARED_SVGS.PromotionPurplePath}
               color={'inherit'}
               htmlColor="#5B3EF4"
               style={{

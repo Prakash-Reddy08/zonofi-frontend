@@ -1043,7 +1043,7 @@ export const OrderDetailsScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.AcceptTick }}
+                source={{ uri: SVGS.AcceptTickPath }}
                 style={{
                   height: 100,
                   width: 100,

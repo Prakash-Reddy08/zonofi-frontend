@@ -1,65 +1,43 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import Parser from 'html-react-parser';
+import React, { useEffect, useRef } from 'react';
 
-/* eslint-disable-next-line */
-export interface CustomSvgProps {
-  svg: string;
+export interface CustomSVGProps {
+  svg: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
   colors: { fill?: string; stroke?: string };
   height?: string | number;
   width?: string | number;
 }
 
-export const CustomSvg: React.FC<CustomSvgProps> = ({
-  svg,
+export const CustomSvg: React.FC<CustomSVGProps> = ({
+  svg: ZONOSVG,
   colors,
   height,
   width,
 }) => {
-  const [svgContent, setSvgContent] = useState('');
+  const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    const fetchSvgFile = async () => {
-      try {
-        const response = await fetch(svg);
-        const svgText = await response.text();
-        setSvgContent(svgText);
-      } catch (error) {
-        console.error('Failed to fetch SVG file:', error);
+    const svgElement = svgRef.current;
+    if (svgElement) {
+      var box = svgElement.getAttribute('viewBox')!;
+      const viewBox = box.split(/\s+|,/);
+      const viewBoxWidth = viewBox[2];
+      const viewBoxHeight = viewBox[3];
+      if (width === undefined) {
+        svgElement.setAttribute('width', viewBoxWidth);
       }
-    };
-
-    fetchSvgFile();
-  }, [svg]);
-
-  const changeIconColor = (value: 'fill' | 'stroke', color: string) => {
-    let modifiedSvg = svgContent;
-    if (value === 'fill') {
-      modifiedSvg = modifiedSvg.replace(/fill="[^"]+"/g, `fill="${color}"`);
-    } else if (value === 'stroke') {
-      modifiedSvg = modifiedSvg.replace(/stroke="[^"]+"/g, `stroke="${color}"`);
+      if (height === undefined) {
+        svgElement.setAttribute('height', viewBoxHeight);
+      }
     }
-    return modifiedSvg;
-  };
+    if (svgElement && colors?.fill) {
+      const pathElement = svgElement.querySelector('path');
+      if (!pathElement) return;
+      pathElement.setAttribute('fill', colors?.fill);
+    }
+  }, [colors?.fill]);
 
-  let finalSvg = '';
-
-  if (colors.fill) {
-    finalSvg = changeIconColor('fill', colors.fill);
+  if (!ZONOSVG) {
+    return null;
   }
-  if (colors.stroke) {
-    finalSvg = changeIconColor('stroke', colors.stroke);
-  }
-
-  if (height) {
-    finalSvg = finalSvg.replace(/(height=")[^"]*(")/, `$1${height}$2`);
-  }
-  if (width) {
-    finalSvg = finalSvg.replace(/(width=")[^"]*(")/, `$1${width}$2`);
-  }
-
-  const parsedSvg = useMemo(() => Parser(finalSvg), [finalSvg]);
-
-  return <>{parsedSvg}</>;
+  return <ZONOSVG ref={svgRef} width={width} height={height} />;
 };
-
-export default CustomSvg;

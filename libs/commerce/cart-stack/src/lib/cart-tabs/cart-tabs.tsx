@@ -9,7 +9,7 @@ import {
   getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { FunctionComponent, SVGProps, useContext } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
 import './cart-tabs.css';
@@ -72,13 +72,13 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLarge,
+          icon: SVGS.UploadFileLargeComponent,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.DTERPLarge,
+          icon: SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -91,19 +91,19 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLarge,
+          icon: SVGS.UploadFileLargeComponent,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.BotLarge,
+          icon: SVGS.BotLargeComponent,
           title: 'Email Order',
           total: emailOrders,
           type: OrderImportSourceEnum.EMAIL,
         },
         {
-          icon: SVGS.DTERPLarge,
+          icon: SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -112,7 +112,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
 
   const tabButton = (
     id: OrderImportSourceEnum,
-    icon: string,
+    icon: FunctionComponent<SVGProps<SVGSVGElement>>,
     title: string,
     totalOrders?: number
   ) => {

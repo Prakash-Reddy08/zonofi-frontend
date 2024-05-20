@@ -95,4 +95,3 @@ export * from './lib/return-status-text/return-status-text';
 export * from './lib/chat-skeleton/chat-skeleton';
 export * from './lib/payment-status-tag/payment-status-tag';
 export * from './lib/multi-select-dropdown/multi-select-dropdown';
-export * from './lib/svg-component/SVGComponent';

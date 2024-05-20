@@ -5,6 +5,7 @@ import {
   ThemeContext,
   OrderStatusTags,
   ProductQuantityInfo,
+  CustomSvg,
 } from '@zonofi/shared';
 import { TouchableOpacity, View, Image, Text } from 'react-native';
 import {
@@ -197,8 +198,11 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                   )
                 }
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </TouchableOpacity>
             )}
