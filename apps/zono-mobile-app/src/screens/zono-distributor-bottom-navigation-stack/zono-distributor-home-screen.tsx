@@ -6,6 +6,8 @@ import {
   StatusBar,
   Text,
   View,
+  FlatList,
+  useWindowDimensions
 } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
@@ -52,6 +54,11 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
+  const { width } = useWindowDimensions();
+  const flatListRef = React.useRef(null);
+  const scrollInterval = React.useRef(null);
+  const scrollIndex = React.useRef(0);
+  const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [products, setProducts] = React.useState<Product[]>();
@@ -152,6 +159,38 @@ export const ZonoDistributorHomeScreen: React.FC<
     }
   }, [campaignsRes]);
 
+  React.useEffect(() => {
+    if (!campaignsRes.isError && !campaignsRes.isFetching && campaigns.length > 1) {
+      scrollInterval.current = setInterval(() => {
+        scrollIndex.current = (scrollIndex.current + 1) % campaigns.length;
+        flatListRef.current.scrollToIndex({ index: scrollIndex.current, animated: true });
+      }, 3000);
+
+      return () => clearInterval(scrollInterval.current);
+    }
+  }, [campaignsRes, campaigns]);
+
+  const renderDots = () => (
+    <View style={[
+      globalStyles.posAbsolute,
+      globalStyles.width100,
+      globalStyles.flexColAlCenterJcCenter,
+      globalStyles.posBottom12
+    ]}>
+      <View style={[globalStyles.flexRow]}>
+        {campaigns.map((_, index) => (
+          <View
+            key={index}
+            style={[globalStyles.dotStyle, {
+              width: currentIndex === index ? 18 : 7,
+              backgroundColor: currentIndex === index ? colors['lightTheme'].white : colors['lightTheme'].slategray
+            }]}
+          />
+        ))}
+      </View>
+    </View>
+  );
+
   return (
     <>
       <TopHeader
@@ -177,21 +216,31 @@ export const ZonoDistributorHomeScreen: React.FC<
         ]}
       >
         {isShowCampaign && (
-          <View style={{ height: imageContainerHeight + 30 }}>
-            <ScrollView
+          <View style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}>
+            <FlatList
+              ref={flatListRef}
               horizontal
-              style={[
-                {
-                  padding: 16,
-                },
-              ]}
+              bounces={false}
+              pagingEnabled
+              data={campaignsRes.isError || campaignsRes.isFetching ? Array(2).fill(0) : campaigns}
+              keyExtractor={(item, index) => index.toString()}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, paddingRight: 26 }}
-            >
-              {campaignsRes.isError || campaignsRes.isFetching
-                ? Array(2)
-                    .fill(0)
-                    .map((_, index) => (
+              renderItem={({ item: campaign, index }) => (
+                <View style={[
+                  globalStyles.alCentJcCenter, {
+                    width: width - 47,
+                    height: imageContainerHeight
+                  }]}>
+                  <TouchableOpacity
+                    key={index}
+                    activeOpacity={1}
+                    onPress={() => {
+                      handleCampaign(campaign);
+                    }}
+                    disabled={campaignsRes.isError || campaignsRes.isFetching ? true : false}
+                    style={globalStyles.swiperStyle}
+                  >
+                    {campaignsRes.isError || campaignsRes.isFetching ? (
                       <Skeleton
                         key={index}
                         width={IMAGE_DIMENTION}
@@ -206,15 +255,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                           backgroundColor: colors['lightTheme'].grey50Opacity,
                         }}
                       />
-                    ))
-                : campaigns?.map((campaign, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      activeOpacity={1}
-                      onPress={() => {
-                        handleCampaign(campaign);
-                      }}
-                    >
+                    ) : (
                       <Image
                         onLayout={handleImageLayout}
                         key={index}
@@ -228,11 +269,20 @@ export const ZonoDistributorHomeScreen: React.FC<
                         ]}
                         resizeMode="contain"
                       />
-                    </TouchableOpacity>
-                  ))}
-            </ScrollView>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
+              onScroll={(e) => {
+                const contentOffsetX = e.nativeEvent.contentOffset.x;
+                const currentIndex = Math.round(contentOffsetX / IMAGE_DIMENTION);
+                setCurrentIndex(currentIndex);
+              }}
+            />
+            {!campaignsRes.isError && !campaignsRes.isFetching && renderDots()}
           </View>
         )}
+
         {isShowProducts && (
           <>
             <Text
@@ -258,26 +308,26 @@ export const ZonoDistributorHomeScreen: React.FC<
             >
               {allProductsRes.isLoading
                 ? Array(5)
-                    .fill(0)
-                    .map((_, index) => (
-                      <Skeleton
-                        key={index}
-                        width={IMAGE_DIMENTION * 0.4}
-                        height={IMAGE_DIMENTION * 0.5}
-                        style={[
-                          globalStyles.borderRd16,
-                          {
-                            backgroundColor: colors['lightTheme'].grey25Opacity,
-                          },
-                        ]}
-                        skeletonStyle={{
-                          backgroundColor: colors['lightTheme'].grey50Opacity,
-                        }}
-                      />
-                    ))
+                  .fill(0)
+                  .map((_, index) => (
+                    <Skeleton
+                      key={index}
+                      width={IMAGE_DIMENTION * 0.4}
+                      height={IMAGE_DIMENTION * 0.5}
+                      style={[
+                        globalStyles.borderRd16,
+                        {
+                          backgroundColor: colors['lightTheme'].grey25Opacity,
+                        },
+                      ]}
+                      skeletonStyle={{
+                        backgroundColor: colors['lightTheme'].grey50Opacity,
+                      }}
+                    />
+                  ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                    <NewProductCard key={index} product={product} />
-                  ))}
+                  <NewProductCard key={index} product={product} />
+                ))}
             </ScrollView>
           </>
         )}

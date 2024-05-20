@@ -171,13 +171,13 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     if (inputRef.current.getTextValue()) {
       inputIsMobileNumber
         ? post({
-            authChannel: 'mobile',
-            mobile: `091${inputRef.current.getTextValue().toString()}`,
-          })
+          authChannel: 'mobile',
+          mobile: `091${inputRef.current.getTextValue().toString()}`,
+        })
         : post({
-            authChannel: 'email',
-            email: inputRef.current.getTextValue(),
-          });
+          authChannel: 'email',
+          email: inputRef.current.getTextValue(),
+        });
     }
   };
 
@@ -225,7 +225,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
         <SVGS.LogoWithName height={70} width={110} />
       </View>
-      <View style={[globalStyles.alignSelfFlexStart]}>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB80]}>
         <Text
           style={[
             globalStyles.ttHovesBold24,
@@ -341,8 +341,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         containerStyle={[
           globalStyles.alignItemsCenter,
           globalStyles.borderRd10,
-          globalStyles.pV16,
-          globalStyles.mT80,
+          globalStyles.pV16
         ]}
       />
       <PoweredBy />
