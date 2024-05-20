@@ -3,6 +3,8 @@ import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
   CustomPopUp,
+  CustomSvg,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
@@ -162,8 +164,11 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
                   updateEditableData('deleteLine', item?.productVariantId, item)
                 }
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </TouchableOpacity>
             </View>
@@ -177,7 +182,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }
   );

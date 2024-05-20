@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import {
   AllInclusiveTable,
   ReturnOrderLineStatusEnum,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
@@ -234,7 +235,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

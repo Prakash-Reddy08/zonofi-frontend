@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Modal, View, Text, Image, StyleSheet, ScrollView } from 'react-native';
 import Drawer from 'react-modern-drawer';
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   useGetOrdersLogsMutation,
   getWorkspaceId,
@@ -202,10 +202,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
       ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Image
-          source={{ uri: SVGS.TimeLine }}
-          style={{ height: 30, width: 30, marginRight: 8 }}
-        />
+        <CustomSvg svg={SVGS.TimeLine} height={30} width={30} colors={{}} />
         <Text
           style={{
             fontFamily: theme.fontConfig.bold.fontFamily,
