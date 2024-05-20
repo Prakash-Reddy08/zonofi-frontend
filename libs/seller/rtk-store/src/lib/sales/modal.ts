@@ -29,11 +29,11 @@ export interface SalesLeaderBoardReq {
 }
 
 export interface SalesLeaderBoardRes {
-  leaderboard: Leaderboard[];
+  leaderboard: SalesLeaderboard[];
   teamMember: TeamMember;
 }
 
-interface Leaderboard {
+export interface SalesLeaderboard {
   salesTeamMemberId: string;
   totalValue: string;
   position: number;

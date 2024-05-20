@@ -140,4 +140,5 @@ export enum RecentSearchTypes {
   LEDGER = 'ledger',
   Invoice = 'invoice',
   CUTOMERS = 'customers',
+  CHECKIN = 'checkin'
 }

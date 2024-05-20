@@ -1,4 +1,5 @@
 import {
+  SalesLeaderboard,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -6,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
+import { StyleProp, Text, TouchableOpacity, View, ViewStyle, FlatList, RefreshControl } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
@@ -16,40 +17,72 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { camelCase, startCase } from 'lodash';
+import Icon from 'react-native-easy-icon';
+import {
+  usePagination,
+} from '@zonofi/zono-app';
+import _ from 'lodash';
+
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-interface Props {}
+interface Props { }
 
 const mockSalesboardData = [
   {
     name: 'Vijay Sharan',
-    value: getCalculatedAmount('656000'),
-    position: 1,
+    value: '5000',
+    position: 4,
   },
   {
     name: 'Abhay Khanna',
-    value: getCalculatedAmount('594000'),
-    position: 2,
+    value: '4400',
+    position: 5,
   },
   {
     name: 'Bablu Mehta',
-    value: getCalculatedAmount('576000'),
-    position: 3,
+    value: '3600',
+    position: 6,
+  },
+  {
+    name: 'Abhay Khanna',
+    value: '3000',
+    position: 7,
   },
   {
     name: 'Dinesh Goyal',
-    value: getCalculatedAmount('238000'),
+    value: '2800',
+    position: 8,
+  },
+  {
+    name: 'Dinesh Goyal',
+    value: '2500',
+    position: 9,
+  },
+  {
+    name: 'Dinesh Goyal',
+    value: '2380',
     position: 12,
+  },
+  {
+    name: 'Abhay Khanna',
+    value: '2000',
+    position: 14,
   },
 ];
 
 export const SalesLeaderBoard: React.FC<Props> = () => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
 
+  const [salesLeaderboard, setsalesLeaderBoardRes] = React.useState<SalesLeaderboard[]>([])
+
+  const [openViewAll, setViewAll] = React.useState(false)
   const [openDateRange, setOpenDateRange] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
@@ -57,6 +90,13 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
     startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -80,10 +120,66 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
       endDate: moment(dateRange.endDate).format().toString(),
       teamMemberId: customerId,
       sellerWorkspaceId,
-      pageNo: 1,
-      pageSize: 3,
+      pageNo: pageNo,
+      pageSize: 10,
     });
   }, [dateRange]);
+
+  React.useEffect(() => {
+    if (!config.loading && !config.paginatedLoading && salesLeaderBoardRes?.data) {
+      if (pageNo === 1) {
+        setsalesLeaderBoardRes(salesLeaderBoardRes?.data?.leaderboard);
+      } else {
+        setsalesLeaderBoardRes((prevData) => [
+          ...prevData,
+          ...(salesLeaderBoardRes?.data?.leaderboard || []),
+        ]);
+      }
+    }
+  }, [salesLeaderBoardRes, config]);
+
+  React.useEffect(() => {
+    paginate(salesLeaderBoardRes, salesLeaderBoardRes?.data?.leaderboard, () => { });
+  }, [salesLeaderBoardRes]);
+
+  const handleEndReached = () => {
+    if (!_.isEmpty(salesLeaderBoardRes?.data?.leaderboard)) {
+      nextPage();
+    }
+  };
+
+  React.useEffect(() => {
+    if (refreshing) {
+      resetPageNo();
+    }
+  }, [refreshing]);
+
+  const renderItem = ({ item, index }) => (
+    <View
+      style={[
+        globalStyles.flexRowAlCenter,
+        globalStyles.pH20,
+        globalStyles.pV12,
+        globalStyles.gap6,
+        index === mockSalesboardData.length - 1 && globalStyles.bottomBorderR16,
+        { backgroundColor: '#BEEBFC' },
+      ]}
+    >
+      <StarView value={item?.position} />
+      <Avatar
+        title={item?.name}
+        labelStyles={[globalStyles.ttHovesDemiBold16]}
+      />
+      <View style={globalStyles.gap4}>
+        <Text style={[globalStyles.ttHovesMedium14, { color: '#091E42' }]}>
+          {startCase(camelCase(item?.name || ''))}
+        </Text>
+        <Text style={[globalStyles.ttHovesMedium12, { color: '#091E42' }]}>
+          {getCalculatedAmount(String(Number(item?.value || '0') / 100))}
+        </Text>
+      </View>
+    </View>
+  );
 
   return (
     <View>
@@ -125,7 +221,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
               shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
             />
           ) : (
-            salesLeaderBoardRes.data?.leaderboard
+            salesLeaderboard
               ?.slice(0, 3)
               .map((data, index) => (
                 <View key={index} style={[globalStyles.gap24]}>
@@ -171,9 +267,9 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH16,
+            globalStyles.pH20,
             globalStyles.pV12,
-            globalStyles.bottomBorderR16,
+            !openViewAll && globalStyles.bottomBorderR16,
             { backgroundColor: '#00445D' },
           ]}
         >
@@ -210,24 +306,43 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
               </Text>
             </View>
           </View>
-          {/* <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].orange },
-              ]}
-            >
-              {Strings.VIEW_ALL}
-            </Text>
-            <Icon
-              type={'antdesign'}
-              name={'right'}
-              color={colors['lightTheme'].orange}
-              size={18}
-            />
-          </View> */}
+          {
+            //  salesLeaderboard.length > 3 &&
+            <TouchableOpacity
+              onPress={() => setViewAll(!openViewAll)}
+              style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].orange },
+                ]}
+              >
+                {openViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+              </Text>
+              <Icon
+                type={'antdesign'}
+                name={openViewAll ? 'up' : 'right'}
+                color={colors['lightTheme'].orange}
+                size={17}
+              />
+            </TouchableOpacity>
+          }
         </View>
       )}
+
+      {openViewAll && (
+        <FlatList
+          data={mockSalesboardData}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => index.toString()}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.5}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        />
+      )
+      }
     </View>
   );
 };

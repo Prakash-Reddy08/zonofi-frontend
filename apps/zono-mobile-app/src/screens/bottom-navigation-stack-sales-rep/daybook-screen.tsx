@@ -123,7 +123,7 @@ export const DayBookScreen: React.FC<
   const SecondRoute = (props) => (
     // <TrackPOView navigate={navigateToPODetails} dateRange={dateRange} />
     <CheckInsView
-      navigate={(id) => {}}
+      navigate={(id) => { }}
       paddingTop={props?.absoluteHeaderHeight}
       headerTransparentOnScroll={headerTransparentOnScroll}
       dateRange={dateRange}
@@ -174,7 +174,7 @@ export const DayBookScreen: React.FC<
         headerProps={{
           headerText: Strings.DAYBOOK,
           showFilter: currentTabIndex === 0,
-          showSearch: currentTabIndex === 0,
+          showSearch: true,
           showCalender: true,
           showMenuDrawer: true,
           subHeaderText: userName,
@@ -183,15 +183,14 @@ export const DayBookScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />
-      {currentTabIndex === 0 && (
-        <OrdersScreenSearchModal
-          ref={ordersScreenSearchFilterBottomSheetModalRef}
-          navigateToOrderDetails={navigateToOrderDetails}
-          navigateToPoDetails={navigateToPODetails}
-          placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
-          parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-        />
-      )}
+      <OrdersScreenSearchModal
+        ref={ordersScreenSearchFilterBottomSheetModalRef}
+        navigateToOrderDetails={navigateToOrderDetails}
+        navigateToPoDetails={navigateToPODetails}
+        placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
+        parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+        type={currentTabIndex === 1 && 'Checkin'}
+      />
       {currentTabIndex === 0 && (
         <RNSmartFilter
           ref={filterModalRef}

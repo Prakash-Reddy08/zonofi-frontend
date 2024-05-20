@@ -7,19 +7,21 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OrdersSearchView } from './orders-search-view';
 import { TrackPOSearchView } from './track-po-search-view';
+import { CheckInSearchView } from './checkin-search-view';
 
 interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: number) => void;
   navigateToPoDetails: (id: string) => void;
   placeholderText: string;
   parentScreenType?: string;
+  type?: string
 }
 
 export const OrdersScreenSearchModal = forwardRef(
@@ -29,6 +31,7 @@ export const OrdersScreenSearchModal = forwardRef(
       navigateToPoDetails,
       placeholderText,
       parentScreenType,
+      type
     } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
@@ -37,6 +40,7 @@ export const OrdersScreenSearchModal = forwardRef(
       ZONOAPPROUTES.ORDERS_SCREEN
     ];
 
+    console.log('currentIndex----->', currentIndex)
     const closeModal = () => {
       ref?.current?.close();
     };
@@ -63,7 +67,9 @@ export const OrdersScreenSearchModal = forwardRef(
               dispatch(updateSearchKey(''));
               closeModal();
             }}
-            recentSearchType={RecentSearchTypes.ORDERS}
+            recentSearchType={type === 'Checkin'
+              ? RecentSearchTypes.CHECKIN
+              : RecentSearchTypes.ORDERS}
             placeholder={placeholderText}
           />
         </View>
@@ -77,12 +83,19 @@ export const OrdersScreenSearchModal = forwardRef(
             parentScreenType={parentScreenType}
           />
         ) : (
-          <TrackPOSearchView
-            navigateToPODetails={(id) => {
-              closeModal();
-              navigateToPoDetails(id);
-            }}
-          />
+          type === 'Checkin' ?
+            <CheckInSearchView
+              recentSearchType={RecentSearchTypes.CHECKIN}
+              // isLoading={undefined} 
+              recordsFound={0}
+            />
+            :
+            <TrackPOSearchView
+              navigateToPODetails={(id) => {
+                closeModal();
+                navigateToPoDetails(id);
+              }}
+            />
         )}
       </BottomSheetModalWrapper>
     );
