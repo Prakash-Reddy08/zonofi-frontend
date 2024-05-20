@@ -155,6 +155,7 @@ export interface ChannelDetails {
 }
 
 export interface ChannelCustomer {
+  name?: string;
   inviteId: string;
   distributorCode?: string;
   companyName?: string;
@@ -230,4 +231,3 @@ interface LogZoAIActionsRequestBody {
   entityName: 'order' | 'invoice';
   entityIds?: number[] | string[];
 }
-

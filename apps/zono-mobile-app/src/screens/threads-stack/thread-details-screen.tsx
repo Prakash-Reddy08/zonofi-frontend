@@ -5,19 +5,73 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Avatar } from '@zonofi/zono-app';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Divider } from 'react-native-paper';
+import {
+  getCurrentChannelId,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const ThreadDetails: React.FC = () => {
   const navigation = useNavigation();
+  const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
+  const channelId = useAppSelector(getCurrentChannelId);
+  const workSpaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkSpaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  ).principalWorkspaceId;
 
+  //doing api call for the thread details
+  useEffect(() => {
+    getChannelDetails({
+      workspaceId: workSpaceId,
+      channelId: channelId,
+      sellerWorkspaceId: sellerWorkSpaceId,
+    });
+  }, [channelId]);
+
+  // creating Customer response for the UI
+  const customerObj =
+    response.data?.customers?.map((customer) => ({
+      leftIcon: (
+        <Avatar
+          size={42}
+          title={customer.companyName}
+          styles={{ marginHorizontal: 0 }}
+        />
+      ),
+      descText: customer.companyName || 'NA',
+      subDescText: customer.name,
+      onPress: () => undefined,
+    })) || [];
+
+  // createing a response for the UI
+  const teamMemberObj =
+    response.data?.teamMembers?.map((teamMember) => ({
+      leftIcon: (
+        <Avatar
+          size={42}
+          title={teamMember.employeeName}
+          styles={{ marginHorizontal: 0 }}
+        />
+      ),
+      descText: teamMember.employeeName || 'NA',
+      subDescText: teamMember.role ? teamMember.role : 'Member',
+      onPress: () => undefined,
+    })) || [];
+
+  //on Click of goBack
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
+  // TransactionDetails Object
   const TransactionDetailsObj = [
     {
       leftIcon: <SVGS.OrderIcon />,
@@ -39,6 +93,7 @@ export const ThreadDetails: React.FC = () => {
     },
   ];
 
+  // Media details obj
   const MediaDetailObj = [
     {
       leftIcon: <SVGS.MediaThread />,
@@ -54,6 +109,7 @@ export const ThreadDetails: React.FC = () => {
     },
   ];
 
+  // Contact details obj
   const ContactDetails = [
     {
       leftIcon: (
@@ -88,6 +144,8 @@ export const ThreadDetails: React.FC = () => {
       showRightIcon: false,
       onPress: () => console.log('Invite members via link'),
     },
+    ...customerObj,
+    ...teamMemberObj,
   ];
 
   const LeaveThreadItemObj = [
@@ -146,7 +204,7 @@ export const ThreadDetails: React.FC = () => {
               },
             ]}
           >
-            Apple Pharmaceuticals
+            {response.data?.channelName}
           </Text>
           <Text
             style={[
@@ -157,7 +215,9 @@ export const ThreadDetails: React.FC = () => {
               },
             ]}
           >
-            48578URU8374 • 12 Members
+            {response.data?.customers.length +
+              response.data?.teamMembers.length}{' '}
+            Members
           </Text>
         </View>
         <View style={styles.container}>{ItemFun(TransactionDetailsObj)}</View>
