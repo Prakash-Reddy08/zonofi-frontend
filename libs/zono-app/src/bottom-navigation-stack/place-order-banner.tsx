@@ -41,7 +41,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.headDivisions
+    ListInputItemOptions.headDivision
   );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(

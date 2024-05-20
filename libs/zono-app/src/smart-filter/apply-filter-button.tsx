@@ -30,17 +30,16 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 
   const selectedListItemCount = React.useMemo(() => {
     const val =
-      Object.values(filterState.listInputItem as ListInputItem)?.reduce?.(
-        (acc, listItems: InputItem[]) => {
-          if (listItems) {
-            acc +=
-              listItems?.filter?.((listItem: InputItem) => listItem?.selected)
-                .length || 0;
-          }
-          return acc;
-        },
-        0
-      ) || 0;
+      Object.values(
+        (filterState.listInputItem as ListInputItem) || {}
+      )?.reduce?.((acc, listItems: InputItem[]) => {
+        if (listItems) {
+          acc +=
+            listItems?.filter?.((listItem: InputItem) => listItem?.selected)
+              .length || 0;
+        }
+        return acc;
+      }, 0) || 0;
     return val;
   }, [filterState.listInputItem]);
 
