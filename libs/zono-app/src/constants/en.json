@@ -653,5 +653,8 @@
   "PIN": "Pin",
   "COPY": "Copy",
   "DELETE": "Delete",
-  "ALL": "All"
+  "ALL": "All",
+  "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon",
+  "YOU": "You",
+  "DELETE_MESSAGE_WARNING": "Are you sure you want to delete this message?"
 }

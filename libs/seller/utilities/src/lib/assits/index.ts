@@ -11,8 +11,5 @@ export { default as DocumentDownloader } from './DocumentDownloader';
 export { default as InteractionManager } from './InteractionManager';
 export * from './createUUID';
 export * from './bugSnagService';
-export * from './isWeb';
 export * from './envConfig';
-// export * from './MessageVersion';
-export * from './ResizeImages';
 export * from './validations';

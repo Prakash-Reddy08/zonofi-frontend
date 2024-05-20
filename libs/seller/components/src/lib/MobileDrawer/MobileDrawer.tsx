@@ -9,7 +9,8 @@ import {
 } from '@react-navigation/native';
 import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
 import CustomAvatar from '../CustomAvatar';
-import { isWeb, imageTitle } from '@zonofi/shared';
+import { imageTitle } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

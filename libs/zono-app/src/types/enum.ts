@@ -1,59 +1,3 @@
-export enum ListInputItemOptions {
-  customers = 'customers',
-  status = 'status',
-  routes = 'Routes',
-  products = 'products',
-  teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
-  schemeType = 'Scheme Type',
-  divisions = 'Divisions',
-  headDivisions = 'Head Divisions',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status ',
-  returnType = 'Order Type',
-  ledgerTransactionType = 'Transaction Type',
-  invoiceStatus = 'Invoice Status',
-}
-
-export enum StringInputItemOptions {
-  paymentId = 'paymentId',
-  skuCode = 'SKU Code',
-  customerCode = 'Customer Code',
-  mobileNumber = 'Mobile Number',
-  composition = 'Composition',
-}
-
-export enum BooleanInputItemOptions {
-  PendingPayment = 'Include Pending Payment',
-}
-
-export enum ArithmeticOperatorInputOptions {
-  outstandingPayment = 'outstandingPayment',
-  pendingPayment = 'pendingPayment',
-  paidAmount = 'paidAmount',
-  receivedAmount = 'receivedAmount',
-}
-
-export enum Operator {
-  less_than = 'lt',
-  equal_to = 'eq',
-  greater_than = 'gt',
-}
-
 export enum TransactionTypes {
   INVOICE = 'INV',
   PAYMENT = 'PYMNT',
@@ -67,25 +11,44 @@ export enum Status {
 }
 
 export enum OrderStatusEnum {
-  CONFIRMED = 'CONFIRMED',
-  SUBMITTED_BY_SALES = 'SUBMITTEDBYSALES',
-  SUBMITTED_BY_CFA = 'SUBMITTEDBYCFA',
-  SUBMITTED_BY_CUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  CREATED = 'OrderCreated',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  SUBMITTED_BY_CFA = 'SubmittedByCFA',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'SUBMITTED',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
-  APPROVED = 'APPROVED',
+  MAPPED = 'MAPPED',
+  RE_MAPPED = 'RE_MAPPED',
+  UNMAPPED = 'UNMAPPED',
+  APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
   PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND',
   TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
   TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
-  WAITING_FOR_CONFIRMATION = 'WAITING_FOR_CONFIRMATION',
+  WAITING_FOR_CONFIRMATION_ = 'WAITING_FOR_CONFIRMATION',
   TICKET_CREATED = 'TICKET CREATED',
-  BILLED = 'BILLED',
+  TICKET_RESOLVED = 'TICKET RESOLVED',
+  BILLED_ = 'BILLED',
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
-  ADDING_ITEMS = 'AddingItems',
+  MAPPING_FAILED = 'MAPPING_FAILED',
+  DRAFT = 'DRAFT',
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
 }
 
 export enum LatestOrderCardEnum {

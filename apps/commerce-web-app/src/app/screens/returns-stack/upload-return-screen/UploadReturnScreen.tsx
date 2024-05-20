@@ -7,14 +7,13 @@ import {
   colors,
   getFileSize,
   Modal,
-  checkIsValidFile,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { checkIsValidFile } from '@zonofi/common';
 
 export interface UploadReturnScreenProps {
   fileUploaded: boolean;

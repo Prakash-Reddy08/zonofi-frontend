@@ -3,7 +3,7 @@ import { Text, View, ActivityIndicator } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

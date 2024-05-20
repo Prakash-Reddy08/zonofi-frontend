@@ -170,3 +170,12 @@ export interface assignCategoryToProductRequest {
   productVariantIds: number[];
   categoryIds: number[];
 }
+export interface removeCategoryResponse {
+  result: string;
+}
+
+export interface removeCategoryRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  categoryId: number;
+}

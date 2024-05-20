@@ -1,3 +1,4 @@
+import { Children } from '../category';
 import { Location } from '../cfa';
 
 export interface CategoryFilterItem {
@@ -733,4 +734,28 @@ export interface CollectionData {
   description: string;
   id: number;
   parentId: number;
+}
+
+interface Category {
+  id: number;
+  categoryName: string;
+  categoryCode: string;
+  productCount?: number;
+  childData?: Children[];
+}
+
+export type CategoryItem = {
+  [key: string]: Category;
+};
+
+export interface CategoryObj {
+  id: number;
+  parentId?: number;
+  isSubChild?: boolean;
+  categoryName: string;
+  categoryCode: string;
+  description?: string;
+  productCount?: number | undefined;
+  childrenData?: Category[] | undefined;
+  parentData: Category | null;
 }

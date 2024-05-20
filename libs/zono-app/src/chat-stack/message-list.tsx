@@ -1,5 +1,6 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  MessageActionKeys,
   displayDateTime,
   groupMessagesByDay,
   useMessageListCore,
@@ -11,7 +12,13 @@ import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
 
-export const MessageList: React.FC = () => {
+interface MessageListProps {
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
+}
+
+export const MessageList: React.FC<MessageListProps> = ({
+  onMessageActionPress,
+}) => {
   const {
     channel,
     fetchHistory,
@@ -31,11 +38,15 @@ export const MessageList: React.FC = () => {
   } = useMessageListCore({ isZoey: false });
 
   const [loadMore, setLoadMore] = useState(false);
-
+  const flatlistRef = React.useRef<FlashList<(string | MessageEnvelope)[]>>();
   async function fetchMoreHistory() {
     await fetchHistory();
     setLoadMore(false);
   }
+
+  const onScrollToReplyMessage = React.useCallback((index: number) => {
+    flatlistRef.current?.scrollToIndex({ animated: true, index });
+  }, []);
 
   useEffect(() => {
     if (!loadMore || !initMessagesLoaded[channel]) return;
@@ -111,7 +122,14 @@ export const MessageList: React.FC = () => {
       );
     } else {
       // Render item
-      return <DisplayMessage messageEnvelope={item} index={index} />;
+      return (
+        <DisplayMessage
+          messageEnvelope={item}
+          onScrollToReplyMessage={onScrollToReplyMessage}
+          allMessages={groupedMessages}
+          onMessageActionPress={onMessageActionPress}
+        />
+      );
     }
   };
 
@@ -119,6 +137,7 @@ export const MessageList: React.FC = () => {
     <ActivityIndicator />
   ) : (
     <FlashList
+      ref={flatlistRef}
       data={groupedMessages}
       renderItem={renderItem}
       // stickyHeaderIndices={stickyHeaderIndices}

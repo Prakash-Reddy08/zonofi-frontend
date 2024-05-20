@@ -25,7 +25,7 @@ import {
   usePubnubListener,
 } from '@zonofi/pubnub-common';
 
-export const SideDrawerStack: React.FC<{}> = () => {
+export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
   const isSalesRoleEnabled =
     getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;

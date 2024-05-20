@@ -183,11 +183,12 @@ import LockIcon from './lock_icon.svg';
 import RightArrowDot from './right_arrow_dot.svg';
 import NeonGreenCheck from './neonGreenCheck.svg';
 import BlackCheckmark from './blackCheckmark.svg';
-import { ReactComponent as MsgImage } from './msgImage.svg';
+import MsgImage from './msgImage.svg';
 import PdfIcon from './pdf.svg';
 import ZoTokLogo from './ZoTok_Logo.svg';
 import ZoLogoSmall from './ZoLogoSmall.svg';
 import ZoLogoSmallGrey from './ZoLogoSmallGrey.svg';
+import Airplane from './airplane.svg';
 import Copy from './copy.svg';
 import Delete from './delete.svg';
 import EditGrey from './edit_grey.svg';
@@ -390,6 +391,7 @@ export const SVGS = {
   ZoTokLogo: ZoTokLogo,
   ZonoLogoSmall: ZoLogoSmall,
   ZonoLogoSmallGrey: ZoLogoSmallGrey,
+  Airplane,
   Copy: Copy,
   Delete: Delete,
   EditGrey: EditGrey,

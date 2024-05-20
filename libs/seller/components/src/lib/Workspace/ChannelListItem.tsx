@@ -3,8 +3,7 @@ import React from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import ChannelItem from './ChannelItem';
-import _orderBy from 'lodash/orderBy';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const ChannelListItem = (props) => {
   const theme = useTheme();

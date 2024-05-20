@@ -1,22 +1,43 @@
 import { useNavigation } from '@react-navigation/native';
+import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
+  ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
   store,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import {
+  ConversationModalGroup,
+  ConversationModalRef,
+  MessageInput,
   MessageList,
-  TopHeader,
   ZONOAPPROUTES,
+  TopHeader,
+  WarningModal,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {
+  const ref = React.useRef<ConversationModalRef>(null);
+
+  const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
+    delete: () => ref?.current?.onDeleteMessage(),
+  };
+
   const channel = getCurrentChannel(store.getState());
-  const { channelName, customers = [], teamMembers = [] } = channel;
+  const {
+    channelName,
+    customers = [],
+    teamMembers = [],
+    id: channelId,
+    type,
+    isActive,
+  } = channel;
   const subHeaderText = `${customers.length + teamMembers.length} Members`;
   const navigation = useNavigation();
   const onGoBack = () => {
@@ -24,28 +45,44 @@ export const ConversationScreen: React.FC = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
-  return (
-    <View style={globalStyles.flex1}>
-      <TopHeader
-        headerText={channelName}
-        subHeaderText={subHeaderText}
-        onGoBack={onGoBack}
-        showInfoIcon={true}
-        onClikInfoIcon={() => navigation.navigate(ZONOAPPROUTES.Thread_Details)}
-      />
+  const isClosedThread = type.includes('TH') && !isActive;
 
+  const canType = useMemo(
+    () =>
+      !isEmpty(channelId) &&
+      !isClosedThread &&
+      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [channelId, isClosedThread, type]
+  );
+
+  return (
+    <>
       <View
         style={[
           globalStyles.flex1,
           {
             backgroundColor: colors['lightTheme'].white,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
           },
         ]}
       >
-        <MessageList />
+        <TopHeader
+          headerText={channelName}
+          subHeaderText={subHeaderText}
+          onGoBack={onGoBack}
+          showInfoIcon={true}
+          onClikInfoIcon={() =>
+            navigation.navigate(ZONOAPPROUTES.Thread_Details)
+          }
+        />
+
+        <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
+          <MessageList onMessageActionPress={onMessageActionPress} />
+        </View>
+        <MessageInput hidden={!canType} />
       </View>
-    </View>
+      <ConversationModalGroup ref={ref} />
+    </>
   );
 };

@@ -23,7 +23,6 @@ import {
   getSearchKey,
   updatePaginationKey,
   useAppSelector,
-  useLazyGetDivisionsQuery,
   useGetCategoriesMutation,
   getWorkspaceId,
   useCreateCategoriesMutation,
@@ -61,6 +60,9 @@ interface TostMsg {
   msg: string;
   title: string;
 }
+type ExtendedCategory = {
+  [key: string]: CategoryObj[];
+};
 
 export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
@@ -73,7 +75,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [categoriesObjData, setCategoryObjectData] = useState<CategoryItem>();
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
   const [categoryRootList, setCategoryRootList] = useState<CategoryObj[]>([]);
-  const [categoryChildList, setCategoryChildList] = useState<CategoryObj[]>([]);
+  const [rootCategoryList, setRootCategoryList] = useState<CategoryObj[]>();
   const [categorySearchEnterList, setCategorySearchEnterList] = useState<
     CategoryObj[]
   >([]);
@@ -124,6 +126,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     title: '',
     msg: '',
   });
+  const [extendCategoryList, setExtendCategoryList] =
+    useState<ExtendedCategory>({});
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -199,6 +203,34 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     });
   };
 
+  const returnChildernData = (category: CategoryObj) => {
+    let categoriesObjData: CategoryItem = {};
+    categoriesResponse?.data?.categories.forEach((item) => {
+      categoriesObjData = {
+        ...categoriesObjData,
+        [item?.id]: {
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+        },
+      };
+    });
+    const children = category?.childrenData?.map((item) => {
+      const selected = categoriesResponse?.data?.categories?.find(
+        (x) => x?.id === item?.id
+      );
+      return {
+        id: item?.id,
+        categoryName: categoriesObjData[item?.id]?.categoryName,
+        categoryCode: categoriesObjData[item?.id]?.categoryCode,
+        childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
+        parentId: category.id,
+        parentData: categoriesObjData[category.id] ?? null,
+      };
+    });
+    return children;
+  };
+
   React.useEffect(() => {
     if (
       categoriesResponse?.data &&
@@ -228,39 +260,75 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           productCount: item?.productVariants?.length,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           description: item?.translations[0]?.description,
+          parentId: item?.id,
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
       );
+
+      let extendCategoryList: ExtendedCategory = {};
+
+      categoriesRoots?.forEach((item) => {
+        if (item?.childrenData?.length > 0) {
+          extendCategoryList = {
+            ...extendCategoryList,
+            [item?.id]: returnChildernData(item),
+          };
+        }
+      });
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
         (x) => x?.parentData === null
       );
-      const childCategories: CategoryObj[] = categoriesRoots?.filter(
-        (x) => x?.parentData !== null
-      );
 
-      let allCategories: CategoryObj[];
-      rootCategories?.forEach((item) => {
-        const childrenIds = item?.childrenData?.map((x) => x?.id);
-        const childItems: CategoryObj[] = childCategories
-          .filter((x) => childrenIds?.includes(x?.id))
-          ?.map((y) => ({
-            ...y,
-            parentId: item?.id,
-            parentData: categoriesObjData[item?.id],
-            isSubChild: true,
-          }));
+      setExtendCategoryList(extendCategoryList);
+      setRootCategoryList(rootCategories);
 
-        allCategories = [...allCategories, item, ...childItems];
-      });
-      const extendedRootIds = rootCategories
+      const extendedIds = categoriesRoots
         ?.filter((x) => x?.childrenData?.length > 0)
         ?.map((y) => y.id);
 
-      setCategoriesList(allCategories?.filter((x) => !_.isUndefined(x)));
-      setCategoryChildList(childCategories);
-      setExtendedIds([...extendedRootIds]);
+      let results: CategoryObj[] = [];
+      const getSubCategoriesRecursively = (category: CategoryObj) => {
+        results = [...results, category];
+        if (
+          extendedIds.includes(category.id) &&
+          extendCategoryList[category.id]
+        ) {
+          extendCategoryList[category.id]?.forEach(
+            (subCategory: CategoryObj) => {
+              getSubCategoriesRecursively(subCategory);
+            }
+          );
+        }
+      };
+
+      rootCategories?.forEach((item) => {
+        getSubCategoriesRecursively(item);
+      });
+      setExtendedIds(extendedIds);
+
+      setCategoriesList(results?.filter((x) => !_.isUndefined(x)));
     }
   }, [categoriesResponse]);
+
+  useEffect(() => {
+    let results: CategoryObj[] = [];
+    const getSubCategoriesRecursively = (category: CategoryObj) => {
+      results = [...results, category];
+      if (
+        extendedIds.includes(category.id) &&
+        extendCategoryList[category.id]
+      ) {
+        extendCategoryList[category.id]?.forEach((subCategory: CategoryObj) => {
+          getSubCategoriesRecursively(subCategory);
+        });
+      }
+    };
+    rootCategoryList?.forEach((item) => {
+      getSubCategoriesRecursively(item);
+    });
+
+    setCategoriesList(results?.filter((x) => !_.isUndefined(x)));
+  }, [extendedIds]);
 
   useEffect(() => {
     if (!_.isEmpty(categorySearchEnterList)) {
@@ -338,8 +406,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   }, [workspaceId, searchTerm]);
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
     handleSearch('Enter');
+    setShowSearchCard(false);
   };
 
   useEffect(() => {
@@ -581,9 +649,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
-            selectedTab === 0
-              ? ['other']
-              : ['search', 'other', 'break', 'text']
+            selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
           }
           heading={{ text: '' }}
           pagination={{
@@ -635,7 +701,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
           <CategoryList
             data={
-              _.isEmpty(categorySearchEnterList)
+              _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
                 ? categoriesList
                 : categorySearchEnterList
             }
@@ -644,13 +710,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSortDirection={setSortDirection}
             sortBy={sortBy}
             columnConfig={categoryColumnConfig}
-            categoriesObjData={categoriesObjData}
             loadData={getData}
             setToastMsg={setToastMsg}
             setExtendedIds={setExtendedIds}
             extendedIds={extendedIds}
-            setCategoryRootList={setCategoryRootList}
-            categoryRootList={categoryRootList}
             setSelectedTab={setSelectedTab}
             categoryFilters={categoryFilters}
           />

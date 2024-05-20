@@ -4,7 +4,6 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../header';
 import _isEmpty from 'lodash/isEmpty';
 import HierarchySegmentationLevel from './HierarchySegmentationLevel';
@@ -15,13 +14,9 @@ import {
   useCreateHierarchyMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  LinearGradientCard,
-  isWeb,
-  ALL_ROUTES,
-} from '@zonofi/shared';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { ThemeContext, LinearGradientCard, ALL_ROUTES } from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { isWeb } from '@zonofi/common';
 
 const HierarchySegmentationContainer = () => {
   const theme2 = useTheme() as any;

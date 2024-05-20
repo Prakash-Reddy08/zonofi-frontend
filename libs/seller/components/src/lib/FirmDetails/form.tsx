@@ -16,8 +16,8 @@ import {
   isValidName,
   isValidPostcode,
   isValidState,
-  isWeb,
 } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = isWebPlatform ? 26 : 20;

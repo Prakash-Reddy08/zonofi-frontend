@@ -68,6 +68,10 @@ type ExtendedCategory = {
   [key: string]: CategoryObj[];
 };
 
+type AllCategories = {
+  [key: string]: CategoryObj;
+};
+
 export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   selectedIds,
   setSelectedIds,
@@ -78,6 +82,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
+  const [allCategories, setAllCategories] = useState<AllCategories>();
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,8 +90,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
     []
   );
-  const [getCategoryByCode, getCategoryByCodeResponse] =
-    useGetCategoriesMutation();
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
   const [mapProductCategory, mapProductCategoryResponse] =
@@ -100,7 +103,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       toplevelOnly: false,
       includeProductCount: true,
     });
-    setSelectedCategoryCodes([])
+    setSelectedCategoryCodes([]);
   }, []);
 
   React.useEffect(() => {
@@ -143,7 +146,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     }
   }, [mapProductCategoryResponse]);
 
-  const returnChildernData = (categoriesList: Categories[]) => {
+  const returnChildernData = (category: CategoryObj) => {
     let categoriesObjData: CategoryItem = {};
     categoriesResponse?.data?.categories.forEach((item) => {
       categoriesObjData = {
@@ -155,7 +158,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         },
       };
     });
-    const children = categoriesList[0]?.children?.map((item) => {
+    const children = category?.childrenData?.map((item) => {
       const selected = categoriesResponse?.data?.categories?.find(
         (x) => x?.id === item?.id
       );
@@ -169,7 +172,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     });
     setExtendCategoryList({
       ...extendCategoryList,
-      [categoriesList[0].id]: children,
+      [category.id]: children,
     });
   };
 
@@ -200,22 +203,22 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
       );
+
+      let allCategories: AllCategories = {};
+      categoriesRoots?.forEach((item) => {
+        allCategories = {
+          ...allCategories,
+          [item?.id]: item,
+        };
+      });
+
+      setAllCategories(allCategories);
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
         (x) => x?.parentData === null
       );
       setCategoriesList(rootCategories);
     }
   }, [categoriesResponse]);
-
-  React.useEffect(() => {
-    if (
-      getCategoryByCodeResponse?.data &&
-      getCategoryByCodeResponse?.isSuccess &&
-      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
-    ) {
-      returnChildernData(getCategoryByCodeResponse?.data?.categories);
-    }
-  }, [getCategoryByCodeResponse]);
 
   const getOption = (item: CategoryObj, marginLeft: number) => {
     return (
@@ -240,15 +243,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 if (extendedIds?.includes(item?.id)) {
                   setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
                 } else {
+                  allCategories && returnChildernData(allCategories[item?.id]);
                   setExtendedIds([...extendedIds, item?.id]);
-                  getCategoryByCode({
-                    workspaceId,
-                    sellerWorkspaceId:
-                      selectedPrincipal.sellerId || workspaceId,
-                    toplevelOnly: false,
-                    includeProductCount: true,
-                    categoryCode: item?.categoryCode,
-                  });
                 }
               }
             }}
@@ -364,7 +360,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     );
   };
 
-  
   return (
     <CustomFooter
       left={

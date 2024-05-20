@@ -1,16 +1,12 @@
 import { PNGS } from '@zonofi/commerce-design-system';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  AlertMessage,
   Button,
   Strings,
   ThemeContext,
-  checkIsValidFile,
   colors,
-  downloadFile,
   getCSVDocumentAsync,
   getConfigValue,
-  getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -24,6 +20,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { checkIsValidFile } from '@zonofi/common';
 
 export interface FileUploadOutput {
   uri: string | null | ArrayBuffer;

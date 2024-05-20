@@ -11,19 +11,14 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   Strings,
-  checkIsValidFile_,
   getDocumentAsync,
   FileUploadOutput,
-  UploadToS3,
   SHARED_SVGS,
   ThemeContext,
   CustomPopUp,
   colors,
   fontConfig,
-  RemoveFromS3,
   downloadFile,
-  getS3FileSize,
-  ResizeImages,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { LoadingSpinner, WarningModal } from '@zonofi/shared';
@@ -36,6 +31,13 @@ import {
   useLazyGetDocumentsQuery,
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
+import {
+  ResizeImages,
+  UploadToS3,
+  checkIsValidFile,
+  RemoveFromS3,
+  getS3FileSize,
+} from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -247,7 +249,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 : Strings.FILE_SIZE_EXCEEDED_ERROR
             );
             setSuccess(false);
-          } else if (!checkIsValidFile_(file.file, documentMimeTypes)) {
+          } else if (!checkIsValidFile(file.file, documentMimeTypes)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
             setFileuploaded(true);

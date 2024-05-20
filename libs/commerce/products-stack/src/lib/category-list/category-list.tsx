@@ -5,6 +5,7 @@ import {
   useUpdateCategoriesMutation,
   useAppSelector,
   getPrincipalWorkspaceDetails,
+  useRemoveCategoryMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
   useGetCategoriesMutation,
@@ -25,6 +26,7 @@ import {
   ThemeContext,
   colors,
   fontConfig,
+  WarningModal,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -36,7 +38,6 @@ import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
 import {
-  CategoryItem,
   CategoryObj,
 } from '../product-category-map/product-category-map';
 
@@ -56,14 +57,10 @@ export interface CategoryListProps {
   setSortDirection: (value: string) => void;
   sortBy: string;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  onClickEdit?: (id: number) => any;
   loadData: () => void;
-  categoriesObjData: CategoryItem;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   setExtendedIds: React.Dispatch<React.SetStateAction<number[]>>;
   extendedIds: number[];
-  setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
-  categoryRootList: CategoryObj[];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   categoryFilters: CategoryFilterItem[];
 }
@@ -75,14 +72,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   setSortDirection,
   sortBy,
   columnConfig,
-  onClickEdit,
   loadData,
-  categoriesObjData,
   setToastMsg,
   setExtendedIds,
   extendedIds,
-  setCategoryRootList,
-  categoryRootList,
   setSelectedTab,
   categoryFilters,
 }) => {
@@ -100,6 +93,9 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     open: false,
     id: '',
   });
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
+  const [selectedId, setSelectedId] = useState<number>();
 
   const mapDataToInputItems = (
     data: any,
@@ -127,23 +123,54 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     );
   }, []);
 
-  const [getCategoryByCode, getCategoryByCodeResponse] =
-    useGetCategoriesMutation();
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [updateCategory, updateCategoryResponse] =
     useUpdateCategoriesMutation();
-  const [selectedRowId, setSelectedRowId] = useState(0);
+
+  const [deleteCategory, deleteCategoryResponse] = useRemoveCategoryMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
+
   React.useEffect(() => {
-    setCategoryRootList(data);
-  }, [data]);
+    setOpenWarningModal(false);
+    if (
+      deleteCategoryResponse?.isSuccess &&
+      deleteCategoryResponse?.data?.result === 'DELETED'
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Category Removed Successfully',
+        title: ToastType.SUCCESS,
+      });
+    } else if (deleteCategoryResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
+    }
+  }, [deleteCategoryResponse]);
+
+  const renderWarningMessage = (
+    <Text
+      style={{
+        fontSize: 16,
+        color: theme.text.primary,
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        marginVertical: 35,
+      }}
+    >
+      <strong>{warningMessage}</strong>
+    </Text>
+  );
 
   React.useEffect(() => {
     if (createCategoryResponse?.data?.id && createCategoryResponse?.isSuccess) {
@@ -501,51 +528,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     );
   };
 
-  const getCategoryByCodeData = async (id: number, code: string) => {
-    getCategoryByCode({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      toplevelOnly: false,
-      includeProductCount: true,
-      categoryCode: code,
-    });
-  };
-
-  const returnChildernData = (categoriesList: Categories[]) => {
-    if (categoriesObjData) {
-      const children: CategoryObj[] = categoriesList[0]?.children?.map(
-        (item) => {
-          // childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          return {
-            ...categoriesObjData[item?.id],
-            parentData: categoriesObjData[categoriesList[0]?.id],
-            parentId: categoriesList[0]?.id,
-            isSubChild: true,
-            childrenData:
-              categoriesObjData[item?.id]?.childData?.map(
-                (x) => categoriesObjData[x?.id]
-              ) ?? [],
-          };
-        }
-      );
-      const index = categoryRootList?.map((x) => x?.id)?.indexOf(selectedRowId);
-      const indexPosition = index + 1;
-      const newList = categoryRootList
-        ?.slice(0, indexPosition)
-        ?.concat(children, categoryRootList.slice(indexPosition));
-      setCategoryRootList(newList);
-    }
-  };
-
-  React.useEffect(() => {
-    if (
-      getCategoryByCodeResponse?.data &&
-      getCategoryByCodeResponse?.isSuccess &&
-      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
-    ) {
-      returnChildernData(getCategoryByCodeResponse?.data?.categories);
-    }
-  }, [getCategoryByCodeResponse]);
 
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -564,15 +546,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               onPress={() => {
                 if (item?.childrenData && item?.childrenData?.length > 0) {
                   if (extendedIds?.includes(item?.id)) {
-                    setSelectedRowId(0);
                     setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
-                    const categoryList = categoryRootList?.filter(
-                      (x) => x?.parentId !== item?.id
-                    );
-                    setCategoryRootList(categoryList);
                   } else {
-                    getCategoryByCodeData(item?.id, item?.categoryCode);
-                    setSelectedRowId(item?.id);
                     setExtendedIds([...extendedIds, item?.id]);
                   }
                 }
@@ -624,7 +599,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               justifyContent: 'flex-end',
             }}
           >
-            {_.isEmpty(item?.childrenData) && (
+            {_.isEmpty(item?.childrenData) && (item?.productCount ?? 0) > 0 && (
               <Hoverable>
                 {({ hovered }) => (
                   <TouchableOpacity
@@ -764,6 +739,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                         backgroundColor: theme.enableEdit
                           ? '#21222b'
                           : theme.primary,
+                        height: _.isEmpty(item?.childrenData) ? 88 : 52,
                       },
                     ]}
                   >
@@ -812,40 +788,61 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                         </TouchableOpacity>
                       )}
                     </Hoverable>
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity
-                          style={[
-                            styles.subContainer,
-                            {
-                              backgroundColor: hovered
-                                ? '#e8f4fb'
-                                : 'transparent',
-                            },
-                          ]}
-                          onPress={() => {}}
-                        >
-                          <CustomSvg
-                            svg={SVGS.DeleteIcon}
-                            colors={{
-                              fill: '#DD360C',
-                            }}
-                          />
-                          <Text
+                    {_.isEmpty(item?.childrenData) && (
+                      <Hoverable>
+                        {({ hovered }) => (
+                          <TouchableOpacity
                             style={[
+                              styles.subContainer,
                               {
-                                fontSize: 16,
-                                marginLeft: 5,
-                                color: '#DD360C',
-                                ...theme.fontConfig.regular,
+                                backgroundColor: hovered
+                                  ? '#e8f4fb'
+                                  : 'transparent',
                               },
                             ]}
+                            onPress={() => {
+                              setSelectedId(item?.id);
+                              if (
+                                _.isUndefined(item?.productCount) ||
+                                item?.productCount === 0
+                              ) {
+                                setOpenWarningModal(true);
+                                setWarningMessage(
+                                  'you want to delete this Category'
+                                );
+                              } else if (
+                                item?.productCount &&
+                                item?.productCount > 0
+                              ) {
+                                setOpenWarningModal(true);
+                                setWarningMessage(
+                                  `you want to delete? ${item?.productCount} products will be removed from the category`
+                                );
+                              }
+                            }}
                           >
-                            Delete
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>
+                            <CustomSvg
+                              svg={SVGS.DeleteIcon}
+                              colors={{
+                                fill: '#DD360C',
+                              }}
+                            />
+                            <Text
+                              style={[
+                                {
+                                  fontSize: 16,
+                                  marginLeft: 5,
+                                  color: '#DD360C',
+                                  ...theme.fontConfig.regular,
+                                },
+                              ]}
+                            >
+                              Delete
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </Hoverable>
+                    )}
                   </View>
                 </Popup>
               </View>
@@ -861,7 +858,40 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       <AllInclusiveTable
         columns={columns}
         wrapperClassName="fixActionColumn"
-        data={getRowCellDataMap(categoryRootList ?? [])}
+        data={getRowCellDataMap(data ?? [])}
+      />
+      <WarningModal
+        open={openWarningModal}
+        heading={'Are You Sure!'}
+        headingStyle={{
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          fontSize: 22,
+          color: theme.text.primary,
+        }}
+        contentStyle={{
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 16,
+          color: theme.text.primary,
+        }}
+        content={renderWarningMessage}
+        cancelButton={{
+          text: 'Remove Category',
+          onPress: () => {
+            deleteCategory({
+              workspaceId,
+              sellerWorkspaceId: selectedPrincipal.sellerId,
+              categoryId: selectedId ?? 0,
+            });
+          },
+        }}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => {
+            setOpenWarningModal(false);
+          },
+        }}
+        primaryButtonColors={Object.values(theme.gradientButton)}
+        onClose={() => setOpenWarningModal(false)}
       />
     </View>
   );

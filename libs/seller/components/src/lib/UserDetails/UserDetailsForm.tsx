@@ -7,7 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { PNGS } from '../Assets';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 import {
   AnalyticsService,
   isValidEmail,

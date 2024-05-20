@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, PixelRatio, Pressable, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
@@ -14,11 +13,11 @@ import Header from './Header';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   imageTitle,
-  isWeb,
   titleTruncate,
 } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const pixelRatio = PixelRatio.get();

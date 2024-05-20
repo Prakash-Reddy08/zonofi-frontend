@@ -1,11 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-} from '@react-navigation/native';
+import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -14,7 +10,6 @@ import ListView from './ListView';
 import ListViewWeb from './ListView.web';
 import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
 import { BlurView } from '../BlurView';
-
 import {
   getUserData,
   getWorkspace,
@@ -25,8 +20,9 @@ import {
   useUpdateInviteStatusMutation,
   useUpdateTeamMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard, ThemeContext, isWeb } from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

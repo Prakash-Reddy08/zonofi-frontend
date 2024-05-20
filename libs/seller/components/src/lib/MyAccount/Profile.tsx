@@ -2,14 +2,11 @@ import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import { ActionSheetForMobile } from '../Chats';
+import { isWeb } from '@zonofi/common';
 import {
   CustomPopUp,
   ThemeContext,
-  UploadToS3,
-  RemoveFromS3,
   imageTitle,
-  isWeb,
   imagePicker,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -23,6 +20,7 @@ import {
   User,
 } from '@zonofi/seller-rtk-store';
 import { UserDetails } from './UserProfile';
+import { UploadToS3, RemoveFromS3 } from '@zonofi/common';
 
 enum ActionType {
   UPDATE = 'UPDATE',
