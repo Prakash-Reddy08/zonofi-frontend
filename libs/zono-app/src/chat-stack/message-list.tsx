@@ -5,13 +5,18 @@ import {
   useMessageListCore,
 } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { Ref, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
+import { ConversationModalRef } from '../types';
 
-export const MessageList: React.FC = () => {
+interface MessageListProps {
+  modalRef: Ref<ConversationModalRef>;
+}
+
+export const MessageList: React.FC<MessageListProps> = ({ modalRef }) => {
   const {
     channel,
     fetchHistory,
@@ -111,7 +116,13 @@ export const MessageList: React.FC = () => {
       );
     } else {
       // Render item
-      return <DisplayMessage messageEnvelope={item} index={index} />;
+      return (
+        <DisplayMessage
+          messageEnvelope={item}
+          index={index}
+          modalRef={modalRef}
+        />
+      );
     }
   };
 

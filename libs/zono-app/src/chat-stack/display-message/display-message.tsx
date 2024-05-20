@@ -37,12 +37,14 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const { message, channel, timetoken, actions } = messageEnvelope;
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const fname = message?.user?.fName || '';
-  const data = message.data;
-  const messageType = message.type;
-  const isOwn = isOwnMessage(message.sId, currentChannel);
+  const { user, data, type: messageType, sId, media } = message || {};
+  const fname = user?.fName || '';
+  const isOwn = isOwnMessage(sId, currentChannel);
   const isReply = false;
-  const msgMedia = message?.media || [];
+  const msgMedia = media || [];
+
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  if (deleted) return null;
 
   // To Do
   const onProductDetails = (id: string) => {

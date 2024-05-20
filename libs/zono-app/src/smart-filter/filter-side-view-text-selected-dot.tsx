@@ -1,5 +1,9 @@
-import { getFilters, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ListInputItemOptions, StringInputItemOptions } from '../types';
+import {
+  getFilters,
+  useAppSelector,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
