@@ -29,6 +29,7 @@ import {
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
+import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
@@ -100,11 +101,16 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
-  const CustomersData = [
+  const sectionsListData = [
     {
-      title: `${customerThreads.length} ${Strings.PRINCIPALS}`
-    }
-  ]
+      title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+      data: customerThreads,
+    },
+    {
+      title: `${issueThreads.length} ${Strings.THREADS}`,
+      data: issueThreads,
+    },
+  ];
 
   return (
     <View
@@ -159,7 +165,14 @@ export const ThreadsScreen: React.FC<
           </PagerView>
         </View>
       )}
-      {!isSalesRoleEnabled && <SectionList />}
+      {!isSalesRoleEnabled && (
+        <SectionList
+          sections={sectionsListData}
+          renderItem={({ item, index }) => (
+            <ThreadItem key={index} data={item} />
+          )}
+        />
+      )}
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
