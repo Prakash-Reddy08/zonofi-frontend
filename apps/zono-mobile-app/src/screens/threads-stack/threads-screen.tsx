@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   FeedsModal,
@@ -100,6 +100,12 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
+  const CustomersData = [
+    {
+      title: `${customerThreads.length} ${Strings.PRINCIPALS}`
+    }
+  ]
+
   return (
     <View
       style={[
@@ -122,36 +128,38 @@ export const ThreadsScreen: React.FC<
         onSearchClick={() => {}}
         showSearch={true}
       />
-      <TabView
-        selectedTab={selectedTab}
-        onSelectTab={onSelectTab}
-        isSales={isSalesRoleEnabled}
-      />
-      <PagerView
-        initialPage={0}
-        ref={pagerViewRef}
-        style={globalStyles.flex1}
-        onPageSelected={(e) => {
-          setSelectedTab(e.nativeEvent.position);
-        }}
-        useNext={false}
-      >
-        <ThreadsList key={'1'} threads={customerThreads} />
-        <ThreadsList key={'2'} threads={issueThreads} />
-        <View
-          key="3"
-          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium18,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
+
+      {isSalesRoleEnabled && (
+        <View>
+          <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
+          <PagerView
+            initialPage={0}
+            ref={pagerViewRef}
+            style={globalStyles.flex1}
+            onPageSelected={(e) => {
+              setSelectedTab(e.nativeEvent.position);
+            }}
+            useNext={false}
           >
-            {Strings.EMPTY_GROUP_THREAD_TEXT}
-          </Text>
+            <ThreadsList key={'1'} threads={customerThreads} />
+            <ThreadsList key={'2'} threads={issueThreads} />
+            <View
+              key="3"
+              style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium18,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {Strings.EMPTY_GROUP_THREAD_TEXT}
+              </Text>
+            </View>
+          </PagerView>
         </View>
-      </PagerView>
+      )}
+      {!isSalesRoleEnabled && <SectionList />}
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
@@ -163,22 +171,17 @@ export const ThreadsScreen: React.FC<
 interface TabViewProps {
   selectedTab: number;
   onSelectTab: (index: number) => void;
-  isSales: boolean;
 }
-const TabView: React.FC<TabViewProps> = ({
-  selectedTab,
-  onSelectTab,
-  isSales,
-}) => {
+const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
   const tabBarData = [
     {
-      headerText: isSales ? Strings.CUSTOMERS : Strings.SELLER,
+      headerText: Strings.CHANNELS,
     },
     {
-      headerText: Strings.ISSUES,
+      headerText: Strings.CUSTOMERS,
     },
     {
-      headerText: Strings.GROUPS,
+      headerText: Strings.THREADS,
     },
   ];
   return (
