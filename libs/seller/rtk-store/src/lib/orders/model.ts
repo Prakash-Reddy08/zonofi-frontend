@@ -582,6 +582,8 @@ export interface LineData {
   promotionNames?: Array<string>;
   selected?: boolean;
   name?: string;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
 }
 
 export interface invoiceLineSummary {

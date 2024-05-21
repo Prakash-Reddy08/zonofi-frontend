@@ -6,6 +6,7 @@ import {
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
+import { Image } from 'react-native';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
@@ -65,19 +66,13 @@ export default function DiscountDetailsBelowSKU(
             className="comms-font-size-small"
             onClick={handleOpen}
           >
-            <SvgIcon
-              viewBox={SHARED_SVGS.PromotionPurple}
-              color={'inherit'}
-              htmlColor="#5B3EF4"
+            {/* <Image
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
-                height: 10,
-                fill: '#5B3EF4',
-                color: '#5B3EF4',
-                width: 10,
-                marginRight: 4,
-                // transform: 'translateY(1px)',
+                height: 100,
+                width: 100,
               }}
-            />
+            /> */}
             Add Discount
           </Button>
         </div>
@@ -97,12 +92,13 @@ export default function DiscountDetailsBelowSKU(
         className="comms-font-size-small"
         onClick={handleOpen}
       >
-        <CustomSvg
-          svg={SHARED_SVGS.PromotionPurple}
-          colors={{ fill: '#5B3EF4' }}
-          height={10}
-          width={10}
-        />
+        {/* <Image
+          source={{ uri: SHARED_SVGS.WarningIcon }}
+          style={{
+            height: 100,
+            width: 100,
+          }}
+        /> */}
         <span style={{ marginLeft: 4 }}>Inline Discount applied</span>
         <span
           style={{

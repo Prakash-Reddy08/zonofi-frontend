@@ -13,7 +13,12 @@ import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Svg } from 'react-native-svg';
 import { Button, SvgIcon } from '@mui/material';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  LineData,
+  OrderLine,
+  POLines,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {
@@ -62,7 +67,7 @@ export interface DiscountDetails {
   newPrice: number;
   quantity: number;
   discount: number | undefined;
-  lineDetails: OrderDataLine | EditLineData;
+  lineDetails: OrderDataLine | EditLineData | LineData | POLines;
 }
 
 export interface DiscountPayloadData {
