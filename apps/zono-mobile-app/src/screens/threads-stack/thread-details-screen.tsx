@@ -165,19 +165,6 @@ export const ThreadDetails: React.FC = () => {
     },
   ];
 
-  // const ItemFun = (ItemsObj) => {
-  //   return ItemsObj.map((item, index) => {
-  //     return (
-  //       <>
-  //         <ThreadDetailItem item={item} />
-  //         {index !== ItemsObj.length - 1 && (
-  //           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-  //         )}
-  //       </>
-  //     );
-  //   });
-  // };
-
   return (
     <View
       style={[
@@ -228,13 +215,3 @@ export const ThreadDetails: React.FC = () => {
     </View>
   );
 };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     ...globalStyles.pV20,
-//     ...globalStyles.mT12,
-//     ...globalStyles.width100,
-//     ...globalStyles.borderRd12,
-//     backgroundColor: colors['lightTheme'].white,
-//   },
-// });
