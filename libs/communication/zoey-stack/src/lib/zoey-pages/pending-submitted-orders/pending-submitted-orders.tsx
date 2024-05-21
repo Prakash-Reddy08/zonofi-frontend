@@ -37,8 +37,6 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
-import { usePublishMessage } from '@zonofi/pubnub-common';
-import { usePubNub } from 'pubnub-react';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ChatActionSendPaymentRequestProps {
@@ -81,9 +79,6 @@ export const PendingSubmittedOrders: React.FC<
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
-  const pubnub = usePubNub();
-
-  const { publishMessage } = usePublishMessage(pubnub);
 
   React.useEffect(() => {
     // const payload: LogZoAIActionsRequest = {

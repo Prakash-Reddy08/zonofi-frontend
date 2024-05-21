@@ -1,3 +1,5 @@
+import { MessagePayload } from '../message';
+
 export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
@@ -235,4 +237,11 @@ interface LogZoAIActionsRequestBody {
   action: 'start' | 'end' | 'accept';
   entityName: 'order' | 'invoice';
   entityIds?: number[] | string[];
+}
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
 }
