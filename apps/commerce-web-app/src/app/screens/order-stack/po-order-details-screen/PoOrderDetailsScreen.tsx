@@ -1336,6 +1336,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
               poFileLineId: updatedLineData?.poFileLineId,
+              discountType: updatedLineData?.discountType,
             });
           }
           if (actionType === 'deleteLine') {

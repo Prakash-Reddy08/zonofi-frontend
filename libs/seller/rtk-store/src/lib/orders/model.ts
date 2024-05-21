@@ -1241,7 +1241,8 @@ export interface POLines {
   description?: string;
   unitPrice?: string;
   quantity?: number;
-  discount?: string;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
   taxAmount?: string;
   orderLineId?: number;
   totalWithTax?: string;
