@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { Button } from '@mui/material';
 import { MessageType, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
-
 import { Avatar } from '../../../avatar';
 import {
   GetWhatsappTemplateResponse,
@@ -359,7 +358,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
   const pubnub = usePubNub();
 
-  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage(pubnub);
 
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();

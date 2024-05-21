@@ -25,6 +25,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const ref = useRef(null);
   const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
+  const loggedInUser = useGetLoggedInUserType();
 
   const location = useLocation();
   const isChannelsPage = location.pathname.includes('communication');
@@ -54,75 +55,71 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     ref?.current?.close();
   };
 
+  const MESSAGEOPTIONS: Record<
+    string,
+    { text: string; image: JSX.Element; onPress: () => void }
+  > = {
+    createOrder: {
+      text: 'Create Order',
+      image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
+    },
+    sendPrice: {
+      text: 'Send Prices',
+      image: <COMMS_SVGS.MsgCatalog className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
+    },
+    sendSchemes: {
+      text: 'Send Schemes',
+      image: <COMMS_SVGS.MsgScheme className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
+    },
+    sendInvoices: {
+      text: 'Send Invoices',
+      image: <COMMS_SVGS.Invoices className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
+    },
+    sendLedger: {
+      text: 'Send Ledger',
+      image: <COMMS_SVGS.Ledgers className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
+    },
+    sendPaymentRequest: {
+      text: 'Send Payment Request',
+      image: <COMMS_SVGS.PaymentIcon className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_PAYMENT_REQUEST),
+    },
+    sendTemplate: {
+      text: 'Send Template',
+      image: <COMMS_SVGS.MsgScheme className="image" />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_TEMPLATE),
+    },
+    uploadMedia: {
+      text: 'Upload Media',
+      image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
+      onPress: handleUpload,
+    },
+  };
+
   let OPTIONS = [];
+  if (loggedInUser === 'distributor') {
+    OPTIONS = [MESSAGEOPTIONS['uploadMedia']];
+  }
   if (!isChannelsPage) {
-    OPTIONS = [
-      {
-        text: 'Create Order',
-        image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
-      },
-      {
-        text: 'Send Prices',
-        image: <COMMS_SVGS.MsgCatalog className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
-      },
-      {
-        text: 'Send Schemes',
-        image: <COMMS_SVGS.MsgScheme className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
-      },
-
-      {
-        text: 'Send Invoices',
-        image: <COMMS_SVGS.Invoices className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
-      },
-      {
-        text: 'Send Ledger',
-        image: <COMMS_SVGS.Ledgers className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
-      },
-      {
-        text: 'Send Payment Request',
-        image: <COMMS_SVGS.PaymentIcon className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PAYMENT_REQUEST),
-      },
-      {
-        text: 'Send Template',
-        image: <COMMS_SVGS.MsgScheme className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_TEMPLATE),
-      },
-
-      {
-        text: 'Upload Media',
-        image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
-        onPress: handleUpload,
-      },
-    ];
+    OPTIONS = Object.values(MESSAGEOPTIONS);
   } else {
-    OPTIONS = [
-      {
-        text: 'Send Prices',
-        image: <COMMS_SVGS.MsgCatalog className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
-      },
-      {
-        text: 'Send Schemes',
-        image: <COMMS_SVGS.MsgScheme className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
-      },
-      {
-        text: 'Upload Media',
-        image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
-        onPress: handleUpload,
-      },
+    const requiredKeys = [
+      'sendPrice',
+      'sendSchemes',
+      'sendTemplate',
+      'uploadMedia',
     ];
+    OPTIONS = Object.entries(MESSAGEOPTIONS)
+      .filter(([k]) => requiredKeys.includes(k))
+      .map(([, v]) => v);
   }
 
-  const loggedInUser = useGetLoggedInUserType();
-
-  const closePopUpAndContinue = (onClickOption) => {
+  const closePopUpAndContinue = (onClickOption: () => void) => {
     setIconClass('');
     onClickOption();
   };
@@ -147,34 +144,21 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       closeOnDocumentClick={true}
     >
       <div className="options-menu" style={{ marginBottom: 8 }}>
-        {loggedInUser !== 'distributor' ? (
-          OPTIONS.map(({ image, onPress, text }, index) => (
-            <div
-              className="item"
-              onClick={() => closePopUpAndContinue(onPress)}
-              key={index}
-            >
-              {image}
-              <span
-                className="text comms-font-size-regular"
-                style={theme.fontConfig.regular}
-              >
-                {text}
-              </span>
-            </div>
-          ))
-        ) : (
+        {OPTIONS.map(({ image, onPress, text }, index) => (
           <div
             className="item"
-            onClick={() =>
-              closePopUpAndContinue(OPTIONS[OPTIONS.length - 1].onPress)
-            }
-            key={OPTIONS.length - 1}
+            onClick={() => closePopUpAndContinue(onPress)}
+            key={index}
           >
-            <span className="image">{OPTIONS[OPTIONS.length - 1]?.image}</span>
-            <span className="text">{OPTIONS[OPTIONS.length - 1]?.text}</span>
+            {image}
+            <span
+              className="text comms-font-size-regular"
+              style={theme.fontConfig.regular}
+            >
+              {text}
+            </span>
           </div>
-        )}
+        ))}
       </div>
     </Popup>
   );
