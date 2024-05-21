@@ -138,6 +138,7 @@ export const ThreadsScreen: React.FC<
         }}
         onSearchClick={() => {}}
         showSearch={true}
+        containerStyles={[globalStyles.pV12]}
       />
 
       {isSalesRoleEnabled && (
