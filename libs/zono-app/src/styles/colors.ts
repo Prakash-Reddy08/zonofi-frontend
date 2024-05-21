@@ -169,7 +169,8 @@ const common = {
   cloudedPearl: '#F1F2F4',
   breeze: '#B6D4FF',
   verdelite: '#986600',
-  silverGray: '#F7F8F9'
+  silverGray: '#F7F8F9',
+  grayishblue:'#DCDFE4'
 };
 
 const zonoDigitalColors = {
