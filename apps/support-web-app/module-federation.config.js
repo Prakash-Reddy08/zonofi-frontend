@@ -4,6 +4,13 @@ module.exports = {
     './Module': './src/remote-entry.ts',
   },
   shared: (libraryName, libraryConfig) => {
-    return { ...libraryConfig, eager: true, singleton: false };
+    if (
+      libraryName === '@zonofi/seller-rtk-store' ||
+      libraryName === '@zonofi/shared'
+    ) {
+      return { ...libraryConfig, eager: false, singleton: false };
+    }
+
+    return { ...libraryConfig, singleton: false };
   },
 };

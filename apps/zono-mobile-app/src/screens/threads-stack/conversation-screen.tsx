@@ -12,6 +12,7 @@ import {
   ConversationModalRef,
   MessageInput,
   MessageList,
+  ZONOAPPROUTES,
   TopHeader,
   WarningModal,
   colors,
@@ -71,6 +72,10 @@ export const ConversationScreen: React.FC = () => {
           headerText={channelName}
           subHeaderText={subHeaderText}
           onGoBack={onGoBack}
+          showInfoIcon={true}
+          onClikInfoIcon={() =>
+            navigation.navigate(ZONOAPPROUTES.Thread_Details)
+          }
         />
 
         <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>

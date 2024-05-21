@@ -21,19 +21,18 @@ export const FilterListCheckBoxItem: React.FC<FilterListCheckBoxItemProps> = ({
 }) => {
   const filterInputs = useAppSelector(getFilters);
 
-  const listInputItem = filterInputs.listInputItem as ListInputItem;
-
+  const listInputItem = filterInputs?.listInputItem as ListInputItem;
   return (
     <CheckBoxItem
       key={item.id}
       text={item.value}
-      isSelected={listInputItem[listInputKey]?.[index]?.selected}
+      isSelected={listInputItem?.[listInputKey]?.[index]?.selected}
       onPress={(selected) => {
         const updatedItem = {
-          ...listInputItem[listInputKey][index],
+          ...(listInputItem?.[listInputKey]?.[index] || {}),
           selected: !selected,
         };
-        const updatedList = [...listInputItem[listInputKey]];
+        const updatedList = [...(listInputItem?.[listInputKey] || [])];
         updatedList[index] = updatedItem;
         dispatch(
           updateListInputItem({

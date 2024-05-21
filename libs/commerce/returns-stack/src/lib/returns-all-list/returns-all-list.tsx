@@ -3,6 +3,7 @@ import {
   AllInclusiveTable,
   OrderStatusEnum,
   OrderStatusTags,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { ReturnOrder, ColumnConfig, ColumnKey } from '@zonofi/seller-rtk-store';
@@ -181,7 +182,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

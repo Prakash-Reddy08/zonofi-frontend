@@ -22,6 +22,7 @@ import {
 import {
   AllInclusiveTable,
   CategoryEnum,
+  CustomSvg,
   ReturnOrderLineStatusEnum,
   ReturnTypeEnum,
   ThemeContext,
@@ -85,8 +86,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       id: v,
       mainText: k,
       icon: (
-        <Image
-          source={{ uri: getStatusIconStyle(v).icon, height: 12, width: 12 }}
+        <CustomSvg
+          svg={getStatusIconStyle(v).icon}
+          height={12}
+          width={12}
+          colors={{}}
         />
       ),
       textStyle: {
@@ -504,15 +508,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 }
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Image
-                    source={{
-                      uri: getStatusIconStyle(
+                  <CustomSvg
+                    svg={
+                      getStatusIconStyle(
                         statusList.find((x) => x.id === item.status)
                           ?.mainText || statusList[0].mainText
-                      ).icon,
-                      height: 12,
-                      width: 12,
-                    }}
+                      ).icon
+                    }
+                    height={12}
+                    width={12}
+                    colors={{}}
                   />
                   <Text
                     style={{
@@ -575,23 +580,31 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item)}>
-                  <Image
-                    source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
+                  <CustomSvg
+                    svg={SVGS.DeleteIcon}
+                    height={24}
+                    width={24}
+                    colors={{}}
                   />
                 </TouchableOpacity>
               )}
               {canAddChild(item, data) && (
                 <TouchableOpacity onPress={() => onAddChild(item, index)}>
-                  <Image
-                    source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
-                    style={{ marginHorizontal: 3 }}
+                  <CustomSvg
+                    svg={SVGS.AddCircle}
+                    colors={{}}
+                    height={16}
+                    width={16}
                   />
                 </TouchableOpacity>
               )}
               {!item.isParent && !item.isChild ? (
                 <TouchableOpacity onPress={() => deletePress(item.id)}>
-                  <Image
-                    source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
+                  <CustomSvg
+                    svg={SVGS.DeleteIcon}
+                    colors={{}}
+                    height={24}
+                    width={24}
                   />
                 </TouchableOpacity>
               ) : null}
@@ -599,7 +612,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ),
           delete: (
             <TouchableOpacity onPress={() => deletePress(item.id)}>
-              <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+              <CustomSvg
+                svg={SVGS.DeleteIcon}
+                colors={{
+                  fill: theme.text.primary,
+                }}
+                height={24}
+                width={24}
+              />
             </TouchableOpacity>
           ),
           isParent: item.isParent,

@@ -8,6 +8,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
@@ -140,7 +141,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   return (

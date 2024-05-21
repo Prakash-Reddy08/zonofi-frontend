@@ -7,6 +7,8 @@ import {
   Environment,
   LoadingSpinner,
   Theme,
+  CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -574,8 +576,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   onDelete(item);
                 }}
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </div>
             </div>
@@ -664,7 +669,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );

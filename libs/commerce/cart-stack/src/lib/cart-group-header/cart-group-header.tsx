@@ -253,7 +253,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           ]}
         >
           <CustomSvg
-            svg={SVGS.DownArrow}
+            svg={SVGS.DownArrowComponent}
             colors={{
               fill: theme.text.primary,
               stroke: theme.text.primary,
