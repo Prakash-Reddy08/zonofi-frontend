@@ -11,7 +11,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  AnimatedPulse,
   Avatar,
+  Strings,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -82,8 +84,76 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           >
             {data?.latestMessage || ''}
           </Text>
+          <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+            {data?.hasLatestOrder && (
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.gap2,
+                  globalStyles.pH4,
+                  globalStyles.borderRd4,
+                  {
+                    backgroundColor: colors['lightTheme'].purpleOpacity50,
+                  },
+                ]}
+              >
+                <AnimatedPulse color={colors['lightTheme'].lightPurple} />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium10,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {Strings.ORDER}
+                </Text>
+              </View>
+            )}
+            {data?.hasLatestPayment && (
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.gap2,
+                  globalStyles.pH4,
+                  globalStyles.borderRd4,
+                  { backgroundColor: colors['lightTheme'].champagne },
+                ]}
+              >
+                <AnimatedPulse color={colors['lightTheme'].amber} />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium10,
+                    { color: colors['lightTheme'].amber },
+                  ]}
+                >
+                  {Strings.PAYMENTS.slice(0, -1)}
+                </Text>
+              </View>
+            )}
+            {data?.hasPriceListEnquiry && (
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.gap2,
+                  globalStyles.pH4,
+                  globalStyles.borderRd4,
+                  {
+                    backgroundColor: colors['lightTheme'].alabaster,
+                  },
+                ]}
+              >
+                <AnimatedPulse color={colors['lightTheme'].mosh} />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium10,
+                    { color: colors['lightTheme'].mosh },
+                  ]}
+                >
+                  {Strings.PRICE_ENQUIRY}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
-        <View></View>
       </View>
       <View>
         <Text

@@ -47,3 +47,4 @@ export * from './orderSvg';
 export * from './ledger-payment-details';
 export * from './date-range-button';
 export * from './warning-modal';
+export * from './animated-pulse';
