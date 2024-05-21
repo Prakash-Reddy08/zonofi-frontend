@@ -1632,6 +1632,8 @@ export interface EditLineData {
   distributorErpSku?: string;
   errorMsg?: string;
   updatedQty?: number;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
 }
 
 export interface ProductTitle {

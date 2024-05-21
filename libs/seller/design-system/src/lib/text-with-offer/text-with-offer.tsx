@@ -7,21 +7,40 @@ import {
   colors,
   titleTruncate,
 } from '@zonofi/shared';
+import { Button } from '@mui/material';
+import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
+import {
+  DiscountDetails,
+  DiscountPayloadData,
+} from '../sku-name-order-details/sku-name-order-details';
 
 /* eslint-disable-next-line */
 export interface TextWithOfferProps {
   text: string;
   promotionId: number;
   textOverflowLimit?: number;
+  updateDiscount?: (data: DiscountPayloadData) => void;
+  discountDetails?: DiscountDetails;
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
   text,
   promotionId,
   textOverflowLimit = 20,
+  updateDiscount,
+  discountDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const handleApplyDiscount = (data: DiscountPayloadData) => {
+    updateDiscount &&
+      updateDiscount({
+        discountType: data.discountType,
+        discount: data.discount,
+      });
+  };
+
   return (
     <View
       style={{
@@ -82,6 +101,14 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       {promotionId !== 0 ? (
         <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
       ) : null}
+      {/* {isEdit && ( */}
+      {discountDetails && (
+        <DiscountDetailsBelowSKU
+          handleApplyDiscount={handleApplyDiscount}
+          discountDetails={discountDetails}
+        />
+      )}
+      {/* )} */}
     </View>
   );
 };
