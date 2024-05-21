@@ -297,6 +297,9 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       // trigger={props.children}
       anchorEl={props.anchorEl}
       id={props.id}
+      onClose={() => {
+        props.handleClose();
+      }}
     >
       <div
         style={{

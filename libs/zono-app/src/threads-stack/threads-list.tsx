@@ -24,15 +24,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
       estimatedItemSize={180}
       contentContainerStyle={{
         backgroundColor: colors['lightTheme'].white,
-        paddingTop: threads.length && 16,
-        paddingBottom: threads.length && 10,
       }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item, index }) => <ThreadItem key={index} data={item} />}
       keyExtractor={(_, index) => `${index}`}
-      ItemSeparatorComponent={() => (
-        <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-      )}
+      ItemSeparatorComponent={() => <Divider style={[globalStyles.divider]} />}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
