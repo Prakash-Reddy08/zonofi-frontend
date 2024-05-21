@@ -91,7 +91,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     useLazyGetHeadDivisionsQuery();
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
-    const [allCategories, setAllCategories] = useState<AllCategories>();
+  const [allCategories, setAllCategories] = useState<AllCategories>();
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
   const [assignCategoriesToProduct, assignCategoriesToProductResponse] =
@@ -244,7 +244,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   }, [isOpenDrawer]);
 
-  const returnChildernData = (category: CategoryObj) => {
+  const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
     let categoriesObjData: CategoryItem = {};
     listCategoriesAPIResponse?.data?.categories.forEach((item) => {
       categoriesObjData = {
@@ -268,10 +268,15 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         parentData: null,
       };
     });
-    setExtendCategoryList({
-      ...extendCategoryList,
-      [category.id]: children,
-    });
+    if (fromRes) {
+      return children;
+    } else {
+      setExtendCategoryList({
+        ...extendCategoryList,
+        [category.id]: children,
+      });
+      return undefined;
+    }
   };
 
   const getCfas = () => {
@@ -648,7 +653,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 if (extendedIds?.includes(item?.id)) {
                   setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
                 } else {
-                  allCategories && returnChildernData(allCategories[item?.id]);
+                  allCategories &&
+                    returnChildernData(allCategories[item?.id], false);
                   setExtendedIds([...extendedIds, item?.id]);
                 }
               }
@@ -1056,6 +1062,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       });
 
       setAllCategories(allCategories);
+
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
         (x) => x?.parentData === null
       );
@@ -1071,26 +1078,47 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
       let extendedIds: number[] = [];
       let tempExtendedIds: number[] = [];
+      let extendCategory: ExtendedCategory = {};
+      let tempExtendCategory:  ExtendedCategory = {};
       const checkIsSelected = (category: CategoryObj) => {
-        tempExtendedIds = [...tempExtendedIds, category.id];
+        if (!existingCategoryIds?.includes(category.id)) {
+          tempExtendedIds = [...tempExtendedIds, category.id];
+          const categoryChild = returnChildernData(
+            allCategories[category.id],
+            true
+          );
+          tempExtendCategory = { ...tempExtendCategory, [category.id]: categoryChild };
+        }
 
         if (category?.childrenData && category?.childrenData?.length > 0) {
           category?.childrenData?.forEach((each) => {
             if (existingCategoryIds?.includes(each.id)) {
               extendedIds = [...tempExtendedIds, each.id];
               tempExtendedIds = [];
+              extendCategory = tempExtendCategory;
+              tempExtendCategory = {}
             } else {
+              const extendCategoryChild = returnChildernData(
+                allCategories[each?.id],
+                true
+              );
+              if (extendCategoryChild) {
+                tempExtendCategory = {
+                  ...tempExtendCategory,
+                  [each?.id]: extendCategoryChild,
+                };
+              }
+
               checkIsSelected(allCategories[each.id]);
             }
-          })
-       
+          });
         }
       };
 
       rootCategories?.forEach((category) => {
         checkIsSelected(category);
-      });
-
+      }); 
+      setExtendCategoryList(extendCategory);
       setExtendedIds(extendedIds);
 
       setCategoriesList(rootCategories);

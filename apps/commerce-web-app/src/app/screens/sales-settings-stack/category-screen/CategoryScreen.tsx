@@ -72,9 +72,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
-  const [categoriesObjData, setCategoryObjectData] = useState<CategoryItem>();
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
-  const [categoryRootList, setCategoryRootList] = useState<CategoryObj[]>([]);
   const [rootCategoryList, setRootCategoryList] = useState<CategoryObj[]>();
   const [categorySearchEnterList, setCategorySearchEnterList] = useState<
     CategoryObj[]
@@ -126,6 +124,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     title: '',
     msg: '',
   });
+
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
 
@@ -252,7 +251,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           },
         };
       });
-      setCategoryObjectData(categoriesObjData);
       const categoriesRoots = categoriesResponse?.data?.categories.map(
         (item) => ({
           id: item?.id,

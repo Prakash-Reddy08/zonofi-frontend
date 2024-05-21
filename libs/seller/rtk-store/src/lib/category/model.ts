@@ -179,3 +179,14 @@ export interface removeCategoryRequest {
   sellerWorkspaceId: string;
   categoryId: number;
 }
+
+export interface unmapCategoryFromProductResponse {
+  
+}
+
+export interface  unmapCategoryFromProductRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  productVariantIds: number[];
+  categoryIds: number[];
+}

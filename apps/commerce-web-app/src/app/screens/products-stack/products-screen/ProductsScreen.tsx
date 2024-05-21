@@ -134,6 +134,7 @@ export const ProductsScreen: React.FC = () => {
     location.state?.selectedTab ?? 0
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [categoryActionType, setCategoryActionType] = useState('');
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
@@ -563,6 +564,7 @@ export const ProductsScreen: React.FC = () => {
                       }}
                       onPress={() => {
                         setCategoryEdit(true);
+                        setCategoryActionType('assign');
                       }}
                     >
                       <View style={[styles.listItem]}>
@@ -588,6 +590,46 @@ export const ProductsScreen: React.FC = () => {
                           ]}
                         >
                           Assign Category
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                      onPress={() => {
+                        setCategoryEdit(true);
+                        setCategoryActionType('assign');
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View style={{ marginLeft: -3 }}>
+                          <CustomSvg
+                            svg={Z_SVGS.PencilLarge}
+                            colors={{
+                              fill: hovered ? '#33A7E8' : theme.text.primary,
+                            }}
+                            height={25}
+                            width={25}
+                          />
+                        </View>
+
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              paddingLeft: 3,
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Remove Category
                         </Text>
                       </View>
                     </Pressable>
@@ -996,6 +1038,11 @@ export const ProductsScreen: React.FC = () => {
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
             setToastMsg={setToastMsg}
+            categoryActionType={categoryActionType}
+            selectedCategories={productsData
+              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+              ?.map((y) => y?.categories)
+              ?.flat()}
           />
         ) : (
           selectedTab === 0 &&
