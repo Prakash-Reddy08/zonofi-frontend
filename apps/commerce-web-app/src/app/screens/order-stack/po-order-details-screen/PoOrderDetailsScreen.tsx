@@ -45,6 +45,7 @@ import {
   useUpdateOrderMutation,
   useNotifyToBuyerMutation,
   useGetLoggedInUserType,
+  DiscountType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -669,6 +670,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType: DiscountType;
   }) => {
     setEditingLineId(updatedLineData?.poFileLineId);
     let lines: UpdatedLine = {
@@ -676,6 +679,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       productVariantId: updatedLineData?.productVariantId,
       orderLineId: updatedLineData?.orderLineId,
       poFileLineId: updatedLineData?.poFileLineId,
+      discount: updatedLineData?.discount,
+      discountType: updatedLineData?.discountType,
     };
     if (updatedLineData?.price) {
       lines = {
