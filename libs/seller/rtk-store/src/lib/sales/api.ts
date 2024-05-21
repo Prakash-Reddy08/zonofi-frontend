@@ -50,14 +50,21 @@ export const salesApi = Api.injectEndpoints({
       SalesOrdersReportRes,
       SalesOrdersReportReq
     >({
-      query: (arg) => ({
-        url: 'hub/reports/api/v2/sales-order-report/total-customer-orders',
-        method: 'GET',
-        params: arg,
-        headers: {
-          'Cache-control': 'no-cache'
+      query: (arg) => {
+        let payload = {
+          url: 'hub/reports/api/v2/sales-order-report/total-customer-orders',
+          method: 'GET',
+          params: arg,
+        };
+        if (!arg?.allowCache) {
+          Object.assign(payload, {
+            headers: {
+              'Cache-control': 'no-cache',
+            },
+          });
         }
-      }),
+        return payload;
+      },
     }),
     getSalesInvoicesReport: builder.mutation<
       SalesInvoicesReportRes,

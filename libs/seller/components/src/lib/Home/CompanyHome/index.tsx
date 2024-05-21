@@ -17,6 +17,9 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import './CompanyHome.scss';
+import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
+
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',
@@ -189,6 +192,17 @@ export const CompanyHome: React.FC = () => {
         contentInsetAdjustmentBehavior="automatic"
       >
         <ConsolidatedDataStrip />
+
+        <div className="company-home-report">
+          <span
+            className="company-home-report-title"
+            style={{ ...theme.fontConfig.bold }}
+          >
+            Daily Sale Report
+          </span>
+          <DailySalesReport />
+        </div>
+
         <View>
           <Text
             style={[
