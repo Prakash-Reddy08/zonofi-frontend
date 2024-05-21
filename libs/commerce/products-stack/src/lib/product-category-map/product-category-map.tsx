@@ -4,12 +4,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
   Categories,
+  CategoryFilterItem,
   Children,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
   useGetCategoriesMutation,
   useMapProductCategoryMutation,
+  useUnmapCategoryFromProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -62,6 +64,8 @@ interface ProductCategoryMapProps {
   fetchProducts: () => void;
   setCategoryEdit: React.Dispatch<React.SetStateAction<boolean>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  categoryActionType: string;
+  selectedCategories: CategoryFilterItem[]
 }
 
 type ExtendedCategory = {
@@ -78,6 +82,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   fetchProducts,
   setCategoryEdit,
   setToastMsg,
+  categoryActionType,
+  selectedCategories,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -90,6 +96,9 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
     []
   );
+  const [selectedCategoriesList, setSelectedCategoriesList] = useState<CategoryObj[]>([])
+  const [unmapCategoriesFromProduct, unmapCategoriesFromProdutRes] =
+    useUnmapCategoryFromProductMutation();
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
   const [mapProductCategory, mapProductCategoryResponse] =
@@ -355,6 +364,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           {categoriesList?.map((category) =>
             renderOptionsRecursively(category, 0)
           )}
+          
         </ScrollView>
       </View>
     );
@@ -411,7 +421,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                           marginRight: 3,
                         }}
                       >
-                        Assign
+                        {categoryActionType ? 'Assign' : 'Remove'} 
                       </Text>
                       <Icon
                         type={'antdesign'}

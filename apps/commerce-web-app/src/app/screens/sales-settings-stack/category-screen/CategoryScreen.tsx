@@ -124,6 +124,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     title: '',
     msg: '',
   });
+
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
 
