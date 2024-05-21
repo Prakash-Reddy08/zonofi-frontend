@@ -661,7 +661,8 @@
   "COPY": "Copy",
   "DELETE": "Delete",
   "ALL": "All",
-  "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon",
+  "EMPTY_CHANNELS_TEXT": "Channels Coming Soon",
   "YOU": "You",
-  "DELETE_MESSAGE_WARNING": "Are you sure you want to delete this message?"
+  "DELETE_MESSAGE_WARNING": "Are you sure you want to delete this message?",
+  "PRICE_ENQUIRY": "Price Enquiry"
 }

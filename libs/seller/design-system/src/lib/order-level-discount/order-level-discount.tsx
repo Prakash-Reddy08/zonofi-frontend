@@ -213,6 +213,9 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       }}
       anchorEl={props.anchorEl}
       open={props.openDiscountPopup}
+      onClose={() => {
+        props.handleClose();
+      }}
       // trigger={props.children}
     >
       <div
