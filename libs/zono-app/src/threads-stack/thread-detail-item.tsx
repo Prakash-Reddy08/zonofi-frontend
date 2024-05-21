@@ -2,24 +2,18 @@ import { View, Text, Pressable } from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
-
-interface ThreadDetailItemProps {
-  item: {
-    leftIcon: ReactJSXElement;
-    descText: string;
-    subDescText?: string;
-    count?: string;
-    showRightIcon?: boolean;
-    onPress: () => void | false;
-    textColor?: string;
-  };
+export interface ThreadDetailItemProps {
+  leftIcon: ReactJSXElement;
+  descText: string;
+  subDescText?: string;
+  count?: string;
+  showRightIcon?: boolean;
+  onPress: () => void | false;
+  textColor?: string;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
-  const {
-    item,
-    item: { textColor, onPress, showRightIcon = true },
-  } = props;
+  const { textColor, onPress, showRightIcon = true } = props;
 
   return (
     <Pressable
@@ -41,7 +35,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.gap12,
         ]}
       >
-        {item?.leftIcon}
+        {props?.leftIcon}
         <View>
           <Text
             style={[
@@ -53,11 +47,11 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
               },
             ]}
           >
-            {item?.descText}
+            {props?.descText}
           </Text>
-          {item.subDescText && (
+          {props.subDescText && (
             <Text style={[globalStyles.ttHovesRegular12]}>
-              {item.subDescText}
+              {props.subDescText}
             </Text>
           )}
         </View>
@@ -69,8 +63,8 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.gap15,
         ]}
       >
-        {item.count && (
-          <Text style={[globalStyles.ttHovesRegular16]}>{item?.count}</Text>
+        {props.count && (
+          <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
         )}
         {showRightIcon && (
           <Icon

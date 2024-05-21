@@ -1,15 +1,15 @@
 import {
   SVGS,
-  ThreadDetailItem,
+  Strings,
+  ThreadDetailSection,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import React, { useEffect } from 'react';
 import { Avatar } from '@zonofi/zono-app';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Divider } from 'react-native-paper';
 import {
   getCurrentChannelId,
   getSelectedPrincipalAccount,
@@ -75,19 +75,19 @@ export const ThreadDetails: React.FC = () => {
   const TransactionDetailsObj = [
     {
       leftIcon: <SVGS.OrderIcon />,
-      descText: 'Orders',
+      descText: Strings.ORDERS,
       count: '30',
       onPress: () => console.log('Orders Pressed'),
     },
     {
       leftIcon: <SVGS.InovoiceThread />,
-      descText: 'Invoices',
+      descText: Strings.INVOICES,
       count: '30',
       onPress: () => console.log('Invoices Pressed'),
     },
     {
       leftIcon: <SVGS.PaymentsThread />,
-      descText: 'Payments',
+      descText: Strings.PAYMENTS,
       onPress: () => console.log('Payments Pressed'),
       count: '30',
     },
@@ -97,13 +97,13 @@ export const ThreadDetails: React.FC = () => {
   const MediaDetailObj = [
     {
       leftIcon: <SVGS.MediaThread />,
-      descText: 'Media, Links & Docs',
+      descText: Strings.MEDIA_LINKS_DOCS,
       onPress: () => console.log('Media Pressed'),
       count: '30',
     },
     {
       leftIcon: <SVGS.StarThread />,
-      descText: 'Stared Messages',
+      descText: Strings.STARED_MESSAGES,
       onPress: () => console.log('Stared Pressed'),
       count: '30',
     },
@@ -124,7 +124,7 @@ export const ThreadDetails: React.FC = () => {
         />
       ),
       textColor: colors['lightTheme'].textFour,
-      descText: 'Add members',
+      descText: Strings.ADD_MEMBERS,
       showRightIcon: false,
       onPress: () => console.log('Pressed'),
     },
@@ -139,8 +139,8 @@ export const ThreadDetails: React.FC = () => {
           icon={'link'}
         />
       ),
-      descText: 'Invite members via link',
-      subDescText: 'Click to copy the link.',
+      descText: Strings.INVITE_MEMBERS_VIA_LINK,
+      subDescText: Strings.CLICK_TO_COPY_THE_LINK,
       showRightIcon: false,
       onPress: () => console.log('Invite members via link'),
     },
@@ -151,7 +151,7 @@ export const ThreadDetails: React.FC = () => {
   const LeaveThreadItemObj = [
     {
       leftIcon: <SVGS.Delete />,
-      descText: 'Leave Thread',
+      descText: Strings.LEAVE_THREAD,
       textColor: colors['lightTheme'].red70Opacity,
       showRightIcon: false,
       onPress: () => console.log('Leave thread'),
@@ -159,24 +159,24 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.Delete />,
       textColor: colors['lightTheme'].red70Opacity,
-      descText: 'Delete Thread(Group/Issue)',
+      descText: Strings.DELETE_THREAD,
       showRightIcon: false,
       onPress: () => console.log('Delete thread'),
     },
   ];
 
-  const ItemFun = (ItemsObj) => {
-    return ItemsObj.map((item, index) => {
-      return (
-        <>
-          <ThreadDetailItem item={item} />
-          {index !== ItemsObj.length - 1 && (
-            <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-          )}
-        </>
-      );
-    });
-  };
+  // const ItemFun = (ItemsObj) => {
+  //   return ItemsObj.map((item, index) => {
+  //     return (
+  //       <>
+  //         <ThreadDetailItem item={item} />
+  //         {index !== ItemsObj.length - 1 && (
+  //           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+  //         )}
+  //       </>
+  //     );
+  //   });
+  // };
 
   return (
     <View
@@ -220,21 +220,21 @@ export const ThreadDetails: React.FC = () => {
             Members
           </Text>
         </View>
-        <View style={styles.container}>{ItemFun(TransactionDetailsObj)}</View>
-        <View style={styles.container}>{ItemFun(MediaDetailObj)}</View>
-        <View style={styles.container}>{ItemFun(ContactDetails)}</View>
-        <View style={styles.container}>{ItemFun(LeaveThreadItemObj)}</View>
+        <ThreadDetailSection Items={TransactionDetailsObj}/>
+        <ThreadDetailSection Items={MediaDetailObj}/>
+        <ThreadDetailSection Items={ContactDetails}/>
+        <ThreadDetailSection Items={LeaveThreadItemObj}/>
       </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    ...globalStyles.pV20,
-    ...globalStyles.mT12,
-    ...globalStyles.width100,
-    ...globalStyles.borderRd12,
-    backgroundColor: colors['lightTheme'].white,
-  },
-});
+// const styles = StyleSheet.create({
+//   container: {
+//     ...globalStyles.pV20,
+//     ...globalStyles.mT12,
+//     ...globalStyles.width100,
+//     ...globalStyles.borderRd12,
+//     backgroundColor: colors['lightTheme'].white,
+//   },
+// });
