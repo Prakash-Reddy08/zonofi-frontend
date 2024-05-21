@@ -224,6 +224,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         categoryName: categoriesObjData[item?.id]?.categoryName,
         categoryCode: categoriesObjData[item?.id]?.categoryCode,
         childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
+        productCount: item?.productCount,
         parentId: category.id,
         parentData: categoriesObjData[category.id] ?? null,
       };

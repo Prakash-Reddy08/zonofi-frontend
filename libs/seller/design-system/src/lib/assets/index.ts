@@ -41,7 +41,7 @@ import PaymentFeedGrey from './svgs/paymentFeedGrey.svg';
 import SettlementFeed from './svgs/settlementFeed.svg';
 import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
 import Upi from './svgs/upi.svg';
-import ShareGrey from './svgs/shareGrey.svg';
+import { ReactComponent as ShareGrey } from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import Document from './svgs/document.svg';
 import SearchGrey from './svgs/searchGrey.svg';
@@ -128,12 +128,11 @@ import FileGreen from './svgs/FileGreen.svg';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import TeamMemberInviteCardBg from './svgs/TeamMemberInviteCardBg.svg';
-import SortIcon from './svgs/sort.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
 import Calender from './svgs/Calender.svg';
-import FilterNew from './svgs/FilterNew.svg';
+import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/SearchNew.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -144,7 +143,7 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
-import Help from './svgs/help.svg';
+import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import ActionNeeded from './svgs/action_needed.svg';
 import BilledOrders from './svgs/billed_orders.svg';
@@ -166,7 +165,7 @@ import CheckCircleIcon from './svgs/CheckCircleIcon';
 import WhatsAppBgWhite from './pngs/whatsapp-bg-white.png';
 import WhatsAppBgWhite2x from './pngs/whatsapp-bg-white2x.png';
 import LeftBackGreyIcon from './pngs/icon-left-back-grey.png';
-import PencilLarge from './svgs/pencilLarge.svg';
+import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
 
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
@@ -303,7 +302,6 @@ export const Z_SVGS = {
   FileGreen: FileGreen,
   DeleteIcon_: DeleteIcon_,
   TeamMemberInviteCardBg: TeamMemberInviteCardBg,
-  SortIcon: SortIcon,
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,

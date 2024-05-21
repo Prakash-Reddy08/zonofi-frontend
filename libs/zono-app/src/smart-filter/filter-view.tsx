@@ -23,10 +23,14 @@ export const FilterView = forwardRef(
   (props: FilterViewProps, ref: Ref<PagerView>) => {
     const filterInputs = getFilters(store.getState());
 
-    const { listInputItemOptions, sortFilters, stringInputItemOptions } = props;
+    const {
+      listInputItemOptions = [],
+      sortFilters,
+      stringInputItemOptions,
+    } = props;
 
-    const filteredListInputOptions = listInputItemOptions.filter(
-      (val) => !_.isUndefined(filterInputs.listInputItem[val])
+    const filteredListInputOptions = listInputItemOptions?.filter(
+      (val) => !_.isUndefined(filterInputs.listInputItem?.[val])
     );
 
     const pages = useMemo(() => {

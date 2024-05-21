@@ -137,14 +137,13 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   };
 
   const removeItem = (selectedObject) => {
-    console.log('updateArrayhh', selectedObject)
+    console.log('updateArrayhh', selectedObject);
     if (selectedObject) {
-  
       const updateArray = arrayObjectsLayer.filter(
         (each) => each.id !== selectedObject.id
       );
 
-      console.log('updateArray', updateArray)
+      console.log('updateArray', updateArray);
 
       setArrayObjectsLayer(updateArray);
       setHistory((prevHistory) => prevHistory.concat([updateArray]));
@@ -468,7 +467,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                       colors={{ fill: theme.text.primary }}
                       width={23}
                       height={23}
-                      svg={SHARED_SVGS.DeleteIcon}
+                      svg={SHARED_SVGS.DeleteIconComponent}
                     />
                   </div>,
                   'Delete'

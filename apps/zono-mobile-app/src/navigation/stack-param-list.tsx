@@ -616,7 +616,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * It defines the available screens with navigation parameters.
  *
  * @property ConversationScreen - Represents the Threads screen with navigation parameters.
- 
+
  * @example
  * ```
  * // Sample usage:
@@ -627,6 +627,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
+  ThreadDetails: undefined;
 };
 
 /**

@@ -9,10 +9,11 @@ import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
+import { ReactComponent as CloseIconComponent } from './svgs/closeIcon.svg';
 import CalendarIcon from './svgs/calendar.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import SearchIconGrey from './svgs/searchIconGrey.svg';
-import DropDown from './svgs/Dropdown.svg';
+import { ReactComponent as DropDown } from './svgs/Dropdown.svg';
 import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
@@ -42,7 +43,6 @@ import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
 import OtherInfo from './svgs/OtherInfo.svg';
-import SortIcon from './svgs/sort.svg';
 import Default from './svgs/Default.svg';
 import HoverActive from './svgs/HoverActive.svg';
 import UserGreen from './svgs/UserGreen.svg';
@@ -61,7 +61,7 @@ import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import checkCircleIcon from './svgs/CheckCircleIcon';
 import circleIcon from './svgs/CircleIcon';
-import CreateIcon from './svgs/createIcon.svg';
+import { ReactComponent as CreateIcon } from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
 import Active from './svgs/active.svg';
@@ -77,12 +77,16 @@ import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import Ticket from './svgs/ticket.svg';
 import DownArrow from './svgs/downArrow.svg';
-import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
+import { ReactComponent as DownArrowComponent } from './svgs/downArrow.svg';
+import { ReactComponent as ThreeDotsHorizontal } from './svgs/three-dot-horizontal.svg';
+import ThreeDotsHorizontalPath from './svgs/three-dot-horizontal.svg';
 import BotLarge from './svgs/bot_large.svg';
+import { ReactComponent as BotLargeComponent } from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
-import SearchPropertyLarge from './svgs/search_property_large.svg';
-import UploadFileLarge from './svgs/upload_file_large.svg';
-import DeleteIcon from './svgs/deleteicon.svg';
+import { ReactComponent as InfoComponent } from './svgs/info.svg';
+import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
+import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
+import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -90,11 +94,12 @@ import Danger from './svgs/danger.svg';
 import DrawerMarker from './svgs/drawerMarker.svg';
 import CheckedBig from './svgs/checked_big.svg';
 import UncheckedBig from './svgs/unchecked_big.svg';
-import Download from './svgs/download.svg';
+import DownloadPath from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/download.svg';
 import OrderHistory from './svgs/order_history.svg';
-import ReOrder from './svgs/reorder.svg';
-import UploadIcon from './svgs/upload.svg';
-import SearchLarge from './svgs/searchLarge.svg';
+import { ReactComponent as ReOrder } from './svgs/reorder.svg';
+import { ReactComponent as UploadIcon } from './svgs/upload.svg';
+import { ReactComponent as SearchLarge } from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
 import Share from './svgs/share.svg';
@@ -102,9 +107,10 @@ import DownloadIcon from './svgs/download';
 import PharmConnectIcon from './svgs/pharma.svg';
 import SearchView from './svgs/searchView.svg';
 import Edit from './svgs/edit.svg';
-import AcceptTick from './svgs/accept_tick.svg';
-import RejectCross from './svgs/reject.svg';
-import AddCircle from './svgs/add_circle.svg';
+import AcceptTickPath from './svgs/accept_tick.svg';
+import { ReactComponent as AcceptTick } from './svgs/accept_tick.svg';
+import { ReactComponent as RejectCross } from './svgs/reject.svg';
+import { ReactComponent as AddCircle } from './svgs/add_circle.svg';
 import Comment from './svgs/comment.svg';
 import Aprroval from './svgs/approval.svg';
 import PauseBotton from './svgs/pauseButton.svg';
@@ -115,17 +121,18 @@ import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import DTERPLarge from './svgs/dterpLarge.svg';
+import { ReactComponent as DTERPLargeComponent } from './svgs/dterpLarge.svg';
 import DownloadBlue from './svgs/downloadBlue.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import Replace from './svgs/replace.svg';
-import TimeLine from './svgs/timeline.svg';
+import { ReactComponent as TimeLine } from './svgs/timeline.svg';
 import Inventory from './svgs/inventory.svg';
 import InventoryBlue from './svgs/inventoryBlue.svg';
 import DetailsBlue from './svgs/detailsBlue.svg';
 import OtherInfoBlue from './svgs/otherInfoBlue.svg';
 import CFAblue from './svgs/CFAblue.svg';
 import InventoryGreen from './svgs/InventoryGreen.svg';
-import SmallDropdown from './svgs/smallDropdown.svg';
+import { ReactComponent as SmallDropdown } from './svgs/smallDropdown.svg';
 import Location from './svgs/location.svg';
 import LocationBlue from './svgs/locationBlue.svg';
 import ExtendIcon from './svgs/extended';
@@ -144,6 +151,7 @@ export const SVGS = {
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  CloseIconComponent,
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
   SearchIcon: SearchIcon,
@@ -181,7 +189,6 @@ export const SVGS = {
   Details: Details,
   OtherInfoGreen: OtherInfoGreen,
   OtherInfo: OtherInfo,
-  SortIcon: SortIcon,
   Default: Default,
   HoverActive: HoverActive,
   UserGreen: UserGreen,
@@ -212,9 +219,13 @@ export const SVGS = {
   NoSearchResults: NoSearchResults,
   Ticket: Ticket,
   DownArrow: DownArrow,
+  DownArrowComponent,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
+  ThreeDotsHorizontalPath,
   BotLarge: BotLarge,
+  BotLargeComponent,
   Info: Info,
+  InfoComponent,
   SearchPropertyLarge: SearchPropertyLarge,
   CheckCircleIconPrimary: checkCircleIcon,
   CircleIconPrimary: circleIcon,
@@ -228,6 +239,7 @@ export const SVGS = {
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
   Download: Download,
+  DownloadPath,
   DownloadIcon: DownloadIcon,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
@@ -239,6 +251,7 @@ export const SVGS = {
   SearchView: SearchView,
   Edit: Edit,
   AcceptTick: AcceptTick,
+  AcceptTickPath,
   RejectCross: RejectCross,
   Comment: Comment,
   AddCircle: AddCircle,
@@ -250,6 +263,7 @@ export const SVGS = {
   DivisionActive: DivisionActive,
   UserAccessActive: UserAccessActive,
   DTERPLarge: DTERPLarge,
+  DTERPLargeComponent,
   ReplaceIcon: Replace,
   TimeLine: TimeLine,
   Inventory: Inventory,

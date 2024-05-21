@@ -5,6 +5,7 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -308,7 +309,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     onOpenDrawer,
     checkboxData
   );

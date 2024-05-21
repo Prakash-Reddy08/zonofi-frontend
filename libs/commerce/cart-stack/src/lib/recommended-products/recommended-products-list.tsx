@@ -12,6 +12,7 @@ import {
   AllInclusiveTable,
   DropDownOptions,
   ErrorVariants,
+  SHARED_SVGS,
   Strings,
   ThemeContext,
 } from '@zonofi/shared';
@@ -363,7 +364,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );
