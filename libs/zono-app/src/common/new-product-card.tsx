@@ -74,7 +74,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {foundPrincipal.profilePic && (
+        {foundPrincipal?.profilePic && (
           <Image
             source={{ uri: foundPrincipal.profilePic || '' }}
             style={{
@@ -84,7 +84,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             }}
           />
         )}
-        {!foundPrincipal.profilePic && <View></View>}
+        {!foundPrincipal?.profilePic && <View></View>}
         <Tag
           backgroundColor="#E7FFAF"
           text="New"
@@ -98,7 +98,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
         />
       </View>
       <View style={[globalStyles.gap16]}>
-        {foundPrincipal.spaceName && (
+        {foundPrincipal?.spaceName && (
           <Text
             style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
           >
