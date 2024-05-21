@@ -47,7 +47,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   actions = {},
 }) => {
   const pubnub = usePubNub();
-  const { publishBotMessage } = usePublishMessage(pubnub);
+  const { publishBotMessage } = usePublishMessage();
 
   const { theme } = useContext(ThemeContext);
 

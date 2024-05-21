@@ -18,9 +18,9 @@ import {
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
+  PublishMessagePayload,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { MessagePayload } from '../message';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -335,15 +335,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishMessage: builder.mutation<
-      void,
-      {
-        sellerWorkspaceId: string;
-        channelId?: string;
-        inviteIds?: string[];
-        message: MessagePayload;
-      }
-    >({
+    publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
@@ -376,10 +368,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    forwardToCustomer: builder.mutation<
-      void,
-      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
-    >({
+    forwardToCustomer: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/forward',

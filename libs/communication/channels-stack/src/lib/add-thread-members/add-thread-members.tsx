@@ -47,7 +47,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   const pubnub = usePubNub();
   const navigate = useNavigate();
 
-  const { publishMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [createIssue, response] = useCreateIssueThreadMutation();
