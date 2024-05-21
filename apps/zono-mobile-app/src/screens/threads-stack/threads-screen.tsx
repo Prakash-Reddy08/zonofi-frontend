@@ -30,6 +30,8 @@ import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
+import { upperCase } from 'lodash';
+import { Divider } from 'react-native-paper';
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
@@ -101,7 +103,7 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
-  const sectionsListData = [
+  const distributorThreadListData = [
     {
       title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
       data: customerThreads,
@@ -136,7 +138,7 @@ export const ThreadsScreen: React.FC<
       />
 
       {isSalesRoleEnabled && (
-        <View>
+        <>
           <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
           <PagerView
             initialPage={0}
@@ -147,10 +149,8 @@ export const ThreadsScreen: React.FC<
             }}
             useNext={false}
           >
-            <ThreadsList key={'1'} threads={customerThreads} />
-            <ThreadsList key={'2'} threads={issueThreads} />
             <View
-              key="3"
+              key="1"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
             >
               <Text
@@ -159,18 +159,47 @@ export const ThreadsScreen: React.FC<
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
-                {Strings.EMPTY_GROUP_THREAD_TEXT}
+                {Strings.EMPTY_CHANNELS_TEXT}
               </Text>
             </View>
+            <ThreadsList key={'2'} threads={customerThreads} />
+            <ThreadsList key={'3'} threads={issueThreads} />
           </PagerView>
-        </View>
+        </>
       )}
       {!isSalesRoleEnabled && (
         <SectionList
-          sections={sectionsListData}
+          contentContainerStyle={{
+            backgroundColor: colors['lightTheme'].white,
+          }}
+          sections={distributorThreadListData}
           renderItem={({ item, index }) => (
             <ThreadItem key={index} data={item} />
           )}
+          renderSectionHeader={({ section }) => {
+            return (
+              <Text
+                style={[
+                  globalStyles.pV8,
+                  globalStyles.pH20,
+                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.lineHeight18,
+                  globalStyles.letterSpaceOneAndtwoTenth,
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    backgroundColor: colors['lightTheme'].background,
+                  },
+                ]}
+              >
+                {upperCase(section.title)}
+              </Text>
+            );
+          }}
+          keyExtractor={(item) => item.id}
+          ItemSeparatorComponent={() => (
+            <Divider style={[globalStyles.divider]} />
+          )}
+          stickySectionHeadersEnabled
         />
       )}
       <FeedsModal

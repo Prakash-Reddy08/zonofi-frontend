@@ -50,6 +50,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.width100,
         globalStyles.pR16,
+        globalStyles.pV16,
       ]}
       onPress={onPress}
     >
