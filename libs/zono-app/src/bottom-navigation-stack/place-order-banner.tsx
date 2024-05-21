@@ -1,10 +1,10 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { GradientButton } from '../common';
-import { PNGS, SVGS } from '../assets';
+import { SVGS } from '../assets';
 import {
   ListInputItemOptions,
   getAppliedFilters,
@@ -41,7 +41,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.headDivisions
+    ListInputItemOptions.headDivision
   );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(

@@ -4,3 +4,4 @@ export * from './previous';
 export * from './pubnub-listener';
 export * from './publish-message';
 export * from './message-actions-map';
+export * from './forward-message';

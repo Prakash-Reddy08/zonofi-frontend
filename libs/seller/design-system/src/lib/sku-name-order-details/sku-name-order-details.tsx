@@ -227,7 +227,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         className="comms-font-size-small"
       >
         <img
-          src={SHARED_SVGS.PromotionPurple}
+          src={SHARED_SVGS.PromotionPurplePath}
           style={{
             height: 10,
             color: '#5B3EF4',

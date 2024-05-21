@@ -1,9 +1,15 @@
 {
   "ALL_CUSTOMERS": "All Customers",
+  "ADD_MEMBERS": "Add members",
   "LOGIN": "Login",
   "HOME": "Home",
   "CART": "Cart",
   "MORE_OPTIONS": "More Options",
+  "MEDIA_LINKS_DOCS": "Media, Links & Docs",
+  "INVITE_MEMBERS_VIA_LINK": "Invite members via link",
+  "CLICK_TO_COPY_THE_LINK": "Click to copy the link",
+  "LEAVE_THREAD": "Leave Thread",
+  "DELETE_THREAD": "Delete Thread(Group/Issue)",
   "ACTIONS": "Actions",
   "ORDERS": "Orders",
   "ORDER": "Order",
@@ -32,6 +38,7 @@
   "SEARCH_FROM_SKU": "Search from X SKU's",
   "SEARCH_BY_SKU_PRODUCT": "Search by SKU, Product title",
   "SEARCH_BY_DOC_NUMBER": "Search by Document Number",
+  "STARED_MESSAGES": "Stared Messages",
   "DOC_NUMBER": "Document Number",
   "RECENT_SEARCH": "RECENT SEARCHES",
   "X_RECORDS_FOUND": "X Y found",
@@ -655,5 +662,6 @@
   "DELETE": "Delete",
   "ALL": "All",
   "EMPTY_GROUP_THREAD_TEXT": "Group threads Coming Soon",
-  "YOU": "You"
+  "YOU": "You",
+  "DELETE_MESSAGE_WARNING": "Are you sure you want to delete this message?"
 }

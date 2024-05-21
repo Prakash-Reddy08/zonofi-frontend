@@ -705,7 +705,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => ({}),
     checkboxData
   );

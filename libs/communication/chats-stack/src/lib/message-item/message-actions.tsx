@@ -55,7 +55,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const loggedInUser = useGetLoggedInUserType();
 
   const { message, actions, channel, timetoken, uuid } = envelope;
-  const { publishMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage();
 
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []

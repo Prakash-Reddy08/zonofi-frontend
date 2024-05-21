@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
-import CustomSvg from '../custom-svg/custom-svg';
+import { CustomSvg } from '../custom-svg/custom-svg';
 import { SHARED_SVGS } from '../assets';
 import { globalStyles } from '../styles/global-style';
 

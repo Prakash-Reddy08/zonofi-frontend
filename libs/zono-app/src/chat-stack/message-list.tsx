@@ -1,5 +1,6 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  MessageActionKeys,
   displayDateTime,
   groupMessagesByDay,
   useMessageListCore,
@@ -11,7 +12,13 @@ import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
 
-export const MessageList: React.FC = () => {
+interface MessageListProps {
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
+}
+
+export const MessageList: React.FC<MessageListProps> = ({
+  onMessageActionPress,
+}) => {
   const {
     channel,
     fetchHistory,
@@ -120,6 +127,7 @@ export const MessageList: React.FC = () => {
           messageEnvelope={item}
           onScrollToReplyMessage={onScrollToReplyMessage}
           allMessages={groupedMessages}
+          onMessageActionPress={onMessageActionPress}
         />
       );
     }

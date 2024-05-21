@@ -199,7 +199,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
                 <CustomPopUp
                   icon={
                     <CustomSvg
-                      svg={SVGS.Info}
+                      svg={SVGS.InfoComponent}
                       colors={{ fill: colors.steelBlue.color }}
                     />
                   }

@@ -4,7 +4,6 @@ import {
   OrderInvoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -143,7 +142,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.headDivisions
+    ListInputItemOptions.headDivision
   );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(

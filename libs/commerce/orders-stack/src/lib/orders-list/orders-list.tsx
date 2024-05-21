@@ -6,7 +6,11 @@ import {
   ColumnConfig,
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, OrderStatusTags } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  OrderStatusTags,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -166,7 +170,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

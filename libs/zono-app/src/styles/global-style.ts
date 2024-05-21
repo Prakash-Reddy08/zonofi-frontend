@@ -317,6 +317,9 @@ export const globalStyles = StyleSheet.create({
   mR12: {
     marginRight: 12,
   },
+  mR14: {
+    marginRight: 14,
+  },
   mR16: {
     marginRight: 16,
   },
@@ -379,6 +382,7 @@ export const globalStyles = StyleSheet.create({
   mT6: { marginTop: 6 },
   mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
+  mL14: { marginLeft: 14 },
   mL16: { marginLeft: 16 },
   mL2: { marginLeft: 2 },
   mL40: {
@@ -388,6 +392,7 @@ export const globalStyles = StyleSheet.create({
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
+  mT32: { marginTop: 32 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
@@ -720,6 +725,9 @@ export const globalStyles = StyleSheet.create({
   gap12: {
     gap: 12,
   },
+  gap15: {
+    gap: 15,
+  },
   gap16: {
     gap: 16,
   },
@@ -753,6 +761,9 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd10: {
     borderRadius: 10,
+  },
+  borderRd12: {
+    borderRadius: 12,
   },
   borderRd15: {
     borderRadius: 15,
