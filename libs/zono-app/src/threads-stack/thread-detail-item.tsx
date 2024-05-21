@@ -18,15 +18,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
   return (
     <Pressable
       onPress={() => onPress()}
-      style={[
-        globalStyles.pH16,
-        {
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        },
-      ]}
+      style={[globalStyles.pH16, globalStyles.flexRowAlCenterJcSpaceBetn]}
     >
       <View
         style={[
@@ -71,11 +63,10 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             type={'entypo'}
             name={'chevron-thin-right'}
             size={18}
-            style={{
-              marginTop: 2,
-              marginLeft: 3,
-              fontWeight: 'bold',
-            }}
+            style={[
+              globalStyles.mT2,
+              globalStyles.mL3,
+            ]}
           />
         )}
       </View>
