@@ -41,6 +41,7 @@ export interface TopHeaderProps {
   onReorderClick?: (() => void) | false;
   onEditClick?: (() => void) | false;
   onCheckIconClick?: (() => void) | false;
+  onClikInfoIcon?: () => void;
   // Display options
   showSearch?: boolean;
   showFilter?: boolean;
@@ -52,6 +53,7 @@ export interface TopHeaderProps {
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
   blurryBackground?: boolean;
+  showInfoIcon?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -69,6 +71,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onDownloadClick,
   onMenuOptionClick,
   onReorderClick,
+  onClikInfoIcon,
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
@@ -79,6 +82,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   containerStyles,
   blurryBackground = true,
+  showInfoIcon = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -170,6 +174,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 size={26}
                 color={colors['lightTheme'].black}
               />
+            </TouchableOpacity>
+          )}
+          {showInfoIcon && (
+            <TouchableOpacity
+              onPress={() => {
+                onClikInfoIcon();
+              }}
+            >
+              <SVGS.InfoIcon />
             </TouchableOpacity>
           )}
           {onWhatsAppClick && (
