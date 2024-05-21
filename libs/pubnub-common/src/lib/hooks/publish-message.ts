@@ -84,7 +84,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     const isThread = channelType.includes('TH');
 
     try {
-      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD || !isThread) {
         await publish({
           sellerWorkspaceId: selectedPrincipal || workspaceId,
           channelId: channel,
