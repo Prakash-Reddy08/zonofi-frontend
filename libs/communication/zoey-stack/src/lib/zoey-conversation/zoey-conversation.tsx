@@ -164,7 +164,7 @@ export const ZoeyConversation: React.FC = () => {
           <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
         );
       case 'pendingSubmittedOrders':
-        return <PendingSubmittedOrders onPublishMessage={onPublishMessage} />;
+        return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':
         return <PendingDraftOrders />;
       default:
