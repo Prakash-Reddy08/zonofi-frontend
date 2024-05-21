@@ -11,6 +11,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
+import { SectionList } from '../common';
 
 interface MessageListProps {
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
@@ -93,52 +94,51 @@ export const MessageList: React.FC<MessageListProps> = ({
       updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
-  const renderItem = ({ item, index }) => {
-    if (typeof item === 'string') {
-      // Rendering header
-      return (
-        <View
+  const renderTitle = (item: string) => {
+    return (
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.justifyContentCenter,
+          globalStyles.mV8,
+        ]}
+      >
+        <Text
           style={[
-            globalStyles.flexRow,
-            globalStyles.justifyContentCenter,
-            globalStyles.mV8,
+            globalStyles.ttHovesMedium16,
+            globalStyles.pH16,
+            globalStyles.pV4,
+            globalStyles.borderRd16,
+            {
+              backgroundColor: colors['lightTheme'].background,
+              color: colors['lightTheme'].darkGrey,
+            },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.pH16,
-              globalStyles.pV4,
-              globalStyles.borderRd16,
-              {
-                backgroundColor: colors['lightTheme'].background,
-                color: colors['lightTheme'].darkGrey,
-              },
-            ]}
-          >
-            {displayDateTime(item || '0', 'date')}
-          </Text>
-        </View>
-      );
-    } else {
-      // Render item
-      return (
-        <DisplayMessage
-          messageEnvelope={item}
-          onScrollToReplyMessage={onScrollToReplyMessage}
-          allMessages={groupedMessages}
-          onMessageActionPress={onMessageActionPress}
-        />
-      );
-    }
+          {displayDateTime(item || '0', 'date')}
+        </Text>
+      </View>
+    );
+  };
+
+  const renderItem = ({ item, index }) => {
+    return (
+      <DisplayMessage
+        messageEnvelope={item}
+        onScrollToReplyMessage={onScrollToReplyMessage}
+        allMessages={groupedMessages}
+        onMessageActionPress={onMessageActionPress}
+      />
+    );
   };
 
   return fetchingMessages && isEmpty(messages) ? (
     <ActivityIndicator />
   ) : (
-    <FlashList
+    <SectionList
       ref={flatlistRef}
       data={groupedMessages}
+      renderTitle={renderTitle}
       renderItem={renderItem}
       // stickyHeaderIndices={stickyHeaderIndices}
       getItemType={(item) => {
