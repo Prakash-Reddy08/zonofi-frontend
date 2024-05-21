@@ -1,8 +1,9 @@
-import { SectionList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   FeedsModal,
   InviteUserType,
+  SectionList,
   Strings,
   ThreadsList,
   TopHeader,
@@ -16,6 +17,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ChannelTypeEnum,
   EntityType,
+  ThreadListItem,
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
@@ -103,6 +105,7 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
+  const stickyHeaderIndices = [0, customerThreads.length + 1];
   const distributorThreadListData = [
     {
       title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
@@ -168,39 +171,42 @@ export const ThreadsScreen: React.FC<
         </>
       )}
       {!isSalesRoleEnabled && (
-        <SectionList
-          contentContainerStyle={{
-            backgroundColor: colors['lightTheme'].white,
-          }}
-          sections={distributorThreadListData}
-          renderItem={({ item, index }) => (
-            <ThreadItem key={index} data={item} />
-          )}
-          renderSectionHeader={({ section }) => {
-            return (
-              <Text
-                style={[
-                  globalStyles.pV8,
-                  globalStyles.pH20,
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.lineHeight18,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                    backgroundColor: colors['lightTheme'].background,
-                  },
-                ]}
-              >
-                {upperCase(section.title)}
-              </Text>
-            );
-          }}
-          keyExtractor={(item) => item.id}
-          ItemSeparatorComponent={() => (
-            <Divider style={[globalStyles.divider]} />
-          )}
-          stickySectionHeadersEnabled
-        />
+        <>
+          <SectionList
+            contentContainerStyle={{
+              backgroundColor: colors['lightTheme'].white,
+            }}
+            sections={distributorThreadListData}
+            renderListItem={(item) => {
+              return <ThreadItem data={item} />;
+            }}
+            renderTitle={(title) => {
+              return (
+                <Text
+                  style={[
+                    globalStyles.pV8,
+                    globalStyles.pH20,
+                    globalStyles.ttHovesDemiBold10,
+                    globalStyles.lineHeight18,
+                    globalStyles.letterSpaceOneAndtwoTenth,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      backgroundColor: colors['lightTheme'].background,
+                    },
+                  ]}
+                >
+                  {upperCase(title)}
+                </Text>
+              );
+            }}
+            keyExtractor={(_, index) => `${index}`}
+            ItemSeparatorComponent={() => (
+              <Divider style={[globalStyles.divider]} />
+            )}
+            stickyHeaderIndices={stickyHeaderIndices}
+            stickyHeaderHiddenOnScroll={true}
+          />
+        </>
       )}
       <FeedsModal
         ref={bottomSheetModalRef}

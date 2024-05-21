@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
-import { Animated, StyleSheet, View, ViewStyle } from 'react-native';
-import { colors } from '../styles';
+import React from 'react';
+import { Animated, View, ViewStyle } from 'react-native';
+import { colors, globalStyles } from '../styles';
 
 interface Props {
   color?: string;
@@ -36,7 +36,7 @@ export const AnimatedPulse: React.FC<Props> = ({
   speed = 1000,
   numPulses = 3,
 }) => {
-  const pulses = useMemo<Pulse[]>(
+  const pulses = React.useMemo<Pulse[]>(
     () =>
       Array(numPulses)
         .fill(0)
@@ -52,7 +52,7 @@ export const AnimatedPulse: React.FC<Props> = ({
     [numPulses]
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     pulses.forEach((pulse, index) => {
       setTimeout(() => {
         Animated.loop(
@@ -79,12 +79,15 @@ export const AnimatedPulse: React.FC<Props> = ({
   }, [diameter, duration, pulses]);
 
   return (
-    <View style={[styles.container, containerStyle, { width: diameter }]}>
+    <View
+      style={[globalStyles.alCentJcCenter, containerStyle, { width: diameter }]}
+    >
       {pulses.map((pulse) => (
         <Animated.View
           key={`animated_pulse_${pulse.pulseKey}`}
           style={[
-            styles.pulse,
+            globalStyles.flex1,
+            globalStyles.posAbsolute,
             {
               backgroundColor: color,
               width: pulse.diameter,
@@ -99,14 +102,3 @@ export const AnimatedPulse: React.FC<Props> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  pulse: {
-    position: 'absolute',
-    flex: 1,
-  },
-});
