@@ -274,7 +274,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-
   const getCfas = () => {
     let divisionCFACodes: any[] = [];
 
@@ -1057,13 +1056,46 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       });
 
       setAllCategories(allCategories);
-      
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
         (x) => x?.parentData === null
       );
+
+      const details: any =
+        productDetailsResponse?.length > 0
+          ? productDetailsResponse[0]?.productVariants[0]
+          : {};
+
+      const existingCategoryIds = details?.categories?.map(
+        (x) => x?.categoryId
+      );
+
+      let extendedIds: number[] = [];
+      let tempExtendedIds: number[] = [];
+      const checkIsSelected = (category: CategoryObj) => {
+        tempExtendedIds = [...tempExtendedIds, category.id];
+
+        if (category?.childrenData && category?.childrenData?.length > 0) {
+          category?.childrenData?.forEach((each) => {
+            if (existingCategoryIds?.includes(each.id)) {
+              extendedIds = [...tempExtendedIds, each.id];
+              tempExtendedIds = [];
+            } else {
+              checkIsSelected(allCategories[each.id]);
+            }
+          })
+       
+        }
+      };
+
+      rootCategories?.forEach((category) => {
+        checkIsSelected(category);
+      });
+
+      setExtendedIds(extendedIds);
+
       setCategoriesList(rootCategories);
     }
-  }, [listCategoriesAPIResponse]);
+  }, [listCategoriesAPIResponse, productDetailsResponse]);
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
