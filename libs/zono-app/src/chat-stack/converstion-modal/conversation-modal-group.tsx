@@ -8,19 +8,23 @@ import { deleteMessage } from '@zonofi/pubnub-common';
 import {
   dispatch,
   getDeleteMessage,
+  getForwardMessage,
   showToast,
   updateDeleteMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
+import ForwardMessageBottomModal from '../forward-message/forward-message-bottom-modal';
 
-interface ConversationModalGroupProps {}
+interface ConversationModalGroupProps { }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
+    const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const deleteMsg = useAppSelector(getDeleteMessage);
+    const forwardMessage =useAppSelector(getForwardMessage)
 
     const onDeleteSuccess = () => {
       dispatch(
@@ -54,6 +58,7 @@ export const ConversationModalGroup = forwardRef(
 
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
+      onForwardMessage: () => bottomSheetModalRef.current?.present(),
     }));
 
     return (
@@ -64,6 +69,11 @@ export const ConversationModalGroup = forwardRef(
           cancelButtonOnPress={() => warningRef.current?.close()}
           primaryButtonOnPress={onDeleteMessage}
           primaryButtonText={Strings.DELETE}
+        />
+        <ForwardMessageBottomModal
+          ref={bottomSheetModalRef}
+          closeModal={() => bottomSheetModalRef.current?.close()}
+          forwardMessage={forwardMessage}
         />
       </React.Fragment>
     );

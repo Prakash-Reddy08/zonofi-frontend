@@ -26,6 +26,7 @@ export const ConversationScreen: React.FC = () => {
 
   const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
     delete: () => ref?.current?.onDeleteMessage(),
+    forward: () => ref?.current?.onForwardMessage()
   };
 
   const channel = getCurrentChannel(store.getState());

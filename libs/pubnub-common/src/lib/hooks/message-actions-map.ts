@@ -79,10 +79,10 @@ export const useGetMessageActionsMap = (
       forward: {
         tooltip: 'Forward Message',
         icon: icons['forward'],
-        condition:
-          channelType === ChannelTypeEnum.CUSTOMER ||
-          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-            !isUndefined(template)),
+        condition: true
+        // channelType === ChannelTypeEnum.CUSTOMER ||
+        // (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+        //   !isUndefined(template)),
       },
       thread: {
         tooltip: 'Create Thread',
@@ -114,10 +114,10 @@ export const useGetMessageActionsMap = (
       [ChannelTypeEnum.THREAD]: [],
       [ChannelTypeEnum.CUSTOMERTHREAD]: isWeb()
         ? ['copy', 'reply', 'forward', 'thread', 'delete']
-        : ['copy', 'reply', 'delete'],
+        : ['copy', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ISSUETHREAD]: isWeb()
         ? ['copy', 'edit', 'reply', 'forward', 'delete']
-        : ['copy', 'reply', 'delete'],
+        : ['copy', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ZOAI]: [],
     };
     const result: Record<string, MessageActionInterface> = Object.fromEntries(

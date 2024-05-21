@@ -473,6 +473,9 @@ export const globalStyles = StyleSheet.create({
   pR16: {
     paddingRight: 16,
   },
+  pR18: {
+    paddingRight: 18,
+  },
   pR20: {
     paddingRight: 20,
   },
@@ -505,6 +508,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV8: {
     paddingVertical: 8,
+  },
+  pV16: {
+    paddingVertical: 16,
   },
   pH2: {
     paddingHorizontal: 2,
@@ -1120,6 +1126,10 @@ export const globalStyles = StyleSheet.create({
   },
   dividerBlack: {
     backgroundColor: colors['lightTheme'].black,
+    height: 1,
+  },
+  dividerGray: {
+    backgroundColor: colors['lightTheme'].grey25Opacity,
     height: 1,
   },
   /* --- Position --- */
