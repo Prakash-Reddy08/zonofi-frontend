@@ -266,8 +266,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         })
       );
 
-      console.log('categoriesRoots', categoriesRoots)
-
       let extendCategoryList: ExtendedCategory = {};
 
       categoriesRoots?.forEach((item) => {
