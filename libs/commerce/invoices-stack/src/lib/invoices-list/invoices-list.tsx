@@ -11,6 +11,7 @@ import {
   AllInclusiveTable,
   colors,
   fontConfig,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -336,7 +337,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );

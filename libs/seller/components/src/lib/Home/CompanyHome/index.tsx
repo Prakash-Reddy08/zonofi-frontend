@@ -196,7 +196,7 @@ export const CompanyHome: React.FC = () => {
               { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
             ]}
           >
-            Metrics
+            Metricss
           </Text>
           <View style={styles.gap20}>
             <View

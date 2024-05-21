@@ -13,6 +13,7 @@ import {
   KeyboardAction,
   getTagItem,
   fontConfig,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -489,7 +490,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   }}
                 >
                   <Image
-                  
                     source={{
                       uri: selectedIds?.includes(product?.productVariantId)
                         ? SVGS.Checked
@@ -501,7 +501,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         width: 15,
                       },
                     ]}
-                    
                   />
                 </TouchableOpacity>
               ),
@@ -972,7 +971,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     onOpenDrawer,
     checkboxData
   );

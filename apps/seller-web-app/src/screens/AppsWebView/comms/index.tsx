@@ -2,8 +2,6 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import RemoteApp from 'comms-web-app/Module';
-import { ZoeyChat } from '@zonofi/communication-zoey-stack';
-import { Avatar } from '@zonofi/communication-chats-stack';
 
 export const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -29,10 +27,6 @@ export const CommsWebAppScreen: React.FC = () => {
           </View>
         }
       >
-        <div style={{ display: 'none' }}>
-          <ZoeyChat />
-          <Avatar id="" size="large" />
-        </div>
         <RemoteApp />
       </Suspense>
     </View>

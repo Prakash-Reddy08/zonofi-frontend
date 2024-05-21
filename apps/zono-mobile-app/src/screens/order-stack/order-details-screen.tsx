@@ -2,7 +2,6 @@ import { StatusBar, Text, View, Animated as RNAnimated } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
   Strings,
@@ -28,6 +27,7 @@ import {
   useAppSelector,
   useGetOrderDetailsMutation,
   updateReOrderProductList,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
