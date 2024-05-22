@@ -82,6 +82,7 @@ export const useGetAllChannelsMetaData = (
                   latestWaMessageTimeToken: channelCustom[
                     'latestWaMessageTimeToken'
                   ] as string,
+                  sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
                 };
               }
             });

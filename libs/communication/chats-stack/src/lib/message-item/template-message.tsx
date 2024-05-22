@@ -1,23 +1,11 @@
-import React, { useContext, useState } from 'react';
-import Parser from 'html-react-parser';
-import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
-import { TextInput } from '../text-input';
-import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
-import {
-  GetWhatsappTemplateResponse,
-  MessageAction,
-  MessagePayload,
-  TemplateFormat,
-  dispatch,
-  updateSelectedMessageData,
-} from '@zonofi/seller-rtk-store';
+import React, { useContext } from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import { TemplateFormat, WhatsappTemplateData } from '@zonofi/seller-rtk-store';
 
 interface TemplateMessageProps {
   messageData: TemplateFormat;
-
   className: string;
-  templateData: GetWhatsappTemplateResponse[];
+  templateData: WhatsappTemplateData[];
   text: string;
 }
 

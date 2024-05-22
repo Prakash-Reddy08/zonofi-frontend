@@ -5,6 +5,7 @@ import {
   getAllChannelsAndThreads,
   store,
   updateDeleteMessage,
+  updateForwardMessage,
   updateReplyingToMessage,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -91,6 +92,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
     forward: {
       icon: <SVGS.Forward />,
       onPress: () => {
+        dispatch(updateForwardMessage(envelope));
+        onMessageActionPress?.['forward'] && onMessageActionPress?.['forward']();
         onHideTooltip();
       },
     },
@@ -172,11 +175,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
           },
           isOwn
             ? {
-                justifyContent: 'flex-end',
-              }
+              justifyContent: 'flex-end',
+            }
             : {
-                justifyContent: 'flex-start',
-              },
+              justifyContent: 'flex-start',
+            },
         ]}
       >
         {!isOwn && fName && (

@@ -5,13 +5,13 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  Avatar,
 } from '@zonofi/zono-app';
 import React, { useEffect } from 'react';
-import { Avatar } from '@zonofi/zono-app';
 import { View, Text, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
-  getCurrentChannelId,
+  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -21,7 +21,8 @@ import {
 export const ThreadDetails: React.FC = () => {
   const navigation = useNavigation();
   const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
-  const channelId = useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannel);
+  const { id: channelId, sellerWorkspaceId: sId } = channel;
   const workSpaceId = useAppSelector(getWorkspaceId);
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
@@ -32,7 +33,7 @@ export const ThreadDetails: React.FC = () => {
     getChannelDetails({
       workspaceId: workSpaceId,
       channelId: channelId,
-      sellerWorkspaceId: sellerWorkSpaceId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
     });
   }, [channelId]);
 
@@ -207,10 +208,10 @@ export const ThreadDetails: React.FC = () => {
             Members
           </Text>
         </View>
-        <ThreadDetailSection Items={TransactionDetailsObj}/>
-        <ThreadDetailSection Items={MediaDetailObj}/>
-        <ThreadDetailSection Items={ContactDetails}/>
-        <ThreadDetailSection Items={LeaveThreadItemObj}/>
+        <ThreadDetailSection Items={TransactionDetailsObj} />
+        <ThreadDetailSection Items={MediaDetailObj} />
+        <ThreadDetailSection Items={ContactDetails} />
+        <ThreadDetailSection Items={LeaveThreadItemObj} />
       </ScrollView>
     </View>
   );

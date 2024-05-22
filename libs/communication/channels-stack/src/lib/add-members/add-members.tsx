@@ -202,7 +202,6 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       workspaceId: workspaceId,
       divisionIds,
       cfaIds,
-      onboardingStatus: 'A',
     };
     if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
       fetchCustomerFilters({

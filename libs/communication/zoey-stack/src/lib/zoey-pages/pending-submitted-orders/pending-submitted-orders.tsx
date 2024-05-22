@@ -18,6 +18,7 @@ import {
   getUserData,
   getZoeyChannel,
   MessagePayload,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -86,6 +87,55 @@ export const PendingSubmittedOrders: React.FC = () => {
       setSelectedOrders([...selectedOrders, item]);
     }
   };
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { open, entityId: orderId, customerId } = actionDrawer;
+
+  React.useEffect(() => {
+    // const payload: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'start',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // logZoAIAction(payload);
+    // const payload2: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'end',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // return () => {
+    //   logZoAIAction(payload2);
+    // };
+    return () => {
+      const messageId = uuid.v4() as string;
+
+      const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
+      const message: MessagePayload = {
+        cId: zoeyChannel,
+        sId: userDetails?.id,
+        type: MessageType.TEXT,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          //@ts-ignore
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        _id: messageId,
+        chnType: '',
+        _v: 2,
+        text: textMessage,
+      };
+      // publishMessage(zoeyChannel, message, userDetails?.id);
+    };
+  }, []);
 
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {

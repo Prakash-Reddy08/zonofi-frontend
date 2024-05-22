@@ -18,9 +18,10 @@ import {
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
+  PublishMessagePayload,
+  WhatsappTemplateData,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { MessagePayload } from '../message';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -335,15 +336,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishMessage: builder.mutation<
-      void,
-      {
-        sellerWorkspaceId: string;
-        channelId?: string;
-        inviteIds?: string[];
-        message: MessagePayload;
-      }
-    >({
+    publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
@@ -364,7 +357,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
     getWhatsappTemplates: builder.mutation<
-      GetWhatsappTemplateResponse[],
+      WhatsappTemplateData[],
       GetWhatsappTemplateRequest
     >({
       query: (arg) => {
@@ -375,11 +368,17 @@ export const communicationApi = Api.injectEndpoints({
           params: params,
         };
       },
+      transformResponse: (
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
+      ) => {
+        if ('data' in response[0]) {
+          return (response as GetWhatsappTemplateResponse[]).map(
+            (res) => res.data
+          ) as WhatsappTemplateData[];
+        } else return response as WhatsappTemplateData[];
+      },
     }),
-    forwardToCustomer: builder.mutation<
-      void,
-      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
-    >({
+    forwardToCustomer: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/forward',

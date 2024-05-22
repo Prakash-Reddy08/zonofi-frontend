@@ -1,3 +1,5 @@
+import { MessagePayload } from '../message';
+
 export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
@@ -152,6 +154,7 @@ export interface ChannelDetails {
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
+  sellerWorkspaceId?: string;
 }
 
 export interface ChannelCustomer {
@@ -216,14 +219,16 @@ export interface GetWhatsappTemplateResponse {
   code: number;
   error_data: any;
   status: string;
-  data: {
-    name: string;
-    components: Component[];
-    language: string;
-    status: string;
-    category: string;
-    id: string;
-  };
+  data: WhatsappTemplateData;
+}
+
+export interface WhatsappTemplateData {
+  name: string;
+  components: Component[];
+  language: string;
+  status: string;
+  category: string;
+  id: string;
 }
 
 export interface LogZoAIActionsRequest {
@@ -235,4 +240,11 @@ interface LogZoAIActionsRequestBody {
   action: 'start' | 'end' | 'accept';
   entityName: 'order' | 'invoice';
   entityIds?: number[] | string[];
+}
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
 }

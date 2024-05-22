@@ -4,12 +4,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
   Categories,
+  CategoryFilterItem,
   Children,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
   useGetCategoriesMutation,
   useMapProductCategoryMutation,
+  useUnmapCategoryFromProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -62,6 +64,8 @@ interface ProductCategoryMapProps {
   fetchProducts: () => void;
   setCategoryEdit: React.Dispatch<React.SetStateAction<boolean>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  categoryActionType: string;
+  selectedCategories: CategoryFilterItem[];
 }
 
 type ExtendedCategory = {
@@ -78,6 +82,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   fetchProducts,
   setCategoryEdit,
   setToastMsg,
+  categoryActionType,
+  selectedCategories,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -90,6 +96,12 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
     []
   );
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
+  const [selectedCategoriesList, setSelectedCategoriesList] = useState<
+    CategoryObj[]
+  >([]);
+  const [unmapCategoriesFromProduct, unmapCategoriesFromProdutRes] =
+    useUnmapCategoryFromProductMutation();
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
   const [mapProductCategory, mapProductCategoryResponse] =
@@ -104,6 +116,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       includeProductCount: true,
     });
     setSelectedCategoryCodes([]);
+    setSelectedCategoryIds([]);
   }, []);
 
   React.useEffect(() => {
@@ -146,7 +159,26 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     }
   }, [mapProductCategoryResponse]);
 
-  const returnChildernData = (category: CategoryObj) => {
+  React.useEffect(() => {
+    if (
+      unmapCategoriesFromProdutRes?.data &&
+      unmapCategoriesFromProdutRes?.isSuccess
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: unmapCategoriesFromProdutRes?.data?.message,
+        title: ToastType.SUCCESS,
+      });
+      setSelectedIds([]);
+      setCategoryEdit(false);
+      setTimeout(() => {
+        fetchProducts();
+      }, 800);
+    }
+  }, [unmapCategoriesFromProdutRes]);
+
+  const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
     let categoriesObjData: CategoryItem = {};
     categoriesResponse?.data?.categories.forEach((item) => {
       categoriesObjData = {
@@ -170,10 +202,15 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         parentData: null,
       };
     });
-    setExtendCategoryList({
-      ...extendCategoryList,
-      [category.id]: children,
-    });
+    if (fromRes) {
+      return children;
+    } else {
+      setExtendCategoryList({
+        ...extendCategoryList,
+        [category.id]: children,
+      });
+      return undefined;
+    }
   };
 
   React.useEffect(() => {
@@ -201,6 +238,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           categoryCode: item?.translations[0]?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           parentData: categoriesObjData[item?.parent?.id] ?? null,
+          parentId: item?.parent?.id,
         })
       );
 
@@ -212,13 +250,115 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         };
       });
 
-      setAllCategories(allCategories);
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
         (x) => x?.parentData === null
       );
+
+      if (categoryActionType === 'remove') {
+        const selectedCategoryIds = selectedCategories?.map(
+          (x) => x?.categoryId
+        );
+        let extendedIds: number[] = [];
+        let tempExtendedIds: number[] = [];
+        let extendCategory: ExtendedCategory = {};
+        let tempExtendCategory: ExtendedCategory = {};
+        const checkIsSelected = (category: CategoryObj) => {
+          if (!selectedCategoryIds?.includes(category.id)) {
+            tempExtendedIds = [...tempExtendedIds, category.id];
+            const categoryChild = returnChildernData(
+              allCategories[category.id],
+              true
+            );
+            tempExtendCategory = {
+              ...tempExtendCategory,
+              [category.id]: categoryChild,
+            };
+          }
+
+          if (category?.childrenData && category?.childrenData?.length > 0) {
+            category?.childrenData?.forEach((each) => {
+              if (selectedCategoryIds?.includes(each.id)) {
+                extendedIds = [...tempExtendedIds, each.id];
+                tempExtendedIds = [];
+                extendCategory = tempExtendCategory;
+                tempExtendCategory = {};
+              } else {
+                const extendCategoryChild = returnChildernData(
+                  allCategories[each?.id],
+                  true
+                );
+                if (extendCategoryChild) {
+                  tempExtendCategory = {
+                    ...tempExtendCategory,
+                    [each?.id]: extendCategoryChild,
+                  };
+                }
+                checkIsSelected(allCategories[each.id]);
+              }
+            });
+          }
+        };
+        let parentsData: CategoryObj[] = [];
+        const getPrentIds = (category: CategoryObj) => {
+          if (
+            category?.parentId &&
+            !_.isEmpty(allCategories[category?.parentId]?.parentData)
+          ) {
+            getPrentIds(allCategories[category?.parentId]);
+          } else {
+            parentsData = [...parentsData, allCategories[category?.id]];
+          }
+        };
+
+        let filteredSelectedCategories: CategoryObj[] = [];
+        const getSelectedCategory = (category: CategoryObj) => {
+          if (
+            selectedCategoryIds?.includes(category?.id) &&
+            _.isEmpty(category?.childrenData) &&
+            _.isEmpty(category?.parentData)
+
+          ) {
+            filteredSelectedCategories = [
+              ...filteredSelectedCategories,
+              category,
+            ];
+          }
+          if (category?.childrenData && category?.childrenData?.length > 0) {
+            category?.childrenData?.forEach((childern) => {
+              if (selectedCategoryIds?.includes(childern?.id)) {
+                getPrentIds(allCategories[childern?.id]);
+              }
+              getSelectedCategory(allCategories[childern?.id]);
+            });
+          }
+        };
+        rootCategories?.forEach((category) => {
+          getSelectedCategory(category);
+        });
+
+        filteredSelectedCategories = [
+          ...filteredSelectedCategories,
+          ...parentsData,
+        ];
+        const filteredCategoryIds = filteredSelectedCategories
+          ?.map((x) => x?.id)
+          .filter((each, index, array) => array.indexOf(each) === index);
+        const selectedCategoriesList = filteredCategoryIds?.map(
+          (x) => allCategories[x]
+        );
+        rootCategories?.forEach((category) => {
+          checkIsSelected(category);
+        });
+
+        setSelectedCategoriesList(selectedCategoriesList);
+        setExtendCategoryList(extendCategory);
+        setExtendedIds(extendedIds);
+      }
+
+      setAllCategories(allCategories);
       setCategoriesList(rootCategories);
     }
-  }, [categoriesResponse]);
+  }, [categoriesResponse, selectedIds]);
 
   const getOption = (item: CategoryObj, marginLeft: number) => {
     return (
@@ -243,7 +383,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 if (extendedIds?.includes(item?.id)) {
                   setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
                 } else {
-                  allCategories && returnChildernData(allCategories[item?.id]);
+                  allCategories &&
+                    returnChildernData(allCategories[item?.id], false);
                   setExtendedIds([...extendedIds, item?.id]);
                 }
               }
@@ -286,6 +427,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                       ...selectedCategoryCodes,
                       item?.categoryCode,
                     ]);
+                  }
+
+                  if (selectedCategoryIds?.includes(item?.id)) {
+                    setSelectedCategoryIds(
+                      selectedCategoryIds?.filter((x) => x !== item?.id)
+                    );
+                  } else {
+                    setSelectedCategoryIds([...selectedCategoryIds, item?.id]);
                   }
                 }}
               />
@@ -352,9 +501,13 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           contentContainerStyle={{ flexDirection: 'column' }}
           showsVerticalScrollIndicator={true}
         >
-          {categoriesList?.map((category) =>
-            renderOptionsRecursively(category, 0)
-          )}
+          {categoryActionType === 'assign'
+            ? categoriesList?.map((category) =>
+                renderOptionsRecursively(category, 0)
+              )
+            : selectedCategoriesList?.map((category) =>
+                renderOptionsRecursively(category, 0)
+              )}
         </ScrollView>
       </View>
     );
@@ -411,7 +564,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                           marginRight: 3,
                         }}
                       >
-                        Assign
+                        {categoryActionType === 'assign' ? 'Assign' : 'Remove'}
                       </Text>
                       <Icon
                         type={'antdesign'}
@@ -499,14 +652,25 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               variant={'gradient'}
               text={'Save'}
               onPress={() => {
-                if (!_.isEmpty(selectedCategoryCodes)) {
-                  mapProductCategory({
-                    workspaceId,
-                    sellerWorkspaceId:
-                      selectedPrincipal.sellerId || workspaceId,
-                    productVariantIds: selectedIds,
-                    categoryCodes: selectedCategoryCodes,
-                  });
+                const props = {
+                  workspaceId,
+                  sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+                  productVariantIds: selectedIds,
+                };
+                if (categoryActionType === 'assign') {
+                  if (!_.isEmpty(selectedCategoryCodes)) {
+                    mapProductCategory({
+                      ...props,
+                      categoryCodes: selectedCategoryCodes,
+                    });
+                  }
+                } else {
+                  if (!_.isEmpty(selectedCategoryIds)) {
+                    unmapCategoriesFromProduct({
+                      ...props,
+                      categoryIds: selectedCategoryIds,
+                    });
+                  }
                 }
               }}
               isLeftIcon={true}

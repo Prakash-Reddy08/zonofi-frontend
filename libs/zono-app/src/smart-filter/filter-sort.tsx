@@ -49,7 +49,8 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
           <Text
             style={[
               globalStyles.ttHovesDemiBold10,
-              globalStyles.mT12,
+              globalStyles.mT24,
+              globalStyles.letterSpaceOneAndtwoTenth,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >

@@ -144,6 +144,18 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
+      const invoiceDate_ = invoiceParsedDataResponse?.data?.invoiceDate ?? '';
+      const dueDate_ = invoiceParsedDataResponse?.data?.dueDate ?? '';
+      const match = invoiceDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
+      const cleanedInvoiceDate = match ? match[0] : null;
+      const invoiceDate = cleanedInvoiceDate
+        ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
+        : 'Invalid date';
+      const match_ = dueDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
+      const cleanedDueDate = match_ ? match_[0] : null;
+      const dueDate = cleanedDueDate
+        ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
+        : 'Invalid date';
       setInvoiceDetails({
         ...invoiceDetails,
         invoiceNumber: !_.isUndefined(
@@ -156,18 +168,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceAmount
           : '',
-        invoiceDate: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.invoiceDate
-        )
-          ? moment(
-              new Date(invoiceParsedDataResponse?.data?.invoiceDate)
-            ).format('MM/DD/YYYY')
-          : '-',
-        dueDate: !_.isUndefined(invoiceParsedDataResponse?.data?.dueDate)
-          ? moment(new Date(invoiceParsedDataResponse?.data?.dueDate)).format(
-              'MM/DD/YYYY'
-            )
-          : '-',
+        invoiceDate: invoiceDate ?? '-',
+        dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
           ? invoiceParsedDataResponse?.data?.note
           : '',
@@ -239,6 +241,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
 
   const onClosePriceDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setInvoiceDetails({
+      orderNumbers: [],
+      invoiceNumber: '',
+      invoiceAmount: '',
+      invoiceDate: '',
+      dueDate: '',
+      disableAmount: false,
+      note: '',
+    });
   };
 
   const onChange = (val: string | any[], name: string) => {
