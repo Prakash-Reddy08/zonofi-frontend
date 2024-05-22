@@ -19,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './CompanyHome.scss';
 import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
+import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
 
 const mockDataProducts = [
   {
@@ -193,15 +194,23 @@ export const CompanyHome: React.FC = () => {
       >
         <ConsolidatedDataStrip />
 
-        <div className="company-home-report">
-          <span
-            className="company-home-report-title"
-            style={{ ...theme.fontConfig.bold }}
-          >
-            Daily Sale Report
-          </span>
-          <DailySalesReport />
-        </div>
+        {loggedInUserType === 'sales' ? (
+          <>
+            <div className="company-home-report">
+              <span
+                className="company-home-report-title"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                Daily Sale Report
+              </span>
+              <DailySalesReport />
+            </div>
+
+            <div className="company-home-report">
+              <TopAndBottomCustomers />
+            </div>
+          </>
+        ) : null}
 
         <View>
           <Text

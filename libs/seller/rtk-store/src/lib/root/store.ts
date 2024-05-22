@@ -13,6 +13,7 @@ import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
 import { miscellaneousSlice } from '../miscellaneous';
+import { customersSlice } from '../customers';
 
 const persistConfig = {
   key: 'root',
@@ -26,6 +27,7 @@ const persistConfig = {
     userPreferenceSlice.name,
     tableConfigSlice.name,
     miscellaneousSlice.name,
+    customersSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   timeout: 10000, // for example, 10 seconds
