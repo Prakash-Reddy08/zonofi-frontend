@@ -212,6 +212,13 @@ interface Component {
 }
 
 export interface GetWhatsappTemplateResponse {
+  code: number;
+  error_data: any;
+  status: string;
+  data: WhatsappTemplateData;
+}
+
+export interface WhatsappTemplateData {
   name: string;
   components: Component[];
   language: string;
@@ -230,4 +237,3 @@ interface LogZoAIActionsRequestBody {
   entityName: 'order' | 'invoice';
   entityIds?: number[] | string[];
 }
-
