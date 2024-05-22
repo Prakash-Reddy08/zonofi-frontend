@@ -8,6 +8,7 @@ import {
   showToast,
   store,
   updateSelectedPos,
+  updateSelectedOrder,
   useAppSelector,
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
@@ -164,6 +165,7 @@ export const CartScreenModalGroup = forwardRef(
       ) {
         hideOrderDetailsCheckOutModal();
         hideCheckOutModal();
+        dispatch(updateSelectedOrder([]));
         showCongratulationsCartModal();
         fetchEvents({
           workspaceId: workspaceId,

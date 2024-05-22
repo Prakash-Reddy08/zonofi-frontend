@@ -330,6 +330,8 @@
   "SCHEME_REPORTS": "Scheme Reports by Month",
   "MANUAL_ORDER": "Manual Order",
   "MAPPED_DIVISION": "  X/Y Mapped",
+  "MAPPED": "MAPPED",
+  "MAPPED_AND_REMAIN": "From the X_All SKUs, X_MAPPED have been mapped successfully and still X_UNMAPPED SKUs that remain unmapped at the moment.",
   "TOTAL_AMT": "Total Amount: X",
   "TOTAL_AMNT": "Total Amount: ",
   "TEMP_NOT_FOUND": "Template Not Found",
@@ -653,5 +655,6 @@
   "PIN": "Pin",
   "COPY": "Copy",
   "DELETE": "Delete",
-  "ALL": "All"
+  "ALL": "All",
+  "VIEW_BREAKUP": "View Breakup"
 }

@@ -73,11 +73,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const totalManualSkuCounts = cartData?.reduce(
-    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
-    0
-  );
-
+  const totalManualSkuCounts = cartData?.[0]?.skuCount;
   const totalManualOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0

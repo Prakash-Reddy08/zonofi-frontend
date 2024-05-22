@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import Animated, {
   Easing,
   useAnimatedRef,
@@ -21,6 +21,8 @@ import _ from 'lodash';
 
 interface CfaDivisionListItemProps {
   list: any[];
+  index?: number;
+  isLastItem?: number;
   renderListItem: (item: any) => JSX.Element;
   name: string;
   skuCount: number;
@@ -35,6 +37,8 @@ interface CfaDivisionListItemProps {
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
+  index,
+  isLastItem,
   renderListItem,
   name,
   orderId,
@@ -75,7 +79,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
         return Strings.UNMAPPED_PRODUCTS;
       }
     } else {
-      return `${splitId}: `;
+      return ``;
     }
   }, [activeOrder, splitId]);
 
@@ -103,9 +107,6 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
 
   return (
     <>
-      <Divider
-        style={[more ? globalStyles.divider : globalStyles.dividerBlack]}
-      />
       <AccordionTouchable
         animatedRef={animatedRef}
         height={height}
@@ -113,10 +114,11 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
         touchableStyle={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pV16,
+          globalStyles.borderRdTop16,
+          index === isLastItem && globalStyles.borderRdBottom16,
           !more && {
-            backgroundColor: colors['lightTheme'].lightGreyOpacity50,
+            backgroundColor: colors['lightTheme'].white,
             borderBottomColor: colors['lightTheme'].chineseWhite,
-            borderBottomWidth: 1,
           },
         ]}
         sideEffects={() => {
@@ -129,8 +131,8 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
           <View style={[globalStyles.flexRow]}>
             <Text
               style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].black },
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].orange },
               ]}
             >
               {splitBy}
@@ -138,10 +140,9 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             {!isUnmapped && (
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
+                  globalStyles.ttHovesDemiBold14,
                   {
-                    color: colors['lightTheme'].textSix,
-                    textDecorationLine: 'underline',
+                    color: colors['lightTheme'].secondaryTextBlack,
                   },
                 ]}
               >
@@ -152,9 +153,9 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
           <View style={[globalStyles.flexRow, globalStyles.mV4]}>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium12,
                 {
-                  color: colors['lightTheme'].grey,
+                  color: colors['lightTheme'].textSecondary,
                 },
               ]}
             >
@@ -163,9 +164,9 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             {!isUnmapped && orderId && (
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium12,
                   {
-                    color: colors['lightTheme'].grey,
+                    color: colors['lightTheme'].textSecondary,
                   },
                 ]}
               >
@@ -186,13 +187,23 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
         </View>
         <View style={[globalStyles.flexRowAlCenter]}>
           {!isUnmapped && showDelete && (
-            <TouchableOpacity onPress={onDeletePress}>
+            <TouchableOpacity
+              onPress={onDeletePress}
+              style={[
+                globalStyles.padding7,
+                globalStyles.mR16,
+                {
+                  borderWidth: 1,
+                  borderRadius: 50,
+                  borderColor: colors['lightTheme'].danger,
+                },
+              ]}
+            >
               <Icon
-                name="trash"
-                type="evilicon"
-                color={colors['lightTheme'].grey}
-                size={25}
-                style={[globalStyles.mR16]}
+                name="trash-2"
+                type="feather"
+                color={colors['lightTheme'].danger}
+                size={22}
               />
             </TouchableOpacity>
           )}
@@ -206,8 +217,23 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
           </Animated.View>
         </View>
       </AccordionTouchable>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.alignSelfCenter,
+          { width: more ? ACTUAL_WIDTH * 0.88 : ACTUAL_WIDTH * 0.82 },
+        ]}
+      />
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
-        <View style={[globalStyles.pH12]}>
+        <View
+          style={[
+            globalStyles.pH12,
+            globalStyles.pT10,
+            globalStyles.pB8,
+            isLastItem && globalStyles.borderRdBottom16,
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
+          ]}
+        >
           {data?.map((item, index) => {
             const isLastItem = index === data?.length - 1;
             return renderListItem({ item, isLastItem });
