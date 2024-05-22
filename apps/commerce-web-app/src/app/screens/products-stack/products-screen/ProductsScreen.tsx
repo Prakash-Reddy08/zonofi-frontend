@@ -610,7 +610,8 @@ export const ProductsScreen: React.FC = () => {
                       <View style={[styles.listItem]}>
                         <View style={{ marginLeft: -3 }}>
                           <CustomSvg
-                            svg={Z_SVGS.DeleteIcon}
+                          //@ts-ignore
+                            svg={SVGS.DeleteIcon}
                             colors={{
                               fill: hovered ? '#33A7E8' : theme.text.primary,
                             }}
