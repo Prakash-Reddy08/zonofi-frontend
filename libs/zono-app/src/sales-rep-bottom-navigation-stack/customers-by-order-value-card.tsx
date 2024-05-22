@@ -225,12 +225,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     customerByOrderValue({
       customerIds: allAssignedCustomersIds,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate)
-        .format(isStartDateAndDateEqual && 'YYYY-MM-DD')
-        .toString(),
-      endDate: moment(dateRange.endDate)
-        .format(isStartDateAndDateEqual && 'YYYY-MM-DD')
-        .toString(),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       sortBy: 'purchaseValue',
       sortDirection:
         chartType === 'top'
