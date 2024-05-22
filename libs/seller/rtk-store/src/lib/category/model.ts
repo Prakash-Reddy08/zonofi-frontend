@@ -84,8 +84,7 @@ export interface CreateCategoryDropDown {
   description: CategoryInputField;
 }
 
-export type CreateCategoriesResponse =  Categories
-
+export type CreateCategoriesResponse = Categories;
 
 export interface CreateCategoriesRequest {
   workspaceId: string;
@@ -109,16 +108,15 @@ interface SuccessfulRecords {
   message: string;
   categoryCodes: string[];
   productVariantIds: number[];
-  productVariantsResult: ProductVariants[]
+  productVariantsResult: ProductVariants[];
 }
 interface FailedRecords {
   records: any[];
   categoryCodes: string[];
 }
 
-
 export interface MapProductCategoryResponse {
-  successfulRecords : SuccessfulRecords;
+  successfulRecords: SuccessfulRecords;
   failedRecords: FailedRecords;
 }
 
@@ -161,9 +159,7 @@ export interface UpdateCategoriesRequest {
   sellerWorkspaceId: string;
 }
 
-export interface assignCategoryToProductResponse {
-
-}
+export interface assignCategoryToProductResponse {}
 export interface assignCategoryToProductRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -178,4 +174,16 @@ export interface removeCategoryRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   categoryId: number;
+}
+
+export interface unmapCategoryFromProductResponse {
+  message: string;
+  productVariants: ProductVariants[]
+}
+
+export interface unmapCategoryFromProductRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  productVariantIds: number[];
+  categoryIds: number[];
 }

@@ -15,7 +15,7 @@ import React from 'react';
 import { useSearchDebounce } from '../helpers';
 
 interface AnimatedSearchBarProps {
-  onPress: () => void;
+  onPress?: () => void;
   placeholder: string;
   onChangeText?: (text: string) => void;
   recentSearchType?: RecentSearchTypes;

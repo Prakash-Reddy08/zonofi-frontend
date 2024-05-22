@@ -3,6 +3,7 @@ import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   FeedsModal,
   InviteUserType,
+  SectionList,
   Strings,
   ThreadsList,
   TopHeader,
@@ -16,6 +17,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ChannelTypeEnum,
   EntityType,
+  ThreadListItem,
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
@@ -29,6 +31,9 @@ import {
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
+import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
+import { upperCase } from 'lodash';
+import { Divider } from 'react-native-paper';
 
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
@@ -100,6 +105,18 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
+  const stickyHeaderIndices = [0, customerThreads.length + 1];
+  const distributorThreadListData = [
+    {
+      title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+      data: customerThreads,
+    },
+    {
+      title: `${issueThreads.length} ${Strings.THREADS}`,
+      data: issueThreads,
+    },
+  ];
+
   return (
     <View
       style={[
@@ -122,36 +139,75 @@ export const ThreadsScreen: React.FC<
         onSearchClick={() => {}}
         showSearch={true}
       />
-      <TabView
-        selectedTab={selectedTab}
-        onSelectTab={onSelectTab}
-        isSales={isSalesRoleEnabled}
-      />
-      <PagerView
-        initialPage={0}
-        ref={pagerViewRef}
-        style={globalStyles.flex1}
-        onPageSelected={(e) => {
-          setSelectedTab(e.nativeEvent.position);
-        }}
-        useNext={false}
-      >
-        <ThreadsList key={'1'} threads={customerThreads} />
-        <ThreadsList key={'2'} threads={issueThreads} />
-        <View
-          key="3"
-          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium18,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
+
+      {isSalesRoleEnabled && (
+        <>
+          <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
+          <PagerView
+            initialPage={0}
+            ref={pagerViewRef}
+            style={globalStyles.flex1}
+            onPageSelected={(e) => {
+              setSelectedTab(e.nativeEvent.position);
+            }}
+            useNext={false}
           >
-            {Strings.EMPTY_GROUP_THREAD_TEXT}
-          </Text>
-        </View>
-      </PagerView>
+            <View
+              key="1"
+              style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium18,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {Strings.EMPTY_CHANNELS_TEXT}
+              </Text>
+            </View>
+            <ThreadsList key={'2'} threads={customerThreads} />
+            <ThreadsList key={'3'} threads={issueThreads} />
+          </PagerView>
+        </>
+      )}
+      {!isSalesRoleEnabled && (
+        <>
+          <SectionList
+            contentContainerStyle={{
+              backgroundColor: colors['lightTheme'].white,
+            }}
+            sections={distributorThreadListData}
+            renderListItem={(item) => {
+              return <ThreadItem data={item} />;
+            }}
+            renderTitle={(title) => {
+              return (
+                <Text
+                  style={[
+                    globalStyles.pV8,
+                    globalStyles.pH20,
+                    globalStyles.ttHovesDemiBold10,
+                    globalStyles.lineHeight18,
+                    globalStyles.letterSpaceOneAndtwoTenth,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      backgroundColor: colors['lightTheme'].background,
+                    },
+                  ]}
+                >
+                  {upperCase(title)}
+                </Text>
+              );
+            }}
+            keyExtractor={(_, index) => `${index}`}
+            ItemSeparatorComponent={() => (
+              <Divider style={[globalStyles.divider]} />
+            )}
+            stickyHeaderIndices={stickyHeaderIndices}
+            stickyHeaderHiddenOnScroll={true}
+          />
+        </>
+      )}
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
@@ -163,22 +219,17 @@ export const ThreadsScreen: React.FC<
 interface TabViewProps {
   selectedTab: number;
   onSelectTab: (index: number) => void;
-  isSales: boolean;
 }
-const TabView: React.FC<TabViewProps> = ({
-  selectedTab,
-  onSelectTab,
-  isSales,
-}) => {
+const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
   const tabBarData = [
     {
-      headerText: isSales ? Strings.CUSTOMERS : Strings.SELLER,
+      headerText: Strings.CHANNELS,
     },
     {
-      headerText: Strings.ISSUES,
+      headerText: Strings.CUSTOMERS,
     },
     {
-      headerText: Strings.GROUPS,
+      headerText: Strings.THREADS,
     },
   ];
   return (
