@@ -8,7 +8,8 @@ import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
 import { FilterListRadioButtonItem } from './filter-list-radio-button-item';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
+import { Text } from 'react-native';
 
 interface FilterListProps {
   listInputKey: ListInputItemOptions;
@@ -47,13 +48,24 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
   );
 
   return (
-    //@ts-ignore
-    <BottomSheetFlatList
-      data={dataToRender}
-      renderItem={renderItem}
-      showsVerticalScrollIndicator={false}
-      style={[globalStyles.mR8]}
-    />
+    <>
+      <Text
+        style={[
+          globalStyles.ttHovesDemiBold10,
+          globalStyles.mT24,
+          globalStyles.letterSpaceOneAndtwoTenth,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {listInputKey?.toUpperCase()}
+      </Text>
+      <BottomSheetFlatList
+        data={dataToRender}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        style={[globalStyles.mR8]}
+      />
+    </>
   );
 };
 
