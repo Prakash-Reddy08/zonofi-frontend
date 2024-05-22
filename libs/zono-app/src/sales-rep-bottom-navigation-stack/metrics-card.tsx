@@ -69,8 +69,8 @@ export const MetricsCard: React.FC<Props> = () => {
       fetchOrdersPlaced({
         teamMemberId: customerId,
         sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       });
 
       fetchVisits({

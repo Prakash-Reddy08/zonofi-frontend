@@ -171,7 +171,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -226,8 +225,12 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     customerByOrderValue({
       customerIds: allAssignedCustomersIds,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
+      startDate: moment(dateRange.startDate)
+        .format(isStartDateAndDateEqual && 'YYYY-MM-DD')
+        .toString(),
+      endDate: moment(dateRange.endDate)
+        .format(isStartDateAndDateEqual && 'YYYY-MM-DD')
+        .toString(),
       sortBy: 'purchaseValue',
       sortDirection:
         chartType === 'top'
@@ -256,7 +259,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     const parentHeight = ACTUAL_HEIGHT * 0.12;
 
     return (
-      <>
+      <View>
         {customerByOrderValueRes.isLoading ||
         customerByOrderValueRes.isError ? (
           <ShimmerView
@@ -314,7 +317,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             ))}
           </View>
         )}
-      </>
+      </View>
     );
   };
 
