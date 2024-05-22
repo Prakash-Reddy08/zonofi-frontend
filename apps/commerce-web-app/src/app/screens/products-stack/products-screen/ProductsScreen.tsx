@@ -406,7 +406,7 @@ export const ProductsScreen: React.FC = () => {
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
-            // open={popup}
+            open={popup}
             onOpen={() => setPopup(true)}
             onClose={() => setPopup(false)}
             icon={
@@ -486,12 +486,13 @@ export const ProductsScreen: React.FC = () => {
                 <Hoverable>
                   {({ hovered }) => (
                     <Pressable
-                      onPress={() =>
+                      onPress={() => {
                         setIsOpenDrawer({
                           open: true,
                           type: 'new',
-                        })
-                      }
+                        });
+                        setPopup(false);
+                      }}
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -565,6 +566,7 @@ export const ProductsScreen: React.FC = () => {
                       onPress={() => {
                         setCategoryEdit(true);
                         setCategoryActionType('assign');
+                        setPopup(false);
                       }}
                     >
                       <View style={[styles.listItem]}>
@@ -605,12 +607,13 @@ export const ProductsScreen: React.FC = () => {
                       onPress={() => {
                         setCategoryEdit(true);
                         setCategoryActionType('remove');
+                        setPopup(false);
                       }}
                     >
                       <View style={[styles.listItem]}>
                         <View style={{ marginLeft: -3 }}>
                           <CustomSvg
-                          //@ts-ignore
+                            //@ts-ignore
                             svg={SVGS.DeleteIcon}
                             colors={{
                               fill: hovered ? '#33A7E8' : theme.text.primary,
