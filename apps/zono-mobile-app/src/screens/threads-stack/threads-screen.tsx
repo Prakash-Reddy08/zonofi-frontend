@@ -5,7 +5,9 @@ import {
   InviteUserType,
   SectionList,
   Strings,
+  ThreadScreenModalRef,
   ThreadsList,
+  ThreadsModalGroup,
   TopHeader,
   colors,
   getFormattedName,
@@ -20,6 +22,7 @@ import {
   ThreadListItem,
   dispatch,
   getAllThreads,
+  getAppliedFilters,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
   getUserData,
@@ -39,18 +42,18 @@ export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const pubnub = usePubNub();
-
+  const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
+  const showFeedsModal = React.useCallback(() => {
+    ref.current?.onShowFeedsModal();
+  }, []);
+  const showFilter = React.useCallback(() => {
+    ref.current?.onShowFilterModal();
   }, []);
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
-  const sellerWorkspaceId = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.principalWorkspaceId;
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const firmNameWithLabel = React.useMemo(() => {
@@ -68,6 +71,11 @@ export const ThreadsScreen: React.FC<
     isSalesRoleEnabled ? workspace.id : ''
   );
 
+  const unreadFilter = useMemo(
+    () => appliedFilters?.booleanInputItem?.['Unread'],
+    [appliedFilters]
+  );
+
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   useEffect(() => {
@@ -79,7 +87,6 @@ export const ThreadsScreen: React.FC<
   const threadData = useMemo(
     () =>
       allThreads
-        // ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
@@ -87,6 +94,7 @@ export const ThreadsScreen: React.FC<
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
+        .filter((thread) => (unreadFilter ? thread.unreadCount > 0 : true))
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
@@ -134,10 +142,12 @@ export const ThreadsScreen: React.FC<
         headerText={Strings.THREADS}
         subHeaderText={firmNameWithLabel}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          showFeedsModal();
         }}
         onSearchClick={() => {}}
         showSearch={true}
+        showFilter={true}
+        onFilterClick={showFilter}
       />
 
       {isSalesRoleEnabled && (
@@ -208,10 +218,7 @@ export const ThreadsScreen: React.FC<
           />
         </>
       )}
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-      />
+      <ThreadsModalGroup ref={ref} />
     </View>
   );
 };

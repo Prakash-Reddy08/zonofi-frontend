@@ -15,9 +15,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../assets';
 import _ from 'lodash';
-import { isWeb } from '@zonofi/common';
-
-const LABEL_FONT_SIZE: number = isWeb() ? 18 : 16;
 interface selectDropDownProps {
   data: string[];
   label?: string;
@@ -50,7 +47,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   const { colors, fonts } = theme2;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const fontSize = !_.isEmpty(selectedValue) ? 14 : LABEL_FONT_SIZE;
+  const fontSize = !_.isEmpty(selectedValue) ? 14 : 16;
   const color = !_.isEmpty(selectedValue) ? '#9295a5' : '#ffffff';
   const paddingTop = !_.isEmpty(selectedValue) ? undefined : 20;
   return (
@@ -192,14 +189,14 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
   },
-  textStyle: { fontSize: `${LABEL_FONT_SIZE}rem` },
+  textStyle: { fontSize: '16rem' },
   label: {
-    fontSize: `${LABEL_FONT_SIZE}rem`,
+    fontSize: '16rem',
     color: '#9295A5',
     marginBottom: 10,
   },
   selectedStyle: {
-    fontSize: `${LABEL_FONT_SIZE}rem`,
+    fontSize: '16rem',
     marginLeft: '15rem',
     marginTop: '3rem',
   },

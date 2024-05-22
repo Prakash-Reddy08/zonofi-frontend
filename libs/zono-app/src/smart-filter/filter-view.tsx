@@ -66,6 +66,7 @@ export const FilterView = forwardRef(
         ref={ref}
         orientation="vertical"
         scrollEnabled={false}
+        useNext={false}
       >
         {pages}
       </PagerView>
