@@ -194,6 +194,7 @@ export interface AllProductsReq {
   params?: {
     pageNo?: number;
     pageSize?: number;
+    sellerWorkspaceId: string;
   };
   body: AllProductBody;
 }

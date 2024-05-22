@@ -5,6 +5,7 @@ import {
   ThemeContext,
   AllInclusiveTable,
   ErrorVariants,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -319,7 +320,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     setSortBy,
     '',
     () => ({}),
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => ({})
   );
 

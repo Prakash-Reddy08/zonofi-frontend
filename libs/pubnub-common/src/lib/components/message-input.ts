@@ -66,7 +66,7 @@ export const useMessageInputCore = () => {
   const channel = useAppSelector(getCurrentChannel);
   const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
-  const { publishMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage();
   const replyingToMessage = useAppSelector(getReplyingToMessage);
 
   /*
@@ -159,7 +159,7 @@ export const useMessageInputCore = () => {
           console.error(error);
         }
       }
-      publishMessage(currentChannel, message, userDetails?.id, localFiles);
+      publishMessage(currentChannel, message, userDetails?.id, [], localFiles);
       // if (typingIndicator) stopTypingIndicator();
       clearInput();
     } catch (e) {

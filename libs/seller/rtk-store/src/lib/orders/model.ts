@@ -582,6 +582,8 @@ export interface LineData {
   promotionNames?: Array<string>;
   selected?: boolean;
   name?: string;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
 }
 
 export interface invoiceLineSummary {
@@ -1239,7 +1241,8 @@ export interface POLines {
   description?: string;
   unitPrice?: string;
   quantity?: number;
-  discount?: string;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
   taxAmount?: string;
   orderLineId?: number;
   totalWithTax?: string;
@@ -1632,6 +1635,8 @@ export interface EditLineData {
   distributorErpSku?: string;
   errorMsg?: string;
   updatedQty?: number;
+  discount?: number;
+  discountType?: 'direct' | 'percent';
 }
 
 export interface ProductTitle {

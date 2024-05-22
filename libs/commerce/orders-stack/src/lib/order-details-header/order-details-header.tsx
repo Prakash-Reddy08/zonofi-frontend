@@ -263,12 +263,11 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 }}
               />
             ) : (
-              <Image
-                source={{ uri: SVGS.AcceptTick }}
-                style={{
-                  height: 100,
-                  width: 100,
-                }}
+              <CustomSvg
+                svg={SVGS.AcceptTick}
+                height={100}
+                width={100}
+                colors={{}}
               />
             )}
           </View>

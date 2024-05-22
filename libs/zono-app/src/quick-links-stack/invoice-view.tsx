@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { DateRange, ListInputItemOptions } from '../types';
+import { DateRange } from '../types';
 import { getSelectedFilterIds, usePagination } from '../helpers';
 import {
   Invoice,
@@ -9,6 +9,7 @@ import {
   store,
   useAppSelector,
   useGetInvoicesMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';

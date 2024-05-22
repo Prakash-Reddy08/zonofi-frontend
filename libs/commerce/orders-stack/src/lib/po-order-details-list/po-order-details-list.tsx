@@ -6,6 +6,8 @@ import {
   OrderStatusTags,
   LoadingSpinner,
   Theme,
+  CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
 import {
@@ -45,6 +47,8 @@ export interface PoOrderDetailsListProps {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: POLines) => any;
   isLoading: boolean;
@@ -301,6 +305,26 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            discountDetails={{
+              oldPrice: Number(item?.unitPrice) || 0,
+              newPrice: Number(item?.unitPrice) || 0,
+              quantity: item?.quantity || 0,
+              discount: Number(item?.discount) || 0,
+              lineDetails: item,
+            }}
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariantId || 0,
+                orderId: item?.orderId?.toString() || '',
+                orderLineId: item?.orderLineId,
+                poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
+            }}
           />
         ),
         orderNo: {
@@ -471,8 +495,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                   onDelete(item);
                 }}
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </div>
             </div>
@@ -514,7 +541,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );

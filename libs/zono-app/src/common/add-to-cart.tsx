@@ -404,7 +404,11 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         <Icon
           name={type}
           type="antdesign"
-          color={colors['lightTheme'].black}
+          color={
+            isLoading || isMoq
+              ? colors['lightTheme'].silverSand
+              : colors['lightTheme'].black
+          }
           size={22}
         />
       }

@@ -28,17 +28,19 @@ export const deleteMessage = (
         start: Number(timetoken) - 1,
         end: Number(timetoken),
       },
-      () => {
-        if (unReadMessagesCount !== 0) {
-          dispatch(
-            updateUnreadMessageCount({
-              [channel]: {
-                count: unReadMessagesCount - 1,
-              },
-            })
-          );
+      (status) => {
+        if (!status.error) {
+          if (unReadMessagesCount !== 0) {
+            dispatch(
+              updateUnreadMessageCount({
+                [channel]: {
+                  count: unReadMessagesCount - 1,
+                },
+              })
+            );
+          }
+          onSuccess();
         }
-        onSuccess();
       }
     );
   } catch (error) {

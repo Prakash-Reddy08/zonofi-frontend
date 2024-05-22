@@ -14,8 +14,10 @@ import {
   updateScrollToBottom,
   usePublishToBotMutation,
   ChannelTypeEnum,
+  PublishMessagePayload,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
+import { usePubNub } from 'pubnub-react';
 
 const updateLatestMessageInChannelMetaData = async (
   pubnub: Pubnub,
@@ -65,7 +67,8 @@ const updateLatestMessageInChannelMetaData = async (
   }
 };
 
-export const usePublishMessage = (pubnub: Pubnub) => {
+export const usePublishMessage = () => {
+  const pubnub = usePubNub();
   const allChannels = useAppSelector(getAllChannelsAndThreads);
   const [publish] = usePublishMessageMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -78,26 +81,31 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     channel: string,
     message: MessagePayload,
     uuid: string,
+    inviteIds?: string[],
     localFiles?: Media[]
   ) => {
     const channelType = allChannels?.[channel]?.type;
-    const isThread = channelType.includes('TH');
+    const isThread = channelType?.includes('TH');
 
     try {
-      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
-        await publish({
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD || !isThread) {
+        const payload: PublishMessagePayload = {
           sellerWorkspaceId: selectedPrincipal || workspaceId,
-          channelId: channel,
           message: { ...message, source: 'system' },
-        })
+        };
+        if (inviteIds?.length) payload.inviteIds = inviteIds;
+        else payload.channelId = channel;
+        await publish(payload)
           .unwrap()
           .then(async () => {
-            await updateLatestMessageInChannelMetaData(
-              pubnub,
-              channel,
-              message.text || message.type,
-              isThread
-            );
+            if (channelType !== ChannelTypeEnum.CUSTOMERTHREAD) {
+              await updateLatestMessageInChannelMetaData(
+                pubnub,
+                channel,
+                message.text || message.type,
+                isThread
+              );
+            }
           })
           .catch((error) => {
             console.error(error);

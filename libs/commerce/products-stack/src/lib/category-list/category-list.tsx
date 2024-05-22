@@ -27,6 +27,7 @@ import {
   colors,
   fontConfig,
   WarningModal,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -38,7 +39,6 @@ import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
 import {
-  CategoryItem,
   CategoryObj,
 } from '../product-category-map/product-category-map';
 
@@ -58,14 +58,10 @@ export interface CategoryListProps {
   setSortDirection: (value: string) => void;
   sortBy: string;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  onClickEdit?: (id: number) => any;
   loadData: () => void;
-  categoriesObjData: CategoryItem;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   setExtendedIds: React.Dispatch<React.SetStateAction<number[]>>;
   extendedIds: number[];
-  setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
-  categoryRootList: CategoryObj[];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   categoryFilters: CategoryFilterItem[];
 }
@@ -77,14 +73,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   setSortDirection,
   sortBy,
   columnConfig,
-  onClickEdit,
   loadData,
-  categoriesObjData,
   setToastMsg,
   setExtendedIds,
   extendedIds,
-  setCategoryRootList,
-  categoryRootList,
   setSelectedTab,
   categoryFilters,
 }) => {
@@ -132,8 +124,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     );
   }, []);
 
-  const [getCategoryByCode, getCategoryByCodeResponse] =
-    useGetCategoriesMutation();
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
@@ -142,16 +132,11 @@ export const CategoryList: React.FC<CategoryListProps> = ({
 
   const [deleteCategory, deleteCategoryResponse] = useRemoveCategoryMutation();
 
-  const [selectedRowId, setSelectedRowId] = useState(0);
-
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
-  React.useEffect(() => {
-    setCategoryRootList(data);
-  }, [data]);
 
   React.useEffect(() => {
     setOpenWarningModal(false);
@@ -266,7 +251,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const CreateAndEditCategoryPopup = ({ item, isEdit, defaultOpen }) => {
@@ -544,51 +529,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     );
   };
 
-  const getCategoryByCodeData = async (id: number, code: string) => {
-    getCategoryByCode({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      toplevelOnly: false,
-      includeProductCount: true,
-      categoryCode: code,
-    });
-  };
-
-  const returnChildernData = (categoriesList: Categories[]) => {
-    if (categoriesObjData) {
-      const children: CategoryObj[] = categoriesList[0]?.children?.map(
-        (item) => {
-          // childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          return {
-            ...categoriesObjData[item?.id],
-            parentData: categoriesObjData[categoriesList[0]?.id],
-            parentId: categoriesList[0]?.id,
-            isSubChild: true,
-            childrenData:
-              categoriesObjData[item?.id]?.childData?.map(
-                (x) => categoriesObjData[x?.id]
-              ) ?? [],
-          };
-        }
-      );
-      const index = categoryRootList?.map((x) => x?.id)?.indexOf(selectedRowId);
-      const indexPosition = index + 1;
-      const newList = categoryRootList
-        ?.slice(0, indexPosition)
-        ?.concat(children, categoryRootList.slice(indexPosition));
-      setCategoryRootList(newList);
-    }
-  };
-
-  React.useEffect(() => {
-    if (
-      getCategoryByCodeResponse?.data &&
-      getCategoryByCodeResponse?.isSuccess &&
-      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
-    ) {
-      returnChildernData(getCategoryByCodeResponse?.data?.categories);
-    }
-  }, [getCategoryByCodeResponse]);
 
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -607,15 +547,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               onPress={() => {
                 if (item?.childrenData && item?.childrenData?.length > 0) {
                   if (extendedIds?.includes(item?.id)) {
-                    setSelectedRowId(0);
                     setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
-                    const categoryList = categoryRootList?.filter(
-                      (x) => x?.parentId !== item?.id
-                    );
-                    setCategoryRootList(categoryList);
                   } else {
-                    getCategoryByCodeData(item?.id, item?.categoryCode);
-                    setSelectedRowId(item?.id);
                     setExtendedIds([...extendedIds, item?.id]);
                   }
                 }
@@ -926,7 +859,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       <AllInclusiveTable
         columns={columns}
         wrapperClassName="fixActionColumn"
-        data={getRowCellDataMap(categoryRootList ?? [])}
+        data={getRowCellDataMap(data ?? [])}
       />
       <WarningModal
         open={openWarningModal}

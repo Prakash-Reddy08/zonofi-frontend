@@ -10,14 +10,20 @@ import {
   colors,
   getConfigValue,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  FunctionComponent,
+  SVGProps,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface Buttons {
   buttonName: string;
   filePath: string;
-  svg: string;
+  svg: FunctionComponent<SVGProps<SVGSVGElement>>;
 }
 
 export interface CommonHeaderButtonDropdown {

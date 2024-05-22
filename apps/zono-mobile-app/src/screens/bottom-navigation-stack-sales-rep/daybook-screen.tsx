@@ -4,7 +4,6 @@ import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   InitialSortValues,
-  ListInputItemOptions,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
@@ -19,6 +18,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
@@ -197,7 +197,7 @@ export const DayBookScreen: React.FC<
           ref={filterModalRef}
           listInputItemOptions={[
             ListInputItemOptions.cfa,
-            ListInputItemOptions.headDivisions,
+            ListInputItemOptions.headDivision,
             ListInputItemOptions.orderStatus,
           ]}
           sortFilters={[

@@ -267,7 +267,9 @@ export const PendingDraftOrders: React.FC<any> = () => {
                 />
               </div>
             ) : null}
-            {!response?.isLoading && poOrderList?.length !== 0 ? (
+            {!response?.isLoading &&
+            poOrderList?.length !== 0 &&
+            response?.data?.totalRecords !== poOrderList?.length ? (
               <div className="zoey-empty-page">
                 <span
                   onClick={() => setPageNo((prevState) => prevState + 1)}

@@ -177,6 +177,10 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
   },
+  alCentJcCenter: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   flexWrap: {
     flexWrap: 'wrap',
   },
@@ -316,12 +320,16 @@ export const globalStyles = StyleSheet.create({
   mR12: {
     marginRight: 12,
   },
+  mR14: {
+    marginRight: 14,
+  },
   mR16: {
     marginRight: 16,
   },
   mR20: {
     marginRight: 20,
   },
+  m2: { margin: 2 },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
@@ -350,6 +358,9 @@ export const globalStyles = StyleSheet.create({
   mV8: {
     marginVertical: 8,
   },
+  mV20: {
+    marginVertical: 20,
+  },
   mV25: {
     marginVertical: 25,
   },
@@ -357,6 +368,7 @@ export const globalStyles = StyleSheet.create({
     marginVertical: 30,
   },
   mTMinus30: { marginTop: -30 },
+  mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
@@ -377,6 +389,7 @@ export const globalStyles = StyleSheet.create({
   mT6: { marginTop: 6 },
   mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
+  mL14: { marginLeft: 14 },
   mL16: { marginLeft: 16 },
   mL2: { marginLeft: 2 },
   mL40: {
@@ -387,6 +400,7 @@ export const globalStyles = StyleSheet.create({
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
+  mT32: { marginTop: 32 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
@@ -472,6 +486,9 @@ export const globalStyles = StyleSheet.create({
   pR16: {
     paddingRight: 16,
   },
+  pR18: {
+    paddingRight: 18,
+  },
   pR20: {
     paddingRight: 20,
   },
@@ -504,6 +521,12 @@ export const globalStyles = StyleSheet.create({
   },
   pV8: {
     paddingVertical: 8,
+  },
+  pV16: {
+    paddingVertical: 16,
+  },
+  pV22: {
+    paddingVertical: 22,
   },
   pH2: {
     paddingHorizontal: 2,
@@ -579,9 +602,6 @@ export const globalStyles = StyleSheet.create({
   },
   pV15: {
     paddingVertical: 15,
-  },
-  pV16: {
-    paddingVertical: 16,
   },
   pV30: {
     paddingVertical: 30,
@@ -719,6 +739,9 @@ export const globalStyles = StyleSheet.create({
   gap12: {
     gap: 12,
   },
+  gap15: {
+    gap: 15,
+  },
   gap16: {
     gap: 16,
   },
@@ -842,6 +865,9 @@ export const globalStyles = StyleSheet.create({
     borderStyle: 'solid',
     borderTopWidth: 1,
     borderTopColor: '#F3F3F3',
+  },
+  borderTop1: {
+    borderTopWidth: 1,
   },
   /*  ---  Fonts --- */
 
@@ -1135,6 +1161,10 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].black,
     height: 1,
   },
+  dividerGray: {
+    backgroundColor: colors['lightTheme'].grey25Opacity,
+    height: 1,
+  },
   /* --- Position --- */
   posAbsolute: {
     position: 'absolute',
@@ -1163,6 +1193,9 @@ export const globalStyles = StyleSheet.create({
   posBottom40: {
     bottom: 40,
   },
+  posBottom12: {
+    bottom: 12,
+  },
   posRight0: {
     right: 0,
   },
@@ -1180,6 +1213,12 @@ export const globalStyles = StyleSheet.create({
   },
   width2: {
     width: 2,
+  },
+  height25: {
+    height: 25,
+  },
+  height1: {
+    height: 1,
   },
   height32: {
     height: 32,
@@ -1261,6 +1300,15 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
+  dotStyle: {
+    height: 7,
+    borderRadius: 4,
+    marginHorizontal: 3,
+  },
+  swiperStyle: {
+    width: '90%',
+    height: '100%',
+  },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
@@ -1285,5 +1333,10 @@ export const globalStyles = StyleSheet.create({
   chatBoxRight: {
     borderBottomLeftRadius: 16,
     backgroundColor: colors['lightTheme'].cerulean,
+  },
+  forwardMessageThreadView: {
+    flex: 1,
+    borderRadius: 10,
+    overflow: 'hidden',
   },
 });

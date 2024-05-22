@@ -17,6 +17,10 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import './CompanyHome.scss';
+import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
+import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
+
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',
@@ -189,6 +193,25 @@ export const CompanyHome: React.FC = () => {
         contentInsetAdjustmentBehavior="automatic"
       >
         <ConsolidatedDataStrip />
+
+        {loggedInUserType === 'sales' ? (
+          <>
+            <div className="company-home-report">
+              <span
+                className="company-home-report-title"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                Daily Sale Report
+              </span>
+              <DailySalesReport />
+            </div>
+
+            <div className="company-home-report">
+              <TopAndBottomCustomers />
+            </div>
+          </>
+        ) : null}
+
         <View>
           <Text
             style={[
@@ -196,7 +219,7 @@ export const CompanyHome: React.FC = () => {
               { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
             ]}
           >
-            Metrics
+            Metricss
           </Text>
           <View style={styles.gap20}>
             <View

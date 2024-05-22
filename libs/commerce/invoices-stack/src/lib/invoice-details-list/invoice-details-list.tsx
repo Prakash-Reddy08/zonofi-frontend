@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ThemeContext, AllInclusiveTable } from '@zonofi/shared';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { InvoiceLine, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -133,7 +132,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    Z_SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {}
   );
 

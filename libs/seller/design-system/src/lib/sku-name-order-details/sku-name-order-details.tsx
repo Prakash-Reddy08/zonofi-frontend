@@ -12,6 +12,13 @@ import {
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Svg } from 'react-native-svg';
 import { Button, SvgIcon } from '@mui/material';
+import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
+import {
+  EditLineData,
+  LineData,
+  OrderLine,
+  POLines,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {
@@ -60,7 +67,7 @@ export interface DiscountDetails {
   newPrice: number;
   quantity: number;
   discount: number | undefined;
-  lineDetails: OrderDataLine;
+  lineDetails: OrderDataLine | EditLineData | LineData | POLines;
 }
 
 export interface DiscountPayloadData {
@@ -80,23 +87,6 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   discountDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
-  const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
-    null
-  );
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    console.log('click is happening', anchorEl);
-    setAnchorEl(event.currentTarget);
-    setDiscountPopupOpen(true);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-    setDiscountPopupOpen(false);
-  };
-  const open = Boolean(anchorEl);
-  const id = open ? 'simple-popover' : undefined;
 
   const { theme } = currentTheme;
   const productName = () => {
@@ -242,7 +232,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         className="comms-font-size-small"
       >
         <img
-          src={SHARED_SVGS.PromotionPurple}
+          src={SHARED_SVGS.PromotionPurplePath}
           style={{
             height: 10,
             color: '#5B3EF4',
@@ -256,93 +246,6 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     );
   };
 
-  const discountRender = () => {
-    let isDiscountApplied = false;
-    console.log(discountDetails.lineDetails, 'LINE DETAILS');
-    if (
-      discountDetails.lineDetails.discountedPrice !==
-      discountDetails.lineDetails.price
-    ) {
-      isDiscountApplied = true;
-    }
-    if (!isDiscountApplied)
-      return (
-        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button
-            style={{
-              ...theme.fontConfig.regular,
-              padding: 0,
-              margin: 0,
-              color: '#0067FF',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              justifyContent: 'flex-start',
-            }}
-            className="comms-font-size-small"
-            onClick={handleClick}
-          >
-            <SvgIcon
-              viewBox={SHARED_SVGS.PromotionPurple}
-              color={'inherit'}
-              htmlColor="#5B3EF4"
-              style={{
-                height: 10,
-                fill: '#5B3EF4',
-                color: '#5B3EF4',
-                width: 10,
-                marginRight: 4,
-                // transform: 'translateY(1px)',
-              }}
-            />
-            Add Discount
-          </Button>
-        </div>
-      );
-    return (
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          padding: 0,
-          margin: 0,
-          color: '#5B3EF4',
-          whiteSpace: 'nowrap',
-          display: 'flex',
-          alignItems: 'center',
-          cursor: 'pointer',
-        }}
-        className="comms-font-size-small"
-        onClick={handleClick}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.PromotionPurple}
-          colors={{ fill: '#5B3EF4' }}
-          height={10}
-          width={10}
-        />
-        <span style={{ marginLeft: 4 }}>Inline Discount applied</span>
-        <span
-          style={{
-            marginLeft: 6,
-            border: `1px solid #5B3EF4`,
-            ...theme.fontConfig.semiBold,
-            fontSize: 10,
-            borderRadius: 2,
-            color: '#5B3EF4',
-            paddingLeft: 2,
-            paddingRight: 2,
-          }}
-        >
-          {' '}
-          Edit{' '}
-        </span>
-      </span>
-    );
-  };
-
-  const nameRef = useRef(null);
-
   const handleApplyDiscount = (data: DiscountPayloadData) => {
     updateDiscount({
       discountType: data.discountType,
@@ -350,25 +253,15 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     });
   };
   return (
-    <div ref={nameRef} style={{ display: 'flex', flexDirection: 'column' }}>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
       {productVariantId ? productName() : productNameUnmapped()}
 
-      {discountPopupOpen && (
-        <DiscountPopupNew
-          setDiscountPopupOpen={() => {
-            setDiscountPopupOpen(false);
-          }}
-          discountPopupOpen={discountPopupOpen}
-          handleClose={handleClose}
-          handleApplyDiscount={handleApplyDiscount}
-          discountDetails={discountDetails}
-          anchorEl={anchorEl}
-          id={id}
-        ></DiscountPopupNew>
-      )}
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
-      {isEdit && discountRender()}
+      <DiscountDetailsBelowSKU
+        handleApplyDiscount={handleApplyDiscount}
+        discountDetails={discountDetails}
+      />
     </div>
   );
 };

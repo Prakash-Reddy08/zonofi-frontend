@@ -8,12 +8,11 @@ import {
   colors,
 } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
-
 import { Avatar } from '../../../avatar';
 import {
-  GetWhatsappTemplateResponse,
   MessagePayload,
   TemplateFormat,
+  WhatsappTemplateData,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -56,20 +55,19 @@ function parseTemplate(templateName) {
 }
 
 const AccordionNonExpandDefault: React.FC<{
-  item: GetWhatsappTemplateResponse;
+  item: WhatsappTemplateData;
   setSelectedTemplate: any;
   selectedTemplate: any;
 }> = ({ item, setSelectedTemplate, selectedTemplate }) => {
   const { theme } = useContext(ThemeContext);
 
-  const previewArray = [];
+  const previewArray: string[] = [];
 
-  const str = item?.data?.components[0]?.text;
-  const placeHolderArray =
-    item?.data?.components?.[0]?.example?.body_text?.[0] || [];
+  const str = item?.components[0]?.text;
+  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
 
-  const preview = str.split('\n').map((line, index) => {
-    line.split(/(\{\{\d+\}\})/).map((part, index) => {
+  str.split('\n').forEach((line, index) => {
+    line.split(/(\{\{\d+\}\})/).forEach((part, index) => {
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
@@ -85,8 +83,8 @@ const AccordionNonExpandDefault: React.FC<{
   return (
     <div style={{ marginBottom: 16 }}>
       <Accordion
-        expanded={item?.data?.name === selectedTemplate}
-        onClick={() => setSelectedTemplate(item?.data?.name)}
+        expanded={item?.name === selectedTemplate}
+        onClick={() => setSelectedTemplate(item?.name)}
       >
         <AccordionSummary
           expandIcon={
@@ -131,7 +129,7 @@ const AccordionNonExpandDefault: React.FC<{
                   ...theme.fontConfig.semiBold,
                 }}
               >
-                {parseTemplate(item?.data?.name)}
+                {parseTemplate(item?.name)}
               </div>
 
               <div
@@ -232,11 +230,11 @@ const AccordionExpandDefault: React.FC<{
       </React.Fragment>
     );
   });
-  const previewArray = [];
+  const previewArray: string[] = [];
   const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
 
-  const preview = str.split('\n').map((line, index) => {
-    line.split(/(\{\{\d+\}\})/).map((part, index) => {
+  str.split('\n').forEach((line, index) => {
+    line.split(/(\{\{\d+\}\})/).forEach((part, index) => {
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
@@ -382,7 +380,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
   const pubnub = usePubNub();
 
-  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage();
 
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();
@@ -435,8 +433,8 @@ export const ChatDrawerForSendTemplate: React.FC<
     };
 
     const textData = getTemplatesResponse?.data
-      ?.find((item) => item?.data?.name === selectedTemplate)
-      ?.data?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
+      ?.find((item) => item?.name === selectedTemplate)
+      ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
       ?.map((part, index) => {
         // Check if the part matches the pattern {{number}}
         if (part.match(/\{\{\d+\}\}/)) {
@@ -459,13 +457,13 @@ export const ChatDrawerForSendTemplate: React.FC<
         lName: userDetails?.lastName,
         fName: userDetails?.firstName,
         mbl: userDetails?.mobile,
-        email: userDetails?.email,
+        email: userDetails?.email||'',
         id: userDetails?.id,
       },
       chnType: channel?.channelType,
       _v: 2,
       template: templateData,
-      text: textData.join(''),
+      text: textData?.join(''),
     };
 
     publishMessage(channelId, message, userId).then(() => {
@@ -507,12 +505,12 @@ export const ChatDrawerForSendTemplate: React.FC<
           {getTemplatesResponse?.isSuccess &&
           getTemplatesResponse?.data?.length !== 0 ? (
             getTemplatesResponse?.data
-              ?.filter((i) => i?.data?.name?.includes('custom'))
+              ?.filter((i) => i?.name?.includes('custom'))
               ?.map((item) => {
-                if (selectedTemplate === item?.data?.name) {
+                if (selectedTemplate === item?.name) {
                   return (
                     <AccordionExpandDefault
-                      item={item?.data}
+                      item={item}
                       setSelectedTemplate={setSelectedTemplate}
                       selectedTemplate={selectedTemplate}
                       createPayload={createPayload}

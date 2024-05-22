@@ -9,6 +9,7 @@ import {
   AllInclusiveTable,
   colors,
   LoadingSpinner,
+  SHARED_SVGS,
   textInputValidate,
   ThemeContext,
 } from '@zonofi/shared';
@@ -54,7 +55,7 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const getRowCellDataMap = (List: SchemeCfa[]) => {

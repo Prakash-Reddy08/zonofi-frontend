@@ -1,13 +1,15 @@
 import { Ref, forwardRef } from 'react';
-import {
-  ListInputItemOptions,
-  OrderDetailsModalGroupRefObject,
-} from '../types';
+import { OrderDetailsModalGroupRefObject } from '../types';
 import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RNSmartFilter } from '../smart-filter';
 import { OrderDetailsSearchModal } from './order-details-search-modal';
-import { LineData, OrderInvoice, POLines } from '@zonofi/seller-rtk-store';
+import {
+  LineData,
+  OrderInvoice,
+  POLines,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { StatusHistoryModal } from './status-history-modal';
 import { InvoiceDownloadModal } from './invoice-download-modal';
 import { ReorderModal } from './reorder-modal';

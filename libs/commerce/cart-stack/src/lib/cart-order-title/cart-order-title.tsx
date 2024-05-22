@@ -86,7 +86,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     if (disabled) {
       return (
         <CustomSvg
-          svg={SVGS.DownArrow}
+          svg={SVGS.DownArrowComponent}
           colors={{
             fill: colors.grey.color,
             stroke: colors.grey.color,

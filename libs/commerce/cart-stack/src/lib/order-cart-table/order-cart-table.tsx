@@ -1,5 +1,10 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AllInclusiveTable, ErrorVariants, RowData } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ErrorVariants,
+  RowData,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
@@ -285,7 +290,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     (val: string) => setSort({ ...sort, by: val }),
     sort.direction,
     (val: string) => setSort({ ...sort, direction: val }),
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} },
     SVGS.Info,
