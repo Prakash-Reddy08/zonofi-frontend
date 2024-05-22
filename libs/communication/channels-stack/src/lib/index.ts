@@ -7,3 +7,4 @@ export * from './create-folder-modal/create-folder-modal';
 export * from './move-folder-modal/move-folder-modal';
 export * from './channel-invite-accept-modal/channel-invite-accept-modal';
 export * from './avatar/avatar';
+export * from './sync-wapp-groups/sync-wapp-groups';

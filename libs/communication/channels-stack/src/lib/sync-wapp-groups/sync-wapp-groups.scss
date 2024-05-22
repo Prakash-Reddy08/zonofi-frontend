@@ -1,0 +1,55 @@
+.sync-wapp-groups-root {
+  display: flex;
+  flex: 1;
+  background-color: #fff;
+}
+
+.sync-wapp-groups-list {
+  display: flex;
+  flex-direction: column;
+  width: 30%;
+  height: 100%;
+  border-right: 1px solid #dfe0e0;
+}
+
+.sync-wapp-groups-details {
+  flex: 1;
+}
+
+.border-top {
+  border-top: 1px solid #dfe0e0;
+}
+
+.sync-wapp-groups-section {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sync-wapp-groups-heading {
+  font-size: 12px;
+  color: #6e6e6e;
+  padding-bottom: 10px;
+}
+
+.sync-wapp-groups-details {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sync-wapp-groups-list-item:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.sync-wapp-groups-list-item {
+  display: flex;
+  cursor: pointer;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 8px;
+}
+
+.sync-wapp-groups-list-item-name {
+  font-size: 16px;
+}

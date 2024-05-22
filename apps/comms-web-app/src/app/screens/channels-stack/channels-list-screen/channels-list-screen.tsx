@@ -6,6 +6,7 @@ import {
   AddChannelMembers,
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
+  SyncWAppGroups,
 } from '@zonofi/comms-channels-stack';
 import {
   dispatch,
@@ -57,12 +58,12 @@ export const ChannelsListScreen: React.FC = () => {
         }}
         openDetailsDrawer={() => setDetailsDrawerState(true)}
       />
-      <div style={styles.content}>
+      {/* <div style={styles.content}>
         <Conversation
           openDetailsDrawer={openChannelDetails}
           addCustomerModal={() => setOpenModal(true)}
         />
-      </div>
+      </div> */}
       <AddChannelMembers
         open={openModal}
         onClose={() => {
@@ -108,6 +109,7 @@ export const ChannelsListScreen: React.FC = () => {
           modalOpen={inviteChannelData.modalOpen}
         />
       )}
+      <SyncWAppGroups />
     </div>
   );
 };
