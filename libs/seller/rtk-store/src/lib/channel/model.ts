@@ -215,14 +215,16 @@ export interface GetWhatsappTemplateResponse {
   code: number;
   error_data: any;
   status: string;
-  data: {
-    name: string;
-    components: Component[];
-    language: string;
-    status: string;
-    category: string;
-    id: string;
-  };
+  data: WhatsappTemplateData;
+}
+
+export interface WhatsappTemplateData {
+  name: string;
+  components: Component[];
+  language: string;
+  status: string;
+  category: string;
+  id: string;
 }
 
 export interface LogZoAIActionsRequest {
