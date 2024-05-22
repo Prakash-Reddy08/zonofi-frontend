@@ -13,6 +13,7 @@ import {
   emailValidate,
   fontConfig,
   MultiSelectDropDown,
+  getTagItem,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -34,6 +35,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
+import { View } from 'react-native';
 
 enum ErrorTypes {
   REQUIRED = 'required',
@@ -67,10 +69,22 @@ interface useDrawerProps {
   selectedOptions?: Record<
     any,
     {
-      value: string | any;
+      value: number | any;
       label: string;
     }[]
   >;
+  onChangeSelectedOptions?: Record<
+    any,
+    React.Dispatch<
+      React.SetStateAction<
+        {
+          value: number | any;
+          label: string;
+        }[]
+      >
+    >
+  >;
+  customDropdown?: Record<any, JSX.Element>;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
   customSectionHeaderComponent?: Record<any, JSX.Element>;
@@ -99,6 +113,8 @@ export const useDrawer = ({
   dropdownLoading,
   disabledInputs,
   selectedOptions,
+  customDropdown,
+  onChangeSelectedOptions,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -109,10 +125,16 @@ export const useDrawer = ({
     show: false,
     id: '',
   });
-  const [multiDropDown, setMultiDropDown] = useState({
-    open: false,
-    id: '',
-  });
+  const [dropDownFocus, setDropDownFocus] = useState(false);
+
+  const onDelete = (val: string, drawerName: string) => {
+    const filteredList = selectedOptions
+      ? selectedOptions[drawerName]?.filter((item) => item?.value !== val)
+      : [];
+
+    onChangeSelectedOptions &&
+      onChangeSelectedOptions[drawerName](filteredList);
+  };
 
   const getTextWidth = (text) => {
     // Create a temporary off-screen div
@@ -652,47 +674,134 @@ export const useDrawer = ({
           );
         case 'multiDropdownInput':
           return (
-            <MultiSelectDropDown
-              data={
-                dropdownOptions
-                  ? dropdownOptions[drawerInput?.name]?.map((x) => ({
-                      value: x?.value,
-                      label: x?.label,
-                    }))
-                  : []
-              }
-              title={`${drawerInput?.label}${drawerInput?.required ? '*' : ''}`}
-              containerStyles={{
+            <FormControl
+              style={{
                 flex: 1,
                 marginLeft: 5,
                 marginRight: 5,
-                height: 51,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-              isEditTM
-              disabled={false}
-              dropDownContainerStyles={{
-                width: 198,
-                borderColor: '#29346280',
-                zIndex: 420000000,
-              }}
-              showDropdown={multiDropDown}
-              setShowDropdown={(val) => {
-                setMultiDropDown(val);
-                onOpenDropdown &&
+              required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
+            >
+              <InputLabel
+                id="select-label"
+                style={{
+                  fontSize: 13,
+
+                  ...((selectedOptions &&
+                    selectedOptions[drawerInput?.name] &&
+                    selectedOptions[drawerInput?.name]?.length > 0) ||
+                  dropDownFocus
+                    ? {
+                        transform: 'translate(14px, -6px) scale(0.75)',
+                        backgroundColor: '#fff',
+                        padding: '0 2px',
+                        zIndex: 1,
+                      }
+                    : {}),
+                }}
+                shrink={
+                  (selectedOptions &&
+                    selectedOptions[drawerInput?.name] &&
+                    selectedOptions[drawerInput?.name]?.length > 0) ||
+                  dropDownFocus
+                    ? true
+                    : false
+                }
+              >
+                {drawerInput?.label}
+              </InputLabel>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  position: 'absolute',
+                  top: 7,
+                  left: 5,
+                  flexWrap: 'wrap',
+                  maxHeight: 50,
+                  overflow: 'scroll',
+                  width: '100%',
+                }}
+              >
+                {selectedOptions &&
+                  selectedOptions[drawerInput?.name] &&
+                  selectedOptions[drawerInput?.name]?.length > 0 &&
+                  selectedOptions[drawerInput?.name].map((item) =>
+                    getTagItem(item.label, 12, theme?.enableEdit, false, () =>
+                      onDelete(item.value, drawerInput?.name)
+                    )
+                  )}
+              </View>
+
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]?.value}
+                onOpen={() =>
+                  onOpenDropdown &&
                   onOpenDropdown[drawerInput?.name] &&
-                  onOpenDropdown[drawerInput?.name]();
-              }}
-              optionList={
-                selectedOptions ? selectedOptions[drawerInput?.name] : []
-              }
-              multiSelect={true}
-              iconStyles={{ marginLeft: -10 }}
-              multiOption
-              changeSelectedOptions={(v: any) => {
-                onChangeDropdown && onChangeDropdown(v, drawerInput?.name);
-              }}
-              onOpen={() => {}}
-            />
+                  onOpenDropdown[drawerInput?.name]()
+                }
+                onFocus={() => setDropDownFocus(true)}
+                onBlur={() => setDropDownFocus(false)}
+                onChange={(e) =>
+                  onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                      minHeight: 378,
+                      maxHeight: 378,
+                    },
+                  },
+                }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+                style={{
+                  borderRadius: '10px',
+                  minHeight: 57,
+                }}
+              >
+                {customDropdown && customDropdown[drawerInput?.name]}
+              </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
+            </FormControl>
           );
         default:
           return null;
