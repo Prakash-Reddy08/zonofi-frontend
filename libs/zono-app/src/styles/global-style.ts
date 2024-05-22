@@ -179,7 +179,7 @@ export const globalStyles = StyleSheet.create({
   },
   alCentJcCenter: {
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   flexWrap: {
     flexWrap: 'wrap',
@@ -354,6 +354,9 @@ export const globalStyles = StyleSheet.create({
   },
   mV8: {
     marginVertical: 8,
+  },
+  mV20: {
+    marginVertical: 20,
   },
   mV25: {
     marginVertical: 25,
@@ -853,7 +856,7 @@ export const globalStyles = StyleSheet.create({
     borderTopColor: '#F3F3F3',
   },
   borderTop1: {
-    borderTopWidth: 1
+    borderTopWidth: 1,
   },
   /*  ---  Fonts --- */
 
@@ -1318,7 +1321,7 @@ export const globalStyles = StyleSheet.create({
   },
   forwardMessageThreadView: {
     flex: 1,
-    borderRadius: 10, 
-    overflow: 'hidden'
-  }
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
 });

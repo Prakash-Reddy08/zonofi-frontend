@@ -2,7 +2,11 @@ import React, { Ref, forwardRef } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { ThreadScreenModalRef } from '../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BooleanInputItemOptions, EntityType } from '@zonofi/seller-rtk-store';
+import {
+  BooleanInputItemOptions,
+  EntityType,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { RNSmartFilter } from '../smart-filter';
 
 interface ThreadsModalGroupProps {}
@@ -28,6 +32,7 @@ export const ThreadsModalGroup = forwardRef(
         <RNSmartFilter
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
+          listInputItemOptions={[ListInputItemOptions.threadTransactionTags]}
         />
       </>
     );

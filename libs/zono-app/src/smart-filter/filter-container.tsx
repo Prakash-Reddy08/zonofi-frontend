@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, SortField, SortFilter } from '../constants';
 import {
+  BooleanInputItemOptions,
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
@@ -12,12 +13,14 @@ import React from 'react';
 import PagerView from 'react-native-pager-view';
 import { ApplyFilterButton } from './apply-filter-button';
 import { FilterContainerHeader } from './filter-container-header';
+import { BooleanFilterView } from './boolean-filter-view';
 
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
   hideSort: boolean;
   listInputItemOptions: ListInputItemOptions[];
   stringInputItemOptions: StringInputItemOptions[];
+  booleanInputItemOptions: BooleanInputItemOptions[];
   sortFilters: SortFilter[];
   initialSortField?: SortField;
 }
@@ -26,6 +29,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
   hideSort,
   listInputItemOptions,
   stringInputItemOptions,
+  booleanInputItemOptions,
   sortFilters,
   initialSortField,
 }) => {
@@ -39,6 +43,9 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         initialSortField={initialSortField}
       />
       <Divider style={[globalStyles.divider]} />
+      {booleanInputItemOptions?.length > 0 && (
+        <BooleanFilterView booleanInputItemOptions={booleanInputItemOptions} />
+      )}
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
         <FilterSelectionSideView
           listInputItemOptions={listInputItemOptions}
