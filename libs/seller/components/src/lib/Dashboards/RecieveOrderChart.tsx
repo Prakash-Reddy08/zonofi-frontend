@@ -315,6 +315,7 @@ export const ReceiveOrderChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
+        companyCodeMap &&
         !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {

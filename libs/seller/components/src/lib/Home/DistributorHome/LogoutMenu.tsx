@@ -219,13 +219,15 @@ export const LogoutMenu: React.FC<Props> = ({
                   label={
                     user?.workspaceRoles?.length > 1 &&
                     loggedInUserType === 'cfa'
-                      ? user.workspaceRoles[0] === 'adm'
+                      ? user?.workspaceRoles[0] === 'adm'
                         ? `Admin/${user.workspaceRoles[1]}`
                         : user.workspaceRoles[1]
                       : user?.workspaceRoles?.length > 0 &&
-                        user.workspaceRoles[0] === 'adm'
+                        user?.workspaceRoles[0] === 'adm'
                       ? 'Admin'
-                      : user.workspaceRoles[0]
+                      : !_.isEmpty(user?.workspaceRoles)
+                      ? user?.workspaceRoles[0]
+                      : ''
                   }
                   variant="small"
                   borderless={true}
