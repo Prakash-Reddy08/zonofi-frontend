@@ -53,11 +53,16 @@ export interface ThreadMemberItem {
   profilePic: string | null;
   subtitle: string | null;
   address: string | null;
+  companyName: string;
+  customerCompanyName: string;
+  spaceName: string;
+  customerId: string;
+  distributorCode: string;
 }
 export interface SearchThreadsResponse {
-  issueThread: any[];
-  groupThread: any[];
   members: ThreadMemberItem[];
+  customerThread?: Thread[];
+  threads: Thread[];
 }
 
 export interface UpdateThreadStateResponse {
