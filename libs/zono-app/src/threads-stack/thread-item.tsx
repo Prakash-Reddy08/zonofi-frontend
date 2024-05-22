@@ -40,7 +40,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     getChannelDetails({
       channelId: threadId,
       workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      sellerWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId ||
+        data.sellerWorkspaceId ||
+        workspaceId,
     });
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
