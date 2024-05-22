@@ -344,7 +344,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         const selectedCategoriesList = filteredCategoryIds?.map(
           (x) => allCategories[x]
         );
-        console.log('selectedCategoriesList', selectedCategoriesList);
         rootCategories?.forEach((category) => {
           checkIsSelected(category);
         });
