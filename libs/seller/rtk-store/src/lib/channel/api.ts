@@ -19,6 +19,7 @@ import {
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
   PublishMessagePayload,
+  WhatsappTemplateData,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
@@ -356,7 +357,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
     getWhatsappTemplates: builder.mutation<
-      GetWhatsappTemplateResponse[],
+      WhatsappTemplateData[],
       GetWhatsappTemplateRequest
     >({
       query: (arg) => {
@@ -366,6 +367,15 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
           params: params,
         };
+      },
+      transformResponse: (
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
+      ) => {
+        if ('data' in response[0]) {
+          return (response as GetWhatsappTemplateResponse[]).map(
+            (res) => res.data
+          ) as WhatsappTemplateData[];
+        } else return response as WhatsappTemplateData[];
       },
     }),
     forwardToCustomer: builder.mutation<void, PublishMessagePayload>({
