@@ -5,7 +5,9 @@ import {
   InviteUserType,
   SectionList,
   Strings,
+  ThreadScreenModalRef,
   ThreadsList,
+  ThreadsModalGroup,
   TopHeader,
   colors,
   getFormattedName,
@@ -39,12 +41,14 @@ export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
   const pubnub = usePubNub();
-
+  const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
+  const showFeedsModal = React.useCallback(() => {
+    ref.current?.onShowFeedsModal();
+  }, []);
+  const showFilter = React.useCallback(() => {
+    ref.current?.onShowFilterModal();
   }, []);
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
@@ -134,10 +138,12 @@ export const ThreadsScreen: React.FC<
         headerText={Strings.THREADS}
         subHeaderText={firmNameWithLabel}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          showFeedsModal();
         }}
         onSearchClick={() => {}}
         showSearch={true}
+        showFilter={true}
+        onFilterClick={showFilter}
       />
 
       {isSalesRoleEnabled && (
@@ -208,10 +214,7 @@ export const ThreadsScreen: React.FC<
           />
         </>
       )}
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-      />
+      <ThreadsModalGroup ref={ref} />
     </View>
   );
 };

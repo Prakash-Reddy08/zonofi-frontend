@@ -13,6 +13,8 @@ import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
 import { miscellaneousSlice } from '../miscellaneous';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const createDebugger = require('redux-flipper').default;
 
 const persistConfig = {
   key: 'root',
@@ -52,13 +54,18 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
 
 const pReducer = persistReducer(persistConfig, rootReducer);
 
+const middlewares = [Api.middleware, checkVersionMiddleware];
+if (__DEV__) {
+  middlewares.push(createDebugger());
+}
+
 const reduxStore = configureStore({
   reducer: pReducer,
   middleware: (gDM) =>
     gDM({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, checkVersionMiddleware]),
+    }).concat(middlewares),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
