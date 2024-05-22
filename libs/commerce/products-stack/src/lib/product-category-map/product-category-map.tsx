@@ -170,6 +170,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         msg: unmapCategoriesFromProdutRes?.data?.message,
         title: ToastType.SUCCESS,
       });
+      setSelectedIds([]);
+      setCategoryEdit(false);
       setTimeout(() => {
         fetchProducts();
       }, 800);
@@ -296,7 +298,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             });
           }
         };
-
         let parentsData: CategoryObj[] = [];
         const getPrentIds = (category: CategoryObj) => {
           if (
@@ -315,6 +316,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             selectedCategoryIds?.includes(category?.id) &&
             _.isEmpty(category?.childrenData) &&
             _.isEmpty(category?.parentData)
+
           ) {
             filteredSelectedCategories = [
               ...filteredSelectedCategories,
