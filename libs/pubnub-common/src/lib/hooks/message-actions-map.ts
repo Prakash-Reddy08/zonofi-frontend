@@ -79,10 +79,10 @@ export const useGetMessageActionsMap = (
       forward: {
         tooltip: 'Forward Message',
         icon: icons['forward'],
-        condition: true
-        // channelType === ChannelTypeEnum.CUSTOMER ||
-        // (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-        //   !isUndefined(template)),
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMER ||
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+            !isUndefined(template)),
       },
       thread: {
         tooltip: 'Create Thread',

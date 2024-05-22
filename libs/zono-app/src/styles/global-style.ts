@@ -596,9 +596,6 @@ export const globalStyles = StyleSheet.create({
   pV15: {
     paddingVertical: 15,
   },
-  pV16: {
-    paddingVertical: 16,
-  },
   pV30: {
     paddingVertical: 30,
   },
@@ -1202,8 +1199,8 @@ export const globalStyles = StyleSheet.create({
   height25: {
     height: 25,
   },
-  height2: {
-    height: 2,
+  height1: {
+    height: 1,
   },
   height32: {
     height: 32,

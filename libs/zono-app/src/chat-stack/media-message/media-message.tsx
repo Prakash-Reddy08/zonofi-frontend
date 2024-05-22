@@ -63,16 +63,18 @@ export const MediaMessage: React.FC<Props> = ({
             },
           ]}
         >
-          <DownloadItem
-            fileName={name}
-            format={'image/jpeg'}
-            onClose={() => {}}
-            apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
-            isUrl={true}
-            isShowText={false}
-            iconColor={colors['lightTheme'].grey}
-            isSignedUrl={true}
-          />
+          {(Boolean(firstMedia?.path) || Boolean(firstMedia?.cUrl)) && (
+            <DownloadItem
+              fileName={name}
+              format={'image/jpeg'}
+              onClose={() => {}}
+              apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
+              isUrl={true}
+              isShowText={false}
+              iconColor={colors['lightTheme'].grey}
+              isSignedUrl={true}
+            />
+          )}
         </TouchableOpacity>
         {firstMedia?.cntType.startsWith('image') ? (
           <Image
