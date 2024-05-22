@@ -236,6 +236,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           categoryCode: item?.translations[0]?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           parentData: categoriesObjData[item?.parent?.id] ?? null,
+          parentId: item?.parent?.id,
         })
       );
 
@@ -296,16 +297,15 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           }
         };
 
-        // const filterdSelectedCategory = selectedCategories?.filter((item) => {
-        //   if (selectedCategoryIds?.includes(item?.categoryId) )
-        // })
         let parentsData: CategoryObj[] = [];
         const getPrentIds = (category: CategoryObj) => {
-          if (category?.parentId) {
-            parentsData = [...parentsData, allCategories[category?.parentId]];
-            if (!_.isEmpty(allCategories[category?.parentId]?.parentData)) {
-              getPrentIds(allCategories[category?.parentId]);
-            }
+          if (
+            category?.parentId &&
+            !_.isEmpty(allCategories[category?.parentId]?.parentData)
+          ) {
+            getPrentIds(allCategories[category?.parentId]);
+          } else {
+            parentsData = [...parentsData, allCategories[category?.id]];
           }
         };
 
@@ -313,7 +313,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         const getSelectedCategory = (category: CategoryObj) => {
           if (
             selectedCategoryIds?.includes(category?.id) &&
-            _.isEmpty(category?.childrenData)
+            _.isEmpty(category?.childrenData) &&
+            _.isEmpty(category?.parentData)
           ) {
             filteredSelectedCategories = [
               ...filteredSelectedCategories,
@@ -324,11 +325,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             category?.childrenData?.forEach((childern) => {
               if (selectedCategoryIds?.includes(childern?.id)) {
                 getPrentIds(allCategories[childern?.id]);
-                filteredSelectedCategories = [
-                  ...filteredSelectedCategories,
-                  ...parentsData,
-                  allCategories[childern?.id],
-                ];
               }
               getSelectedCategory(allCategories[childern?.id]);
             });
@@ -337,16 +333,21 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         rootCategories?.forEach((category) => {
           getSelectedCategory(category);
         });
+
+        filteredSelectedCategories = [
+          ...filteredSelectedCategories,
+          ...parentsData,
+        ];
         const filteredCategoryIds = filteredSelectedCategories
           ?.map((x) => x?.id)
           .filter((each, index, array) => array.indexOf(each) === index);
         const selectedCategoriesList = filteredCategoryIds?.map(
           (x) => allCategories[x]
         );
-
         rootCategories?.forEach((category) => {
           checkIsSelected(category);
         });
+
         setSelectedCategoriesList(selectedCategoriesList);
         setExtendCategoryList(extendCategory);
         setExtendedIds(extendedIds);
