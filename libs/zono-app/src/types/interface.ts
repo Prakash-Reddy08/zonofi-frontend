@@ -175,5 +175,10 @@ export interface DatePickerState {
 
 export interface ConversationModalRef {
   onDeleteMessage: () => void;
-  onForwardMessage: () => void
+  onForwardMessage: () => void;
+}
+
+export interface ThreadScreenModalRef {
+  onShowFeedsModal: () => void;
+  onShowFilterModal: () => void;
 }

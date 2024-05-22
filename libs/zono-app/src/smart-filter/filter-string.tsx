@@ -29,7 +29,7 @@ export const FilterString: React.FC<FilterStringProps> = ({
       </Text>
       <TextInput
         value={
-          filterState?.stringInputItem[stringInputKey]
+          filterState?.stringInputItem?.[stringInputKey]
             ? filterState.stringInputItem[stringInputKey]
             : ''
         }
