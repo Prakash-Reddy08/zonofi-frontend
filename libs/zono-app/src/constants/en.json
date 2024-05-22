@@ -664,5 +664,8 @@
   "EMPTY_CHANNELS_TEXT": "Channels Coming Soon",
   "YOU": "You",
   "DELETE_MESSAGE_WARNING": "Are you sure you want to delete this message?",
+  "FORWARD_TO": "Forward to",
+  "RECENT_THREADS": "RECENT THREADS",
+  "OTHERS": "OTHERS",
   "PRICE_ENQUIRY": "Price Enquiry"
 }

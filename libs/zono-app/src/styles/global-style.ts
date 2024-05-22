@@ -362,6 +362,7 @@ export const globalStyles = StyleSheet.create({
     marginVertical: 30,
   },
   mTMinus30: { marginTop: -30 },
+  mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
@@ -478,6 +479,9 @@ export const globalStyles = StyleSheet.create({
   pR16: {
     paddingRight: 16,
   },
+  pR18: {
+    paddingRight: 18,
+  },
   pR20: {
     paddingRight: 20,
   },
@@ -510,6 +514,12 @@ export const globalStyles = StyleSheet.create({
   },
   pV8: {
     paddingVertical: 8,
+  },
+  pV16: {
+    paddingVertical: 16,
+  },
+  pV22: {
+    paddingVertical: 22,
   },
   pH2: {
     paddingHorizontal: 2,
@@ -585,9 +595,6 @@ export const globalStyles = StyleSheet.create({
   },
   pV15: {
     paddingVertical: 15,
-  },
-  pV16: {
-    paddingVertical: 16,
   },
   pV30: {
     paddingVertical: 30,
@@ -844,6 +851,9 @@ export const globalStyles = StyleSheet.create({
     borderStyle: 'solid',
     borderTopWidth: 1,
     borderTopColor: '#F3F3F3',
+  },
+  borderTop1: {
+    borderTopWidth: 1
   },
   /*  ---  Fonts --- */
 
@@ -1133,6 +1143,10 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: colors['lightTheme'].black,
     height: 1,
   },
+  dividerGray: {
+    backgroundColor: colors['lightTheme'].grey25Opacity,
+    height: 1,
+  },
   /* --- Position --- */
   posAbsolute: {
     position: 'absolute',
@@ -1181,6 +1195,12 @@ export const globalStyles = StyleSheet.create({
   },
   width2: {
     width: 2,
+  },
+  height25: {
+    height: 25,
+  },
+  height1: {
+    height: 1,
   },
   height32: {
     height: 32,
@@ -1296,4 +1316,9 @@ export const globalStyles = StyleSheet.create({
     borderBottomLeftRadius: 16,
     backgroundColor: colors['lightTheme'].cerulean,
   },
+  forwardMessageThreadView: {
+    flex: 1,
+    borderRadius: 10, 
+    overflow: 'hidden'
+  }
 });
