@@ -22,6 +22,7 @@ import {
   ThreadListItem,
   dispatch,
   getAllThreads,
+  getAppliedFilters,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
   getUserData,
@@ -52,9 +53,7 @@ export const ThreadsScreen: React.FC<
   }, []);
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
-  const sellerWorkspaceId = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.principalWorkspaceId;
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const firmNameWithLabel = React.useMemo(() => {
@@ -72,6 +71,11 @@ export const ThreadsScreen: React.FC<
     isSalesRoleEnabled ? workspace.id : ''
   );
 
+  const unreadFilter = useMemo(
+    () => appliedFilters?.booleanInputItem?.['Unread'],
+    [appliedFilters]
+  );
+
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   useEffect(() => {
@@ -83,7 +87,6 @@ export const ThreadsScreen: React.FC<
   const threadData = useMemo(
     () =>
       allThreads
-        // ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
@@ -91,6 +94,7 @@ export const ThreadsScreen: React.FC<
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
+        .filter((thread) => (unreadFilter ? thread.unreadCount > 0 : true))
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -

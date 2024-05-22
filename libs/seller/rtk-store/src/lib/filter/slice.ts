@@ -216,7 +216,10 @@ export const filtersSlice = createSlice({
         filters.listInputItem = Object.fromEntries(
           Object.entries(listInput)?.map(([k, v = []]) => [
             k,
-            [...v]?.map((item) => ({ ...item, selected: false })) || [],
+            [...v]?.map((item) => ({
+              ...item,
+              selected: item.id === 'all',
+            })) || [],
           ]) || []
         ) as ListInputItem;
       }
