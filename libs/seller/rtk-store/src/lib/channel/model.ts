@@ -154,6 +154,7 @@ export interface ChannelDetails {
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
+  sellerWorkspaceId?: string;
 }
 
 export interface ChannelCustomer {
