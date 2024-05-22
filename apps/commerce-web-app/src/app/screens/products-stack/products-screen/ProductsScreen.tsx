@@ -604,13 +604,13 @@ export const ProductsScreen: React.FC = () => {
                       }}
                       onPress={() => {
                         setCategoryEdit(true);
-                        setCategoryActionType('assign');
+                        setCategoryActionType('remove');
                       }}
                     >
                       <View style={[styles.listItem]}>
                         <View style={{ marginLeft: -3 }}>
                           <CustomSvg
-                            svg={Z_SVGS.PencilLarge}
+                            svg={Z_SVGS.DeleteIcon}
                             colors={{
                               fill: hovered ? '#33A7E8' : theme.text.primary,
                             }}
