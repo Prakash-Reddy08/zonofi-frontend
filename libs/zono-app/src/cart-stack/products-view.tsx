@@ -119,7 +119,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       }
     });
 
-    dispatch(updateCategoriesChipList(allCategories));
+    dispatch(
+      updateCategoriesChipList(allCategories?.length > 1 ? allCategories : [])
+    );
   }, [FetchProductsResponse]);
 
   const getCartList = () => {
