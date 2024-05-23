@@ -9,40 +9,26 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
-  Categories,
-  CategoryItem,
-  CategoryObj,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
-  getDefaultCategory,
-  getSelectedChipCategory,
   getSelectedPrincipalAccount,
-  getSubCategoryChipList,
   getUserData,
   store,
   updateCategoriesChipList,
-  updateSelectedChipCategory,
-  updateSubCategoriesChipList,
   useAppSelector,
-  useGetCategoriesMutation,
   useGetCfaProductsListMutation,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { useFocusEffect } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
@@ -84,18 +70,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
-  const [getCategories, categoriesResponse] = useGetCategoriesMutation();
-
-  const selectedCategory = useAppSelector(getSelectedChipCategory);
-
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
-
-  const subCategoriesList = useAppSelector(getSubCategoryChipList);
-
-  const userDetails = useAppSelector(getUserData);
-
-  const [getCategoryByCode, getCategoryByCodeResponse] =
-    useGetCategoriesMutation();
 
   const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
@@ -123,124 +97,30 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     });
   };
 
-  const returnChildernData = (categoriesList: Categories[]) => {
-    let categoriesObjData: CategoryItem = {};
-    categoriesResponse?.data?.categories.forEach((item) => {
-      categoriesObjData = {
-        ...categoriesObjData,
-        [item?.id]: {
-          id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
-        },
-      };
-    });
-    const children = categoriesList?.[0]?.children?.map((item) => {
-      const selected = categoriesResponse?.data?.categories?.find(
-        (x) => x?.id === item?.id
-      );
-      return {
-        id: item?.id,
-        categoryName: categoriesObjData[item?.id]?.categoryName,
-        categoryCode: categoriesObjData[item?.id]?.categoryCode,
-        childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
-        parentData: null,
-      };
+  useEffect(() => {
+    const tree =
+      !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
+      FetchProductsResponse?.data?.categoryTree?.length > 0
+        ? [...FetchProductsResponse.data.categoryTree]
+        : [];
+
+    const allCategories = [
+      {
+        id: '',
+        name: 'All',
+        categoryCode: '',
+        children: [],
+      },
+    ];
+
+    tree?.map((i) => {
+      if (i?.children?.length > 0) {
+        i?.children?.map((i) => allCategories.push(i));
+      }
     });
 
-    dispatch(
-      updateSubCategoriesChipList(
-        selectedCategory?.categoryName === 'All'
-          ? []
-          : [
-              ...subCategoriesList,
-              {
-                ...selectedCategory,
-                childrenData: children,
-              },
-            ]
-      )
-    );
-  };
-
-  React.useEffect(() => {
-    getCategories({
-      workspaceId: isSalesRoleEnabled
-        ? userDetails?.workspaceId
-        : selectedPrincipal?.principalWorkspaceId ?? '',
-      sellerWorkspaceId: isSalesRoleEnabled
-        ? userDetails?.workspaceId
-        : selectedPrincipal?.principalWorkspaceId ?? '',
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (
-      selectedCategory?.childrenData &&
-      selectedCategory?.childrenData?.length > 0 &&
-      subCategoriesList?.[subCategoriesList?.length - 1]?.id !==
-        selectedCategory?.id
-    ) {
-      getCategoryByCode({
-        workspaceId: isSalesRoleEnabled
-          ? userDetails?.workspaceId
-          : selectedPrincipal?.principalWorkspaceId ?? '',
-        sellerWorkspaceId: isSalesRoleEnabled
-          ? userDetails?.workspaceId
-          : selectedPrincipal?.principalWorkspaceId ?? '',
-        toplevelOnly: false,
-        includeProductCount: true,
-        categoryCode: selectedCategory?.categoryCode,
-      });
-    }
-  }, [selectedCategory]);
-
-  React.useEffect(() => {
-    if (
-      getCategoryByCodeResponse?.data &&
-      getCategoryByCodeResponse?.isSuccess &&
-      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
-    ) {
-      returnChildernData(getCategoryByCodeResponse?.data?.categories);
-    }
-  }, [getCategoryByCodeResponse]);
-
-  React.useEffect(() => {
-    if (
-      categoriesResponse?.data &&
-      categoriesResponse?.isSuccess &&
-      !_.isEmpty(categoriesResponse?.data?.categories)
-    ) {
-      let categoriesObjData: CategoryItem = {};
-      categoriesResponse?.data?.categories.forEach((item) => {
-        categoriesObjData = {
-          ...categoriesObjData,
-          [item?.id]: {
-            id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
-          },
-        };
-      });
-      const categoriesRoots = categoriesResponse?.data?.categories.map(
-        (item) => ({
-          id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
-          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          parentData: categoriesObjData[item?.parent?.id] ?? null,
-        })
-      );
-      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
-        (x) => x?.parentData === null
-      );
-      dispatch(
-        updateCategoriesChipList([{ ...defaultAllCategory }, ...rootCategories])
-      );
-    }
-  }, [categoriesResponse]);
+    dispatch(updateCategoriesChipList(allCategories));
+  }, [FetchProductsResponse]);
 
   const getCartList = () => {
     if (
