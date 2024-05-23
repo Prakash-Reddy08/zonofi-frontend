@@ -34,6 +34,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+
   React.useEffect(() => {
     if (searchKey.length) {
       fetchSearchThreads({
@@ -108,7 +109,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           containerStyle={[
             globalStyles.p12,
             {
-              backgroundColor: colors['lightTheme'].background,
+              backgroundColor: colors['lightTheme'].white,
             },
           ]}
         />
