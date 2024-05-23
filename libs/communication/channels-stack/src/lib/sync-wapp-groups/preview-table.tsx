@@ -136,13 +136,13 @@ export const PreviewTable: React.FC = () => {
       <div className="sync-wapp-groups-main-header">
         <div className="sync-wapp-groups-list-header">
           <span
-            className="sync-wapp-groups-list-header-text"
+            className="sync-wapp-groups-list-header-text comms-font-size-medium"
             style={{ ...theme.fontConfig.semiBold }}
           >
             5 Groups
           </span>
           <span
-            className="sync-wapp-groups-list-header-text"
+            className="sync-wapp-groups-list-header-text comms-font-size-small"
             style={{
               ...theme.fontConfig.regular,
               color: '#6e6e6e',
@@ -162,6 +162,7 @@ export const PreviewTable: React.FC = () => {
             />
             <div className="sync-wapp-groups-details-title-name">
               <span
+                className="comms-font-size-medium"
                 style={{
                   ...theme.fontConfig.regular,
                 }}
@@ -173,7 +174,7 @@ export const PreviewTable: React.FC = () => {
                 }
               </span>
               <div
-                className="sync-wapp-groups-details-title-status"
+                className="sync-wapp-groups-details-title-status comms-font-size-small"
                 style={{
                   ...theme.fontConfig.regular,
                 }}
@@ -197,7 +198,7 @@ export const PreviewTable: React.FC = () => {
         <div className="sync-wapp-groups-list">
           <div className="sync-wapp-groups-section">
             <span
-              className="sync-wapp-groups-heading"
+              className="sync-wapp-groups-heading comms-font-size-small"
               style={{ ...theme.fontConfig.regular }}
             >
               New Groups
@@ -215,7 +216,7 @@ export const PreviewTable: React.FC = () => {
                 >
                   <Avatar title={group?.name} />
                   <span
-                    className="sync-wapp-groups-list-item-name"
+                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
                     style={{ ...theme.fontConfig.regular }}
                   >
                     {group?.name}
@@ -256,12 +257,13 @@ export const PreviewTable: React.FC = () => {
           <div className="sync-wapp-action-footer">
             <div className="sync-wapp-action-bar">
               <span
-                className="sync-wapp-selected-text"
+                className="sync-wapp-selected-text comms-font-size-regular"
                 style={theme.fontConfig.semiBold}
               >
                 Mapping
               </span>
               <button
+                className="comms-font-size-regular"
                 style={theme.fontConfig.semiBold}
                 onClick={() => {}}
                 disabled={selectedUsers?.length === 0}

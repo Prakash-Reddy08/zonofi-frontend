@@ -26,7 +26,10 @@ export const SyncWAppGroups: React.FC<{
       <div className="sync-wapp-groups-root">
         <div className="sync-wapp-groups-header">
           <div>
-            <span className="" style={{ ...theme.fontConfig.semiBold }}>
+            <span
+              className=" comms-font-size-medium"
+              style={{ ...theme.fontConfig.semiBold }}
+            >
               Sync WhatsApp Groups
             </span>
           </div>
