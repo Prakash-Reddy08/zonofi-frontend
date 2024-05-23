@@ -1,4 +1,9 @@
-import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
+import Animated, {
+  SlideInLeft,
+  SlideInRight,
+  SlideOutLeft,
+  SlideOutRight,
+} from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { Platform } from 'react-native';
 import { SearchBar } from './search-bar';
@@ -54,8 +59,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
       ]}
-      entering={SlideInLeft.duration(300)}
-      exiting={SlideOutRight.duration(300)}
+      entering={SlideInRight.duration(300)}
+      exiting={SlideOutLeft.duration(300)}
     >
       <SearchBar
         hideCancel={hideCancel}

@@ -7,6 +7,7 @@ import {
   Strings,
   ThreadsList,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   getFormattedName,
   globalStyles,
@@ -42,9 +43,14 @@ export const ThreadsScreen: React.FC<
 
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
+  const bottomSheetFeedModalRef = React.useRef<BottomSheetModal>(null);
+  const handleFeedModalPress = React.useCallback(() => {
+    bottomSheetFeedModalRef.current?.present();
+  }, []);
+  const handleSearchModalPress = React.useCallback(() => {
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
+    });
   }, []);
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
@@ -134,9 +140,9 @@ export const ThreadsScreen: React.FC<
         headerText={Strings.THREADS}
         subHeaderText={firmNameWithLabel}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          handleFeedModalPress();
         }}
-        onSearchClick={() => {}}
+        onSearchClick={handleSearchModalPress}
         showSearch={true}
         containerStyles={[globalStyles.pV12]}
       />
@@ -210,7 +216,7 @@ export const ThreadsScreen: React.FC<
         </>
       )}
       <FeedsModal
-        ref={bottomSheetModalRef}
+        ref={bottomSheetFeedModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
       />
     </View>
