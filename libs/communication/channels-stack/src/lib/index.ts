@@ -8,3 +8,5 @@ export * from './move-folder-modal/move-folder-modal';
 export * from './channel-invite-accept-modal/channel-invite-accept-modal';
 export * from './avatar/avatar';
 export * from './sync-wapp-groups/sync-wapp-groups';
+export * from './thread-search-view/thread-search-item';
+export * from './thread-search-view/thread-search-view';
