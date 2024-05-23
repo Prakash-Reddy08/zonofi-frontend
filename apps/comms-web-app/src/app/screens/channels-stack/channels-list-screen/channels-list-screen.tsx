@@ -41,6 +41,7 @@ export const ChannelsListScreen: React.FC = () => {
 
   const [isNewChannel, setIsNewChannel] = useState(false);
   const [tabSelection, setTabSelection] = useState('');
+  const [openWAppDrawer, setOpenWAppDrawer] = useState(true);
 
   const openChannelDetails = () => {
     setDetailsDrawerState(true);
@@ -51,6 +52,7 @@ export const ChannelsListScreen: React.FC = () => {
 
   return (
     <div style={styles.container}>
+      <button onClick={() => setOpenWAppDrawer(true)}>Click Me</button>
       <ChannelsListLeftContainer
         addChannelMembersModalOpen={(isNewChannel) => {
           setOpenModal(true);
@@ -58,12 +60,12 @@ export const ChannelsListScreen: React.FC = () => {
         }}
         openDetailsDrawer={() => setDetailsDrawerState(true)}
       />
-      {/* <div style={styles.content}>
+      <div style={styles.content}>
         <Conversation
           openDetailsDrawer={openChannelDetails}
           addCustomerModal={() => setOpenModal(true)}
         />
-      </div> */}
+      </div>
       <AddChannelMembers
         open={openModal}
         onClose={() => {
@@ -109,7 +111,7 @@ export const ChannelsListScreen: React.FC = () => {
           modalOpen={inviteChannelData.modalOpen}
         />
       )}
-      <SyncWAppGroups />
+      <SyncWAppGroups open={openWAppDrawer} setOpen={setOpenWAppDrawer} />
     </div>
   );
 };
