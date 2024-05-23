@@ -70,6 +70,7 @@ export interface ThreadMemberItem {
   companyName: string;
   customerCompanyName?: string;
   teamMemberId?: string;
+  id?: string;
 }
 
 
