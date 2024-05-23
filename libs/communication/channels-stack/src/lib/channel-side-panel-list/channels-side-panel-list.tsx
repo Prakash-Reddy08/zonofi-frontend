@@ -171,45 +171,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
-        <Collapse
-          in={!collapseChannel}
-          timeout="auto"
-          unmountOnExit
-          style={{
-            width: '100%',
-          }}
-        >
-          {channelListResponse?.isFetching
-            ? items.map((item, index) => {
-                return (
-                  <Skeleton
-                    sx={{ height: '16px', ...globalStyles.m4 }}
-                    animation="wave"
-                    key={index}
-                  />
-                );
-              })
-            : nestedChannelsList?.map((chnl) => (
-                <ChannelItem
-                  {...props}
-                  listItem={chnl}
-                  key={chnl.id}
-                  selectedFolderData={selectedFolderData}
-                  rightClickPopoverOpen={rightClickPopoverOpen}
-                  selectedChannelData={selectedChannelData}
-                  setRightClickPopoverOpen={setRightClickPopoverOpen}
-                  setSelectedFolderData={setSelectedFolderData}
-                  setSelectedChannelData={setSelectedChannelData}
-                  setRenameFolderModalOpen={setRenameFolderModalOpen}
-                  setWarningModalOpen={setWarningModalOpen}
-                  setRenameSubfolderOpen={setRenameSubfolderOpen}
-                  setRenameChannelModalOpen={setRenameChannelModalOpen}
-                  setSelectedMoveFolderId={setSelectedMoveFolderId}
-                  setMoveFolderModalOpen={setMoveFolderModalOpen}
-                  setMoveChannelModalOpen={setMoveChannelModalOpen}
-                />
-              ))}
-        </Collapse>
+
         <Collapse
           in={!collapseChannel}
           timeout="auto"
@@ -256,7 +218,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   disableTypography={true}
                   style={{
                     ...theme.fontConfig.regular,
-                    color: '#808285',
                     display: 'flex',
                     alignItems: 'center',
                   }}
@@ -266,6 +227,45 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               </ListItemButton>
             </List>
           </Collapse>
+        </Collapse>
+        <Collapse
+          in={!collapseChannel}
+          timeout="auto"
+          unmountOnExit
+          style={{
+            width: '100%',
+          }}
+        >
+          {channelListResponse?.isFetching
+            ? items.map((item, index) => {
+                return (
+                  <Skeleton
+                    sx={{ height: '16px', ...globalStyles.m4 }}
+                    animation="wave"
+                    key={index}
+                  />
+                );
+              })
+            : nestedChannelsList?.map((chnl) => (
+                <ChannelItem
+                  {...props}
+                  listItem={chnl}
+                  key={chnl.id}
+                  selectedFolderData={selectedFolderData}
+                  rightClickPopoverOpen={rightClickPopoverOpen}
+                  selectedChannelData={selectedChannelData}
+                  setRightClickPopoverOpen={setRightClickPopoverOpen}
+                  setSelectedFolderData={setSelectedFolderData}
+                  setSelectedChannelData={setSelectedChannelData}
+                  setRenameFolderModalOpen={setRenameFolderModalOpen}
+                  setWarningModalOpen={setWarningModalOpen}
+                  setRenameSubfolderOpen={setRenameSubfolderOpen}
+                  setRenameChannelModalOpen={setRenameChannelModalOpen}
+                  setSelectedMoveFolderId={setSelectedMoveFolderId}
+                  setMoveFolderModalOpen={setMoveFolderModalOpen}
+                  setMoveChannelModalOpen={setMoveChannelModalOpen}
+                />
+              ))}
         </Collapse>
         <AppSection />
       </List>
