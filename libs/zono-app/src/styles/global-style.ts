@@ -456,6 +456,9 @@ export const globalStyles = StyleSheet.create({
   p16: {
     padding: 16,
   },
+  p18: {
+    padding: 18,
+  },
   p21: {
     padding: 21,
   },

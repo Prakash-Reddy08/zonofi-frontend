@@ -322,7 +322,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   globalStyles.poppinRegular12,
                   {
                     color: colors['lightTheme'].grey,
-                    marginTop: -4,
+                    marginTop: 2,
                   },
                 ]}
                 timeToShow={['M', 'S']}
