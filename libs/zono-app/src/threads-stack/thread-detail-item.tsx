@@ -2,6 +2,8 @@ import { View, Text, Pressable } from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
+import { StyleProp } from 'react-native';
+import { ViewStyle } from 'react-native';
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
   descText: string;
@@ -10,15 +12,20 @@ export interface ThreadDetailItemProps {
   showRightIcon?: boolean;
   onPress: () => void | false;
   textColor?: string;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
-  const { textColor, onPress, showRightIcon = true } = props;
+  const { textColor, onPress, showRightIcon = true, containerStyle } = props;
 
   return (
     <Pressable
       onPress={() => onPress()}
-      style={[globalStyles.pH16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+      style={[
+        globalStyles.pH16,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        containerStyle,
+      ]}
     >
       <View
         style={[
@@ -63,10 +70,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             type={'entypo'}
             name={'chevron-thin-right'}
             size={18}
-            style={[
-              globalStyles.mT2,
-              globalStyles.mL3,
-            ]}
+            style={[globalStyles.mT2, globalStyles.mL3]}
           />
         )}
       </View>

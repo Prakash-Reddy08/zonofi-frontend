@@ -1,5 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 
 /**
  * @description
@@ -628,6 +629,9 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
   ThreadDetails: undefined;
+  ThreadSearchScreen: {
+    searchType: RecentSearchTypes;
+  };
 };
 
 /**
