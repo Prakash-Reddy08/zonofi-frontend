@@ -128,10 +128,15 @@ export const useSmartFilter = () => {
       [ListInputItemOptions.threadTransactionTags]: [
         { id: 'all', value: 'All', selected: true, eitherOr: true },
         { id: 'order', value: 'Orders', selected: false, eitherOr: true },
-        { id: 'invoice', value: 'Invoices', selected: false, eitherOr: true },
         {
           id: 'payment',
           value: 'Payment Confirmation',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'priceEnquiry',
+          value: 'Price Enquiry',
           selected: false,
           eitherOr: true,
         },

@@ -17,8 +17,10 @@ import { DrawerActions } from '@react-navigation/native';
 import React, { useEffect, useMemo } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  BooleanInputItemOptions,
   ChannelTypeEnum,
   EntityType,
+  ListInputItemOptions,
   ThreadListItem,
   dispatch,
   getAllThreads,
@@ -72,7 +74,10 @@ export const ThreadsScreen: React.FC<
   );
 
   const unreadFilter = useMemo(
-    () => appliedFilters?.booleanInputItem?.['Unread'],
+    () =>
+      appliedFilters?.booleanInputItem?.[
+        BooleanInputItemOptions.UnreadMessages
+      ],
     [appliedFilters]
   );
 
@@ -81,6 +86,14 @@ export const ThreadsScreen: React.FC<
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
+
+  const trasactionTagFilter = useMemo(
+    () =>
+      appliedFilters?.listInputItem?.[
+        ListInputItemOptions.threadTransactionTags
+      ].find((f) => f.selected),
+    [appliedFilters]
+  );
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
 
@@ -95,12 +108,21 @@ export const ThreadsScreen: React.FC<
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
         .filter((thread) => (unreadFilter ? thread.unreadCount > 0 : true))
+        .filter((thread) => {
+          if (trasactionTagFilter?.id === 'all') return true;
+          if (trasactionTagFilter?.id === 'order') return thread.hasLatestOrder;
+          if (trasactionTagFilter?.id === 'payment')
+            return thread.hasLatestPayment;
+          if (trasactionTagFilter?.id === 'priceEnquiry')
+            return thread.hasPriceListEnquiry;
+          return true;
+        })
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount]
+    [allThreads, unReadMessagesCount, trasactionTagFilter, unreadFilter]
   );
 
   const customerThreads = useMemo(
