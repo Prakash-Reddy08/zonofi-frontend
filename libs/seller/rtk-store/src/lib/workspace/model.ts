@@ -1,3 +1,5 @@
+import { User } from '../auth';
+
 export interface Workspace {
   id: string;
   spaceName: string;
@@ -23,6 +25,7 @@ export interface Workspace {
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
   code: string;
+  user?: User;
 }
 
 export interface Address {

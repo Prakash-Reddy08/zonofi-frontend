@@ -62,7 +62,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   return headerTransparentOnScroll ? (
     <RNAnimated.ScrollView
       nestedScrollEnabled={true}
-      style={[globalStyles.mH12, globalStyles.mB100]}
+      style={[globalStyles.mH12, globalStyles.mB100, globalStyles.mT20]}
       contentContainerStyle={{ paddingTop: paddingTop }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -102,7 +102,10 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
         )}
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
-            headerText={Strings.EMPTY_CART.replace('X', Strings.MANUAL_ORDER.toLowerCase())}
+            headerText={Strings.EMPTY_CART.replace(
+              'X',
+              Strings.MANUAL_ORDER.toLowerCase()
+            )}
             icon={<SVGS.EmptyCart />}
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />

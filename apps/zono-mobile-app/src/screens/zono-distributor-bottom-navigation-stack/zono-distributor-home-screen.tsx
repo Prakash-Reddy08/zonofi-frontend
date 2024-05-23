@@ -289,7 +289,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             <Text
               style={[
                 globalStyles.mH16,
-                !isShowCampaign && globalStyles.mT16,
+                isShowCampaign && globalStyles.mT16,
                 fonts.ttHovesDemiBold,
                 {
                   color: '#091E42',

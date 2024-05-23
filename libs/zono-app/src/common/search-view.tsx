@@ -1,4 +1,7 @@
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import Animated, {
+  SlideInRight,
+  SlideOutLeft,
+} from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
@@ -21,8 +24,11 @@ interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
   searchedResponseItems: T[];
   searchListElement?: (item: T, index: number) => JSX.Element;
+  searchListHeader?: (item: string, index: number) => JSX.Element;
   isLoading?: boolean;
   recordsFound?: number;
+  isSearchListHeaderPresent?: boolean;
+  isDividerVisible?: boolean;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -30,18 +36,23 @@ export const SearchView = <T,>({
   searchListElement,
   isLoading = false,
   recordsFound = 0,
+  searchListHeader,
+  isSearchListHeaderPresent,
+  isDividerVisible,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
 
-  const renderItem = React.useCallback(
-    ({ item, index }) => searchListElement(item, index),
-    []
-  );
+  const renderItem = React.useCallback(({ item, index }) => {
+    if (typeof item === 'string' && isSearchListHeaderPresent) {
+      return searchListHeader(item, index);
+    }
+    return searchListElement(item, index);
+  }, []);
   return (
     <Animated.View
-      entering={SlideInDown.duration(300)}
-      exiting={SlideOutDown.duration(300)}
+      entering={SlideInRight.duration(300)}
+      exiting={SlideOutLeft.duration(300)}
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].background },
@@ -102,7 +113,9 @@ export const SearchView = <T,>({
             data={recentSearches[recentSearchType]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => <RecentSearchItem item={item} />}
+            renderItem={({ item, index }) => (
+              <RecentSearchItem item={item} index={index} />
+            )}
             style={{ overflow: 'visible' }}
             contentContainerStyle={{ paddingHorizontal: 12 }}
           />
@@ -127,6 +140,9 @@ export const SearchView = <T,>({
             ListEmptyComponent={<SearchEmptyView />}
             style={{ overflow: 'visible' }}
             contentContainerStyle={{ paddingHorizontal: 12 }}
+            ItemSeparatorComponent={() => (
+              <Divider style={[isDividerVisible && globalStyles.divider]} />
+            )}
           />
         )}
       </View>

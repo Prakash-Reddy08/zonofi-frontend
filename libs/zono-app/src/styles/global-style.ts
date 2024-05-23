@@ -305,6 +305,9 @@ export const globalStyles = StyleSheet.create({
   mR8: {
     marginRight: 8,
   },
+  mR10: {
+    marginRight: 10,
+  },
   /**
    * margin right - 4
    */
@@ -393,6 +396,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 40,
   },
   mL60: { marginLeft: 60 },
+  mL80: { marginLeft: 80 },
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
@@ -754,6 +758,9 @@ export const globalStyles = StyleSheet.create({
   borderWidth1: {
     borderWidth: 1,
   },
+  borderRd0: {
+    borderRadius: 0,
+  },
   borderRd2: {
     borderRadius: 2,
   },
@@ -805,6 +812,14 @@ export const globalStyles = StyleSheet.create({
   borderRdTop16: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+  },
+  borderRdTop15: {
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+  },
+  borderRdBottom16: {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
   },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
@@ -1023,6 +1038,10 @@ export const globalStyles = StyleSheet.create({
   // TTHoves
   ttHovesRegular8: {
     fontSize: 8,
+    ...fonts.ttHovesRegular,
+  },
+  ttHovesRegular10: {
+    fontSize: 10,
     ...fonts.ttHovesRegular,
   },
   ttHovesRegular12: {

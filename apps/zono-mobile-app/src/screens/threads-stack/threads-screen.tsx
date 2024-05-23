@@ -9,6 +9,7 @@ import {
   ThreadsList,
   ThreadsModalGroup,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   getFormattedName,
   globalStyles,
@@ -64,6 +65,12 @@ export const ThreadsScreen: React.FC<
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
+  };
+
+  const handleSearchModalPress = () => {
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
+    });
   };
 
   const { channelMetadata } = useGetAllChannelsMetaData(
@@ -144,7 +151,7 @@ export const ThreadsScreen: React.FC<
         onNavigateToFeeds={() => {
           showFeedsModal();
         }}
-        onSearchClick={() => {}}
+        onSearchClick={handleSearchModalPress}
         showSearch={true}
         showFilter={true}
         onFilterClick={showFilter}
