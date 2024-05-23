@@ -17,7 +17,6 @@ import {
   Strings,
   Toast,
   colors,
-  getSelectedFilterIds,
   globalStyles,
   useGetFilteredData,
   useGetSearchedData,
@@ -34,6 +33,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetReturnDetailsMutation,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';

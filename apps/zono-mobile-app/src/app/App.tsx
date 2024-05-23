@@ -30,7 +30,7 @@ const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: colors['lightTheme'].primary,
+    primary: colors['lightTheme'].black,
   },
 };
 

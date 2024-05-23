@@ -12,6 +12,7 @@ import {
 import { addWorkspace } from './slice';
 import { updateLinkedWorkspaces } from '../linked-workspaces';
 import { updateUserProfile } from '../auth/slice';
+import { InputItem, ListInputItemOptions, addListInputItems } from '../filter';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -40,6 +41,20 @@ export const workspaceApi = Api.injectEndpoints({
                   updateLinkedWorkspaces({ ...principal, id: principal.id })
                 );
               });
+              const workspaceData: InputItem[] = workspace?.principal?.map(
+                (principal) => ({
+                  id: principal?.id,
+                  value: principal?.spaceName,
+                  selected: false,
+                  eitherOr: true,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: workspaceData,
+                  key: ListInputItemOptions.principal,
+                })
+              );
             }
           });
         } catch (err) {

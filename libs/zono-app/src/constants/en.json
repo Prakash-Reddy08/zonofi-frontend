@@ -675,4 +675,12 @@
   "FILTER_BY_ACTIONS": "FILTER BY ACTIONS",
   "DOWNLOAD": "Download",
   "ORDER_STATUS": "Order Status"
+  "MEMBER": "Member",
+  "VIEW_INFO": "View Info",
+  "MAKE_AS_ADMIN": "Make as Admin",
+  "REMOVE_AS_ADMIN": "Remove as Admin",
+  "REMOVE_THREAD": "Remove from Thread",
+  "REMOVE": "Remove",
+  "FROM": "from",
+  "THREAD": "thread",
 }
