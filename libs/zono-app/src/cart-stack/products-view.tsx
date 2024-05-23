@@ -104,7 +104,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         ? [...FetchProductsResponse.data.categoryTree]
         : [];
 
-    const allCategories = [
+    let allCategories = [
       {
         id: '',
         name: 'All',
@@ -119,9 +119,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       }
     });
 
-    dispatch(
-      updateCategoriesChipList(allCategories?.length > 1 ? allCategories : [])
-    );
+    if (allCategories?.length === 1) {
+      allCategories = [];
+    }
+
+    dispatch(updateCategoriesChipList(allCategories));
   }, [FetchProductsResponse]);
 
   const getCartList = () => {
