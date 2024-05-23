@@ -70,14 +70,13 @@ export const CartPoDetailsCheckoutButton: React.FC<
             bottom: 0,
             width: ACTUAL_WIDTH,
             height: ACTUAL_HEIGHT * 0.11,
-            borderTopLeftRadius: 15,
-            borderTopRightRadius: 15,
           },
           globalStyles.alignSelfCenter,
           globalStyles.p12,
           globalStyles.pL16,
           globalStyles.pV14,
           globalStyles.pT10,
+          globalStyles.borderRdTop15,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.pB10]}>
