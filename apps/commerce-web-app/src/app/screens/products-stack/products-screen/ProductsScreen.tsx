@@ -595,7 +595,7 @@ export const ProductsScreen: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
-                <Hoverable>
+                {/* <Hoverable>
                   {({ hovered }) => (
                     <Pressable
                       style={{
@@ -636,7 +636,7 @@ export const ProductsScreen: React.FC = () => {
                       </View>
                     </Pressable>
                   )}
-                </Hoverable>
+                </Hoverable> */}
               </View>
             }
           />
