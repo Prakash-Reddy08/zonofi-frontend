@@ -235,15 +235,22 @@ export const DisplayMessage: React.FC<Props> = ({
         latestTimeToken={messageTimetoken}
       />
     ),
-
-    // [MessageType.WHATSAPP_TEMPLATE]: (
-    //   <TemplateMessage
-    //     messageData={template as TemplateFormat}
-    //     templateData={whatsappTemplateData}
-    //     className={className}
-    //     text={initialText}
-    //   />
-    // ),
+    [MessageType.WHATSAPP_TEMPLATE]: (
+      <TextMessage
+        text={initialText}
+        isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        fname={fname}
+        replyMessageEnvelope={replyForMessage}
+        isEdit={false}
+      />
+      // <TemplateMessage
+      //   messageData={template as TemplateFormat}
+      //   templateData={whatsappTemplateData}
+      //   className={className}
+      //   text={initialText}
+      // />
+    ),
   };
 
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
