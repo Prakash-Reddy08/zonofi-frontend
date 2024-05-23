@@ -32,3 +32,4 @@ export * from './get-config-value';
 export * from './get-formatted-date';
 export * from './date-helpers';
 export * from './get-document-type';
+export * from './check-object-data';

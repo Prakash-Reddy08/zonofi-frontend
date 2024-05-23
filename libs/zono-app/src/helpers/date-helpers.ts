@@ -83,8 +83,3 @@ export const getChartDateLabel = (
 export const checkIfDateIsOfCurrentYear = (date: string) => {
   return moment().year() === moment(date, 'DD-MM-YYYY').year();
 };
-
-export function hasValue(obj: any) {
-  return !!obj && Object.values(obj).some(value => value != null && value !== '');
-}
-
