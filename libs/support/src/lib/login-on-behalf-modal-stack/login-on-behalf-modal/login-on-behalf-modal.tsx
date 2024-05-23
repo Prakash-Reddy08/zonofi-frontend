@@ -1,18 +1,18 @@
 import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
 import { Modal } from '@zonofi/shared';
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import React from 'react';
 import { LoginOnBehalfContent } from '../login-on-behalf-modal-content/login-on-behalf-modal-content';
 
 interface Props {
   modalOpen: boolean;
-  setModalOpen: Dispatch<SetStateAction<boolean>>;
+  onClose: () => void;
   onConfirm: () => void;
   selectedUserData: WorkspaceRoleEntry;
 }
 
 export const LoginOnBehalfModal: React.FC<any> = ({
   modalOpen,
-  setModalOpen,
+  onClose,
   onConfirm,
   selectedUserData,
 }: Props) => {
@@ -22,12 +22,10 @@ export const LoginOnBehalfModal: React.FC<any> = ({
       modalContent={
         <LoginOnBehalfContent
           selectedUserData={selectedUserData}
-          onConfirm={() => onConfirm()}
+          onConfirm={onConfirm}
         />
       }
-      onClickClose={() => {
-        setModalOpen(false);
-      }}
-    ></Modal>
+      onClickClose={onClose}
+    />
   );
 };

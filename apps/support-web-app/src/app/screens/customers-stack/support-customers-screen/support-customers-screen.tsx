@@ -1,19 +1,106 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  ALL_ROUTES,
   ListingPageBaseLayout,
   ListingPageBodyBaseLayout,
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { SupportCustomersList } from '@zonofi/support';
-import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { LoginOnBehalfModal, SupportCustomersList } from '@zonofi/support';
+import {
+  CreateUserResponse,
+  WorkspaceRoleEntry,
+  dispatch,
+  getConfigByTableKey,
+  updateUser,
+  useAppSelector,
+  useLazyGetUserPermissionsQuery,
+  useLazyGetWorkspaceQuery,
+  useLoginOnBehalfMutation,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 const Customers: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('supportCustomers'));
   const columns = useReactTableCell(columnConfig);
+  const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [loginOnBehalf, setLoginOnBehalf] = useState(false);
+  const [selectedUserData, setSelectedUserData] = useState<WorkspaceRoleEntry>({
+    startDate: '',
+    endDate: '',
+    cfaId: '',
+    userType: '',
+    workspace: {
+      id: '',
+      spaceName: '',
+      code: null,
+      location: null,
+      address: null,
+      userId: '',
+      createdDate: '',
+      updatedDate: '',
+      updatedBy: null,
+      profilePic: null,
+      timeZone: '',
+      isBuyer: false,
+      isSeller: false,
+      defaultCurrencyCode: '',
+      isoLanguageCode: null,
+      isoCountryCode: '',
+    },
+    workspaceRole: {
+      id: '',
+      createdDate: '',
+      updatedDate: '',
+      title: '',
+      slug: '',
+      isActive: false,
+      description: '',
+      isSeller: false,
+      isBuyer: false,
+      parentRoleId: null,
+    },
+  });
+
+  const onSelectCustomer = (data: WorkspaceRoleEntry) => {
+    setSelectedUserData(data);
+    setLoginOnBehalf(true);
+  };
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (onLoginOnBehalfResponse.isSuccess) {
+      getUserPermissions();
+      setTimeout(() => {
+        fetchWorkspaces().then((workspaceResponse) => {
+          const userData: CreateUserResponse = {
+            id: '',
+            mobile: '',
+            firstName: selectedUserData.workspace.spaceName,
+            workspaceRoles: [selectedUserData.workspaceRole.slug],
+            role: '',
+            ...workspaceResponse.data?.[0]?.user,
+          };
+          dispatch(updateUser(userData));
+          navigate(ALL_ROUTES.HOME_PAGE.path);
+          window.location.reload();
+        });
+      }, 290);
+    }
+  }, [onLoginOnBehalfResponse]);
+
+  const onConfirm = () => {
+    onLoginOnBehalf({ workspaceId: selectedUserData.workspace.id });
+    setLoginOnBehalf(false);
+  };
+  console.log('modalOpen: ', loginOnBehalf);
+
   return (
     <ListingPageBaseLayout
       colors={Object.values([
@@ -31,10 +118,18 @@ const Customers: React.FC = () => {
           }}
         />
       </View>
-
       <ListingPageBodyBaseLayout>
-        <SupportCustomersList columns={columns} />
+        <SupportCustomersList
+          columns={columns}
+          onSelectCustomer={onSelectCustomer}
+        />
       </ListingPageBodyBaseLayout>
+      <LoginOnBehalfModal
+        onConfirm={onConfirm}
+        modalOpen={loginOnBehalf}
+        onClose={() => setLoginOnBehalf(false)}
+        selectedUserData={selectedUserData}
+      />
     </ListingPageBaseLayout>
   );
 };
