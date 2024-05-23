@@ -53,7 +53,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       style={{
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
-        minHeight: 60,
+        maxHeight: 60,
       }}
     >
       <ThreadsSidePanelSearch />
