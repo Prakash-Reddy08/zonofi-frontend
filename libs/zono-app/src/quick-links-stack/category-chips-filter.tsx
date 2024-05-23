@@ -85,14 +85,16 @@ export const CategoriesComponent = () => {
             handleLeftChipRemove={handleLeftChipRemove}
           />
         ) : (
-          CategoryList?.map((i) => (
-            <CategoryChip
-              filterText={i?.categoryName}
-              handleChipPress={() => handleChipPress(i)}
-              isSelected={getSelectedCategory?.id === i?.id}
-              hasSubCategories={i?.childrenData?.length > 0}
-            />
-          ))
+          CategoryList?.filter((cat) => cat?.categoryName?.length > 0)?.map(
+            (i) => (
+              <CategoryChip
+                filterText={i?.categoryName}
+                handleChipPress={() => handleChipPress(i)}
+                isSelected={getSelectedCategory?.id === i?.id}
+                hasSubCategories={i?.childrenData?.length > 0}
+              />
+            )
+          )
         )}
       </ScrollView>
     </View>
