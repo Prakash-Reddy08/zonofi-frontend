@@ -5,7 +5,7 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
-  GetWhatsappTemplateResponse,
+  WhatsappTemplateData,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -75,7 +75,7 @@ export interface CommsState {
   threadTabNavigationValue: ChannelTypeEnum;
   replyingToMessage: MessagePayload | undefined;
   selectedMessageData: SelectedMessageData;
-  whatsappTemplateData: GetWhatsappTemplateResponse[];
+  whatsappTemplateData: WhatsappTemplateData[];
   logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;

@@ -43,9 +43,9 @@ export interface ThreadMember {
 }
 
 export interface SearchThreadsResponse {
-  threads: ThreadItem[];
-  customerThread: CustomerThreadItem[];
   members: ThreadMemberItem[];
+  customerThread?: Thread[];
+  threads: Thread[];
 }
 export interface ThreadItem {
   createdAt: string;

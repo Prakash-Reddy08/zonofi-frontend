@@ -82,10 +82,11 @@ export const FilterSelectionSideView: React.FC<
           globalStyles.ttHovesDemiBold10,
           globalStyles.mT24,
           globalStyles.pH18,
+          globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {Strings.FILTERS}
+        {Strings.FILTERS.toUpperCase()}
       </Text>
       <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
     </View>

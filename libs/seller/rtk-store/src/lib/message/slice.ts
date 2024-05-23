@@ -18,6 +18,7 @@ export interface MsgState {
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
   deleteMessage?: MessageEnvelope;
+  forwardMessage?: MessageEnvelope
 }
 
 export const initialMsgState: MsgState = {
@@ -37,6 +38,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+  forwardMessage: undefined
 };
 
 export const msgSlice = createSlice({
@@ -195,6 +197,12 @@ export const msgSlice = createSlice({
     ) {
       state.deleteMessage = action.payload;
     },
+    updateForwardMessage(
+      state,
+      action: PayloadAction<MessageEnvelope | undefined>
+    ) {
+      state.forwardMessage = action.payload
+    }
   },
 });
 
@@ -212,6 +220,7 @@ export const {
   updateScrollToBottom,
   closeChatActionDrawer,
   updateDeleteMessage,
+  updateForwardMessage
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -279,3 +288,8 @@ export const getDeleteMessage = createSelector(
   getMsgSliceState,
   (state) => state.deleteMessage
 );
+
+export const getForwardMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.forwardMessage
+)

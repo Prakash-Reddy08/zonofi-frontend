@@ -2,8 +2,8 @@ import { FlashList, FlashListProps } from '@shopify/flash-list/src';
 
 interface SectionListProps<T>
   extends Omit<FlashListProps<T>, 'data' | 'renderItem'> {
-  renderTitle: (item: string) => JSX.Element;
-  renderListItem: (item: T) => JSX.Element;
+  renderTitle: (item: string, index?: number) => JSX.Element;
+  renderListItem: (item: T, index?: number) => JSX.Element;
   sections: {
     title: string;
     data: T[];
@@ -20,10 +20,10 @@ export const SectionList = <T,>({
   const renderItem = ({ item, index }) => {
     if (typeof item === 'string') {
       // Rendering header
-      return renderTitle(item);
+      return renderTitle(item, index);
     } else {
       // Render item
-      return renderListItem(item);
+      return renderListItem(item, index);
     }
   };
 

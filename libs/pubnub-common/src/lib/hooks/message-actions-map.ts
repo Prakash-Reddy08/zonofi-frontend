@@ -114,10 +114,10 @@ export const useGetMessageActionsMap = (
       [ChannelTypeEnum.THREAD]: [],
       [ChannelTypeEnum.CUSTOMERTHREAD]: isWeb()
         ? ['copy', 'reply', 'forward', 'thread', 'delete']
-        : ['copy', 'reply', 'delete'],
+        : ['copy', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ISSUETHREAD]: isWeb()
         ? ['copy', 'edit', 'reply', 'forward', 'delete']
-        : ['copy', 'reply', 'delete'],
+        : ['copy', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ZOAI]: [],
     };
     const result: Record<string, MessageActionInterface> = Object.fromEntries(

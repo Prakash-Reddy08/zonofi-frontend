@@ -97,10 +97,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [getCategoryByCode, getCategoryByCodeResponse] =
     useGetCategoriesMutation();
 
-  const totalManualSkuCounts = cartData?.reduce(
-    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
-    0
-  );
+  const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
@@ -321,9 +318,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateCategoriesChipList([]));
-        dispatch(updateSubCategoriesChipList([]));
-        dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
       };
     }, [])
   );

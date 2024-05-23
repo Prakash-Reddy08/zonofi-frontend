@@ -11,6 +11,7 @@ import {
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPos,
+  getSelectedOrders,
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -129,6 +130,7 @@ const CheckoutModalBottomSheetView: React.FC<
 
   const selectedPos = useAppSelector(getSelectedPos);
   const currPoFile = useAppSelector(getCurrentPOFile);
+  const selectedOrders = useAppSelector(getSelectedOrders);
 
   const importSource = Object.keys(orderType)[currentTabIndex];
 
@@ -139,11 +141,15 @@ const CheckoutModalBottomSheetView: React.FC<
         ?.map((val) => val.lines.length)
         .reduce((prev, curr) => prev + curr, 0);
     } else {
-      return currPoFile?.lines?.filter(
-        (line) =>
-          line.quantity > 0 &&
-          line.status === PoFileTemplateStatus.ORDER_CREATED
-      )?.length;
+      return selectedPos?.length > 0 && selectedOrders
+        ? selectedOrders.reduce((accumulator, currentValue) => {
+            return accumulator + Number(currentValue.mappedLineCount);
+          }, 0)
+        : currPoFile?.lines?.filter(
+            (line) =>
+              line.quantity > 0 &&
+              line.status === PoFileTemplateStatus.ORDER_CREATED
+          )?.length;
     }
   }, [cartData, selectedPos, currentTabIndex, currPoFile]);
 

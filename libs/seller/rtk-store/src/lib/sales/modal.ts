@@ -89,6 +89,7 @@ export interface SalesReportRequest {
   endDate: string;
   teamMemberId: string;
   sellerWorkspaceId: string;
+  allowCache?: boolean;
 }
 
 export type SalesOrdersReportReq = SalesReportRequest;

@@ -2,17 +2,20 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import {
   ArithmeticOperatorInputOptions,
+  BooleanInputItem,
   BooleanInputItemOptions,
   FilterInputs,
   InputItem,
+  ListInputItem,
   ListInputItemOptions,
   Operator,
   RecentSearchTypes,
   SortDirection,
   SortField,
+  StringInputItem,
   StringInputItemOptions,
 } from './model';
-import _ from 'lodash';
+import _, { isEmpty, isUndefined } from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -204,21 +207,52 @@ export const filtersSlice = createSlice({
           direction: SortDirection.ASCENDING,
         },
       };
-      state.filters = {
-        sortField: action.payload || {
-          field: '',
-          direction: SortDirection.ASCENDING,
-        },
+      const filters = { ...state.filters };
+      filters.sortField = action.payload || {
+        field: '',
+        direction: SortDirection.ASCENDING,
       };
+      const { listInputItem, stringInputItem, booleanInputItem } = filters;
+      if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
+        const listInput = { ...listInputItem };
+        filters.listInputItem = Object.fromEntries(
+          Object.entries(listInput)?.map(([k, v = []]) => [
+            k,
+            [...v]?.map((item) => ({
+              ...item,
+              selected: item.id === 'all',
+            })) || [],
+          ]) || []
+        ) as ListInputItem;
+      }
+      if (!isUndefined(stringInputItem) && !isEmpty(stringInputItem)) {
+        const stringInput = { ...stringInputItem };
+        filters.stringInputItem = Object.fromEntries(
+          Object.entries(stringInput)?.map(([k, _v]) => [k, ''])
+        ) as StringInputItem;
+      }
+      if (!isUndefined(booleanInputItem) && !isEmpty(booleanInputItem)) {
+        const booleanInput = { ...booleanInputItem };
+        filters.booleanInputItem = Object.fromEntries(
+          Object.entries(booleanInput)?.map(([k, _v]) => [k, false])
+        ) as BooleanInputItem;
+      }
+      state.filters = filters;
     },
     addBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
     ) {
-      // @ts-ignore
-      state.filters.booleanInputItem[
-        action.payload.key as BooleanInputItemOptions
-      ] = action.payload.value;
+      const key = action.payload.key as BooleanInputItemOptions;
+      const data = action.payload.value;
+      if (state.filters) {
+        if (state.filters.booleanInputItem) {
+          state.filters.booleanInputItem[key] = data;
+        } else {
+          // @ts-ignore
+          state.filters.booleanInputItem = { [key]: data };
+        }
+      }
     },
     updateBooleanInputItem(
       state,

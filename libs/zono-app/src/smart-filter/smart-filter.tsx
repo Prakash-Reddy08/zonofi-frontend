@@ -70,6 +70,7 @@ export const RNSmartFilter = forwardRef(
           hideSort={hideSort}
           listInputItemOptions={listInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
+          booleanInputItemOptions={booleanInputItemOptions}
           sortFilters={sortFilters}
           initialSortField={initialSortField}
         />

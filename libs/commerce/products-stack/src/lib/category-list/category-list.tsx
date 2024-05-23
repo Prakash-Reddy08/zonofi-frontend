@@ -487,17 +487,33 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                       variant={'gradient'}
                       text={isEdit ? 'Save' : 'Add'}
                       onPress={() => {
-                        isEdit
-                          ? updateCategory({
-                              languageCode: 'en',
-                              name: categoryName.value,
-                              categoryCode: categoryCode.value,
-                              description: description.value,
-                              categoryId: item?.id,
-                              workspaceId,
-                              sellerWorkspaceId,
-                            })
-                          : createCategory({
+                        if (isEdit) {
+                          updateCategory({
+                            languageCode: 'en',
+                            name: categoryName.value,
+                            categoryCode: categoryCode.value,
+                            description: description.value,
+                            categoryId: item?.id,
+                            workspaceId,
+                            sellerWorkspaceId,
+                          });
+                        } else {
+                          if (
+                            item?.item?.productCount &&
+                            item?.productCount > 0
+                          ) {
+                            setToastMsg({
+                              toast: true,
+                              toastType: ToastType.ERROR,
+                              msg: `${item?.categoryName} is assign to ${
+                                item?.productCount
+                              } product${
+                                item?.productCount === 1 ? '' : 's'
+                              }. you can not create Sub-Category which already assigned to the product`,
+                              title: ToastType.ERROR,
+                            });
+                          } else {
+                            createCategory({
                               workspaceId,
                               sellerWorkspaceId,
                               languageCode: 'en',
@@ -506,6 +522,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                               description: description.value,
                               parentId: item?.id,
                             });
+                          }
+                        }
                       }}
                       disabled={!isButtonEnabled}
                       style={styles.buttonContainer}
