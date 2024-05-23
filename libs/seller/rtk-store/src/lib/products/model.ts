@@ -7,6 +7,7 @@ export interface CategoryFilterItem {
   categoryName: string;
   selected?: boolean;
 }
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -14,6 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
+  categoryTree: CategoryTreeItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -758,4 +760,16 @@ export interface CategoryObj {
   productCount?: number | undefined;
   childrenData?: Category[] | undefined;
   parentData: Category | null;
+}
+
+export interface CategoryTreeItem {
+  children: CategoryChildren[];
+  id: string;
+}
+
+export interface CategoryChildren {
+  id: string;
+  name: string;
+  categoryCode: string;
+  children: CategoryChildren[];
 }
