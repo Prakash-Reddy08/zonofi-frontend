@@ -108,7 +108,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           containerStyle={[
             globalStyles.p12,
             {
-              backgroundColor: colors['lightTheme'].white,
+              backgroundColor: colors['lightTheme'].background,
             },
           ]}
         />

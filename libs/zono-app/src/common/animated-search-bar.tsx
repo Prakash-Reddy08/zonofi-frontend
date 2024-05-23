@@ -27,6 +27,7 @@ interface AnimatedSearchBarProps {
   shadow?: boolean;
   hideCancel?: boolean;
   showSearchIcon?: boolean;
+  searchBarBackGroundColor?: string;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -37,6 +38,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   shadow = true,
   hideCancel = false,
   showSearchIcon = false,
+  searchBarBackGroundColor,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -73,7 +75,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         containerStyle={
           Platform.OS === 'ios'
             ? [globalStyles.p12]
-            : [{ backgroundColor: colors['lightTheme'].background }]
+            : [
+                {
+                  backgroundColor:
+                    searchBarBackGroundColor || colors['lightTheme'].background,
+                },
+              ]
         }
         placeHolderStyle={[
           globalStyles.ttHovesMedium14,

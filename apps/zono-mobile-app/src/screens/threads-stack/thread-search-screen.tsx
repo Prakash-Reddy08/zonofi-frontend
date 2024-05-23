@@ -4,6 +4,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
+  ACTUAL_WIDTH,
   AnimatedSearchBar,
   Strings,
   ThreadSearchView,
@@ -15,6 +16,7 @@ import { PNGS } from '../../assets/pngs';
 import { ImageBackground } from 'react-native';
 import { StatusBar } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
@@ -22,19 +24,31 @@ export const ThreadSearchScreen: React.FC<
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();
   };
-
+  const insets = useSafeAreaInsets();
   return (
-    // <ImageBackground source={PNGS.HeaderBackgroundSmall} resizeMode="stretch">
-    //   <StatusBar translucent backgroundColor={'transparent'} />
     <Animated.View
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
       style={[
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.flex1,
+        {
+          backgroundColor: colors['lightTheme'].background,
+          marginTop: insets.top,
+        },
         globalStyles.bottomBorderR12,
         globalStyles.pT10,
       ]}
     >
+      <ImageBackground
+        source={PNGS.HeaderBackgroundSmall}
+        style={{
+          height: 100,
+          width: ACTUAL_WIDTH,
+          position: 'absolute',
+          top: -StatusBar.currentHeight,
+        }}
+        resizeMode="stretch"
+      />
       <AnimatedSearchBar
         onPress={() => {
           dispatch(updateSearchKey(''));
@@ -42,10 +56,10 @@ export const ThreadSearchScreen: React.FC<
         }}
         recentSearchType={RecentSearchTypes.THREADS}
         placeholder={Strings.SEARCH_BY_THREAD_NAME}
+        searchBarBackGroundColor={colors['lightTheme'].white}
       />
 
       <ThreadSearchView navigation={navigation} closeSearch={onClose} />
     </Animated.View>
-    // </ImageBackground>
   );
 };
