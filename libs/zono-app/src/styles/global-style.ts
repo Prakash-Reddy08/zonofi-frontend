@@ -355,6 +355,9 @@ export const globalStyles = StyleSheet.create({
   mV8: {
     marginVertical: 8,
   },
+  mV20: {
+    marginVertical: 20,
+  },
   mV25: {
     marginVertical: 25,
   },
@@ -1318,7 +1321,22 @@ export const globalStyles = StyleSheet.create({
   },
   forwardMessageThreadView: {
     flex: 1,
-    borderRadius: 10, 
+    borderRadius: 10,
     overflow: 'hidden'
+  },
+  centerItem: {
+    flex: 1,
+    alignItems: 'center',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0
+  },
+  removeThreadButton: {
+    width: 174,
+    height: 50,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center'
   }
 });
