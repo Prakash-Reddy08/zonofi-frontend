@@ -107,6 +107,7 @@
     "@emotion/react": "*",
     "moment-timezone": "*",
     "react-native-uuid": "*",
-    "pubnub-react": "*"
+    "pubnub-react": "*",
+    "redux-flipper": "*"
   }
 }

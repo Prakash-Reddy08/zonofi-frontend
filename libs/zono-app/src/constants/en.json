@@ -675,5 +675,6 @@
   "REMOVE_THREAD": "Remove from Thread",
   "REMOVE": "Remove",
   "FROM": "from",
-  "THREAD": "thread"
+  "THREAD": "thread",
+  "FILTER_BY_ACTIONS": "FILTER BY ACTIONS"
 }

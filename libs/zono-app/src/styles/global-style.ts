@@ -179,7 +179,7 @@ export const globalStyles = StyleSheet.create({
   },
   alCentJcCenter: {
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   flexWrap: {
     flexWrap: 'wrap',
@@ -856,7 +856,7 @@ export const globalStyles = StyleSheet.create({
     borderTopColor: '#F3F3F3',
   },
   borderTop1: {
-    borderTopWidth: 1
+    borderTopWidth: 1,
   },
   /*  ---  Fonts --- */
 

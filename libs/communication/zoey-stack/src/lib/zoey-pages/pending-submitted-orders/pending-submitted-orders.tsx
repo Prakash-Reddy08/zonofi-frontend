@@ -13,13 +13,12 @@ import {
   getConfigByTableKey,
   OrderData,
   updateChatActionDrawer,
-  getChatActionDrawer,
   closeZoeyDrawer,
   useLogZoAIActionsMutation,
   getUserData,
-  getCurrentChannel,
   getZoeyChannel,
   MessagePayload,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -27,7 +26,6 @@ import {
   ChatActionType,
   LoadingSpinner,
   MessageType,
-  OrderImportSourceEnum,
   OrderStatusEnum,
   OrderStatusTags,
   SHARED_SVGS,
@@ -39,19 +37,7 @@ import moment from 'moment';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { getFormattedAmount } from '@zonofi/common';
 
-interface ChatActionSendPaymentRequestProps {
-  onPublishMessage: (
-    type: MessageType,
-    data: any,
-    text?: string,
-    isBot?: boolean,
-    onSuccess?: () => void
-  ) => void;
-}
-
-export const PendingSubmittedOrders: React.FC<
-  ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage }) => {
+export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
 
   const status = useAppSelector(getZoeyOrderStatus);
@@ -60,23 +46,47 @@ export const PendingSubmittedOrders: React.FC<
 
   const [pageNo, setPageNo] = useState(1);
   const [orderList, setOrderList] = useState<OrderData[]>([]);
+  const [selectedOrders, setSelectedOrders] = useState<OrderData[]>([]);
 
   const [fetch, response] = useListOrdersMutation();
 
-  const { invoiceNo, invoiceValue, ...rest } = columnConfig || {};
+  const submittedOrdersConfig = {
+    ...columnConfig,
+    orderNo: {
+      name: 'Order No. & Date',
+    },
+  };
 
   const columns = useReactTableCell(
-    status !== OrderStatusEnum.BILLED ? rest : columnConfig
+    // @ts-ignore
+    // status === OrderStatusEnum.APPROVED ? columnConfig : submittedOrdersConfig,
+    submittedOrdersConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    {
+      checkboxIcon: '',
+      handleCheckboxClick: () => {},
+    }
   );
 
-  const [selectedEntityId, setSelectedEntityId] = useState<string | number>(0);
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
   const [acceptedOrderIds, setAcceptedOrderIds] = useState<string[]>([]);
   const [logZoAIAction, logZoAIActionResponse] = useLogZoAIActionsMutation();
   const userDetails = useAppSelector(getUserData);
-  const currentChannel = useAppSelector(getCurrentChannel);
   const zoeyChannel = useAppSelector(getZoeyChannel);
 
+  const onClickCheckbox = (item: OrderData) => {
+    const selected = selectedOrders.map((x) => x?.id);
+    if (selected.includes(item?.id)) {
+      const temp = selectedOrders.filter((x) => x?.id !== item?.id);
+      setSelectedOrders(temp);
+    } else {
+      setSelectedOrders([...selectedOrders, item]);
+    }
+  };
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
 
@@ -129,10 +139,54 @@ export const PendingSubmittedOrders: React.FC<
 
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {
+      const isSelected = selectedOrders?.map((x) => x.id).includes(order?.id);
       return {
         orderNo: (
+          // status === OrderStatusEnum.APPROVED ? (
+          //   {
+          //     title: (
+          //       <div style={{ display: 'flex', flexDirection: 'column' }}>
+          //         <div
+          //           style={{
+          //             ...theme.fontConfig.regular,
+          //             fontSize: 14,
+          //             color: 'black',
+          //           }}
+          //         >
+          //           {order?.orderMetaData?.refOrderNumber || '-'}
+          //         </div>
+          //         <div
+          //           style={{
+          //             ...theme.fontConfig.regular,
+          //             fontSize: 12,
+          //             color: '#808285',
+          //           }}
+          //         >
+          //           {moment(order.documentDate).format('Do MMM, YYYY')}
+          //         </div>
+          //       </div>
+          //     ),
+          //     image: (
+          //       <span
+          //         onClick={() => onClickCheckbox(order)}
+          //         style={{
+          //           paddingRight: 20,
+          //           paddingLeft: 5,
+          //           cursor: 'pointer',
+          //         }}
+          //       >
+          //         {isSelected ? (
+          //           <COMMS_SVGS.CheckboxChecked
+          //             style={{ color: theme.secondary }}
+          //           />
+          //         ) : (
+          //           <COMMS_SVGS.CheckboxUnchecked />
+          //         )}
+          //       </span>
+          //     ),
+          //   }
+          // ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {' '}
             <div
               style={{
                 ...theme.fontConfig.regular,
@@ -140,9 +194,8 @@ export const PendingSubmittedOrders: React.FC<
                 color: 'black',
               }}
             >
-              {' '}
               {order?.orderMetaData?.refOrderNumber || '-'}
-            </div>{' '}
+            </div>
             <div
               style={{
                 ...theme.fontConfig.regular,
@@ -170,28 +223,18 @@ export const PendingSubmittedOrders: React.FC<
         invoiceNo: order?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         invoiceValue: getFormattedAmount(Number(order?.invoice?.totalAmount)),
         action: (
-          <span
+          <div
             style={{
               display: 'flex',
               flexDirection: 'column',
             }}
           >
             <span
+              className="zoey-pending-orders-list-option"
               style={{
                 ...theme.fontConfig.semiBoldRegFW,
-                fontSize: 14,
-                color: '#0067FF',
-                cursor: 'pointer',
               }}
               onClick={() => {
-                if (
-                  order?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
-                ) {
-                  setSelectedEntityId(order?.poFile?.id);
-                } else {
-                  setSelectedEntityId(order?.id);
-                }
-
                 dispatch(
                   updateChatActionDrawer({
                     open: true,
@@ -229,11 +272,9 @@ export const PendingSubmittedOrders: React.FC<
             </span>
             {status === OrderStatusEnum.APPROVED && (
               <span
+                className="zoey-pending-orders-list-option"
                 style={{
                   ...theme.fontConfig.semiBoldRegFW,
-                  fontSize: 14,
-                  color: '#0067FF',
-                  cursor: 'pointer',
                 }}
                 onClick={(e) => {
                   dispatch(closeZoeyDrawer());
@@ -253,7 +294,7 @@ export const PendingSubmittedOrders: React.FC<
               </span>
             )}
             {/* <ChatActionCreateInvoiceDrawer /> */}
-          </span>
+          </div>
         ),
       };
     });
@@ -313,6 +354,53 @@ export const PendingSubmittedOrders: React.FC<
     }
   }, [response]);
 
+  useEffect(() => {
+    // const payload: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'start',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // logZoAIAction(payload);
+    // const payload2: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'end',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // return () => {
+    //   logZoAIAction(payload2);
+    // };
+    return () => {
+      const messageId = uuid.v4() as string;
+
+      const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
+      const message: MessagePayload = {
+        cId: zoeyChannel,
+        sId: userDetails?.id,
+        type: MessageType.TEXT,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          //@ts-ignore
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        _id: messageId,
+        chnType: '',
+        _v: 2,
+        text: textMessage,
+      };
+      // publishMessage(zoeyChannel, message, userDetails?.id);
+    };
+  }, []);
+
   const renderOrderDetails = () => (
     <ChatActionViewOrderDrawer
       hideCloseIcon={true}
@@ -325,6 +413,8 @@ export const PendingSubmittedOrders: React.FC<
       isWindowComponent={true}
     />
   );
+
+  console.log('selectedOrders: ', selectedOrders);
 
   return (
     <ZoeyPageContainer>
@@ -384,20 +474,7 @@ export const PendingSubmittedOrders: React.FC<
                 columns={columns}
                 data={getRowCellDataMap(orderList || [])}
                 overrideCellWidth={true}
-                // onScrollList={(event: any) => {
-                //   const { scrollTop, clientHeight, scrollHeight } =
-                //     event.currentTarget;
-                //   console.log(scrollHeight - scrollTop === clientHeight);
-                //   if (
-                //     scrollHeight - scrollTop === clientHeight &&
-                //     response?.data?.totalRecords &&
-                //     orderList?.length < response?.data?.totalRecords &&
-                //     !response?.isLoading
-                //   ) {
-                //     console.log('Reached bottom');
-                //     setPageNo((prevState) => prevState + 1);
-                //   }
-                // }}
+                wrapperClassName={'fixActionColumn'}
               />
             )}
             {response?.isLoading && pageNo !== 1 ? (
@@ -408,7 +485,9 @@ export const PendingSubmittedOrders: React.FC<
                 />
               </div>
             ) : null}
-            {!response?.isLoading && orderList?.length !== 0 ? (
+            {!response?.isLoading &&
+            orderList?.length !== 0 &&
+            response?.data?.totalRecords !== orderList?.length ? (
               <div className="zoey-empty-page">
                 <span
                   onClick={() => setPageNo((prevState) => prevState + 1)}
