@@ -3,17 +3,38 @@ export const data = {
     {
       groupId: 100,
       name: 'South Group',
-      customers: [],
+      customers: [
+        {
+          id: 9,
+          name: 'Tapasvi Kaair',
+          mobileNumber: '+91-9708792705',
+          status: 'Existing',
+        },
+      ],
     },
     {
       groupId: 200,
       name: 'My Offers',
-      customers: [],
+      customers: [
+        {
+          id: 5,
+          name: 'Saroj Talakeri',
+          mobileNumber: '+91-6783806808',
+          status: 'To Be Added',
+        },
+      ],
     },
     {
       groupId: 300,
       name: 'My Team',
-      customers: [],
+      customers: [
+        {
+          id: 3,
+          name: 'Hanika Pabbaraju',
+          mobileNumber: '+91-6649721381',
+          status: 'Team Member',
+        },
+      ],
     },
     {
       groupId: 400,
@@ -23,17 +44,19 @@ export const data = {
           id: 1,
           name: 'Sairam Banerjee',
           mobileNumber: '+91-7913013104',
+          status: 'To Be Added',
         },
         {
           id: 2,
           name: 'Lokesh Mayannavar',
           mobileNumber: '+91-6707936839',
+          status: 'Team Member',
         },
         {
           id: 3,
           name: 'Hanika Pabbaraju',
           mobileNumber: '+91-6649721381',
-          status: 'Mapping',
+          status: 'Team Member',
         },
         {
           id: 4,
@@ -45,44 +68,39 @@ export const data = {
           id: 5,
           name: 'Saroj Talakeri',
           mobileNumber: '+91-6783806808',
-          status: 'Mapping',
+          status: 'To Be Added',
         },
         {
           id: 6,
           name: 'Ranesh Agarwal',
           mobileNumber: '+91-9940209787',
-          status: 'Mapping',
+          status: 'To Be Added',
         },
         {
           id: 7,
           name: 'Aditi Karikatti',
           mobileNumber: '+91-7192714457',
-          status: 'Mapping',
+          status: 'To Be Added',
         },
         {
           id: 8,
           name: 'Vinay Ram',
           mobileNumber: '+91-6256097699',
-          status: 'Mapping',
+          status: 'Existing',
         },
         {
           id: 9,
           name: 'Tapasvi Kaair',
           mobileNumber: '+91-9708792705',
-          status: 'Mapping',
+          status: 'Existing',
         },
         {
           id: 10,
           name: 'Omav Gonda',
           mobileNumber: '+91-9269733532',
-          status: 'Mapping',
+          status: 'To Be Removed',
         },
       ],
-    },
-    {
-      groupId: 500,
-      name: 'Tamil Nadu',
-      customers: [],
     },
   ],
 };

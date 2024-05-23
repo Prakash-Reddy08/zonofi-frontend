@@ -67,6 +67,14 @@
   flex-direction: column;
 }
 
+.sync-wapp-groups-details-title-status {
+  color: #6e6e6e;
+  font-size: 12px;
+  gap: 5px;
+  display: flex;
+  align-items: center;
+}
+
 .sync-wapp-groups-main-content {
   display: flex;
   flex: 1;
@@ -160,4 +168,12 @@
       color: #6e6e6e;
     }
   }
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  background-color: #6e6e6e;
+  border-radius: 50%;
+  display: inline-block;
 }

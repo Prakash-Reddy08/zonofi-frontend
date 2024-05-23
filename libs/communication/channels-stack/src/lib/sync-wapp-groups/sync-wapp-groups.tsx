@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './sync-wapp-groups.scss';
 import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -15,6 +15,12 @@ export const SyncWAppGroups: React.FC<{
   const { theme } = useContext(ThemeContext);
 
   const [selectedGroup, setSelectedGroup] = useState<number>();
+  const [selectedUsers, setSelectedUsers] = useState<any[]>([]);
+
+  const selectedGroupCustomers = useMemo(() => {
+    return data?.groups?.find((item) => item?.groupId === selectedGroup)
+      ?.customers;
+  }, [data, selectedGroup]);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -33,6 +39,22 @@ export const SyncWAppGroups: React.FC<{
     },
   };
 
+  const checkboxData = {
+    checkboxIcon:
+      selectedUsers?.length === selectedGroupCustomers?.length
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : selectedUsers?.length > 0
+        ? COMMS_SVGS.CheckboxNeutralSVG
+        : COMMS_SVGS.CheckboxUncheckedSVG,
+    handleCheckboxClick: () => {
+      if (selectedUsers?.length > 0) {
+        setSelectedUsers([]);
+      } else {
+        setSelectedUsers(selectedGroupCustomers ?? []);
+      }
+    },
+  };
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -40,14 +62,34 @@ export const SyncWAppGroups: React.FC<{
     () => {},
     '',
     () => {},
-    {
-      checkboxIcon: COMMS_SVGS.CheckboxUncheckedSVG,
-      handleCheckboxClick: () => {},
-    }
+    checkboxData
   );
+
+  const onCheck = (item: any) => {
+    if (selectedUsers?.find((i) => i?.id === item?.id)) {
+      setSelectedUsers((prevState) => {
+        return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
+      });
+    } else {
+      setSelectedUsers((prevState) => {
+        return [...prevState, item];
+      });
+    }
+  };
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item, index) => {
+      const isSelected = selectedUsers?.find((user) => user?.id === item?.id);
+      const statusColor = () => {
+        if (item?.status === 'To Be Added') {
+          return '#2ABB7F';
+        }
+        if (item?.status === 'To Be Removed') {
+          return '#DD360C';
+        }
+        return '#626F86';
+      };
+
       return {
         sNo: {
           title: (index + 1)?.toString(),
@@ -57,8 +99,25 @@ export const SyncWAppGroups: React.FC<{
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
+              onClick={() => onCheck(item)}
             >
-              <COMMS_SVGS.CheckboxUnchecked />
+              {isSelected ? (
+                <COMMS_SVGS.CheckboxChecked
+                  style={{
+                    marginRight: 10,
+                    cursor: 'pointer',
+                    color: theme.secondary,
+                  }}
+                />
+              ) : (
+                <COMMS_SVGS.CheckboxUnchecked
+                  style={{
+                    marginRight: 10,
+                    cursor: 'pointer',
+                    color: theme.secondary,
+                  }}
+                />
+              )}
             </div>
           ),
           isHyperLink: false,
@@ -66,7 +125,7 @@ export const SyncWAppGroups: React.FC<{
         },
         customerName: item?.name,
         mobileNumber: item?.mobileNumber,
-        status: 'Pending',
+        status: <span style={{ color: statusColor() }}>{item?.status}</span>,
       };
     });
   };
@@ -146,13 +205,14 @@ export const SyncWAppGroups: React.FC<{
                     }
                   </span>
                   <span
+                    className="sync-wapp-groups-details-title-status"
                     style={{
                       ...theme.fontConfig.regular,
-                      color: '#6e6e6e',
-                      fontSize: 12,
                     }}
                   >
-                    Mapping...
+                    14 New Customers
+                    <div className="dot" />
+                    220 Existing Customers
                   </span>
                 </div>
               </div>
@@ -174,7 +234,10 @@ export const SyncWAppGroups: React.FC<{
                       className={`sync-wapp-groups-list-item ${
                         group?.groupId === selectedGroup ? 'selected-group' : ''
                       }`}
-                      onClick={() => setSelectedGroup(group?.groupId)}
+                      onClick={() => {
+                        setSelectedGroup(group?.groupId);
+                        setSelectedUsers([]);
+                      }}
                     >
                       <Avatar title={group?.name} />
                       <span
@@ -194,7 +257,13 @@ export const SyncWAppGroups: React.FC<{
                 >
                   Existing Groups
                 </span>
-                <div className="sync-wapp-groups-list-item">
+                <div
+                  className="sync-wapp-groups-list-item"
+                  onClick={() => {
+                    setSelectedGroup(1000);
+                    setSelectedUsers([]);
+                  }}
+                >
                   <Avatar title="Telangana" />
                   <span
                     className="sync-wapp-groups-list-item-name"
@@ -208,10 +277,7 @@ export const SyncWAppGroups: React.FC<{
             <div className="sync-wapp-groups-details">
               <AllInclusiveTable
                 columns={columns}
-                data={getRowCellDataMap(
-                  data?.groups?.find((item) => item?.groupId === selectedGroup)
-                    ?.customers ?? []
-                )}
+                data={getRowCellDataMap(selectedGroupCustomers ?? [])}
               />
               <div className="sync-wapp-action-footer">
                 <div className="sync-wapp-action-bar">
@@ -224,7 +290,7 @@ export const SyncWAppGroups: React.FC<{
                   <button
                     style={theme.fontConfig.semiBold}
                     onClick={() => {}}
-                    disabled={true}
+                    disabled={selectedUsers?.length === 0}
                   >
                     Sync Contacts
                   </button>

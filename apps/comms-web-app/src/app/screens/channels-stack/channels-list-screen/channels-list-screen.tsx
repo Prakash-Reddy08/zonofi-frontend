@@ -41,7 +41,7 @@ export const ChannelsListScreen: React.FC = () => {
 
   const [isNewChannel, setIsNewChannel] = useState(false);
   const [tabSelection, setTabSelection] = useState('');
-  const [openWAppDrawer, setOpenWAppDrawer] = useState(true);
+  const [openWAppDrawer, setOpenWAppDrawer] = useState(false);
 
   const openChannelDetails = () => {
     setDetailsDrawerState(true);
@@ -52,13 +52,13 @@ export const ChannelsListScreen: React.FC = () => {
 
   return (
     <div style={styles.container}>
-      <button onClick={() => setOpenWAppDrawer(true)}>Click Me</button>
       <ChannelsListLeftContainer
         addChannelMembersModalOpen={(isNewChannel) => {
           setOpenModal(true);
           isNewChannel && setIsNewChannel(true);
         }}
         openDetailsDrawer={() => setDetailsDrawerState(true)}
+        onSyncWhatsAppGroups={() => setOpenWAppDrawer(true)}
       />
       <div style={styles.content}>
         <Conversation

@@ -3,6 +3,7 @@ import {
   List,
   ListItemButton,
   ListItemIcon,
+  ListItemText,
   Skeleton,
 } from '@mui/material';
 import {
@@ -14,7 +15,13 @@ import {
   getWorkspaceId,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
@@ -22,6 +29,7 @@ import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 import { ChannelItem } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -29,6 +37,7 @@ export interface IChannelsSidePanelListProps {
   setCreateChannelModalOpen: (val: boolean) => void;
   setCreateSubFolderModalOpen: (val: boolean) => void;
   addChannelMembersModalOpen: (isCreate: boolean) => void;
+  onSyncWhatsAppGroups: () => void;
 }
 
 export type SelectedFolderType = {
@@ -200,6 +209,63 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   setMoveChannelModalOpen={setMoveChannelModalOpen}
                 />
               ))}
+        </Collapse>
+        <Collapse
+          in={!collapseChannel}
+          timeout="auto"
+          unmountOnExit
+          style={{
+            width: '100%',
+          }}
+        >
+          <ListItemButton onClick={() => {}}>
+            <ListItemIcon style={{ display: 'flex', alignItems: 'center' }}>
+              <Icon
+                name={'caretright'}
+                style={{ marginRight: 8 }}
+                size={8}
+                color={colors.grey.color}
+                type="antdesign"
+              />
+              <img src={SHARED_SVGS.WhatsAppIcon} width={20} height={20} />
+            </ListItemIcon>
+            <div
+              style={{ ...theme.fontConfig.bold }}
+              className="comms-font-size-regular"
+            >
+              WhatsApp
+            </div>
+          </ListItemButton>
+          <Collapse in={true} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              <ListItemButton
+                sx={{
+                  pl: 4,
+                }}
+                onClick={props.onSyncWhatsAppGroups}
+              >
+                <ListItemIcon style={{ marginRight: 8 }}>
+                  <COMMS_SVGS.AddButton
+                    className={`options-icon`}
+                    style={{ cursor: 'pointer', color: theme.secondary }}
+                    width={20}
+                    height={20}
+                  />
+                </ListItemIcon>
+                <ListItemText
+                  disableTypography={true}
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: '#808285',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                  primary={'Sync Your Groups'}
+                  className="comms-font-size-regular"
+                />
+              </ListItemButton>
+            </List>
+          </Collapse>
         </Collapse>
         <AppSection />
       </List>
