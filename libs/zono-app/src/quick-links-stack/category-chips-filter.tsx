@@ -25,6 +25,10 @@ export const CategoriesComponent = () => {
   const scrollRef = useRef(null);
 
   const handleChipPress = (item) => {
+    if (item?.children?.length > 0) {
+      dispatch(updateSubCategoriesChipList([...subCategoriesList, item]));
+    }
+
     if (item?.categoryName === 'All' && subCategoriesList?.length > 0) {
       dispatch(
         updateSelectedChipCategory(
@@ -44,7 +48,7 @@ export const CategoriesComponent = () => {
 
   const rightChips = () => {
     const childrenData =
-      subCategoriesList?.[subCategoriesList?.length - 1]?.childrenData ?? [];
+      subCategoriesList?.[subCategoriesList?.length - 1]?.children ?? [];
 
     return [
       {
@@ -85,16 +89,14 @@ export const CategoriesComponent = () => {
             handleLeftChipRemove={handleLeftChipRemove}
           />
         ) : (
-          CategoryList?.filter((cat) => cat?.categoryName?.length > 0)?.map(
-            (i) => (
-              <CategoryChip
-                filterText={i?.categoryName}
-                handleChipPress={() => handleChipPress(i)}
-                isSelected={getSelectedCategory?.id === i?.id}
-                hasSubCategories={i?.childrenData?.length > 0}
-              />
-            )
-          )
+          CategoryList?.filter((i) => i?.name?.length > 0)?.map((i) => (
+            <CategoryChip
+              filterText={i?.name}
+              handleChipPress={() => handleChipPress(i)}
+              isSelected={getSelectedCategory?.id === i?.id}
+              hasSubCategories={i?.children?.length > 0}
+            />
+          ))
         )}
       </ScrollView>
     </View>
