@@ -143,6 +143,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         title: ToastType.SUCCESS,
       });
     } else if (mapProductCategoryResponse?.isError) {
+      setSelectedIds([]);
+      setCategoryEdit(false);
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
@@ -150,6 +152,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         title: ToastType.ERROR,
       });
     } else if (mapProductCategoryResponse?.isSuccess && !isIncludes) {
+      setSelectedIds([]);
+      setCategoryEdit(false);
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
@@ -175,7 +179,18 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       setTimeout(() => {
         fetchProducts();
       }, 800);
+    } else if (unmapCategoriesFromProdutRes?.error) {
+      setSelectedIds([]);
+      setCategoryEdit(false);
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
     }
+
+
   }, [unmapCategoriesFromProdutRes]);
 
   const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
