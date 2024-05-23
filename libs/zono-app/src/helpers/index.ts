@@ -1,6 +1,5 @@
 export * from './format-strings';
 export * from './getCurrentFinancialYearDates';
-export * from './filter-functions';
 export * from './get-import-source';
 export * from './title-truncate';
 export * from './hash';

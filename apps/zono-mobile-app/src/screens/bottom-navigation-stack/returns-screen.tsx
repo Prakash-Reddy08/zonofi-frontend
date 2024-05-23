@@ -26,18 +26,15 @@ import {
   Toast,
   ZONOAPPROUTES,
   colors,
-  getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
 import {
   SafeAreaView,
-  useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
-import { FlatList } from 'react-native';
 import {
   ListInputItemOptions,
   ReturnOrder,
@@ -49,6 +46,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetReturnsMutation,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -57,7 +55,6 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import UltimateConfig from 'react-native-ultimate-config';
-import { getDefaultHeaderHeight } from '@react-navigation/elements';
 import { BlurView } from '@react-native-community/blur';
 
 const ICON_SIZE = 28;
