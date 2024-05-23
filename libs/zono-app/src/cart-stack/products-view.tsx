@@ -318,9 +318,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateCategoriesChipList([]));
-        dispatch(updateSubCategoriesChipList([]));
-        dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
       };
     }, [])
   );
