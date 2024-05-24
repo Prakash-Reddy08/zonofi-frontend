@@ -10,6 +10,10 @@ import {
   UpdateCategoriesRequest,
   assignCategoryToProductResponse,
   assignCategoryToProductRequest,
+  removeCategoryResponse,
+  removeCategoryRequest,
+  unmapCategoryFromProductResponse,
+  unmapCategoryFromProductRequest,
 } from './model';
 
 export const categoryApi = Api.injectEndpoints({
@@ -87,6 +91,34 @@ export const categoryApi = Api.injectEndpoints({
         };
       },
     }),
+    removeCategory: builder.mutation<
+      removeCategoryResponse,
+      removeCategoryRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...remainParams } = arg;
+        return {
+          url: `hub/commerce-v2/category/delete-category/${workspaceId}`,
+          params: remainParams,
+          method: 'DELETE',
+        };
+      },
+    }),
+    unmapCategoryFromProduct: builder.mutation<
+      unmapCategoryFromProductResponse,
+      unmapCategoryFromProductRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...remainParams } = arg;
+        const { sellerWorkspaceId, ...body } = remainParams;
+        return {
+          url: `hub/commerce-v2/category/unmap-products-to-categories/${workspaceId}`,
+          params: { sellerWorkspaceId },
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -96,4 +128,6 @@ export const {
   useMapProductCategoryMutation,
   useUpdateCategoriesMutation,
   useAssignCategoryToProductMutation,
+  useRemoveCategoryMutation,
+  useUnmapCategoryFromProductMutation,
 } = categoryApi;

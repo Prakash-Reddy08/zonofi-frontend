@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.66",
+  "version": "0.0.67",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -62,6 +62,7 @@
     "build-super-admin-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build super-admin-web-app --configuration=production",
     "build-comms-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build comms-web-app --configuration=production",
     "_comment10": "==========================================> ZONO DIGITAL QA PUBLISH COMMANDS",
+    "start-seller-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx serve seller-web-app --configuration=development",
     "publish-seller-web-app-zono-digital:qa": "nx run seller-web-app:compress-before-publish && node scripts/copy-files-to-s3.js qa seller zono-digital",
     "publish-commerce-web-app-zono-digital:qa": "nx run commerce-web-app:compress-before-publish && node scripts/copy-files-to-s3.js qa commerce zono-digital",
     "publish-support-web-app-zono-digital:qa": "nx run support-web-app:compress-before-publish && node scripts/copy-files-to-s3.js qa support zono-digital",

@@ -39,6 +39,7 @@ import {
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
+  getFilters,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -133,12 +134,12 @@ export const ProductsScreen: React.FC = () => {
     location.state?.selectedTab ?? 0
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [categoryActionType, setCategoryActionType] = useState('');
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  console.log('appliedFilters', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -403,7 +404,7 @@ export const ProductsScreen: React.FC = () => {
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
-            // open={popup}
+            open={popup}
             onOpen={() => setPopup(true)}
             onClose={() => setPopup(false)}
             icon={
@@ -480,80 +481,162 @@ export const ProductsScreen: React.FC = () => {
                   borderStyle: 'solid',
                 }}
               >
-                <Pressable
-                  onPress={() =>
-                    setIsOpenDrawer({
-                      open: true,
-                      type: 'new',
-                    })
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      marginLeft: 5,
-                    }}
-                  >
-                    Add Product
-                  </Text>
-                </Pressable>
-                <Pressable onPress={goToUploadProduct} style={[]}>
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
-                
-                <Pressable onPress={() => {
-
-                }}>
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={Z_SVGS.PencilLarge}
-                      colors={{
-                        fill: theme.text.primary,
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setIsOpenDrawer({
+                          open: true,
+                          type: 'new',
+                        });
+                        setPopup(false);
                       }}
-                      height={25}
-                      width={25}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                        alignItems: 'center',
+                      }}
                     >
-                     Assign Category
-                    </Text>
-                  </View>
-                </Pressable>
+                      <Icon
+                        type={'feather'}
+                        name={'plus-circle'}
+                        size={18}
+                        color={hovered ? '#33A7E8' : theme.text.primary}
+                        style={{
+                          marginTop: 2,
+                          fontWeight: 'bold',
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          marginLeft: 5,
+                          color: hovered ? '#33A7E8' : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={goToUploadProduct}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.UploadIcon}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Bulk Upload
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                      onPress={() => {
+                        setCategoryEdit(true);
+                        setCategoryActionType('assign');
+                        setPopup(false);
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View style={{ marginLeft: -3 }}>
+                          <CustomSvg
+                            svg={Z_SVGS.PencilLarge}
+                            colors={{
+                              fill: hovered ? '#33A7E8' : theme.text.primary,
+                            }}
+                            height={25}
+                            width={25}
+                          />
+                        </View>
+
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              paddingLeft: 3,
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Assign Category
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                {/* <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                      onPress={() => {
+                        setCategoryEdit(true);
+                        setCategoryActionType('remove');
+                        setPopup(false);
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View style={{ marginLeft: -3 }}>
+                          <CustomSvg
+                            //@ts-ignore
+                            svg={SVGS.DeleteIcon}
+                            colors={{
+                              fill: hovered ? '#33A7E8' : theme.text.primary,
+                            }}
+                            height={25}
+                            width={25}
+                          />
+                        </View>
+
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              paddingLeft: 3,
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Remove Category
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable> */}
               </View>
             }
           />
@@ -793,8 +876,6 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : userType === 'principal'
-      ? ['search', 'filter', 'other', 'break', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
@@ -810,11 +891,21 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         {selectedTab === 0 && (
-          <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+          <View
+            style={{
+              paddingVertical: 8,
+              paddingRight: 12,
+              paddingLeft: userType === 'distributor' ? 12 : 0,
+            }}
+          >
             <CustomHeader
-              left={['heading', 'newTabs']}
+              left={
+                userType === 'distributor'
+                  ? ['heading']
+                  : ['heading', 'newTabs']
+              }
               right={headerRight}
-              heading={{ text: '' }}
+              heading={{ text: userType === 'distributor' ? 'Products' : '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
                 endRecord: activeResponse?.endRecord ?? 0,
@@ -936,6 +1027,7 @@ export const ProductsScreen: React.FC = () => {
             <CategoryScreen
               setSelectedTab={setSelectedTab}
               selectedTab={selectedTab}
+              categoryFilters={productsResponse?.data?.categoryCodes}
             />
           ) : null}
         </LinearGradientCard>
@@ -948,6 +1040,11 @@ export const ProductsScreen: React.FC = () => {
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
             setToastMsg={setToastMsg}
+            categoryActionType={categoryActionType}
+            selectedCategories={productsData
+              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+              ?.map((y) => y?.categories)
+              ?.flat()}
           />
         ) : (
           selectedTab === 0 &&
