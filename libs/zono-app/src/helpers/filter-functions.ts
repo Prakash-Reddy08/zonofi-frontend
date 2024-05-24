@@ -1,5 +1,5 @@
+import { FilterInputs } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
-import { FilterInputs } from '../types';
 
 export const getSelectedFilterIds = (
   appliedFilters: FilterInputs,
