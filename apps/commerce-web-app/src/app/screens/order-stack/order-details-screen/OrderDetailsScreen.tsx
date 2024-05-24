@@ -145,8 +145,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
-  const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
-    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
@@ -339,7 +337,6 @@ export const OrderDetailsScreen: React.FC = () => {
     location?.state?.importSource === 'manual' ? 'pts' : ''
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
 
@@ -366,9 +363,9 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (OrderDetailsSummaryRes?.data && OrderDetailsSummaryRes?.isSuccess)
-      setOrderDetailsSummary(OrderDetailsSummaryRes?.data);
-  }, [OrderDetailsSummaryRes?.data]);
+    if (response?.data && response?.isSuccess)
+      setOrderDetailsSummary(response?.data);
+  }, [response?.data]);
 
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
@@ -574,52 +571,70 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!isEdit) {
-      // const isMultiMappingAvailable = filteredData?.filter(
-      //   (x) => x?.isMultiMappingAvailable
-      // );
-      // const isMultiMappingNotAvailable = filteredData?.filter(
-      //   (x) => !x?.isMultiMappingAvailable
-      // );
+    // const isMultiMappingAvailable = filteredData?.filter(
+    //   (x) => x?.isMultiMappingAvailable
+    // );
+    // const isMultiMappingNotAvailable = filteredData?.filter(
+    //   (x) => !x?.isMultiMappingAvailable
+    // );
 
-      // if (sortBy === 'multiMapping') {
-      //   if (sortDirection === 'ASC') {
-      //     setFilteredData([
-      //       ...isMultiMappingAvailable,
-      //       ...isMultiMappingNotAvailable,
-      //     ]);
-      //   } else if (sortDirection === 'DESC') {
-      //     setFilteredData([
-      //       ...isMultiMappingNotAvailable,
-      //       ...isMultiMappingAvailable,
-      //     ]);
-      //   }
-      //   return;
-      // }
+    // if (sortBy === 'multiMapping') {
+    //   if (sortDirection === 'ASC') {
+    //     setFilteredData([
+    //       ...isMultiMappingAvailable,
+    //       ...isMultiMappingNotAvailable,
+    //     ]);
+    //   } else if (sortDirection === 'DESC') {
+    //     setFilteredData([
+    //       ...isMultiMappingNotAvailable,
+    //       ...isMultiMappingAvailable,
+    //     ]);
+    //   }
+    //   return;
+    // }
 
-      if (sortBy === 'sequence') {
-        const data = [...filteredData];
-        if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
-        } else {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        }
-        return;
+    let tempData = [...filteredData];
+    if (sortBy === 'pts') {
+      if (sortDirection === 'ASC') {
+        tempData = tempData?.sort(
+          (a, b) =>
+            Number(a?.discountedUnitPrice) - Number(b?.discountedUnitPrice)
+        );
+      } else {
+        tempData = tempData?.sort(
+          (a, b) =>
+            Number(b?.discountedUnitPrice) - Number(a?.discountedUnitPrice)
+        );
       }
-      setMultiMapfilterData();
+    }
+    if (!_.isUndefined(divisionIds) && divisionIds?.length) {
+      tempData = tempData?.filter((item) =>
+        divisionIds?.includes(item?.divisionId)
+      );
+    }
 
-      if (
-        workspaceId &&
-        orderId &&
-        sortBy !== 'sequence' &&
-        (_.isUndefined(multiMappingId) ||
-          isAppliedFilter ||
-          !_.isUndefined(multiMappingId))
-      ) {
-        fetch(getPayload());
-        dispatch(updateSearchActive(false));
-        dispatch(updateSearchKey(''));
+    if (sortBy === 'sequence') {
+      const data = [...filteredData];
+      if (sortDirection === 'ASC') {
+        setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+      } else {
+        setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
       }
+      return;
+    }
+    setMultiMapfilterData();
+
+    if (
+      workspaceId &&
+      orderId &&
+      sortBy !== 'sequence' &&
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
+    ) {
+      fetch(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
   }, [
     workspaceId,
@@ -632,14 +647,6 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     setSortBy('');
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
-
-  useEffect(() => {
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
-      getOrderDetailsSummary(getPayload());
-      dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
-    }
-  }, [workspaceId, orderId]);
 
   useEffect(() => {
     dispatch(
@@ -660,7 +667,7 @@ export const OrderDetailsScreen: React.FC = () => {
         key: ListInputItemOptions.divisions,
       })
     );
-  }, [isEdit, filteredData]);
+  }, [filteredData]);
 
   const onSubmitOrder = () => {
     submitOrder({
@@ -781,85 +788,6 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(filteredData);
     }
   }, [searchTerm]);
-
-  useEffect(() => {
-    if (isEdit) {
-      let tempData = [...filteredData];
-      if (sortBy === 'pts') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort(
-            (a, b) =>
-              Number(a?.discountedUnitPrice) - Number(b?.discountedUnitPrice)
-          );
-        } else {
-          tempData = tempData?.sort(
-            (a, b) =>
-              Number(b?.discountedUnitPrice) - Number(a?.discountedUnitPrice)
-          );
-        }
-      }
-
-      if (sortBy === 'sequence') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
-        } else {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        }
-      }
-
-      // if (sortBy === 'multiMapping') {
-      //   if (sortDirection === 'ASC') {
-      //     tempData = tempData?.sort((a, b) =>
-      //       a?.multiMapping > b?.multiMapping
-      //         ? 1
-      //         : b?.multiMapping > a?.multiMapping
-      //         ? -1
-      //         : 0
-      //     );
-      //   } else {
-      //     tempData = tempData?.sort((a, b) =>
-      //       a?.multiMapping > b?.multiMapping
-      //         ? -1
-      //         : b?.multiMapping > a?.multiMapping
-      //         ? 1
-      //         : 0
-      //     );
-      //   }
-      // }
-
-      if (!_.isUndefined(multiMappingId)) {
-        const regexPattern = new RegExp('true');
-        const isTrue = regexPattern.test(multiMappingId);
-        if (isTrue) {
-          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
-        } else {
-          tempData = tempData?.filter((item) => item?.multiMapping === 'false');
-        }
-      }
-      if (!_.isUndefined(divisionIds) && divisionIds?.length) {
-        tempData = tempData?.filter((item) =>
-          divisionIds?.includes(item?.divisionId)
-        );
-      }
-    }
-
-    if (
-      workspaceId &&
-      orderId &&
-      sortBy !== 'sequence' &&
-      (_.isUndefined(multiMappingId) ||
-        isAppliedFilter ||
-        !_.isUndefined(multiMappingId))
-    ) {
-      fetch(getPayload());
-      dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
-    }
-  }, [
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
@@ -983,20 +911,13 @@ export const OrderDetailsScreen: React.FC = () => {
       loggedInUserType === 'cfa' &&
       !(location?.state?.importSource === 'manual' || importSource === 'manual')
     ) {
-      if (isEdit) {
-        return [
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.scheme,
-          ListInputItemOptions.multiMapping,
-        ];
-      }
       return [...defaultItems, ListInputItemOptions.multiMapping];
     }
     if (Number(response?.data?.discount) === 0) {
       return [ListInputItemOptions.invoice, ListInputItemOptions.divisions];
     }
     return defaultItems;
-  }, [loggedInUserType, location, importSource, isEdit]);
+  }, [loggedInUserType, location, importSource]);
 
   const reorderFailList = () => {
     return (
@@ -1219,7 +1140,6 @@ export const OrderDetailsScreen: React.FC = () => {
     if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
       fetch(getPayload());
       setSelectedIds([]);
-      getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       coPopUpRef?.current?.close();
