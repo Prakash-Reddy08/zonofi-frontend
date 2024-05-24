@@ -88,10 +88,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_INVOICE,
-            entityId:
-              order?.orderType === OrderImportSourceEnum.MANUAL
-                ? String(order?.orderId)
-                : order?.poFileId || order?.poNumber,
+            entityId: String(order?.orderId),
             customerId: order?.inviteId || '',
           })
         );
