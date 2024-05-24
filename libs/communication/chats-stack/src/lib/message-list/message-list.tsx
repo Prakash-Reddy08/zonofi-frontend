@@ -199,7 +199,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           {Object.keys(groupedMessages).map((date) => (
             <React.Fragment key={date}>
               {groupedMessages[date]
-                .sort((a, b) => Number(a.timetoken) - Number(b.timetoken))
+                .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
                 .map((message, index) => (
                   <React.Fragment key={message.timetoken}>
                     <MessageItem
