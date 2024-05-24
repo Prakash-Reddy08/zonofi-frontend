@@ -82,7 +82,8 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      <ChannelDetailsDrawer
+       
+      {/* <ChannelDetailsDrawer
         isThread={true}
         open={detailsDrawerState}
         onClose={() => setDetailsDrawerState(false)}
@@ -90,7 +91,7 @@ export const ThreadsListScreen: React.FC = () => {
           // setTabSelection(val);
           // setOpenModal(true);
         }}
-      />
+      /> */}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
