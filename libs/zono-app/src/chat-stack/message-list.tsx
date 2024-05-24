@@ -133,17 +133,20 @@ export const MessageList: React.FC<MessageListProps> = ({
       );
     }
   };
+
   const ListEmptyComponent = () => (
-    <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+    <View style={[globalStyles.alCentJcCenter]}>
       <Text
         style={[
           globalStyles.mT16,
+          globalStyles.mB10,
           globalStyles.ttHovesDemiBold16,
           { color: colors['lightTheme'].darkGrey },
         ]}
       >
-        {Strings.NO_MESSAGE}
+        {Strings.MESSAGE_LOADING}
       </Text>
+      <ActivityIndicator size="large" color={colors['lightTheme'].darkGrey} />
     </View>
   );
 
@@ -160,7 +163,9 @@ export const MessageList: React.FC<MessageListProps> = ({
       estimatedItemSize={300}
       keyExtractor={(_, index) => index.toString()}
       onEndReached={() => {
-        setLoadMore(true);
+        fetchingMessages && isEmpty(messages)
+          ? setLoadMore(false)
+          : setLoadMore(true);
       }}
       ListEmptyComponent={ListEmptyComponent}
       ListFooterComponent={

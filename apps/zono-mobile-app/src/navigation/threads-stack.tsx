@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import React, { lazy, Suspense } from 'react';
 import { ThreadsStackParamList } from './stack-param-list';
-import { ThreadDetails } from '../screens/threads-stack';
+import { ThreadDetails, ThreadSearchScreen } from '../screens/threads-stack';
 import { ActivityIndicator } from 'react-native';
 
 const ConversationScreenComponent = lazy(() =>
@@ -27,8 +27,13 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.Thread_Details}
+        name={ZONOAPPROUTES.THREAD_DETAILS}
         component={ThreadDetails}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.THREAD_SEARCH_SCREEN}
+        component={ThreadSearchScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

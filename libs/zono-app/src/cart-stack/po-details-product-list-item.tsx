@@ -10,12 +10,10 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
-import { PromotionItem, PromotionTag } from '.';
-import { DetailsItem } from '../common';
+import { PromotionTag } from '.';
 import { CartActionButton } from './cart-action-button';
 import { Divider } from 'react-native-paper';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 
 interface PoDetailsProductListItemProps {
   code: string | number;
@@ -30,6 +28,8 @@ interface PoDetailsProductListItemProps {
   lineStatus?: string;
   selectedOrder?: any;
   isLastItem?: boolean;
+  uploadedProductName?: string;
+  index?: number;
 }
 
 export const PoDetailsProductListItem: React.FC<
@@ -47,10 +47,14 @@ export const PoDetailsProductListItem: React.FC<
   lineStatus,
   selectedOrder,
   isLastItem = false,
+  uploadedProductName,
+  index,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
+
+  const backgroundColors = ['#FEE2BE', '#C8FAF9', '#F9D5FE', '#FDF7BC'];
 
   useEffect(() => {
     if (promotionId && !_.isNil(promotionId)) {
@@ -62,109 +66,176 @@ export const PoDetailsProductListItem: React.FC<
   }, [promotionId, sellerWorkspaceId]);
 
   return (
-    <View style={[globalStyles.flex1]}>
-      <View
-        style={[
-          globalStyles.pV16,
-          globalStyles.flexRowAlFlexStartJcSpaceBetn,
-          globalStyles.flex1,
-        ]}
-      >
-        <View style={[globalStyles.flex1]}>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {`${Strings.SKU_X.replace('X', code?.toString())}`}
-            </Text>
-            {schemeResponse?.data && (
-              <View style={[globalStyles.mH4]}>
+    <View
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.pV2,
+        globalStyles.mV6,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <View style={[globalStyles.pH12]}>
+        <ThreeVerticalSectionsCard
+          border={true}
+          isShowDefaultContainerStyle={false}
+          firstSection={
+            <View style={[globalStyles.flexColumn]}>
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
+                <Text
+                  style={[
+                    globalStyles.textSecondaryGreyHmedium14,
+                    { fontSize: 12 },
+                  ]}
+                >
+                  {Strings.SKU_X.replace('X', '')}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].textPrimaryGrey },
+                    ]}
+                  >
+                    {code}
+                  </Text>
+                </Text>
+                {uploadedProductName && (
+                  <View
+                    style={[
+                      globalStyles.pH4,
+                      globalStyles.pV1,
+                      globalStyles.borderRd4,
+                      globalStyles.mL4,
+                      {
+                        backgroundColor:
+                          backgroundColors[index % backgroundColors?.length],
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium10,
+                        { color: colors['lightTheme'].textPrimary },
+                      ]}
+                    >
+                      {uploadedProductName}
+                    </Text>
+                  </View>
+                )}
                 <PromotionTag
                   promotionType={schemeResponse?.data?.promotionType}
                   baseQty={Number(schemeResponse?.data?.minimumQty)}
                   freeQty={Number(schemeResponse?.data?.qtyY)}
                   discount={Number(schemeResponse?.data?.discountPercentage)}
+                  containerStyle={[globalStyles.mL4]}
                 />
               </View>
-            )}
-          </View>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              globalStyles.mT2,
-              { color: colors['lightTheme'].textSix },
-            ]}
-          >
-            {_.startCase(_.camelCase(name))}
-          </Text>
-          <View
-            style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}
-          >
-            <View style={[globalStyles.flexColumn]}>
-              {!_.isNil(promotionId) && promotionId !== 0 && (
-                <View style={[globalStyles.flexRow]}>
-                  <Icon name="dot-single" type="entypo" color="black" />
-                  <PromotionItem
-                    scheme={schemeResponse?.data}
-                    savings={promotionPrice}
-                  />
-                </View>
-              )}
-              <View style={[globalStyles.mT2]}>
-                <DetailsItem
-                  bulletedItem={true}
-                  header={`${
-                    UltimateConfig.APP === AppName.PHARMCONNECT
-                      ? Strings.PTS
-                      : Strings.PRICE
-                  }: `}
-                  headerColor={colors['lightTheme'].textSecondary}
-                  value={`${getFormattedAmount(pts)}`}
-                  valueStyle={globalStyles.poppinMedium10}
-                  valueColor={colors['lightTheme'].textPrimary}
-                />
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {_.startCase(_.camelCase(name))}
+              </Text>
+            </View>
+          }
+          secondSection={
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcFlexStart,
+                globalStyles.mT4,
+              ]}
+            >
+              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                  {`${Strings.PTS}:`}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {` ${getFormattedAmount(Number(pts))}`}
+                </Text>
               </View>
-              <View style={[globalStyles.mT2]}>
-                <DetailsItem
-                  bulletedItem={true}
-                  header={Strings.GST_X_INC.replace(
-                    'X% ',
-                    gstPercent.toString()
-                  )}
-                  headerColor={colors['lightTheme'].textSecondary}
-                  value={Strings.RUPEE_X.replace(
-                    'X',
-                    gstPrice.toLocaleString()
-                  )}
-                  valueStyle={globalStyles.poppinMedium10}
-                  valueColor={colors['lightTheme'].textPrimary}
-                />
-              </View>
-              <View style={[globalStyles.mT2]}>
-                <DetailsItem
-                  bulletedItem={true}
-                  header={Strings.TOTAL_AMNT}
-                  headerColor={colors['lightTheme'].textSecondary}
-                  value={`${getFormattedAmount(orderedAmt)}`}
-                  valueStyle={globalStyles.poppinMedium10}
-                  valueColor={colors['lightTheme'].textPrimary}
-                />
+              <Icon
+                name="dot-single"
+                type="entypo"
+                color="black"
+                style={[globalStyles.mH2]}
+              />
+              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                  {Strings.GST}
+                  <Text>{`${gstPercent}% : `}</Text>
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].danger },
+                  ]}
+                >
+                  {`₹ ${gstPrice.toLocaleString()}`}
+                </Text>
               </View>
             </View>
-          </View>
-        </View>
-        <View style={[globalStyles.pT20, globalStyles.flex1]}>
-          <CartActionButton
-            status={lineStatus}
-            selectedOrder={selectedOrder}
-            freshDeskTicketId={freshDeskTicketId}
-          />
-        </View>
+          }
+          thirdSection={
+            <>
+              <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.p5,
+                ]}
+              >
+                <View style={[globalStyles.flexColumn]}>
+                  <View
+                    style={[
+                      globalStyles.flexRowAlCenterJcFlexStart,
+                      globalStyles.mT12,
+                    ]}
+                  >
+                    <View>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesDemiBold18,
+                          { color: colors['lightTheme'].textPrimary },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium14,
+                            { color: colors['lightTheme'].textSecondary },
+                          ]}
+                        >
+                          {`${Strings.TOTAL}: `}
+                        </Text>
+                        {`${getFormattedAmount(orderedAmt)}`}
+                      </Text>
+                    </View>
+
+                    <Icon
+                      name={'down'}
+                      type="antdesign"
+                      color={colors['lightTheme'].textFour}
+                      size={23}
+                      style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
+                    />
+                  </View>
+                </View>
+                <View style={[globalStyles.pT10]}>
+                  <CartActionButton
+                    status={lineStatus}
+                    selectedOrder={selectedOrder}
+                    freshDeskTicketId={freshDeskTicketId}
+                  />
+                </View>
+              </View>
+            </>
+          }
+        />
       </View>
-      {!isLastItem && <Divider style={[globalStyles.divider]} />}
     </View>
   );
 };

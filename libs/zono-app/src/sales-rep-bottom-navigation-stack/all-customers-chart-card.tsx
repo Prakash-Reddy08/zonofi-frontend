@@ -106,8 +106,8 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
 
   React.useEffect(() => {
     const payload = {
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId,
       sellerWorkspaceId,
     };

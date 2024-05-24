@@ -202,6 +202,10 @@ import InovoiceThread from './Invoices-thread-detail.svg';
 import PaymentsThread from './payments-thread-detail.svg';
 import MediaThread from './media-thread.svg';
 import StarThread from './star-thread.svg';
+import MakeAsAdmin from './make_as_admin.svg'
+import RemoveThread from './remove_thread.svg'
+import SmallInfoIcon from './view_info_small.svg'
+import RemoveAsAdmin from './remove_as_admin.svg'
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -399,4 +403,8 @@ export const SVGS = {
   Pin: Pin,
   Reply: Reply,
   Star: Star,
+  MakeAsAdmin: MakeAsAdmin,
+  RemoveThread: RemoveThread,
+  SmallInfoIcon: SmallInfoIcon,
+  RemoveAsAdmin: RemoveAsAdmin
 };

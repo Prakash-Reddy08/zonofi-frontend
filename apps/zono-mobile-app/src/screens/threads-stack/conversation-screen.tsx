@@ -71,7 +71,7 @@ export const ConversationScreen: React.FC = () => {
           onGoBack={onGoBack}
           showInfoIcon={true}
           onClikInfoIcon={() =>
-            navigation.navigate(ZONOAPPROUTES.Thread_Details)
+            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
           }
         />
 

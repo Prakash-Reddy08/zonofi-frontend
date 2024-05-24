@@ -38,6 +38,7 @@ export interface FiltersState {
     returns: string[];
     ledger: string[];
     invoice: string[];
+    threads: string[];
   };
 }
 
@@ -54,6 +55,7 @@ const initialState: FiltersState = {
     returns: [],
     ledger: [],
     invoice: [],
+    threads: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -294,7 +296,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
     ) {
       if (
-        !state.recentSearches[action.payload.typed].includes(
+        !state.recentSearches[action.payload.typed]?.includes(
           action.payload.searchTerm
         )
       ) {

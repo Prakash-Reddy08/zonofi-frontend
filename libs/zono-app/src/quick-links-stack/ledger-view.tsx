@@ -23,8 +23,9 @@ import {
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
-import { getSelectedFilterIds, usePagination, getDocType } from '../helpers';
+import { usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';

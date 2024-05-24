@@ -7,7 +7,6 @@ import {
   Strings,
   Toast,
   colors,
-  getSelectedFilterIds,
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
@@ -20,6 +19,7 @@ import _ from 'lodash';
 import {
   clearAppliedFilter,
   dispatch,
+  getSelectedFilterIds,
   getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
