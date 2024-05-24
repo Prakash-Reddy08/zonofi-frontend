@@ -1,22 +1,19 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { Tag } from './tag';
+import { useNavigation } from '@react-navigation/native';
 import { getFormattedAmount } from '@zonofi/common';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Image } from 'react-native';
 import {
   Product,
   dispatch,
   getLinkedWorkspaces,
-  getUserData,
   getWorkspaceId,
   store,
-  updateSelectedPrincipal,
-  useAppSelector,
+  updateSelectedPrincipal
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import { colors, fonts, globalStyles } from '../styles';
+import React from 'react';
+import { Image, Text, View } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ACTUAL_WIDTH, Strings } from '../constants';
+import { colors, fonts, globalStyles } from '../styles';
+import { Tag } from './tag';
 
 const IMAGE_SIZE = 50;
 
@@ -25,14 +22,13 @@ interface Props {
 }
 
 export const NewProductCard: React.FC<Props> = ({ product }) => {
-  const userName = useAppSelector(getUserData)?.firstName;
   const workspaceId = getWorkspaceId(store.getState());
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
   const foundPrincipal = linkedWorkSpaces.find(
     (principalWorkspace) =>
-      principalWorkspace.principalWorkspaceId == workspaceId
+      principalWorkspace.principalWorkspaceId === workspaceId
   );
 
   const viewDetailsHandler = () => {
