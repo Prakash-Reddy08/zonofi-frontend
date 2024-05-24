@@ -198,24 +198,26 @@ export const MessageList: React.FC<MessageListProps> = ({
         >
           {Object.keys(groupedMessages).map((date) => (
             <React.Fragment key={date}>
-              {groupedMessages[date].map((message, index) => (
-                <React.Fragment key={message.timetoken}>
-                  <MessageItem
-                    envelope={message}
-                    allowActions={true}
-                    scrollToItem={scrollToItem}
-                  />
-                  {index === groupedMessages[date].length - 1 && (
-                    <div className="dateSeparator">
-                      <div className="dateSeparator__line" />
-                      <div className="dateSeparator__text">
-                        {displayDateTime(date, 'date')}
+              {groupedMessages[date]
+                .sort((a, b) => Number(a.timetoken) - Number(b.timetoken))
+                .map((message, index) => (
+                  <React.Fragment key={message.timetoken}>
+                    <MessageItem
+                      envelope={message}
+                      allowActions={true}
+                      scrollToItem={scrollToItem}
+                    />
+                    {index === groupedMessages[date].length - 1 && (
+                      <div className="dateSeparator">
+                        <div className="dateSeparator__line" />
+                        <div className="dateSeparator__text">
+                          {displayDateTime(date, 'date')}
+                        </div>
+                        <div className="dateSeparator__line" />
                       </div>
-                      <div className="dateSeparator__line" />
-                    </div>
-                  )}
-                </React.Fragment>
-              ))}
+                    )}
+                  </React.Fragment>
+                ))}
             </React.Fragment>
           ))}
         </div>
