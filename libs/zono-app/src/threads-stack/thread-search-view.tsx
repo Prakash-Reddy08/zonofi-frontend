@@ -15,11 +15,15 @@ import {
   useLazyGetChannelDetailsQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
-import { ThreadDetailItem } from './thread-detail-item';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
 import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import {
+  ThreadDetailSection,
+  ThreadSectionProps,
+} from './thread-detail-section';
 
 interface ThreadSearchViewProps {
   navigation: any;
@@ -48,14 +52,90 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     searchThreadsRes.data?.customerThread.length || 0;
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
-  const threadSearchList = [
-    `${customerThreadsCount} Customer Threads`,
-    ...(searchThreadsRes.data?.customerThread || []),
-    `${threadsCount || 0} Threads`,
-    ...(searchThreadsRes.data?.threads || []),
-    `${membersCount} member Threads`,
-    ...(searchThreadsRes.data?.members || []),
-  ];
+
+  const AddMember = {
+    leftIcon: (
+      <Avatar
+        size={42}
+        styles={{
+          marginHorizontal: 0,
+          backgroundColor: colors['lightTheme'].brandiesBlue,
+        }}
+        icon={'plus'}
+        iconColor={colors['lightTheme'].white}
+      />
+    ),
+    textColor: colors['lightTheme'].brandiesBlue,
+    descText: Strings.ADD_MEMBERS,
+    showRightIcon: false,
+    onPress: () => console.log('Pressed'),
+  };
+
+  const CustomerSearch: ThreadDetailItemProps[] =
+    searchThreadsRes.data?.customerThread?.map((thread) => ({
+      leftIcon: (
+        <Avatar
+          size={42}
+          styles={{
+            marginHorizontal: 0,
+            backgroundColor: colors['lightTheme'].cerulean,
+          }}
+          title={thread?.channelName || 'NA'}
+        />
+      ),
+      descText: thread?.channelName || 'N/A',
+      onPress: () => {},
+    }));
+
+  const ThreadSeach: ThreadDetailItemProps[] =
+    searchThreadsRes.data?.threads?.map((thread) => ({
+      leftIcon: (
+        <Avatar
+          size={42}
+          styles={{
+            marginHorizontal: 0,
+            backgroundColor: colors['lightTheme'].cerulean,
+          }}
+          title={thread?.channelName || 'NA'}
+        />
+      ),
+      descText: thread?.channelName || 'N/A',
+      onPress: () => {},
+    }));
+
+  const MemberSearch: ThreadDetailItemProps[] =
+    searchThreadsRes.data?.members?.map((thread) => ({
+      leftIcon: (
+        <Avatar
+          size={42}
+          styles={{
+            marginHorizontal: 0,
+            backgroundColor: colors['lightTheme'].cerulean,
+          }}
+          title={thread?.firstName || 'NA'}
+        />
+      ),
+      descText: thread?.firstName || 'N/A',
+      onPress: () => {},
+    }));
+
+  CustomerSearch?.push(AddMember);
+
+  const arr: ThreadSectionProps[] =
+    [
+      {
+        title: `${customerThreadsCount} ${Strings.CUSTOMERS}`,
+        Items: CustomerSearch,
+      },
+      {
+        title: `${threadsCount} ${Strings.THREADS}`,
+        Items: ThreadSeach,
+      },
+      {
+        title: `${membersCount} ${Strings.MEMBERS}`,
+        Items: MemberSearch,
+      },
+    ].filter((item) => item?.Items?.length > 0) || [];
 
   const onPress = (data) => {
     const threadId = data.id;
@@ -72,9 +152,9 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   };
 
   return (
-    <SearchView<string | ThreadItem | ThreadMemberItem | CustomerThreadItem>
+    <SearchView<ThreadSectionProps>
       isLoading={searchThreadsRes.isLoading || searchThreadsRes.isFetching}
-      searchedResponseItems={threadSearchList}
+      searchedResponseItems={arr}
       recentSearchType={RecentSearchTypes.THREADS}
       recordsFound={customerThreadsCount + threadsCount + membersCount}
       searchListHeader={(item, index) => {
@@ -99,20 +179,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       isSearchListHeaderPresent={true}
       isDividerVisible={true}
       searchListElement={(item) => (
-        <ThreadDetailItem
-          leftIcon={
-            <Avatar title={item?.channelName || item?.firstName || 'NA'} />
-          }
-          descText={item?.channelName || item?.firstName || 'N/A'}
-          showRightIcon={true}
-          onPress={() => {}}
-          containerStyle={[
-            globalStyles.p12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        />
+        <ThreadDetailSection Items={item.Items} title={item.title} />
       )}
     />
   );
