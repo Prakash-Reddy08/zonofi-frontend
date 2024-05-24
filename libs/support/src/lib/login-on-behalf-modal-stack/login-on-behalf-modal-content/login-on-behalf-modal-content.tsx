@@ -1,14 +1,12 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   Avatar,
-  AvatarName,
   Button,
   colors,
   Environment,
   fontConfig,
   getConfigValue,
   SHARED_SVGS,
-  Strings,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -17,8 +15,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { dummyData } from './../../support-customers-stack/support-customers-list/dummyData';
-import { default as profilePic } from './../../support-customers-stack/support-customers-list/company-images/1.png';
 import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
 
 interface Props {
@@ -66,7 +62,6 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
               <Avatar
                 title={selectedUserData?.workspace?.spaceName}
                 cfa={true}
-                profileUrl={null}
                 size={48}
               />
             </span>
@@ -104,7 +99,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
             color: colors.white.color,
           },
         ]}
-        onPress={() => onConfirm()}
+        onPress={onConfirm}
       />
     </View>
   );
