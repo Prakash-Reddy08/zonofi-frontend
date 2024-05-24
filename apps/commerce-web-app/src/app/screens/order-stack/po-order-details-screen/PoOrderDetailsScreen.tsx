@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useMemo } from 'react';
+import React, { useContext, useEffect, useState, useMemo, useRef } from 'react';
 import {
   LinearGradientCard,
   ThemeContext,
@@ -120,9 +120,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [editingLineId, setEditingLineId] = useState<string>();
   const [replacingLine, setReplacingLine] = useState<POLines>();
 
+  const [selectedIds, setSelectedIds] = useState([]);
+
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
+  const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
+
+  const coPopUpRef = useRef<any>();
 
   const orderId = useMemo(() => {
     return response?.data?.lines?.find((x) => x.orderId)?.orderId;
@@ -227,7 +232,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   function findUniqueValues(array, key) {
     const uniqueValues = new Set();
     array.map((item) => uniqueValues.add(item[key]));
-    return Array.from(uniqueValues);
+    return Array.from(uniqueValues)?.filter((item) => item !== undefined);
   }
 
   const unfilteredColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
@@ -620,6 +625,43 @@ export const PoOrderDetailsScreen: React.FC = () => {
     [downloadResponse]
   );
 
+  const unconfirmedLines = useMemo(() => {
+    let temp = false;
+    if (response?.data?.lines?.length) {
+      response?.data?.lines?.forEach((line) => {
+        if (!line?.erpOrderNumber) {
+          temp = true;
+        }
+      });
+    }
+    return temp;
+  }, [response, response?.data]);
+
+  const onConfirmOrder = (coNo: string) => {
+    const orderLines = [];
+    selectedIds?.forEach((item: string) => {
+      console.log('item: ', item);
+      const selectedLine = response?.data?.lines?.find(
+        (line) => line?.poFileLineId === item
+      );
+      orderLines?.push({
+        sku: selectedLine?.productVariant?.sku,
+        erpOrderNumber: coNo,
+      });
+    });
+    updateCoNumber({
+      body: [
+        {
+          status: 'Confirmed',
+          // distributorCode: '',
+          refOrderNumber: response?.data?.refOrderNumber?.toString(),
+          orderLine: orderLines,
+        },
+      ],
+      workspaceId: workspaceId,
+    });
+  };
+
   const onSave = (updatedLineData: {
     orderId: string;
     qty: string;
@@ -913,6 +955,24 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [submitResponse]);
 
+  useEffect(() => {
+    if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
+      fetch(getPayload());
+      setSelectedIds([]);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      coPopUpRef?.current?.close();
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Confirmed Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }
+  }, [updateCoNumberResponse]);
+
   const accessToken = useAppSelector(getToken);
 
   useEffect(() => {
@@ -1063,15 +1123,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onDownload={onDownload}
         onSubmit={onSubmitOrder}
         showReOrderIcon={false}
-        isCfaView={
-          loggedInUserType === 'cfa' || loggedInUserType === 'principal'
-        }
         showOrderLogs={false}
         showAcknowledgeBtn={isEditable}
         showNotifyBtn={showNotifyBtn}
         enableNotifyButton={enableNotifyButton}
         isDataEmpty={response?.data?.lines?.length === 0}
-        coPopUpRef={undefined}
+        coPopUpRef={coPopUpRef}
         tagRequired={true}
         status={getStatus(response?.data?.orderState)}
         poFileDetails={{
@@ -1088,6 +1145,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
             : undefined
         }
         onNotifyBuyer={onNotifyBuyer}
+        selectedIds={selectedIds}
+        onConfirmOrder={onConfirmOrder}
+        isConfirming={updateCoNumberResponse?.isLoading}
+        unconfirmedLines={unconfirmedLines}
       />
       <PoOrderDetailsSummary
         summary={summaryData}
@@ -1208,6 +1269,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             editingLineId={editingLineId}
             replacingLine={replacingLine}
             setReplacingLine={setReplacingLine}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
           />
         ) : (
           <EmptyView

@@ -10,7 +10,8 @@ export type ColumnKey =
   | OrderDetailsUploadColumnKey
   | CfaOrderDetailsViewColumnKey
   | CfaOrderDetailsEditColumnKey
-  | PrincipalOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsViewColumnKey
+  | PrincipalOrderDetailsEditColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
@@ -20,7 +21,8 @@ export type ColumnKey =
   | CustomerProductColumnKey
   | AssignedCustomersColumnKey
   | OrderEditColumnKey
-  | CFATrackPODetailsColumnKey
+  | CFATrackPODetailsEditKey
+  | CFATrackPODetailsViewKey
   | CustomerTrackPODetailsColumnKey
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
@@ -616,8 +618,12 @@ export type CfaOrderDetailsEditColumnKey =
 
 export type OrderDetailsDefaultColumnKey = CustomerOrderDetailsDefaultColumnKey;
 
-export type PrincipalOrderDetailsDefaultColumnKey =
+export type PrincipalOrderDetailsViewColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsEditColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -677,14 +683,14 @@ export type CustomerTrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
-export type CFATrackPODetailsColumnKey =
+export type CFATrackPODetailsEditKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
   | 'dtProductTitle'
   | 'uploadedQty'
   | 'actions';
-export type CFATrackPODetailsDefaultKey =
+export type CFATrackPODetailsViewKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
@@ -729,7 +735,7 @@ export type CategoryColumnKey =
 
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -759,7 +765,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -783,7 +789,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
