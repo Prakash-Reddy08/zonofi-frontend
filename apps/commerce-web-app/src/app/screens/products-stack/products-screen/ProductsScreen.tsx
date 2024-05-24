@@ -141,7 +141,6 @@ export const ProductsScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
 
-  // console.log('filterInputs', filterInputs,'------', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
