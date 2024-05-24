@@ -682,5 +682,7 @@
   "REMOVE_THREAD": "Remove from Thread",
   "REMOVE": "Remove",
   "FROM": "from",
-  "THREAD": "thread"
+  "THREAD": "thread",
+  "MESSAGE": "Message",
+  "MAKE_A_CALL": "Make a call"
 }
