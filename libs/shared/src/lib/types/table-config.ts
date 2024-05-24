@@ -929,7 +929,6 @@ export type TableKey =
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
   | 'headDivisions'
-  | 'trackPoEdit'
   | 'listCfaConfig'
   | 'bulkCfaUpload'
   | 'bulkUploadImportsConfig'
