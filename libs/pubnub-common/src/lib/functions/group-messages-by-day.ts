@@ -9,6 +9,7 @@ export const groupMessagesByDay = (messages: MessageEnvelope[]) => {
   const timeZone = getWorkspaceTimezone(store.getState());
 
   const groupedMessages = [...messages]
+    .sort((a, b) => Number(a.timetoken) - Number(b.timetoken))
     .reverse()
     .reduce((acc: Record<string, MessageEnvelope[]>, message) => {
       const date = new Date(
