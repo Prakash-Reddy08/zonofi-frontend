@@ -25,7 +25,7 @@ export const BottomCustomers: React.FC = () => {
   const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
 
   const allAssignedCustomersIds = useMemo(
-    () => allAssignedCustomers.map((customer) => customer?.id),
+    () => allAssignedCustomers?.map((customer) => customer?.id),
     [allAssignedCustomers]
   );
 
