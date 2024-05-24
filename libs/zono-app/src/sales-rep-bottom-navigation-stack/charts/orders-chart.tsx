@@ -1,28 +1,20 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
+import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
-import moment from 'moment';
+import { StyleSheet, Text, View } from 'react-native';
 import {
+  VictoryAxis,
   VictoryBar,
   VictoryChart,
-  VictoryAxis,
   VictoryGroup,
   VictoryLabel,
 } from 'victory-native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  checkIfDateIsOfCurrentYear,
-  getChartDateLabel,
-  getFormattedDate,
-} from '../../helpers';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
-import { isEmpty, sumBy } from 'lodash';
-const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   isLoading: boolean;
   data: SalesOrdersReportRes;

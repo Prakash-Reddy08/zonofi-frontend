@@ -55,7 +55,7 @@ export const PaymentsChart: React.FC = () => {
   const chartData = React.useMemo(
     () =>
       salesPaymentsReportRes?.data?.data?.map((item) => {
-        const dateRange = item.payments_date_range.split(' - ');
+        const dateRange = item?.payments_date_range?.split(' - ');
         return {
           ...item,
           payments_date_range: getChartDateLabel(

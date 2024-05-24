@@ -41,28 +41,42 @@ export interface ThreadMember {
   isWebNotificationEnabled: boolean;
   customerId?: string;
 }
-export interface ThreadMemberItem {
-  id: string;
-  firstName: string;
-  lastName: string | null;
-  contentType: string | null;
-  mobile: string;
-  city: string | null;
-  email: string | null;
-  userType: string | null;
-  profilePic: string | null;
-  subtitle: string | null;
-  address: string | null;
-  companyName: string;
-  customerCompanyName: string;
-  spaceName: string;
-  customerId: string;
-  distributorCode: string;
-}
+
 export interface SearchThreadsResponse {
   members: ThreadMemberItem[];
   customerThread?: Thread[];
   threads: Thread[];
+}
+export interface ThreadItem {
+  createdAt: string;
+  channelName: string;
+  channelSubType: string;
+  channelMembers: ChannelMember[];
+}
+export interface CustomerThreadItem {
+  createdAt: string;
+  channelName: string;
+  channelSubType: string | null;
+  channelMembers: ChannelMember[];
+}
+export interface ThreadMemberItem {
+  customerId?: string;
+  mobile?: string;
+  firstName?: string;
+  lastName?: string;
+  spaceName?: string;
+  distributorCode?: string;
+  email?: string;
+  companyName: string;
+  customerCompanyName?: string;
+  teamMemberId?: string;
+  id?: string;
+}
+
+
+export interface ChannelMember {
+  id: string;
+  userId: string;
 }
 
 export interface UpdateThreadStateResponse {

@@ -1,5 +1,4 @@
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
-import { getUserData, store } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
   Pressable,
@@ -11,9 +10,8 @@ import {
 } from 'react-native';
 import { SVGS } from '../assets';
 import Divider from '../common/divider';
-import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
-import { InviteUserType } from '../types';
+import { Strings } from '../constants';
 
 interface Props {
   isModalVisible?: boolean;
@@ -26,46 +24,10 @@ interface Props {
   containerStyles?: StyleProp<ViewStyle>;
 }
 
-const navigateToPrincipalSelection = (props) => {
-  props.navigation.navigate(
-    ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-    {
-      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN,
-    }
-  );
-};
-
-const navigateToPromotions = (props) => {
-  props.navigation.navigate(
-    ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-    {
-      screen: ZONOAPPROUTES.OFFERS_SCREEN,
-    }
-  );
-};
-
-const navigateToPendingInvoices = (props) => {
-  props.navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-    screen: ZONOAPPROUTES.INVOICE_SCREEN,
-    params: {
-      isPending: true,
-    },
-  });
-};
-
 export const MoreOptionsPopup: React.FC<Props> = (props) => {
-  const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
-
-  const ViewComponent = props?.screen
-    ? OrderDetailsMoreOptions
-    : isSalesRoleEnabled
-    ? MoreOptionsSalesView
-    : MoreOptionView;
-
   return (
     <>
-      {<ViewComponent {...props} />}
+      {<OrderDetailsMoreOptions {...props} />}
       <Pressable
         style={[styles.backdrop, props.backDropStyles]}
         onPress={props.handleClickBackdrop}
@@ -73,60 +35,6 @@ export const MoreOptionsPopup: React.FC<Props> = (props) => {
     </>
   );
 };
-
-const MoreOptionView: React.FC<Props> = (props) => (
-  <View style={[styles.container, props?.containerStyles]}>
-    <Pressable
-      style={[styles.eachView, globalStyles.flexRowAlCenter]}
-      onPress={() => {
-        props.handleClickBackdrop();
-        navigateToPromotions(props);
-      }}
-    >
-      <View>
-        <SVGS.OfferLight />
-      </View>
-      <Text style={[styles.text, fonts.ttHovesMedium]}>
-        {Strings.VIEW_OFFERS_PROMOTIONS}
-      </Text>
-    </Pressable>
-    <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
-
-    <Pressable
-      style={[styles.eachView, globalStyles.flexRowAlCenter]}
-      onPress={() => {
-        props.handleClickBackdrop();
-        navigateToPrincipalSelection(props);
-      }}
-    >
-      <View>
-        <SVGS.PlaceOrderLight />
-      </View>
-      <Text style={[styles.text, fonts.ttHovesMedium]}>
-        {Strings.PLACE_ORDER}
-      </Text>
-    </Pressable>
-  </View>
-);
-
-const MoreOptionsSalesView: React.FC<Props> = (props) => (
-  <View style={[styles.container, props?.containerStyles]}>
-    <Pressable
-      style={[styles.eachView, globalStyles.flexRowAlCenter]}
-      onPress={() => {
-        props.handleClickBackdrop();
-        navigateToPendingInvoices(props);
-      }}
-    >
-      <View>
-        <SVGS.PlaceOrderLight />
-      </View>
-      <Text style={[styles.text, fonts.ttHovesMedium]}>
-        {Strings.VIEW_PENDING_INVOICES}
-      </Text>
-    </Pressable>
-  </View>
-);
 
 const OrderDetailsMoreOptions: React.FC<Props> = (props) => (
   <View style={[styles.container, props?.containerStyles]}>
@@ -142,9 +50,16 @@ const OrderDetailsMoreOptions: React.FC<Props> = (props) => (
           <View>
             <SVGS.OrderStatus />
           </View>
-          <Text style={[styles.text, fonts.ttHovesMedium]}>Order Status</Text>
+          <Text style={[styles.text, fonts.ttHovesMedium]}>
+            {Strings.ORDER_STATUS}
+          </Text>
         </Pressable>
-        <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
+        <Divider
+          style={{
+            backgroundColor: colors['lightTheme'].background,
+            opacity: 0.7,
+          }}
+        ></Divider>
       </>
     )}
 
@@ -158,7 +73,7 @@ const OrderDetailsMoreOptions: React.FC<Props> = (props) => (
       <View>
         <SVGS.DownloadArrow />
       </View>
-      <Text style={[styles.text, fonts.ttHovesMedium]}>Download</Text>
+      <Text style={[styles.text, fonts.ttHovesMedium]}>{Strings.DOWNLOAD}</Text>
     </Pressable>
   </View>
 );

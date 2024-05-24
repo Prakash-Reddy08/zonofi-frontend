@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
-  CategoryObj,
+  CategoryChildren,
   getSelectedChipCategory,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -11,7 +11,7 @@ import React from 'react';
 interface SubCategoryChipsProps {
   handleRightChipClick?: (item: any) => void;
   handleLeftChipRemove?: (item: any) => void;
-  leftChips?: CategoryObj[];
+  leftChips?: CategoryChildren[];
   rightChips?: any;
 }
 
@@ -25,7 +25,7 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
 
   const getIsSelected = (i) => {
     return (
-      (i?.categoryName === 'All' &&
+      (i?.name === 'All' &&
         rightChips?.filter((i) => i?.id === getSelectedCategory?.id).length ===
           0) ||
       getSelectedCategory?.id === i?.id
@@ -36,7 +36,7 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
     <View style={[globalStyles.flexRowAlCenter]}>
       {leftChips?.map((i, index) => (
         <CategoryChip
-          filterText={i?.categoryName}
+          filterText={i?.name}
           isSelected={true}
           handleChipPress={() => null}
           handleChipRemove={() => handleLeftChipRemove?.(index)}
@@ -55,14 +55,16 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
           globalStyles.mH4,
         ]}
       ></View>
-      {rightChips?.map((i) => (
-        <CategoryChip
-          filterText={i?.categoryName}
-          isSelected={getIsSelected(i)}
-          handleChipPress={() => handleRightChipClick?.(i)}
-          hasSubCategories={i?.childrenData?.length > 0}
-        />
-      ))}
+      {rightChips
+        ?.filter((i) => i?.name?.length > 0)
+        ?.map((i) => (
+          <CategoryChip
+            filterText={i?.name}
+            isSelected={getIsSelected(i)}
+            handleChipPress={() => handleRightChipClick?.(i)}
+            hasSubCategories={i?.children?.length > 0}
+          />
+        ))}
     </View>
   );
 };
