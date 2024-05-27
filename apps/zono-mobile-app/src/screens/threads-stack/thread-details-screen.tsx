@@ -208,10 +208,10 @@ export const ThreadDetails: React.FC = () => {
             Members
           </Text>
         </View>
-        <ThreadDetailSection Items={TransactionDetailsObj} />
-        <ThreadDetailSection Items={MediaDetailObj} />
-        <ThreadDetailSection Items={ContactDetails} />
-        <ThreadDetailSection Items={LeaveThreadItemObj} />
+        <ThreadDetailSection items={TransactionDetailsObj} />
+        <ThreadDetailSection items={MediaDetailObj} />
+        <ThreadDetailSection items={ContactDetails} />
+        <ThreadDetailSection items={LeaveThreadItemObj} />
       </ScrollView>
     </View>
   );

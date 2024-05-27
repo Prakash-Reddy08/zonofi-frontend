@@ -53,7 +53,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
 
-  const AddMember = {
+  const addMember = {
     leftIcon: (
       <Avatar
         size={42}
@@ -71,7 +71,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     onPress: () => console.log('Pressed'),
   };
 
-  const CustomerSearch: ThreadDetailItemProps[] =
+  const customerSearch: ThreadDetailItemProps[] =
     searchThreadsRes.data?.customerThread?.map((thread) => ({
       leftIcon: (
         <Avatar
@@ -87,7 +87,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       onPress: () => {},
     }));
 
-  const ThreadSeach: ThreadDetailItemProps[] =
+  const threadSeach: ThreadDetailItemProps[] =
     searchThreadsRes.data?.threads?.map((thread) => ({
       leftIcon: (
         <Avatar
@@ -103,7 +103,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       onPress: () => {},
     }));
 
-  const MemberSearch: ThreadDetailItemProps[] =
+  const memberSearch: ThreadDetailItemProps[] =
     searchThreadsRes.data?.members?.map((thread) => ({
       leftIcon: (
         <Avatar
@@ -119,23 +119,23 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       onPress: () => {},
     }));
 
-  CustomerSearch?.push(AddMember);
+  customerSearch?.push(addMember);
 
-  const arr: ThreadSectionProps[] =
+  const searchListData: ThreadSectionProps[] =
     [
       {
         title: `${customerThreadsCount} ${Strings.CUSTOMERS}`,
-        Items: CustomerSearch,
+        items: customerSearch,
       },
       {
         title: `${threadsCount} ${Strings.THREADS}`,
-        Items: ThreadSeach,
+        items: threadSeach,
       },
       {
         title: `${membersCount} ${Strings.MEMBERS}`,
-        Items: MemberSearch,
+        items: memberSearch,
       },
-    ].filter((item) => item?.Items?.length > 0) || [];
+    ].filter((item) => item?.items?.length > 0) || [];
 
   const onPress = (data) => {
     const threadId = data.id;
@@ -154,7 +154,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   return (
     <SearchView<ThreadSectionProps>
       isLoading={searchThreadsRes.isLoading || searchThreadsRes.isFetching}
-      searchedResponseItems={arr}
+      searchedResponseItems={searchListData}
       recentSearchType={RecentSearchTypes.THREADS}
       recordsFound={customerThreadsCount + threadsCount + membersCount}
       searchListHeader={(item, index) => {
@@ -179,7 +179,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       isSearchListHeaderPresent={true}
       isDividerVisible={true}
       searchListElement={(item) => (
-        <ThreadDetailSection Items={item.Items} title={item.title} />
+        <ThreadDetailSection items={item.items} title={item.title} />
       )}
     />
   );

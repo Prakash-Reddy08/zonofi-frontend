@@ -5,16 +5,16 @@ import { colors, globalStyles } from '../styles';
 
 export interface ThreadSectionProps {
   title?: string;
-  Items: ThreadDetailItemProps[];
+  items: ThreadDetailItemProps[];
 }
 
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const ItemFun = () => {
-    return props?.Items.map((item, index) => {
+    return props?.items.map((item, index) => {
       return (
         <>
           <ThreadDetailItem {...item} />
-          {index !== props?.Items.length - 1 && (
+          {index !== props?.items.length - 1 && (
             <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           )}
         </>
