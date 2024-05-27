@@ -165,7 +165,7 @@ export const ThreadsScreen: React.FC<
         data: otherThreads,
       },
     ],
-    [customerThreads, otherThreads]
+    [customerThreads, otherThreads, appliedFilters]
   );
 
   const tabBarData = useMemo(
