@@ -20,6 +20,7 @@ export interface Thread {
   createdAt: string;
   updatedAt: string;
   isDefault: boolean;
+  channelId?: string;
   channelMembers: ThreadMember[];
 }
 

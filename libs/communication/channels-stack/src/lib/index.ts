@@ -9,3 +9,4 @@ export * from './channel-invite-accept-modal/channel-invite-accept-modal';
 export * from './avatar/avatar';
 export * from './thread-search-view/thread-search-item';
 export * from './thread-search-view/thread-search-view';
+export * from './thread-search-view/thread-new-customer';
