@@ -97,7 +97,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             animatedRef={animatedRef}
             height={height}
             open={open}
-            touchableStyle={[globalStyles.flexRowAlCenter, globalStyles.mB3]}
+            touchableStyle={[globalStyles.flexRowAlCenter, globalStyles.mB2]}
             sideEffects={() => {
               setMore(!more);
             }}
