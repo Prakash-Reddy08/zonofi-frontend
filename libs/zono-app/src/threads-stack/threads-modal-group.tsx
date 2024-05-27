@@ -32,7 +32,10 @@ export const ThreadsModalGroup = forwardRef(
         <RNSmartFilter
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
-          listInputItemOptions={[ListInputItemOptions.threadTransactionTags]}
+          listInputItemOptions={[
+            ListInputItemOptions.threadTransactionTags,
+            ListInputItemOptions.principal,
+          ]}
         />
       </>
     );

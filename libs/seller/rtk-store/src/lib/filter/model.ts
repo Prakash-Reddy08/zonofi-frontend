@@ -49,6 +49,7 @@ export enum ListInputItemOptions {
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
   threadTransactionTags = 'Tags',
+  principal = 'Principal',
 }
 
 export enum StringInputItemOptions {

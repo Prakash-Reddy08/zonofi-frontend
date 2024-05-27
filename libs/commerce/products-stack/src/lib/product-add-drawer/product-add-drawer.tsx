@@ -421,6 +421,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       body: createBody,
     });
+   
     setProductDetails(detailsInitialState)
     setCategoriesList([])
   };

@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
-  FeedsModal,
   InviteUserType,
   SectionList,
   Strings,
@@ -16,15 +15,14 @@ import {
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import React, { useEffect, useMemo } from 'react';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  BooleanInputItemOptions,
   ChannelTypeEnum,
-  EntityType,
-  ThreadListItem,
+  ListInputItemOptions,
   dispatch,
   getAllThreads,
   getAppliedFilters,
-  getSelectedPrincipalAccount,
+  getSelectedFilterIds,
   getUnreadMesssageCount,
   getUserData,
   getWorkspace,
@@ -36,7 +34,7 @@ import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
-import { upperCase } from 'lodash';
+import { isEmpty, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
 
 export const ThreadsScreen: React.FC<
@@ -79,7 +77,10 @@ export const ThreadsScreen: React.FC<
   );
 
   const unreadFilter = useMemo(
-    () => appliedFilters?.booleanInputItem?.['Unread'],
+    () =>
+      appliedFilters?.booleanInputItem?.[
+        BooleanInputItemOptions.UnreadMessages
+      ],
     [appliedFilters]
   );
 
@@ -88,6 +89,19 @@ export const ThreadsScreen: React.FC<
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
+
+  const transactionTagFilter = useMemo(
+    () =>
+      appliedFilters?.listInputItem?.[
+        ListInputItemOptions.threadTransactionTags
+      ].find((f) => f.selected),
+    [appliedFilters]
+  );
+
+  const principals = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.principal
+  );
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
 
@@ -101,13 +115,29 @@ export const ThreadsScreen: React.FC<
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
-        .filter((thread) => (unreadFilter ? thread.unreadCount > 0 : true))
+        .filter((thread) => {
+          const unread = unreadFilter ? thread.unreadCount > 0 : true;
+          const tag =
+            transactionTagFilter?.id === 'all'
+              ? true
+              : transactionTagFilter?.id === 'order'
+              ? thread.hasLatestOrder
+              : transactionTagFilter?.id === 'payment'
+              ? thread.hasLatestPayment
+              : transactionTagFilter?.id === 'priceEnquiry'
+              ? thread.hasPriceListEnquiry
+              : true;
+          const principal = isEmpty(principals)
+            ? true
+            : principals.includes(thread?.sellerWorkspaceId);
+          return unread && tag && principal;
+        })
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount]
+    [allThreads, unReadMessagesCount, transactionTagFilter, unreadFilter]
   );
 
   const customerThreads = useMemo(

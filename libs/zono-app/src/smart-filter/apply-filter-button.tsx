@@ -3,6 +3,7 @@ import {
   ListInputItem,
   dispatch,
   getFilters,
+  isInitialSort,
   updateAppliedFilters,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -11,7 +12,6 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import _ from 'lodash';
-import { isInitialSort } from '../helpers';
 import { GradientButton } from '../common';
 
 interface ApplyFilterButtonProps {

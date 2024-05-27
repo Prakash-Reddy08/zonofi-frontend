@@ -15,11 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CartTabBarItem } from './cart-tab-bar-item';
 import { CopilotStep } from 'react-native-copilot';
-import { ReturnTabBarItem } from './return-tab-bar-item';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
-import MoreOptionsPopup from './more-options-modal';
-
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
 }
@@ -29,7 +26,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
   const [backdrop, setBackdrop] = React.useState(false);
-  const [moreOptionsPopup, setMoreOptionsPopup] = React.useState(false);
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
@@ -67,37 +63,22 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
     return () => backHandler.remove();
   }, [bottomSheetIndex]);
 
-  const closeMoreOptions = () => {
-    setMoreOptionsPopup(false);
-  };
-
   React.useEffect(() => {
     setIsPrincipalModalOpen(getPrincipalModalOpen);
   }, [getPrincipalModalOpen]);
 
   return (
     <React.Fragment>
-      {!isZonoDigital && (
-        <MoreOptionBottomSheetModal
-          onChange={(index) => {
-            setBottomSheetIndex(index);
-          }}
-          activeIndex={bottomSheetIndex}
-          ref={bottomSheetModalRef}
-          navigation={navigation}
-          backdrop={backdrop}
-          onBackDropClick={hideBottomSheetModal}
-        />
-      )}
-      {isZonoDigital && moreOptionsPopup ? (
-        <MoreOptionsPopup
-          handleClickBackdrop={() => closeMoreOptions()}
-          navigation={navigation}
-          containerStyles={{
-            bottom: 95,
-          }}
-        />
-      ) : null}
+      <MoreOptionBottomSheetModal
+        onChange={(index) => {
+          setBottomSheetIndex(index);
+        }}
+        activeIndex={bottomSheetIndex}
+        ref={bottomSheetModalRef}
+        navigation={navigation}
+        backdrop={backdrop}
+        onBackDropClick={hideBottomSheetModal}
+      />
       <View
         onLayout={(event) => {
           dispatch(updateBottomTabBarHeight(event.nativeEvent.layout.height));
@@ -133,11 +114,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
-            if (isZonoDigital) {
-              closeMoreOptions();
-            } else {
-              hideBottomSheetModal();
-            }
+
+            hideBottomSheetModal();
           };
           const onTabItemLongPress = () => {
             navigation.emit({
@@ -149,15 +127,9 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (
             <MoreOptionsTabBarItem
               key={index}
-              onPress={() =>
-                isZonoDigital
-                  ? setMoreOptionsPopup(!moreOptionsPopup)
-                  : toggleBottomSheetModal()
-              }
+              onPress={() => toggleBottomSheetModal()}
               label={label}
-              isFocused={
-                isZonoDigital ? moreOptionsPopup : bottomSheetIndex !== -1
-              }
+              isFocused={bottomSheetIndex !== -1}
             />
           ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
             <CopilotStep

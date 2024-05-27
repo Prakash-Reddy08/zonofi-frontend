@@ -25,7 +25,7 @@ export const BottomCustomers: React.FC = () => {
   const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
 
   const allAssignedCustomersIds = useMemo(
-    () => allAssignedCustomers.map((customer) => customer?.id),
+    () => allAssignedCustomers?.map((customer) => customer?.id),
     [allAssignedCustomers]
   );
 
@@ -64,15 +64,17 @@ export const BottomCustomers: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    customerByOrderValue({
-      customerIds: allAssignedCustomersIds,
-      sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
-      sortBy: 'purchaseValue',
-      sortDirection: SortDirection.ASCENDING,
-      limit: 10,
-    });
+    if (allAssignedCustomersIds?.length) {
+      customerByOrderValue({
+        customerIds: allAssignedCustomersIds,
+        sellerWorkspaceId: workspaceId,
+        startDate: moment(dateRange.startDate).format().toString(),
+        endDate: moment(dateRange.endDate).format().toString(),
+        sortBy: 'purchaseValue',
+        sortDirection: SortDirection.ASCENDING,
+        limit: 10,
+      });
+    }
   }, [dateRange, allAssignedCustomersIds]);
 
   return (
