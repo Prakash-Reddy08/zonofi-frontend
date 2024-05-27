@@ -4,7 +4,6 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { getSelectedFilterIds } from '../helpers';
 import { currencyFormat, getFormattedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
@@ -13,6 +12,7 @@ import {
   useAppSelector,
   getAppliedFilters,
   ListInputItemOptions,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';

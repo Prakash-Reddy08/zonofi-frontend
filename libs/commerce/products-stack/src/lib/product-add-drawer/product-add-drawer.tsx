@@ -421,6 +421,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       body: createBody,
     });
+   
+    setProductDetails(detailsInitialState)
+    setCategoriesList([])
   };
 
   const onBulkSave = () => {
@@ -474,6 +477,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     handleEdit && handleEdit(newObj);
     onCloseAddProductDrawer(true);
     setFormEdited(false);
+    setProductDetails(detailsInitialState)
+    setCategoriesList([])
   };
 
   const onChange = (

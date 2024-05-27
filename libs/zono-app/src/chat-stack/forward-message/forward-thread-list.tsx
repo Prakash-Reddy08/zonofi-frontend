@@ -4,6 +4,7 @@ import { colors, globalStyles } from '../../styles';
 import { Avatar, SectionList } from '../../common';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import { ACTUAL_WIDTH } from '../../constants';
 
 export interface ForwardItem {
     type: string;
@@ -115,7 +116,7 @@ const ForwardThreadList: React.FC<ForwardProps> = React.memo(({ data, updateData
                                         globalStyles.height1,
                                         globalStyles.alignSelfFlexStart,
                                         {
-                                            width: width / 3.8,
+                                            width: ACTUAL_WIDTH / 3.8,
                                             backgroundColor: colors['lightTheme'].white,
                                         }]}
                                     />
@@ -123,7 +124,7 @@ const ForwardThreadList: React.FC<ForwardProps> = React.memo(({ data, updateData
                                         globalStyles.height1,
                                         globalStyles.alignSelfFlexStart,
                                         {
-                                            width: width / 1.2,
+                                            width: ACTUAL_WIDTH / 1.2,
                                             backgroundColor: colors['lightTheme'].grey50Opacity,
                                         }]}
                                     />

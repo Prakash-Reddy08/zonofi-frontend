@@ -5,7 +5,7 @@ import {
   ProductVariants,
   Value,
   ModifiedProducts,
-  CategoryObj,
+  CategoryChildren,
 } from './model';
 import { Division, divisionApi, DivisionResponse } from '../division';
 
@@ -20,10 +20,10 @@ export interface ProductsState {
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
-  categoriesList: CategoryObj[];
-  selectedCategory: CategoryObj | null;
-  subCategoriesList: CategoryObj[];
-  defaultCategory: CategoryObj | null;
+  categoriesList: CategoryChildren[];
+  selectedCategory: CategoryChildren | null;
+  subCategoriesList: CategoryChildren[];
+  defaultCategory: CategoryChildren | null;
 }
 
 export const initialProductsState: ProductsState = {
@@ -38,18 +38,16 @@ export const initialProductsState: ProductsState = {
   categoriesList: [],
   subCategoriesList: [],
   selectedCategory: {
-    id: 0,
-    categoryName: 'All',
+    id: '',
+    name: 'All',
     categoryCode: '',
-    childrenData: [],
-    parentData: null,
+    children: [],
   },
   defaultCategory: {
-    id: 0,
-    categoryName: 'All',
+    id: '',
+    name: 'All',
     categoryCode: '',
-    childrenData: [],
-    parentData: null,
+    children: [],
   },
 };
 
@@ -73,13 +71,16 @@ export const productsSlice = createSlice({
     ) {
       state.modifiedProductsList = action.payload;
     },
-    updateCategoriesChipList(state, action: PayloadAction<CategoryObj[]>) {
+    updateCategoriesChipList(state, action: PayloadAction<CategoryChildren[]>) {
       state.categoriesList = action.payload;
     },
-    updateSelectedChipCategory(state, action: PayloadAction<CategoryObj>) {
+    updateSelectedChipCategory(state, action: PayloadAction<CategoryChildren>) {
       state.selectedCategory = action.payload;
     },
-    updateSubCategoriesChipList(state, action: PayloadAction<CategoryObj[]>) {
+    updateSubCategoriesChipList(
+      state,
+      action: PayloadAction<CategoryChildren[]>
+    ) {
       state.subCategoriesList = action.payload;
     },
     addDivisions(state, action: PayloadAction<DivisionResponse>) {
