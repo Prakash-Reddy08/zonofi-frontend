@@ -248,3 +248,35 @@ export interface PublishMessagePayload {
   inviteIds?: string[];
   message: MessagePayload;
 }
+
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  customers?: PreviewWhatsAppSyncCustomer[];
+  members?: any[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  name: string;
+  mobileNumber: string;
+  status: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerPhoneNumber: string;
+  sellerName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusRequestMember[];
+}
+
+export interface CheckWhatsAppSyncStatusRequestMember {
+  mobile: string;
+  name: string;
+}

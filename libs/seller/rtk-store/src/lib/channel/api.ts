@@ -20,6 +20,9 @@ import {
   LogZoAIActionsRequest,
   PublishMessagePayload,
   WhatsappTemplateData,
+  CheckWhatsAppSyncStatusRequest,
+  PreviewWhatsAppSyncRequest,
+  PreviewWhatsAppSyncResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
@@ -396,6 +399,41 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    previewWhatsAppSync: builder.query<
+      PreviewWhatsAppSyncResponse,
+      PreviewWhatsAppSyncRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/wa/sync/preview/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    checkWhatsAppSyncStatus: builder.mutation<
+      any,
+      CheckWhatsAppSyncStatusRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/wa/sync/status',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    syncWhatsAppGroups: builder.mutation<any, CheckWhatsAppSyncStatusRequest>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api//wa/sync',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -420,4 +458,5 @@ export const {
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
   useLogZoAIActionsMutation,
+  useLazyPreviewWhatsAppSyncQuery,
 } = communicationApi;

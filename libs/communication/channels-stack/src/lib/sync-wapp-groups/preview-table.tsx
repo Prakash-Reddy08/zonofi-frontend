@@ -1,21 +1,32 @@
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Avatar } from '../avatar/avatar';
-import { ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  ColumnConfig,
+  PreviewWhatsAppSyncCustomer,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyPreviewWhatsAppSyncQuery,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { data } from './dummydata';
 
 export const PreviewTable: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
-  const [selectedGroup, setSelectedGroup] = useState<number>();
-  const [selectedUsers, setSelectedUsers] = useState<any[]>([]);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [selectedGroup, setSelectedGroup] = useState<string>();
+  const [selectedUsers, setSelectedUsers] = useState<PreviewWhatsAppSyncCustomer[]>([]);
+
+  const [fetchWhatsAppSyncPreview, fetchWhatsAppSyncPreviewResponse] =
+    useLazyPreviewWhatsAppSyncQuery();
 
   const selectedGroupCustomers = useMemo(() => {
-    return data?.groups?.find((item) => item?.groupId === selectedGroup)
-      ?.customers;
-  }, [data, selectedGroup]);
+    return fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+      (item) => item?.name === selectedGroup
+    )?.customers;
+  }, [fetchWhatsAppSyncPreviewResponse, selectedGroup]);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -61,9 +72,9 @@ export const PreviewTable: React.FC = () => {
   );
 
   const onCheck = (item: any) => {
-    if (selectedUsers?.find((i) => i?.id === item?.id)) {
+    if (selectedUsers?.find((i) => i?.name === item?.id)) {
       setSelectedUsers((prevState) => {
-        return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
+        return [...(prevState?.filter((i) => i?.name !== item?.id) || [])];
       });
     } else {
       setSelectedUsers((prevState) => {
@@ -72,9 +83,9 @@ export const PreviewTable: React.FC = () => {
     }
   };
 
-  const getRowCellDataMap = (data: any[]) => {
+  const getRowCellDataMap = (data: PreviewWhatsAppSyncCustomer[]) => {
     return data?.map((item, index) => {
-      const isSelected = selectedUsers?.find((user) => user?.id === item?.id);
+      const isSelected = selectedUsers?.find((user) => user?.name === item?.name);
       const statusColor = () => {
         if (item?.status === 'To Be Added') {
           return '#2ABB7F';
@@ -126,10 +137,18 @@ export const PreviewTable: React.FC = () => {
   };
 
   useEffect(() => {
-    if (data?.groups?.length !== 0) {
-      setSelectedGroup(data?.groups?.[0]?.groupId);
+    if (fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0) {
+      setSelectedGroup(
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0]?.name
+      );
     }
-  }, [data]);
+  }, [fetchWhatsAppSyncPreviewResponse]);
+
+  useEffect(() => {
+    fetchWhatsAppSyncPreview({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
 
   return (
     <div className="sync-wapp-groups-main">
@@ -156,8 +175,9 @@ export const PreviewTable: React.FC = () => {
           <div className="sync-wapp-groups-details-title">
             <Avatar
               title={
-                data?.groups?.find((group) => group?.groupId === selectedGroup)
-                  ?.name
+                fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+                  (group) => group?.name === selectedGroup
+                )?.name
               }
             />
             <div className="sync-wapp-groups-details-title-name">
@@ -168,8 +188,8 @@ export const PreviewTable: React.FC = () => {
                 }}
               >
                 {
-                  data?.groups?.find(
-                    (group) => group?.groupId === selectedGroup
+                  fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+                    (group) => group?.name === selectedGroup
                   )?.name
                 }
               </span>
@@ -203,14 +223,14 @@ export const PreviewTable: React.FC = () => {
             >
               New Groups
             </span>
-            {data?.groups?.map((group) => {
+            {fetchWhatsAppSyncPreviewResponse?.data?.groups?.map((group) => {
               return (
                 <div
                   className={`sync-wapp-groups-list-item ${
-                    group?.groupId === selectedGroup ? 'selected-group' : ''
+                    group?.name === selectedGroup ? 'selected-group' : ''
                   }`}
                   onClick={() => {
-                    setSelectedGroup(group?.groupId);
+                    setSelectedGroup(group?.name);
                     setSelectedUsers([]);
                   }}
                 >
@@ -235,7 +255,7 @@ export const PreviewTable: React.FC = () => {
             <div
               className="sync-wapp-groups-list-item"
               onClick={() => {
-                setSelectedGroup(1000);
+                setSelectedGroup('');
                 setSelectedUsers([]);
               }}
             >
