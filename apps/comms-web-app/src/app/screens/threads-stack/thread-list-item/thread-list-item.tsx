@@ -113,7 +113,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
-            cursor: 'pointer'
+            cursor: 'pointer',
           }}
           onClick={() => {
             member.onClick();
@@ -218,7 +218,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const title = titleTruncate(
-    userType === 'teamMember' ? teamMember?.employeeName ?? 'NA' : customer?.companyName ?? 'NA',
+    userType === 'teamMember'
+      ? teamMember?.employeeName ?? 'NA'
+      : customer?.companyName ?? 'NA',
     50
   );
 
@@ -395,8 +397,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     : 'Sales Person',
                 self: customer?.inviteId === channel?.customerId,
                 id: customer?.inviteId,
-                nameCode:
-                  customer?.companyName ?? 'NA',
+                nameCode: customer?.companyName ?? 'NA',
                 onClick: () => {
                   setSelectedCustomer(customer);
                 },
@@ -412,8 +413,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 role: `Team Member • ${member?.teamMemberRole}`,
                 self: false,
                 id: member?.inviteId,
-                nameCode:
-                  member?.employeeName ?? 'NA',
+                nameCode: member?.employeeName ?? 'NA',
                 onClick: () => {
                   setSelectedTeamMember(member);
                   setSelectedCustomer(undefined);
