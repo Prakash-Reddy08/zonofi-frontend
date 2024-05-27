@@ -70,12 +70,12 @@ export const PrincipleInfoModal: React.FC<PrincipleInfoModalProps> = ({
       ]}
       handleIndicatorStyle={{ width: 0 }}
     >
-      <KeyboardAwareScrollView
+      {/* <KeyboardAwareScrollView
         ref={scrollViewRef}
         onKeyboardDidShow={handleKeyboardDidShow}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
-      >
+      > */}
         <BottomSheetView style={[globalStyles.flex1]}>
           <View
             style={[
@@ -233,7 +233,7 @@ export const PrincipleInfoModal: React.FC<PrincipleInfoModalProps> = ({
             </TouchableOpacity>
           </View>
         </BottomSheetView>
-      </KeyboardAwareScrollView>
+      {/* </KeyboardAwareScrollView> */}
     </BottomSheetModalWrapper>
   );
 };

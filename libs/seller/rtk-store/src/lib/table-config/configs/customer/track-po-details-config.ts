@@ -33,7 +33,6 @@ export const customerTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
-    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',

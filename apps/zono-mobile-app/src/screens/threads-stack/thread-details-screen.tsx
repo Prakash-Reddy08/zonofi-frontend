@@ -305,8 +305,8 @@ export const ThreadDetails: React.FC = () => {
             </Text>
           </View>
         </View>
-        <ThreadDetailSection Items={mainOption} />
-        <ThreadDetailSection Items={bottomOptions} />
+        <ThreadDetailSection items={mainOption} />
+        <ThreadDetailSection items={bottomOptions} />
       </View>
     );
   };
@@ -399,10 +399,10 @@ export const ThreadDetails: React.FC = () => {
             Members
           </Text>
         </View>
-        <ThreadDetailSection Items={TransactionDetailsObj} />
-        <ThreadDetailSection Items={MediaDetailObj} />
-        <ThreadDetailSection Items={ContactDetails} />
-        <ThreadDetailSection Items={LeaveThreadItemObj} />
+        <ThreadDetailSection items={TransactionDetailsObj} />
+        <ThreadDetailSection items={MediaDetailObj} />
+        <ThreadDetailSection items={ContactDetails} />
+        <ThreadDetailSection items={LeaveThreadItemObj} />
         <MemberBottomSheetModal
           ref={customerMemberRef}
           snapPoints={snapPoints}
