@@ -178,6 +178,10 @@ const common = {
   mosh: '#A38E4E',
   indigo: '#5100C6',
   paleLime: '#E7FFAF',
+  lightPink: '#FFE0E0',
+  roseWood: '#E27B7B',
+  lavenderBlush: '#F9D8FF',
+  eerieBlack: '#231F20'
 };
 
 const zonoDigitalColors = {

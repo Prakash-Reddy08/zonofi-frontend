@@ -4,7 +4,6 @@ import {
   Product,
   dispatch,
   getLinkedWorkspaces,
-  getWorkspaceId,
   store,
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
@@ -12,24 +11,31 @@ import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { Tag } from './tag';
-import { camelCase, lowerCase, startCase, upperCase } from 'lodash';
+import { camelCase, lowerCase, startCase } from 'lodash';
+import { WorkspaceProfile } from '../types';
 
 const IMAGE_SIZE = 50;
 
 interface Props {
   product: Product;
+  allWorkspacesProfile: WorkspaceProfile[];
 }
 
-export const NewProductCard: React.FC<Props> = ({ product }) => {
-  const workspaceId = getWorkspaceId(store.getState());
+export const NewProductCard: React.FC<Props> = ({
+  product,
+  allWorkspacesProfile,
+}) => {
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
   const foundPrincipal = linkedWorkSpaces.find(
     (principalWorkspace) =>
       principalWorkspace.principalWorkspaceId === product?.workspaceId
+  );
+  const foundProfile = allWorkspacesProfile.find(
+    (profile) => profile.workspaceId === product?.workspaceId
   );
 
   const viewDetailsHandler = () => {
@@ -69,9 +75,9 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {foundPrincipal?.profilePic && (
+        {foundProfile?.url && (
           <Image
-            source={{ uri: foundPrincipal.profilePic || '' }}
+            source={{ uri: foundProfile.url }}
             style={{
               width: IMAGE_SIZE,
               height: IMAGE_SIZE,
@@ -84,7 +90,11 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           backgroundColor={colors['lightTheme'].paleLime}
           text={startCase(lowerCase(Strings.NEW))}
           textColor={colors['lightTheme'].textPrimary}
-          containerStyle={[globalStyles.mT12, globalStyles.alignSelfFlexEnd]}
+          containerStyle={[
+            globalStyles.mT12,
+            globalStyles.alignSelfFlexEnd,
+            globalStyles.borderRd2,
+          ]}
           font={[
             globalStyles.ttHovesDemiBold10,
             globalStyles.lineHeight14,

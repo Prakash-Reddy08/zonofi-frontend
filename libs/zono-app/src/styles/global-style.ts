@@ -1190,6 +1190,9 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop38: {
+    top: 38,
+  },
   posTop50: {
     top: 50,
   },
@@ -1198,6 +1201,9 @@ export const globalStyles = StyleSheet.create({
   },
   posLeft15: {
     left: 15,
+  },
+  posLeft200: {
+    left: 200,
   },
   posBottom0: {
     bottom: 0,
@@ -1254,6 +1260,9 @@ export const globalStyles = StyleSheet.create({
   },
   textAlignVerticalBottom: {
     textAlignVertical: 'bottom',
+  },
+  textAlignVerticalTop: {
+    textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
   elevatedBackdrop: {

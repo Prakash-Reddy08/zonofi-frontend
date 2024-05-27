@@ -686,5 +686,9 @@
   "FROM": "from",
   "THREAD": "thread",
   "MESSAGE": "Message",
-  "MAKE_A_CALL": "Make a call"
+  "MAKE_A_CALL": "Make a call",
+  "NEW_PRODUCTS_LAUNCH": "NEW PRODUCTS LAUNCH",
+  "UPGRADE": "Upgrade",
+  "YOUR_ACCOUNT_TO": "your account to",
+  "PRO": "Pro"
 }

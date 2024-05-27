@@ -49,3 +49,4 @@ export * from './date-range-button';
 export * from './warning-modal';
 export * from './animated-pulse';
 export * from './section-list';
+export * from './more-option-tooltip';
