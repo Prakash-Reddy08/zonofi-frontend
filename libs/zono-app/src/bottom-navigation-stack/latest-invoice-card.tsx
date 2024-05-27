@@ -61,7 +61,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               globalStyles.topBorderR16,
               globalStyles.borderSolidBottomWidth1,
               {
-                backgroundColor: '#F7F8F9',
+                backgroundColor: colors['lightTheme'].silverGray,
                 borderBottomColor: colors['lightTheme'].chineseWhite,
               },
             ]}

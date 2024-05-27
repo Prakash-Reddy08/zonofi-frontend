@@ -316,7 +316,7 @@ export const HomeScreen: React.FC<
               globalStyles.flexRow,
               globalStyles.mH12,
               globalStyles.mT12,
-              globalStyles.mB4,
+              globalStyles.mB15,
               globalStyles.borderRd8,
               {
                 backgroundColor: colors['lightTheme'].white,

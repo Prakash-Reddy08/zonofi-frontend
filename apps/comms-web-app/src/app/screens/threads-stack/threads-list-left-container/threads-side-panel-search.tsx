@@ -7,13 +7,14 @@ import {
   getSelectedPrincipalAccount,
   getThreadListSearchQuery,
   getWorkspaceId,
-  updateThreadListSearchQuery,
+  updateCurrentChannel,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Avatar,
+  ThreadNewCustomerDrawer,
   ThreadSearchItemProps,
   ThreadSearchView,
 } from '@zonofi/comms-channels-stack';
@@ -33,24 +34,26 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   ).principalWorkspaceId;
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [searchThreads, response] = useLazySearchThreadsQuery();
-
+  const [openDrawer, setOpenDrawer] = React.useState(false);
+  const [searchText, setSearchText] = React.useState('');
   React.useEffect(() => {
     return () => {
-      dispatch(updateThreadListSearchQuery(''));
+      setSearchText('');
       //   dispatch(resetUpdateChannelListForUnread());
     };
   }, []);
 
   // calling the search query api
   React.useEffect(() => {
-    searchThreads({
-      searchKey: threadListSearchQuery,
-      sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
-    });
-  }, [searchThreads, sellerWorkSpaceId, threadListSearchQuery, workSpaceId]);
+    searchText.length >= 2 &&
+      searchThreads({
+        searchKey: searchText,
+        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+      });
+  }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
 
   // For Add Member UI in the search list
-  const AddMemberObj = {
+  const AddMemberObj: ThreadSearchItemProps = {
     icon: (
       <Avatar
         icon={
@@ -63,25 +66,34 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         }
       />
     ),
-    firstDesc: Strings.ADD_MEMBERS,
+    firstDesc: Strings.ADD_CUSTOMER,
     firstDescColor: colors.steelBlue.color,
+    onClick: () => setOpenDrawer(true),
   };
 
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
-  const customerThread =
+  const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThread?.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName || '#'} />,
       firstDesc: thread.channelName || 'Member',
+      onClick: () => {
+        dispatch(updateCurrentChannel(thread.channelId));
+        setSearchText('');
+      },
     })) || [];
 
   // pushing the AddMemberObj. It will be shown at last of the customer thread
   customerThread.push(AddMemberObj);
 
   // getting the API response for THREADS and converting the as per the UI props.
-  const Threads =
+  const Threads: ThreadSearchItemProps[] =
     response?.data?.threads.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName || '#'} />,
       firstDesc: thread.channelName || 'Member',
+      onClick: () => {
+        dispatch(updateCurrentChannel(thread.id));
+        setSearchText('');
+      },
     })) || [];
 
   // getting the API response for MEMBER THREAD and converting the as per the UI props
@@ -128,9 +140,9 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         }}
         className="comms-font-size-regular"
         disableUnderline={true}
-        value={threadListSearchQuery}
+        value={searchText}
         onChange={(e) => {
-          dispatch(updateThreadListSearchQuery(e.target.value));
+          setSearchText(e.target.value);
         }}
         sx={{ ...theme.fontConfig.regular, color: '#808285' }}
         placeholder="Search"
@@ -145,7 +157,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         endAdornment={
           <InputAdornment
             onClick={() => {
-              dispatch(updateThreadListSearchQuery(''));
+              setSearchText('');
             }}
             position="end"
             style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
@@ -157,8 +169,15 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         }
         inputProps={{ style: { height: '32px' } }}
       />
-      {threadListSearchQuery.length >= 2 && (
+      {searchText.length >= 2 && (
         <ThreadSearchView searchViewObj={AllThreadDetails} />
+      )}
+
+      {openDrawer && (
+        <ThreadNewCustomerDrawer
+          isOpen={openDrawer}
+          onClose={() => setOpenDrawer(false)}
+        />
       )}
     </FormControl>
   );
