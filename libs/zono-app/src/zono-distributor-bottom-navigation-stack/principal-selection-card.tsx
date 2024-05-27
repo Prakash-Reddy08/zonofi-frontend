@@ -27,14 +27,18 @@ import { getCalculatedAmount } from '@zonofi/common';
 const IMAGE_DIMENTION = 60;
 interface Props {
   item: Principal;
-  onSelectPrincipal: (principal: Principal) => void;
+  onSelectPrincipal?: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
   setSelectedPrincipal?: (principal: Principal | any) => void;
-  updateSelectedTeamMember: (teamMember: {
+  updateSelectedTeamMember?: (teamMember: {
     name: string;
     mobile: string;
     profilePic: string;
   }) => void;
+
+  requireMidComp?: boolean;
+  onViewDetailPress?: () => void;
+  requireWhatsappComp?: boolean;
 }
 
 const defaultDateRange = {
@@ -48,6 +52,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   toggleBottomSheetModal,
   setSelectedPrincipal,
   updateSelectedTeamMember,
+  requireMidComp = true,
+  onViewDetailPress,
+  requireWhatsappComp = true,
 }) => {
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -132,7 +139,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pH6,
-          globalStyles.pV2,
+          globalStyles.pV10,
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
@@ -192,47 +199,51 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           { backgroundColor: colors['lightTheme'].background },
         ]}
       />
-      <View
-        style={[
-          globalStyles.pV16,
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH6,
-        ]}
-      >
-        {ledgerInfo.map((item, index) => (
-          <View key={index} style={globalStyles.gap2}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.lineHeight22,
-                { color: item.valueColor },
-              ]}
-            >
-              {item.value}
-            </Text>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                globalStyles.ttHovesMedium14,
-                globalStyles.lineHeight14,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                  letterSpacing: -0.14,
-                },
-              ]}
-            >
-              {item.text}
-            </Text>
+      {requireMidComp && (
+        <>
+          <View
+            style={[
+              globalStyles.pV16,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH6,
+            ]}
+          >
+            {ledgerInfo.map((item, index) => (
+              <View key={index} style={globalStyles.gap2}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold18,
+                    globalStyles.lineHeight22,
+                    { color: item.valueColor },
+                  ]}
+                >
+                  {item.value}
+                </Text>
+                <Text
+                  style={[
+                    fonts.ttHovesMedium,
+                    globalStyles.ttHovesMedium14,
+                    globalStyles.lineHeight14,
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                      letterSpacing: -0.14,
+                    },
+                  ]}
+                >
+                  {item.text}
+                </Text>
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
-      <Divider
-        style={[
-          globalStyles.divider,
-          globalStyles.mH4,
-          { backgroundColor: colors['lightTheme'].background },
-        ]}
-      />
+          <Divider
+            style={[
+              globalStyles.divider,
+              globalStyles.mH4,
+              { backgroundColor: colors['lightTheme'].background },
+            ]}
+          />
+        </>
+      )}
       <View
         style={[
           globalStyles.pT16,
@@ -269,10 +280,14 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
               </Text>
               <Pressable
                 onPress={() => {
-                  updateSelectedTeamMember(item.teamMember);
-                  dispatch(updatePrincipalDetailsModalOpen(true));
-                  setSelectedPrincipal?.(item);
-                  toggleBottomSheetModal?.();
+                  if (onViewDetailPress) {
+                    onViewDetailPress();
+                  } else {
+                    updateSelectedTeamMember(item.teamMember);
+                    dispatch(updatePrincipalDetailsModalOpen(true));
+                    setSelectedPrincipal?.(item);
+                    toggleBottomSheetModal?.();
+                  }
                 }}
               >
                 <Text
@@ -292,41 +307,94 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </View>
         )}
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          {item?.teamMember?.mobile && (
-            <TouchableOpacity
-              onPress={() =>
-                Linking.openURL(
-                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
-                    1
-                  )}&text=Hi`
-                )
-              }
-            >
-              <SVGS.WhatsAppIcon />
-            </TouchableOpacity>
+          {requireWhatsappComp ? (
+            <>
+              {item?.teamMember?.mobile && (
+                <TouchableOpacity
+                  onPress={() =>
+                    Linking.openURL(
+                      `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
+                        1
+                      )}&text=Hi`
+                    )
+                  }
+                >
+                  <SVGS.WhatsAppIcon />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                style={[
+                  globalStyles.pH16,
+                  globalStyles.pV8,
+                  globalStyles.borderRd16,
+                  { backgroundColor: colors['lightTheme'].black },
+                  globalStyles.flexColAlCenterJcCenter,
+                ]}
+                onPress={() => onSelectPrincipal(item)}
+              >
+                <Text
+                  style={[
+                    fonts.ttHovesDemiBold,
+                    globalStyles.ttHovesDemiBold14,
+                    {
+                      color: colors['lightTheme'].white,
+                    },
+                  ]}
+                >
+                  {Strings.ORDER}
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <View>
+              {item?.selected ? (
+                <View
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 20,
+                    borderWidth: 1,
+                    borderColor: colors['lightTheme'].checkGreen,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                >
+                  <SVGS.Verified />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold14,
+                      globalStyles.mL3,
+                      {
+                        color: colors['lightTheme'].checkGreen,
+                      },
+                    ]}
+                  >
+                    {'Connected'}
+                  </Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    backgroundColor: colors['lightTheme'].black,
+                    borderRadius: 16,
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold14,
+                      {
+                        color: colors['lightTheme'].white,
+                      },
+                    ]}
+                  >
+                    {Strings.CONNECT_NOW}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           )}
-          <TouchableOpacity
-            style={[
-              globalStyles.pH16,
-              globalStyles.pV8,
-              globalStyles.borderRd16,
-              { backgroundColor: colors['lightTheme'].black },
-              globalStyles.flexColAlCenterJcCenter,
-            ]}
-            onPress={() => onSelectPrincipal(item)}
-          >
-            <Text
-              style={[
-                fonts.ttHovesDemiBold,
-                globalStyles.ttHovesDemiBold14,
-                {
-                  color: colors['lightTheme'].white,
-                },
-              ]}
-            >
-              {Strings.ORDER}
-            </Text>
-          </TouchableOpacity>
         </View>
       </View>
     </View>

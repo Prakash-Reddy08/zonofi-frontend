@@ -684,5 +684,16 @@
   "REMOVE": "Remove",
   "FROM": "from",
   "THREAD": "thread",
-  "MESSAGE_LOADING":"Message loading..."
+  "MESSAGE_LOADING":"Message loading...",
+  "LET_ME":"Let me in and I will decide later",
+  "CLICK_TO_AGREE":"By clicking on “Connect Now”, you agree to the terms",
+  "GST_OPTIONAL":"GST Number (Optional)",
+  "CUSTOMER_CODE":"Customer Code",
+  "FIRST_NAME":"Your Firm Name",
+  "CONNECT_NAME":"Contact Name",
+  "MOBILE_NUMBER":"Mobile Number",
+  "NEW_CONNECTION_REQUEST":" 'New connection request received. Connect now to start buying.'",
+  "CONECT_SELLER":"Connect with seller",
+  "CONNECT_NOW":"Connect Now"
+
 }

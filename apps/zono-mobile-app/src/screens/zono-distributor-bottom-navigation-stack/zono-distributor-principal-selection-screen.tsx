@@ -42,25 +42,28 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     setCurrentTeamMember(teamMember);
   };
 
-  const onSelectPrincipal = React.useCallback((principal: Principal) => {
-    if (principal.id !== selectedPrincipalAccount?.id) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: principal?.spaceName,
-          id: principal?.id,
-          inviteId: principal?.inviteId,
-          principalWorkspaceId: principal?.principalWorkspaceId,
-          spaceName: principal?.spaceName,
-          workspaceId: principal?.clientWorkspaceId,
-          profilePic: principal?.profilePic,
-          customerCode: principal?.customerCode,
-        })
-      );
-    }
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.HOME_SCREEN,
-    });
-  },[selectedPrincipalAccount]);
+  const onSelectPrincipal = React.useCallback(
+    (principal: Principal) => {
+      if (principal.id !== selectedPrincipalAccount?.id) {
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: principal?.spaceName,
+            id: principal?.id,
+            inviteId: principal?.inviteId,
+            principalWorkspaceId: principal?.principalWorkspaceId,
+            spaceName: principal?.spaceName,
+            workspaceId: principal?.clientWorkspaceId,
+            profilePic: principal?.profilePic,
+            customerCode: principal?.customerCode,
+          })
+        );
+      }
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.HOME_SCREEN,
+      });
+    },
+    [selectedPrincipalAccount]
+  );
 
   const [backdrop, setBackdrop] = React.useState(false);
   const [selectedPrincipal, setSelectedPrincipal] = React.useState();
@@ -125,15 +128,18 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
             paddingBottom: 16,
           }}
           renderItem={({ item, index }) => (
-            <PrincipalSelectionCard
-              isLastItem={index === 0}
-              isFirstItem={index === linkedWorkSpaces?.length - 1}
-              item={item}
-              onSelectPrincipal={onSelectPrincipal}
-              toggleBottomSheetModal={toggleBottomSheetModal}
-              setSelectedPrincipal={setSelectedPrincipal}
-              updateSelectedTeamMember={updateSelectedTeamMember}
-            />
+            <>
+              {console.log('item---->', item)}
+              <PrincipalSelectionCard
+                isLastItem={index === 0}
+                isFirstItem={index === linkedWorkSpaces?.length - 1}
+                item={item}
+                onSelectPrincipal={onSelectPrincipal}
+                toggleBottomSheetModal={toggleBottomSheetModal}
+                setSelectedPrincipal={setSelectedPrincipal}
+                updateSelectedTeamMember={updateSelectedTeamMember}
+              />
+            </>
           )}
           estimatedItemSize={10}
         />

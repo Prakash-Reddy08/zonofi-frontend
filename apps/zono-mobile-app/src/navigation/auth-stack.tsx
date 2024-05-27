@@ -7,6 +7,7 @@ import {
   LoginScreen,
   OnboardingScreen,
   OtpVerifyScreen,
+  PrincipleInviteScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import _ from 'lodash';
@@ -40,6 +41,11 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ONBOARDING_SCREEN}
         component={OnboardingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN}
+        component={PrincipleInviteScreen}
         options={{ headerShown: false, gestureEnabled: false }}
       />
     </Stack.Navigator>

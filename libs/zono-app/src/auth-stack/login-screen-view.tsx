@@ -171,13 +171,13 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     if (inputRef.current.getTextValue()) {
       inputIsMobileNumber
         ? post({
-          authChannel: 'mobile',
-          mobile: `091${inputRef.current.getTextValue().toString()}`,
-        })
+            authChannel: 'mobile',
+            mobile: `091${inputRef.current.getTextValue().toString()}`,
+          })
         : post({
-          authChannel: 'email',
-          email: inputRef.current.getTextValue(),
-        });
+            authChannel: 'email',
+            email: inputRef.current.getTextValue(),
+          });
     }
   };
 
@@ -275,6 +275,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}
         />
+
         <View style={[globalStyles.pV4]}>
           {!error?.showErrorModal &&
             error.errorMessage &&
@@ -341,7 +342,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         containerStyle={[
           globalStyles.alignItemsCenter,
           globalStyles.borderRd10,
-          globalStyles.pV16
+          globalStyles.pV16,
         ]}
       />
       <PoweredBy />
