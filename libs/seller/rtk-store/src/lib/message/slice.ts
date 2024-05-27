@@ -1,7 +1,11 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
-import { ChatActionType, UnreadMessageCount } from '../helpers';
+import {
+  ChannelTypeEnum,
+  ChatActionType,
+  UnreadMessageCount,
+} from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
 
@@ -18,7 +22,7 @@ export interface MsgState {
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
   deleteMessage?: MessageEnvelope;
-  forwardMessage?: MessageEnvelope
+  forwardMessage?: MessageEnvelope;
 }
 
 export const initialMsgState: MsgState = {
@@ -38,7 +42,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
-  forwardMessage: undefined
+  forwardMessage: undefined,
 };
 
 export const msgSlice = createSlice({
@@ -155,7 +159,10 @@ export const msgSlice = createSlice({
         }
       });
 
-      const threadTypes = ['TH', 'C'];
+      const threadTypes = [
+        ChannelTypeEnum.ISSUETHREAD,
+        ChannelTypeEnum.CUSTOMERTHREAD,
+      ] as string[];
 
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
@@ -201,8 +208,8 @@ export const msgSlice = createSlice({
       state,
       action: PayloadAction<MessageEnvelope | undefined>
     ) {
-      state.forwardMessage = action.payload
-    }
+      state.forwardMessage = action.payload;
+    },
   },
 });
 
@@ -220,7 +227,7 @@ export const {
   updateScrollToBottom,
   closeChatActionDrawer,
   updateDeleteMessage,
-  updateForwardMessage
+  updateForwardMessage,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -292,4 +299,4 @@ export const getDeleteMessage = createSelector(
 export const getForwardMessage = createSelector(
   getMsgSliceState,
   (state) => state.forwardMessage
-)
+);
