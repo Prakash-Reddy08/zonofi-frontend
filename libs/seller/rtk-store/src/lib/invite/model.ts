@@ -13,12 +13,13 @@ export interface TeamInvite {
   inviteStatus: string;
   reportingManagerId: string;
   cityName: string;
+  profilePic: string;
   address: string;
   email: string;
   customerGroups: any[];
   userType: string;
-  createdDate: Date;
-  updatedDate: Date;
+  createdDate: string;
+  updatedDate: string;
   senderWorkspace: InviteSenderWorkspace;
 }
 
