@@ -92,7 +92,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           ]}
         />
       </View>
-      <View style={[globalStyles.gap16]}>
+      <View style={[globalStyles.gap10]}>
         {foundPrincipal?.spaceName && (
           <Text
             style={[
@@ -108,12 +108,11 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             globalStyles.ttHovesMedium14,
             {
               color: colors['lightTheme'].tertiaryTextBlack,
-              maxWidth: ACTUAL_WIDTH * 0.3,
+              maxWidth: ACTUAL_WIDTH * 0.4,
             },
           ]}
         >
-          {/* {`${props.productName} ${props.qnty}`} */}
-          {`${productVariant?.name || ''} ${productVariant?.minOrderQty}`}
+          {startCase(camelCase(productVariant?.name || ''))}
         </Text>
 
         <View>
@@ -133,7 +132,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              PTR:
+              {Strings.PTR_COLON}
             </Text>
             <Text
               style={[
@@ -153,7 +152,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              •
+              {Strings.DOT_SEPERATOR_M}
             </Text>
             <Text
               style={[
@@ -162,11 +161,10 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              Margin:
+              {Strings.MARGIN}
             </Text>
             <Text
               style={[
-                globalStyles.pL4,
                 globalStyles.ttHovesMedium12,
                 globalStyles.lineHeight18,
                 { color: colors['lightTheme'].indigo },
