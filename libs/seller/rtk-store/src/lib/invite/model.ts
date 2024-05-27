@@ -7,16 +7,18 @@ export interface TeamInvite {
   mobile: string;
   name: string;
   userId: string;
+  employeeCode: string;
   userRole: string;
   id: string;
   inviteStatus: string;
-  cityName: any;
-  profilePic: any;
-  address: any;
-  email: any;
+  reportingManagerId: string;
+  cityName: string;
+  address: string;
+  email: string;
   customerGroups: any[];
-  createdDate: string;
-  updatedDate: string;
+  userType: string;
+  createdDate: Date;
+  updatedDate: Date;
   senderWorkspace: InviteSenderWorkspace;
 }
 
