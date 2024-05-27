@@ -9,7 +9,6 @@ import {
   OtpVerifyScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
-import _ from 'lodash';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 type AuthStackProps = {};

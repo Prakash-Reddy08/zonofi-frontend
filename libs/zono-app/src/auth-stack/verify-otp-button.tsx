@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   authenticate,
@@ -6,9 +6,14 @@ import {
   getCustomerInvite,
   getEmailOtp,
   getOtp,
+  getUserData,
   store,
+  updateUser,
+  useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -44,7 +49,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
 
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [acceptTeamInvite, acceptTeamInviteResponse] =
+    useAcceptTeamInviteMutation();
+
   const customerInvite = useAppSelector(getCustomerInvite);
+  const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
 
   const clearOtp = () => {
@@ -148,22 +160,28 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   }, [verifyUserResponse]);
 
   React.useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
+    if (
+      !(
+        workspaces.isFetching ||
+        workspaces.isLoading ||
+        workspaces.isUninitialized
+      ) &&
+      workspaces.isSuccess &&
+      workspaces.data
+    ) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const isCfa =
-          verifyUserResponse.data.inviteUserType === InviteUserType.CFA;
+        const isCfa = user.inviteUserType === InviteUserType.CFA;
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
-        const isSalesGuy =
-          verifyUserResponse.data.inviteUserType === InviteUserType.SALES;
+        const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
 
         if (isSalesGuy) {
           // to store data related to sale's assigned cutomers in redux for home screen charts
           fetchAllAssignedCustomer({
-            teamMemberId: verifyUserResponse.data.inviteId,
-            workspaceId: verifyUserResponse.data.workspaceId,
+            teamMemberId: user.inviteId,
+            workspaceId: workspace.id,
           });
         }
 
@@ -180,9 +198,35 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             dispatch(authenticate());
           }
         }
+      } else {
+        fetchTeamInvite().then(({ data: response }) => {
+          if (!_.isEmpty(response)) {
+            const invite = response[0];
+            acceptTeamInvite(invite?.id);
+            dispatch(
+              updateUser({
+                ...user,
+                firstName: invite?.name,
+                inviteUserType: invite?.userType,
+                newUser: true,
+              })
+            );
+          } else {
+            fetchPrincipalInvite();
+          }
+        });
       }
     }
   }, [workspaces]);
+
+  useEffect(() => {
+    if (acceptTeamInviteResponse?.isSuccess) {
+      if (acceptTeamInviteResponse?.data?.success) {
+        fetchWorkspaces();
+      }
+    }
+  }, [acceptTeamInviteResponse]);
+
   return (
     <GradientButton
       onPress={onSubmit}
