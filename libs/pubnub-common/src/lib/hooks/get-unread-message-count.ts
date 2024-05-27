@@ -26,7 +26,7 @@ export const useGetUnreadMessageCount = (
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
   const fetchAllMemberShips = useCallback(
-    async (workspaceId) => {
+    async (workspaceId: string) => {
       try {
         let hasNextPage = true;
         const exceptInbound = `channel.id != "${uuidRef?.current}_inbound_v1"`;
@@ -51,13 +51,14 @@ export const useGetUnreadMessageCount = (
                   item['custom']['last_message_time_token'] || '0'
                 );
                 const channelCustom = (item?.channel as any)?.['custom'] || {};
-                const channelType = ['issuethread', 'customerthread'].includes(
-                  channelCustom['type']
-                )
-                  ? (ChannelTypeEnum.THREAD as string)
-                  : channelCustom['title'] === 'zo.ai'
-                  ? 'zo.ai'
-                  : '';
+                const channelType =
+                  channelCustom['title'] === 'zo.ai'
+                    ? ChannelTypeEnum.ZOAI
+                    : channelCustom['type'] === 'issuethread'
+                    ? ChannelTypeEnum.ISSUETHREAD
+                    : channelCustom['type'] === 'customerthread'
+                    ? ChannelTypeEnum.CUSTOMERTHREAD
+                    : '';
 
                 newChannelMetaData[channelId] = {
                   type: channelType,

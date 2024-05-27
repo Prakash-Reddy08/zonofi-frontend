@@ -6,40 +6,28 @@ import {
   getCustomerInvite,
   getEmailOtp,
   getOtp,
+  getUserData,
   store,
+  updateUser,
+  useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AnimatedTextInputRef,
   AuthErrorState,
   AuthState,
-  InputKeyboardType,
   InviteUserType,
 } from '../types';
 import _ from 'lodash';
 import {
-  AnimatedTextInput,
-  BottomSheetModalWrapper,
-  CustomText,
   GradientButton,
-  PrincipleInfoModal,
 } from '../common';
-import { colors, globalStyles } from '../styles';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  Keyboard,
-  ScrollView,
-} from 'react-native';
-import { PNGS, SVGS } from '../assets';
-import Icon from 'react-native-easy-icon';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { colors } from '../styles';
+
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -68,10 +56,15 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
 
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
-  const customerInvite = useAppSelector(getCustomerInvite);
-  const customerInviteIsMobile = customerInvite?.isMobile ?? true;
+  const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [acceptTeamInvite, acceptTeamInviteResponse] =
+    useAcceptTeamInviteMutation();
 
-  const principleInviteRef = React.useRef<BottomSheetModal>(null);
+  const customerInvite = useAppSelector(getCustomerInvite);
+  const user = useAppSelector(getUserData);
+  const customerInviteIsMobile = customerInvite?.isMobile ?? true;
 
   const clearOtp = () => {
     setAuthState({ ...authState, otp: '' });
@@ -174,22 +167,28 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   }, [verifyUserResponse]);
 
   React.useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
+    if (
+      !(
+        workspaces.isFetching ||
+        workspaces.isLoading ||
+        workspaces.isUninitialized
+      ) &&
+      workspaces.isSuccess &&
+      workspaces.data
+    ) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const isCfa =
-          verifyUserResponse.data.inviteUserType === InviteUserType.CFA;
+        const isCfa = user.inviteUserType === InviteUserType.CFA;
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
-        const isSalesGuy =
-          verifyUserResponse.data.inviteUserType === InviteUserType.SALES;
+        const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
 
         if (isSalesGuy) {
           // to store data related to sale's assigned cutomers in redux for home screen charts
           fetchAllAssignedCustomer({
-            teamMemberId: verifyUserResponse.data.inviteId,
-            workspaceId: verifyUserResponse.data.workspaceId,
+            teamMemberId: user.inviteId,
+            workspaceId: workspace.id,
           });
         }
 
@@ -206,43 +205,34 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             dispatch(authenticate());
           }
         }
-      } else if (_.isEmpty(workspaces.data)) {
-        navigation.navigate(ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN);
-        // principleInviteRef.current?.present();
+      } else {
+        fetchTeamInvite().then(({ data: response }) => {
+          if (!_.isEmpty(response)) {
+            const invite = response[0];
+            acceptTeamInvite(invite?.id);
+            dispatch(
+              updateUser({
+                ...user,
+                firstName: invite?.name,
+                inviteUserType: invite?.userType,
+                newUser: true,
+              })
+            );
+          } else {
+            fetchPrincipalInvite();
+          }
+        });
       }
     }
   }, [workspaces]);
 
   useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      () => {
-        setKeyboardSelected(true);
+    if (acceptTeamInviteResponse?.isSuccess) {
+      if (acceptTeamInviteResponse?.data?.success) {
+        fetchWorkspaces();
       }
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
-      () => {
-        setKeyboardSelected(false);
-      }
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, []);
-
-  const snapPoints = React.useMemo(() => ['75%'], []);
-  const aftersnapPoints = React.useMemo(() => ['100%'], []);
-  const [inputText, setInputText] = React.useState('');
-  const inputRef = React.useRef<AnimatedTextInputRef>();
-  const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
-  const [keyboardSelected, setKeyboardSelected] = React.useState(false);
-
-  const handleKeyboardDidShow = () => {
-    scrollViewRef.current?.scrollToEnd(true);
-  };
+    }
+  }, [acceptTeamInviteResponse]);
 
   return (
     <>
@@ -253,187 +243,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         disabled={error?.disabled}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
       />
-
-      <BottomSheetModalWrapper
-        ref={principleInviteRef}
-        snapPoints={keyboardSelected ? aftersnapPoints : snapPoints}
-        enablePanDownToClose={false}
-        onBackdropPress={() => principleInviteRef.current?.close()}
-        handleStyle={[
-          globalStyles.borderRdTop16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-        handleIndicatorStyle={{ width: 0 }}
-      >
-        <KeyboardAwareScrollView
-          ref={scrollViewRef}
-          onKeyboardDidShow={handleKeyboardDidShow}
-          keyboardShouldPersistTaps={'handled'}
-          enableOnAndroid={true}
-        >
-          <BottomSheetView style={[globalStyles.flex1]}>
-            <View
-              style={[
-                globalStyles.flex1,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.pH20,
-                ]}
-              >
-                <View
-                  style={[
-                    globalStyles.flex1,
-                    globalStyles.alignItemsCenter,
-                    globalStyles.mL20,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold18,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {Strings.CONECT_SELLER}
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  onPress={() => principleInviteRef.current?.close()}
-                >
-                  <Icon
-                    type="antdesign"
-                    name="close"
-                    color={'#808285'}
-                    size={28}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={[globalStyles.pH60, globalStyles.mT4]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular14,
-                    {
-                      color: colors['lightTheme'].darkGrey,
-                      textAlign: 'center',
-                    },
-                  ]}
-                >
-                  {Strings.NEW_CONNECTION_REQUEST}
-                </Text>
-              </View>
-
-              <View
-                style={[
-                  globalStyles.width100,
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.pV16,
-                  globalStyles.mV23,
-                  { backgroundColor: colors['lightTheme'].silverGray },
-                ]}
-              >
-                <SVGS.HorizontalLogo height={30} width={88} />
-                <View
-                  style={{
-                    alignItems: 'center',
-                    width: 1,
-                    height: 30,
-                    backgroundColor: '#DFE0E0',
-                    marginHorizontal: 12,
-                  }}
-                />
-                <Image
-                  source={PNGS.PrincipleDemo}
-                  style={{ width: 88, height: 36 }}
-                />
-              </View>
-              <View style={[globalStyles.pH28]}>
-                <CustomText
-                  titleText={Strings.CUSTOMER_CODE}
-                  valueText={'SSPL338482944'}
-                />
-                <CustomText
-                  titleText={Strings.FIRST_NAME}
-                  valueText={'Suruchi Foods'}
-                />
-                <CustomText
-                  titleText={Strings.CONNECT_NOW}
-                  valueText={'Ankit Kumar'}
-                />
-                <CustomText
-                  titleText={Strings.MOBILE_NUMBER}
-                  valueText={'+91 83432 48234'}
-                />
-              </View>
-
-              <AnimatedTextInput
-                ref={inputRef}
-                value={''}
-                label={Strings.GST_OPTIONAL}
-                onChangeText={(text) => {}}
-                onValidate={(valid) => {}}
-                maxLength={16}
-                prefix={''}
-                containerStyle={[
-                  globalStyles.width86,
-                  globalStyles.mB8,
-                  { alignSelf: 'center' },
-                ]}
-                setInputText={setInputText}
-                keyboardType={InputKeyboardType.EMAIL}
-                disabled={error?.disabled}
-              />
-
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  globalStyles.mV16,
-                  {
-                    color: colors['lightTheme'].darkGrey,
-                    textAlign: 'center',
-                  },
-                ]}
-              >
-                {Strings.CLICK_TO_AGREE}
-              </Text>
-
-              <GradientButton
-                onPress={() => {}}
-                text={'Connect Now'}
-                isLoading={false}
-                gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
-                )}
-                containerStyle={[
-                  globalStyles.borderRd10,
-                  globalStyles.pV16,
-                  globalStyles.alCentJcCenter,
-                  globalStyles.mH16,
-                ]}
-              />
-
-              <TouchableOpacity>
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.mV14,
-                    {
-                      color: colors['lightTheme'].brandiesBlue,
-                      textAlign: 'center',
-                      textDecorationLine: 'underline',
-                    },
-                  ]}
-                >
-                  {Strings.LET_ME}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </BottomSheetView>
-        </KeyboardAwareScrollView>
-      </BottomSheetModalWrapper>
     </>
   );
 };

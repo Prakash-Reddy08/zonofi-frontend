@@ -3,8 +3,11 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import {
+  ListInputItem,
+  StringInputItem,
   dispatch,
   getAppliedFilters,
+  isInitialSort,
   updateAppliedFilters,
   updateInitialSortField,
   updateListInputItem,
@@ -19,8 +22,7 @@ import {
   SortField,
   SortFilters,
 } from '../constants';
-import { AppName, ListInputItem, StringInputItem } from '../types';
-import { isInitialSort } from '../helpers';
+import { AppName } from '../types';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import UltimateConfig from 'react-native-ultimate-config';
 

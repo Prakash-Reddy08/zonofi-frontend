@@ -43,7 +43,7 @@ export const workspaceApi = Api.injectEndpoints({
               });
               const workspaceData: InputItem[] = workspace?.principal?.map(
                 (principal) => ({
-                  id: principal?.id,
+                  id: principal?.principalWorkspaceId,
                   value: principal?.spaceName,
                   selected: false,
                   eitherOr: true,

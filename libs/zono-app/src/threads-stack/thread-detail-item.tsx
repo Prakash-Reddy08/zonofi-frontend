@@ -32,6 +32,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.flexRow,
           globalStyles.alignItemsCenter,
           globalStyles.gap12,
+          globalStyles.flex80Percent,
         ]}
       >
         {props?.leftIcon}
