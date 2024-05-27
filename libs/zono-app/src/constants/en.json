@@ -118,6 +118,7 @@
   "SUMMR_SALE": "Summer Sale",
   "END_SEASON_SALE": "End Season Sale",
   "PTR": "PTR",
+  "PTR_COLON": "PTR:",
   "MRP": "MRP",
   "SCHEMES": "Schemes",
   "BUY_X_GET_Y_PERCENT_OFF": "Buy X Qty, Y% off",
@@ -284,6 +285,7 @@
   "RETURN_BATCHES": "Return Batches",
   "LINE_SEPARATOR": "|",
   "DOT_SEPARATOR": "·",
+  "DOT_SEPERATOR_M": "•",
   "RETURN_QTY": "Return Qty",
   "EXPIRY_DATE": "Expiry Date",
   "CFA_TYPE": "CFA Type",
@@ -683,5 +685,11 @@
   "REMOVE_THREAD": "Remove from Thread",
   "REMOVE": "Remove",
   "FROM": "from",
-  "THREAD": "thread"
+  "THREAD": "thread",
+  "MESSAGE": "Message",
+  "MAKE_A_CALL": "Make a call",
+  "NEW_PRODUCTS_LAUNCH": "NEW PRODUCTS LAUNCH",
+  "UPGRADE": "Upgrade",
+  "YOUR_ACCOUNT_TO": "your account to",
+  "PRO": "Pro"
 }

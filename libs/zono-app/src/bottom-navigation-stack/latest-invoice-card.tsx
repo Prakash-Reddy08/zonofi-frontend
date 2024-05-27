@@ -109,7 +109,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               <SVGS.LatestInvoice />
               <View>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
+                  style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}
                 >
                   {invoiceItem?.docNumber
                     ? invoiceItem?.docNumber

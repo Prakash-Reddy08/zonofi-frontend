@@ -307,7 +307,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           )}
           <TouchableOpacity
             style={[
-              globalStyles.pH16,
+              globalStyles.pH18,
               globalStyles.pV8,
               globalStyles.borderRd16,
               { backgroundColor: colors['lightTheme'].black },

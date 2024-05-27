@@ -171,11 +171,17 @@ const common = {
   breeze: '#B6D4FF',
   verdelite: '#986600',
   silverGray: '#F7F8F9',
-  grayishblue:'#DCDFE4',
+  grayishblue: '#DCDFE4',
   champagne: '#FFF3DC',
   amber: '#B27800',
   alabaster: '#F1EFE6',
-  mosh: '#A38E4E'
+  mosh: '#A38E4E',
+  indigo: '#5100C6',
+  paleLime: '#E7FFAF',
+  lightPink: '#FFE0E0',
+  roseWood: '#E27B7B',
+  lavenderBlush: '#F9D8FF',
+  eerieBlack: '#231F20'
 };
 
 const zonoDigitalColors = {
