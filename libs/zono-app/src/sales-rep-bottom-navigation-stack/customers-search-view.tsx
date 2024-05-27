@@ -55,6 +55,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
         recentSearchType={RecentSearchTypes.CUTOMERS}
         searchedResponseItems={response.data?.data}
         isLoading={response.isLoading}
+        recordsFound={response?.data?.data?.length}
         searchListElement={(item: CustomerAssignedDetail, index) => (
           <View
             key={index}
