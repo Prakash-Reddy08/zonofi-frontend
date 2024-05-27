@@ -30,6 +30,7 @@ import { ChannelItem } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { WhatsAppChannel } from './whatsapp-channel';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -171,63 +172,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
-
-        <Collapse
-          in={!collapseChannel}
-          timeout="auto"
-          unmountOnExit
-          style={{
-            width: '100%',
-          }}
-        >
-          <ListItemButton onClick={() => {}}>
-            <ListItemIcon style={{ display: 'flex', alignItems: 'center' }}>
-              <Icon
-                name={'caretright'}
-                style={{ marginRight: 8 }}
-                size={8}
-                color={colors.grey.color}
-                type="antdesign"
-              />
-              <img src={SHARED_SVGS.WhatsAppIcon} width={20} height={20} />
-            </ListItemIcon>
-            <div
-              style={{ ...theme.fontConfig.bold }}
-              className="comms-font-size-regular"
-            >
-              WhatsApp
-            </div>
-          </ListItemButton>
-          <Collapse in={true} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              <ListItemButton
-                sx={{
-                  pl: 4,
-                }}
-                onClick={props.onSyncWhatsAppGroups}
-              >
-                <ListItemIcon style={{ marginRight: 8 }}>
-                  <COMMS_SVGS.AddButton
-                    className={`options-icon`}
-                    style={{ cursor: 'pointer', color: theme.secondary }}
-                    width={20}
-                    height={20}
-                  />
-                </ListItemIcon>
-                <ListItemText
-                  disableTypography={true}
-                  style={{
-                    ...theme.fontConfig.regular,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                  primary={'Sync Your Groups'}
-                  className="comms-font-size-regular"
-                />
-              </ListItemButton>
-            </List>
-          </Collapse>
-        </Collapse>
+        <WhatsAppChannel onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups} />
         <Collapse
           in={!collapseChannel}
           timeout="auto"
