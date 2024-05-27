@@ -13,12 +13,13 @@ import {
   getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
-import React, { useEffect, useMemo } from 'react';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
   ListInputItemOptions,
+  clearAppliedFilter,
   dispatch,
   getAllThreads,
   getAppliedFilters,
@@ -55,6 +56,9 @@ export const ThreadsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const principalWorkspaceIds = workspace.principal.map(
+    (x) => x.principalWorkspaceId
+  );
   const firmNameWithLabel = React.useMemo(() => {
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
@@ -73,7 +77,7 @@ export const ThreadsScreen: React.FC<
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    isSalesRoleEnabled ? workspace.id : ''
+    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
   );
 
   const unreadFilter = useMemo(
@@ -151,16 +155,27 @@ export const ThreadsScreen: React.FC<
   );
 
   const stickyHeaderIndices = [0, customerThreads.length + 1];
-  const distributorThreadListData = [
-    {
-      title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-      data: customerThreads,
-    },
-    {
-      title: `${issueThreads.length} ${Strings.THREADS}`,
-      data: issueThreads,
-    },
-  ];
+  const distributorThreadListData = useMemo(
+    () => [
+      {
+        title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+        data: customerThreads,
+      },
+      {
+        title: `${issueThreads.length} ${Strings.THREADS}`,
+        data: issueThreads,
+      },
+    ],
+    [customerThreads, issueThreads]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <View
