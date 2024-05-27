@@ -66,33 +66,28 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
     <>
       <View
         style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.flexRowAlCenterJcCenter,
           globalStyles.alignItemsCenter,
-          globalStyles.pH16,
-          globalStyles.pB20,
-          { width: ACTUAL_WIDTH },
+          globalStyles.pB10,
         ]}
       >
-        <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
-          <View
-            style={[globalStyles.flexRowAlCenter, { width: ACTUAL_WIDTH / 2 }]}
-          >
+        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mR8]}>
             <Text
               style={[
-                globalStyles.poppinRegular14,
+                globalStyles.ttHovesRegular10,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
               {`${Strings.NET_ORD_VAL}: `}
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
-                  globalStyles.pL8,
+                  globalStyles.ttHovesDemiBold10,
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
                 {netOrderValue[0]}
-                <Text style={[globalStyles.poppinSemiBold10]}>
+                <Text style={[globalStyles.ttHovesDemiBold10]}>
                   {netOrderValue[1] ? `.${netOrderValue[1]}` : Strings.DECIMAL}
                 </Text>
               </Text>
@@ -102,22 +97,20 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             animatedRef={animatedRef}
             height={height}
             open={open}
-            touchableStyle={[globalStyles.flexRowAlCenter]}
+            touchableStyle={[globalStyles.flexRowAlCenter, globalStyles.mB3]}
             sideEffects={() => {
               setMore(!more);
             }}
           >
             <Text
               style={[
-                globalStyles.poppinSemiBold12,
+                globalStyles.ttHovesMedium10,
                 {
                   color: colors['lightTheme'].textFour,
-                  textDecorationLine: 'underline',
-                  textDecorationColor: colors['lightTheme'].textFour,
                 },
               ]}
             >
-              {more ? Strings.VIEW_DETS : Strings.HIDE_DETS}
+              {`·  ${Strings.VIEW_BREAKUP}`}
             </Text>
             <Animated.View style={[animatedStyle.icon, globalStyles.mL2]}>
               <Icon
@@ -133,12 +126,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             </Animated.View>
           </AccordionTouchable>
         </View>
-        <View>
-          <CheckoutButton onPress={onPress} />
-        </View>
       </View>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
-        <View style={[globalStyles.pH12, globalStyles.pB10]}>
+        <View style={[globalStyles.pH12, globalStyles.pB2]}>
           <Divider style={[globalStyles.divider, globalStyles.mV5]} />
           <LedgerEntry
             amount={getFormattedAmount(legderData.totalOrderValue)}
@@ -181,6 +171,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           />
         </View>
       </AccordionT>
+      <View style={[globalStyles.pB10, globalStyles.flexRowAlCenterJcCenter]}>
+        <CheckoutButton onPress={onPress} />
+      </View>
     </>
   );
 };
@@ -212,17 +205,17 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       containerStyle={[
         UltimateConfig.APP === AppName.PHARMCONNECT
           ? globalStyles.pV20
-          : globalStyles.pV12,
+          : globalStyles.pV16,
         globalStyles.mL4,
         UltimateConfig.APP === AppName.PHARMCONNECT
           ? globalStyles.borderRd8
-          : globalStyles.borderRd50,
+          : globalStyles.borderRd10,
         globalStyles.alignItemsCenter,
         {
-          width: ACTUAL_WIDTH / 2.5,
+          width: ACTUAL_WIDTH * 0.95,
         },
       ]}
-      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+      gradientColor={Object.values(colors['lightTheme'].shadowGreenGradient)}
       textStyle={[
         globalStyles.poppinBold16,
         globalStyles.textAlignCenter,
