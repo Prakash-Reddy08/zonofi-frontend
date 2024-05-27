@@ -1,6 +1,7 @@
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
+  InputItem,
   ListInputItemOptions,
   Operator,
   StringInputItemOptions,
@@ -9,11 +10,23 @@ import {
   addOperationInputItem,
   addStringInputItems,
   dispatch,
+  getWorkspace,
   updateInitialSortField,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
 
 export const useSmartFilter = () => {
+  const workspace = useAppSelector(getWorkspace);
+  const linkedWorkspaceData: InputItem[] = workspace?.principal?.map(
+    (principal) => ({
+      id: principal?.principalWorkspaceId,
+      value: principal?.spaceName,
+      selected: false,
+      eitherOr: true,
+    })
+  );
+
   const initializeListInputItemOptions = (
     listInputItemOptions: ListInputItemOptions[]
   ) => {
@@ -24,6 +37,7 @@ export const useSmartFilter = () => {
 
     // Object literals to store repetitive data using the enum values as keys
     const statusOptions = {
+      [ListInputItemOptions.principal]: linkedWorkspaceData,
       [ListInputItemOptions.status]: [
         { id: 'P', value: 'Success' },
         { id: 'F', value: 'Failed' },

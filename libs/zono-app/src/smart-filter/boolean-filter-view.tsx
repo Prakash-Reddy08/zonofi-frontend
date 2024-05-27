@@ -20,6 +20,7 @@ export const BooleanFilterView: React.FC<BooleanFilterViewProps> = ({
             globalStyles.ttHovesDemiBold10,
             globalStyles.letterSpaceOneAndtwoTenth,
             { color: colors['lightTheme'].textPrimary },
+            globalStyles.mB8,
           ]}
         >
           {Strings.FILTER_BY_ACTIONS.toUpperCase()}
