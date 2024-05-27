@@ -2,13 +2,21 @@ import React, { useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
+  TeamMember,
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  Button,
+  CustomPopUp,
+  SHARED_SVGS,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 
 import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -16,6 +24,7 @@ import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
+import { TextField } from '@mui/material';
 
 interface threadListItemProps {
   userType: string;
@@ -49,15 +58,72 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const uuid = useAppSelector(getUserData).id;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { id, emojiId, ownerId, customers, teamMembers } = channel;
+  const [fetchTeamMember, teamMemberResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+    const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
+    TeamMember[]
+  >([]);  
 
   const [popup, setPopup] = useState({
     id: '',
     open: false,
   });
+  const [searchInput, setSearchInput] = useState('');
+
+  const [createPopup, setCreatePopup] = useState(false);
 
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
+
+  React.useEffect(() => {
+    if (userType === 'customer') {
+      fetchTeamMember({
+        workspaceId: workspaceId,
+        includeInactive: false,
+        includePendingInvites: false,
+      });
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (teamMemberResponse?.isSuccess) {
+      const data = teamMemberResponse?.data?.filter(
+        (i) => i?.userId !== uuid
+      );
+      setFilteredTeamMembers(data);
+    }
+  }, [teamMemberResponse?.isSuccess]);
+
+
+  React.useEffect(() => {
+
+      if (searchInput && searchInput?.length > 0) {
+        const data = teamMemberResponse?.data?.filter(
+          (i) => i?.userId !== uuid
+        );
+        const filteredList = searchInput
+          ? data?.filter(
+              (x) =>
+                x.name
+                  .toLowerCase()
+                  .includes(searchInput.toLowerCase().replace(' ', '')) ||
+                x.mobile
+                  .toLowerCase()
+                  .includes(searchInput.toLowerCase().replace(' ', ''))
+            )
+          : data;
+        setFilteredTeamMembers(filteredList ?? []);
+      } else {
+        const data =
+          teamMemberResponse?.data?.filter((i) => i?.userId !== uuid) || [];
+        setFilteredTeamMembers(data ?? []);
+      }
+
+  }, [searchInput]);
+
+
+
   const actions = [
     {
       icon: SHARED_SVGS.Info,
@@ -75,6 +141,134 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       action: () => {},
     },
   ];
+  const isButtonEnabled = true;
+  const createTeamMemberPopup = () => (
+    <CustomPopUp
+      open={createPopup}
+      onOpen={() => setCreatePopup(true)}
+      onClose={() => setCreatePopup(false)}
+      icon={
+        <div
+          style={{
+            ...globalStyles.flexRowAlCenter,
+            ...globalStyles.displayFlex,
+            cursor: 'pointer',
+          }}
+        >
+          <div className="add-button-container">
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                ...{ fontSize: 28, marginTop: -5 },
+              }}
+              className="comms-font-size-large add-button-text"
+            >
+              +
+            </div>
+          </div>
+          <p
+            style={theme.fontConfig.medium}
+            className="comms-font-size-medium add-button-text"
+          >
+            Add members
+          </p>
+        </div>
+      }
+      iconStyles={{
+        padding: 10,
+        marginHorizontal: 2,
+        marginVertical: 4,
+        fontFamily: theme.fontConfig.bold.fontFamily,
+        color: colors.steelBlue.color,
+        cursor: 'pointer',
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        borderRadius: 4,
+        backgroundColor: 'inherit',
+      }}
+      event="click"
+      arrow={false}
+      position={['bottom left', 'bottom right']}
+      content={
+        <div
+          className="create-modal-container"
+          style={{
+            borderColor: colors.chineseWhite.primary,
+          }}
+        >
+          <div
+            style={theme.fontConfig.medium}
+            className="comms-font-size-medium add-button-text"
+          >
+            Add Team Member
+          </div>
+          <div style={{ marginBottom: 16 }}>
+            <TextField
+              variant="outlined"
+              inputProps={{
+                style: { fontSize: 13 },
+                maxLength: 100,
+              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+              }}
+              label={''}
+              id={'team-member'}
+              key={'team-member'}
+              placeholder={'Search Team Member'}
+              required={false}
+              onChange={(e) => setSearchInput(e?.target?.value)}
+              value={searchInput}
+              disabled={false}
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                borderRadius: 6,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              error={false}
+              helperText={null}
+            />
+          </div>
+
+          {}
+
+          <div className="add-member-button-container">
+            <Button
+              variant={'gradient'}
+              text={'Add'}
+              onPress={() => {}}
+              disabled={!isButtonEnabled}
+              style={{
+                borderRadius: 6,
+                height: 42,
+                width: 364,
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginHorizontal: 12,
+              }}
+              gradientColors={
+                isButtonEnabled
+                  ? Object.values(theme.gradientButton)
+                  : ['#999', '#999']
+              }
+              textStyle={{
+                ...fontConfig.default.semiBold,
+                color: colors.white.color,
+                fontSize: 16,
+                textAlign: 'center',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            />
+          </div>
+        </div>
+      }
+    />
+  );
 
   const getListItem = (icon: any, text: string, action: () => void) => {
     return (
@@ -206,7 +400,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     }}
                     className="comms-font-size-regular"
                   >
-                    {action.text}
+                    {action?.text}
                   </p>
                 </div>
               );
@@ -313,34 +507,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
       {customer?.inviteId === channel?.customerId && (
         <div className="thread-list-item-container">
-          <div className="thread-list-item">
-            <div
-              style={{
-                ...globalStyles.flexRowAlCenter,
-                ...globalStyles.displayFlex,
-                cursor: 'pointer',
-              }}
-              onClick={() => {}}
-            >
-              <div className="add-button-container">
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    ...{ fontSize: 28, marginTop: -5 },
-                  }}
-                  className="comms-font-size-large add-button-text"
-                >
-                  +
-                </div>
-              </div>
-              <p
-                style={theme.fontConfig.medium}
-                className="comms-font-size-medium add-button-text"
-              >
-                Add members
-              </p>
-            </div>
-          </div>
+          <div className="thread-list-item">{createTeamMemberPopup()}</div>
           <div className="hr-line" />
           <div className="thread-list-item">
             <div
