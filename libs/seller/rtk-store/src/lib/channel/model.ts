@@ -259,7 +259,7 @@ export interface PreviewWhatsAppSyncResponse {
 export interface PreviewWhatsAppSyncGroup {
   name: string;
   customers?: PreviewWhatsAppSyncCustomer[];
-  members?: any[];
+  members?: PreviewWhatsAppSyncMember[];
 }
 
 export interface PreviewWhatsAppSyncCustomer {
@@ -270,13 +270,14 @@ export interface PreviewWhatsAppSyncCustomer {
 
 export interface CheckWhatsAppSyncStatusRequest {
   groupName: string;
-  sellerPhoneNumber: string;
-  sellerName: string;
   sellerWorkspaceId: string;
-  members: CheckWhatsAppSyncStatusRequestMember[];
+  members?: PreviewWhatsAppSyncMember[];
+  customers?: PreviewWhatsAppSyncCustomer[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
 }
 
-export interface CheckWhatsAppSyncStatusRequestMember {
+export interface PreviewWhatsAppSyncMember {
   mobile: string;
   name: string;
 }

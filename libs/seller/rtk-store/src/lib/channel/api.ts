@@ -459,4 +459,6 @@ export const {
   useForwardToCustomerMutation,
   useLogZoAIActionsMutation,
   useLazyPreviewWhatsAppSyncQuery,
+  useCheckWhatsAppSyncStatusMutation,
+  useSyncWhatsAppGroupsMutation,
 } = communicationApi;
