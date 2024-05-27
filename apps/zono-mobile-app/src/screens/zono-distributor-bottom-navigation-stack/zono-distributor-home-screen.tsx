@@ -229,7 +229,7 @@ export const ZonoDistributorHomeScreen: React.FC<
               renderItem={({ item: campaign, index }) => (
                 <View style={[
                   globalStyles.alCentJcCenter, {
-                    width: width - 47,
+                    width: width - 60,
                     height: imageContainerHeight
                   }]}>
                   <TouchableOpacity
