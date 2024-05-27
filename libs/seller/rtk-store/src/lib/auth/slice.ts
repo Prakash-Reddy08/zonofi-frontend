@@ -1,7 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import _ from 'lodash';
 import moment from 'moment';
-import { userApi, useTrackEventMutation } from './api';
+import { userApi } from './api';
 import {
   SendOTPResponse,
   UserTokens,
@@ -9,9 +8,8 @@ import {
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
-  TrackEventType,
 } from './model';
-import { dispatch, RootState } from '../root';
+import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';

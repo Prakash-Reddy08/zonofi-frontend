@@ -13,6 +13,7 @@ export enum DevicePlatform {
 }
 
 export interface User {
+  newUser?: boolean;
   teamInviteId?: string;
   mobile: string;
   firstName: string;
