@@ -739,6 +739,9 @@ export const globalStyles = StyleSheet.create({
   gap8: {
     gap: 8,
   },
+  gap10: {
+    gap: 10,
+  },
   gap12: {
     gap: 12,
   },
@@ -1059,6 +1062,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesRegular,
   },
+  ttHovesRegular18: {
+    fontSize: 18,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesMedium8: {
     fontSize: 8,
     ...fonts.ttHovesMedium,
@@ -1348,7 +1355,7 @@ export const globalStyles = StyleSheet.create({
   forwardMessageThreadView: {
     flex: 1,
     borderRadius: 10,
-    overflow: 'hidden'
+    overflow: 'hidden',
   },
   centerItem: {
     flex: 1,
@@ -1356,13 +1363,13 @@ export const globalStyles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0
+    bottom: 0,
   },
   removeThreadButton: {
     width: 174,
     height: 50,
     borderRadius: 16,
     alignItems: 'center',
-    justifyContent: 'center'
-  }
+    justifyContent: 'center',
+  },
 });

@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   text: {
-    color: '#091E42',
+    color: colors['lightTheme'].primaryTextBlack,
     marginLeft: 10,
     fontSize: 16,
   },

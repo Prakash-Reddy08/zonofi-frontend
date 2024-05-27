@@ -7,12 +7,11 @@ import {
   Text,
   View,
   FlatList,
-  useWindowDimensions
+  useWindowDimensions,
 } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
-  CumulativeProductDetails,
   FeedsModal,
   NewProductCard,
   SVGS,
@@ -25,7 +24,6 @@ import {
 } from '@zonofi/zono-app';
 import {
   EntityType,
-  PoListOrderResponse,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
@@ -40,6 +38,7 @@ import {
   Product,
   useGetAllProductsMutation,
   store,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -54,6 +53,8 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
+  const [getPrincipalProfile, principalProfileResponse] =
+    useLazyGetDocumentsQuery();
   const { width } = useWindowDimensions();
   const flatListRef = React.useRef(null);
   const scrollInterval = React.useRef(null);
@@ -161,10 +162,17 @@ export const ZonoDistributorHomeScreen: React.FC<
   }, [campaignsRes]);
 
   React.useEffect(() => {
-    if (!campaignsRes.isError && !campaignsRes.isFetching && campaigns.length > 1) {
+    if (
+      !campaignsRes.isError &&
+      !campaignsRes.isFetching &&
+      campaigns.length > 1
+    ) {
       scrollInterval.current = setInterval(() => {
         scrollIndex.current = (scrollIndex.current + 1) % campaigns.length;
-        flatListRef.current.scrollToIndex({ index: scrollIndex.current, animated: true });
+        flatListRef.current.scrollToIndex({
+          index: scrollIndex.current,
+          animated: true,
+        });
       }, 3000);
 
       return () => clearInterval(scrollInterval.current);
@@ -172,20 +180,28 @@ export const ZonoDistributorHomeScreen: React.FC<
   }, [campaignsRes, campaigns]);
 
   const renderDots = () => (
-    <View style={[
-      globalStyles.posAbsolute,
-      globalStyles.width100,
-      globalStyles.flexColAlCenterJcCenter,
-      globalStyles.posBottom12
-    ]}>
+    <View
+      style={[
+        globalStyles.posAbsolute,
+        globalStyles.width100,
+        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.posBottom12,
+      ]}
+    >
       <View style={[globalStyles.flexRow]}>
         {campaigns.map((_, index) => (
           <View
             key={index}
-            style={[globalStyles.dotStyle, {
-              width: currentIndex === index ? 18 : 7,
-              backgroundColor: currentIndex === index ? colors['lightTheme'].white : colors['lightTheme'].slategray
-            }]}
+            style={[
+              globalStyles.dotStyle,
+              {
+                width: currentIndex === index ? 18 : 7,
+                backgroundColor:
+                  currentIndex === index
+                    ? colors['lightTheme'].white
+                    : colors['lightTheme'].slategray,
+              },
+            ]}
           />
         ))}
       </View>
@@ -217,28 +233,42 @@ export const ZonoDistributorHomeScreen: React.FC<
         ]}
       >
         {isShowCampaign && (
-          <View style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}>
+          <View
+            style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}
+          >
             <FlatList
               ref={flatListRef}
               horizontal
               bounces={false}
               pagingEnabled
-              data={campaignsRes.isError || campaignsRes.isFetching ? Array(2).fill(0) : campaigns}
+              data={
+                campaignsRes.isError || campaignsRes.isFetching
+                  ? Array(2).fill(0)
+                  : campaigns
+              }
               keyExtractor={(item, index) => index.toString()}
               showsHorizontalScrollIndicator={false}
               renderItem={({ item: campaign, index }) => (
-                <View style={[
-                  globalStyles.alCentJcCenter, {
-                    width: width - 47,
-                    height: imageContainerHeight
-                  }]}>
+                <View
+                  style={[
+                    globalStyles.alCentJcCenter,
+                    {
+                      width: width - 47,
+                      height: imageContainerHeight,
+                    },
+                  ]}
+                >
                   <TouchableOpacity
                     key={index}
                     activeOpacity={1}
                     onPress={() => {
                       handleCampaign(campaign);
                     }}
-                    disabled={campaignsRes.isError || campaignsRes.isFetching ? true : false}
+                    disabled={
+                      campaignsRes.isError || campaignsRes.isFetching
+                        ? true
+                        : false
+                    }
                     style={globalStyles.swiperStyle}
                   >
                     {campaignsRes.isError || campaignsRes.isFetching ? (
@@ -276,7 +306,9 @@ export const ZonoDistributorHomeScreen: React.FC<
               )}
               onScroll={(e) => {
                 const contentOffsetX = e.nativeEvent.contentOffset.x;
-                const currentIndex = Math.round(contentOffsetX / IMAGE_DIMENTION);
+                const currentIndex = Math.round(
+                  contentOffsetX / IMAGE_DIMENTION
+                );
                 setCurrentIndex(currentIndex);
               }}
             />
@@ -292,7 +324,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                 isShowCampaign && globalStyles.mT16,
                 fonts.ttHovesDemiBold,
                 {
-                  color: '#091E42',
+                  color: colors['lightTheme'].primaryTextBlack,
                   lineHeight: 18,
                   letterSpacing: 1.2,
                   fontSize: 10,
@@ -309,26 +341,26 @@ export const ZonoDistributorHomeScreen: React.FC<
             >
               {allProductsRes.isLoading
                 ? Array(5)
-                  .fill(0)
-                  .map((_, index) => (
-                    <Skeleton
-                      key={index}
-                      width={IMAGE_DIMENTION * 0.4}
-                      height={IMAGE_DIMENTION * 0.5}
-                      style={[
-                        globalStyles.borderRd16,
-                        {
-                          backgroundColor: colors['lightTheme'].grey25Opacity,
-                        },
-                      ]}
-                      skeletonStyle={{
-                        backgroundColor: colors['lightTheme'].grey50Opacity,
-                      }}
-                    />
-                  ))
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton
+                        key={index}
+                        width={IMAGE_DIMENTION * 0.4}
+                        height={IMAGE_DIMENTION * 0.5}
+                        style={[
+                          globalStyles.borderRd16,
+                          {
+                            backgroundColor: colors['lightTheme'].grey25Opacity,
+                          },
+                        ]}
+                        skeletonStyle={{
+                          backgroundColor: colors['lightTheme'].grey50Opacity,
+                        }}
+                      />
+                    ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                  <NewProductCard key={index} product={product} />
-                ))}
+                    <NewProductCard key={index} product={product} />
+                  ))}
             </ScrollView>
           </>
         )}
@@ -388,7 +420,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                     globalStyles.mL2,
                     globalStyles.ttHovesExtraBold20,
                     {
-                      backgroundColor: '#E7FFAF',
+                      backgroundColor: colors['lightTheme'].paleLime,
                       color: '#231F20',
                     },
                   ]}

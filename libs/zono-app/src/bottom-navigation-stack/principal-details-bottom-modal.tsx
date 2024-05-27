@@ -111,7 +111,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 style={[
                   fonts.ttHovesDemiBold,
                   globalStyles.mB3,
-                  { color: '#091E42', fontSize: 20 },
+                  { color: colors['lightTheme'].primaryTextBlack, fontSize: 20 },
                 ]}
               >
                 {getFormattedName(teamMember?.name || '')}

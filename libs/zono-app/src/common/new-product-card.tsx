@@ -14,6 +14,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { Tag } from './tag';
+import { camelCase, lowerCase, startCase, upperCase } from 'lodash';
 
 const IMAGE_SIZE = 50;
 
@@ -55,17 +56,15 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
   return (
     <View
       style={[
+        globalStyles.pH16,
+        globalStyles.pB12,
+        globalStyles.borderRd16,
+        globalStyles.gap10,
+        globalStyles.flexColJcSpaceBetn,
+        globalStyles.borderWidth1,
         {
           backgroundColor: colors['lightTheme'].white,
-          borderColor: '#F1F2F4',
-          borderWidth: 1,
-          gap: 10,
-          paddingLeft: 16,
-          paddingRight: 16,
-          paddingBottom: 12,
-          borderRadius: 16,
-          position: 'relative',
-          justifyContent: 'space-between',
+          borderColor: colors['lightTheme'].cloudedPearl,
         },
       ]}
     >
@@ -82,9 +81,9 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
         )}
         {!foundPrincipal?.profilePic && <View></View>}
         <Tag
-          backgroundColor="#E7FFAF"
-          text="New"
-          textColor="#172B4D"
+          backgroundColor={colors['lightTheme'].paleLime}
+          text={startCase(lowerCase(Strings.NEW))}
+          textColor={colors['lightTheme'].textPrimary}
           containerStyle={[globalStyles.mT12, globalStyles.alignSelfFlexEnd]}
           font={[
             globalStyles.ttHovesDemiBold10,
@@ -96,16 +95,21 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
       <View style={[globalStyles.gap16]}>
         {foundPrincipal?.spaceName && (
           <Text
-            style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
+            style={[
+              globalStyles.ttHovesDemiBold12,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
           >
             {foundPrincipal.spaceName}
           </Text>
         )}
         <Text
-          // numberOfLines={2}
           style={[
-            fonts.ttHovesMedium,
-            { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
+            globalStyles.ttHovesMedium14,
+            {
+              color: colors['lightTheme'].tertiaryTextBlack,
+              maxWidth: ACTUAL_WIDTH * 0.3,
+            },
           ]}
         >
           {/* {`${props.productName} ${props.qnty}`} */}
@@ -114,42 +118,48 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
 
         <View>
           <Text
-            style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
           >
             {getFormattedAmount(productVariant?.price)}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
-                fonts.ttHovesRegular,
-                { fontSize: 12, lineHeight: 18, color: '#8590A2' },
+                globalStyles.ttHovesRegular12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               PTR:
             </Text>
             <Text
               style={[
-                fonts.ttHovesMedium,
                 globalStyles.pL4,
-                { fontSize: 12, lineHeight: 18, color: '#8590A2' },
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              {getFormattedAmount(productVariant?.PTR)}
+              {getFormattedAmount(productVariant?.PTR / 100)}
             </Text>
             <Text
               style={[
                 globalStyles.mH4,
-                fonts.ttHovesRegular,
-
-                { fontSize: 18, lineHeight: 18, color: '#8590A2' },
+                globalStyles.ttHovesRegular18,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               •
             </Text>
             <Text
               style={[
-                fonts.ttHovesRegular,
-                { fontSize: 12, lineHeight: 18, color: '#8590A2' },
+                globalStyles.ttHovesRegular12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               Margin:
@@ -157,11 +167,14 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             <Text
               style={[
                 globalStyles.pL4,
-                fonts.ttHovesMedium,
-                { fontSize: 12, lineHeight: 18, color: '#5100C6' },
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].indigo },
               ]}
             >
-              {productVariant?.margin || 0}
+              {getFormattedAmount(
+                (productVariant?.PTR - productVariant?.price) / 100
+              ) || 0}
             </Text>
           </View>
         </View>
@@ -182,8 +195,8 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           style={[
             globalStyles.pH12,
             globalStyles.pV6,
-            fonts.ttHovesDemiBold,
-            { fontSize: 14, color: colors['lightTheme'].white },
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].white },
           ]}
         >
           {Strings.VIEW_DETS}
