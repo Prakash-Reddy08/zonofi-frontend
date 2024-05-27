@@ -6,12 +6,12 @@ import {
   getLinkedWorkspaces,
   getWorkspaceId,
   store,
-  updateSelectedPrincipal
+  updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { Tag } from './tag';
 
@@ -28,7 +28,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
   const navigation = useNavigation();
   const foundPrincipal = linkedWorkSpaces.find(
     (principalWorkspace) =>
-      principalWorkspace.principalWorkspaceId === workspaceId
+      principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
 
   const viewDetailsHandler = () => {
