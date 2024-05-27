@@ -297,7 +297,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedCategoryId(
-                          selectedCategoryId === item.id ? 0 : item.id
+                          selectedCategoryId === item?.id ? 0 : item?.id
                         );
                       }}
                       style={{
@@ -306,7 +306,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         alignItems: 'center',
                       }}
                     >
-                      {selectedCategoryId === item.id ? (
+                      {selectedCategoryId === item?.id ? (
                         <Icon
                           type={'antdesign'}
                           name={'caretup'}
@@ -648,10 +648,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 if (_.isString(item)) {
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special, index)
-                    : item.toLowerCase() === 'new'
+                    : item?.toLowerCase() === 'new'
                     ? getTag(
                         item,
-                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
                         index
                       )
                     : null;
@@ -659,16 +659,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   return (
                     <OfferTooltip
                       variant={
-                        item.promotionType === SchemeTypes.BUYXGETY
+                        item?.promotionType === SchemeTypes.BUYXGETY
                           ? 'Free Product'
                           : 'Discount'
                       }
                       text={
-                        item.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item.minQtyASC} Qty, get ${item.freeQtyASC} free`
-                          : `Buy ${item.minQtyASC} Qty, get ${item.discount} % off`
+                        item?.promotionType === SchemeTypes.BUYXGETY
+                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                       }
-                      promotionId={item.id}
+                      promotionId={item?.id}
                     />
                   );
               })}
@@ -708,11 +708,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           return (
                             <OfferTooltip
                               variant={
-                                item.promotionType === SchemeTypes.BUYXGETY
+                                item?.promotionType === SchemeTypes.BUYXGETY
                                   ? 'Free Product'
                                   : 'Discount'
                               }
-                              promotionId={item.id}
+                              promotionId={item?.id}
                             />
                           );
                         }
