@@ -88,7 +88,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
   const [deleteTeamMember, deleteTeamMemberRes] =
-  useRemoveChannelMemberMutation();
+    useRemoveChannelMemberMutation();
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
@@ -113,14 +113,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const onRemoveMember = (teamMemberId) => {
     const removePayload: RemoveChannelMemberRequest = {
-        channelId: channel?.id,
-        workspaceId: workspaceId,
-        userId: uuid,
-        memberIds: [teamMemberId],
-        customerIds: [],
-        inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      };
+      channelId: channel?.id,
+      workspaceId: workspaceId,
+      userId: uuid,
+      memberIds: [teamMemberId],
+      customerIds: [],
+      inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    };
     deleteTeamMember(removePayload);
   };
 
@@ -268,12 +268,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Info,
       text: 'View Info',
       action: (id: string) => {
-        if (userType === 'teamMember') {
-          const member = teamMembers?.find((x) => x?.inviteId === id);
+        const member = teamMembers?.find((x) => x?.inviteId === id);
+        console.log(member, 'member');
+        if (userType === 'customer') {
+          customers?.length > 0 && setSelectedCustomer(customers[0]);
+        } else {
           setSelectedTeamMember(member);
           setSelectedCustomer(undefined);
-        } else {
-          customers?.length > 0 && setSelectedCustomer(customers[0]);
         }
       },
     },
