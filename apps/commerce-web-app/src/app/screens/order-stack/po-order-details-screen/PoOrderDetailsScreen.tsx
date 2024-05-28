@@ -188,14 +188,19 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const isEditable = useMemo(() => {
     if (
-      !['distributor', 'sales'].includes(loggedInUserType) &&
       [
         OrderStatusEnum.ADDING_ITEMS,
         'Submitted',
         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
       ].includes(response?.data?.orderState)
     ) {
-      return isCFAPermittedToCreateOrder;
+      if (['distributor'].includes(loggedInUserType)) {
+        return isUserPermittedToWrite;
+      } else if (['sales'].includes(loggedInUserType)) {
+        return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
+      }
     }
     return false;
   }, [
@@ -214,8 +219,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       if (['distributor'].includes(loggedInUserType)) {
         return isUserPermittedToWrite;
-      } else {
+      } else if (['sales'].includes(loggedInUserType)) {
         return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
       }
     }
     return false;
@@ -227,7 +234,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const showNotifyBtn = useMemo(() => {
     if (
-      !['distributor', 'sales'].includes(loggedInUserType) &&
+      !['distributor'].includes(loggedInUserType) &&
       [OrderStatusEnum.ADDING_ITEMS].includes(response?.data?.orderState)
     ) {
       return isCFAPermittedToCreateOrder;

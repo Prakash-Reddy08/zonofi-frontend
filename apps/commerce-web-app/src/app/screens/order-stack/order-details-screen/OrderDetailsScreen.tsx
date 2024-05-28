@@ -392,11 +392,14 @@ export const OrderDetailsScreen: React.FC = () => {
     getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
-  const isEditable =
-    ((loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+   const isEditable =
+     ((loggedInUserType === 'cfa' ||
+       loggedInUserType === 'principal' ||
+       loggedInUserType === 'sales') &&
+       isCFAPermittedToCreateOrder &&
+       getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
+     getStatus(orderDetailsSummary?.status) ===
+       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
