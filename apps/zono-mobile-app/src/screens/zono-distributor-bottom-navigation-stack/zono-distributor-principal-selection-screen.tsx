@@ -4,7 +4,6 @@ import {
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getWorkspaceId,
   updatePrincipalDetailsModalOpen,
   updateSelectedPrincipal,
   useAppSelector,
@@ -27,7 +26,6 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
 > = ({ navigation, route }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const [currentTeamMember, setCurrentTeamMember] = React.useState<{
     name: string;
     mobile: string;
@@ -42,28 +40,31 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     setCurrentTeamMember(teamMember);
   };
 
-  const onSelectPrincipal = React.useCallback((principal: Principal) => {
-    if (principal.id !== selectedPrincipalAccount?.id) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: principal?.spaceName,
-          id: principal?.id,
-          inviteId: principal?.inviteId,
-          principalWorkspaceId: principal?.principalWorkspaceId,
-          spaceName: principal?.spaceName,
-          workspaceId: principal?.clientWorkspaceId,
-          profilePic: principal?.profilePic,
-          customerCode: principal?.customerCode,
-        })
-      );
-    }
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.HOME_SCREEN,
-    });
-  },[selectedPrincipalAccount]);
+  const onSelectPrincipal = React.useCallback(
+    (principal: Principal) => {
+      if (principal.id !== selectedPrincipalAccount?.id) {
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: principal?.spaceName,
+            id: principal?.id,
+            inviteId: principal?.inviteId,
+            principalWorkspaceId: principal?.principalWorkspaceId,
+            spaceName: principal?.spaceName,
+            workspaceId: principal?.clientWorkspaceId,
+            profilePic: principal?.profilePic,
+            customerCode: principal?.customerCode,
+          })
+        );
+      }
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.HOME_SCREEN,
+      });
+    },
+    [selectedPrincipalAccount]
+  );
 
   const [backdrop, setBackdrop] = React.useState(false);
-  const [selectedPrincipal, setSelectedPrincipal] = React.useState();
+  const [selectedPrincipal, setSelectedPrincipal] = React.useState<Principal>();
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
 
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
@@ -126,8 +127,6 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           }}
           renderItem={({ item, index }) => (
             <PrincipalSelectionCard
-              isLastItem={index === 0}
-              isFirstItem={index === linkedWorkSpaces?.length - 1}
               item={item}
               onSelectPrincipal={onSelectPrincipal}
               toggleBottomSheetModal={toggleBottomSheetModal}
@@ -146,7 +145,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         activeIndex={bottomSheetIndex}
         selectedPrincipal={selectedPrincipal}
         ref={bottomSheetModalRef}
-        navigation={null}
+        navigation={navigation}
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
       />

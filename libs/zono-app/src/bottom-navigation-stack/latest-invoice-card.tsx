@@ -61,7 +61,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               globalStyles.topBorderR16,
               globalStyles.borderSolidBottomWidth1,
               {
-                backgroundColor: '#F7F8F9',
+                backgroundColor: colors['lightTheme'].silverGray,
                 borderBottomColor: colors['lightTheme'].chineseWhite,
               },
             ]}
@@ -109,7 +109,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               <SVGS.LatestInvoice />
               <View>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
+                  style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}
                 >
                   {invoiceItem?.docNumber
                     ? invoiceItem?.docNumber

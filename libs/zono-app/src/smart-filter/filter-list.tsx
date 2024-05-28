@@ -52,7 +52,7 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.mT24,
+          globalStyles.mV16,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },
         ]}

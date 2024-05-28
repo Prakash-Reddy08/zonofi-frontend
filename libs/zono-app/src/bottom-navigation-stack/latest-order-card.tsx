@@ -89,7 +89,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 globalStyles.topBorderR16,
                 globalStyles.borderSolidBottomWidth1,
                 {
-                  backgroundColor: '#F7F8F9',
+                  backgroundColor: colors['lightTheme'].silverGray,
                   borderBottomColor: colors['lightTheme'].chineseWhite,
                 },
               ]}
@@ -110,7 +110,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               </Text>
               <TouchableOpacity
                 onPress={onLatestPress}
-                style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p16]}
+                style={[
+                  globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.p12,
+                  globalStyles.pH2,
+                ]}
               >
                 <Text
                   style={[
@@ -158,7 +162,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               </View>
               <View>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
+                  style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}
                 >
                   {orderItem?.orderMetaData?.refOrderNumber ||
                     Strings.NOT_AVAILABLE}

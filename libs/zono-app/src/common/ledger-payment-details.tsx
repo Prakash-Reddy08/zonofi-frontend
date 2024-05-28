@@ -245,7 +245,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                             <Text
                               style={[
                                 globalStyles.ttHovesMedium16,
-                                { color: '#091E42' },
+                                { color: colors['lightTheme'].primaryTextBlack },
                               ]}
                             >
                               {i?.invoice?.invoiceNumber ?? '-'}
