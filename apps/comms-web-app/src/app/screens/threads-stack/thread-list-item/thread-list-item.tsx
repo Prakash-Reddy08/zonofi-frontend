@@ -7,15 +7,24 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useAddChannelMemberMutation,
+  useDeleteTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
+  getSelectedPrincipalAccount,
+  useChangeChannelMemberRoleMutation,
+  useLeaveChannelMutation,
+  LeaveChannelRequest,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
   Button,
   CustomPopUp,
   SHARED_SVGS,
+  WarningModal,
   colors,
   fontConfig,
+  Avatar as AvatarNew,
 } from '@zonofi/shared';
 
 import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
@@ -46,6 +55,11 @@ interface Member {
   onClick: () => void;
 }
 
+interface warningModal {
+  warningMsg: any;
+  action: () => void;
+}
+
 export const ThreadListItem: React.FC<threadListItemProps> = ({
   userType,
   teamMember,
@@ -55,14 +69,54 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
-  const uuid = useAppSelector(getUserData).id;
+  const uuid = useAppSelector(getUserData)?.id;
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { id, emojiId, ownerId, customers, teamMembers } = channel;
   const [fetchTeamMember, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-    const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningModal, setWarningModal] = useState<warningModal>({
+    warningMsg: '',
+    action: () => {},
+  });
+  const loggedInUser = useGetLoggedInUserType();
+  const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
+  const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
+  const [deleteTeamMember, deleteTeamMemberRes] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const [selectedId, setSelectedId] = useState('');
+  const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
+  const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
-  >([]);  
+  >([]);
+  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+
+  const onAddMember = (teamMemberIds: string[]) => {
+    addChannelMembers({
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: uuid,
+      inviteId,
+      members: teamMemberIds.map((id) => ({
+        id: id,
+        role: 'member',
+      })),
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+    });
+  };
+
+  const onRemoveMember = (teamMemberId) => {
+    deleteTeamMember({
+      teamMemberId,
+      customerId: channel?.customerId,
+      workspaceId,
+    });
+  };
+
+  const [selectedTeamMembers, setSelectedTeamMembers] =
+    useState<TeamMember[]>();
 
   const [popup, setPopup] = useState({
     id: '',
@@ -74,6 +128,64 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
+  };
+
+  const renderTeamMemberItem = (teamMember: TeamMember) => {
+    const alreadyAdded = teamMembers?.some(
+      (item) => item?.userId === teamMember?.userId
+    );
+    return (
+      <div className="team-member-list-item">
+        <img
+          src={
+            alreadyAdded
+              ? SHARED_SVGS.ChechBoxGreySVG
+              : selectedTeamMembers?.some((item) => item?.id === teamMember?.id)
+              ? SHARED_SVGS.CheckBoxBlueSVG
+              : SHARED_SVGS.CheckBoxDefault
+          }
+          style={{
+            height: 15,
+            width: 15,
+            zIndex: 932432424,
+            marginRight: 5,
+            cursor: alreadyAdded ? 'auto' : 'pointer',
+          }}
+          alt=""
+          onClick={() => {
+            if (!alreadyAdded) {
+              const isMemberIncludes = selectedTeamMembers?.some(
+                (item) => item?.id === teamMember?.id
+              );
+              if (isMemberIncludes) {
+                setSelectedTeamMembers(
+                  selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id)
+                );
+              } else {
+                setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
+              }
+            }
+          }}
+        />
+        <div style={{ ...globalStyles.mL4, ...globalStyles.mR4 }}>
+          <AvatarNew
+            title={teamMember?.name}
+            cfa={true}
+            profileUrl={teamMember?.profilePic}
+            size={28}
+          />
+        </div>
+
+        <div
+          style={theme.fontConfig.regular}
+          className="comms-font-size-regular}"
+        >
+          {`${teamMember?.name ?? '-'} • ${teamMember?.mobile ?? '-'} • ${
+            teamMember?.userRole ?? '-'
+          }`}
+        </div>
+      </div>
+    );
   };
 
   React.useEffect(() => {
@@ -88,60 +200,70 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const data = teamMemberResponse?.data?.filter(
-        (i) => i?.userId !== uuid
-      );
+      const data = teamMemberResponse?.data?.filter((i) => i?.userId !== uuid);
       setFilteredTeamMembers(data);
     }
   }, [teamMemberResponse?.isSuccess]);
 
-
   React.useEffect(() => {
-
-      if (searchInput && searchInput?.length > 0) {
-        const data = teamMemberResponse?.data?.filter(
-          (i) => i?.userId !== uuid
-        );
-        const filteredList = searchInput
-          ? data?.filter(
-              (x) =>
-                x.name
-                  .toLowerCase()
-                  .includes(searchInput.toLowerCase().replace(' ', '')) ||
-                x.mobile
-                  .toLowerCase()
-                  .includes(searchInput.toLowerCase().replace(' ', ''))
-            )
-          : data;
-        setFilteredTeamMembers(filteredList ?? []);
-      } else {
-        const data =
-          teamMemberResponse?.data?.filter((i) => i?.userId !== uuid) || [];
-        setFilteredTeamMembers(data ?? []);
-      }
-
+    if (searchInput && searchInput?.length > 0) {
+      const data = teamMemberResponse?.data?.filter((i) => i?.userId !== uuid);
+      const filteredList = searchInput
+        ? data?.filter(
+            (x) =>
+              x.name
+                .toLowerCase()
+                .includes(searchInput.toLowerCase().replace(' ', '')) ||
+              x.mobile
+                .toLowerCase()
+                .includes(searchInput.toLowerCase().replace(' ', ''))
+          )
+        : data;
+      setFilteredTeamMembers(filteredList ?? []);
+    } else {
+      const data =
+        teamMemberResponse?.data?.filter((i) => i?.userId !== uuid) || [];
+      setFilteredTeamMembers(data ?? []);
+    }
   }, [searchInput]);
-
-
 
   const actions = [
     {
       icon: SHARED_SVGS.Info,
       text: 'View Info',
-      action: () => {},
+      action: (id: string) => {},
     },
     {
       icon: SHARED_SVGS.AddMember,
       text: 'Make as Admin',
-      action: () => {},
+      action: (id: string) => {
+        changeChannelMemberRole({
+          channelId: channel.id,
+          workspaceId: workspaceId,
+          userId: uuid,
+          inviteId,
+          sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          members: [{ id, role: 'admin' }],
+        });
+      },
     },
     {
       icon: SHARED_SVGS.Minus,
       text: 'Remove from Thread',
-      action: () => {},
+      action: (id: string) => {
+        setSelectedId(id);
+        setOpenWarningModal(true);
+        setWarningModal({
+          warningMsg:
+            'Are you sure you want to remove this team member from the list',
+          action: () => {
+            onRemoveMember(id);
+          },
+        });
+      },
     },
   ];
-  const isButtonEnabled = true;
+  const isButtonEnabled = selectedTeamMembers?.length > 0;
   const createTeamMemberPopup = () => (
     <CustomPopUp
       open={createPopup}
@@ -175,21 +297,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         </div>
       }
       iconStyles={{
-        padding: 10,
-        marginHorizontal: 2,
-        marginVertical: 4,
         fontFamily: theme.fontConfig.bold.fontFamily,
         color: colors.steelBlue.color,
-        cursor: 'pointer',
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        borderRadius: 4,
-        backgroundColor: 'inherit',
       }}
       event="click"
       arrow={false}
-      position={['bottom left', 'bottom right']}
+      position={['bottom center', 'bottom right']}
       content={
         <div
           className="create-modal-container"
@@ -198,8 +311,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           }}
         >
           <div
-            style={theme.fontConfig.medium}
-            className="comms-font-size-medium add-button-text"
+            style={{ ...theme.fontConfig.medium, marginBottom: 10 }}
+            className="comms-font-size-medium"
           >
             Add Team Member
           </div>
@@ -217,30 +330,34 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               label={''}
               id={'team-member'}
               key={'team-member'}
-              placeholder={'Search Team Member'}
+              placeholder={'Search By Name & Mobile Number'}
               required={false}
               onChange={(e) => setSearchInput(e?.target?.value)}
               value={searchInput}
               disabled={false}
               style={{
-                flex: 1,
-                marginLeft: 5,
-                marginRight: 5,
+                width: '100%',
                 borderRadius: 6,
+
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
               error={false}
               helperText={null}
             />
           </div>
-
-          {}
+          <div className="team-member-list-item-container">
+            {filteredTeamMembers?.map((member: TeamMember) =>
+              renderTeamMemberItem(member)
+            )}
+          </div>
 
           <div className="add-member-button-container">
             <Button
               variant={'gradient'}
               text={'Add'}
-              onPress={() => {}}
+              onPress={() => {
+                onAddMember(selectedTeamMembers?.map((x) => x?.id));
+              }}
               disabled={!isButtonEnabled}
               style={{
                 borderRadius: 6,
@@ -287,6 +404,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             {text}
           </p>
         </div>
+
+        {/* Are you sure, you want to leave Wardha channel?
+This action cannot be undone. */}
         <div className="arrow right" style={{ cursor: 'pointer' }}>
           <Icon
             type="entypo"
@@ -373,16 +493,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             style={{
               borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
               backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-              height: member.self ? 69 : 103,
+              height: member?.self ? 69 : 103,
             }}
           >
             {actions?.map((action) => {
-              return member.self &&
+              return member?.self &&
                 action?.text === 'Remove from Thread' ? null : (
                 <div
                   className="action-Item"
                   onClick={() => {
-                    action.action();
+                    action.action(member.id);
                     setPopup({
                       open: false,
                       id: '',
@@ -599,7 +719,50 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               ...globalStyles.displayFlex,
               cursor: 'pointer',
             }}
-            onClick={() => {}}
+            onClick={() => {
+              setOpenWarningModal(true);
+              setWarningModal({
+                warningMsg: (
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 16,
+                      color: colors.gray.primary,
+                      paddingTop: 12,
+                    }}
+                  >
+                    Are you sure, you want to leave{' '}
+                    <span
+                      style={{ color: '#1D1D22', ...theme.fontConfig.semiBold }}
+                    >
+                      {channel?.channelName}
+                    </span>{' '}
+                    thread?
+                    <br />
+                    This action cannot be undone.
+                  </span>
+                ),
+                action: () => {
+                  let payload: LeaveChannelRequest = {
+                    workspaceId,
+                    channelId: channel.id,
+                    inviteId: inviteId || '',
+                    sellerWorkspaceId,
+                  };
+                  if (loggedInUser === 'distributor') {
+                    payload = {
+                      ...payload,
+                      principalWorkspaceId:
+                        selectedPrincipal?.principalWorkspaceId,
+                      sellerWorkspaceId: sellerWorkspaceId,
+
+                      inviteId: selectedPrincipal?.inviteId || '',
+                    };
+                  }
+                  leaveThread(payload);
+                },
+              });
+            }}
           >
             <img
               src={
@@ -625,6 +788,23 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           </div>
         </div>
       </div>
+      <WarningModal
+        open={openWarningModal}
+        onClose={() => setOpenWarningModal(false)}
+        heading={'Warning!'}
+        content={warningModal.warningMsg}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Remove',
+          onPress: () => {
+            warningModal?.action();
+            setOpenWarningModal(false);
+          },
+        }}
+      />
     </div>
   );
 };
