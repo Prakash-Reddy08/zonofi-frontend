@@ -1,18 +1,15 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Image,
-  LayoutChangeEvent,
   ScrollView,
   StatusBar,
   Text,
   View,
-  FlatList,
-  useWindowDimensions
+  TouchableOpacity,
+  ViewToken,
 } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
-  CumulativeProductDetails,
   FeedsModal,
   NewProductCard,
   SVGS,
@@ -25,7 +22,6 @@ import {
 } from '@zonofi/zono-app';
 import {
   EntityType,
-  PoListOrderResponse,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
@@ -45,7 +41,17 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withTiming,
+  scrollTo,
+} from 'react-native-reanimated';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -54,11 +60,6 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
-  const { width } = useWindowDimensions();
-  const flatListRef = React.useRef(null);
-  const scrollInterval = React.useRef(null);
-  const scrollIndex = React.useRef(0);
-  const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [products, setProducts] = React.useState<Product[]>();
@@ -67,8 +68,14 @@ export const ZonoDistributorHomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-  const [imageContainerHeight, setImageContainerHeight] =
-    React.useState<number>(IMAGE_DIMENTION);
+
+  const [paginationIndex, setPaginationIndex] = useState(1);
+  const [data, setData] = useState([]);
+  const x = useSharedValue(0);
+  const ref = useAnimatedRef<Animated.FlatList<any>>();
+  const interval = useRef<NodeJS.Timeout>();
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const offSet = useSharedValue(0);
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
@@ -88,12 +95,6 @@ export const ZonoDistributorHomeScreen: React.FC<
       (allProductsRes.isSuccess && allProductsRes.data?.products?.length > 0),
     [allProductsRes, products]
   );
-
-  const handleImageLayout = (event: LayoutChangeEvent) => {
-    const { height } = event.nativeEvent.layout;
-
-    setImageContainerHeight(height);
-  };
 
   React.useEffect(() => {
     fetchCampaigns({
@@ -160,37 +161,145 @@ export const ZonoDistributorHomeScreen: React.FC<
     }
   }, [campaignsRes]);
 
-  React.useEffect(() => {
-    if (!campaignsRes.isError && !campaignsRes.isFetching && campaigns.length > 1) {
-      scrollInterval.current = setInterval(() => {
-        scrollIndex.current = (scrollIndex.current + 1) % campaigns.length;
-        flatListRef.current.scrollToIndex({ index: scrollIndex.current, animated: true });
-      }, 3000);
+  useEffect(() => {
+    setData(
+      campaignsRes.isError || campaignsRes.isFetching
+        ? Array(2).fill(0)
+        : campaigns
+    );
+  }, [campaignsRes.isError, campaignsRes.isFetching, campaigns]);
 
-      return () => clearInterval(scrollInterval.current);
-    }
-  }, [campaignsRes, campaigns]);
+  const RenderItem = ({ campaign, index }) => {
+    const animatedStyle = useAnimatedStyle(() => {
+      const opacityStyle = interpolate(
+        x.value,
+        [
+          (index - 1) * ACTUAL_WIDTH,
+          index * ACTUAL_WIDTH,
+          (index + 1) * ACTUAL_WIDTH,
+        ],
+        [0, 1, 0],
+        Extrapolation.CLAMP
+      );
+      return {
+        opacity: withTiming(opacityStyle, { duration: 200 }),
+      };
+    });
 
-  const renderDots = () => (
-    <View style={[
-      globalStyles.posAbsolute,
-      globalStyles.width100,
-      globalStyles.flexColAlCenterJcCenter,
-      globalStyles.posBottom12
-    ]}>
-      <View style={[globalStyles.flexRow]}>
-        {campaigns.map((_, index) => (
-          <View
-            key={index}
-            style={[globalStyles.dotStyle, {
-              width: currentIndex === index ? 18 : 7,
-              backgroundColor: currentIndex === index ? colors['lightTheme'].white : colors['lightTheme'].slategray
-            }]}
-          />
-        ))}
+    return (
+      <View style={[globalStyles.alCentJcCenter, { width: ACTUAL_WIDTH }]}>
+        <TouchableOpacity
+          key={index}
+          activeOpacity={1}
+          onPress={() => handleCampaign(campaign)}
+          disabled={campaignsRes.isError || campaignsRes.isFetching}
+        >
+          {campaignsRes.isError || campaignsRes.isFetching ? (
+            <Skeleton
+              key={index}
+              width={ACTUAL_WIDTH - 25}
+              height={(ACTUAL_WIDTH * 3) / 5}
+              style={[
+                globalStyles.borderRd16,
+                {
+                  backgroundColor: colors['lightTheme'].grey25Opacity,
+                },
+              ]}
+              skeletonStyle={{
+                backgroundColor: colors['lightTheme'].grey50Opacity,
+              }}
+            />
+          ) : (
+            <Animated.Image
+              key={index}
+              source={{ uri: campaign.imgUrl }}
+              style={[
+                {
+                  borderRadius: 16,
+                  width: ACTUAL_WIDTH - 25,
+                  aspectRatio: 5 / 3,
+                  resizeMode: 'stretch',
+                },
+                animatedStyle,
+              ]}
+            />
+          )}
+        </TouchableOpacity>
       </View>
-    </View>
-  );
+    );
+  };
+
+  const Pagination = ({ currentIndex }) => {
+    return (
+      <View style={[globalStyles.dotViewStyle]}>
+        {campaigns.map((_, index) => {
+          return (
+            <View
+              key={index}
+              style={
+                currentIndex == index
+                  ? [globalStyles.activeDot]
+                  : [globalStyles.inactiveDot]
+              }
+            />
+          );
+        })}
+      </View>
+    );
+  };
+
+  const viewabilityConfig = {
+    itemVisiblePercentThreshold: 50,
+  };
+
+  const onViewableItemsChanged = ({
+    viewableItems,
+  }: {
+    viewableItems: ViewToken[];
+  }) => {
+    if (
+      viewableItems.length > 0 &&
+      viewableItems[0].index !== undefined &&
+      viewableItems[0].index !== null
+    ) {
+      setPaginationIndex(viewableItems[0].index % campaigns.length);
+    }
+  };
+
+  const viewabilityConfigCallbackPairs = useRef([
+    { viewabilityConfig, onViewableItemsChanged },
+  ]);
+
+  const loadMoreData = () => {
+    setData([...data, ...campaigns]);
+  };
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      x.value = e.contentOffset.x;
+    },
+    onMomentumEnd: (e) => {
+      offSet.value = e.contentOffset.x;
+    },
+  });
+
+  useDerivedValue(() => {
+    scrollTo(ref, offSet.value, 0, true);
+  });
+
+  useEffect(() => {
+    if (isAutoPlay) {
+      interval.current = setInterval(() => {
+        offSet.value = offSet.value + ACTUAL_WIDTH;
+      }, 3000);
+    } else {
+      clearInterval(interval.current);
+    }
+
+    return () => {
+      clearInterval(interval.current);
+    };
+  }, [isAutoPlay, offSet, ACTUAL_WIDTH]);
 
   return (
     <>
@@ -215,73 +324,46 @@ export const ZonoDistributorHomeScreen: React.FC<
             backgroundColor: colors['lightTheme'].background,
           },
         ]}
+        showsVerticalScrollIndicator={false}
       >
         {isShowCampaign && (
-          <View style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}>
-            <FlatList
-              ref={flatListRef}
-              horizontal
-              bounces={false}
-              pagingEnabled
-              data={campaignsRes.isError || campaignsRes.isFetching ? Array(2).fill(0) : campaigns}
-              keyExtractor={(item, index) => index.toString()}
-              showsHorizontalScrollIndicator={false}
-              renderItem={({ item: campaign, index }) => (
-                <View style={[
-                  globalStyles.alCentJcCenter, {
-                    width: width - 60,
-                    height: imageContainerHeight
-                  }]}>
-                  <TouchableOpacity
-                    key={index}
-                    activeOpacity={1}
-                    onPress={() => {
-                      handleCampaign(campaign);
-                    }}
-                    disabled={campaignsRes.isError || campaignsRes.isFetching ? true : false}
-                    style={globalStyles.swiperStyle}
-                  >
-                    {campaignsRes.isError || campaignsRes.isFetching ? (
-                      <Skeleton
-                        key={index}
-                        width={IMAGE_DIMENTION}
-                        height={imageContainerHeight}
-                        style={[
-                          globalStyles.borderRd16,
-                          {
-                            backgroundColor: colors['lightTheme'].grey25Opacity,
-                          },
-                        ]}
-                        skeletonStyle={{
-                          backgroundColor: colors['lightTheme'].grey50Opacity,
-                        }}
-                      />
-                    ) : (
-                      <Image
-                        onLayout={handleImageLayout}
-                        key={index}
-                        source={{ uri: campaign.imgUrl }}
-                        style={[
-                          {
-                            borderRadius: 4,
-                            width: IMAGE_DIMENTION,
-                            aspectRatio: 17 / 14,
-                          },
-                        ]}
-                        resizeMode="contain"
-                      />
-                    )}
-                  </TouchableOpacity>
-                </View>
-              )}
-              onScroll={(e) => {
-                const contentOffsetX = e.nativeEvent.contentOffset.x;
-                const currentIndex = Math.round(contentOffsetX / IMAGE_DIMENTION);
-                setCurrentIndex(currentIndex);
-              }}
-            />
-            {!campaignsRes.isError && !campaignsRes.isFetching && renderDots()}
-          </View>
+          <>
+            <View
+              style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}
+            >
+              <Animated.FlatList
+                ref={ref}
+                onScrollBeginDrag={() => {
+                  setIsAutoPlay(false);
+                }}
+                onScrollEndDrag={() => {
+                  setIsAutoPlay(true);
+                }}
+                horizontal
+                bounces={false}
+                pagingEnabled
+                data={data}
+                style={{ flexGrow: 0 }}
+                keyExtractor={(item, index) =>
+                  `${item?.id || 'campaign'}-${index}`
+                }
+                showsHorizontalScrollIndicator={false}
+                renderItem={({ item: campaign, index }) => (
+                  <RenderItem campaign={campaign} index={index} />
+                )}
+                scrollEventThrottle={16}
+                viewabilityConfigCallbackPairs={
+                  viewabilityConfigCallbackPairs.current
+                }
+                onEndReachedThreshold={0.5}
+                onEndReached={loadMoreData}
+                onScroll={onScroll}
+              />
+            </View>
+            {!campaignsRes.isError && !campaignsRes.isFetching && (
+              <Pagination currentIndex={paginationIndex} />
+            )}
+          </>
         )}
 
         {isShowProducts && (
@@ -309,26 +391,26 @@ export const ZonoDistributorHomeScreen: React.FC<
             >
               {allProductsRes.isLoading
                 ? Array(5)
-                  .fill(0)
-                  .map((_, index) => (
-                    <Skeleton
-                      key={index}
-                      width={IMAGE_DIMENTION * 0.4}
-                      height={IMAGE_DIMENTION * 0.5}
-                      style={[
-                        globalStyles.borderRd16,
-                        {
-                          backgroundColor: colors['lightTheme'].grey25Opacity,
-                        },
-                      ]}
-                      skeletonStyle={{
-                        backgroundColor: colors['lightTheme'].grey50Opacity,
-                      }}
-                    />
-                  ))
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton
+                        key={index}
+                        width={IMAGE_DIMENTION * 0.4}
+                        height={IMAGE_DIMENTION * 0.5}
+                        style={[
+                          globalStyles.borderRd16,
+                          {
+                            backgroundColor: colors['lightTheme'].grey25Opacity,
+                          },
+                        ]}
+                        skeletonStyle={{
+                          backgroundColor: colors['lightTheme'].grey50Opacity,
+                        }}
+                      />
+                    ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                  <NewProductCard key={index} product={product} />
-                ))}
+                    <NewProductCard key={index} product={product} />
+                  ))}
             </ScrollView>
           </>
         )}
