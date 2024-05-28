@@ -379,7 +379,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         </div>
         <div style={styles.detailsInfo}>
           Share the below credentials with support user to access the
-          PharmConncet.
+          Zono Digital.
         </div>
         {inviteDetails.map((inviteDetailsProps) => (
           <ClipBoardLine {...inviteDetailsProps} />
