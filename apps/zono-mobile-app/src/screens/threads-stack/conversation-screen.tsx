@@ -6,6 +6,7 @@ import {
   getCurrentChannel,
   store,
   updateCurrentChannel,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -38,7 +39,7 @@ export const ConversationScreen: React.FC = () => {
     id: channelId,
     type,
     isActive,
-  } = channel;
+  } = channel || {};
   const subHeaderText = `${customers.length + teamMembers.length} Members`;
   const navigation = useNavigation();
   const onGoBack = () => {
@@ -46,7 +47,7 @@ export const ConversationScreen: React.FC = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
-  const isClosedThread = type.includes('TH') && !isActive;
+  const isClosedThread = type?.includes('TH') && !isActive;
 
   const canType = useMemo(
     () =>

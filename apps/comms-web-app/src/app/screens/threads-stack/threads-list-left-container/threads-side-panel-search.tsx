@@ -28,7 +28,6 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   IThreadsSidePanelSearchProps
 > = (props) => {
   const { theme } = React.useContext(ThemeContext);
-  const threadListSearchQuery = useAppSelector(getThreadListSearchQuery);
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
@@ -99,8 +98,8 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   // getting the API response for MEMBER THREAD and converting the as per the UI props
   const MemberThread =
     response?.data?.members?.map((thread) => ({
-      icon: <Avatar size={32} title={thread?.companyName} />,
-      firstDesc: thread?.companyName || 'Member',
+      icon: <Avatar size={32} title={thread?.firstName} />,
+      firstDesc: thread?.firstName || 'Member',
       secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
     })) || [];
 
@@ -162,7 +161,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
             position="end"
             style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
           >
-            {threadListSearchQuery?.length !== 0 ? (
+            {searchText?.length !== 0 ? (
               <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />
             ) : null}
           </InputAdornment>
@@ -177,6 +176,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         <ThreadNewCustomerDrawer
           isOpen={openDrawer}
           onClose={() => setOpenDrawer(false)}
+          setSearchText={()=> setSearchText('')}
         />
       )}
     </FormControl>
