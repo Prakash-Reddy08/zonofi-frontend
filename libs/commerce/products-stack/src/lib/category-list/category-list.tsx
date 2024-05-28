@@ -495,7 +495,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                           });
                         } else {
                           if (
-                            item?.item?.productCount &&
+                            item?.productCount &&
                             item?.productCount > 0
                           ) {
                             setToastMsg({

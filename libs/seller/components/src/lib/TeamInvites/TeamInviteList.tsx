@@ -477,7 +477,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
-                      maxWidth: 440,
+                      maxWidth: 340,
                     }}
                   >
                     {itemsList
@@ -694,7 +694,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             </View>
           ) : (
             <View style={styles.container3}>
-              {renderItems(item?.divisions, item, 'name', 12, 6)}
+              {renderItems(item?.divisions, item, 'name', 12, 3)}
             </View>
           ),
         customer: {
