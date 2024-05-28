@@ -260,7 +260,15 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     {
       icon: SHARED_SVGS.Info,
       text: 'View Info',
-      action: (id: string) => {},
+      action: (id: string) => {
+        if (userType === 'teamMember') {
+          const member = teamMembers?.find((x) => x?.inviteId === id);
+          setSelectedTeamMember(member);
+          setSelectedCustomer(undefined);
+        } else {
+          customers?.length > 0 && setSelectedCustomer(customers[0]);
+        }
+      },
     },
     {
       icon: SHARED_SVGS.AddMember,
