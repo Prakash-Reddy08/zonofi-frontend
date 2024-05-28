@@ -78,7 +78,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThread?.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName || thread.companyName} />,
-      firstDesc: thread.channelName || thread.companyName || 'Member',
+      firstDesc: thread.channelName || thread.companyName || '-',
       onClick: () => {
         dispatch(updateCurrentChannel(thread.channelId));
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD));
@@ -94,8 +94,8 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   // getting the API response for THREADS and converting the as per the UI props.
   const Threads: ThreadSearchItemProps[] =
     response?.data?.threads.map((thread) => ({
-      icon: <Avatar size={32} title={thread.channelName || '#'} />,
-      firstDesc: thread.channelName || 'Member',
+      icon: <Avatar size={32} title={thread.channelName} />,
+      firstDesc: thread.channelName || '-',
       onClick: () => {
         dispatch(updateCurrentChannel(thread.id));
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
@@ -107,7 +107,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   const MemberThread =
     response?.data?.members?.map((thread) => ({
       icon: <Avatar size={32} title={thread?.firstName} />,
-      firstDesc: thread?.firstName || 'Member',
+      firstDesc: thread?.firstName || '-',
       secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
     })) || [];
 
