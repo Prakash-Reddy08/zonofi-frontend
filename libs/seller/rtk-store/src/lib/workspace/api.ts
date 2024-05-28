@@ -41,20 +41,6 @@ export const workspaceApi = Api.injectEndpoints({
                   updateLinkedWorkspaces({ ...principal, id: principal.id })
                 );
               });
-              const workspaceData: InputItem[] = workspace?.principal?.map(
-                (principal) => ({
-                  id: principal?.principalWorkspaceId,
-                  value: principal?.spaceName,
-                  selected: false,
-                  eitherOr: true,
-                })
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: workspaceData,
-                  key: ListInputItemOptions.principal,
-                })
-              );
             }
           });
         } catch (err) {

@@ -21,6 +21,7 @@ import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -82,7 +83,11 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      <ChannelDetailsDrawer
+      {detailsDrawerState && (
+        <ThreadDetailsScreen onClose={setDetailsDrawerState} />
+      )}
+    
+      {/* <ChannelDetailsDrawer
         isThread={true}
         open={detailsDrawerState}
         onClose={() => setDetailsDrawerState(false)}
@@ -90,7 +95,7 @@ export const ThreadsListScreen: React.FC = () => {
           // setTabSelection(val);
           // setOpenModal(true);
         }}
-      />
+      /> */}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
