@@ -1,4 +1,6 @@
+import { triggerToast } from '@zonofi/seller-design-system';
 import {
+  NotificationTypeEnum,
   getConfigByDrawerKey,
   getWorkspaceId,
   useAppSelector,
@@ -58,16 +60,6 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     });
   };
 
-  React.useEffect(() => {
-    console.log("🚀 ~ React.useEffect ~ response:", response);
-    // if (response?.error) {
-    //   setErrorModal({
-    //     show: true,
-    //     message: (response?.error as any)?.data?.message || '',
-    //   });
-    // }
-  }, [response]);
-
   // getting the drawerConfig
   const drawerConfig = useAppSelector(
     getConfigByDrawerKey('ThreadNewCustomerConfig')
@@ -99,29 +91,51 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         distributorCode: newMemberDetails.customerCode,
       },
     });
+  };
 
-    if (!response?.error) {
+  React.useEffect(() => {
+    if (response?.error) {
+      setErrorModal({
+        show: true,
+        message: (response?.error as any)?.data?.message || '',
+      });
+    }
+
+    if (response.isSuccess) {
       onClose();
+      triggerToast({
+        title: 'New Customer Added',
+        body: `New customer ${newMemberDetails.customerName} has been added to the customer and a new thread has been created.`,
+        orderId: '',
+        inviteId: '',
+        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+        channelId: '',
+        poFileId: '',
+        orderType: '',
+      });
       setSearchText();
     }
-  };
+  }, [response]);
 
   return (
     <>
       <AllInclusiveDrawer
         open={isOpen}
-        closeDrawer={() => onClose()}
+        closeDrawer={() => {
+          onClose();
+          setSearchText();
+        }}
         type={'new'}
         isError={false}
         btnIsLoading={false}
         btnText={'Add Customer'}
-        isBtnDisabled={!formEdited}
+        isBtnDisabled={ (newMemberDetails.customerCode === '' || newMemberDetails.customerName === '' || newMemberDetails.firmName === '' || newMemberDetails.mobile === '')}
         onSubmit={() => onFormSubmit()}
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
         drawerName={Strings.CUSTOMER}
-        isLoading={false}
+        isLoading={response?.isLoading}
       />
       <WarningModal
         open={errorModal.show}
@@ -141,6 +155,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
               message: '',
             });
             onClose();
+            setSearchText();
             setFormEdited(false);
           },
         }}

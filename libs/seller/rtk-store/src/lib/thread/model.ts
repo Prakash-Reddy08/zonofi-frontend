@@ -14,6 +14,7 @@ export interface Thread {
   channelName: string;
   messageId: string;
   workspaceId: string;
+  companyName: string;
   customerId: null;
   folderId?: string;
   id: string;
