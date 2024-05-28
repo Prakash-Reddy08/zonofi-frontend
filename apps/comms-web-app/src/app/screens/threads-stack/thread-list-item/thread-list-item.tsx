@@ -269,7 +269,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       text: 'View Info',
       action: (id: string) => {
         const member = teamMembers?.find((x) => x?.inviteId === id);
-        console.log(member, 'member');
         if (userType === 'customer') {
           customers?.length > 0 && setSelectedCustomer(customers[0]);
         } else {
