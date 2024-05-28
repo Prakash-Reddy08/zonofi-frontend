@@ -441,9 +441,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             {text}
           </p>
         </div>
-
-        {/* Are you sure, you want to leave Wardha channel?
-This action cannot be undone. */}
         <div className="arrow right" style={{ cursor: 'pointer' }}>
           <Icon
             type="entypo"
