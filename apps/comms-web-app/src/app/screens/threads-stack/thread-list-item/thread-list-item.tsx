@@ -750,47 +750,56 @@ This action cannot be undone. */}
             }}
             onClick={() => {
               setOpenWarningModal(true);
-              setWarningModal({
-                warningMsg: (
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 16,
-                      color: colors.gray.primary,
-                      paddingTop: 12,
-                    }}
-                  >
-                    Are you sure, you want to leave{' '}
-                    <span
-                      style={{ color: '#1D1D22', ...theme.fontConfig.semiBold }}
-                    >
-                      {channel?.channelName}
-                    </span>{' '}
-                    thread?
-                    <br />
-                    This action cannot be undone.
-                  </span>
-                ),
-                action: () => {
-                  let payload: LeaveChannelRequest = {
-                    workspaceId,
-                    channelId: channel.id,
-                    inviteId: inviteId || '',
-                    sellerWorkspaceId,
-                  };
-                  if (loggedInUser === 'distributor') {
-                    payload = {
-                      ...payload,
-                      principalWorkspaceId:
-                        selectedPrincipal?.principalWorkspaceId,
-                      sellerWorkspaceId: sellerWorkspaceId,
 
-                      inviteId: selectedPrincipal?.inviteId || '',
+              if (customer?.inviteId === channel?.customerId) {
+                setWarningModal({
+                  warningMsg: (
+                    <span
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: colors.gray.primary,
+                        paddingTop: 12,
+                      }}
+                    >
+                      Are you sure, you want to leave{' '}
+                      <span
+                        style={{
+                          color: '#1D1D22',
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        {channel?.channelName}
+                      </span>{' '}
+                      thread?
+                      <br />
+                      This action cannot be undone.
+                    </span>
+                  ),
+                  action: () => {
+                    let payload: LeaveChannelRequest = {
+                      workspaceId,
+                      channelId: channel.id,
+                      inviteId: inviteId || '',
+                      sellerWorkspaceId,
                     };
-                  }
-                  leaveThread(payload);
-                },
-              });
+                    if (loggedInUser === 'distributor') {
+                      payload = {
+                        ...payload,
+                        principalWorkspaceId:
+                          selectedPrincipal?.principalWorkspaceId,
+                        sellerWorkspaceId: sellerWorkspaceId,
+
+                        inviteId: selectedPrincipal?.inviteId || '',
+                      };
+                    }
+                    leaveThread(payload);
+                  },
+                });
+              } else {
+                userType === 'teamMember' &&
+                  onRemoveMember(teamMember?.inviteId);
+              }
             }}
           >
             <img
