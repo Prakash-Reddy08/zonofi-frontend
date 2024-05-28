@@ -5,6 +5,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import {
   EntityType,
+  Event,
   dispatch,
   updateHomePageLastRefreshedDateTime,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +27,24 @@ export const FeedsModal = forwardRef(
       useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
     const activeOffsetY = [-300, 300];
+    const sectionListData: (string | Event)[] = React.useMemo(() => {
+      const feedObj: Record<string, Event[]> = {};
+      notifications.forEach((item) => {
+        if (feedObj[item?.date]) {
+          feedObj[moment(item.date).format('DD-MM-YYYY')].push(item);
+        } else {
+          feedObj[moment(item.date).format('DD-MM-YYYY')] = [item];
+        }
+      });
+      const results = Object.entries(feedObj).reduce((acc, [key, val]) => {
+        acc.push(key);
+        acc.push(...val);
+        return acc;
+      }, []);
+
+      return results;
+    }, [notifications]);
+
     return (
       <BottomSheetModalWrapper
         index={1}
@@ -87,10 +106,45 @@ export const FeedsModal = forwardRef(
           <FlashList
             estimatedItemSize={400}
             data={notifications}
-            renderItem={({ item }) => (
-              <FeedsListItem item={item} key={item.id} />
-            )}
-            ItemSeparatorComponent={() => <View style={[globalStyles.mT21]} />}
+            renderItem={({ item }) => {
+              if (typeof item === 'string') {
+                const isCurrentYear =
+                  moment().format('YYYY') === moment(item).format('YYYY');
+                const DATE_FORMAT = isCurrentYear ? 'DD MMMM' : 'DD MMMM, YYYY';
+                let dateText = moment(item).format(DATE_FORMAT);
+                const isYesterday =
+                  moment()
+                    .subtract(1, 'days')
+                    .startOf('day')
+                    .format('DD-MM-YYYY') === moment(item).format('DD-MM-YYYY');
+                const isToday =
+                  moment().format('DD-MM-YYYY') ===
+                  moment(item).format('DD-MM-YYYY');
+
+                if (isYesterday) {
+                  dateText = 'Yesterday';
+                }
+
+                if (isToday) {
+                  dateText = 'Today';
+                }
+                return (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mH16,
+                      { color: colors['lightTheme'].grey },
+                    ]}
+                  >
+                    {dateText}
+                  </Text>
+                );
+              }
+
+              return <FeedsListItem item={item} key={item.id} />;
+            }}
+            ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+            keyExtractor={(_, index) => `${index}`}
             onEndReached={onFetchNewData}
             onEndReachedThreshold={0.6}
             extraData={notifications}
