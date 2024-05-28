@@ -5,6 +5,8 @@ import {
   SearchThreadsResponse,
   Thread,
   UpdateThreadStateResponse,
+  CreateCustomerThreadResonse,
+  CreateCustomerThreadRequest,
 } from './model';
 import {
   updateCurrentChannel,
@@ -100,6 +102,21 @@ export const threadApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
+    createCustomerThread: builder.mutation<
+      CreateCustomerThreadResonse,
+      CreateCustomerThreadRequest
+    >({
+      query(arg) {
+        return {
+          url: `customer/create/sellerThread`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, data){
+        console.log('customer/create/sellerThread', request, data)
+      }
+    }),
   }),
 });
 
@@ -107,4 +124,5 @@ export const {
   useCreateIssueThreadMutation,
   useLazySearchThreadsQuery,
   useUpdateThreadStateMutation,
+  useCreateCustomerThreadMutation,
 } = threadApi;

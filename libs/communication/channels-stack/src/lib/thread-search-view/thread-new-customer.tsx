@@ -1,4 +1,11 @@
-import { getConfigByDrawerKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { triggerToast } from '@zonofi/seller-design-system';
+import {
+  NotificationTypeEnum,
+  getConfigByDrawerKey,
+  getWorkspaceId,
+  useAppSelector,
+  useCreateCustomerThreadMutation,
+} from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { AllInclusiveDrawer, Strings, WarningModal } from '@zonofi/shared';
 import * as React from 'react';
@@ -6,16 +13,19 @@ import * as React from 'react';
 interface ThreadNewCustomerProps {
   isOpen: boolean;
   onClose: () => void;
+  setSearchText: () => void;
 }
 
 interface FormDetails {
   mobile: string;
   firmName: string;
   customerName: string;
+  customerCode: string;
 }
 
 export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
-  const { isOpen, onClose } = props;
+  const { isOpen, onClose, setSearchText } = props;
+  const [createCustomerThread, response] = useCreateCustomerThreadMutation();
 
   // Initial state for the form details
   const initialState: FormDetails = React.useMemo(() => {
@@ -23,16 +33,22 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       mobile: '',
       firmName: '',
       customerName: '',
+      customerCode: '',
     };
   }, []);
 
-  const [errorModal, setErrorModal] = React.useState({
+  const [errorModal, setErrorModal] = React.useState<{
+    show: boolean;
+    message: string;
+  }>({
     show: false,
     message: '',
   });
   const [formEdited, setFormEdited] = React.useState(false);
   const [newMemberDetails, setNewMemberDetails] =
     React.useState<FormDetails>(initialState);
+  const workSpaceId = useAppSelector(getWorkspaceId);
+
   // onChange function for the inputs
   const onChange = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
@@ -58,31 +74,68 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   const onFormSubmit = () => {
     const validation = inputValidator();
     if (!validation?.isValid) {
-      console.log('validation failed: ', validation);
+      // console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
       });
       return;
     }
+    createCustomerThread({
+      phone: '091' + newMemberDetails.mobile,
+      isActive: true,
+      senderWorkspaceId: workSpaceId,
+      customerDetails: {
+        name: newMemberDetails.customerName,
+        companyName: newMemberDetails.firmName,
+        distributorCode: newMemberDetails.customerCode,
+      },
+    });
   };
+
+  React.useEffect(() => {
+    if (response?.error) {
+      setErrorModal({
+        show: true,
+        message: (response?.error as any)?.data?.message || '',
+      });
+    }
+
+    if (response.isSuccess) {
+      onClose();
+      triggerToast({
+        title: 'New Customer Added',
+        body: `New customer ${newMemberDetails.customerName} has been added to the customer and a new thread has been created.`,
+        orderId: '',
+        inviteId: '',
+        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+        channelId: '',
+        poFileId: '',
+        orderType: '',
+      });
+      setSearchText();
+    }
+  }, [response]);
 
   return (
     <>
       <AllInclusiveDrawer
         open={isOpen}
-        closeDrawer={() => onClose()}
+        closeDrawer={() => {
+          onClose();
+          setSearchText();
+        }}
         type={'new'}
         isError={false}
         btnIsLoading={false}
         btnText={'Add Customer'}
-        isBtnDisabled={!formEdited}
+        isBtnDisabled={ (newMemberDetails.customerCode === '' || newMemberDetails.customerName === '' || newMemberDetails.firmName === '' || newMemberDetails.mobile === '')}
         onSubmit={() => onFormSubmit()}
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
         drawerName={Strings.CUSTOMER}
-        isLoading={false}
+        isLoading={response?.isLoading}
       />
       <WarningModal
         open={errorModal.show}
@@ -102,6 +155,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
               message: '',
             });
             onClose();
+            setSearchText();
             setFormEdited(false);
           },
         }}

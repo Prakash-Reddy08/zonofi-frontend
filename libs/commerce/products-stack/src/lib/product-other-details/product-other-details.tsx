@@ -140,7 +140,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
       );
   return (
     <ScrollView style={styles.container}>
-      {finalData.map((item) => (
+      {finalData?.map((item) => (
         <DetailsSection
           heading={item.heading}
           value={item.value}
