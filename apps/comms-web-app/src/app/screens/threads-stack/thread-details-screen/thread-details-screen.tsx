@@ -3,16 +3,11 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   getCurrentChannel,
-  getSelectedPrincipalAccount,
-  getUserData,
-  getWorkspaceId,
   useAppSelector,
-  useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThreadListItem } from '../thread-list-item/thread-list-item';
 
-import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
-import { Avatar } from '@zonofi/communication-chats-stack';
+import { globalStyles } from '@zonofi/shared';
 import _ from 'lodash';
 import { ThreadHeader } from '../thread-details-header/thread-details-header';
 import './styles.scss';
@@ -25,18 +20,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { theme } = React.useContext(ThemeContext);
-  const uuid = useAppSelector(getUserData).id;
-  const {
-    id,
-    isActive,
-    emojiId,
-    channelName,
-    type,
-    customers,
-    teamMembers,
-    ownerId,
-  } = channel;
 
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
@@ -15,6 +15,7 @@ import {
   useLeaveChannelMutation,
   LeaveChannelRequest,
   useGetLoggedInUserType,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -86,8 +87,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
   const [deleteTeamMember, deleteTeamMemberRes] =
     useDeleteTeamMemberOrCustomerMutation();
-  const [selectedId, setSelectedId] = useState('');
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
@@ -99,6 +100,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       workspaceId: workspaceId,
       userId: uuid,
       inviteId,
+      customerIds: [],
       members: teamMemberIds.map((id) => ({
         id: id,
         role: 'member',
@@ -129,6 +131,33 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
+
+  const fetchChannelDetails = () => {
+    getChannelDetails({
+      channelId: channel.id,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (addMembersResponse?.isSuccess) {
+      setPopup({ id: '', open: false });
+      fetchChannelDetails();
+    }
+  }, [addMembersResponse]);
+
+  useEffect(() => {
+    if (deleteTeamMemberRes?.isSuccess) {
+      fetchChannelDetails();
+    }
+  }, [deleteTeamMemberRes]);
+
+  useEffect(() => {
+    if (leaveThreadResponse?.isSuccess) {
+      fetchChannelDetails();
+    }
+  }, [leaveThreadResponse]);
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
     const alreadyAdded = teamMembers?.some(
@@ -242,6 +271,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           workspaceId: workspaceId,
           userId: uuid,
           inviteId,
+          customerIds: [],
           sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           members: [{ id, role: 'admin' }],
         });
@@ -251,7 +281,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Minus,
       text: 'Remove from Thread',
       action: (id: string) => {
-        setSelectedId(id);
         setOpenWarningModal(true);
         setWarningModal({
           warningMsg:
