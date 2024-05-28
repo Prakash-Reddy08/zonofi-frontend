@@ -608,7 +608,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 />
               </TouchableOpacity>
             )}
-            {(loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+            {(loggedInUserType === 'cfa' ||
+              loggedInUserType === 'principal' ||
+              loggedInUserType === 'sales') &&
               showNotifyBtn &&
               isZonoDigital && (
                 <button
