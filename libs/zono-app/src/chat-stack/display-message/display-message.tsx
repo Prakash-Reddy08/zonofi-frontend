@@ -48,11 +48,12 @@ export const DisplayMessage: React.FC<Props> = ({
   // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const { user, data, type: messageType, sId, media, rFor } = message || {};
+  const { user, data, type, sId, media, rFor, sType } = message || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
   // const isReply = false;
   const msgMedia = media || [];
+  const messageType = type === MessageType.ISSUE ? sType : type;
 
   // To Do
   const onProductDetails = (id: string) => {

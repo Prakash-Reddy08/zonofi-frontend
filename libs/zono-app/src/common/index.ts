@@ -51,3 +51,4 @@ export * from './animated-pulse';
 export * from './section-list';
 export * from './principle-info-modal'
 export * from './custom-text'
+export * from './more-option-tooltip';

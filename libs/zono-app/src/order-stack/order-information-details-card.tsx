@@ -74,7 +74,7 @@ export const OrderInformationDetailsCard: React.FC<
             </View>
           </View>
           <View>
-            <Text style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}>
+            <Text style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}>
               {summary?.refOrderNumber || Strings.NOT_AVAILABLE}
             </Text>
             <Text

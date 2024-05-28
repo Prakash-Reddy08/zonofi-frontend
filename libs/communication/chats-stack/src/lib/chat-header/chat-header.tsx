@@ -28,6 +28,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+  
   const uuid = useAppSelector(getUserData).id;
   const {
     id,

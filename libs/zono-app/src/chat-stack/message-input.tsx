@@ -12,6 +12,7 @@ import { useMessageInputCore } from '@zonofi/pubnub-common';
 import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
+import { ACTUAL_HEIGHT } from '../constants';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -97,19 +98,20 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             placeholder="Type your message..."
             style={[
               globalStyles.flex1,
+              globalStyles.ttHovesMedium16,
+              globalStyles.textAlignVerticalTop,
               {
                 backgroundColor: colors['lightTheme'].background,
+                maxHeight: ACTUAL_HEIGHT * 0.4,
+                color: colors['lightTheme'].primaryTextBlack,
               },
             ]}
             onChangeText={handleInputChange}
             value={text}
-            onKeyPress={(e) => {
-              if (e.nativeEvent.key === 'Enter') {
-                sendMessage();
-              }
-            }}
             keyboardType="default"
             returnKeyType="done"
+            multiline={true}
+            scrollEnabled={true}
           />
           <TouchableOpacity
             disabled={loader || inputDisabled}

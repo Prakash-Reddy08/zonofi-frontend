@@ -21,7 +21,7 @@ interface OrdersSearchViewProps {
 
 export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
   navigateToOrderDetails,
-  parentScreenType
+  parentScreenType,
 }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
 
@@ -75,7 +75,8 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
       recentSearchType={RecentSearchTypes.ORDERS}
       searchedResponseItems={ordersResponse?.data?.order}
       isLoading={ordersResponse?.isLoading}
-      searchListElement={(item: OrderData) => (
+      recordsFound={ordersResponse?.data?.order?.length}
+      searchListElement={(item: OrderData, index) => (
         <LatestOrderCard
           orderItem={item}
           onPress={navigateToOrderDetails}

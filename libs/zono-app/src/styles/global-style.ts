@@ -751,6 +751,9 @@ export const globalStyles = StyleSheet.create({
   gap8: {
     gap: 8,
   },
+  gap10: {
+    gap: 10,
+  },
   gap12: {
     gap: 12,
   },
@@ -1071,6 +1074,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesRegular,
   },
+  ttHovesRegular18: {
+    fontSize: 18,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesMedium8: {
     fontSize: 8,
     ...fonts.ttHovesMedium,
@@ -1093,6 +1100,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesMedium18: {
     fontSize: 18,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesMedium24: {
+    fontSize: 24,
     ...fonts.ttHovesMedium,
   },
   ttHovesDemiBold8: {
@@ -1191,6 +1202,9 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop38: {
+    top: 38,
+  },
   posTop50: {
     top: 50,
   },
@@ -1199,6 +1213,9 @@ export const globalStyles = StyleSheet.create({
   },
   posLeft15: {
     left: 15,
+  },
+  posLeft200: {
+    left: 200,
   },
   posBottom0: {
     bottom: 0,
@@ -1258,6 +1275,9 @@ export const globalStyles = StyleSheet.create({
   },
   textAlignVerticalBottom: {
     textAlignVertical: 'bottom',
+  },
+  textAlignVerticalTop: {
+    textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
   elevatedBackdrop: {

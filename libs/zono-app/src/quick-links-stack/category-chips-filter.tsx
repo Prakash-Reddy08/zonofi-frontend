@@ -29,7 +29,7 @@ export const CategoriesComponent = () => {
       dispatch(updateSubCategoriesChipList([...subCategoriesList, item]));
     }
 
-    if (item?.categoryName === 'All' && subCategoriesList?.length > 0) {
+    if (item?.name === 'All' && subCategoriesList?.length > 0) {
       dispatch(
         updateSelectedChipCategory(
           subCategoriesList?.[subCategoriesList?.length - 1]
