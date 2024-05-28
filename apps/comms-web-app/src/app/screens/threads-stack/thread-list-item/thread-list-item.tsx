@@ -16,6 +16,8 @@ import {
   LeaveChannelRequest,
   useGetLoggedInUserType,
   useLazyGetChannelDetailsQuery,
+  useRemoveChannelMemberMutation,
+  RemoveChannelMemberRequest,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -86,7 +88,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
   const [deleteTeamMember, deleteTeamMemberRes] =
-    useDeleteTeamMemberOrCustomerMutation();
+  useRemoveChannelMemberMutation();
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
@@ -110,11 +112,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const onRemoveMember = (teamMemberId) => {
-    deleteTeamMember({
-      teamMemberId,
-      customerId: channel?.customerId,
-      workspaceId,
-    });
+    const removePayload: RemoveChannelMemberRequest = {
+        channelId: channel?.id,
+        workspaceId: workspaceId,
+        userId: uuid,
+        memberIds: [teamMemberId],
+        customerIds: [],
+        inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      };
+    deleteTeamMember(removePayload);
   };
 
   const [selectedTeamMembers, setSelectedTeamMembers] =

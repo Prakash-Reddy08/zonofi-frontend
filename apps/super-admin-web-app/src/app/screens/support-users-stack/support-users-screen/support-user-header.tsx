@@ -8,6 +8,7 @@ import {
   colors,
   CustomSvg,
   LoadingSpinner,
+  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -121,6 +122,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const appUrl = getConfigValue('LOGIN');
 
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
@@ -426,11 +428,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           }}
         >
           Share the below credentials with your team member to access the
-          PharmConnect.
+          Zono Digital.
         </Text>
         {renderContent(
           'Login URL',
-          'https://app-qa.beta.pharmconnect.com',
+          appUrl,
           true
         )}
         {renderContent(
