@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
@@ -15,6 +15,7 @@ import {
   useLeaveChannelMutation,
   LeaveChannelRequest,
   useGetLoggedInUserType,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -86,8 +87,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
   const [deleteTeamMember, deleteTeamMemberRes] =
     useDeleteTeamMemberOrCustomerMutation();
-  const [selectedId, setSelectedId] = useState('');
   const [leaveThread, leaveThreadResponse] = useLeaveChannelMutation();
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
@@ -99,6 +100,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       workspaceId: workspaceId,
       userId: uuid,
       inviteId,
+      customerIds: [],
       members: teamMemberIds.map((id) => ({
         id: id,
         role: 'member',
@@ -129,6 +131,33 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
+
+  const fetchChannelDetails = () => {
+    getChannelDetails({
+      channelId: channel.id,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (addMembersResponse?.isSuccess) {
+      setPopup({ id: '', open: false });
+      fetchChannelDetails();
+    }
+  }, [addMembersResponse]);
+
+  useEffect(() => {
+    if (deleteTeamMemberRes?.isSuccess) {
+      fetchChannelDetails();
+    }
+  }, [deleteTeamMemberRes]);
+
+  useEffect(() => {
+    if (leaveThreadResponse?.isSuccess) {
+      fetchChannelDetails();
+    }
+  }, [leaveThreadResponse]);
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
     const alreadyAdded = teamMembers?.some(
@@ -231,7 +260,15 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     {
       icon: SHARED_SVGS.Info,
       text: 'View Info',
-      action: (id: string) => {},
+      action: (id: string) => {
+        if (userType === 'teamMember') {
+          const member = teamMembers?.find((x) => x?.inviteId === id);
+          setSelectedTeamMember(member);
+          setSelectedCustomer(undefined);
+        } else {
+          customers?.length > 0 && setSelectedCustomer(customers[0]);
+        }
+      },
     },
     {
       icon: SHARED_SVGS.AddMember,
@@ -242,6 +279,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           workspaceId: workspaceId,
           userId: uuid,
           inviteId,
+          customerIds: [],
           sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           members: [{ id, role: 'admin' }],
         });
@@ -251,7 +289,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Minus,
       text: 'Remove from Thread',
       action: (id: string) => {
-        setSelectedId(id);
         setOpenWarningModal(true);
         setWarningModal({
           warningMsg:
@@ -721,47 +758,56 @@ This action cannot be undone. */}
             }}
             onClick={() => {
               setOpenWarningModal(true);
-              setWarningModal({
-                warningMsg: (
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 16,
-                      color: colors.gray.primary,
-                      paddingTop: 12,
-                    }}
-                  >
-                    Are you sure, you want to leave{' '}
-                    <span
-                      style={{ color: '#1D1D22', ...theme.fontConfig.semiBold }}
-                    >
-                      {channel?.channelName}
-                    </span>{' '}
-                    thread?
-                    <br />
-                    This action cannot be undone.
-                  </span>
-                ),
-                action: () => {
-                  let payload: LeaveChannelRequest = {
-                    workspaceId,
-                    channelId: channel.id,
-                    inviteId: inviteId || '',
-                    sellerWorkspaceId,
-                  };
-                  if (loggedInUser === 'distributor') {
-                    payload = {
-                      ...payload,
-                      principalWorkspaceId:
-                        selectedPrincipal?.principalWorkspaceId,
-                      sellerWorkspaceId: sellerWorkspaceId,
 
-                      inviteId: selectedPrincipal?.inviteId || '',
+              if (customer?.inviteId === channel?.customerId) {
+                setWarningModal({
+                  warningMsg: (
+                    <span
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: colors.gray.primary,
+                        paddingTop: 12,
+                      }}
+                    >
+                      Are you sure, you want to leave{' '}
+                      <span
+                        style={{
+                          color: '#1D1D22',
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        {channel?.channelName}
+                      </span>{' '}
+                      thread?
+                      <br />
+                      This action cannot be undone.
+                    </span>
+                  ),
+                  action: () => {
+                    let payload: LeaveChannelRequest = {
+                      workspaceId,
+                      channelId: channel.id,
+                      inviteId: inviteId || '',
+                      sellerWorkspaceId,
                     };
-                  }
-                  leaveThread(payload);
-                },
-              });
+                    if (loggedInUser === 'distributor') {
+                      payload = {
+                        ...payload,
+                        principalWorkspaceId:
+                          selectedPrincipal?.principalWorkspaceId,
+                        sellerWorkspaceId: sellerWorkspaceId,
+
+                        inviteId: selectedPrincipal?.inviteId || '',
+                      };
+                    }
+                    leaveThread(payload);
+                  },
+                });
+              } else {
+                userType === 'teamMember' &&
+                  onRemoveMember(teamMember?.inviteId);
+              }
             }}
           >
             <img
