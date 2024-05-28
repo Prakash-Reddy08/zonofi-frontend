@@ -23,6 +23,7 @@ import {
   CheckWhatsAppSyncStatusRequest,
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
+  CheckWhatsAppSyncStatusResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
@@ -414,7 +415,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
     checkWhatsAppSyncStatus: builder.mutation<
-      any,
+      CheckWhatsAppSyncStatusResponse,
       CheckWhatsAppSyncStatusRequest
     >({
       query(arg) {

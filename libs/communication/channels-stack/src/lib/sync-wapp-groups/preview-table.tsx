@@ -23,6 +23,8 @@ export const PreviewTable: React.FC = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [selectedGroupCustomers, setSelectedGroupCustomers] =
+    useState<PreviewWhatsAppSyncCustomer[]>();
   const [selectedGroup, setSelectedGroup] = useState<string>();
   const [selectedUsers, setSelectedUsers] = useState<
     PreviewWhatsAppSyncCustomer[]
@@ -33,11 +35,7 @@ export const PreviewTable: React.FC = () => {
   const [checkSyncStatus, checkSyncStatusResponse] =
     useCheckWhatsAppSyncStatusMutation();
 
-  const selectedGroupCustomers = useMemo(() => {
-    return fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
-      (item) => item?.name === selectedGroup
-    )?.customers;
-  }, [fetchWhatsAppSyncPreviewResponse, selectedGroup]);
+  useEffect(() => {}, []);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -143,19 +141,11 @@ export const PreviewTable: React.FC = () => {
           navigate: () => {},
         },
         customerName: item?.name,
-        mobileNumber: item?.mobileNumber,
+        mobileNumber: `+${item?.mobileNumber}`,
         status: <span style={{ color: statusColor() }}>{item?.status}</span>,
       };
     });
   };
-
-  useEffect(() => {
-    if (fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0) {
-      setSelectedGroup(
-        fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0]?.name
-      );
-    }
-  }, [fetchWhatsAppSyncPreviewResponse]);
 
   useEffect(() => {
     fetchWhatsAppSyncPreview({
@@ -171,11 +161,40 @@ export const PreviewTable: React.FC = () => {
       checkSyncStatus({
         groupName: group?.name,
         sellerWorkspaceId: workspaceId,
-        members: group?.members || [],
-        customers: group?.customers || [],
+        members:
+          group?.customers?.map((customer) => {
+            return {
+              mobile: customer?.mobileNumber,
+              name: customer?.name,
+            };
+          }) || [],
+        // customers: group?.customers || [],
       });
     }
   }, [selectedGroup]);
+
+  useEffect(() => {
+    if (
+      fetchWhatsAppSyncPreviewResponse?.isSuccess &&
+      fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0
+    ) {
+      setSelectedGroup(
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0]?.name
+      );
+
+      setSelectedGroupCustomers(
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (item, index) => index === 0
+        )?.customers
+      );
+    }
+  }, [fetchWhatsAppSyncPreviewResponse]);
+
+  useEffect(() => {
+    if (checkSyncStatusResponse?.isSuccess) {
+      console.log('checkSyncStatusResponse: ', checkSyncStatusResponse);
+    }
+  }, [checkSyncStatusResponse]);
 
   return (
     <div className="sync-wapp-groups-main">
@@ -309,6 +328,7 @@ export const PreviewTable: React.FC = () => {
                     onClick={() => {
                       setSelectedGroup(group?.name);
                       setSelectedUsers([]);
+                      setSelectedGroupCustomers(group?.customers);
                     }}
                   >
                     <Avatar title={group?.name} />
@@ -345,6 +365,7 @@ export const PreviewTable: React.FC = () => {
                 onClick={() => {
                   setSelectedGroup('');
                   setSelectedUsers([]);
+                  setSelectedGroupCustomers([]);
                 }}
               >
                 <Avatar title="Telangana" />

@@ -276,6 +276,16 @@ export interface CheckWhatsAppSyncStatusRequest {
   sellerPhoneNumber?: string;
   sellerName?: string;
 }
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+}
 
 export interface PreviewWhatsAppSyncMember {
   mobile: string;
