@@ -223,6 +223,7 @@ export const TabView: React.FC<TabViewProps> = ({
         onPageScrollStateChanged={handlePageStateScrollChanged}
         onPageSelected={(e) => {
           tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
+          activeTabHandle(e.nativeEvent.position);
         }}
         style={[globalStyles.flex1]}
         ref={pagerRef}
