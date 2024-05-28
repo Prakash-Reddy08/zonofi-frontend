@@ -168,7 +168,14 @@
       ],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+       "@typebot.io/bot-engine": ["libs/typebot.io/bot-engine/src/index.ts"],
+      "@typebot.io/env": ["libs/typebot.io/env/src/index.ts"],
+      "@typebot.io/forge": ["libs/typebot.io/forge/src/index.ts"],
+      "@typebot.io/lib": ["libs/typebot.io/lib/src/index.ts"],
+      "@typebot.io/prisma": ["libs/typebot.io/prisma/src/index.ts"],
+      "@typebot.io/schemas": ["libs/typebot.io/schemas/src/index.ts"],
+      "@typebot.io/variables": ["libs/typebot.io/variables/src/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]

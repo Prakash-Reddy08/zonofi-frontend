@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = "mysql://root:123456789@localhost:3306/typebot"
+}
+
+model Account {
+  id                       String  @id
+  userId                   String
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String? @db.Text
+  access_token             String? @db.Text
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String? @db.Text
+  session_state            String?
+  oauth_token_secret       String?
+  oauth_token              String?
+  refresh_token_expires_in Int?
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Answer {
+  createdAt  DateTime @default(now())
+  resultId   String
+  blockId    String
+  groupId    String
+  variableId String?
+  content    String   @db.Text
+
+  @@unique([resultId, blockId, groupId])
+}
+
+model AnswerV2 {
+  id       Int    @id @default(autoincrement())
+  blockId  String
+  content  String @db.Text
+  resultId String
+
+  @@index([blockId])
+  @@index([resultId])
+}
+
+model ApiToken {
+  id        String   @id
+  createdAt DateTime @default(now())
+  token     String   @unique
+  name      String
+  ownerId   String
+
+  @@index([ownerId])
+}
+
+model BannedIp {
+  id                   String   @id
+  createdAt            DateTime @default(now())
+  ip                   String   @unique
+  responsibleTypebotId String
+  userId               String
+
+  @@index([responsibleTypebotId])
+  @@index([userId])
+}
+
+model ChatSession {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+  state      Json
+  isReplying Boolean?
+}
+
+model ClaimableCustomPlan {
+  id           String    @id
+  createdAt    DateTime  @default(now())
+  claimedAt    DateTime?
+  name         String
+  description  String?
+  price        Int
+  currency     String
+  workspaceId  String    @unique
+  chatsLimit   Int
+  storageLimit Int
+  seatsLimit   Int
+  isYearly     Boolean   @default(false)
+  companyName  String?
+  vatType      String?
+  vatValue     String?
+}
+
+model CollaboratorsOnTypebots {
+  createdAt DateTime                     @default(now())
+  updatedAt DateTime                     @default(now())
+  userId    String
+  typebotId String
+  type      CollaboratorsOnTypebots_type
+
+  @@unique([userId, typebotId])
+  @@index([typebotId])
+}
+
+model Coupon {
+  userPropertiesToUpdate Json
+  code                   String    @id @unique
+  dateRedeemed           DateTime?
+}
+
+model Credentials {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  workspaceId String
+  data        String   @db.Text
+  name        String
+  type        String
+  iv          String
+
+  @@index([workspaceId])
+}
+
+model CustomDomain {
+  name        String   @id @db.VarChar(255)
+  createdAt   DateTime @default(now())
+  workspaceId String
+
+  @@index([workspaceId])
+}
+
+model DashboardFolder {
+  id             String   @id
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  name           String   @db.VarChar(255)
+  parentFolderId String?
+  workspaceId    String
+
+  @@index([parentFolderId])
+  @@index([workspaceId])
+}
+
+model Invitation {
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @default(now())
+  email     String
+  typebotId String
+  type      Invitation_type
+
+  @@unique([email, typebotId])
+  @@index([typebotId])
+}
+
+model Log {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  resultId    String
+  status      String
+  description String   @db.Text
+  details     String?  @db.Text
+
+  @@index([resultId])
+}
+
+model MemberInWorkspace {
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @default(now())
+  userId      String
+  workspaceId String
+  role        MemberInWorkspace_role
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model PublicTypebot {
+  id        String   @id
+  version   String?  @db.VarChar(10)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  typebotId String   @unique
+  groups    Json
+  events    Json?
+  variables Json
+  edges     Json
+  theme     Json
+  settings  Json
+}
+
+model Result {
+  id                String   @id
+  createdAt         DateTime @default(now())
+  typebotId         String
+  variables         Json
+  isCompleted       Boolean
+  hasStarted        Boolean?
+  isArchived        Boolean? @default(false)
+  lastChatSessionId String?
+
+  @@index([typebotId, isArchived, hasStarted, createdAt(sort: Desc)])
+  @@index([typebotId, isArchived, isCompleted])
+}
+
+model Session {
+  id           String   @id
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  @@index([userId])
+}
+
+model SetVariableHistoryItem {
+  resultId   String
+  index      Int
+  variableId String
+  blockId    String
+  value      Json
+
+  @@unique([resultId, index])
+}
+
+model ThemeTemplate {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  name        String
+  theme       Json
+  workspaceId String
+
+  @@index([workspaceId])
+}
+
+model Typebot {
+  id                      String   @id
+  version                 String?  @db.VarChar(10)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @default(now())
+  icon                    String?  @db.Text
+  name                    String   @db.VarChar(255)
+  folderId                String?
+  groups                  Json
+  events                  Json?
+  variables               Json
+  edges                   Json
+  theme                   Json
+  selectedThemeTemplateId String?
+  settings                Json
+  publicId                String?  @unique
+  customDomain            String?  @unique
+  workspaceId             String
+  resultsTablePreferences Json?
+  isArchived              Boolean  @default(false)
+  isClosed                Boolean  @default(false)
+  whatsAppCredentialsId   String?
+  riskLevel               Int?
+
+  @@index([folderId])
+  @@index([isArchived, createdAt(sort: Desc)])
+  @@index([workspaceId])
+}
+
+model User {
+  id                          String                @id
+  createdAt                   DateTime              @default(now())
+  updatedAt                   DateTime              @default(now())
+  lastActivityAt              DateTime              @default(now())
+  name                        String?               @db.VarChar(255)
+  email                       String?               @unique
+  emailVerified               DateTime?
+  image                       String?               @db.VarChar(1000)
+  company                     String?
+  onboardingCategories        Json
+  referral                    String?
+  graphNavigation             User_graphNavigation?
+  preferredAppAppearance      String?
+  displayedInAppNotifications Json?
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model VisitedEdge {
+  resultId String
+  edgeId   String
+  index    Int
+
+  @@unique([resultId, index])
+}
+
+model Webhook {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  url         String?  @db.VarChar(2000)
+  method      String
+  queryParams Json
+  headers     Json
+  body        String?  @db.Text
+  typebotId   String
+
+  @@index([typebotId])
+}
+
+model Workspace {
+  id                            String         @id
+  createdAt                     DateTime       @default(now())
+  updatedAt                     DateTime       @default(now())
+  name                          String         @db.VarChar(255)
+  icon                          String?        @db.VarChar(1000)
+  plan                          Workspace_plan @default(FREE)
+  stripeId                      String?        @unique
+  additionalChatsIndex          Int            @default(0)
+  additionalStorageIndex        Int            @default(0)
+  chatsLimitFirstEmailSentAt    DateTime?
+  storageLimitFirstEmailSentAt  DateTime?
+  chatsLimitSecondEmailSentAt   DateTime?
+  storageLimitSecondEmailSentAt DateTime?
+  customChatsLimit              Int?
+  customStorageLimit            Int?
+  customSeatsLimit              Int?
+  isQuarantined                 Boolean        @default(false)
+  isSuspended                   Boolean        @default(false)
+  isPastDue                     Boolean        @default(false)
+  isVerified                    Boolean?
+}
+
+model WorkspaceInvitation {
+  id          String                   @id
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @default(now())
+  email       String
+  workspaceId String
+  type        WorkspaceInvitation_type
+
+  @@index([workspaceId])
+}
+
+enum CollaboratorsOnTypebots_type {
+  READ
+  WRITE
+  FULL_ACCESS
+}
+
+enum Invitation_type {
+  READ
+  WRITE
+  FULL_ACCESS
+}
+
+enum MemberInWorkspace_role {
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+enum Workspace_plan {
+  FREE
+  STARTER
+  PRO
+  LIFETIME
+  OFFERED
+  CUSTOM
+  UNLIMITED
+}
+
+enum WorkspaceInvitation_type {
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+enum User_graphNavigation {
+  MOUSE
+  TRACKPAD
+}

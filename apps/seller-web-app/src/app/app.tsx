@@ -23,6 +23,7 @@ import { getMessaging } from '@firebase/messaging';
 import './styles.css';
 import './fonts.css';
 import { isWeb } from '@zonofi/common';
+import { continueChat } from '@typebot.io/bot-engine'
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -43,6 +44,13 @@ globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 export default () => {
   React.useEffect(() => {
     loadFacebookSDK();
+    continueChat({
+      ...{},
+      sessionId: "c.req.param('sessionId')",
+      origin: "c.req.header('origin')",
+    }).then((x) => {
+      console.log(x);
+    })
   }, []);
 
   return (
