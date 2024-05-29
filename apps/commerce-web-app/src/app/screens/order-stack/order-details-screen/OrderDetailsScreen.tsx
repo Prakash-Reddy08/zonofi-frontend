@@ -143,7 +143,6 @@ export const OrderDetailsScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
@@ -152,12 +151,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
-  const [updatedData, setUpdatedData] = useState<{
-    productVariantId: number;
-    updatedLine: EditLineData;
-    actionType: string;
-    fromAddProduct: boolean;
-  }>();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
@@ -181,7 +174,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [deletingLine, setDeletingLine] = useState<
     LineData | EditLineData | any
   >();
-  const [editingLineId, setEditingLineId] = useState<string>();
+  const [editingLineId, setEditingLineId] = useState<number>();
   const [replacingLine, setReplacingLine] = useState<LineData>();
 
   const showCreditLimit =
@@ -211,12 +204,11 @@ export const OrderDetailsScreen: React.FC = () => {
     orderLineId?: number;
     poFileLineId?: string;
   }) => {
-    setEditingLineId(updatedLineData?.poFileLineId);
+    setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
       productVariantId: updatedLineData?.productVariantId,
       orderLineId: updatedLineData?.orderLineId,
-      poFileLineId: updatedLineData?.poFileLineId,
     };
     if (updatedLineData?.price) {
       lines = {
@@ -244,7 +236,6 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onDelete = () => {
-    console.log('deletingLine: ', deletingLine);
     editOrder({
       workspaceId: workspaceId,
       body: {
@@ -392,14 +383,14 @@ export const OrderDetailsScreen: React.FC = () => {
     getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
-   const isEditable =
-     ((loggedInUserType === 'cfa' ||
-       loggedInUserType === 'principal' ||
-       loggedInUserType === 'sales') &&
-       isCFAPermittedToCreateOrder &&
-       getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-     getStatus(orderDetailsSummary?.status) ===
-       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+  const isEditable =
+    ((loggedInUserType === 'cfa' ||
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'sales') &&
+      isCFAPermittedToCreateOrder &&
+      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
+    getStatus(orderDetailsSummary?.status) ===
+      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -695,38 +686,6 @@ export const OrderDetailsScreen: React.FC = () => {
         },
       ],
     });
-  };
-
-  const getErrorMessages = (
-    errors:
-      | string[]
-      | {
-          msg: string;
-          productVariantId: number;
-        }[]
-  ) => {
-    let productNames = '';
-    if (typeof errors[0] === 'string') {
-      errors?.forEach((string) => {
-        const str = string
-          ?.replace('The added product ', '')
-          ?.replace(' does not belong to the given head division', '')
-          ?.replace('cannot be mapped to the product variant', '');
-        productNames =
-          productNames + (errors?.length > 1 ? `${str}, ` : `${str} `);
-      });
-      setErrorMessage(
-        `Product${
-          errors?.length > 1 ? 's' : ''
-        } ${productNames} Cannot be added as ${
-          errors?.length > 1 ? 'they do' : 'it does'
-        } not belong to the Order Header division`
-      );
-      setToast(true);
-      setTimeout(() => {
-        setToast(false);
-      }, 12000);
-    }
   };
 
   useEffect(() => {
@@ -1130,7 +1089,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const onConfirmOrder = (coNo: string) => {
     const orderLines = [];
     selectedIds?.forEach((item: number) => {
-      console.log('item: ', item);
       const selectedLine = response?.data?.lines?.find(
         (line) => line?.id === item
       );
@@ -1183,10 +1141,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response, response?.data]);
 
   useEffect(() => {
-    if (
-      editOrderResponse?.isSuccess &&
-      editOrderResponse?.data?.errors?.length === 0
-    ) {
+    if (editOrderResponse?.isSuccess) {
       const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
       const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
 
@@ -1200,7 +1155,6 @@ export const OrderDetailsScreen: React.FC = () => {
               listPrice: line?.listPrice,
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.id,
-              poFileLineId: editOrderResponse?.data?.order?.poFile?.id,
             };
           }),
         ]);
@@ -1210,19 +1164,15 @@ export const OrderDetailsScreen: React.FC = () => {
       ) {
         if (
           filteredData?.find((line) => {
-            return editingLineId && line.poFileLineId
-              ? line?.poFileLineId === editingLineId &&
-                  line?.productVariant?.id === updatedLine.productVariant.id
-              : line?.productVariant?.id === updatedLine.productVariant.id;
+            return line?.productVariant?.id === updatedLine?.productVariant?.id;
           })
         ) {
           // Update case
           setFilteredData([
             ...(filteredData?.map((line) => {
-              const orderlineUpdateCondition = editingLineId
-                ? line?.poFileLineId === editingLineId
-                : line.productVariant?.id === updatedLine.productVariant.id;
-              if (orderlineUpdateCondition) {
+              if (
+                line?.productVariant?.id === updatedLine?.productVariant?.id
+              ) {
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice,
@@ -1253,7 +1203,6 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       } else {
         // Delete case
-        console.log('filteredData: ', filteredData);
         setFilteredData([
           ...filteredData
             ?.filter(
@@ -1282,8 +1231,10 @@ export const OrderDetailsScreen: React.FC = () => {
         subTotalWithTax: editOrderResponse?.data?.order?.subTotalWithTax,
         taxAmount: editOrderResponse?.data?.order?.taxAmount,
         discount: editOrderResponse?.data?.order?.discount,
+        skucount: editOrderResponse?.data?.order?.skucount,
       });
-    } else if (editOrderResponse?.isError) {
+    }
+    if (editOrderResponse?.isError) {
       if (!_.isEmpty(editOrderResponse?.data?.errors?.[0])) {
         dispatch(
           showToast({
@@ -1303,20 +1254,13 @@ export const OrderDetailsScreen: React.FC = () => {
           })
         );
       }
-    } else if (
+    }
+    if (
       editOrderResponse?.isSuccess &&
       editOrderResponse?.data?.errors?.length !== 0
     ) {
       let errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
       console.log('errorMsg: ', errorMsg);
-      dispatch(
-        showToast({
-          message: errorMsg,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
     }
   }, [editOrderResponse]);
 
@@ -1514,7 +1458,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 setActiveModalType('deleteLine');
                 setShowWarningModal(true);
               }}
-              isLoading={false}
+              isLoading={editOrderResponse?.isLoading}
               editingLineId={editingLineId}
               replacingLine={replacingLine}
               setReplacingLine={setReplacingLine}
@@ -1556,11 +1500,9 @@ export const OrderDetailsScreen: React.FC = () => {
               qty: updatedLineData?.newQty?.toString(),
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
-              poFileLineId: updatedLineData?.poFileLineId,
             });
           }
           if (actionType === 'deleteLine') {
-            console.log('updatedLineData: ', updatedLineData);
             setDeletingLine(updatedLineData);
             setActiveModalType('deleteLine');
             setShowWarningModal(true);
