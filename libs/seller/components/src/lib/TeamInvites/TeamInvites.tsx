@@ -6,6 +6,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   getWorkspaceId,
   getUserData,
+  getTeamMembers,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
@@ -30,6 +31,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   ]);
 
   const userId = useAppSelector(getUserData)?.id;
+  const teamMembers = useAppSelector(getTeamMembers);
 
   const fetchTeams = () => {
     fetchTeamMembers({
@@ -51,7 +53,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   }, []);
 
   const handleKeyDown = () => {
-    const filteredList = teamMembersResponse?.data?.filter(
+    const filteredList = teamMembers?.filter(
       (x) =>
         x.name
           .toLowerCase()
@@ -65,25 +67,19 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   };
 
   const getSortedList = () => {
-    const teamOwner = teamMembersResponse?.data?.find(
-      (x) => x?.inviteType === 'teamowner'
-    );
-    const filteredList = teamMembersResponse?.data?.filter(
+    const teamOwner = teamMembers?.find((x) => x?.inviteType === 'teamowner');
+    const filteredList = teamMembers?.filter(
       (x) => x?.inviteType !== 'teamowner'
     );
 
     if (teamOwner?.userId === userId) {
-      return teamMembersResponse?.data?.length > 0
-        ? [teamOwner, ...filteredList]
-        : [];
+      return teamMembers?.length > 0 ? [teamOwner, ...filteredList] : [];
     } else {
-      const user = teamMembersResponse?.data?.find((x) => x?.userId === userId);
+      const user = teamMembers?.find((x) => x?.userId === userId);
       const remainingList = filteredList?.filter(
         (x) => x.userId !== userId && x?.inviteType !== 'teamowner'
       );
-      return teamMembersResponse?.data?.length > 0
-        ? [teamOwner, user, ...remainingList]
-        : [];
+      return teamMembers?.length > 0 ? [teamOwner, user, ...remainingList] : [];
     }
   };
 
@@ -112,7 +108,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
       <TeamInvitesHeader
         setSearchInput={setSearchInput}
-        userCount={teamMembersResponse?.data?.length ?? 0}
+        userCount={teamMembers?.length ?? 0}
         handleKeyDown={handleKeyDown}
         // temMemberId={}
         handleSearchInput={() => {
