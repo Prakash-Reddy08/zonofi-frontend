@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   cardIsOwn: {
-    backgroundColor: '#edf3fd',
+    backgroundColor: colors['lightTheme'].cerulean,
   },
   image: {
     width: '100%',
