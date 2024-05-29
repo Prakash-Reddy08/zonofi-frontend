@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChannelsSidePanelSearch } from '@zonofi/comms-channels-stack';
 import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';

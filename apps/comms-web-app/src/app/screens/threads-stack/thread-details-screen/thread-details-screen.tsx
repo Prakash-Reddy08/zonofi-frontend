@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadListItem } from '../thread-list-item/thread-list-item';
-
+import { ThreadListItem, ThreadHeader } from '@zonofi/comms-threads-stack';
 import { globalStyles } from '@zonofi/shared';
 import _ from 'lodash';
-import { ThreadHeader } from '../thread-details-header/thread-details-header';
 import './styles.scss';
 
 interface threadDetailsScreenProps {
@@ -26,6 +24,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   >(channel.customers?.find((item) => item?.inviteId === channel.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+
+  useEffect(() => {
+    setSelctedCustomer(
+      channel.customers?.find((item) => item?.inviteId === channel.customerId)
+    );
+  }, [channel]);
 
   return (
     <div className="threads-details-root">

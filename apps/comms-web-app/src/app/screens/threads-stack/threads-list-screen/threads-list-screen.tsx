@@ -6,8 +6,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
-import { ThreadsListLeftContainer } from '../threads-list-left-container';
-import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
+import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   getIsCreateNewThread,
   useAppSelector,
@@ -17,7 +16,6 @@ import {
   getChatActionDrawer,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -69,11 +67,7 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        {isCreateNewThread ? (
-          <CreateThreadPanel />
-        ) : (
-          <Conversation openDetailsDrawer={openChannelDetails} />
-        )}
+        <Conversation openDetailsDrawer={openChannelDetails} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
       <div
@@ -86,7 +80,7 @@ export const ThreadsListScreen: React.FC = () => {
       {detailsDrawerState && (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}
-    
+
       {/* <ChannelDetailsDrawer
         isThread={true}
         open={detailsDrawerState}

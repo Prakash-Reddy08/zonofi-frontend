@@ -70,7 +70,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   setSelectedTeamMember,
   setSelectedCustomer,
 }) => {
-  const channel = useAppSelector(getCurrentChannel);
+   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const uuid = useAppSelector(getUserData)?.id;
   const inviteId = useAppSelector(getUserData)?.inviteId;
@@ -84,6 +84,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     warningMsg: '',
     action: () => {},
   });
+  console.log( channel, 'channel')
   const loggedInUser = useGetLoggedInUserType();
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
@@ -270,10 +271,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       action: (id: string) => {
         const member = teamMembers?.find((x) => x?.inviteId === id);
         if (userType === 'customer') {
-          customers?.length > 0 && setSelectedCustomer(customers[0]);
-        } else {
           setSelectedTeamMember(member);
           setSelectedCustomer(undefined);
+        } else {
+          customers?.length > 0 && setSelectedCustomer(customers[0]);
         }
       },
     },
@@ -489,85 +490,87 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
         </div>
-        <Popup
-          open={popup?.id === member?.id?.toString() && popup.open}
-          onOpen={() => {
-            setPopup({
-              open: true,
-              id: member?.id,
-            });
-          }}
-          onClose={() => {
-            setPopup({
-              open: false,
-              id: '',
-            });
-          }}
-          trigger={
+        {customer?.inviteId !== member?.id && (
+          <Popup
+            open={popup?.id === member?.id?.toString() && popup.open}
+            onOpen={() => {
+              setPopup({
+                open: true,
+                id: member?.id,
+              });
+            }}
+            onClose={() => {
+              setPopup({
+                open: false,
+                id: '',
+              });
+            }}
+            trigger={
+              <div
+                className="kabab-icon-container"
+                style={{
+                  ...(popup?.id === member?.id?.toString()
+                    ? { ...theme.filterButton.selected }
+                    : {}),
+                }}
+              >
+                <Icon
+                  type={'entypo'}
+                  name={'dots-three-vertical'}
+                  size={16}
+                  color={
+                    popup?.id === member?.id
+                      ? theme.filterButton.selected.borderColor
+                      : theme.filter.text
+                  }
+                />
+              </div>
+            }
+            arrowStyle={{
+              color: 'transparent',
+            }}
+            position={['bottom right', 'bottom left', 'top center']}
+          >
             <div
-              className="kabab-icon-container"
+              className="popup-action-container"
               style={{
-                ...(popup?.id === member?.id?.toString()
-                  ? { ...theme.filterButton.selected }
-                  : {}),
+                borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
+                height: member?.self ? 69 : 103,
               }}
             >
-              <Icon
-                type={'entypo'}
-                name={'dots-three-vertical'}
-                size={16}
-                color={
-                  popup?.id === member?.id
-                    ? theme.filterButton.selected.borderColor
-                    : theme.filter.text
-                }
-              />
-            </div>
-          }
-          arrowStyle={{
-            color: 'transparent',
-          }}
-          position={['bottom right', 'bottom left', 'top center']}
-        >
-          <div
-            className="popup-action-container"
-            style={{
-              borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-              backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-              height: member?.self ? 69 : 103,
-            }}
-          >
-            {actions?.map((action) => {
-              return member?.self &&
-                action?.text === 'Remove from Thread' ? null : (
-                <div
-                  className="action-Item"
-                  onClick={() => {
-                    action.action(member.id);
-                    setPopup({
-                      open: false,
-                      id: '',
-                    });
-                  }}
-                >
-                  <img src={action.icon} style={{ marginRight: 10 }} alt="" />
-                  <p
-                    style={{
-                      ...theme.fontConfig.regular,
-                      color:
-                        action?.text === 'Remove from Thread'
-                          ? '#DD360C'
-                          : theme.text.primary,
+              {actions?.map((action) => {
+                return member?.self &&
+                  action?.text === 'Remove from Thread' ? null : (
+                  <div
+                    className="action-Item"
+                    onClick={() => {
+                      action.action(member?.id);
+                      setPopup({
+                        open: false,
+                        id: '',
+                      });
                     }}
-                    className="comms-font-size-regular"
                   >
-                    {action?.text}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </Popup>
+                    <img src={action.icon} style={{ marginRight: 10 }} alt="" />
+                    <p
+                      style={{
+                        ...theme.fontConfig.regular,
+                        color:
+                          action?.text === 'Remove from Thread'
+                            ? '#DD360C'
+                            : theme.text.primary,
+                      }}
+                      className="comms-font-size-regular"
+                    >
+                      {action?.text}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </Popup>
+        )}
       </div>
     );
   };
