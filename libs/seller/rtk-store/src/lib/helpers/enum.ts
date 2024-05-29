@@ -658,3 +658,14 @@ export type LoggedInUserType =
   | 'support'
   | 'super-admin'
   | 'sales';
+
+export enum WhatsAppSyncCustomerStatus {
+  NEW_USER = 'NOT_AVAILABLE',
+  NOT_IN_GROUP = 'AVAILABLE',
+  ALREADY_IN_GROUP = 'CHANNEL_MEMBER',
+}
+
+export enum WhatsAppSyncCustomerType {
+  TEAM = 'team',
+  CUSTOMER = 'customer',
+}
