@@ -10,6 +10,7 @@ import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
+  useCreateThreadMutation,
   useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -22,19 +23,14 @@ import {
 } from '@zonofi/comms-channels-stack';
 import Icon from 'react-native-easy-icon';
 
-interface IThreadsSidePanelSearchProps {
-  test?: any;
-}
-
-export const ThreadsSidePanelSearch: React.FunctionComponent<
-  IThreadsSidePanelSearchProps
-> = (props) => {
+export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [searchThreads, response] = useLazySearchThreadsQuery();
+  const [createThread, threadResponse] = useCreateThreadMutation();
   const [openDrawer, setOpenDrawer] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
   const loggedInUser = useGetLoggedInUserType();
@@ -42,9 +38,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   React.useEffect(() => {
     return () => {
       setSearchText('');
-      //   dispatch(resetUpdateChannelListForUnread());
     };
   }, []);
+
+  const onCreateThread = (inviteId: string) => {
+    createThread({ sellerWorkspaceId: workSpaceId, inviteIds: [inviteId] });
+  };
 
   // calling the search query api
   React.useEffect(() => {
@@ -77,16 +76,26 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThread?.map((thread) => ({
-      icon: <Avatar size={32} title={thread.channelName || thread.companyName} />,
+      icon: (
+        <Avatar size={32} title={thread.channelName || thread.companyName} />
+      ),
       firstDesc: thread.channelName || thread.companyName || '-',
+      secondDesc: thread.distributorCode,
+      thirdDesc: thread?.phone && '+91 ' + thread?.phone?.substring(3),
       onClick: () => {
-        dispatch(updateCurrentChannel(thread.channelId));
-        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD));
-        setSearchText('');
+        if (thread.channelId) {
+          dispatch(updateCurrentChannel(thread.channelId));
+          dispatch(
+            updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
+          );
+          setSearchText('');
+        } else {
+          onCreateThread(thread?.inviteId || '');
+        }
       },
     })) || [];
 
-    if (loggedInUser !== 'distributor') {
+  if (loggedInUser !== 'distributor') {
     // pushing the AddMemberObj. It will be shown at last of the customer thread
     customerThread.push(AddMemberObj);
   }
@@ -109,6 +118,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
       icon: <Avatar size={32} title={thread?.firstName} />,
       firstDesc: thread?.firstName || '-',
       secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
+      onClick: () => onCreateThread(thread.teamMemberId || ''),
     })) || [];
 
   const AllThreadDetails =
@@ -132,7 +142,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
       // Detect Ctrl+F or Cmd+F
       if (event.key === 'f' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
-        inputRef.current.focus();
+        inputRef.current?.focus();
       }
     };
 
@@ -143,6 +153,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (threadResponse?.isSuccess) {
+      setSearchText('');
+    }
+  }, [threadResponse]);
 
   return (
     <FormControl
@@ -156,7 +172,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           if (e.key === 'Escape') {
             e.preventDefault();
             setSearchText('');
-            inputRef.current.blur();
+            inputRef?.current?.blur();
           }
         }}
         inputRef={inputRef}

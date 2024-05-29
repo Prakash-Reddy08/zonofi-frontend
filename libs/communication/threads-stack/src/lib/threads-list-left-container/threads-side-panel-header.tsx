@@ -3,7 +3,6 @@ import {
   Modal,
   SHARED_SVGS,
   ThemeContext,
-  Tooltip,
   getConfigValue,
   globalStyles,
 } from '@zonofi/shared';

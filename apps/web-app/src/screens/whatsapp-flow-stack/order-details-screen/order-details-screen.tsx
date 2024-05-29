@@ -43,6 +43,7 @@ export const OrderDetailsScreen: React.FC = () => {
         includeInvoice: true,
         includeTax: true,
         pofileId: orderId,
+        customerId: inviteId,
       },
     });
   };

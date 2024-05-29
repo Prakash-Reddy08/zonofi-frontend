@@ -206,7 +206,10 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                     style={{ ...styles.text, maxWidth: 200 }}
                     className="comms-font-size-small"
                   >
-                    {titleTruncate(tab.latestMessage || '', 40)}
+                    {titleTruncate(
+                      tab.latestMessage || 'No message avaiable',
+                      40
+                    )}
                   </div>
                 </div>
                 <div
