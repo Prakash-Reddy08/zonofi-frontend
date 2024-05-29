@@ -258,8 +258,8 @@ export interface PreviewWhatsAppSyncResponse {
 
 export interface PreviewWhatsAppSyncGroup {
   name: string;
-  customers?: PreviewWhatsAppSyncCustomer[];
-  members?: PreviewWhatsAppSyncMember[];
+  isNew: boolean;
+  customers: PreviewWhatsAppSyncCustomer[];
 }
 
 export interface PreviewWhatsAppSyncCustomer {
@@ -285,6 +285,7 @@ export interface CheckWhatsAppSyncStatusResponse {
 export interface CheckWhatsAppSyncStatusResponseMember {
   mobile: string;
   status: string;
+  type: string;
 }
 
 export interface PreviewWhatsAppSyncMember {

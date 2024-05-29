@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import './sync-wapp-groups.scss';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Drawer } from '@mui/material';
-import { PreviewTable } from './preview-table';
+import { GroupsPreview } from './groups-preview/groups-preview';
 import { StepsToSync } from './steps-to-sync';
 
 export const SyncWAppGroups: React.FC<{
@@ -13,12 +13,12 @@ export const SyncWAppGroups: React.FC<{
   const urlParams = new URLSearchParams(window.location.search);
 
   const showPreview = urlParams.get('showPreview');
-  const [showPreviewTable, setShowPreviewTable] = useState(false);
+  const [showGroupsPreview, setShowGroupsPreview] = useState(false);
 
   useEffect(() => {
     if (showPreview) {
       setOpen(true);
-      setShowPreviewTable(true);
+      setShowGroupsPreview(true);
     }
   }, [showPreview]);
 
@@ -27,7 +27,7 @@ export const SyncWAppGroups: React.FC<{
       open={open}
       onClose={() => {
         setOpen(false);
-        setShowPreviewTable(false);
+        setShowGroupsPreview(false);
       }}
       anchor="right"
       PaperProps={{
@@ -53,15 +53,15 @@ export const SyncWAppGroups: React.FC<{
               src={SHARED_SVGS.CloseIconOutline}
               onClick={() => {
                 setOpen(false);
-                setShowPreviewTable(false);
+                setShowGroupsPreview(false);
               }}
             />
           </Button>
         </div>
-        {showPreviewTable ? (
-          <PreviewTable />
+        {showGroupsPreview ? (
+          <GroupsPreview />
         ) : (
-          <StepsToSync openPreview={() => setShowPreviewTable(true)} />
+          <StepsToSync openPreview={() => setShowGroupsPreview(true)} />
         )}
       </div>
     </Drawer>
