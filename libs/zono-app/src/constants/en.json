@@ -703,5 +703,11 @@
   "NEW_PRODUCTS_LAUNCH": "NEW PRODUCTS LAUNCH",
   "UPGRADE": "Upgrade",
   "YOUR_ACCOUNT_TO": "your account to",
-  "PRO": "Pro"
+  "PRO": "Pro",
+  "SELLER_INVITE":"Sellers Invitations",
+  "YOU_HAVE":"You have ",
+  "CONNECT_MSG":" connect with them to sync the data.",
+  "CONNECTED":"Connected",
+  "WELCOME":"Welcome!",
+  "YOU_ARE_ADDED":"You have been added as a team member of"
 }

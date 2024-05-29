@@ -384,6 +384,7 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
@@ -1098,6 +1099,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium17: {
+    fontSize: 17,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium18: {
     fontSize: 18,
     ...fonts.ttHovesMedium,
@@ -1246,6 +1251,9 @@ export const globalStyles = StyleSheet.create({
   },
   width86: {
     width: '86%',
+  },
+  width90: {
+    width: '90%',
   },
   height100: {
     height: '100%',
@@ -1408,4 +1416,16 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
     zIndex: 999,
   },
+  verticalLoader: {
+    alignItems: 'center',
+    width: 1,
+    height: 30,
+    backgroundColor: '#DFE0E0',
+    marginHorizontal: 12,
+  },
+  welcomeInviteImage: {
+    height: 260,
+    width: 270,
+  },
+  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
 });

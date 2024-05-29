@@ -9,6 +9,7 @@ import {
   getUserData,
   store,
   updateUser,
+  useAcceptPrincipalInviteMutation,
   useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
@@ -17,15 +18,9 @@ import {
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  AuthErrorState,
-  AuthState,
-  InviteUserType,
-} from '../types';
+import { AuthErrorState, AuthState, InviteUserType } from '../types';
 import _ from 'lodash';
-import {
-  GradientButton,
-} from '../common';
+import { GradientButton } from '../common';
 import { colors } from '../styles';
 
 interface VerifyOtpButtonProps {
@@ -56,11 +51,10 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
-  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
-    useLazyGetPrincipalInviteQuery();
+  const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
-
+  const [acceptPrincipalInvite] = useAcceptPrincipalInviteMutation();
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -201,6 +195,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
             onVerifyOtpSuccessCustomNavigation();
           } else {
+            fetchPrincipalInvite()
             dispatch(authenticate());
           }
         }

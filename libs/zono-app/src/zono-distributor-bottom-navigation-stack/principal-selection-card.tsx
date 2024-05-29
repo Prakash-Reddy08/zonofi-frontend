@@ -120,8 +120,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.mH16,
-        globalStyles.mB8,
-        globalStyles.mT8,
+        globalStyles.mB10,
+        // globalStyles.mT8,
         {
           borderColor: colors['lightTheme'].background,
           borderWidth: 1,
@@ -132,7 +132,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pH6,
-          globalStyles.pV10,
+          globalStyles.pV6,
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
@@ -280,7 +280,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                     globalStyles.ttHovesMedium14,
                     globalStyles.lineHeight14,
                     {
-                      color: colors['lightTheme'].skyBlue,
+                      color: colors['lightTheme'].brandiesBlue,
                       letterSpacing: -0.12,
                     },
                   ]}
