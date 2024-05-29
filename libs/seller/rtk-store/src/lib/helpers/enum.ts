@@ -674,3 +674,8 @@ export enum WhatsAppSyncCustomerStatus {
   NOT_IN_GROUP = 'AVAILABLE',
   ALREADY_IN_GROUP = 'CHANNEL_MEMBER',
 }
+
+export enum WhatsAppSyncCustomerType {
+  TEAM = 'team',
+  CUSTOMER = 'customer',
+}

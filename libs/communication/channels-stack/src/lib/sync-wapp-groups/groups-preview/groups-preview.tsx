@@ -118,6 +118,7 @@ export const GroupsPreview: React.FC = () => {
             return {
               ...x,
               status: customer?.status,
+              type: customer?.type,
             };
           }
           return x;

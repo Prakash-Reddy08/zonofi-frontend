@@ -4,6 +4,7 @@ import {
   ColumnConfig,
   PreviewWhatsAppSyncCustomer,
   WhatsAppSyncCustomerStatus,
+  WhatsAppSyncCustomerType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -73,6 +74,9 @@ export const PreviewTable: React.FC<{
         (user) => user?.name === item?.name
       );
       const statusColor = () => {
+        if (item?.type === WhatsAppSyncCustomerType.TEAM) {
+          return '#626F86';
+        }
         if (
           item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
           item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
@@ -89,14 +93,29 @@ export const PreviewTable: React.FC<{
       };
 
       const statusText = () => {
+        if (item?.type === WhatsAppSyncCustomerType.TEAM) {
+          return (
+            <>
+              <COMMS_SVGS.GreyTick /> <span>Team Member</span>
+            </>
+          );
+        }
         if (
           item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
           item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
         ) {
-          return 'To Be Added';
+          return (
+            <>
+              <COMMS_SVGS.GreenCircle /> <span>To Be Added</span>
+            </>
+          );
         }
         if (item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) {
-          return 'Existing';
+          return (
+            <>
+              <COMMS_SVGS.GreyTick /> <span>Existing</span>
+            </>
+          );
         }
         return item?.status;
       };
@@ -134,12 +153,40 @@ export const PreviewTable: React.FC<{
           isHyperLink: false,
           navigate: () => {},
         },
-        customerName: <span>{item?.name}</span>,
+        customerName: (
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span>{item?.name}</span>
+            <span
+              style={{
+                color: statusColor(),
+              }}
+              className={'comms-font-size-small'}
+            >
+              {item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
+              !item?.type
+                ? 'New Customer'
+                : ''}
+            </span>
+          </div>
+        ),
         mobileNumber: `+${item?.mobileNumber}`,
         status: (
-          <span style={{ color: statusColor() }}>
+          <div
+            style={{
+              color: statusColor(),
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
             {isLoading ? `Mapping` : statusText()}
-          </span>
+          </div>
         ),
       };
     });
@@ -157,7 +204,7 @@ export const PreviewTable: React.FC<{
             className="sync-wapp-selected-text comms-font-size-regular"
             style={theme.fontConfig.semiBold}
           >
-            Mapping
+            {isLoading ? `Mapping` : `${selectedUsers?.length} Selected`}
           </span>
           <button
             className="comms-font-size-regular"

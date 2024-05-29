@@ -266,6 +266,7 @@ export interface PreviewWhatsAppSyncCustomer {
   name: string;
   mobileNumber: string;
   status: string;
+  type?: string;
 }
 
 export interface CheckWhatsAppSyncStatusRequest {
@@ -285,7 +286,7 @@ export interface CheckWhatsAppSyncStatusResponse {
 export interface CheckWhatsAppSyncStatusResponseMember {
   mobile: string;
   status: string;
-  type: string;
+  type?: string;
 }
 
 export interface PreviewWhatsAppSyncMember {
