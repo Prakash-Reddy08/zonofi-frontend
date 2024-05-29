@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
@@ -26,6 +26,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   >(channel.customers?.find((item) => item?.inviteId === channel.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+
+  useEffect(() => {
+    setSelctedCustomer(
+      channel.customers?.find((item) => item?.inviteId === channel.customerId)
+    );
+  }, [channel]);
 
   return (
     <div className="threads-details-root">
