@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     ...fonts.ttHovesMedium,
     flexWrap: 'wrap',
     flexShrink: 1,
-    maxWidth: '40%',
+    maxWidth: '50%',
   },
   subText: { ...fonts.ttHovesBold, fontSize: 24 },
 });
