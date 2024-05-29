@@ -1231,6 +1231,7 @@ export const OrderDetailsScreen: React.FC = () => {
         subTotalWithTax: editOrderResponse?.data?.order?.subTotalWithTax,
         taxAmount: editOrderResponse?.data?.order?.taxAmount,
         discount: editOrderResponse?.data?.order?.discount,
+        skucount: editOrderResponse?.data?.order?.skucount,
       });
     }
     if (editOrderResponse?.isError) {
