@@ -529,6 +529,9 @@ export const PERMISSIONS_LIST = {
   },
   PAYMENTS: {
     permissions: ['payments_read'],
+  },
+  PRICE_LIST: {
+   permission: [],
   }
   // PRINCIPAL SETTINGS CASES
 };

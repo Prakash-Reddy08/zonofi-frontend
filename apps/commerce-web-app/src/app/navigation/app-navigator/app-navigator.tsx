@@ -33,6 +33,7 @@ import {
   BulkUploadScreen,
   PaymentsScreen,
   PrincipalOrderScreen,
+  PriceList,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -286,6 +287,15 @@ export const AppNavigator = () => {
           element: permissionWrapper(
             PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
             DivisionScreen
+          ),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.PRICE_LIST].map((path) => ({
+          path,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.PRICE_LIST.permission,
+            PriceList
           ),
         }))
       )}

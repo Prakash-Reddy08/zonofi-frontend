@@ -27,7 +27,16 @@ export type ColumnKey =
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
   | ChatActionSendPricesEditColumnKey
-  | ZoeyPendingInvoiceColumnKey;
+  | ZoeyPendingInvoiceColumnKey
+  | PriceListColumnKey;
+
+export type PriceListColumnKey =
+  | 'name'
+  | 'code'
+  | 'ruleType'
+  | 'status'
+  | 'startDate'
+  | 'endDate';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -893,6 +902,7 @@ export type InvoiceDetailsColumnKey =
   | 'ptr';
 
 export type TableKey =
+  | 'priceListConfig'
   | 'cfaTrackPO'
   | 'customerTrackPO'
   | 'principalOrders'

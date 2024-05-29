@@ -89,6 +89,7 @@ import {
   zoeyPOListConfig,
   paymentRequestConfig,
   categoryConfig,
+  PriceListConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -101,6 +102,7 @@ interface TableConfig {
 
 export const initialTableConfigState: TableConfig = {
   config: {
+    priceListConfig: PriceListConfig,
     cfaTrackPO: cfaTrackPOConfig,
     customerTrackPO: customerTrackPOConfig,
     principalOrders: principalOrderConfig,

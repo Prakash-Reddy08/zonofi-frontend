@@ -32,6 +32,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
   DIVISIONS_LIST: '/admin/divisions',
+  PRICE_LIST: '/admin/priceList',
   CFA_LIST: '/admin/cfa',
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
@@ -44,6 +45,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   HEAD_DIVISIONS_BULK_FILE_UPLOAD: '/admin/head/divisions/bulk/upload',
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
   CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
