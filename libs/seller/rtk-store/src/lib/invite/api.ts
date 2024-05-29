@@ -142,7 +142,7 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
-    getInviteById:  builder.query<CustomerInviteResponse, {inviteId: string}>({
+    getInviteById: builder.query<CustomerInviteResponse, { inviteId: string }>({
       query(arg) {
         return {
           url: `principal/invite/${arg?.inviteId}`,
