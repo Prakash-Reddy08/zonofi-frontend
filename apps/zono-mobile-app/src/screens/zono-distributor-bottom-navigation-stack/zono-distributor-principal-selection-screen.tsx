@@ -23,6 +23,7 @@ import {
   globalStyles,
   PrincipleInviteModal,
   SectionList,
+  Strings,
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView, Text } from 'react-native';
@@ -185,7 +186,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         })
       );
       data.push({
-        title: `${fetchPrincipalInviteResponse?.data?.length} NEW INVITE`,
+        title: `${fetchPrincipalInviteResponse?.data?.length} ${Strings.NEW_INVITE}`,
         data: invitesWithTypes,
       });
     }
@@ -195,7 +196,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
       type: 'sellers',
     }));
     data.push({
-      title: `${linkedWorkSpaces.length} CONNECTED SELLERS`,
+      title: `${linkedWorkSpaces.length} ${Strings.CONNECTED_SELLERS}`,
       data: sellersWithTypes,
     });
     setData(data);
@@ -205,7 +206,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     <>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
+        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${Strings.PRINCIPLE_ACCOUNT}`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}

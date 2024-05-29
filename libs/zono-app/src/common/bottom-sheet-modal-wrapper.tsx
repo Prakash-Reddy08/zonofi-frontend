@@ -30,9 +30,6 @@ export const BottomSheetModalWrapper = forwardRef(
     React.useEffect(() => {
       const backAction = () => {
         if (bottomSheetIndex !== -1) {
-          // ref?.current?.close();
-          // onBackAction?.();
-          // return true;
           if (onBackAction) {
             onBackAction();
             return true; 

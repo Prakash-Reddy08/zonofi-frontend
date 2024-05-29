@@ -40,7 +40,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       teamMember,
       companyName = '',
     } = props;
-    console.log('props------>', props);
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -56,7 +56,6 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
     const openDailPaid = () => {
       Linking.openURL(`tel:${teamMember?.mobile?.slice(3) || ''}`);
     };
-    console.log('!!!companyName----->', !!!companyName);
 
     const openWhatsApp = () => {
       Linking.openURL(
@@ -135,7 +134,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
               >
                 {!!companyName
                   ? `${getFormattedName(companyName)}`
-                  : `Sales Rep · ${getFormattedName(
+                  : `${Strings.SALES_REP} · ${getFormattedName(
                       selectedPrincipal?.spaceName || ''
                     )}`}
               </Text>

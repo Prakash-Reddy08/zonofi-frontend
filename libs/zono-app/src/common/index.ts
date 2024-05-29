@@ -49,6 +49,5 @@ export * from './date-range-button';
 export * from './warning-modal';
 export * from './animated-pulse';
 export * from './section-list';
-export * from './principle-info-modal'
 export * from './custom-text'
 export * from './more-option-tooltip';

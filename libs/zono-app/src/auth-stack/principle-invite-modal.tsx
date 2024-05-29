@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text, Keyboard } from 'react-native';
+import { TouchableOpacity, View, Text, Keyboard, Image } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -64,10 +64,6 @@ export const PrincipleInviteModal = forwardRef(
       };
     }, []);
 
-    // const handleKeyboardDidShow = () => {
-    //   scrollViewRef.current?.scrollToEnd(true);
-    // };
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -82,7 +78,6 @@ export const PrincipleInviteModal = forwardRef(
       >
         <KeyboardAwareScrollView
           ref={scrollViewRef}
-          // onKeyboardDidShow={handleKeyboardDidShow}
           keyboardShouldPersistTaps={'handled'}
           enableOnAndroid={true}
         >
@@ -149,11 +144,15 @@ export const PrincipleInviteModal = forwardRef(
                 ]}
               >
                 <SVGS.HorizontalLogo height={30} width={88} />
-                <View style={[globalStyles.verticalLoader]} />
-                {/* <Image
-                      source={PNGS.PrincipleDemo}
+                {data?.customerDetails?.profile_pic && (
+                  <>
+                    <View style={[globalStyles.verticalLoader]} />
+                    <Image
+                      source={data?.customerDetails?.profile_pic}
                       style={{ width: 88, height: 36 }}
-                    /> */}
+                    />
+                  </>
+                )}
               </View>
               <View style={[globalStyles.pH28]}>
                 <CustomText
