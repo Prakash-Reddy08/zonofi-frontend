@@ -12,6 +12,7 @@ import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
 import { Strings } from '../constants';
+import { WelcomeMessage } from './welcome-message';
 
 interface MessageListProps {
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
@@ -134,21 +135,24 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   };
 
-  const ListEmptyComponent = () => (
-    <View style={[globalStyles.alCentJcCenter]}>
-      <Text
-        style={[
-          globalStyles.mT16,
-          globalStyles.mB10,
-          globalStyles.ttHovesDemiBold16,
-          { color: colors['lightTheme'].darkGrey },
-        ]}
-      >
-        {Strings.MESSAGE_LOADING}
-      </Text>
-      <ActivityIndicator size="large" color={colors['lightTheme'].darkGrey} />
-    </View>
-  );
+  const ListEmptyComponent = () =>
+    fetchingMessages ? (
+      <View style={[globalStyles.alCentJcCenter]}>
+        <Text
+          style={[
+            globalStyles.mT16,
+            globalStyles.mB10,
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {Strings.MESSAGE_LOADING}
+        </Text>
+        <ActivityIndicator size="large" color={colors['lightTheme'].darkGrey} />
+      </View>
+    ) : (
+      <WelcomeMessage />
+    );
 
   return (
     <FlashList
@@ -159,7 +163,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         // To achieve better performance, specify the type based on the item
         return typeof item === 'string' ? 'sectionHeader' : 'row';
       }}
-      inverted={fetchingMessages && isEmpty(messages) ? false : true}
+      inverted={fetchingMessages || isEmpty(messages) ? false : true}
       estimatedItemSize={300}
       keyExtractor={(_, index) => index.toString()}
       onEndReached={() => {
