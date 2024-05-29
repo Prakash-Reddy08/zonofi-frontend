@@ -236,7 +236,6 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onDelete = () => {
-    console.log('deletingLine: ', deletingLine);
     editOrder({
       workspaceId: workspaceId,
       body: {
@@ -1090,7 +1089,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const onConfirmOrder = (coNo: string) => {
     const orderLines = [];
     selectedIds?.forEach((item: number) => {
-      console.log('item: ', item);
       const selectedLine = response?.data?.lines?.find(
         (line) => line?.id === item
       );
@@ -1175,7 +1173,6 @@ export const OrderDetailsScreen: React.FC = () => {
               if (
                 line?.productVariant?.id === updatedLine?.productVariant?.id
               ) {
-                console.log('this is true');
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice,
@@ -1206,7 +1203,6 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       } else {
         // Delete case
-        console.log('filteredData: ', filteredData);
         setFilteredData([
           ...filteredData
             ?.filter(
@@ -1506,7 +1502,6 @@ export const OrderDetailsScreen: React.FC = () => {
             });
           }
           if (actionType === 'deleteLine') {
-            console.log('updatedLineData: ', updatedLineData);
             setDeletingLine(updatedLineData);
             setActiveModalType('deleteLine');
             setShowWarningModal(true);

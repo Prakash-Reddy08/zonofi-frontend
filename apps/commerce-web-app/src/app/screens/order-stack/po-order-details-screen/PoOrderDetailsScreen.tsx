@@ -670,7 +670,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const onConfirmOrder = (coNo: string) => {
     const orderLines = [];
     selectedIds?.forEach((item: string) => {
-      console.log('item: ', item);
       const selectedLine = response?.data?.lines?.find(
         (line) => line?.poFileLineId === item
       );
@@ -817,10 +816,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     });
 
   useEffect(() => {
-    if (
-      editOrderResponse?.isSuccess &&
-      _.isEmpty(editOrderResponse?.data?.errors)
-    ) {
+    if (editOrderResponse?.isSuccess) {
       const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
       const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
 
@@ -834,7 +830,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               listPrice: line?.listPrice?.toString(),
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.id,
-              poFileLineId: editOrderResponse?.data?.order?.poFile?.id,
+              poFileLineId: line?.productVariant?.id?.toString(),
             };
           }),
         ]);
@@ -843,20 +839,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
         editOrderResponse?.data?.order?.lines?.length === 1
       ) {
         if (
-          filteredData?.find((line) => {
-            return editingLineId && line.poFileLineId
-              ? line?.poFileLineId === editingLineId &&
-                  line?.productVariantId === updatedLine.productVariant.id
-              : line?.productVariantId === updatedLine.productVariant.id;
-          })
+          editingLineId &&
+          filteredData?.find(
+            (line) =>
+              editingLineId === line?.poFileLineId ||
+              editingLineId === line?.productVariantId?.toString()
+          )
         ) {
           // Update case
           setFilteredData([
             ...(filteredData?.map((line) => {
-              const orderlineUpdateCondition = editingLineId
-                ? line?.poFileLineId === editingLineId
-                : line.productVariantId === updatedLine.productVariant.id;
-              if (orderlineUpdateCondition) {
+              if (
+                editingLineId === line?.poFileLineId ||
+                editingLineId === line?.productVariantId?.toString()
+              ) {
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice?.toString(),
@@ -880,6 +876,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               listPrice: updatedLine?.listPrice?.toString(),
               packSize: updatedLine?.productVariant?.packSize,
               productVariantId: updatedLine?.productVariant?.id,
+              poFileLineId: updatedLine?.productVariant?.id?.toString(),
             },
           ]);
         }
@@ -916,7 +913,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
       });
-    } else if (editOrderResponse?.isError) {
+    }
+    if (editOrderResponse?.isError) {
       if (!_.isEmpty(editOrderResponse?.data?.errors?.[0])) {
         dispatch(
           showToast({
@@ -1131,9 +1129,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ctrl.abort();
     };
   }, []);
-
-  console.log('filteredData: ', filteredData);
-  console.log('deletingLine: ', deletingLine);
 
   return (
     <LinearGradient
