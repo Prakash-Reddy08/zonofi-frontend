@@ -525,16 +525,18 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
-      <DivisionAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getDivisions={getData}
-        getHeadDivisions={getData}
-        selectedTab={selectedTab}
-        selectedDivisionDetails={selectedDivisionDetails}
-        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
-        resetSelected={resetSelected}
-      />
+      {isOpenDrawer.open && (
+        <DivisionAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getDivisions={getData}
+          getHeadDivisions={getData}
+          selectedTab={selectedTab}
+          selectedDivisionDetails={selectedDivisionDetails}
+          selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+          resetSelected={resetSelected}
+        />
+      )}
     </>
   );
 };
