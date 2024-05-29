@@ -7,13 +7,14 @@ import {
   UpdateThreadStateResponse,
   CreateCustomerThreadResonse,
   CreateCustomerThreadRequest,
+  CreateThread,
 } from './model';
 import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   upsertChannel,
+  ChannelTypeEnum,
 } from '../channel';
-import { ChannelTypeEnum } from '../helpers';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -113,9 +114,40 @@ export const threadApi = Api.injectEndpoints({
           body: arg,
         };
       },
-      async onQueryStarted(request, data){
-        console.log('customer/create/sellerThread', request, data)
-      }
+    }),
+    createThread: builder.mutation<Thread, CreateThread>({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/groupThread`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data: thread } = response;
+            const { id, channelName,  channelType } = thread;
+            const type =
+              channelType === 'C'
+                ? ChannelTypeEnum.CUSTOMERTHREAD
+                : ChannelTypeEnum.GROUPTHREAD;
+            dispatch(
+              upsertChannel({
+                [id]: {
+                  ...thread,
+                  isActive: true,
+                  type,
+                  latestMessage: channelName,
+                  latestMessageTimeToken: Date.now() + '0000',
+                },
+              })
+            );
+            dispatch(updateThreadTabNavigationValue(type));
+            dispatch(updateCurrentChannel(id));
+          })
+          .catch((error) => console.log(error));
+      },
     }),
   }),
 });
@@ -125,4 +157,5 @@ export const {
   useLazySearchThreadsQuery,
   useUpdateThreadStateMutation,
   useCreateCustomerThreadMutation,
+  useCreateThreadMutation,
 } = threadApi;

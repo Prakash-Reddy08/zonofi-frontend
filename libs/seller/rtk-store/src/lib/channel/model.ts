@@ -248,3 +248,14 @@ export interface PublishMessagePayload {
   inviteIds?: string[];
   message: MessagePayload;
 }
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'THC',
+  ISSUETHREAD = 'THT',
+  GROUPTHREAD = 'THG',
+  ZOAI = 'zo.ai',
+}

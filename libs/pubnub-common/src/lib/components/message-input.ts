@@ -77,14 +77,14 @@ export const useMessageInputCore = () => {
   };
 
   const disabled = useMemo(() => {
-    const { latestWaMessageTimeToken, type } = channel || {};
-    if (
-      type === ChannelTypeEnum.CUSTOMERTHREAD &&
-      !isUndefined(latestWaMessageTimeToken)
-    )
-      return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
+    const { latestWaMessageTimeToken, channelType } = channel || {};
+    if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+      if (!isUndefined(latestWaMessageTimeToken)) {
+        return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
+      } else return true;
+    }
     return false;
-  }, [currentChannel]);
+  }, [channel]);
 
   /*
   /* Commands

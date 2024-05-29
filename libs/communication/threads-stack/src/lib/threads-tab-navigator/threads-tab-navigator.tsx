@@ -2,7 +2,7 @@
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import React, { useContext } from 'react';
-import { ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -11,6 +11,7 @@ import {
   updateThreadTabNavigationValue,
   useAppSelector,
   useGetLoggedInUserType,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './threads-tab-navigator.scss';
@@ -32,7 +33,11 @@ const ThreadsTabNavigator: React.FC = () => {
       Icon: COMMS_SVGS.IssuesTabIcon,
       value: ChannelTypeEnum.ISSUETHREAD,
     },
-    // { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
+    {
+      label: 'Groups',
+      Icon: COMMS_SVGS.GroupsTabIcon,
+      value: ChannelTypeEnum.GROUPTHREAD,
+    },
   ];
   const renderTab = ({ label, Icon, value }, index) => {
     return (
