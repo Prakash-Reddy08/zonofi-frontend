@@ -22,9 +22,9 @@ import {
   useGetLoggedInUserType,
   ListInputItemOptions,
   getSelectedFilterIds,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChannelTypeEnum,
   RadioButton,
   TableSkeleton,
   ThemeContext,

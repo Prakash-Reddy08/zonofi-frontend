@@ -30,10 +30,10 @@ export const FeedsModal = forwardRef(
     const sectionListData: (string | Event)[] = React.useMemo(() => {
       const feedObj: Record<string, Event[]> = {};
       notifications.forEach((item) => {
-        if (feedObj[item?.date]) {
-          feedObj[moment(item.date).format('DD-MM-YYYY')].push(item);
+        if (feedObj[moment(item.date).format('DD MMMM YYYY')]) {
+          feedObj[moment(item.date).format('DD MMMM YYYY')].push(item);
         } else {
-          feedObj[moment(item.date).format('DD-MM-YYYY')] = [item];
+          feedObj[moment(item.date).format('DD MMMM YYYY')] = [item];
         }
       });
       const results = Object.entries(feedObj).reduce((acc, [key, val]) => {
@@ -44,6 +44,10 @@ export const FeedsModal = forwardRef(
 
       return results;
     }, [notifications]);
+
+    const dateIndices = sectionListData
+      .map((item, index) => (typeof item === 'string' ? index : -1))
+      .filter((item) => item !== -1);
 
     return (
       <BottomSheetModalWrapper
@@ -62,6 +66,11 @@ export const FeedsModal = forwardRef(
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.mB12,
               globalStyles.pH12,
+              globalStyles.borderSolidBottomWidth1,
+              {
+                borderBottomWidth: 0.2,
+                borderBottomColor: colors['lightTheme'].grey25Opacity,
+              },
             ]}
           >
             <Text
@@ -105,38 +114,24 @@ export const FeedsModal = forwardRef(
 
           <FlashList
             estimatedItemSize={400}
-            data={notifications}
+            data={sectionListData}
             renderItem={({ item }) => {
               if (typeof item === 'string') {
-                const isCurrentYear =
-                  moment().format('YYYY') === moment(item).format('YYYY');
-                const DATE_FORMAT = isCurrentYear ? 'DD MMMM' : 'DD MMMM, YYYY';
-                let dateText = moment(item).format(DATE_FORMAT);
-                const isYesterday =
-                  moment()
-                    .subtract(1, 'days')
-                    .startOf('day')
-                    .format('DD-MM-YYYY') === moment(item).format('DD-MM-YYYY');
-                const isToday =
-                  moment().format('DD-MM-YYYY') ===
-                  moment(item).format('DD-MM-YYYY');
-
-                if (isYesterday) {
-                  dateText = 'Yesterday';
-                }
-
-                if (isToday) {
-                  dateText = 'Today';
-                }
                 return (
                   <Text
                     style={[
                       globalStyles.ttHovesMedium14,
                       globalStyles.mH16,
-                      { color: colors['lightTheme'].grey },
+                      globalStyles.alignSelfFlexStart,
+                      globalStyles.pH10,
+                      globalStyles.borderRd12,
+                      {
+                        color: colors['lightTheme'].grey,
+                        backgroundColor: colors['lightTheme'].white,
+                      },
                     ]}
                   >
-                    {dateText}
+                    {item}
                   </Text>
                 );
               }
@@ -148,6 +143,7 @@ export const FeedsModal = forwardRef(
             onEndReached={onFetchNewData}
             onEndReachedThreshold={0.6}
             extraData={notifications}
+            stickyHeaderIndices={dateIndices}
           />
         </BottomSheetView>
       </BottomSheetModalWrapper>

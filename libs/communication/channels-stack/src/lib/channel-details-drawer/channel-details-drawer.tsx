@@ -5,13 +5,13 @@ import {
   SHARED_SVGS,
   ThemeContext,
   titleTruncate,
-  ChannelTypeEnum,
   WarningModal,
 } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
+  ChannelTypeEnum,
   getAllFolders,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -258,7 +258,6 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             padding: 40,
           }}
         >
-          
           {contentMap[selectedTab].component}
         </div>
       </div>

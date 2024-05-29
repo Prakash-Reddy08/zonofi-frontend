@@ -33,6 +33,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductsViewProps {
   navigation: any;
@@ -98,6 +99,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
+  };
+
+  const getSchemeSavings = () => {
+    let schemeSavings = 0;
+    cartData?.[0]?.lines?.map(
+      (i) =>
+        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
+    );
+    return schemeSavings;
   };
 
   useEffect(() => {
@@ -262,6 +272,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
           totalOrderValue={totalManualOrderValue}
+          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}
           buttonText={Strings.ADD_TO_CART}
