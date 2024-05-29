@@ -17,8 +17,9 @@ import {
   displayDateTime,
   getOrderCardVariant,
 } from '@zonofi/pubnub-common';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -40,7 +41,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-
+  const navigation = useNavigation();
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
     if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
@@ -61,10 +62,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
-      case 'viewOrder':
+      case 'viewOrder': {
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: { id: order?.orderId },
+        });
         break;
-      case 'viewInvoice':
+      }
+      case 'viewInvoice': {
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+          params: { id: invoice?.invoiceId },
+        });
         break;
+      }
       case 'createInvoice':
         break;
       case 'downloadInvoice':
@@ -238,7 +249,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                       key={index}
                       style={[
                         styles.button,
-                        globalStyles.pV4,
+                        globalStyles.pV8,
                         globalStyles.alignItemsCenter,
                       ]}
                       onPress={() => onButtonClick(id)}
