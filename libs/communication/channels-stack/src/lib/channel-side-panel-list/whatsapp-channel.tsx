@@ -5,29 +5,13 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Skeleton,
 } from '@mui/material';
 import {
-  getUserData,
-  useAppSelector,
-  useLazyGetChannelsQuery,
-  getSelectedPrincipalAccount,
-  ChannelListRequest,
-  getWorkspaceId,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
   SHARED_SVGS,
-  Theme,
   ThemeContext,
   colors,
-  globalStyles,
 } from '@zonofi/shared';
-import { AppSection } from './app-section';
 import './styles.css';
-import { useGetNestedChannelList } from '@zonofi/comms-helpers';
-import { ChannelItem } from './channel-item';
-import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
