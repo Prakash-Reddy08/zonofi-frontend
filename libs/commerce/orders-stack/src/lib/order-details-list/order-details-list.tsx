@@ -60,7 +60,7 @@ export interface OrderDetailsListProps {
   }) => any;
   onDelete: (selectedLine: LineData) => any;
   isLoading: boolean;
-  editingLineId: string;
+  editingLineId: number;
   replacingLine: LineData;
   setReplacingLine: (val: LineData) => any;
 }
@@ -419,11 +419,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   productVariantId: item?.productVariant?.id,
                   price: val,
                   orderId: item?.orderId?.toString() || '',
-                  poFileLineId: item?.poFileLineId,
                 });
               }}
               key={index}
-              disabled={isLoading && editingLineId === item?.poFileLineId}
+              disabled={isLoading && editingLineId === item?.productVariant?.id}
               itemIndex={index}
               activeInput={activeRow === index && activeInputType === 'price'}
               activeInputType={'price'}
@@ -485,11 +484,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   qty: val?.toString(),
                   productVariantId: item?.productVariant?.id,
                   orderId: item?.orderId?.toString() || '',
-                  poFileLineId: item?.poFileLineId,
                 });
               }}
               key={index}
-              disabled={isLoading && editingLineId === item?.poFileLineId}
+              disabled={isLoading && editingLineId === item?.productVariant?.id}
               itemIndex={index}
               activeInput={
                 activeRow === index && activeInputType === 'quantity'
@@ -522,7 +520,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         actions:
-          isLoading && editingLineId === item?.poFileLineId ? (
+          isLoading && editingLineId === item?.productVariant?.id ? (
             <div style={{ paddingTop: 2 }}>
               <LoadingSpinner size={'small'} />
             </div>
@@ -535,41 +533,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 maxHeight: 30,
               }}
             >
-              {/* {renderConstance()}
-            {renderSuccess()} */}
-              {item?.poFileLineId && (
-                <ReplaceProduct
-                  currentLineData={orderLine}
-                  parentListData={getFilteredList(data)}
-                  poFileId={poFileId}
-                  updateEditableData={(
-                    actionType,
-                    productVariantId,
-                    updatedLineData,
-                    poFileLineId
-                  ) => {
-                    // onSave({
-                    //   qty: updatedLineData?.minOrderQty?.toString() || '0',
-                    //   productVariantId: updatedLineData?.productVariantId || 0,
-                    //   orderId: item?.orderId?.toString() || '',
-                    //   orderLineId: item?.id,
-                    //   poFileLineId: item?.poFileLineId,
-                    // });
-                  }}
-                  isMapped={
-                    item?.productVariant?.sku
-                      ? item?.productVariant?.sku?.length > 0
-                      : false
-                  }
-                  fromPODetails={true}
-                  openDropdown={
-                    replacingLine?.poFileLineId === item?.poFileLineId &&
-                    openReplaceDropdown
-                  }
-                  onCloseDropdown={() => setOpenReplaceDropdown(false)}
-                />
-              )}
-
               <div
                 style={{ cursor: 'pointer' }}
                 onClick={() => {
@@ -739,7 +702,8 @@ const InputField = ({
           display: 'flex',
           borderRadius: 4,
           borderWidth: 1,
-          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderColor:
+            activeInput && !disabled ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
           maxWidth: 80,
