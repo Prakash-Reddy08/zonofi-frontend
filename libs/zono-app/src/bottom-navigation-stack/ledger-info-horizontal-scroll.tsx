@@ -54,12 +54,12 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
       const customer = _.first(summaryResponse?.data?.customers);
       setData({
-        openingBalance: 547000,
-        creditAmount: 1000,
-        debitAmount: 0,
-        closingBalance: 0,
-        creditLimit: 2000,
-        outStandingBalance: 548000,
+        openingBalance: customer?.openingBalance || 0,
+        creditAmount: customer?.totalCredit || 0,
+        debitAmount: customer?.totalDebit || 0,
+        closingBalance: customer?.closingBalance || 0,
+        creditLimit: customer?.creditLimit || 0,
+        outStandingBalance: customer.outStandingBalance || 0,
       });
     }
   }, [summaryResponse]);
@@ -91,7 +91,11 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
             : Strings.TO_RECEIVE
         }
         subText={getFormattedString(data?.outStandingBalance)}
-        subTextColor={colors['lightTheme'].cherryRed}
+        subTextColor={
+          data?.outStandingBalance <= 0
+            ? colors['lightTheme'].cherryRed
+            : colors['lightTheme'].limeGreen
+        }
         isLoading={false}
       />
       <IconInfoBox
