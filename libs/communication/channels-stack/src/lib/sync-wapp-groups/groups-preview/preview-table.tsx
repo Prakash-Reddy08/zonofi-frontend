@@ -10,17 +10,21 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export const PreviewTable: React.FC<{
-  isLoading: boolean;
+  isMapping: boolean;
+  isSyncing: boolean;
   selectedGroupCustomers: PreviewWhatsAppSyncCustomer[];
   selectedUsers: PreviewWhatsAppSyncCustomer[];
   setSelectedUsers: (val: PreviewWhatsAppSyncCustomer[]) => any;
   onCheck: (val: PreviewWhatsAppSyncCustomer) => any;
+  onSubmit: () => any;
 }> = ({
-  isLoading,
+  isMapping,
+  isSyncing,
   selectedGroupCustomers,
   selectedUsers,
   setSelectedUsers,
   onCheck,
+  onSubmit,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -161,7 +165,7 @@ export const PreviewTable: React.FC<{
               flexDirection: 'column',
             }}
           >
-            <span>{item?.name}</span>
+            <span className="comms-font-size-regular">{item?.name}</span>
             <span
               style={{
                 color: statusColor(),
@@ -172,6 +176,11 @@ export const PreviewTable: React.FC<{
               !item?.type
                 ? 'New Customer'
                 : ''}
+              {(item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP ||
+                item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) &&
+              item?.type !== WhatsAppSyncCustomerType.TEAM
+                ? 'Existing Customer'
+                : null}
             </span>
           </div>
         ),
@@ -184,8 +193,9 @@ export const PreviewTable: React.FC<{
               alignItems: 'center',
               gap: 6,
             }}
+            className="comms-font-size-regular"
           >
-            {isLoading ? `Mapping` : statusText()}
+            {isMapping ? `Mapping` : statusText()}
           </div>
         ),
       };
@@ -204,13 +214,13 @@ export const PreviewTable: React.FC<{
             className="sync-wapp-selected-text comms-font-size-regular"
             style={theme.fontConfig.semiBold}
           >
-            {isLoading ? `Mapping` : `${selectedUsers?.length} Selected`}
+            {isMapping ? `Mapping` : `${selectedUsers?.length} Selected`}
           </span>
           <button
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
-            onClick={() => {}}
-            disabled={selectedUsers?.length === 0}
+            onClick={onSubmit}
+            disabled={selectedUsers?.length === 0 || isSyncing}
           >
             Sync Contacts
           </button>

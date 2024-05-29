@@ -273,7 +273,6 @@ export interface CheckWhatsAppSyncStatusRequest {
   groupName: string;
   sellerWorkspaceId: string;
   members?: PreviewWhatsAppSyncMember[];
-  customers?: PreviewWhatsAppSyncCustomer[];
   sellerPhoneNumber?: string;
   sellerName?: string;
 }

@@ -6,9 +6,19 @@ import { PreviewWhatsAppSyncGroup } from '@zonofi/seller-rtk-store';
 
 export const PreviewHeader: React.FC<{
   isLoading: boolean;
+  isMapping: boolean;
   groups: PreviewWhatsAppSyncGroup[];
   selectedGroupName: string;
-}> = ({ isLoading, groups, selectedGroupName }) => {
+  newCustomerCount: number;
+  existingCustomerCount: number;
+}> = ({
+  isLoading,
+  isMapping,
+  groups,
+  selectedGroupName,
+  newCustomerCount,
+  existingCustomerCount,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   return (
@@ -92,15 +102,27 @@ export const PreviewHeader: React.FC<{
                     ...theme.fontConfig.regular,
                   }}
                 >
-                  <span
-                    style={{
-                      color: '#2ABB7F',
-                    }}
-                  >
-                    14 New Customers
-                  </span>
-                  <div className="dot" />
-                  <span>220 Existing Customers</span>
+                  {isMapping ? (
+                    'Mapping...'
+                  ) : (
+                    <>
+                      {newCustomerCount ? (
+                        <span
+                          style={{
+                            color: '#2ABB7F',
+                          }}
+                        >
+                          {`${newCustomerCount} New Customers`}
+                        </span>
+                      ) : null}
+                      {newCustomerCount && existingCustomerCount ? (
+                        <div className="dot" />
+                      ) : null}
+                      {existingCustomerCount ? (
+                        <span>{`${existingCustomerCount} Existing Customers`}</span>
+                      ) : null}
+                    </>
+                  )}
                 </div>
               </div>
             </div>

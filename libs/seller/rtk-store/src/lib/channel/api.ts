@@ -429,10 +429,20 @@ export const communicationApi = Api.injectEndpoints({
     syncWhatsAppGroups: builder.mutation<any, CheckWhatsAppSyncStatusRequest>({
       query(arg) {
         return {
-          url: 'hub/communication-v2/api//wa/sync',
+          url: 'hub/communication-v2/api/wa/sync',
           method: 'POST',
           body: arg,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              sellerWorkspaceId: request.sellerWorkspaceId,
+              workspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
       },
     }),
   }),

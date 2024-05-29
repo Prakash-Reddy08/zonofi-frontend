@@ -95,6 +95,7 @@ export const ChannelDetailsMembersTable: React.FC<
             customerName: {
               companyName: item?.companyName,
               textOverflowLimit: 18,
+              onClick: () => {},
             },
             customerCode: item.distributorCode,
             city: item.cityName || '-',
