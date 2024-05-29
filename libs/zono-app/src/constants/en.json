@@ -714,5 +714,8 @@
   "NEW_INVITE": "NEW INVITE",
   "CONNECTED_SELLERS": "CONNECTED SELLERS",
   "PRINCIPLE_ACCOUNT": "Principle Accounts",
-  "SALES_REP":"Sales Rep"
+  "SALES_REP": "Sales Rep",
+  "TYPE_MSG": "Type your message...",
+  "SEND_TEMPLATE_ONLY": "You can send only template messages",
+  "NO_MSG_AVAILABLE": "No message avaiable"
 }

@@ -12,7 +12,7 @@ import { useMessageInputCore } from '@zonofi/pubnub-common';
 import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
-import { ACTUAL_HEIGHT } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -67,7 +67,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         globalStyles.borderRdTop16,
         globalStyles.shadowEffect,
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor: disabled
+            ? colors['lightTheme'].background
+            : colors['lightTheme'].white,
         },
       ]}
     >
@@ -90,18 +92,20 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             globalStyles.pH16,
             globalStyles.borderRd8,
             {
-              backgroundColor: colors['lightTheme'].background,
+              backgroundColor: colors['lightTheme'].cloudedPearl,
             },
           ]}
         >
           <TextInput
-            placeholder="Type your message..."
+            placeholder={
+              disabled ? Strings.SEND_TEMPLATE_ONLY : Strings.TYPE_MSG
+            }
             style={[
               globalStyles.flex1,
               globalStyles.ttHovesMedium16,
               globalStyles.textAlignVerticalTop,
               {
-                backgroundColor: colors['lightTheme'].background,
+                backgroundColor: colors['lightTheme'].cloudedPearl,
                 maxHeight: ACTUAL_HEIGHT * 0.4,
                 color: colors['lightTheme'].primaryTextBlack,
               },
@@ -112,6 +116,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             returnKeyType="done"
             multiline={true}
             scrollEnabled={true}
+            editable={!disabled}
           />
           <TouchableOpacity
             disabled={loader || inputDisabled}
