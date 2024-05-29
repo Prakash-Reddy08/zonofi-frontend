@@ -144,12 +144,18 @@ export const ThreadsScreen: React.FC<
   );
 
   const customerThreads = useMemo(
-    () => threadData.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
+    () =>
+      threadData?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
     [threadData]
   );
 
   const otherThreads = useMemo(
-    () => threadData.filter((th) => th.type === ChannelTypeEnum.ISSUETHREAD),
+    () =>
+      threadData?.filter((th) =>
+        (
+          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
+        ).includes(th.type)
+      ),
     [threadData]
   );
 

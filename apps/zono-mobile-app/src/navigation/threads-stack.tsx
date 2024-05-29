@@ -11,6 +11,12 @@ const ConversationScreenComponent = lazy(() =>
   }))
 );
 
+const ConversationScreen: React.FC = () => (
+  <Suspense fallback={<ActivityIndicator />}>
+    <ConversationScreenComponent />
+  </Suspense>
+);
+
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
 type ThreadsStackProps = {};
 
@@ -19,11 +25,7 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
     <Stack.Navigator>
       <Stack.Screen
         name={ZONOAPPROUTES.CONVERSATION_SCREEN}
-        component={() => (
-          <Suspense fallback={<ActivityIndicator />}>
-            <ConversationScreenComponent />
-          </Suspense>
-        )}
+        component={ConversationScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

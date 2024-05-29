@@ -30,7 +30,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   ).principalWorkspaceId;
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [searchThreads, response] = useLazySearchThreadsQuery();
-  const [createThread] = useCreateThreadMutation();
+  const [createThread, threadResponse] = useCreateThreadMutation();
   const [openDrawer, setOpenDrawer] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
   const loggedInUser = useGetLoggedInUserType();
@@ -88,10 +88,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           dispatch(
             updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
           );
+          setSearchText('');
         } else {
           onCreateThread(thread?.inviteId || '');
         }
-        setSearchText('');
       },
     })) || [];
 
@@ -142,7 +142,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       // Detect Ctrl+F or Cmd+F
       if (event.key === 'f' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
-        inputRef.current.focus();
+        inputRef.current?.focus();
       }
     };
 
@@ -153,6 +153,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (threadResponse?.isSuccess) {
+      setSearchText('');
+    }
+  }, [threadResponse]);
 
   return (
     <FormControl
@@ -166,7 +172,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           if (e.key === 'Escape') {
             e.preventDefault();
             setSearchText('');
-            inputRef.current.blur();
+            inputRef?.current?.blur();
           }
         }}
         inputRef={inputRef}
