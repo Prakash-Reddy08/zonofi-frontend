@@ -48,11 +48,12 @@ export const DisplayMessage: React.FC<Props> = ({
   // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const { user, data, type: messageType, sId, media, rFor } = message || {};
+  const { user, data, type, sId, media, rFor, sType } = message || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
   // const isReply = false;
   const msgMedia = media || [];
+  const messageType = type === MessageType.ISSUE ? sType : type;
 
   // To Do
   const onProductDetails = (id: string) => {
@@ -235,15 +236,22 @@ export const DisplayMessage: React.FC<Props> = ({
         latestTimeToken={messageTimetoken}
       />
     ),
-
-    // [MessageType.WHATSAPP_TEMPLATE]: (
-    //   <TemplateMessage
-    //     messageData={template as TemplateFormat}
-    //     templateData={whatsappTemplateData}
-    //     className={className}
-    //     text={initialText}
-    //   />
-    // ),
+    [MessageType.WHATSAPP_TEMPLATE]: (
+      <TextMessage
+        text={initialText}
+        isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        fname={fname}
+        replyMessageEnvelope={replyForMessage}
+        isEdit={false}
+      />
+      // <TemplateMessage
+      //   messageData={template as TemplateFormat}
+      //   templateData={whatsappTemplateData}
+      //   className={className}
+      //   text={initialText}
+      // />
+    ),
   };
 
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;

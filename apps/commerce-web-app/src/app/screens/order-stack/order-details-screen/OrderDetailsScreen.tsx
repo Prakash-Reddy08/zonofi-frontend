@@ -379,11 +379,27 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [response]);
 
-  const isEditable =
-    ((loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
+    'sales_order_write',
+  ]);
+
+  const showAcknowledgeBtn =
+    ((loggedInUserType === 'cfa' ||
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'sales') &&
+      isCFAPermittedToCreateOrder &&
       getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
     getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+
+   const isEditable =
+     ((loggedInUserType === 'cfa' ||
+       loggedInUserType === 'principal' ||
+       loggedInUserType === 'sales') &&
+       isCFAPermittedToCreateOrder &&
+       getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
+     getStatus(orderDetailsSummary?.status) ===
+       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -1352,7 +1368,7 @@ export const OrderDetailsScreen: React.FC = () => {
           summaryResponse?.data?.customers[0]
         }
         isDivisionCredit={showCreditLimit}
-        showAcknowledgeBtn={isEditable}
+        showAcknowledgeBtn={showAcknowledgeBtn}
       />
       <MultiToast
         toastsInfoList={[

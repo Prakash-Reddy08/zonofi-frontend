@@ -28,6 +28,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
+import { padStart } from 'lodash';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -131,7 +132,15 @@ export const InvoiceDetailsScreen: React.FC<
           >
             {Strings.X_PRODUCTS_INVOICED.replace(
               'X',
-              String(invoiceDetailsRes.data?.lines.length || 0)
+              String(
+                invoiceDetailsRes.data?.lines.length !== 0
+                  ? padStart(
+                      invoiceDetailsRes.data?.lines?.length?.toString(),
+                      2,
+                      '0'
+                    )
+                  : 0
+              )
             )}
           </Text>
         )}

@@ -1,0 +1,135 @@
+.threads-details-item-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 16px;
+}
+
+.thread-list-item-container {
+  height: auto;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  width: 93.5%;
+  margin-bottom: 16px;
+}
+
+.thread-list-item {
+  height: 56px;
+  padding-top: 2px;
+  padding-left: 14px;
+  width: 93%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hr-line {
+  width: 100%;
+  background-color: #F1F2F4;
+  height: 1px;
+}
+.add-button-container {
+  height: 42px;
+  width: 42px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dcf0fb;
+  margin-right: 16px;
+}
+
+.copy-link-button {
+  height: 42px;
+  width: 42px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f2f4;
+  margin-right: 16px;
+}
+
+.add-button-text {
+  color: #32a7e8;
+}
+
+.kabab-icon-container {
+  border-radius: 4px;
+  margin-left: 10px;
+  border: '1px solid transparent';
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  &:hover {
+    background-color: #dcf0fb;
+    border-color: #32a7e8;
+  }
+}
+.popup-action-container {
+  height: 88px;
+  width: 190px;
+  border-radius: 4px;
+  border-style: solid;
+  border-width: 1px;
+  box-shadow: 0px 3px 6px #00000029;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.action-Item {
+  display: flex;
+  height: 35px;
+  width: 94%;
+  align-items: center;
+  padding-left: 12px;
+  cursor: pointer;
+  &:hover {
+    background-color: #e8f4fb;
+    border-color: #78c4ef;
+  }
+}
+
+.create-modal-container {
+   background-color: #fff;
+   width: 392px;
+   height: 400px;
+   border-radius: 4px;
+   border-style: solid;
+   border-width: 1px;
+   box-shadow: 0px 3px 6px #00000029;
+   padding-top: 8px;
+   padding-bottom: 8px;
+   padding: 12px;
+}
+.add-member-button-container {
+   height: 42px;
+   width: 100%;
+   background-color: #fff;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+}
+.team-member-list-item-container {
+   display: flex;
+   flex-direction: column;
+   height: 248px;
+   margin-top: -5px;
+   margin-bottom: 12px;
+   overflow-x: hidden;
+   overflow-y: scroll;
+}
+
+.team-member-list-item {
+   width: 100%;
+   min-height: 38px;
+   margin-bottom: 8px;
+   display: flex;
+   justify-content: flex-start;
+   align-items: center;
+}

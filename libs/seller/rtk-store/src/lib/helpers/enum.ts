@@ -577,16 +577,6 @@ export enum MultiToastType {
   ERROR = 'ERROR',
 }
 
-export enum ChannelTypeEnum {
-  APP = 'app',
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  THREAD = 'TH',
-  CUSTOMERTHREAD = 'CTH',
-  ISSUETHREAD = 'ITH',
-  ZOAI = 'zo.ai',
-}
-
 export enum ChatActionType {
   SEND_PRICES = 'Send Prices',
   SEND_SCHEMES = 'Send Schemes',

@@ -13,12 +13,13 @@ import {
   getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
-import React, { useEffect, useMemo } from 'react';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
   ListInputItemOptions,
+  clearAppliedFilter,
   dispatch,
   getAllThreads,
   getAppliedFilters,
@@ -55,6 +56,8 @@ export const ThreadsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const principalWorkspaceIds =
+    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
   const firmNameWithLabel = React.useMemo(() => {
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
@@ -73,7 +76,7 @@ export const ThreadsScreen: React.FC<
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    isSalesRoleEnabled ? workspace.id : ''
+    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
   );
 
   const unreadFilter = useMemo(
@@ -141,26 +144,61 @@ export const ThreadsScreen: React.FC<
   );
 
   const customerThreads = useMemo(
-    () => threadData.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
+    () =>
+      threadData?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
     [threadData]
   );
 
-  const issueThreads = useMemo(
-    () => threadData.filter((th) => th.type === ChannelTypeEnum.ISSUETHREAD),
+  const otherThreads = useMemo(
+    () =>
+      threadData?.filter((th) =>
+        (
+          [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
+        ).includes(th.type)
+      ),
     [threadData]
   );
 
   const stickyHeaderIndices = [0, customerThreads.length + 1];
-  const distributorThreadListData = [
-    {
-      title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-      data: customerThreads,
-    },
-    {
-      title: `${issueThreads.length} ${Strings.THREADS}`,
-      data: issueThreads,
-    },
-  ];
+  const distributorThreadListData = useMemo(
+    () => [
+      {
+        title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+        data: customerThreads,
+      },
+      {
+        title: `${otherThreads.length} ${Strings.THREADS}`,
+        data: otherThreads,
+      },
+    ],
+    [customerThreads, otherThreads, appliedFilters]
+  );
+
+  const tabBarData = useMemo(
+    () => [
+      {
+        headerText: Strings.CHANNELS,
+        unreadCount: 0,
+      },
+      {
+        headerText: Strings.CUSTOMERS,
+        unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.THREADS,
+        unreadCount: otherThreads?.map((x) => x.unreadCount > 0).length,
+      },
+    ],
+    [customerThreads, otherThreads]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <View
@@ -189,7 +227,11 @@ export const ThreadsScreen: React.FC<
 
       {isSalesRoleEnabled && (
         <>
-          <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
+          <TabView
+            selectedTab={selectedTab}
+            onSelectTab={onSelectTab}
+            tabBarData={tabBarData}
+          />
           <PagerView
             initialPage={0}
             ref={pagerViewRef}
@@ -213,7 +255,7 @@ export const ThreadsScreen: React.FC<
               </Text>
             </View>
             <ThreadsList key={'2'} threads={customerThreads} />
-            <ThreadsList key={'3'} threads={issueThreads} />
+            <ThreadsList key={'3'} threads={otherThreads} />
           </PagerView>
         </>
       )}
@@ -251,7 +293,6 @@ export const ThreadsScreen: React.FC<
               <Divider style={[globalStyles.divider]} />
             )}
             stickyHeaderIndices={stickyHeaderIndices}
-            stickyHeaderHiddenOnScroll={true}
           />
         </>
       )}
@@ -263,22 +304,16 @@ export const ThreadsScreen: React.FC<
 interface TabViewProps {
   selectedTab: number;
   onSelectTab: (index: number) => void;
+  tabBarData: { headerText: string; unreadCount: number }[];
 }
-const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
-  const tabBarData = [
-    {
-      headerText: Strings.CHANNELS,
-    },
-    {
-      headerText: Strings.CUSTOMERS,
-    },
-    {
-      headerText: Strings.THREADS,
-    },
-  ];
+const TabView: React.FC<TabViewProps> = ({
+  selectedTab,
+  onSelectTab,
+  tabBarData,
+}) => {
   return (
     <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mH16]}>
-      {tabBarData.map((item, index) => (
+      {tabBarData.map(({ headerText, unreadCount }, index) => (
         <View
           key={index}
           style={[
@@ -301,8 +336,24 @@ const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
             ]}
             onPress={() => onSelectTab(index)}
           >
-            {item.headerText}
+            {headerText}
           </Text>
+          {unreadCount > 0 && (
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                globalStyles.borderRd100,
+                globalStyles.pV2,
+                globalStyles.pH4,
+                {
+                  color: colors['lightTheme'].white,
+                  backgroundColor: colors['lightTheme'].cherryRed,
+                },
+              ]}
+            >
+              {unreadCount}
+            </Text>
+          )}
         </View>
       ))}
     </View>

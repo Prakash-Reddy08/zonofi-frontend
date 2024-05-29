@@ -135,6 +135,16 @@ export interface PrincipalsModalListDetails {
   type: string;
 }
 
+export interface WorkspaceProfile {
+  url: string | undefined;
+  workspaceId: string;
+}
+
+export interface MoreOptionToolTipItem {
+  icon: JSX.Element;
+  text: string;
+  onPress: () => void;
+}
 export interface Copilot {
   ref?: React.RefObject<NativeMethods>;
   onLayout?: () => void;

@@ -292,3 +292,14 @@ export interface PreviewWhatsAppSyncMember {
   mobile: string;
   name: string;
 }
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'THC',
+  ISSUETHREAD = 'THT',
+  GROUPTHREAD = 'THG',
+  ZOAI = 'zo.ai',
+}

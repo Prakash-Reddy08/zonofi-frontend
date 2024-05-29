@@ -74,6 +74,7 @@ export type AuthStackParamList = {
     channel: 'mobile' | 'email';
     existingContact: string;
   };
+  PrincipleInviteScreen: undefined;
 };
 
 /**

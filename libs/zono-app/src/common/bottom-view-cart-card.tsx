@@ -7,6 +7,7 @@ import Icon from 'react-native-easy-icon';
 interface CartProps {
   totalSkuCounts?: number;
   totalOrderValue?: number;
+  schemeSavings?: string;
   selectedCount?: number;
   gradientColors?: any;
   onPress?: () => void;
@@ -18,6 +19,7 @@ interface CartProps {
 export const ViewCart: React.FC<CartProps> = ({
   totalSkuCounts = 0,
   totalOrderValue = 0,
+  schemeSavings = 0,
   gradientColors = {},
   selectedCount = 0,
   onPress,
@@ -96,7 +98,9 @@ export const ViewCart: React.FC<CartProps> = ({
                 ]}
               >
                 <Text>Savings from scheme</Text>
-                <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
+                <Text style={[globalStyles.ttHovesBold10]}>{` ${
+                  schemeSavings ? schemeSavings : `$0`
+                }`}</Text>
               </Text>
             </View>
           ) : screen === 'cart' ? (

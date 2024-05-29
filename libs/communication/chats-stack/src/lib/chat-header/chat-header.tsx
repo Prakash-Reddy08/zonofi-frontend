@@ -8,8 +8,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUpdateThreadStateMutation,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { titleTruncate, ChannelTypeEnum, ThemeContext } from '@zonofi/shared';
+import { titleTruncate, ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -28,6 +29,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+
   const uuid = useAppSelector(getUserData).id;
   const {
     id,

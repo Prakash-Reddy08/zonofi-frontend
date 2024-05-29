@@ -51,12 +51,13 @@ const ZONODIGITAL_SLIDER_DATA = [
   },
 ];
 
-const SliderArray =
+const SliderArray = (
   UltimateConfig.APP === AppName.PHARMCONNECT
     ? PHARM_SLIDER_DATA
-    : ZONODIGITAL_SLIDER_DATA.map(({ image, heading }, index) => (
-        <OnboardingSlide image={image} heading={heading} key={index} />
-      ));
+    : ZONODIGITAL_SLIDER_DATA
+).map(({ image, heading }, index) => (
+  <OnboardingSlide image={image} heading={heading} key={index} />
+));
 
 export const OnboardingScreen: React.FC<
   AuthStackNavProps<'OnboardingScreen'>

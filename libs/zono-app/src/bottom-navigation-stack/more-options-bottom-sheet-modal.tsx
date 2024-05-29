@@ -8,12 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { BlurBackground } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
@@ -49,7 +44,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const Blur = React.useCallback(() => {
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
     }, [backdrop]);
-    
+
     const userData = useAppSelector(getUserData);
     const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
     const moreOptions = [
@@ -73,12 +68,15 @@ export const MoreOptionBottomSheetModal = forwardRef(
         icon: <SVGS.OfferLight />,
         onPress: () => {
           onBackDropClick();
-          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-            screen: ZONOAPPROUTES.INVOICE_SCREEN,
-            params: {
-              isPending: true,
-            },
-          });
+          navigation.navigate(
+            ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+            {
+              screen: ZONOAPPROUTES.OFFERS_SCREEN,
+              params: {
+                isPending: true,
+              },
+            }
+          );
         },
       },
       {
