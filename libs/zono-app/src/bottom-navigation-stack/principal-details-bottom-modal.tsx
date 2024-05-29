@@ -22,6 +22,7 @@ interface PrincipalDetailsBottomSheetModalProps {
   backdrop?: boolean;
   onBackDropClick?: () => void;
   selectedPrincipal?: Principal;
+  companyName?: string;
   teamMember: { name: string; mobile: string; profilePic: string };
 }
 
@@ -37,7 +38,9 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       onBackDropClick,
       selectedPrincipal,
       teamMember,
+      companyName = '',
     } = props;
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -111,7 +114,10 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 style={[
                   fonts.ttHovesDemiBold,
                   globalStyles.mB3,
-                  { color: colors['lightTheme'].primaryTextBlack, fontSize: 20 },
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    fontSize: 20,
+                  },
                 ]}
               >
                 {getFormattedName(teamMember?.name || '')}
@@ -126,18 +132,23 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   { color: '#626F86', fontSize: 14 },
                 ]}
               >
-                {`Sales Rep · ${getFormattedName(
-                  selectedPrincipal?.spaceName || ''
-                )}`}
+                {!!companyName
+                  ? `${getFormattedName(companyName)}`
+                  : `${Strings.SALES_REP} · ${getFormattedName(
+                      selectedPrincipal?.spaceName || ''
+                    )}`}
               </Text>
             </View>
             <View
               style={[
-                { width: '80%' },
-                globalStyles.flexRowAlCenterJcSpaceBetn,
+                { width: '80%', flex: 1 },
+                !!companyName
+                  ? globalStyles.flexRowAlCenterJcCenter
+                  : globalStyles.flexRowAlCenterJcSpaceBetn,
               ]}
             >
               <TouchableOpacity
+                activeOpacity={0.7}
                 style={[
                   globalStyles.flexRowAlCenterJcCenter,
                   globalStyles.borderRd10,
@@ -156,26 +167,31 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   {Strings.MAKE_A_CALL}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  globalStyles.flexRowAlCenterJcCenter,
-                  {
-                    backgroundColor: colors.lightTheme.black,
-                  },
-                  globalStyles.mL10,
-                  globalStyles.pH28,
-                  globalStyles.p7,
-                  globalStyles.borderRd20,
-                ]}
-                onPress={onPressMessage}
-              >
-                <View>
-                  <SVGS.ThreadsWhite />
-                </View>
-                <Text style={{ color: colors.lightTheme.white, paddingTop: 2 }}>
-                  {Strings.MESSAGE}
-                </Text>
-              </TouchableOpacity>
+              {!!!companyName && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[
+                    globalStyles.flexRowAlCenterJcCenter,
+                    {
+                      backgroundColor: colors.lightTheme.black,
+                    },
+                    globalStyles.mL10,
+                    globalStyles.pH28,
+                    globalStyles.p7,
+                    globalStyles.borderRd20,
+                  ]}
+                  onPress={onPressMessage}
+                >
+                  <View>
+                    <SVGS.ThreadsWhite />
+                  </View>
+                  <Text
+                    style={{ color: colors.lightTheme.white, paddingTop: 2 }}
+                  >
+                    {Strings.MESSAGE}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         </BottomSheetView>

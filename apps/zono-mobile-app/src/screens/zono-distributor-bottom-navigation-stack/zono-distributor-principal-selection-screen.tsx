@@ -1,25 +1,35 @@
-import { FlashList } from '@shopify/flash-list/src';
 import {
   Principal,
+  PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
+  getPrincipalInvite,
   getSelectedPrincipalAccount,
+  getWorkspace,
   updatePrincipalDetailsModalOpen,
   updateSelectedPrincipal,
+  useAcceptPrincipalInviteMutation,
   useAppSelector,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipalSelectionCard,
   ZONOAPPROUTES,
   TopHeader,
   colors,
+  globalStyles,
+  PrincipleInviteModal,
+  SectionList,
+  Strings,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { BackHandler, ScrollView } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { BackHandler, ScrollView, Text } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
+import PrincipalInviteCard from 'libs/zono-app/src/auth-stack/principle-invite-card';
 
 export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorPrincipalSelectionScreen'>
@@ -31,6 +41,8 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     mobile: string;
     profilePic: string;
   }>();
+  const [customerDetails, setCustomerDetails] =
+    React.useState<PrincipalInvite>(null);
 
   const updateSelectedTeamMember = (teamMember: {
     name: string;
@@ -39,6 +51,22 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   }) => {
     setCurrentTeamMember(teamMember);
   };
+
+  const [backdrop, setBackdrop] = React.useState(false);
+  const [selectedPrincipal, setSelectedPrincipal] = React.useState<Principal>();
+  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+  const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
+
+  const principleInviteRef = React.useRef<BottomSheetModal>(null);
+  const [inputText, setInputText] = React.useState('');
+  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const workspace = useAppSelector(getWorkspace);
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [data, setData] = React.useState([]);
+  const [companyName, setCompanyName] = React.useState<string>('');
 
   const onSelectPrincipal = React.useCallback(
     (principal: Principal) => {
@@ -63,13 +91,8 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     [selectedPrincipalAccount]
   );
 
-  const [backdrop, setBackdrop] = React.useState(false);
-  const [selectedPrincipal, setSelectedPrincipal] = React.useState<Principal>();
-  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
-
-  const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
-
   const toggleBottomSheetModal = () => {
+    setCompanyName('');
     if (bottomSheetIndex === -1) {
       setBackdrop(true);
       bottomSheetModalRef.current.expand();
@@ -77,6 +100,31 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
       setBackdrop(false);
       bottomSheetModalRef.current.close();
       dispatch(updatePrincipalDetailsModalOpen(false));
+    }
+  };
+
+  const onViewDetailsPress = (item: any) => {
+    const teamMember = {
+      name: item?.inviteeUser?.firstName,
+      mobile: `+91 ${item?.inviteeUser?.mobile?.substring(3)}`,
+      profilePic: item?.inviteeUser?.profilePic,
+    };
+    if (bottomSheetIndex === -1) {
+      setBackdrop(true);
+      bottomSheetModalRef.current.expand();
+      dispatch(updatePrincipalDetailsModalOpen(true));
+      setCurrentTeamMember(teamMember);
+      setCompanyName(item?.senderWorkspace?.spaceName);
+    } else {
+      setBackdrop(false);
+      bottomSheetModalRef.current.close();
+      dispatch(updatePrincipalDetailsModalOpen(false));
+      setCurrentTeamMember({
+        name: '',
+        mobile: '',
+        profilePic: '',
+      });
+      setCompanyName('');
     }
   };
 
@@ -102,11 +150,63 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     return () => backHandler.remove();
   }, [bottomSheetIndex]);
 
+  useEffect(() => {
+    fetchPrincipalInvite();
+  }, [fetchPrincipalInviteResponse]);
+
+  useEffect(() => {
+    if (
+      acceptPrincipalInviteResponse?.isSuccess &&
+      acceptPrincipalInviteResponse?.data?.success
+    ) {
+      fetchWorkspaces();
+      fetchPrincipalInvite();
+    }
+  }, [acceptPrincipalInviteResponse]);
+
+  const onConnectNow = useCallback(() => {
+    acceptPrincipalInvite({
+      inviteId: customerDetails?.id,
+      workspaceId: workspace?.id,
+    }).then(() => {
+      principleInviteRef.current?.close();
+    });
+  }, [customerDetails?.id, workspace?.id]);
+
+  useEffect(() => {
+    const data = [];
+    if (
+      fetchPrincipalInviteResponse.isSuccess &&
+      fetchPrincipalInviteResponse?.data?.length > 0
+    ) {
+      const invitesWithTypes = fetchPrincipalInviteResponse?.data.map(
+        (invite) => ({
+          ...invite,
+          type: 'invites',
+        })
+      );
+      data.push({
+        title: `${fetchPrincipalInviteResponse?.data?.length} ${Strings.NEW_INVITE}`,
+        data: invitesWithTypes,
+      });
+    }
+
+    const sellersWithTypes = linkedWorkSpaces.map((seller) => ({
+      ...seller,
+      type: 'sellers',
+    }));
+    data.push({
+      title: `${linkedWorkSpaces.length} ${Strings.CONNECTED_SELLERS}`,
+      data: sellersWithTypes,
+    });
+    setData(data);
+  }, [fetchPrincipalInviteResponse, linkedWorkSpaces]);
+
   return (
     <>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
+        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${Strings.PRINCIPLE_ACCOUNT}`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
@@ -119,21 +219,49 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           },
         ]}
       >
-        <FlashList
-          data={linkedWorkSpaces}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingBottom: 16,
-          }}
-          renderItem={({ item, index }) => (
-            <PrincipalSelectionCard
-              item={item}
-              onSelectPrincipal={onSelectPrincipal}
-              toggleBottomSheetModal={toggleBottomSheetModal}
-              setSelectedPrincipal={setSelectedPrincipal}
-              updateSelectedTeamMember={updateSelectedTeamMember}
-            />
+        <SectionList
+          sections={data}
+          keyExtractor={(item, index) => index.toString()}
+          renderTitle={(title) => (
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.mL16,
+                globalStyles.mT20,
+                globalStyles.mB10,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {title}
+            </Text>
           )}
+          renderListItem={(item, index) => {
+            if (item?.type === 'invites') {
+              return (
+                <PrincipalInviteCard
+                  item={item}
+                  index={index}
+                  onConnectNow={(item) => {
+                    setCustomerDetails(item);
+                    principleInviteRef.current?.present();
+                  }}
+                  onViewDetailsPress={() => onViewDetailsPress(item)}
+                />
+              );
+            } else {
+              return (
+                <PrincipalSelectionCard
+                  item={item}
+                  onSelectPrincipal={onSelectPrincipal}
+                  toggleBottomSheetModal={toggleBottomSheetModal}
+                  setSelectedPrincipal={setSelectedPrincipal}
+                  updateSelectedTeamMember={updateSelectedTeamMember}
+                />
+              );
+            }
+          }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 16 }}
           estimatedItemSize={10}
         />
       </ScrollView>
@@ -144,10 +272,25 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         teamMember={currentTeamMember}
         activeIndex={bottomSheetIndex}
         selectedPrincipal={selectedPrincipal}
+        companyName={companyName}
         ref={bottomSheetModalRef}
         navigation={navigation}
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
+      />
+      <PrincipleInviteModal
+        ref={principleInviteRef}
+        data={customerDetails}
+        isLoading={acceptPrincipalInviteResponse?.isLoading}
+        value={
+          customerDetails?.customerDetails?.gstin
+            ? customerDetails?.customerDetails?.gstin
+            : inputText
+        }
+        onBackdropPress={() => principleInviteRef.current?.close()}
+        onCrossPress={() => principleInviteRef.current?.close()}
+        onChangeText={(text) => setInputText(text)}
+        onConnectNow={onConnectNow}
       />
     </>
   );

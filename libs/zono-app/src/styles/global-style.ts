@@ -293,6 +293,9 @@ export const globalStyles = StyleSheet.create({
   mL22: {
     marginLeft: 22,
   },
+  mL20: {
+    marginLeft: 20,
+  },
   mL28: {
     marginLeft: 28,
   },
@@ -337,6 +340,9 @@ export const globalStyles = StyleSheet.create({
   mV16: {
     marginVertical: 16,
   },
+  mV14: {
+    marginVertical: 14,
+  },
   mV5: {
     marginVertical: 5,
   },
@@ -361,6 +367,9 @@ export const globalStyles = StyleSheet.create({
   mV20: {
     marginVertical: 20,
   },
+  mV23: {
+    marginVertical: 23,
+  },
   mV25: {
     marginVertical: 25,
   },
@@ -375,6 +384,7 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
@@ -584,6 +594,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH40: {
     paddingHorizontal: 40,
+  },
+  pH60: {
+    paddingHorizontal: 60,
   },
   pV7: {
     paddingVertical: 7,
@@ -1086,6 +1099,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium17: {
+    fontSize: 17,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium18: {
     fontSize: 18,
     ...fonts.ttHovesMedium,
@@ -1232,6 +1249,12 @@ export const globalStyles = StyleSheet.create({
   width100: {
     width: '100%',
   },
+  width86: {
+    width: '86%',
+  },
+  width90: {
+    width: '90%',
+  },
   height100: {
     height: '100%',
   },
@@ -1328,12 +1351,13 @@ export const globalStyles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.6,
   },
   dotStyle: {
-    height: 7,
-    borderRadius: 4,
-    marginHorizontal: 3,
+    height: 8,
+    borderRadius: 5,
+    marginHorizontal: 5,
+    backgroundColor: colors['lightTheme'].slategray,
   },
   swiperStyle: {
-    width: '90%',
+    width: '100%',
     height: '100%',
   },
   textUnderline: { textDecorationLine: 'underline' },
@@ -1381,4 +1405,27 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  threadLoader: {
+    position: 'absolute',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    zIndex: 999,
+  },
+  verticalLoader: {
+    alignItems: 'center',
+    width: 1,
+    height: 30,
+    backgroundColor: '#DFE0E0',
+    marginHorizontal: 12,
+  },
+  welcomeInviteImage: {
+    height: 260,
+    width: 270,
+  },
+  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
 });
