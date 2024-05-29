@@ -14,6 +14,8 @@ import {
   MessageType,
   FileUploadOutput,
   ChannelTypeEnum,
+  getAllMessages,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { usePublishMessage } from '../hooks';
@@ -57,6 +59,7 @@ export const useMessageInputCore = () => {
   const pubnub = usePubNub();
   const userDetails = useAppSelector(getUserData);
   // const { draftMessage, typingIndicator } = props;
+  const loggedInUser = useGetLoggedInUserType();
 
   const [text, setText] = useState('');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
@@ -65,6 +68,7 @@ export const useMessageInputCore = () => {
   const [loader, setLoader] = useState(false);
   const channel = useAppSelector(getCurrentChannel);
   const currentChannel = channel?.id;
+  const channelMessages = useAppSelector(getAllMessages)?.[currentChannel];
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
   const { publishMessage } = usePublishMessage();
   const replyingToMessage = useAppSelector(getReplyingToMessage);
@@ -77,8 +81,14 @@ export const useMessageInputCore = () => {
   };
 
   const disabled = useMemo(() => {
-    const { latestWaMessageTimeToken, channelType } = channel || {};
-    if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+    if (loggedInUser === 'distributor') return false;
+    const { latestWaMessageTimeToken, channelType, status } = channel || {};
+    const receivedMessages = channelMessages?.filter(
+      (x) => x.message?.sId !== userDetails?.id
+    );
+    const channelHasMessage =
+      (status ? channelMessages : receivedMessages)?.length === 0;
+    if (channelType === ChannelTypeEnum.CUSTOMERTHREAD && channelHasMessage) {
       if (!isUndefined(latestWaMessageTimeToken)) {
         return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
       } else return true;
