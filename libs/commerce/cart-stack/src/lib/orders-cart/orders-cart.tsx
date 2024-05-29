@@ -82,7 +82,7 @@ export const OrdersCart: React.FC = () => {
         linkedWorkspace || {};
       dispatch(
         updatePrincipalWorkspaceDetails({
-          sellerId: ['principal', 'cfa'].includes(loggedInUserType)
+          sellerId: ['principal', 'cfa', 'sales'].includes(loggedInUserType)
             ? workspaceId
             : principalWorkspaceId || '',
           customerId: clientWorkspaceId || '',
