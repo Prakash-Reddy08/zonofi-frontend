@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { Easing, useDerivedValue, withTiming } from 'react-native-reanimated';
-import { Path, Svg } from 'react-native-svg';
+import { Svg } from 'react-native-svg';
 import { AnimatedCheckboxColor } from './animated-checkbox-color';
 import { AnimatedCheckmark } from './animated-checkmark';
 import { colors } from '../styles';
+import { View } from 'react-native';
 
 interface AnimatedCheckboxProps {
   checked: boolean;
@@ -34,19 +35,33 @@ export const AnimatedCheckbox: React.FC<AnimatedCheckboxProps> = memo(
     });
 
     return (
-      <Svg width={width} height={height} viewBox="0 0 49 49" fill="none">
-        <AnimatedCheckboxColor
-          progress={progress}
-          checkedBackgroundColor={checkedBackgroundColor}
-          checkedBorderColor={checkedBorderColor}
-          uncheckedBackgroundColor={uncheckedBackgroundColor}
-          uncheckedBorderColor={uncheckedBorderColor}
-        />
-        <AnimatedCheckmark
-          progress={progress}
-          checkMarkColor={checkMarkColor}
-        />
-      </Svg>
+      <View
+        style={[
+          {
+            width: 23,
+            height: 23,
+            borderColor: uncheckedBorderColor,
+            borderWidth: 1,
+            borderRadius: 5,
+            backgroundColor: checked ? '#000' : '#fff',
+            overflow: 'hidden',
+          },
+        ]}
+      >
+        <Svg width={width} height={height} viewBox="2 2 49 49" fill="none">
+          <AnimatedCheckboxColor
+            progress={progress}
+            checkedBackgroundColor={checkedBackgroundColor}
+            checkedBorderColor={checkedBorderColor}
+            uncheckedBackgroundColor={uncheckedBackgroundColor}
+            uncheckedBorderColor={uncheckedBorderColor}
+          />
+          <AnimatedCheckmark
+            progress={progress}
+            checkMarkColor={checkMarkColor}
+          />
+        </Svg>
+      </View>
     );
   }
 );
