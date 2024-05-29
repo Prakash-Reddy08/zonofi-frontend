@@ -75,7 +75,6 @@ export interface ThreadMemberItem {
   id?: string;
 }
 
-
 export interface ChannelMember {
   id: string;
   userId: string;
@@ -151,4 +150,9 @@ export interface CreateCustomerThreadRequest {
     companyName: string;
     distributorCode: string;
   };
+}
+
+export interface CreateThread {
+  sellerWorkspaceId: string;
+  inviteIds: string[];
 }

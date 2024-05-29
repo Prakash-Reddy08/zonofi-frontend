@@ -6,6 +6,7 @@ import {
   Folder,
   ChannelDetails,
   WhatsappTemplateData,
+  ChannelTypeEnum,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -15,12 +16,7 @@ import {
 } from './helpers';
 import _ from 'lodash';
 import { MessageAction, MessagePayload } from '../message';
-import {
-  ChannelTypeEnum,
-  MessageType,
-  MultiToastType,
-  UnreadMessageCount,
-} from '../helpers';
+import { MessageType, MultiToastType, UnreadMessageCount } from '../helpers';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 

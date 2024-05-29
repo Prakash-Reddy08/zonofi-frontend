@@ -1,11 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
-import {
-  ChannelTypeEnum,
-  ChatActionType,
-  UnreadMessageCount,
-} from '../helpers';
+import { ChatActionType, UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
 
@@ -159,19 +155,15 @@ export const msgSlice = createSlice({
         }
       });
 
-      const threadTypes = [
-        ChannelTypeEnum.ISSUETHREAD,
-        ChannelTypeEnum.CUSTOMERTHREAD,
-      ] as string[];
-
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
           (_.isUndefined(x.type) ||
-            ![...threadTypes, 'zo.ai'].includes(x.type)) &&
+            x.type !== 'zo.ai' ||
+            !x.type.includes('TH')) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => threadTypes.includes(x.type) && x.count > 0
+        (x) => x.type.includes('TH') && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;

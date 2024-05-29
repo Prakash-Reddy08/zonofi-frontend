@@ -6,11 +6,11 @@ import {
   getSelectedPrincipalAccount,
   getCurrentChannel,
   CreateIssueThread,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
   Button,
-  ChannelTypeEnum,
   CustomFooter,
   GradientButton,
   LoadingSpinner,

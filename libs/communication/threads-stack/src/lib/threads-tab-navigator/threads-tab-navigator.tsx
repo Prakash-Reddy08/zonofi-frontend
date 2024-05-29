@@ -2,7 +2,7 @@
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import React, { useContext } from 'react';
-import { ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -11,6 +11,7 @@ import {
   updateThreadTabNavigationValue,
   useAppSelector,
   useGetLoggedInUserType,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './threads-tab-navigator.scss';
