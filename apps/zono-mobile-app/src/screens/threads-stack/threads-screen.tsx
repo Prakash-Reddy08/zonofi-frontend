@@ -287,7 +287,6 @@ export const ThreadsScreen: React.FC<
               <Divider style={[globalStyles.divider]} />
             )}
             stickyHeaderIndices={stickyHeaderIndices}
-            stickyHeaderHiddenOnScroll={true}
           />
         </>
       )}
