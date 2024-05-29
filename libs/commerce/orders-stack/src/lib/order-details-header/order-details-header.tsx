@@ -563,52 +563,53 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
-            {(loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
-              showAcknowledgeBtn && (
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: colors.middleGreen.color,
-                    borderRadius: 4,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                    marginRight: 8,
-                  }}
-                  onPress={() => {
-                    if (multiMappingAvailable) {
+            {showAcknowledgeBtn && (
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: colors.middleGreen.color,
+                  borderRadius: 4,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  marginRight: 8,
+                }}
+                onPress={() => {
+                  if (multiMappingAvailable) {
+                    setShowModal(true);
+                    setActiveModalType('acknowledge');
+                  } else {
+                    if (isDivisionCredit) {
                       setShowModal(true);
-                      setActiveModalType('acknowledge');
+                      setActiveModalType('acknowledgeOrder');
                     } else {
-                      if (isDivisionCredit) {
-                        setShowModal(true);
-                        setActiveModalType('acknowledgeOrder');
-                      } else {
-                        onSubmit && onSubmit();
-                      }
+                      onSubmit && onSubmit();
                     }
+                  }
+                }}
+                disabled={isDataEmpty}
+              >
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
                   }}
-                  disabled={isDataEmpty}
                 >
-                  <Text
-                    style={{
-                      ...theme.fontConfig.bold,
-                      fontSize: 16,
-                      color: colors.white.color,
-                    }}
-                  >
-                    {isZonoDigital ? 'Accept Order' : 'Acknowledge Order'}
-                  </Text>
-                  <Icon
-                    type="material"
-                    name="check-circle"
-                    color={colors.white.color}
-                    size={16}
-                    style={{ marginLeft: 8 }}
-                  />
-                </TouchableOpacity>
-              )}
-            {(loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+                  {isZonoDigital ? 'Accept Order' : 'Acknowledge Order'}
+                </Text>
+                <Icon
+                  type="material"
+                  name="check-circle"
+                  color={colors.white.color}
+                  size={16}
+                  style={{ marginLeft: 8 }}
+                />
+              </TouchableOpacity>
+            )}
+            {(loggedInUserType === 'cfa' ||
+              loggedInUserType === 'principal' ||
+              loggedInUserType === 'sales') &&
               showNotifyBtn &&
               isZonoDigital && (
                 <button

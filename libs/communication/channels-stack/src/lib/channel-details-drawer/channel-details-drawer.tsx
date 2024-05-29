@@ -258,6 +258,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             padding: 40,
           }}
         >
+          
           {contentMap[selectedTab].component}
         </div>
       </div>

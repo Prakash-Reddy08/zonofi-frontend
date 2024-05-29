@@ -3,12 +3,14 @@ import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
 import './styles.scss';
 import {
+  ChannelTypeEnum,
   dispatch,
   getSelectedPrincipalAccount,
-  getThreadListSearchQuery,
   getWorkspaceId,
   updateCurrentChannel,
+  updateThreadTabNavigationValue,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -28,7 +30,6 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   IThreadsSidePanelSearchProps
 > = (props) => {
   const { theme } = React.useContext(ThemeContext);
-  const threadListSearchQuery = useAppSelector(getThreadListSearchQuery);
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
@@ -36,6 +37,8 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   const [searchThreads, response] = useLazySearchThreadsQuery();
   const [openDrawer, setOpenDrawer] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
+  const loggedInUser = useGetLoggedInUserType();
+  const inputRef = React.useRef(null);
   React.useEffect(() => {
     return () => {
       setSearchText('');
@@ -74,24 +77,28 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThread?.map((thread) => ({
-      icon: <Avatar size={32} title={thread.channelName || '#'} />,
-      firstDesc: thread.channelName || 'Member',
+      icon: <Avatar size={32} title={thread.channelName || thread.companyName} />,
+      firstDesc: thread.channelName || thread.companyName || '-',
       onClick: () => {
         dispatch(updateCurrentChannel(thread.channelId));
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD));
         setSearchText('');
       },
     })) || [];
 
-  // pushing the AddMemberObj. It will be shown at last of the customer thread
-  customerThread.push(AddMemberObj);
+    if (loggedInUser !== 'distributor') {
+    // pushing the AddMemberObj. It will be shown at last of the customer thread
+    customerThread.push(AddMemberObj);
+  }
 
   // getting the API response for THREADS and converting the as per the UI props.
   const Threads: ThreadSearchItemProps[] =
     response?.data?.threads.map((thread) => ({
-      icon: <Avatar size={32} title={thread.channelName || '#'} />,
-      firstDesc: thread.channelName || 'Member',
+      icon: <Avatar size={32} title={thread.channelName} />,
+      firstDesc: thread.channelName || '-',
       onClick: () => {
         dispatch(updateCurrentChannel(thread.id));
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
         setSearchText('');
       },
     })) || [];
@@ -99,15 +106,15 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   // getting the API response for MEMBER THREAD and converting the as per the UI props
   const MemberThread =
     response?.data?.members?.map((thread) => ({
-      icon: <Avatar size={32} title={thread?.companyName} />,
-      firstDesc: thread?.companyName || 'Member',
+      icon: <Avatar size={32} title={thread?.firstName} />,
+      firstDesc: thread?.firstName || '-',
       secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
     })) || [];
 
   const AllThreadDetails =
     [
       {
-        title: Strings.CUSTOMER_THREAD,
+        title: Strings.CUSTOMERS,
         Items: customerThread,
       },
       {
@@ -120,6 +127,23 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
       },
     ].filter((section) => section?.Items?.length > 0) || [];
 
+  React.useEffect(() => {
+    const handleKeyDown = (event) => {
+      // Detect Ctrl+F or Cmd+F
+      if (event.key === 'f' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        inputRef.current.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    // Cleanup event listener on component unmount
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <FormControl
       style={{
@@ -128,6 +152,14 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
       }}
     >
       <Input
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setSearchText('');
+            inputRef.current.blur();
+          }
+        }}
+        inputRef={inputRef}
         style={{
           display: 'flex',
           justifyContent: 'center',
@@ -162,7 +194,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
             position="end"
             style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
           >
-            {threadListSearchQuery?.length !== 0 ? (
+            {searchText?.length !== 0 ? (
               <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />
             ) : null}
           </InputAdornment>
@@ -177,6 +209,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         <ThreadNewCustomerDrawer
           isOpen={openDrawer}
           onClose={() => setOpenDrawer(false)}
+          setSearchText={() => setSearchText('')}
         />
       )}
     </FormControl>

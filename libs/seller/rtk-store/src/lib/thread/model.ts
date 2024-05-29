@@ -14,6 +14,7 @@ export interface Thread {
   channelName: string;
   messageId: string;
   workspaceId: string;
+  companyName: string;
   customerId: null;
   folderId?: string;
   id: string;
@@ -87,4 +88,67 @@ export interface UpdateThreadStateResponse {
   workspaceId: null;
   folderId: null;
   updatedAt: string;
+}
+
+export interface CreateCustomerThreadResonse {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  customerDetails: CustomerDetails;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+}
+
+interface CustomerDetails {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: ShippingAddress;
+  distributorChannel: string;
+  CSTNumber: string;
+  telephone: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: string;
+  updatedDate: string;
+  dlExpiry: string;
+  dlNumber: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+  tags: string;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+interface ShippingAddress {
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+export interface CreateCustomerThreadRequest {
+  phone: string;
+  senderWorkspaceId: string;
+  isActive: boolean;
+  customerDetails: {
+    name: string;
+    companyName: string;
+    distributorCode: string;
+  };
 }

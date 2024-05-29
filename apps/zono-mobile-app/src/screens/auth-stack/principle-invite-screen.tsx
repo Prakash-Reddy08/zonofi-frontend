@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  PrincipalSelectionCard,
+  PrincipalDetailsBottomSheetModal,
+  PrincipleInviteModal,
   Strings,
   colors,
   globalStyles,
@@ -9,64 +10,146 @@ import {
   StatusBar,
   View,
   Text,
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  PrincipalInvite,
+  authenticate,
+  dispatch,
+  getPrincipalInvite,
+  getUserData,
+  updatePrincipalDetailsModalOpen,
+  updateUser,
+  useAcceptPrincipalInviteMutation,
+  useAppSelector,
+  useCreateWorkspaceMutation,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import _ from 'lodash';
+import PrincipalInviteCard from 'libs/zono-app/src/auth-stack/principle-invite-card';
+import { useNavigation } from '@react-navigation/native';
 
-const demoArrayObjects = [
-  {
-    id: 'af4df806-8f68-42f6-8254-61161aa53bab',
-    principalWorkspaceId: '09650635-c7d6-4a3c-af9b-4187449fb16e',
-    clientWorkspaceId: 'c90529c5-09d1-4366-ba5f-77d38dd5c71b',
-    spaceName: 'Waghmare Foods',
-    code: 'waghmareFoods',
-    dlNumber: 'A1234B12C',
-    selected: true,
-    teamMember: { name: 'Gowtham.M', mobile: '0916161616161', profilePic: '' },
-  },
-  {
-    id: 'bc6e2f36-1b23-4c9c-bcc3-f6fc7e492a7f',
-    principalWorkspaceId: '34567890-abcd-efgh-ijkl-mnopqrstuvwx',
-    clientWorkspaceId: 'defghijklmnop-qrstuv-wxyz-1234567890',
-    spaceName: 'Suruchi Spices',
-    code: 'suruchiSpices',
-    dlNumber: 'B5678C34D',
-    selected: false,
-    teamMember: { name: 'Jagadeesh', mobile: '0987654321098', profilePic: '' },
-  },
-  {
-    id: '98765432-abcd-efgh-ijkl-mnopqrstuvwx',
-    principalWorkspaceId: '09876543-abcd-efgh-ijkl-mnopqrstuvwx',
-    clientWorkspaceId: 'ab1cd2ef-gh3i-jk4l-mn5o-pq6r-st7u-vw8x-9012',
-    spaceName: 'Tech Solutions Inc.',
-    code: 'techSolutions',
-    dlNumber: 'C9012D34E',
-    selected: false,
-    teamMember: { name: 'John Doe', mobile: '0123456789012', profilePic: '' },
-  },
-];
-
-export const PrincipleInviteScreen = () => {
+export const PrincipleInviteScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
+  const [customerDetails, setCustomerDetails] = useState<PrincipalInvite>(null);
+  const getPrincipalInvites = useAppSelector(getPrincipalInvite);
+  const [createWorkspace, createWorkspaceResponse] =
+    useCreateWorkspaceMutation();
+  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+
+  const principleInviteRef = React.useRef<BottomSheetModal>(null);
+  const [inputText, setInputText] = React.useState('');
+  const user = useAppSelector(getUserData);
+
+  const [backdrop, setBackdrop] = React.useState(false);
+  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+  const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
+  const [currentTeamMember, setCurrentTeamMember] = React.useState<{
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }>();
+  const [companyName, setCompanyName] = React.useState<string>('');
+  const navigation = useNavigation();
+
+  const toggleBottomSheetModal = (item: any) => {
+    const teamMember = {
+      name: item?.inviteeUser?.firstName,
+      mobile: `+91 ${item?.inviteeUser?.mobile?.substring(3)}`,
+      profilePic: item?.inviteeUser?.profilePic,
+    };
+    if (bottomSheetIndex === -1) {
+      setBackdrop(true);
+      bottomSheetModalRef.current.expand();
+      setCurrentTeamMember(teamMember);
+      setCompanyName(item?.senderWorkspace?.spaceName);
+    } else {
+      setBackdrop(false);
+      bottomSheetModalRef.current.close();
+      dispatch(updatePrincipalDetailsModalOpen(false));
+      setCurrentTeamMember({
+        name: '',
+        mobile: '',
+        profilePic: '',
+      });
+      setCompanyName('');
+    }
+  };
+
+  const hideBottomSheetModal = () => {
+    setBackdrop(false);
+    bottomSheetModalRef?.current?.close();
+    dispatch(updatePrincipalDetailsModalOpen(false));
+  };
+
+  const onConnectNow = () => {
+    const address = [
+      customerDetails?.customerDetails?.physicalAddress.address1,
+      customerDetails?.customerDetails?.physicalAddress.address2,
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+    const completeAddress = {
+      formatted: address,
+      country: 'India',
+      city: customerDetails?.customerDetails?.cityName ?? '',
+      postcode: customerDetails?.customerDetails?.postalCode ?? '',
+    };
+
+    createWorkspace({
+      companyName: customerDetails?.customerDetails?.companyName,
+      spaceName: customerDetails?.customerDetails?.companyName,
+      companyEmail: customerDetails?.customerDetails?.email ?? '',
+      gstin: inputText ?? customerDetails?.customerDetails?.gstin,
+      isoCountryCode: 'IN',
+      defaultCurrencyCode: 'INR',
+      timeZone: 'Asia/Kolkata',
+      address: completeAddress,
+    }).then(({ data: res }) => {
+      acceptPrincipalInvite({
+        inviteId: customerDetails?.id,
+        workspaceId: res?.id,
+      });
+      dispatch(
+        updateUser({
+          ...user,
+          firstName: customerDetails?.customerDetails?.name,
+        })
+      );
+    });
+  };
+
+  useEffect(() => {
+    if (acceptPrincipalInviteResponse?.isSuccess) {
+      if (acceptPrincipalInviteResponse?.data?.success) {
+        fetchWorkspaces().then(() => {
+          dispatch(authenticate());
+        });
+      }
+    }
+  }, [acceptPrincipalInviteResponse]);
+
   return (
     <>
       <StatusBar
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
-      <View style={{ flex: 1, marginTop: insets.top }}>
-        <View
-          style={{ marginTop: 46, paddingHorizontal: 32, marginBottom: 20 }}
-        >
+      <View style={[globalStyles.flex1, { marginTop: insets.top }]}>
+        <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
           <Text
             style={[
               globalStyles.ttHovesDemiBold24,
               { color: colors['lightTheme'].black },
             ]}
           >
-            {'Sellers Invitations'}
+            {Strings.SELLER_INVITE}
           </Text>
           <Text
             style={[
@@ -74,28 +157,31 @@ export const PrincipleInviteScreen = () => {
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {'You have '}
+            {Strings.YOU_HAVE}
             <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {'2 invites,'}
+              {`${
+                getPrincipalInvites?.length
+              } ${Strings.INVITES.toLocaleLowerCase()},`}
             </Text>
-            {' connect with them to sync the data.'}
+            {Strings.CONNECT_MSG}
           </Text>
         </View>
 
         <FlatList
-          data={demoArrayObjects}
+          data={getPrincipalInvites}
           renderItem={({ item, index }) => (
-            <PrincipalSelectionCard
-              isLastItem={index === 0}
-              isFirstItem={index === demoArrayObjects?.length - 1}
+            <PrincipalInviteCard
               item={item}
-              requireMidComp={false}
-              requireWhatsappComp={false}
+              index={index}
+              onConnectNow={(item) => {
+                setCustomerDetails(item);
+                principleInviteRef.current?.present();
+              }}
+              onViewDetailsPress={(item) => toggleBottomSheetModal(item)}
             />
           )}
         />
-
-        <TouchableOpacity style={{ bottom: 20 }}>
+        <TouchableOpacity activeOpacity={0.7} style={[globalStyles.mB20]}>
           <Text
             style={[
               globalStyles.ttHovesRegular16,
@@ -110,6 +196,32 @@ export const PrincipleInviteScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
+      <PrincipleInviteModal
+        ref={principleInviteRef}
+        data={customerDetails}
+        isLoading={createWorkspaceResponse.isLoading}
+        value={
+          customerDetails?.customerDetails?.gstin
+            ? customerDetails?.customerDetails?.gstin
+            : inputText
+        }
+        onBackdropPress={() => principleInviteRef.current?.close()}
+        onCrossPress={() => principleInviteRef.current?.close()}
+        onChangeText={(text) => setInputText(text)}
+        onConnectNow={onConnectNow}
+      />
+      <PrincipalDetailsBottomSheetModal
+        onChange={(index) => {
+          setBottomSheetIndex(index);
+        }}
+        teamMember={currentTeamMember}
+        activeIndex={bottomSheetIndex}
+        companyName={companyName}
+        ref={bottomSheetModalRef}
+        navigation={navigation}
+        backdrop={backdrop}
+        onBackDropClick={hideBottomSheetModal}
+      />
     </>
   );
 };

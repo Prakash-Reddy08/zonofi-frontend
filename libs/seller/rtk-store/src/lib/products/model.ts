@@ -170,6 +170,7 @@ export interface Product {
   productAsset?: any;
   source?: string;
   preview?: string;
+  workspaceId?: string;
 }
 
 export interface ProductSKUsRequest {

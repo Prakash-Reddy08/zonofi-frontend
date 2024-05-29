@@ -184,16 +184,46 @@ export const PoOrderDetailsScreen: React.FC = () => {
     'sales_order_write',
   ]);
 
+  const isUserPermittedToWrite = useGetIsUserPermitted(['order_write']);
+
   const isEditable = useMemo(() => {
     if (
-      !['distributor', 'sales'].includes(loggedInUserType) &&
       [
         OrderStatusEnum.ADDING_ITEMS,
         'Submitted',
         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
       ].includes(response?.data?.orderState)
     ) {
-      return isCFAPermittedToCreateOrder;
+      if (['distributor'].includes(loggedInUserType)) {
+        return isUserPermittedToWrite;
+      } else if (['sales'].includes(loggedInUserType)) {
+        return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
+      }
+    }
+    return false;
+  }, [
+    loggedInUserType,
+    response?.data?.orderState,
+    isCFAPermittedToCreateOrder,
+  ]);
+
+  const showAcknowledgeBtn = useMemo(() => {
+    if (
+      [
+        OrderStatusEnum.ADDING_ITEMS,
+        'Submitted',
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      ].includes(response?.data?.orderState)
+    ) {
+      if (['distributor'].includes(loggedInUserType)) {
+        return isUserPermittedToWrite;
+      } else if (['sales'].includes(loggedInUserType)) {
+        return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
+      }
     }
     return false;
   }, [
@@ -204,7 +234,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const showNotifyBtn = useMemo(() => {
     if (
-      !['distributor', 'sales'].includes(loggedInUserType) &&
+      !['distributor'].includes(loggedInUserType) &&
       [OrderStatusEnum.ADDING_ITEMS].includes(response?.data?.orderState)
     ) {
       return isCFAPermittedToCreateOrder;
@@ -1152,7 +1182,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onSubmit={onSubmitOrder}
         showReOrderIcon={false}
         showOrderLogs={false}
-        showAcknowledgeBtn={isEditable}
+        showAcknowledgeBtn={showAcknowledgeBtn}
         showNotifyBtn={showNotifyBtn}
         enableNotifyButton={enableNotifyButton}
         isDataEmpty={response?.data?.lines?.length === 0}

@@ -1,0 +1,101 @@
+import React from 'react';
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { MoreOptionToolTipItem } from '../types';
+import { Divider } from 'react-native-paper';
+
+interface Props {
+  showToolTip: boolean;
+  onClose: () => void;
+  left?: number;
+  right?: number;
+  top?: number;
+  bottom?: number;
+  tooltipItems: MoreOptionToolTipItem[];
+}
+
+export const MoreOptionTootlip: React.FC<Props> = ({
+  showToolTip,
+  onClose,
+  top,
+  left,
+  tooltipItems,
+}) => {
+  return (
+    <Modal
+      transparent={true}
+      visible={showToolTip}
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <Pressable
+        style={[
+          {
+            height: ACTUAL_HEIGHT,
+          },
+        ]}
+        onPressOut={onClose}
+      >
+        <View
+          style={[
+            globalStyles.borderRd16,
+            globalStyles.pV4,
+            globalStyles.shadowGrey90Effect,
+            {
+              backgroundColor: colors['lightTheme'].white,
+              top: top || 60,
+              left: 180,
+              maxWidth: ACTUAL_WIDTH * 0.5,
+            },
+          ]}
+        >
+          <FlatList
+            contentContainerStyle={{
+              borderRadius: 16,
+              paddingVertical: 8,
+            }}
+            directionalLockEnabled={true}
+            data={tooltipItems}
+            renderItem={({ item }) => {
+              return (
+                <TouchableOpacity
+                  style={[
+                    globalStyles.flex1,
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.pL16,
+                    globalStyles.pR20,
+                  ]}
+                  onPress={item?.onPress}
+                >
+                  {item.icon}
+                  <Text
+                    style={[
+                      globalStyles.mL16,
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {item.text}
+                  </Text>
+                </TouchableOpacity>
+              );
+            }}
+            keyExtractor={(_, index) => index.toString()}
+            ItemSeparatorComponent={() => (
+              <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+            )}
+            scrollEnabled={false}
+          />
+        </View>
+      </Pressable>
+    </Modal>
+  );
+};

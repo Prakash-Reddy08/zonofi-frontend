@@ -53,6 +53,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
 
+  // router function to navigate to the conversation screen
+  const routeToConversationScreen = (id: string) => {
+    dispatch(updateCurrentChannel(id));
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
   const addMember = {
     leftIcon: (
       <Avatar
@@ -84,10 +90,10 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
         />
       ),
       descText: thread?.channelName || 'N/A',
-      onPress: () => {},
+      onPress: () => thread.channelId && routeToConversationScreen(thread.channelId),
     }));
 
-  const threadSeach: ThreadDetailItemProps[] =
+  const threadSearch: ThreadDetailItemProps[] =
     searchThreadsRes.data?.threads?.map((thread) => ({
       leftIcon: (
         <Avatar
@@ -100,7 +106,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
         />
       ),
       descText: thread?.channelName || 'N/A',
-      onPress: () => {},
+      onPress: () => thread.id && routeToConversationScreen(thread.id),
     }));
 
   const memberSearch: ThreadDetailItemProps[] =
@@ -129,7 +135,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       },
       {
         title: `${threadsCount} ${Strings.THREADS}`,
-        items: threadSeach,
+        items: threadSearch,
       },
       {
         title: `${membersCount} ${Strings.MEMBERS}`,

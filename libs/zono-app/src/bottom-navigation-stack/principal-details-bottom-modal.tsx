@@ -3,15 +3,17 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
+  Principal,
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Avatar, BlurBackground } from '../common';
 import { colors, fonts, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
+import { Strings, ZONOAPPROUTES } from '../constants';
 
 interface PrincipalDetailsBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -19,7 +21,8 @@ interface PrincipalDetailsBottomSheetModalProps {
   navigation: any;
   backdrop?: boolean;
   onBackDropClick?: () => void;
-  selectedPrincipal?: any;
+  selectedPrincipal?: Principal;
+  companyName?: string;
   teamMember: { name: string; mobile: string; profilePic: string };
 }
 
@@ -35,7 +38,9 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       onBackDropClick,
       selectedPrincipal,
       teamMember,
+      companyName = '',
     } = props;
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -58,6 +63,13 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       );
     };
 
+    const onPressMessage = () => {
+      navigation.navigate(
+        ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+        { screen: ZONOAPPROUTES.THREAD_SCREEN }
+      );
+      onBackDropClick();
+    };
     return (
       <BottomSheet
         ref={ref}
@@ -94,6 +106,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                     borderRadius: 50,
                   },
                 ]}
+                labelStyles={[globalStyles.ttHovesMedium24]}
               />
             </View>
             <View>
@@ -101,7 +114,10 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 style={[
                   fonts.ttHovesDemiBold,
                   globalStyles.mB3,
-                  { color: '#091E42', fontSize: 20 },
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    fontSize: 20,
+                  },
                 ]}
               >
                 {getFormattedName(teamMember?.name || '')}
@@ -116,23 +132,30 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   { color: '#626F86', fontSize: 14 },
                 ]}
               >
-                {`Sales Rep · ${getFormattedName(teamMember?.name || '')}`}
+                {!!companyName
+                  ? `${getFormattedName(companyName)}`
+                  : `${Strings.SALES_REP} · ${getFormattedName(
+                      selectedPrincipal?.spaceName || ''
+                    )}`}
               </Text>
             </View>
             <View
               style={[
-                { width: '80%' },
-                globalStyles.flexRowAlCenterJcSpaceBetn,
+                { width: '80%', flex: 1 },
+                !!companyName
+                  ? globalStyles.flexRowAlCenterJcCenter
+                  : globalStyles.flexRowAlCenterJcSpaceBetn,
               ]}
             >
-              <Pressable
+              <TouchableOpacity
+                activeOpacity={0.7}
                 style={[
                   globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.borderRd10,
+                  globalStyles.pH20,
+                  globalStyles.pV6,
                   {
-                    borderRadius: 20,
-                    backgroundColor: '#0067FF',
-                    padding: 7,
-                    paddingHorizontal: 20,
+                    backgroundColor: colors['lightTheme'].brandiesBlue,
                   },
                 ]}
                 onPress={openDailPaid}
@@ -141,54 +164,34 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   <SVGS.PhoneLight />
                 </View>
                 <Text style={{ color: colors.lightTheme.white }}>
-                  Make a call
+                  {Strings.MAKE_A_CALL}
                 </Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  globalStyles.flexRowAlCenterJcCenter,
-                  {
-                    backgroundColor: colors.lightTheme.black,
-                  },
-                  globalStyles.mL10,
-                  globalStyles.pH28,
-                  globalStyles.p7,
-                  globalStyles.borderRd20,
-                ]}
-                onPress={() => null}
-              >
-                <View
+              </TouchableOpacity>
+              {!!!companyName && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
                   style={[
+                    globalStyles.flexRowAlCenterJcCenter,
                     {
-                      backgroundColor: colors['lightTheme'].grey25Opacity,
-                      position: 'absolute',
-                      top: 0.1,
-                      right: 9,
+                      backgroundColor: colors.lightTheme.black,
                     },
-                    globalStyles.borderRd10,
+                    globalStyles.mL10,
+                    globalStyles.pH28,
+                    globalStyles.p7,
+                    globalStyles.borderRd20,
                   ]}
+                  onPress={onPressMessage}
                 >
+                  <View>
+                    <SVGS.ThreadsWhite />
+                  </View>
                   <Text
-                    style={[
-                      globalStyles.padding1,
-                      globalStyles.pH2,
-                      {
-                        fontSize: 8,
-                        ...fonts.ttHovesDemiBold,
-                        color: '#172B4D',
-                      },
-                    ]}
+                    style={{ color: colors.lightTheme.white, paddingTop: 2 }}
                   >
-                    COMING SOON
+                    {Strings.MESSAGE}
                   </Text>
-                </View>
-                <View>
-                  <SVGS.ThreadsWhite />
-                </View>
-                <Text style={{ color: colors.lightTheme.white, paddingTop: 2 }}>
-                  Message
-                </Text>
-              </Pressable>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         </BottomSheetView>
