@@ -6,10 +6,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
-import {
-  ThreadsListLeftContainer,
-  CreateThreadPanel,
-} from '@zonofi/comms-threads-stack';
+import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   getIsCreateNewThread,
   useAppSelector,
@@ -70,11 +67,7 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        {isCreateNewThread ? (
-          <CreateThreadPanel />
-        ) : (
-          <Conversation openDetailsDrawer={openChannelDetails} />
-        )}
+        <Conversation openDetailsDrawer={openChannelDetails} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
       <div

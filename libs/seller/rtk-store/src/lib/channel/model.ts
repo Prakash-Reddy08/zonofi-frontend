@@ -254,7 +254,7 @@ export enum ChannelTypeEnum {
   PRINCIPAL = 'principal',
   CUSTOMER = 'customer',
   THREAD = 'TH',
-  CUSTOMERTHREAD = 'C',
+  CUSTOMERTHREAD = 'THC',
   ISSUETHREAD = 'THT',
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',

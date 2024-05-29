@@ -247,18 +247,15 @@ export const commsSlice = createSlice({
         }[cId];
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
+        if (updatedData.channelType === 'C')
+          updatedData.channelType = ChannelTypeEnum.CUSTOMERTHREAD;
         const { type, channelType, channelName } = updatedData;
-        const threadTypes = [
-          ChannelTypeEnum.THREAD,
-          ChannelTypeEnum.ISSUETHREAD,
-          ChannelTypeEnum.CUSTOMERTHREAD,
-        ] as string[];
         const targetState =
           channelName === 'zo.ai'
             ? state.zoai
             : type === ChannelTypeEnum.APP
             ? state.appChannels
-            : threadTypes.includes(type) || threadTypes.includes(channelType)
+            : type.includes('TH') || channelType.includes('TH')
             ? state.threads
             : state.channels;
 

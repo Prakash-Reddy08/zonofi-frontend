@@ -127,21 +127,23 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data: thread } = response;
-            const { id, channelName, channelSubType, channelType } = thread;
+            const { id, channelName,  channelType } = thread;
+            const type =
+              channelType === 'C'
+                ? ChannelTypeEnum.CUSTOMERTHREAD
+                : ChannelTypeEnum.GROUPTHREAD;
             dispatch(
               upsertChannel({
                 [id]: {
                   ...thread,
                   isActive: true,
-                  type: channelSubType || channelType,
+                  type,
                   latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
                 },
               })
             );
-            dispatch(
-              updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
-            );
+            dispatch(updateThreadTabNavigationValue(type));
             dispatch(updateCurrentChannel(id));
           })
           .catch((error) => console.log(error));
@@ -155,4 +157,5 @@ export const {
   useLazySearchThreadsQuery,
   useUpdateThreadStateMutation,
   useCreateCustomerThreadMutation,
+  useCreateThreadMutation,
 } = threadApi;
