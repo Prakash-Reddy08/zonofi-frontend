@@ -145,11 +145,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.mT12,
-              ...[svgPadding],
+              svgPadding,
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <View style={[globalStyles.flexColumn, ...[svgTopPadding]]}>
+              <View style={[globalStyles.flexColumn, svgTopPadding]}>
                 <View>
                   <SVGS.LatestOrder />
                 </View>
@@ -224,9 +224,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               marginHorizontal: 16,
             }}
           />
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, ...[lastSection]]}
-          >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
             <HeaderWithSub
               headerFontStyle={
                 isZonoDigital
