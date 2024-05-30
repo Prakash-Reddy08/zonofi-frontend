@@ -249,6 +249,50 @@ export interface PublishMessagePayload {
   message: MessagePayload;
 }
 
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  isNew: boolean;
+  customers: PreviewWhatsAppSyncCustomer[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  name: string;
+  mobileNumber: string;
+  status: string;
+  type?: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members?: PreviewWhatsAppSyncMember[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
+}
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+  type?: string;
+}
+
+export interface PreviewWhatsAppSyncMember {
+  mobile: string;
+  name: string;
+}
+
 export enum ChannelTypeEnum {
   APP = 'app',
   PRINCIPAL = 'principal',
