@@ -248,6 +248,9 @@ export const globalStyles = StyleSheet.create({
   mB24: {
     marginBottom: 24,
   },
+  mB28: {
+    marginBottom: 28,
+  },
   mB30: {
     marginBottom: 30,
   },
@@ -414,6 +417,7 @@ export const globalStyles = StyleSheet.create({
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
   mT32: { marginTop: 32 },
+  mT36: { marginTop: 36 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
@@ -772,6 +776,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap24: {
     gap: 24,
+  },
+  gap28: {
+    gap: 28,
   },
   gap36: {
     gap: 36,
