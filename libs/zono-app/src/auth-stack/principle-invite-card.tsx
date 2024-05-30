@@ -180,4 +180,4 @@ const PrincipalInviteCard: React.FC<InviteCardProps> = ({
   );
 };
 
-export default PrincipalInviteCard;
+export { PrincipalInviteCard };

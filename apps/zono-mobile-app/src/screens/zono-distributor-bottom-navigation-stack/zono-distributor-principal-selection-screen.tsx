@@ -24,12 +24,12 @@ import {
   PrincipleInviteModal,
   SectionList,
   Strings,
+  PrincipalInviteCard,
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView, Text } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
-import PrincipalInviteCard from 'libs/zono-app/src/auth-stack/principle-invite-card';
 
 export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorPrincipalSelectionScreen'>
@@ -206,7 +206,9 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     <>
       <TopHeader
         headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${Strings.PRINCIPLE_ACCOUNT}`}
+        subHeaderText={`${linkedWorkSpaces?.length ?? 0} ${
+          Strings.PRINCIPLE_ACCOUNT
+        }`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
