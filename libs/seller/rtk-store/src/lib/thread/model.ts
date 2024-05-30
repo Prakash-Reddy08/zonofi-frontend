@@ -109,6 +109,23 @@ export interface CreateCustomerThreadResonse {
   status: string;
   createdDate: string;
   updatedDate: string;
+  customerGroups: CustomerGroups;
+  customerThread: CustomerThread;
+}
+interface CustomerThread {
+  customerId: string;
+  workspaceId: string;
+  channelType: string;
+  channelName: string;
+  enableWhatsappNotification: boolean;
+  folderId: string | null;
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  isDefault: boolean;
+}
+interface CustomerGroups {
+  // Todo
 }
 
 interface CustomerDetails {
