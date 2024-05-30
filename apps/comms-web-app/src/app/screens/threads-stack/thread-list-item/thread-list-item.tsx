@@ -37,6 +37,7 @@ import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
+import { SelectedTabEnum } from '../thread-details-screen/thread-details-screen';
 
 interface threadListItemProps {
   userType: string;
@@ -46,6 +47,7 @@ interface threadListItemProps {
   >;
   setSelectedCustomer: React.Dispatch<React.SetStateAction<ChannelCustomer>>;
   customer: ChannelCustomer;
+  setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>
 }
 
 interface Member {
@@ -69,6 +71,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   customer,
   setSelectedTeamMember,
   setSelectedCustomer,
+  setSelectedTab
 }) => {
    const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
@@ -586,17 +589,23 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     {
       icon: SHARED_SVGS.Order,
       name: 'Order',
-      action: () => {},
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS)
+      },
     },
     {
       icon: SHARED_SVGS.Invoice,
       name: 'Invoices',
-      action: () => {},
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES)
+      },
     },
     {
       icon: SHARED_SVGS.Payment,
       name: 'Payments',
-      action: () => {},
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS)
+      },
     },
   ];
 
@@ -604,12 +613,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     {
       icon: SHARED_SVGS.Media,
       name: 'Media, Links & Docs',
-      action: () => {},
+      action: () => {
+        setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS)
+      },
     },
     {
       icon: SHARED_SVGS.Star,
       name: 'Started Messages',
-      action: () => {},
+      action: () => {
+        setSelectedTab(SelectedTabEnum.STARED_MESSAGES)
+      },
     },
   ];
 

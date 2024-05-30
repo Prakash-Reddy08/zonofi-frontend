@@ -11,18 +11,22 @@ export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
   selectedTab: number;
   tabs: string[];
+  tabButtonContainerStyles?: any;
+  tabButtonStyle?: any;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   setSelectedTab,
   selectedTab,
   tabs,
+  tabButtonContainerStyles,
+  tabButtonStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   return (
-    <View style={styles['tabButtons']}>
+    <View style={[styles['tabButtons'], tabButtonContainerStyles]}>
       {tabs.map((tab, index) => (
         <TouchableOpacity
           key={index}
@@ -42,6 +46,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontSize: 16,
               },
+              tabButtonStyle,
             ]}
           >
             {tab}
