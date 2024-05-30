@@ -299,6 +299,9 @@ export const globalStyles = StyleSheet.create({
   mL28: {
     marginLeft: 28,
   },
+  mL4per: {
+    marginLeft: '4%',
+  },
   mR2: {
     marginRight: 2,
   },
@@ -1350,27 +1353,6 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
-  dotViewStyle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    bottom: 25,
-  },
-  activeDot: {
-    backgroundColor: 'white',
-    height: 9,
-    width: 16,
-    marginHorizontal: 4,
-    borderRadius: 10,
-  },
-  inactiveDot: {
-    backgroundColor: 'gray',
-    height: 8,
-    width: 8,
-    marginHorizontal: 4,
-    borderRadius: 10,
-    opacity: 0.5,
-  },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
@@ -1437,6 +1419,13 @@ export const globalStyles = StyleSheet.create({
   welcomeInviteImage: {
     height: 260,
     width: 270,
+  },
+  homePageStyle: {
+    position: 'absolute',
+    top: 180,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: '100%',
   },
   blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
 });
