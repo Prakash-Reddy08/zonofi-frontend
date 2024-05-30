@@ -17,10 +17,10 @@ import {
   getWhatsappTemplateData,
   updateChatActionDrawer,
   useAppSelector,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
-  ChannelTypeEnum,
   ChatActionType,
   MessageType,
   ThemeContext,

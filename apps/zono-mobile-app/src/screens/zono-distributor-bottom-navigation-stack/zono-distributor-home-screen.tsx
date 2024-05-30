@@ -1,14 +1,5 @@
-import React from 'react';
-import {
-  Image,
-  LayoutChangeEvent,
-  ScrollView,
-  StatusBar,
-  Text,
-  View,
-  FlatList,
-  useWindowDimensions,
-} from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StatusBar, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
@@ -22,6 +13,8 @@ import {
   Strings,
   WorkspaceProfile,
   UpgradeToProCard,
+  HomeCarousal,
+  CarouselItem,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -43,7 +36,6 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -53,11 +45,6 @@ export const ZonoDistributorHomeScreen: React.FC<
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
   const [getPrincipalProfile] = useLazyGetDocumentsQuery();
-  const { width } = useWindowDimensions();
-  const flatListRef = React.useRef(null);
-  const scrollInterval = React.useRef(null);
-  const scrollIndex = React.useRef(0);
-  const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [workspacesProfile, setWorkspacesProfile] = React.useState<
@@ -68,8 +55,8 @@ export const ZonoDistributorHomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-  const [imageContainerHeight, setImageContainerHeight] =
-    React.useState<number>(IMAGE_DIMENTION);
+
+  const [paginationIndex, setPaginationIndex] = useState(1);
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
@@ -88,12 +75,6 @@ export const ZonoDistributorHomeScreen: React.FC<
       (allProductsRes.isSuccess && allProductsRes.data?.products?.length > 0),
     [allProductsRes]
   );
-
-  const handleImageLayout = (event: LayoutChangeEvent) => {
-    const { height } = event.nativeEvent.layout;
-
-    setImageContainerHeight(height);
-  };
 
   React.useEffect(() => {
     fetchCampaigns({
@@ -179,52 +160,19 @@ export const ZonoDistributorHomeScreen: React.FC<
     }
   }, [campaignsRes]);
 
-  React.useEffect(() => {
-    if (
-      !campaignsRes.isError &&
-      !campaignsRes.isFetching &&
-      campaigns.length > 1
-    ) {
-      scrollInterval.current = setInterval(() => {
-        scrollIndex.current = (scrollIndex.current + 1) % campaigns.length;
-        flatListRef.current.scrollToIndex({
-          index: scrollIndex.current,
-          animated: true,
-        });
-      }, 3000);
-
-      return () => clearInterval(scrollInterval.current);
-    }
-  }, [campaignsRes, campaigns]);
-
-  const renderDots = () => (
-    <View
-      style={[
-        globalStyles.posAbsolute,
-        globalStyles.width100,
-        globalStyles.flexColAlCenterJcCenter,
-        globalStyles.posBottom12,
-      ]}
-    >
-      <View style={[globalStyles.flexRow]}>
-        {campaigns.map((_, index) => (
-          <View
-            key={index}
-            style={[
-              globalStyles.dotStyle,
-              {
-                width: currentIndex === index ? 18 : 7,
-                backgroundColor:
-                  currentIndex === index
-                    ? colors['lightTheme'].white
-                    : colors['lightTheme'].slategray,
-              },
-            ]}
-          />
-        ))}
+  const RenderItem = ({ campaign, index }) => {
+    return (
+      <View style={[globalStyles.flex1, globalStyles.mL4per]}>
+        <CarouselItem
+          isLoading={campaignsRes.isError || campaignsRes.isFetching}
+          key={index}
+          index={index}
+          img={{ uri: campaign.imgUrl }}
+          handleCampaign={() => handleCampaign(campaign)}
+        />
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <>
@@ -249,88 +197,26 @@ export const ZonoDistributorHomeScreen: React.FC<
             backgroundColor: colors['lightTheme'].background,
           },
         ]}
+        showsVerticalScrollIndicator={false}
       >
         {isShowCampaign && (
-          <View
-            style={[globalStyles.flex1, globalStyles.flexRowAlCenterJcCenter]}
-          >
-            <FlatList
-              ref={flatListRef}
-              horizontal
-              bounces={false}
-              pagingEnabled
-              data={
+          <View style={[globalStyles.flex1]}>
+            <HomeCarousal
+              dataItem={
                 campaignsRes.isError || campaignsRes.isFetching
                   ? Array(2).fill(0)
                   : campaigns
               }
-              keyExtractor={(item, index) => index.toString()}
-              showsHorizontalScrollIndicator={false}
               renderItem={({ item: campaign, index }) => (
-                <View
-                  style={[
-                    globalStyles.alCentJcCenter,
-                    {
-                      width: width - 47,
-                      height: imageContainerHeight,
-                    },
-                  ]}
-                >
-                  <TouchableOpacity
-                    key={index}
-                    activeOpacity={1}
-                    onPress={() => {
-                      handleCampaign(campaign);
-                    }}
-                    disabled={
-                      campaignsRes.isError || campaignsRes.isFetching
-                        ? true
-                        : false
-                    }
-                    style={globalStyles.swiperStyle}
-                  >
-                    {campaignsRes.isError || campaignsRes.isFetching ? (
-                      <Skeleton
-                        key={index}
-                        width={IMAGE_DIMENTION}
-                        height={imageContainerHeight}
-                        style={[
-                          globalStyles.borderRd16,
-                          {
-                            backgroundColor: colors['lightTheme'].grey25Opacity,
-                          },
-                        ]}
-                        skeletonStyle={{
-                          backgroundColor: colors['lightTheme'].grey50Opacity,
-                        }}
-                      />
-                    ) : (
-                      <Image
-                        onLayout={handleImageLayout}
-                        key={index}
-                        source={{ uri: campaign.imgUrl }}
-                        style={[
-                          {
-                            borderRadius: 4,
-                            width: IMAGE_DIMENTION,
-                            aspectRatio: 17 / 14,
-                          },
-                        ]}
-                        resizeMode="contain"
-                      />
-                    )}
-                  </TouchableOpacity>
-                </View>
+                <RenderItem campaign={campaign} index={index} />
               )}
-              onScroll={(e) => {
-                const contentOffsetX = e.nativeEvent.contentOffset.x;
-                const currentIndex = Math.round(
-                  contentOffsetX / IMAGE_DIMENTION
-                );
-                setCurrentIndex(currentIndex);
-              }}
+              onSnapToItem={(index) => setPaginationIndex(index)}
+              currentIndex={paginationIndex}
+              requirePagination={
+                !campaignsRes.isError && !campaignsRes.isFetching
+              }
+              paginationStyle={[globalStyles.homePageStyle]}
             />
-            {!campaignsRes.isError && !campaignsRes.isFetching && renderDots()}
           </View>
         )}
 
@@ -339,7 +225,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             <Text
               style={[
                 globalStyles.mH16,
-                isShowCampaign && globalStyles.mT32,
+                isShowCampaign && globalStyles.mT24,
                 globalStyles.ttHovesBold10,
                 globalStyles.lineHeight18,
                 globalStyles.letterSpaceOneAndtwoTenth,

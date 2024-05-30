@@ -27,10 +27,10 @@ import { getCalculatedAmount } from '@zonofi/common';
 const IMAGE_DIMENTION = 60;
 interface Props {
   item: Principal;
-  onSelectPrincipal: (principal: Principal) => void;
+  onSelectPrincipal?: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
   setSelectedPrincipal?: (principal: Principal | any) => void;
-  updateSelectedTeamMember: (teamMember: {
+  updateSelectedTeamMember?: (teamMember: {
     name: string;
     mobile: string;
     profilePic: string;
@@ -54,11 +54,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
 
-  const [getPrincipalProfile, principalProfileResponse] =
-    useLazyGetDocumentsQuery();
-
-  const ledgerClosingBalance = React.useMemo(
-    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+  const ledgerOutStandingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
     [ledgerDetailsResponse]
   );
 
@@ -67,23 +64,32 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.ORDER_PLACED,
         value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
-        valueColor: '#172B4D',
+        valueColor: colors['lightTheme'].textPrimary,
       },
       {
         text:
-          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
-        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
-        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+          ledgerOutStandingBalance < 0
+            ? Strings.OUTSTANDING
+            : Strings.TO_RECEIVE,
+        value: getCalculatedAmount(String(Math.abs(ledgerOutStandingBalance))),
+        valueColor:
+          ledgerOutStandingBalance < 0
+            ? colors['lightTheme'].danger
+            : colors['lightTheme'].limeGreen,
       },
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
           String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
-        valueColor: '#2ABB7F',
+        valueColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+    [
+      ledgerOutStandingBalance,
+      orderSchemeSummaryResponse,
+      ledgerDetailsResponse,
+    ]
   );
 
   React.useEffect(() => {
@@ -104,14 +110,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         customerWorkspaceId: item?.clientWorkspaceId,
       },
     });
-
-    getPrincipalProfile({
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: item?.principalWorkspaceId,
-      workspaceId: item?.principalWorkspaceId,
-      documentType: 'customer',
-    });
   }, []);
 
   return (
@@ -120,8 +118,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.mH16,
-        globalStyles.mB8,
-        globalStyles.mT8,
+        globalStyles.mB10,
+        // globalStyles.mT8,
         {
           borderColor: colors['lightTheme'].background,
           borderWidth: 1,
@@ -132,7 +130,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pH6,
-          globalStyles.pV2,
+          globalStyles.pV6,
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
@@ -174,9 +172,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        {principalProfileResponse?.data?.[0]?.url && (
+        {item?.profilePic && (
           <Image
-            source={{ uri: principalProfileResponse?.data?.[0]?.url }}
+            source={{ uri: item?.profilePic }}
             style={{
               width: IMAGE_DIMENTION,
               height: IMAGE_DIMENTION,
@@ -280,7 +278,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                     globalStyles.ttHovesMedium14,
                     globalStyles.lineHeight14,
                     {
-                      color: colors['lightTheme'].skyBlue,
+                      color: colors['lightTheme'].brandiesBlue,
                       letterSpacing: -0.12,
                     },
                   ]}

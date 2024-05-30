@@ -1,10 +1,7 @@
 import React from 'react';
 import { Avatar, SearchView } from '../common';
 import {
-  CustomerThreadItem,
   RecentSearchTypes,
-  ThreadItem,
-  ThreadMemberItem,
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -12,11 +9,12 @@ import {
   updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
+  useCreateThreadMutation,
   useLazyGetChannelDetailsQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
+import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
 import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -38,6 +36,11 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const [createThread, threadResponse] = useCreateThreadMutation();
+
+  const onCreateThread = (inviteId: string) => {
+    createThread({ sellerWorkspaceId: workspaceId, inviteIds: [inviteId] });
+  };
 
   React.useEffect(() => {
     if (searchKey.length) {
@@ -56,6 +59,13 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   // router function to navigate to the conversation screen
   const routeToConversationScreen = (id: string) => {
     dispatch(updateCurrentChannel(id));
+    dispatch(updateUnreadMessageCount({ [id]: { count: 0 } }));
+    getChannelDetails({
+      channelId: id,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
   };
 
@@ -90,7 +100,10 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
         />
       ),
       descText: thread?.channelName || 'N/A',
-      onPress: () => thread.channelId && routeToConversationScreen(thread.channelId),
+      onPress: () =>
+        thread.channelId
+          ? routeToConversationScreen(thread.channelId)
+          : onCreateThread(thread.inviteId),
     }));
 
   const threadSearch: ThreadDetailItemProps[] =
@@ -122,7 +135,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
         />
       ),
       descText: thread?.firstName || 'N/A',
-      onPress: () => {},
+      onPress: () => onCreateThread(thread?.teamMemberId),
     }));
 
   customerSearch?.push(addMember);
@@ -143,19 +156,11 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       },
     ].filter((item) => item?.items?.length > 0) || [];
 
-  const onPress = (data) => {
-    const threadId = data.id;
-    dispatch(updateCurrentChannel(threadId));
-    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
-    getChannelDetails({
-      channelId: threadId,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    });
-  };
+  React.useEffect(() => {
+    if (threadResponse?.isSuccess) {
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    }
+  }, [threadResponse]);
 
   return (
     <SearchView<ThreadSectionProps>

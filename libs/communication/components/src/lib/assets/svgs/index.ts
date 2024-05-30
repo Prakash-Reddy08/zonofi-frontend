@@ -77,7 +77,9 @@ import { ReactComponent as ZoeyAvatarIcon } from './zoey-avatar-icon.svg';
 import { ReactComponent as AccessibilityIcon } from './accessibility.svg';
 import { ReactComponent as SendIcon } from './sendIcon.svg';
 import { ReactComponent as PromotionPurple } from './promotionPurple.svg';
-
+import { ReactComponent as GreenCircle } from './green-circle.svg';
+import { ReactComponent as RedCircleMinus } from './red-circle-minus.svg';
+import { ReactComponent as GreyTick } from './grey-tick.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -162,4 +164,7 @@ export const COMMS_SVGS = {
   AccessibilityIcon,
   SendIcon,
   PromotionPurple,
+  GreenCircle,
+  RedCircleMinus,
+  GreyTick,
 };
