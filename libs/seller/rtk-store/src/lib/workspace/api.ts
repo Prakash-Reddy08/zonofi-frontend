@@ -8,11 +8,10 @@ import {
   CreatePrincipalWorkspaceRequest,
   SignedUrlRequest,
   SignedUrlResponse,
+  Principal,
 } from './model';
 import { addWorkspace } from './slice';
-import { updateLinkedWorkspaces } from '../linked-workspaces';
 import { updateUserProfile } from '../auth/slice';
-import { InputItem, ListInputItemOptions, addListInputItems } from '../filter';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -27,22 +26,46 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const workspaces = data.map((x) => ({
-            ...x,
-            isInZonoMoney: true,
-            isPaymentInvoicesAvailable: true,
-          }));
-          dispatch(addWorkspace(workspaces));
-
-          data.map(async (workspace) => {
-            if (workspace?.principal) {
-              workspace?.principal.forEach((principal) => {
-                dispatch(
-                  updateLinkedWorkspaces({ ...principal, id: principal.id })
-                );
-              });
+          const getProfilePic = async (principal: Principal) => {
+            try {
+              const res = await dispatch(
+                workspaceApi.endpoints.getDocuments.initiate({
+                  workspaceId: principal?.principalWorkspaceId,
+                  sequenceNo: '1',
+                  subType: 'passport_photo',
+                  entityId: principal?.principalWorkspaceId,
+                  documentType: 'customer',
+                })
+              );
+              const updatedPrincipal: Principal = {
+                ...principal,
+                profilePic: res.data?.[0]?.url || '',
+              };
+              return updatedPrincipal;
+            } catch (error) {
+              console.log(error);
+              return principal;
             }
-          });
+          };
+
+          const updateWorkspace = async (workspace: Workspace) => {
+            if (workspace?.principal?.length) {
+              const updatedPrincipals = await Promise.all(
+                workspace.principal.map(getProfilePic)
+              );
+              return {
+                ...workspace,
+                isInZonoMoney: true,
+                isPaymentInvoicesAvailable: true,
+                principal: updatedPrincipals,
+              };
+            } else return workspace;
+          };
+
+          const updatedWorkspaces = await Promise.all(
+            data.map(updateWorkspace)
+          );
+          dispatch(addWorkspace(updatedWorkspaces));
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
