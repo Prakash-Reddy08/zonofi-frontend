@@ -347,6 +347,7 @@ export interface TrackPODetailsRequest {
     searchKey?: string;
     sortBy?: string;
     sortDirection?: string;
+    customerId?: string;
   };
   dispatchFilters?: boolean;
 }
