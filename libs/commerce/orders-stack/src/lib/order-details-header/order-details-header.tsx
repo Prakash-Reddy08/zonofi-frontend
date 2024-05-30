@@ -668,7 +668,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             </TouchableOpacity>
           </>
         )}
-        {(loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+        {false && (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
         isZonoDigital &&
         (status === OrderStatusEnum.APPROVED_BY_CFA ||
           status === OrderStatusEnum.APPROVED ||
