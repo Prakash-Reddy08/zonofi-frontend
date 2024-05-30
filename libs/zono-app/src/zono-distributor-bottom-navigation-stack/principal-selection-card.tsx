@@ -62,6 +62,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     [ledgerDetailsResponse]
   );
 
+  const customerCode = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.customerCode ?? '-',
+    [ledgerDetailsResponse]
+  );
+
   const ledgerInfo = React.useMemo(
     () => [
       {
@@ -117,11 +122,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p16,
         globalStyles.borderRd16,
+        globalStyles.pH16,
+        globalStyles.pB16,
         globalStyles.mH16,
         globalStyles.mB10,
-        // globalStyles.mT8,
         {
           borderColor: colors['lightTheme'].background,
           borderWidth: 1,
@@ -132,7 +137,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pH6,
-          globalStyles.pV6,
+          globalStyles.pV8,
+          globalStyles.mT4,
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
@@ -146,7 +152,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
-          {item?.customerCode && (
+          {customerCode && (
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text
                 style={[
@@ -169,21 +175,23 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   },
                 ]}
               >
-                {item.customerCode}
+                {customerCode}
               </Text>
             </View>
           )}
         </View>
-        {principalProfileResponse?.data?.[0]?.url && (
-          <Image
-            source={{ uri: principalProfileResponse?.data?.[0]?.url }}
-            style={{
-              width: IMAGE_DIMENTION,
-              height: IMAGE_DIMENTION,
-              resizeMode: 'contain',
-            }}
-          />
-        )}
+        <View style={{ width: IMAGE_DIMENTION, height: IMAGE_DIMENTION }}>
+          {principalProfileResponse?.data?.[0]?.url && (
+            <Image
+              source={{ uri: principalProfileResponse?.data?.[0]?.url }}
+              style={{
+                width: IMAGE_DIMENTION,
+                height: IMAGE_DIMENTION,
+                resizeMode: 'contain',
+              }}
+            />
+          )}
+        </View>
       </View>
       <Divider
         style={[

@@ -157,7 +157,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   style={[
                     {
                       position: 'absolute',
-                      bottom: 8,
+                      bottom: 4,
                       right: 0,
                       backgroundColor: colors['lightTheme'].white,
                       width: 18,
@@ -255,7 +255,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               }
               header={Strings.SKU_COUNT}
               sub={orderItem?.skucount?.toString()}
-              alignContents="flex-start"
+              alignContents="center"
             />
             <HeaderWithSub
               headerFontStyle={

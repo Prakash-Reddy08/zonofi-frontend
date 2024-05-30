@@ -205,7 +205,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               }
               header={Strings.INVOICE_AMOUNT}
               sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
-              alignContents="flex-start"
+              alignContents="center"
             />
             <HeaderWithSub
               headerFontStyle={
@@ -219,6 +219,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                   : globalStyles.poppinMedium16
               }
               header={Strings.ORDER_NUMBER}
+              subContainerStyle={[globalStyles.flexWrap, { maxWidth: 90 }]}
               sub={
                 invoiceItem?.refOrderNumber?.length
                   ? invoiceItem?.refOrderNumber[0]
