@@ -451,13 +451,15 @@ export const CfaScreen: React.FC = () => {
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-      <CfaAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getCfas={getData}
-        cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
-        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
-      />
+      {isOpenDrawer.open && (
+        <CfaAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getCfas={getData}
+          cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
+          getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
+        />
+      )}
     </LinearGradientCard>
   );
 };
