@@ -331,11 +331,11 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   cardIsOwn: {
-    backgroundColor: '#edf3fd',
+    backgroundColor: colors['lightTheme'].cerulean,
   },
   image: {
     width: ACTUAL_WIDTH * 0.7,
-    height: ACTUAL_HEIGHT * 0.2,
+    height: ACTUAL_HEIGHT * 0.7,
   },
   content: {
     padding: 12,

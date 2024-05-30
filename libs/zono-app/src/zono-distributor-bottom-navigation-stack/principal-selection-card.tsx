@@ -54,11 +54,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
 
-  const [getPrincipalProfile, principalProfileResponse] =
-    useLazyGetDocumentsQuery();
-
-  const ledgerClosingBalance = React.useMemo(
-    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+  const ledgerOutStandingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
     [ledgerDetailsResponse]
   );
 
@@ -72,23 +69,32 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.ORDER_PLACED,
         value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
-        valueColor: '#172B4D',
+        valueColor: colors['lightTheme'].textPrimary,
       },
       {
         text:
-          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
-        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
-        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+          ledgerOutStandingBalance < 0
+            ? Strings.OUTSTANDING
+            : Strings.TO_RECEIVE,
+        value: getCalculatedAmount(String(Math.abs(ledgerOutStandingBalance))),
+        valueColor:
+          ledgerOutStandingBalance < 0
+            ? colors['lightTheme'].danger
+            : colors['lightTheme'].limeGreen,
       },
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
           String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
-        valueColor: '#2ABB7F',
+        valueColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+    [
+      ledgerOutStandingBalance,
+      orderSchemeSummaryResponse,
+      ledgerDetailsResponse,
+    ]
   );
 
   React.useEffect(() => {
@@ -108,14 +114,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         sellerWorkspaceId: item?.principalWorkspaceId,
         customerWorkspaceId: item?.clientWorkspaceId,
       },
-    });
-
-    getPrincipalProfile({
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: item?.principalWorkspaceId,
-      workspaceId: item?.principalWorkspaceId,
-      documentType: 'customer',
     });
   }, []);
 
@@ -181,9 +179,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           )}
         </View>
         <View style={{ width: IMAGE_DIMENTION, height: IMAGE_DIMENTION }}>
-          {principalProfileResponse?.data?.[0]?.url && (
+          {item?.profilePic && (
             <Image
-              source={{ uri: principalProfileResponse?.data?.[0]?.url }}
+              source={{ uri: item?.profilePic }}
               style={{
                 width: IMAGE_DIMENTION,
                 height: IMAGE_DIMENTION,

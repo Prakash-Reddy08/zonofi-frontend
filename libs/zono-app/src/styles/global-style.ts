@@ -299,6 +299,9 @@ export const globalStyles = StyleSheet.create({
   mL28: {
     marginLeft: 28,
   },
+  mL4per: {
+    marginLeft: '4%',
+  },
   mR2: {
     marginRight: 2,
   },
@@ -1353,16 +1356,6 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
-  dotStyle: {
-    height: 8,
-    borderRadius: 5,
-    marginHorizontal: 5,
-    backgroundColor: colors['lightTheme'].slategray,
-  },
-  swiperStyle: {
-    width: '100%',
-    height: '100%',
-  },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
@@ -1429,6 +1422,13 @@ export const globalStyles = StyleSheet.create({
   welcomeInviteImage: {
     height: 260,
     width: 270,
+  },
+  homePageStyle: {
+    position: 'absolute',
+    top: 180,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: '100%',
   },
   blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
 });
