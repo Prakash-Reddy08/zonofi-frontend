@@ -5,6 +5,7 @@ import {
   Strings,
   colors,
   globalStyles,
+  PrincipalInviteCard,
 } from '@zonofi/zono-app';
 import {
   StatusBar,
@@ -28,8 +29,6 @@ import {
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
-import _ from 'lodash';
-import PrincipalInviteCard from 'libs/zono-app/src/auth-stack/principle-invite-card';
 import { useNavigation } from '@react-navigation/native';
 
 export const PrincipleInviteScreen: React.FC = () => {

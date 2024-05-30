@@ -3,7 +3,6 @@ import {
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
-  getPrincipalInvite,
   getSelectedPrincipalAccount,
   getWorkspace,
   updatePrincipalDetailsModalOpen,

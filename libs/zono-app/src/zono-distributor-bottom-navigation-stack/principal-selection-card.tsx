@@ -54,9 +54,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
 
-  const [getPrincipalProfile, principalProfileResponse] =
-    useLazyGetDocumentsQuery();
-
   const ledgerOutStandingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
     [ledgerDetailsResponse]
@@ -71,7 +68,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       },
       {
         text:
-          ledgerOutStandingBalance < 0 ? Strings.OUTSTANDING : Strings.TO_RECEIVE,
+          ledgerOutStandingBalance < 0
+            ? Strings.OUTSTANDING
+            : Strings.TO_RECEIVE,
         value: getCalculatedAmount(String(Math.abs(ledgerOutStandingBalance))),
         valueColor:
           ledgerOutStandingBalance < 0
@@ -86,7 +85,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         valueColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [ledgerOutStandingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+    [
+      ledgerOutStandingBalance,
+      orderSchemeSummaryResponse,
+      ledgerDetailsResponse,
+    ]
   );
 
   React.useEffect(() => {
@@ -106,14 +109,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         sellerWorkspaceId: item?.principalWorkspaceId,
         customerWorkspaceId: item?.clientWorkspaceId,
       },
-    });
-
-    getPrincipalProfile({
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: item?.principalWorkspaceId,
-      workspaceId: item?.principalWorkspaceId,
-      documentType: 'customer',
     });
   }, []);
 
@@ -177,9 +172,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        {principalProfileResponse?.data?.[0]?.url && (
+        {item?.profilePic && (
           <Image
-            source={{ uri: principalProfileResponse?.data?.[0]?.url }}
+            source={{ uri: item?.profilePic }}
             style={{
               width: IMAGE_DIMENTION,
               height: IMAGE_DIMENTION,
