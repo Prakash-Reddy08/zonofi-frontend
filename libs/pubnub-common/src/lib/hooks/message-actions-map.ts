@@ -33,7 +33,9 @@ export const useGetMessageActionsMap = (
   envelope: MessageEnvelope
 ): Record<string, MessageActionInterface> => {
   const { message, actions, channel } = envelope;
-  const { text, type, sId, template } = message;
+  const { text, type, sType, sId, template } = message || {};
+  const isIssue = type === MessageType.ISSUE;
+  const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
     channel || ''
   ];
@@ -63,43 +65,53 @@ export const useGetMessageActionsMap = (
         tooltip: 'Copy Message',
         icon: icons['copy'],
         condition:
-          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
+          !isIssue &&
+          [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
           (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
         icon: icons['edit'],
-        condition: isOwn && msgThreads.length === 0,
+        condition: !isIssue && isOwn && msgThreads.length === 0,
       },
       reply: {
         tooltip: 'Reply',
         icon: icons['reply'],
-        condition: true,
+        condition: !isIssue,
       },
       forward: {
         tooltip: 'Forward Message',
         icon: icons['forward'],
         condition:
-          channelType === ChannelTypeEnum.CUSTOMER ||
+          (!isIssue && channelType === ChannelTypeEnum.CUSTOMER) ||
           (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-            !isUndefined(template)),
+            !isUndefined(template) &&
+            loggedInUser !== 'distributor') ||
+          (
+            [
+              ChannelTypeEnum.ISSUETHREAD,
+              ChannelTypeEnum.GROUPTHREAD,
+            ] as string[]
+          ).includes(channelType),
       },
       thread: {
         tooltip: 'Create Thread',
         icon: icons['thread'],
         condition:
-          channelType === ChannelTypeEnum.CUSTOMERTHREAD
+          !isIssue &&
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD
             ? status && !ownThread
-            : !ownThread,
+            : !ownThread),
       },
       delete: {
         tooltip: 'Delete Message',
         icon: icons['delete'],
         condition:
+          !isIssue &&
           isOwn &&
           msgThreads.length === 0 &&
           (channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
-            [MessageType.TEXT].includes(type)),
+            [MessageType.TEXT].includes(messageType)),
       },
       star: { tooltip: 'Star Message', icon: icons['star'], condition: false },
       pin: { tooltip: 'Pin Message', icon: icons['pin'], condition: false },
@@ -129,17 +141,19 @@ export const useGetMessageActionsMap = (
     );
     return result;
   }, [
-    channelType,
-    editedText,
     icons,
-    isOwn,
-    isPrinicpalTeamMember,
-    msgThreads.length,
-    ownThread,
-    status,
-    template,
+    isIssue,
+    messageType,
+    editedText,
     text,
-    type,
+    isOwn,
+    msgThreads.length,
+    channelType,
+    template,
+    loggedInUser,
+    status,
+    ownThread,
+    isPrinicpalTeamMember,
   ]);
   return messageActions;
 };

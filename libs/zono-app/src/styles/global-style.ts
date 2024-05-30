@@ -689,6 +689,9 @@ export const globalStyles = StyleSheet.create({
   pB16: {
     paddingBottom: 16,
   },
+  pB18: {
+    paddingBottom: 18,
+  },
   pB20: {
     paddingBottom: 20,
   },
