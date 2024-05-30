@@ -36,6 +36,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { OutlinedInput, TextField } from '@mui/material';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -184,6 +185,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   useEffect(() => {
+    console.log(
+      'teamDetails I am changing too',
+      teamDetails,
+      saveActive,
+      'Is Save Active'
+    );
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
@@ -589,7 +596,45 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               { marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8 },
             ]}
           >
-            <FloatingTextInput
+            <TextField
+              variant="outlined"
+              inputProps={{
+                style: { fontSize: 13 },
+                maxLength: 40,
+              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+                // startAdornment: startAdornment,
+              }}
+              label={'First Name'}
+              name={'First Name'}
+              // id={drawerInput?.name}
+              // key={index}
+              placeholder={'First Name'}
+              required={true}
+              onChange={(v) => {
+                console.log('I am changing', v);
+                setTeamDetails({ ...teamDetails, fullName: v.target.value });
+              }}
+              value={teamDetails?.fullName}
+              // disabled={disabledInputs && disabledInputs[drawerInput?.name]}
+              // style={{
+              //   flex: 1,
+              //   marginLeft: 5,
+              //   marginRight: 5,
+              //   fontFamily: theme.fontConfig.regular.fontFamily,
+              // }}
+              // error={errorInput === drawerInput?.name || false}
+              // helperText={
+              //   errorInput === drawerInput?.name
+              //     ? errorType === ErrorTypes.REQUIRED
+              //       ? 'Required field'
+              //       : 'Invalid'
+              //     : null
+              // }
+            />
+            {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
@@ -614,7 +659,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onChangeText={(v) =>
                 setTeamDetails({ ...teamDetails, fullName: v })
               }
-            />
+            /> */}
             <View
               style={[
                 styles.flexColumn,

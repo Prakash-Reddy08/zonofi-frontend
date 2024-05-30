@@ -3,6 +3,7 @@ import {
   List,
   ListItemButton,
   ListItemIcon,
+  ListItemText,
   Skeleton,
 } from '@mui/material';
 import {
@@ -14,7 +15,13 @@ import {
   getWorkspaceId,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
@@ -22,6 +29,8 @@ import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 import { ChannelItem } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { WhatsAppChannel } from './whatsapp-channel';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -29,6 +38,7 @@ export interface IChannelsSidePanelListProps {
   setCreateChannelModalOpen: (val: boolean) => void;
   setCreateSubFolderModalOpen: (val: boolean) => void;
   addChannelMembersModalOpen: (isCreate: boolean) => void;
+  onSyncWhatsAppGroups: () => void;
 }
 
 export type SelectedFolderType = {
@@ -162,6 +172,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
+        <WhatsAppChannel onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups} />
         <Collapse
           in={!collapseChannel}
           timeout="auto"
