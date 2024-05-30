@@ -1,16 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
+import { VictoryAxis, VictoryBar, VictoryChart, VictoryLabel } from 'victory';
 import {
-  VictoryAxis,
-  VictoryBar,
-  VictoryChart,
-  VictoryGroup,
-  VictoryLabel,
-} from 'victory';
-import {
-  getUserData,
+  getWorkspaceId,
   useAppSelector,
-  useGetSalesPaymentsReportMutation,
+  useDailyPaymentsReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { getChartDateLabel } from './helpers';
@@ -37,37 +31,37 @@ function formatLargeNumber(num: number) {
 export const PaymentsChart: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
-  const [fetchPaymentsOrderReport, salesPaymentsReportRes] =
-    useGetSalesPaymentsReportMutation();
-  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
-    useAppSelector(getUserData);
+  const [fetchDailyPayments, fetchDailyPaymentsResponse] =
+    useDailyPaymentsReportMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
-  const maxPayment = isEmpty(salesPaymentsReportRes?.data)
-    ? 0
-    : Math.max(
-        ...(salesPaymentsReportRes?.data?.data?.map((item) =>
-          Math.abs(item.paymentsMade)
-        ) || [])
-      );
+  // const maxPayment = isEmpty(fetchDailyPaymentsResponse?.data)
+  //   ? 0
+  //   : Math.max(
+  //       ...(fetchDailyPaymentsResponse?.data?.data?.map((item) =>
+  //         Math.abs(item.paymentsMade)
+  //       ) || [])
+  //     );
 
-  const chartData = React.useMemo(
-    () =>
-      salesPaymentsReportRes?.data?.data?.map((item) => {
-        const dateRange = item?.payments_date_range?.split(' - ');
-        return {
-          ...item,
-          payments_date_range: getChartDateLabel(
-            dateRange[0],
-            dateRange[1],
-            'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
-          ),
-        };
-      }) || [],
-    [salesPaymentsReportRes?.data, isAllDatesOfCurrentYear]
-  );
+  const chartData = [];
+  // const chartData = React.useMemo(
+  //   () =>
+  //     fetchDailyPaymentsResponse?.data?.data?.map((item) => {
+  //       const dateRange = item?.payment_date_range?.split(' - ');
+  //       return {
+  //         ...item,
+  //         payments_date_range: getChartDateLabel(
+  //           dateRange[0],
+  //           dateRange[1],
+  //           'DD-MM-YYYY',
+  //           isAllDatesOfCurrentYear
+  //         ),
+  //       };
+  //     }) || [],
+  //   [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
+  // );
 
   const yformatTick = (value) => {
     return formatLargeNumber(value);
@@ -81,25 +75,23 @@ export const PaymentsChart: React.FC = () => {
   ];
 
   useEffect(() => {
-    fetchPaymentsOrderReport({
-      startDate: moment(new Date().setDate(new Date().getDate() - 10))
-        .format()
+    fetchDailyPayments({
+      startDate: moment(new Date().setDate(new Date().getDate() - 6))
+        .format('yyyy-MM-DD')
         .toString(),
-      endDate: moment(new Date()).format().toString(),
-      teamMemberId,
-      sellerWorkspaceId,
-      allowCache: true,
+      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      sellerWorkspaceId: workspaceId,
     });
   }, []);
 
   return (
     <HomeCard title="Payments">
-      {salesPaymentsReportRes?.isLoading ? (
+      {fetchDailyPaymentsResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />
         </div>
-      ) : salesPaymentsReportRes?.isError ||
-        salesPaymentsReportRes?.data?.data?.length === 0 ? (
+      ) : fetchDailyPaymentsResponse?.isError ||
+        fetchDailyPaymentsResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
@@ -109,7 +101,7 @@ export const PaymentsChart: React.FC = () => {
       ) : (
         <VictoryChart
           domainPadding={{ x: 10 }}
-          domain={{ y: [0, maxPayment] }}
+          // domain={{ y: [0, maxPayment] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
           // animate={{ duration: 500 }}
         >
@@ -152,7 +144,7 @@ export const PaymentsChart: React.FC = () => {
           <VictoryBar
             data={chartData}
             x="payments_date_range"
-            y="paymentsMade"
+            y="paymentsCount"
             barWidth={10}
             style={{
               data: { fill: '#0067FF' },
@@ -163,7 +155,7 @@ export const PaymentsChart: React.FC = () => {
           />
         </VictoryChart>
       )}
-      {!salesPaymentsReportRes?.isLoading && maxPayment > 0 && (
+      {!fetchDailyPaymentsResponse?.isLoading && (
         <ChartLegend data={chartLegendData} />
       )}
     </HomeCard>
