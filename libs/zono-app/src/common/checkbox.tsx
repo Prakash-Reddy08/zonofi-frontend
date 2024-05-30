@@ -46,9 +46,9 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
         checked={checked}
         uncheckedBorderColor={
           disabled
-            ? colors['lightTheme'].grey25Opacity
+            ? colors['lightTheme'].white
             : isZonoDigital
-            ? colors['lightTheme'].textSecondaryGRey
+            ? colors['lightTheme'].white
             : colors['lightTheme'].brandiesBlue
         }
       />

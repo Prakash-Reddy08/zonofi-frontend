@@ -50,7 +50,7 @@ export const ForwardSelectionList: React.FC<ForwardSelectionListProps> = ({
     if (customersResponse?.isSuccess && customersResponse?.data) {
       if (customersResponse?.data?.totalCount === customerPageSize)
         setCustomerList(customersResponse?.data?.customers || []);
-      else setCustomerPageSize(customersResponse.data?.totalCount);
+      else setCustomerPageSize(customersResponse.data?.totalCount || 0);
     }
   }, [customersResponse]);
 
