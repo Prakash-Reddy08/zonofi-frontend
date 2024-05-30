@@ -721,5 +721,6 @@
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
   "NO_MSG_AVAILABLE": "No message avaiable",
   "CONTACT_NAME": "Contact Name",
-  
+  "ADD_USER_SUCCESS_TEXT": "User added successfully!"
+
 }
