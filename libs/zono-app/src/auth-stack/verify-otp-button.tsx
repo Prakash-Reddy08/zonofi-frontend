@@ -195,7 +195,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
             onVerifyOtpSuccessCustomNavigation();
           } else {
-            fetchPrincipalInvite()
+            fetchPrincipalInvite();
             dispatch(authenticate());
           }
         }
