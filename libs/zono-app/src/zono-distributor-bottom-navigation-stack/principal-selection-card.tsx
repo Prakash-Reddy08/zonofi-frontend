@@ -57,8 +57,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [getPrincipalProfile, principalProfileResponse] =
     useLazyGetDocumentsQuery();
 
-  const ledgerClosingBalance = React.useMemo(
-    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+  const ledgerOutStandingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
     [ledgerDetailsResponse]
   );
 
@@ -67,23 +67,26 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.ORDER_PLACED,
         value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
-        valueColor: '#172B4D',
+        valueColor: colors['lightTheme'].textPrimary,
       },
       {
         text:
-          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
-        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
-        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+          ledgerOutStandingBalance < 0 ? Strings.OUTSTANDING : Strings.TO_RECEIVE,
+        value: getCalculatedAmount(String(Math.abs(ledgerOutStandingBalance))),
+        valueColor:
+          ledgerOutStandingBalance < 0
+            ? colors['lightTheme'].danger
+            : colors['lightTheme'].limeGreen,
       },
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
           String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
-        valueColor: '#2ABB7F',
+        valueColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+    [ledgerOutStandingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
   );
 
   React.useEffect(() => {

@@ -185,6 +185,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   useEffect(() => {
+    console.log(
+      'teamDetails I am changing too',
+      teamDetails,
+      saveActive,
+      'Is Save Active'
+    );
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
@@ -607,9 +613,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               // key={index}
               placeholder={'First Name'}
               required={true}
-              onChange={(v) =>
-                setTeamDetails({ ...teamDetails, fullName: v.target.value })
-              }
+              onChange={(v) => {
+                console.log('I am changing', v);
+                setTeamDetails({ ...teamDetails, fullName: v.target.value });
+              }}
               value={teamDetails?.fullName}
               // disabled={disabledInputs && disabledInputs[drawerInput?.name]}
               // style={{
