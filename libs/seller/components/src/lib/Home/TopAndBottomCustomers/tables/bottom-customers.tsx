@@ -13,21 +13,16 @@ import {
 import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
 
-export const BottomCustomers: React.FC = () => {
+export const BottomCustomers: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [customerByOrderValue, customerByOrderValueResponse] =
     useBottomCustomersByOrderValueMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -64,13 +59,13 @@ export const BottomCustomers: React.FC = () => {
   useEffect(() => {
     customerByOrderValue({
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
+      startDate: startDate,
+      endDate: endDate,
       sortDirection: SortDirection.ASCENDING,
       pageNo: 1,
       pageSize: 10,
     });
-  }, [dateRange]);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Bottom Order Value Customers">
