@@ -12,7 +12,9 @@
   "INVITE_MEMBERS_VIA_LINK": "Invite members via link",
   "CLICK_TO_COPY_THE_LINK": "Click to copy the link",
   "LEAVE_THREAD": "Leave Thread",
-  "DELETE_THREAD": "Delete Thread(Group/Issue)",
+  "DELETE_THREAD": "Delete Thread",
+  "ARCHIVE_THREAD": "Archive Thread",
+  "UNARCHIVE_THREAD": "Unarchive Thread",
   "ACTIONS": "Actions",
   "ORDERS": "Orders",
   "ORDER": "Order",
@@ -723,5 +725,6 @@
   "ARE_YOU_SURE": "Are you sure, you want to leave",
   "ACTION_UNDONE": "This action cannot be undone.",
   "CONTACT_NAME": "Contact Name",
-  "ADD_USER_SUCCESS_TEXT": "User added successfully!"
+  "ADD_USER_SUCCESS_TEXT": "User added successfully!",
+  "CLOSED_THREAD":"You have closed this thread. If you have any query on this topic, please feel free to reopen again."
 }

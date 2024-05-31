@@ -197,6 +197,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;

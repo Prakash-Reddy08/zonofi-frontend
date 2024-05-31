@@ -44,19 +44,19 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
         containerStyle,
       ]}
     >
-      <View
-        style={[
-          globalStyles.flexRow,
-          globalStyles.alignItemsCenter,
-          globalStyles.gap12,
-          globalStyles.flex80Percent,
-        ]}
-      >
-        {props?.leftIcon}
-        <View>
-          {isloading ? (
-            <ActivityIndicator size={'small'} color={loaderColor} />
-          ) : (
+      {isloading ? (
+        <ActivityIndicator size={'small'} color={loaderColor} style={[globalStyles.mL10]}/>
+      ) : (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.alignItemsCenter,
+            globalStyles.gap12,
+            globalStyles.flex80Percent,
+          ]}
+        >
+          {props?.leftIcon}
+          <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
@@ -69,15 +69,16 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             >
               {props?.descText}
             </Text>
-          )}
 
-          {props.subDescText && (
-            <Text style={[globalStyles.ttHovesRegular12]}>
-              {props.subDescText}
-            </Text>
-          )}
+            {props.subDescText && (
+              <Text style={[globalStyles.ttHovesRegular12]}>
+                {props.subDescText}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
+      )}
+
       <View
         style={[
           globalStyles.flexRow,

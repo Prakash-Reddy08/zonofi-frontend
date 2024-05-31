@@ -47,7 +47,7 @@ export const ConversationScreen: React.FC = () => {
     navigation.canGoBack && navigation.goBack();
   };
   const userData = useAppSelector(getUserData);
-  const isClosedThread = type?.includes('TH') && !isActive;
+  const isClosedThread = type?.includes('THT') && !isActive;
 
   const canType = useMemo(
     () =>
