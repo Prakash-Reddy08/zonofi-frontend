@@ -52,4 +52,34 @@
       margin-top: 10px;
       
   }
+  .thread-document-container {
+    width: 100%;
+    height: 116px;
+    border: 1px solid #D5DAE3;
+    border-radius: 8px 8px 8px 0px;
+    background: #FDFEFF 0% 0% no-repeat padding-box;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 10px;
+    min-width: 346px;
+    margin-bottom: 10px;
+  }
+
+  .thread-document-box {
+    background-color: #F1F2F4;
+    border-radius: 8px;
+    display: flex;
+    width: 100%;
+    min-height: 59px;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .thredDocumentIcon {
+    width: 24.38px;
+    height: 24.53px;
+  }
   

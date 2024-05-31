@@ -52,7 +52,9 @@ interface threadListItemProps {
   setSelectedTeamMember: React.Dispatch<
     React.SetStateAction<ChannelTeamMember>
   >;
-  setSelectedCustomer: React.Dispatch<React.SetStateAction<ChannelCustomer | undefined>>;
+  setSelectedCustomer: React.Dispatch<
+    React.SetStateAction<ChannelCustomer | undefined>
+  >;
   customer: ChannelCustomer;
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
 }
@@ -86,7 +88,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { id, emojiId, ownerId, customers, teamMembers } = channel;
+  // const { id, emojiId, ownerId, customers, teamMembers } = channel;
   const [fetchTeamMember, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [openWarningModal, setOpenWarningModal] = useState(false);
@@ -134,8 +136,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     deleteTeamMember(removePayload);
   };
 
-  const [selectedTeamMembers, setSelectedTeamMembers] =
-    useState<TeamMember[]>([]);
+  const [selectedTeamMembers, setSelectedTeamMembers] = useState<TeamMember[]>(
+    []
+  );
 
   const [popup, setPopup] = useState({
     id: '',
@@ -177,7 +180,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   }, [leaveThreadResponse]);
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
-    const alreadyAdded = teamMembers?.some(
+    const alreadyAdded = channel?.teamMembers?.some(
       (item) => item?.userId === teamMember?.userId
     );
     return (
@@ -208,7 +211,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id)
                 );
               } else {
-                 setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
+                setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
               }
             }
           }}
@@ -224,7 +227,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
         <div
           style={theme.fontConfig.regular}
-          className="comms-font-size-regular}"
+          className="comms-font-size-regular"
         >
           {`${teamMember?.name ?? '-'} • ${teamMember?.mobile ?? '-'} • ${
             teamMember?.userRole ?? '-'
@@ -278,12 +281,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Info,
       text: 'View Info',
       action: (id: string) => {
-        const member = teamMembers?.find((x) => x?.inviteId === id);
+        const member = channel?.teamMembers?.find((x) => x?.inviteId === id);
         if (userType === 'customer' && member) {
           setSelectedTeamMember(member);
           setSelectedCustomer(undefined);
         } else {
-          customers?.length &&  customers?.length > 0 && setSelectedCustomer(customers[0]);
+          channel?.customers?.length &&
+            channel?.customers?.length > 0 &&
+            setSelectedCustomer(channel?.customers[0]);
         }
       },
     },
@@ -484,7 +489,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             member.onClick();
           }}
         >
-          <Avatar size="small" title={member.nameCode} id={id} />
+          <Avatar size="small" title={member.nameCode} id={channel?.id} />
 
           <div style={{ ...globalStyles.flexColumn, marginLeft: 7 }}>
             <div
@@ -645,8 +650,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <Avatar
           size="large"
           title={title}
-          id={id}
-          emoji={customer?.inviteId === channel?.customerId ? emojiId : ''}
+          id={channel?.id}
+          emoji={
+            customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+          }
         />
         <div
           style={{ ...theme.fontConfig.semiBold, paddingTop: 6 }}
@@ -661,9 +668,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           {userType === 'teamMember'
             ? `Team Member • ${teamMember?.role}`
             : `${customer?.distributorCode} • ${
-                teamMembers?.length
-                  ? teamMembers?.length
-                  : 0 + (customers?.length ? customers?.length : 0)
+                channel?.teamMembers?.length
+                  ? channel?.teamMembers?.length
+                  : 0 +
+                    (channel?.customers?.length
+                      ? channel?.customers?.length
+                      : 0)
               } Members`}
         </div>
       </div>
@@ -704,7 +714,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               onClick={() => {
                 const protocol =
                   window.location.hostname === 'localhost' ? 'http' : 'https';
-                const string = `${protocol}://${window.location.host}/channels/invite?channelId=${id}&principalWorkspaceId=${workspaceId}`;
+                const string = `${protocol}://${window.location.host}/channels/invite?channelId=${channel?.id}&principalWorkspaceId=${workspaceId}`;
                 handleCopy(string);
                 //   navigator.clipboard.writeText(string);
               }}
@@ -738,13 +748,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
           <div className="hr-line" />
-          {customers?.map((customer) => (
+          {channel?.customers?.map((customer) => (
             <>
               {getMemberItem({
                 name: customer?.companyName ?? '',
                 userType: 'customer',
                 role:
-                  uuid === ownerId || customer?.inviteId === channel?.customerId
+                  uuid === channel?.ownerId ||
+                  customer?.inviteId === channel?.customerId
                     ? 'Owner • Admin'
                     : 'Sales Person',
                 self: customer?.inviteId === channel?.customerId,
@@ -757,7 +768,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               <div className="hr-line" />
             </>
           ))}
-          {teamMembers?.map((member) => (
+          {channel?.teamMembers?.map((member) => (
             <>
               {getMemberItem({
                 name: member?.employeeName ?? '',
@@ -817,14 +828,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                       workspaceId,
                       channelId: channel.id,
                       inviteId: inviteId || '',
-                      sellerWorkspaceId,
+                      sellerWorkspaceId: sellerWorkspaceId ?? '',
                     };
                     if (loggedInUser === 'distributor') {
                       payload = {
                         ...payload,
                         principalWorkspaceId:
                           selectedPrincipal?.principalWorkspaceId,
-                        sellerWorkspaceId: sellerWorkspaceId,
+                        sellerWorkspaceId: sellerWorkspaceId ?? '',
 
                         inviteId: selectedPrincipal?.inviteId || '',
                       };
