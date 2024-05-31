@@ -664,6 +664,7 @@
   "EXTRA_PRODUCT_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.",
   "REPLY": "Reply",
   "FORWARD": "Forward",
+  "FORWARDED": "Forwarded",
   "EDIT": "Edit",
   "STAR": "Star",
   "PIN": "Pin",
@@ -722,5 +723,4 @@
   "NO_MSG_AVAILABLE": "No message avaiable",
   "CONTACT_NAME": "Contact Name",
   "ADD_USER_SUCCESS_TEXT": "User added successfully!"
-
 }

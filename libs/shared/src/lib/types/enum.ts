@@ -274,6 +274,16 @@ export enum RouteType {
   COMMUNICATION = 'C',
 }
 
+export enum SelectedTabEnum {
+  ORDERS = 'ORDERS',
+  INVOICES = 'INVOICES',
+  PAYMENTS = 'PAYMENTS',
+  MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
+  STARED_MESSAGES = 'STARED MESSAGES',
+  DETAILS = 'detais',
+}
+
+
 export const UploadInvoiceKeyMapper = [
   {
     key: 'Mobile Number',
