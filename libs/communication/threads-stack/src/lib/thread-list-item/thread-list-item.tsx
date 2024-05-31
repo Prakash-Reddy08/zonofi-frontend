@@ -102,8 +102,12 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const isTeamMemberThread =
     _.isEmpty(channel?.customers) ||
     !channel?.customers?.some((item) => item?.inviteId === channel?.customerId);
-
+  
   const threadCustomerId = channel?.customerId;
+
+  const isAllowAddTeamMember =
+  (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+  customer?.inviteId === channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -235,14 +239,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   React.useEffect(() => {
-    if (userType === 'customer') {
+    if (isAllowAddTeamMember) {
       fetchTeamMember({
         workspaceId: workspaceId,
         includeInactive: false,
         includePendingInvites: false,
       });
     }
-  }, []);
+  }, [channel]);
 
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
@@ -586,9 +590,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     );
   };
 
-  const isAllowAddTeamMember =
-    (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
-    customer?.inviteId === channel?.customerId;
+
 
   const title = titleTruncate(
     userType === 'teamMember'
