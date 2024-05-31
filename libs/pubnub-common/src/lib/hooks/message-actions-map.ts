@@ -131,7 +131,12 @@ export const useGetMessageActionsMap = (
         ? ['copy', 'edit', 'reply', 'forward', 'delete']
         : ['copy', 'reply', 'forward', 'delete'],
       [ChannelTypeEnum.ZOAI]: [],
-      [ChannelTypeEnum.GROUPTHREAD]: [],
+      [ChannelTypeEnum.GROUPTHREAD]: isWeb()
+        ? ['copy', 'edit', 'reply', 'forward', 'delete']
+        : ['copy', 'reply', 'forward', 'delete'],
+      [ChannelTypeEnum.WHATSAPP]: isPrinicpalTeamMember
+        ? ['copy', 'edit', 'forward', 'thread', 'delete']
+        : ['copy', 'edit', 'forward', 'delete'],
     };
     const result: Record<string, MessageActionInterface> = Object.fromEntries(
       channelActions?.[channelType as ChannelTypeEnum]?.map((action) => [

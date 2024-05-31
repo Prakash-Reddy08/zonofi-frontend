@@ -1,91 +1,62 @@
 import React from 'react';
-import {
-  Collapse,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-} from '@mui/material';
-import {
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Collapse } from '@mui/material';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './styles.css';
-import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { getAllWaChannels, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelItem, ChannelItemProps } from './channel-item';
+import { ChannelListItem } from '@zonofi/comms-helpers';
 
-export const WhatsAppChannel: React.FC<any> = ({ onSyncWhatsAppGroups }) => {
+interface WhatsAppChannelProps extends ChannelItemProps {
+  onSyncWhatsAppGroups: () => void;
+}
+
+export const WhatsAppChannel: React.FC<WhatsAppChannelProps> = (props) => {
+  const { onSyncWhatsAppGroups } = props;
   const { theme } = React.useContext(ThemeContext);
+  const whatsAppChannels = Object.values(useAppSelector(getAllWaChannels));
 
-  const [open, setOpen] = React.useState(true);
+  const syncGroups: ChannelListItem = {
+    isFolder: false,
+    id: 'syncWhatsapp',
+    name: 'Sync Your Groups',
+    isRoot: false,
+    parentId: 'whatsapp',
+    icon: (
+      <COMMS_SVGS.AddButton
+        className={`options-icon`}
+        style={{ cursor: 'pointer', color: theme.secondary }}
+        width={20}
+        height={20}
+      />
+    ),
+  };
 
-  const listItemIconStyle: React.CSSProperties = {
-    width: 'auto',
-    marginRight: 8,
-    minWidth: 0,
-    height: 24,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+  const waChannels: ChannelListItem[] = whatsAppChannels.map(
+    ({ id, channelName }) => ({
+      id,
+      name: channelName,
+      isFolder: false,
+      isRoot: false,
+      parentId: 'whatsapp',
+    })
+  );
+
+  const waFolder: ChannelListItem = {
+    isFolder: true,
+    id: 'whatsapp',
+    name: 'WhatsApp',
+    isRoot: true,
+    icon: <img src={SHARED_SVGS.WhatsAppIcon} width={20} height={20} alt="" />,
+    child: [...waChannels, syncGroups],
   };
 
   return (
-    <Collapse
-      in={true}
-      timeout="auto"
-      unmountOnExit
-      style={{
-        width: '100%',
-      }}
-    >
-      <ListItemButton onClick={() => setOpen(!open)}>
-        <ListItemIcon style={{ ...listItemIconStyle }}>
-          <Icon
-            name={open ? 'caretdown' : 'caretright'}
-            style={{ marginRight: 8 }}
-            size={8}
-            color={colors.grey.color}
-            type="antdesign"
-          />
-          <img src={SHARED_SVGS.WhatsAppIcon} width={20} height={20} />
-        </ListItemIcon>
-        <div
-          style={{ ...theme.fontConfig.bold }}
-          className="comms-font-size-regular"
-        >
-          WhatsApp
-        </div>
-      </ListItemButton>
-      <Collapse in={open} timeout="auto" unmountOnExit>
-        <List component="div" disablePadding>
-          <ListItemButton
-            sx={{
-              pl: 4,
-            }}
-            onClick={onSyncWhatsAppGroups}
-          >
-            <ListItemIcon style={{ ...listItemIconStyle }}>
-              <COMMS_SVGS.AddButton
-                className={`options-icon`}
-                style={{ cursor: 'pointer', color: theme.secondary }}
-                width={20}
-                height={20}
-              />
-            </ListItemIcon>
-            <ListItemText
-              disableTypography={true}
-              style={{
-                ...theme.fontConfig.regular,
-                display: 'flex',
-                alignItems: 'center',
-              }}
-              primary={'Sync Your Groups'}
-              className="comms-font-size-regular"
-            />
-          </ListItemButton>
-        </List>
-      </Collapse>
-    </Collapse>
+    <ChannelItem
+      {...props}
+      listItem={waFolder}
+      key={waFolder.id}
+      onWhatsappSync={onSyncWhatsAppGroups}
+    />
   );
 };

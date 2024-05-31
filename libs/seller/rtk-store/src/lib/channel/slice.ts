@@ -54,6 +54,7 @@ interface SelectedMessageData {
 export interface CommsState {
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
+  waChannels: Record<string, ChannelDetails>;
   folders: Record<string, StoredFolder>;
   currentChannelId: string;
   actionToastData: ActionToastDataType;
@@ -80,6 +81,7 @@ export interface CommsState {
 export const initialCommsState: CommsState = {
   channels: {},
   appChannels: {},
+  waChannels: {},
   folders: {},
   currentChannelId: '',
   channelListSearchQuery: '',
@@ -183,7 +185,11 @@ export const commsSlice = createSlice({
 
       channels.forEach((channel) => {
         const targetState =
-          channel.type === 'app' ? state.appChannels : state.channels;
+          channel.channelSubType === 'WA'
+            ? state.waChannels
+            : channel.type === 'app'
+            ? state.appChannels
+            : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -242,6 +248,7 @@ export const commsSlice = createSlice({
         const oldData = {
           ...state.channels,
           ...state.appChannels,
+          ...state.waChannels,
           ...state.threads,
           ...state.zoai,
         }[cId];
@@ -249,12 +256,14 @@ export const commsSlice = createSlice({
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.channelType = ChannelTypeEnum.CUSTOMERTHREAD;
-        const { type, channelType, channelName } = updatedData;
+        const { type, channelType, channelName, channelSubType } = updatedData;
         const targetState =
           channelName === 'zo.ai'
             ? state.zoai
             : type === ChannelTypeEnum.APP
             ? state.appChannels
+            : channelSubType === ChannelTypeEnum.WHATSAPP
+            ? state.waChannels
             : type.includes('TH') || channelType.includes('TH')
             ? state.threads
             : state.channels;
@@ -315,6 +324,7 @@ export const commsSlice = createSlice({
     clearAllChannelData(state) {
       state.channels = {};
       state.appChannels = {};
+      state.waChannels = {};
       state.folders = {};
       state.currentChannelId = '';
       state.channelListSearchQuery = '';
@@ -450,9 +460,12 @@ export const getAllFolders = createSelector(
 export const getCurrentChannel = createSelector(
   getCommsSliceState,
   (state) =>
-    ({ ...state.channels, ...state.appChannels, ...state.threads }[
-      state.currentChannelId
-    ])
+    ({
+      ...state.channels,
+      ...state.waChannels,
+      ...state.appChannels,
+      ...state.threads,
+    }[state.currentChannelId])
 );
 
 export const getActionToastData = createSelector(
@@ -478,6 +491,11 @@ export const getIsUnreadSwitchEnabled = createSelector(
 export const getChannelMemberRoleLoader = createSelector(
   getCommsSliceState,
   (state) => state?.channelMemberRoleLoader
+);
+
+export const getAllWaChannels = createSelector(
+  getCommsSliceState,
+  (state) => state.waChannels
 );
 
 export const getAllAppChannels = createSelector(
