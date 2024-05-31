@@ -34,7 +34,9 @@ export const ForwardSelectionList: React.FC<ForwardSelectionListProps> = ({
 
   const [customerList, setCustomerList] = useState<CustomerData[]>([]);
   const [customerPageSize, setCustomerPageSize] = useState(20);
-  const channelsList = useGetNestedChannelList();
+  const channelsList = useGetNestedChannelList({
+    includeWhatsappChannels: true,
+  });
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomers, customersResponse] =

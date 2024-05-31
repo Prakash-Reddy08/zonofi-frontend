@@ -4,6 +4,7 @@ import {
   StoredFolder,
   getAllChannels,
   getAllFolders,
+  getAllWaChannels,
   getChannelListSearchQuery,
   getIsUnreadSwitchEnabled,
   getUnreadMesssageCount,
@@ -26,7 +27,15 @@ export interface ChannelListItem {
   icon?: JSX.Element;
 }
 
-export const useGetNestedChannelList = (): ChannelListItem[] => {
+interface GetNestedChannelListProps {
+  includeWhatsappChannels?: boolean;
+}
+
+export const useGetNestedChannelList = (
+  props?: GetNestedChannelListProps
+): ChannelListItem[] => {
+  const { includeWhatsappChannels = false } = props || {};
+  const whatsappChannels = useAppSelector(getAllWaChannels);
   const channelData = useAppSelector(getAllChannels);
   const folderData = useAppSelector(getAllFolders);
   const unreadMessageCount = useAppSelector(getUnreadMesssageCount);
@@ -95,5 +104,17 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
     ?.filter((folder) => !folder?.parentId)
     ?.map((item) => convertFileToListItem(item, item?.parentId));
 
-  return [...nestedChannels, ...rootChannels];
+  const waChannels: ChannelListItem = {
+    isFolder: true,
+    id: 'whatsapp',
+    name: 'WhatsApp',
+    isRoot: true,
+    child: Object.values(whatsappChannels).map(convertChannelToListItem),
+  };
+
+  return [
+    ...(includeWhatsappChannels ? [waChannels] : []),
+    ...nestedChannels,
+    ...rootChannels,
+  ];
 };
