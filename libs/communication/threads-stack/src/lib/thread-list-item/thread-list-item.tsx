@@ -235,13 +235,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   React.useEffect(() => {
-    if (userType === 'customer') {
       fetchTeamMember({
         workspaceId: workspaceId,
         includeInactive: false,
         includePendingInvites: false,
       });
-    }
   }, []);
 
   React.useEffect(() => {
