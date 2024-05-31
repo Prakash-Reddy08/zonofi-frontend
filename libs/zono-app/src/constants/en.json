@@ -1,5 +1,7 @@
 {
   "ALL_CUSTOMERS": "All Customers",
+  "ADD_A_CUSTOMER": "Add a Customer",
+  "ADD_CUSTOMER": "Add Customer",
   "ADD_MEMBERS": "Add members",
   "MEMBERS": "Member",
   "LOGIN": "Login",
@@ -717,5 +719,8 @@
   "SALES_REP": "Sales Rep",
   "TYPE_MSG": "Type your message...",
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
-  "NO_MSG_AVAILABLE": "No message avaiable"
+  "NO_MSG_AVAILABLE": "No message avaiable",
+  "CONTACT_NAME": "Contact Name",
+  "ADD_USER_SUCCESS_TEXT": "User added successfully!"
+
 }

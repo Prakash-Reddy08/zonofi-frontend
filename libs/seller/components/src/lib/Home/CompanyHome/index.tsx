@@ -20,6 +20,7 @@ import {
 import './CompanyHome.scss';
 import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
 import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
+import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
 
 const mockDataProducts = [
   {
@@ -194,7 +195,7 @@ export const CompanyHome: React.FC = () => {
       >
         <ConsolidatedDataStrip />
 
-        {loggedInUserType === 'sales' ? (
+        {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>
             <div className="company-home-report">
               <span
@@ -209,9 +210,13 @@ export const CompanyHome: React.FC = () => {
             <div className="company-home-report">
               <TopAndBottomCustomers />
             </div>
+
+            <div className="company-home-report">
+              <TopAndBottomProducts />
+            </div>
           </>
         ) : null}
-
+        {/*
         <View>
           <Text
             style={[
@@ -249,8 +254,8 @@ export const CompanyHome: React.FC = () => {
               />
             </View>
             {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
-          </View>
-        </View>
+        {/*</View>
+        </View> */}
       </Animated.ScrollView>
     </LinearGradient>
   );

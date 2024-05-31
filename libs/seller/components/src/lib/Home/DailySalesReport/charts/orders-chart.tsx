@@ -11,19 +11,20 @@ import {
 import {
   getUserData,
   useAppSelector,
-  useGetSalesOrdersReportMutation,
+  useDailyOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getChartDateLabel } from './helpers';
 import { isEmpty } from 'lodash';
 import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 export const OrdersChart: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
-  const [fetchSalesOrderReport, salesOrdersReportRes] =
-    useGetSalesOrdersReportMutation();
+  const [fetchDailyOrders, fetchDailyOrdersResponse] =
+    useDailyOrdersReportMutation();
   const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
     useAppSelector(getUserData);
 
@@ -42,8 +43,8 @@ export const OrdersChart: React.FC = () => {
 
   const chartData = useMemo(
     () =>
-      salesOrdersReportRes?.data?.map((item) => {
-        const dateRange = item.order_date_range.split(' - ');
+      fetchDailyOrdersResponse?.data?.data?.map((item) => {
+        const dateRange = item?.order_date_range.split(' - ');
         return {
           ...item,
           order_date_range: getChartDateLabel(
@@ -54,37 +55,27 @@ export const OrdersChart: React.FC = () => {
           ),
         };
       }) || [],
-    [salesOrdersReportRes, isAllDatesOfCurrentYear]
+    [fetchDailyOrdersResponse, isAllDatesOfCurrentYear]
   );
 
-  const maxOrders = isEmpty(chartData)
-    ? 0
-    : Math.max(
-        ...chartData.map((item) =>
-          Math.max(item.totalOrdersBySalesman, item.totalOrderByCustomer)
-        )
-      );
-
   useEffect(() => {
-    fetchSalesOrderReport({
-      startDate: moment(new Date().setDate(new Date().getDate() - 10))
-        .format()
+    fetchDailyOrders({
+      startDate: moment(new Date().setDate(new Date().getDate() - 6))
+        .format('yyyy-MM-DD')
         .toString(),
-      endDate: moment(new Date()).format().toString(),
-      teamMemberId,
-      sellerWorkspaceId,
-      allowCache: true,
+      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      sellerWorkspaceId: sellerWorkspaceId,
     });
   }, []);
 
   return (
     <HomeCard title="Orders">
-      {salesOrdersReportRes?.isLoading ? (
+      {fetchDailyOrdersResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />
         </div>
-      ) : salesOrdersReportRes?.isError ||
-        salesOrdersReportRes?.data?.length === 0 ? (
+      ) : fetchDailyOrdersResponse?.isError ||
+        fetchDailyOrdersResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
@@ -94,11 +85,10 @@ export const OrdersChart: React.FC = () => {
       ) : (
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
-          domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }}
         >
           <VictoryAxis
-            tickValues={chartData.map((item) => item.order_date_range)}
+            tickValues={chartData.map((item) => item?.order_date_range)}
             style={{
               axis: { stroke: '#F4F5F7' },
               tickLabels: {
@@ -119,7 +109,7 @@ export const OrdersChart: React.FC = () => {
           />
           <VictoryAxis
             dependentAxis
-            tickFormat={(t) => `${t}`}
+            tickFormat={(t) => `${getCalculatedAmount(t)}`}
             style={{
               grid: {
                 stroke: '#F4F5F7',
@@ -133,37 +123,22 @@ export const OrdersChart: React.FC = () => {
               },
             }}
           />
-          <VictoryGroup offset={8}>
-            <VictoryBar
-              data={chartData}
-              x="order_date_range"
-              y="totalOrdersBySalesman"
-              barWidth={10}
-              style={{
-                data: { fill: '#0067FF' },
-              }}
-              cornerRadius={{
-                top: 6,
-              }}
-            />
-            <VictoryBar
-              data={chartData}
-              x="order_date_range"
-              y="totalOrderByCustomer"
-              barWidth={10}
-              style={{
-                data: { fill: '#2ABB7F' },
-              }}
-              cornerRadius={{
-                top: 6,
-              }}
-              alignment="start"
-            />
-          </VictoryGroup>
+          <VictoryBar
+            data={chartData}
+            x="order_date_range"
+            y="orderTotalValue"
+            barWidth={10}
+            style={{
+              data: { fill: '#0067FF' },
+            }}
+            cornerRadius={{
+              top: 6,
+            }}
+          />
         </VictoryChart>
       )}
       <div>
-        {!salesOrdersReportRes?.isLoading && maxOrders > 0 && (
+        {!fetchDailyOrdersResponse?.isLoading && (
           <ChartLegend data={chartLegendData} />
         )}
       </div>

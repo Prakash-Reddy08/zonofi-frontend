@@ -172,7 +172,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
-        <WhatsAppChannel onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups} />
+        {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
+          <WhatsAppChannel onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups} />
+        ) : null}
         <Collapse
           in={!collapseChannel}
           timeout="auto"

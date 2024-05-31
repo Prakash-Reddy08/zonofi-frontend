@@ -181,7 +181,8 @@ const common = {
   lightPink: '#FFE0E0',
   roseWood: '#E27B7B',
   lavenderBlush: '#F9D8FF',
-  eerieBlack: '#231F20'
+  eerieBlack: '#231F20',
+  blueGray: '#F1F2F9',
 };
 
 const zonoDigitalColors = {

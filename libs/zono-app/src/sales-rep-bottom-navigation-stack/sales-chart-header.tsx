@@ -79,7 +79,7 @@ export const SalesChartHeader: React.FC<Props> = ({
         startDate={moment(datePicker.startDate).toDate()}
         endDate={moment(datePicker.endDate).toDate()}
         onConfirm={datePicker.onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </>
