@@ -6,7 +6,7 @@ import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { SafeAreaView } from 'react-native';
-import { ToastComponent } from '@zonofi/seller-components';
+import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import {
   SharedDataProvider,
