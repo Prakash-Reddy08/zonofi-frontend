@@ -18,7 +18,10 @@ import moment from 'moment';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 
-export const InvoicesChart: React.FC = () => {
+export const InvoicesChart: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [fetchDailyInvoices, fetchDailyInvoicesResponse] =
@@ -62,10 +65,8 @@ export const InvoicesChart: React.FC = () => {
 
   useEffect(() => {
     fetchDailyInvoices({
-      startDate: moment(new Date().setDate(new Date().getDate() - 6))
-        .format('yyyy-MM-DD')
-        .toString(),
-      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
     });
   }, []);

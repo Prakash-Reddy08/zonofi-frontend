@@ -2,10 +2,30 @@
   display: flex;
   flex-direction: column;
   margin-top: 2em;
+  gap: 12px;
+}
+
+.company-home-report-header {
+  display: flex;
+  justify-content: space-between;
 }
 
 .company-home-report-title {
   font-size: 16px;
-  margin-top: 16px;
-  margin-bottom: 16px;
+}
+
+.company-home-date-range-popup {
+  display: flex;
+  background-color: #fff;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+  border-radius: 6px;
+  padding: 12px;
+  position: absolute;
+}
+
+.company-home-date-range-btn {
+  border: 1px solid rgb(233, 233, 233);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
 }

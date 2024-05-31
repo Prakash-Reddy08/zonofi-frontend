@@ -1,5 +1,5 @@
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
@@ -21,6 +21,11 @@ import './CompanyHome.scss';
 import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
 import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
 import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
+import moment from 'moment';
+import { Modal } from 'react-bootstrap';
+import { DateRangePicker } from 'react-date-range';
+import 'react-date-range/dist/styles.css'; // main css file
+import 'react-date-range/dist/theme/default.css'; // theme css file
 
 const mockDataProducts = [
   {
@@ -172,6 +177,31 @@ export const CompanyHome: React.FC = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
+  const ref = useRef(undefined) as any;
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [isVisible, setIsVisible] = useState(true);
+
+  const [dateRange, setDateRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    key: 'selection',
+  });
+
+  const openSearch = () => {
+    if (ref && ref?.current) {
+      console.log('ref?.current: ', ref?.current);
+      const rect = ref.current.getBoundingClientRect();
+      const imageBottom = rect.bottom + 30;
+      const isVisible = imageBottom < window.innerHeight;
+      setIsVisible(isVisible);
+      setPosition({ top: rect.top, left: rect.left });
+    }
+    setOpen(true);
+  };
+
+  console.log('dateRange: ', dateRange);
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -183,6 +213,7 @@ export const CompanyHome: React.FC = () => {
         maxHeight: '100vh',
         paddingHorizontal: 15,
         paddingVertical: 8,
+        paddingBottom: 15,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -198,21 +229,87 @@ export const CompanyHome: React.FC = () => {
         {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>
             <div className="company-home-report">
-              <span
-                className="company-home-report-title"
-                style={{ ...theme.fontConfig.bold }}
-              >
-                Daily Sale Report
-              </span>
-              <DailySalesReport />
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Daily Sale Report
+                </span>
+                <div className="company-home-date-range-root">
+                  <div
+                    onClick={openSearch}
+                    ref={ref}
+                    className="company-home-date-range-btn"
+                    style={{
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    {`${dateRange?.startDate?.toDateString()} - ${dateRange?.endDate?.toDateString()}`}
+                  </div>
+                  <Modal
+                    show={open}
+                    onHide={() => setOpen(false)}
+                    fullscreen
+                    centered
+                    style={{
+                      position: 'fixed',
+                      top: 0,
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      zIndex: 99,
+                    }}
+                  >
+                    <div
+                      className={`company-home-date-range-popup`}
+                      style={{
+                        top: isVisible ? position.top + 30 : 'initial',
+                        bottom: isVisible
+                          ? 'initial'
+                          : window.innerHeight - position.top + 5,
+                        left: position.left - 500,
+                      }}
+                    >
+                      <DateRangePicker
+                        onChange={(item) => console.log(item)}
+                        showMonthAndYearPickers={false}
+                        ranges={[dateRange]}
+                        direction="horizontal"
+                        moveRangeOnFirstSelection={false}
+                        months={2}
+                        showDateDisplay={false}
+                        fixedHeight={true}
+                        rangeColors={[
+                          theme.enableEdit
+                            ? colors.venetianRed.color
+                            : colors.steelBlue.color,
+                        ]}
+                        showPreview={false}
+                        color={theme.primary}
+                      />
+                    </div>
+                  </Modal>
+                </div>
+              </div>
+              <DailySalesReport
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
 
             <div className="company-home-report">
-              <TopAndBottomCustomers />
+              <TopAndBottomCustomers
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
 
             <div className="company-home-report">
-              <TopAndBottomProducts />
+              <TopAndBottomProducts
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
           </>
         ) : null}

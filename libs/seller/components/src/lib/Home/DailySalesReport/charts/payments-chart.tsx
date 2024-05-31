@@ -28,7 +28,10 @@ function formatLargeNumber(num: number) {
   }
 }
 
-export const PaymentsChart: React.FC = () => {
+export const PaymentsChart: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [fetchDailyPayments, fetchDailyPaymentsResponse] =
@@ -76,10 +79,8 @@ export const PaymentsChart: React.FC = () => {
 
   useEffect(() => {
     fetchDailyPayments({
-      startDate: moment(new Date().setDate(new Date().getDate() - 6))
-        .format('yyyy-MM-DD')
-        .toString(),
-      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sellerWorkspaceId: workspaceId,
     });
   }, []);

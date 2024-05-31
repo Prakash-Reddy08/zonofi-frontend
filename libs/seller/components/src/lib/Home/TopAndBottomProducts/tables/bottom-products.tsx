@@ -13,21 +13,16 @@ import {
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 
-export const BottomProducts: React.FC = () => {
+export const BottomProducts: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [productsByQuantityOrdered, productsByQuantityOrderedResponse] =
     useTopProductsByQuantitySoldMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
 
   const columnConfig: Record<any, ColumnConfig> = {
     name: {
@@ -68,13 +63,13 @@ export const BottomProducts: React.FC = () => {
   useEffect(() => {
     productsByQuantityOrdered({
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format('yyyy-MM-DD').toString(),
-      endDate: moment(dateRange.endDate).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sortDirection: SortDirection.ASCENDING,
       pageNo: 1,
       pageSize: 10,
     });
-  }, [dateRange]);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Bottom Moving Products">

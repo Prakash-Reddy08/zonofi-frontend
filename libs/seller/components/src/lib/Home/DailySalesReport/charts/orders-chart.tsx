@@ -20,7 +20,10 @@ import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
-export const OrdersChart: React.FC = () => {
+export const OrdersChart: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [fetchDailyOrders, fetchDailyOrdersResponse] =
@@ -60,10 +63,8 @@ export const OrdersChart: React.FC = () => {
 
   useEffect(() => {
     fetchDailyOrders({
-      startDate: moment(new Date().setDate(new Date().getDate() - 6))
-        .format('yyyy-MM-DD')
-        .toString(),
-      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
     });
   }, []);

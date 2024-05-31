@@ -13,7 +13,10 @@ import {
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 
-export const TopProducts: React.FC = () => {
+export const TopProducts: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [productsByQuantityOrdered, productsByQuantityOrderedResponse] =
