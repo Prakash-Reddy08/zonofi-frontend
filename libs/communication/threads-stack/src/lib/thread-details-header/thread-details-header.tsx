@@ -24,11 +24,10 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
             }}
             style={{ cursor: 'pointer' }}
           >
-            <Icon
-              type={'ionicon'}
-              name={'chevron-back'}
-              size={20}
-              style={{ marginHorizontal: 16 }}
+            <img
+              src={SHARED_SVGS.ArrowLeft}
+              alt=""
+              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
             />
           </div>
         )}
