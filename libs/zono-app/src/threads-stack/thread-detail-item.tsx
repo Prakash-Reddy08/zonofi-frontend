@@ -1,9 +1,9 @@
 import {
   View,
   Text,
-  Pressable,
   TouchableOpacity,
   ActivityIndicator,
+  ColorValue,
 } from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
@@ -16,11 +16,12 @@ export interface ThreadDetailItemProps {
   descText: string;
   subDescText?: string;
   count?: string;
+  isloading?: boolean;
   showRightIcon?: boolean;
   onPress: () => void | false;
   textColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
-  isloading?: boolean;
+  loaderColor?: ColorValue;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
@@ -30,10 +31,12 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     showRightIcon = true,
     containerStyle,
     isloading,
+    loaderColor,
   } = props;
 
   return (
     <TouchableOpacity
+      activeOpacity={0.7}
       onPress={() => onPress()}
       style={[
         globalStyles.pH16,
@@ -52,10 +55,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
         {props?.leftIcon}
         <View>
           {isloading ? (
-            <ActivityIndicator
-              size={'small'}
-              color={colors['lightTheme'].white}
-            />
+            <ActivityIndicator size={'small'} color={loaderColor} />
           ) : (
             <Text
               style={[

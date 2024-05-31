@@ -9,6 +9,7 @@ import {
   hasValue,
   RemoveThreadBottomSheet,
   ZONOAPPROUTES,
+  ThreadDetailItemProps,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
@@ -274,7 +275,7 @@ export const ThreadDetails: React.FC = () => {
     changeMemberCustomerRole(updatedPayload);
   };
 
-  const bottomOptions = [
+  const bottomOptions: ThreadDetailItemProps[] = [
     {
       leftIcon: <SVGS.SmallInfoIcon />,
       descText: Strings.VIEW_INFO,
@@ -304,11 +305,11 @@ export const ThreadDetails: React.FC = () => {
       leftIcon: <SVGS.MakeAsAdmin />,
       descText: Strings.MAKE_AS_ADMIN,
       onPress: () => {
-        console.log('----MAKE_AS_ADMIN pressed');
+        ChangeMemberRole('MakeAdmin');
       },
-      // onPress: () => {ChangeMemberRole('MakeAdmin')},
       showRightIcon: false,
       isloading: changeMemberCustomerRoleResponse?.isLoading,
+      loaderColor: colors['lightTheme'].secondaryBlack,
     });
   }
 
@@ -320,13 +321,11 @@ export const ThreadDetails: React.FC = () => {
     bottomOptions.splice(1, 0, {
       leftIcon: <SVGS.RemoveAsAdmin />,
       descText: Strings.REMOVE_AS_ADMIN,
-      onPress: () => {
-        console.log('----REMOVE_AS_ADMIN pressed');
-      },
-      // onPress: () => ChangeMemberRole('RemoveAdmin'),
+      onPress: () => ChangeMemberRole('RemoveAdmin'),
       textColor: colors['lightTheme'].red70Opacity,
       showRightIcon: false,
       isloading: changeMemberCustomerRoleResponse?.isLoading,
+      loaderColor: colors['lightTheme'].red70Opacity,
     });
   }
 
@@ -403,7 +402,10 @@ export const ThreadDetails: React.FC = () => {
   useEffect(() => {
     if (leaveChannelResponse.isSuccess) {
       navigateToThreadScreen();
-    } else if (removeChannelMemberResponse.isSuccess) {
+    } else if (
+      removeChannelMemberResponse.isSuccess ||
+      changeMemberCustomerRoleResponse.isSuccess
+    ) {
       getChannelDetails({
         workspaceId: workSpaceId,
         channelId: channelId,
@@ -411,7 +413,11 @@ export const ThreadDetails: React.FC = () => {
       });
       customerMemberRef.current?.close();
     }
-  }, [leaveChannelResponse.isSuccess, removeChannelMemberResponse.isSuccess]);
+  }, [
+    leaveChannelResponse.isSuccess,
+    removeChannelMemberResponse.isSuccess,
+    changeMemberCustomerRoleResponse.isSuccess,
+  ]);
 
   const RemoveFromThread = () => {
     return (
