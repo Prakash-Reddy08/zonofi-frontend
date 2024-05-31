@@ -1,18 +1,21 @@
-import React, { PropsWithChildren, ReactNode, useEffect, useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Animated } from 'react-native';
 
-type AppearAnimatedComponentProps = PropsWithChildren<{
+interface AppearAnimatedComponentProps {
+  children: React.ReactNode;
   delay: number;
   trigger: boolean;
-}>;
+}
 
-//@ts-ignore
 export const AppearAnimatedComponent: React.FC<
   AppearAnimatedComponentProps
 > = ({ children, delay, trigger }) => {
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    // Reset the opacity value to 0 before starting the animation sequence
+    opacity.setValue(0);
+
     Animated.sequence([
       Animated.timing(opacity, {
         toValue: 1,
@@ -26,25 +29,23 @@ export const AppearAnimatedComponent: React.FC<
         useNativeDriver: true,
       }),
     ]).start();
-  }, [trigger]);
+  }, [trigger, opacity, delay]);
 
   return (
-    trigger && (
-      <Animated.View
-        style={{
-          opacity,
-          transform: [
-            {
-              translateY: opacity.interpolate({
-                inputRange: [0, 1],
-                outputRange: [-20, 0],
-              }),
-            },
-          ],
-        }}
-      >
-        {children}
-      </Animated.View>
-    )
+    <Animated.View
+      style={{
+        opacity: trigger ? 1 : 0,
+        // transform: [
+        //   {
+        //     translateY: opacity.interpolate({
+        //       inputRange: [0, 1],
+        //       outputRange: [-20, 0],
+        //     }),
+        //   },
+        // ],
+      }}
+    >
+      {children}
+    </Animated.View>
   );
 };
