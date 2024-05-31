@@ -1,8 +1,7 @@
 import { ThemeContext } from '@zonofi/shared';
 import { BottomSheetWeb } from '@zonofi/zono-money-design-system';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { OrderDataLine, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
-  EditedPOLine,
   ProductVariant,
   getCustomerInvite,
   useGetProductsMutation,
@@ -16,10 +15,10 @@ import _ from 'lodash';
 interface AddProductsModalProps {
   isVisible: boolean;
   onClose: () => void;
-  editableData: EditedPOLine[];
+  editableData: OrderDataLine[];
   orderId?: number;
   handleDeleteLine: (product: ProductVariant) => void;
-  updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
+  updateLine: (line: OrderDataLine, isReplace?: boolean) => void;
   poFileLineId: string;
 }
 

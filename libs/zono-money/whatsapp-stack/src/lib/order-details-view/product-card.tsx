@@ -1,15 +1,15 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { POLine } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderDataLine } from '@zonofi/zono-money-helpers';
 
 interface ProductCardProps {
-  orderline: POLine;
+  orderline: OrderDataLine;
   showPrice: boolean;
 }
 
@@ -78,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               gap: 2,
             }}
           >
-            <div>{`SKU: ${orderline.productVariant?.sku || '-'}`}</div>
+            <div>{`SKU: ${orderline.skuCode || '-'}`}</div>
             {!isEmpty(orderline.promotionIds) && (
               <Tag
                 label="OFFER APPLIED"
@@ -103,19 +103,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             ...styles.blackText,
           }}
         >
-          <div>
-            {orderline.productVariant?.translations?.[0]?.name ||
-              orderline?.distributorProductName ||
-              '-'}
-          </div>
+          <div>{orderline.title || orderline?.uploadedProductName || '-'}</div>
           <div>{orderline.quantity}</div>
         </section>
       </section>
       <section style={styles.greyText}>{`${
         showPrice
-          ? `Price: ${getFormattedAmount(Number(orderline.unitPrice ?? 0))} · `
+          ? `Price: ${getFormattedAmount(Number(orderline.price ?? 0))} · `
           : ''
-      }MOQ: ${orderline.MOQ}`}</section>
+      }MOQ: ${orderline.moq}`}</section>
       <div style={styles.divider} />
       <footer
         style={{
@@ -132,13 +128,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           {showPrice && (
             <div style={styles.blackText12}>{`Total: ${getFormattedAmount(
-              Number(orderline.linePriceWithTax ?? 0)
+              Number(orderline.total ?? 0)
             )}`}</div>
           )}
           {orderline?.quantity &&
             getTaxInfoPopup(
-              orderline?.taxLines?.[0]?.taxCategory ?? '',
-              orderline?.taxLines?.[0]?.taxAmount ?? '0'
+              orderline?.taxCategory ?? '',
+              getFormattedAmount(orderline?.tax || 0)
             )}
         </div>
       </footer>
