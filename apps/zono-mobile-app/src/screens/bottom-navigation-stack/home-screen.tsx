@@ -258,16 +258,13 @@ export const HomeScreen: React.FC<
         }
       />
       <ScrollView>
-        <LinearGradient
-          colors={Object.values(
-            colors['lightTheme'].homeScreen.backgroundGradient
-          )}
+        <View
+          style={[{ backgroundColor: colors['lightTheme'].blueGray }]}
           onLayout={() => {
             if (!guidedTourComplete) {
               goToNth(2);
             }
           }}
-          locations={[0, 0.4]}
         >
           {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
@@ -447,7 +444,7 @@ export const HomeScreen: React.FC<
             type={CheckinModalType.HOME_SCREEN}
             ref={checkinBottomSheetModalRef}
           />
-        </LinearGradient>
+        </View>
       </ScrollView>
     </View>
   );

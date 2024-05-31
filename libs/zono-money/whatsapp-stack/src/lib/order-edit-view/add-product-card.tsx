@@ -1,15 +1,16 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
-import { EditedPOLine, ProductVariant } from '@zonofi/zono-money-store';
+import { ProductVariant } from '@zonofi/zono-money-store';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import AddToOrder from '../add-to-order/add-to-order';
+import { OrderDataLine } from '@zonofi/zono-money-helpers';
 
 interface AddProductCardProps {
   product: ProductVariant;
-  editableData: EditedPOLine[];
+  editableData: OrderDataLine[];
   orderId?: number;
   handleDeleteLine: (product: ProductVariant) => void;
-  updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
+  updateLine: (line: OrderDataLine, isReplace?: boolean) => void;
   poFileLineId: string;
 }
 
@@ -31,15 +32,25 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
     borderRadius: 4,
   };
 
-  const productInOrder: EditedPOLine = (editableData
+  const productInOrder: OrderDataLine = (editableData
     ?.filter((x) => !x.deleted)
-    .find((x) => x?.productVariantId === product?.id) as EditedPOLine) || {
+    .find((x) => x?.productVariantId === product?.id) as OrderDataLine) || {
     productVariantId: product?.id,
-    MOQ: product?.minOrderQty,
+    moq: product?.minOrderQty,
     isEdited: true,
     deleted: false,
     quantity: 0,
     newQty: 0,
+    sequence: '',
+    skuCode: '',
+    title: '',
+    price: 0,
+    newPrice: 0,
+    total: 0,
+    promotionNames: [],
+    discountedPrice: 0,
+    discountedTotal: 0,
+    promotionIds: [],
   };
 
   const onMapProduct = () => {

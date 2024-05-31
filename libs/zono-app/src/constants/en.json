@@ -1,5 +1,7 @@
 {
   "ALL_CUSTOMERS": "All Customers",
+  "ADD_A_CUSTOMER": "Add a Customer",
+  "ADD_CUSTOMER": "Add Customer",
   "ADD_MEMBERS": "Add members",
   "MEMBERS": "Member",
   "LOGIN": "Login",
@@ -718,6 +720,8 @@
   "TYPE_MSG": "Type your message...",
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
   "NO_MSG_AVAILABLE": "No message avaiable",
-  "ARE_YOU_SURE":"Are you sure, you want to leave",
-  "ACTION_UNDONE":"This action cannot be undone."
+  "ARE_YOU_SURE": "Are you sure, you want to leave",
+  "ACTION_UNDONE": "This action cannot be undone.",
+  "CONTACT_NAME": "Contact Name",
+  "ADD_USER_SUCCESS_TEXT": "User added successfully!"
 }

@@ -42,6 +42,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
@@ -527,9 +528,8 @@ function determineShouldSupportAppBeRendered(
   location: Location
 ) {
   if (
-    loggedInUserType === 'support' &&
-    location.pathname !== ALL_ROUTES.LOGIN.path &&
-    location.pathname !== ALL_ROUTES.OTP.path
+    loggedInUserType === 'support' ||
+    location.pathname === SUPPORT_USER_ROUTES.CUSTOMERS_LIST
   ) {
     return true;
   }

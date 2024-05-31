@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   Avatar,
   SVGS,
@@ -9,27 +9,20 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
+import { PrincipalInvite } from '@zonofi/seller-rtk-store';
+
+interface InviteItem extends PrincipalInvite {
+  selected?: boolean;
+}
 
 interface InviteCardProps {
-  item: {
-    senderWorkspace?: {
-      spaceName?: string;
-    };
-    customerDetails?: {
-      distributorCode?: string;
-    };
-    inviteeUser?: {
-      firstName?: string;
-      profilePic?: string;
-    };
-    selected?: boolean;
-  };
+  item: InviteItem;
   index: number;
   onViewDetailsPress?: (item: any) => void;
   onConnectNow: (item: any) => void;
 }
 
-const PrincipalInviteCard: React.FC<InviteCardProps> = ({
+export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
   item,
   index,
   onConnectNow,
@@ -86,7 +79,7 @@ const PrincipalInviteCard: React.FC<InviteCardProps> = ({
         <View style={[globalStyles.pV20, globalStyles.flexRowAlCenter]}>
           <Avatar
             title={item?.inviteeUser?.firstName}
-            profileUrl={item?.inviteeUser?.profilePic}
+            profileUrl={item?.senderWorkspace?.profilePic}
             styles={[{ marginHorizontal: 0 }]}
           />
           <View style={[globalStyles.mL12]}>
@@ -179,5 +172,3 @@ const PrincipalInviteCard: React.FC<InviteCardProps> = ({
     </View>
   );
 };
-
-export default PrincipalInviteCard;

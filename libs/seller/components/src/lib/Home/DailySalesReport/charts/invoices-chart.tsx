@@ -10,7 +10,7 @@ import {
 import {
   getUserData,
   useAppSelector,
-  useGetSalesInvoicesReportMutation,
+  useDailyInvoicesReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { getChartDateLabel } from './helpers';
@@ -21,37 +21,37 @@ import { ChartLegend } from './chart-legend';
 export const InvoicesChart: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
-  const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
-    useGetSalesInvoicesReportMutation();
-  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
-    useAppSelector(getUserData);
+  const [fetchDailyInvoices, fetchDailyInvoicesResponse] =
+    useDailyInvoicesReportMutation();
+  const { workspaceId: sellerWorkspaceId } = useAppSelector(getUserData);
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
-  const maxInvoice = isEmpty(salesInvoicesReportRes?.data?.data)
-    ? 0
-    : Math.max(
-        ...(salesInvoicesReportRes?.data?.data.map((item) =>
-          Math.abs(item.invoicesRaised)
-        ) || [])
-      );
+  // const maxInvoice = isEmpty(fetchDailyInvoicesResponse?.data?.data)
+  //   ? 0
+  //   : Math.max(
+  //       ...(fetchDailyInvoicesResponse?.data?.data.map((item) =>
+  //         Math.abs(item.invoicesRaised)
+  //       ) || [])
+  //     );
 
-  const chartData = React.useMemo(
-    () =>
-      salesInvoicesReportRes?.data?.data.map((item) => {
-        const dateRange = item.invoice_date_range.split(' - ');
-        return {
-          ...item,
-          invoicesRaised: Math.abs(item.invoicesRaised),
-          invoice_date_range: getChartDateLabel(
-            dateRange[0],
-            dateRange[1],
-            'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
-          ),
-        };
-      }) || [],
-    [salesInvoicesReportRes?.data?.data, isAllDatesOfCurrentYear]
-  );
+  const chartData = [];
+
+  // const chartData = React.useMemo(
+  //   () =>
+  //     fetchDailyInvoicesResponse?.data?.data.map((item) => {
+  //       const dateRange = item.invoice_date_range.split(' - ');
+  //       return {
+  //         ...item,
+  //         invoice_date_range: getChartDateLabel(
+  //           dateRange[0],
+  //           dateRange[1],
+  //           'DD-MM-YYYY',
+  //           isAllDatesOfCurrentYear
+  //         ),
+  //       };
+  //     }) || [],
+  //   [fetchDailyInvoicesResponse?.data?.data, isAllDatesOfCurrentYear]
+  // );
 
   const chartLegendData = [
     {
@@ -61,25 +61,23 @@ export const InvoicesChart: React.FC = () => {
   ];
 
   useEffect(() => {
-    fetchSalesInvoicesReport({
-      startDate: moment(new Date().setDate(new Date().getDate() - 10))
-        .format()
+    fetchDailyInvoices({
+      startDate: moment(new Date().setDate(new Date().getDate() - 6))
+        .format('yyyy-MM-DD')
         .toString(),
-      endDate: moment(new Date()).format().toString(),
-      teamMemberId,
-      sellerWorkspaceId,
-      allowCache: true,
+      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      sellerWorkspaceId: sellerWorkspaceId,
     });
   }, []);
 
   return (
     <HomeCard title="Invoices">
-      {salesInvoicesReportRes?.isLoading ? (
+      {fetchDailyInvoicesResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />
         </div>
-      ) : salesInvoicesReportRes?.isError ||
-        salesInvoicesReportRes?.data?.data?.length === 0 ? (
+      ) : fetchDailyInvoicesResponse?.isError ||
+        fetchDailyInvoicesResponse?.data?.data?.length === 0 ? (
         <span
           className="daily-sales-no-data"
           style={{ ...theme.fontConfig.regular }}
@@ -89,7 +87,7 @@ export const InvoicesChart: React.FC = () => {
       ) : (
         <VictoryChart
           domainPadding={{ x: [20, 0] }}
-          domain={{ y: [0, maxInvoice] }}
+          // domain={{ y: [0, maxInvoice] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
           <VictoryAxis
@@ -132,7 +130,7 @@ export const InvoicesChart: React.FC = () => {
           <VictoryBar
             data={chartData}
             x="invoice_date_range"
-            y="invoicesRaised"
+            y="invoicesCount"
             barWidth={10}
             style={{
               data: { fill: '#0067FF' },
@@ -143,7 +141,7 @@ export const InvoicesChart: React.FC = () => {
           />
         </VictoryChart>
       )}
-      {!salesInvoicesReportRes?.isLoading && maxInvoice > 0 && (
+      {!fetchDailyInvoicesResponse?.isLoading && (
         <ChartLegend data={chartLegendData} />
       )}
     </HomeCard>
