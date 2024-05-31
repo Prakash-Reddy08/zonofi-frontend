@@ -2,6 +2,7 @@ import {
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
+  MessagePayload,
   MessageType,
   OrderMessage,
   PaymentMesssage,
@@ -42,16 +43,36 @@ export const DisplayMessage: React.FC<Props> = ({
   allMessages,
   onMessageActionPress,
 }) => {
-  const initialText = messageEnvelope.message?.text || '';
-
   const { message, channel, timetoken, actions } = messageEnvelope;
   // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const { user, data, type, sId, media, rFor, sType } = message || {};
+
+  const initialType = message.type;
+
+  const getModifiedMessage = React.useCallback( (): MessagePayload => {
+    let modifiedMessage = message;
+    if (initialType === 'forward') {
+      while (modifiedMessage?.data?.message) {
+        modifiedMessage = modifiedMessage.data?.message;
+      }
+      return modifiedMessage;
+    }
+    return modifiedMessage;
+  }, [message]);
+
+  const {
+    user,
+    data,
+    type,
+    sId,
+    media,
+    rFor,
+    sType,
+    text: initialText = '',
+  } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
-  // const isReply = false;
   const msgMedia = media || [];
   const messageType = type === MessageType.ISSUE ? sType : type;
 
@@ -244,6 +265,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         replyMessageEnvelope={replyForMessage}
         isEdit={false}
+        isForwarded={initialType === 'forward'}
       />
       // <TemplateMessage
       //   messageData={template as TemplateFormat}
