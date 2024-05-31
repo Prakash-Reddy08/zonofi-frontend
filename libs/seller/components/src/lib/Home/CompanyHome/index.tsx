@@ -1,5 +1,5 @@
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
@@ -21,6 +21,9 @@ import './CompanyHome.scss';
 import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
 import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
 import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
+import moment from 'moment';
+import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
+import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 
 const mockDataProducts = [
   {
@@ -172,6 +175,12 @@ export const CompanyHome: React.FC = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
+  const [dateRange, setDateRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    key: 'selection',
+  });
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -183,6 +192,7 @@ export const CompanyHome: React.FC = () => {
         maxHeight: '100vh',
         paddingHorizontal: 15,
         paddingVertical: 8,
+        paddingBottom: 15,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -198,21 +208,42 @@ export const CompanyHome: React.FC = () => {
         {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>
             <div className="company-home-report">
-              <span
-                className="company-home-report-title"
-                style={{ ...theme.fontConfig.bold }}
-              >
-                Daily Sale Report
-              </span>
-              <DailySalesReport />
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Daily Sale Report
+                </span>
+                <ReportsDateRangeSelector
+                  dateRange={dateRange}
+                  setDateRange={setDateRange}
+                />
+              </div>
+
+              <SalesTeamReport
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
+
+              <DailySalesReport
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
 
             <div className="company-home-report">
-              <TopAndBottomCustomers />
+              <TopAndBottomCustomers
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
 
             <div className="company-home-report">
-              <TopAndBottomProducts />
+              <TopAndBottomProducts
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
             </div>
           </>
         ) : null}
