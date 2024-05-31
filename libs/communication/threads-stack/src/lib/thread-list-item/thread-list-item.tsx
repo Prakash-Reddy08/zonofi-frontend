@@ -27,7 +27,7 @@ import {
   colors,
   fontConfig,
   Avatar as AvatarNew,
-  SelectedTabEnum
+  SelectedTabEnum,
 } from '@zonofi/shared';
 
 import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
@@ -99,6 +99,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     TeamMember[]
   >([]);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+  const isTeamMemberThread =
+    _.isEmpty(channel?.customers) ||
+    !channel?.customers?.some((item) => item?.inviteId === channel?.customerId);
+
+  const threadCustomerId = channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -581,6 +586,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     );
   };
 
+  const isAllowAddTeamMember =
+    (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+    customer?.inviteId === channel?.customerId;
+
   const title = titleTruncate(
     userType === 'teamMember'
       ? teamMember?.employeeName ?? 'NA'
@@ -692,7 +701,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         ))}
       </div>
 
-      {customer?.inviteId === channel?.customerId && (
+      {isAllowAddTeamMember && (
         <div className="thread-list-item-container">
           <div className="thread-list-item">{createTeamMemberPopup()}</div>
           <div className="hr-line" />
@@ -790,7 +799,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             onClick={() => {
               setOpenWarningModal(true);
 
-              if (customer?.inviteId === channel?.customerId) {
+              if (
+                customer?.inviteId === channel?.customerId ||
+                (isTeamMemberThread &&
+                  threadCustomerId === teamMember?.inviteId)
+              ) {
                 setWarningModal({
                   warningMsg: (
                     <span
@@ -858,7 +871,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="comms-font-size-medium add-button-text"
             >
-              {customer?.inviteId === channel?.customerId
+              {customer?.inviteId === channel?.customerId ||
+              (isTeamMemberThread && threadCustomerId === teamMember?.inviteId)
                 ? 'Leave Thread'
                 : 'Remove from Thread'}
             </div>
