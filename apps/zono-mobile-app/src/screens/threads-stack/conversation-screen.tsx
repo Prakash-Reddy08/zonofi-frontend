@@ -4,6 +4,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
+  getUserData,
   updateCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -16,6 +17,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
@@ -44,7 +46,7 @@ export const ConversationScreen: React.FC = () => {
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };
-
+  const userData = useAppSelector(getUserData);
   const isClosedThread = type?.includes('TH') && !isActive;
 
   const canType = useMemo(
@@ -56,7 +58,7 @@ export const ConversationScreen: React.FC = () => {
       ),
     [channelId, isClosedThread, type]
   );
-
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   return (
     <>
       <View
@@ -71,7 +73,10 @@ export const ConversationScreen: React.FC = () => {
           onGoBack={onGoBack}
           showInfoIcon={true}
           onClikInfoIcon={() =>
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
+            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS, {
+              type: type,
+              isSalesRoleEnabled: isSalesRoleEnabled,
+            })
           }
         />
 

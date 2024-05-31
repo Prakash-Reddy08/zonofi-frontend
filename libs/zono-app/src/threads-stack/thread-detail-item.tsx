@@ -1,9 +1,16 @@
-import { View, Text, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
+
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
   descText: string;
@@ -13,13 +20,20 @@ export interface ThreadDetailItemProps {
   onPress: () => void | false;
   textColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  isloading?: boolean;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
-  const { textColor, onPress, showRightIcon = true, containerStyle } = props;
+  const {
+    textColor,
+    onPress,
+    showRightIcon = true,
+    containerStyle,
+    isloading,
+  } = props;
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={() => onPress()}
       style={[
         globalStyles.pH16,
@@ -37,18 +51,26 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
       >
         {props?.leftIcon}
         <View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              {
-                color: textColor
-                  ? textColor
-                  : colors['lightTheme'].secondaryBlack,
-              },
-            ]}
-          >
-            {props?.descText}
-          </Text>
+          {isloading ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].white}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: textColor
+                    ? textColor
+                    : colors['lightTheme'].secondaryBlack,
+                },
+              ]}
+            >
+              {props?.descText}
+            </Text>
+          )}
+
           {props.subDescText && (
             <Text style={[globalStyles.ttHovesRegular12]}>
               {props.subDescText}
@@ -75,6 +97,6 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           />
         )}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 };

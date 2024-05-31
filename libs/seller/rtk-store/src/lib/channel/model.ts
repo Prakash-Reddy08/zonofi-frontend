@@ -14,7 +14,7 @@ export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
@@ -175,7 +175,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
 }
 

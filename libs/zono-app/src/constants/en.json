@@ -717,5 +717,7 @@
   "SALES_REP": "Sales Rep",
   "TYPE_MSG": "Type your message...",
   "SEND_TEMPLATE_ONLY": "You can send only template messages",
-  "NO_MSG_AVAILABLE": "No message avaiable"
+  "NO_MSG_AVAILABLE": "No message avaiable",
+  "ARE_YOU_SURE":"Are you sure, you want to leave",
+  "ACTION_UNDONE":"This action cannot be undone."
 }
