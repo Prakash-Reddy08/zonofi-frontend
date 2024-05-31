@@ -24,14 +24,6 @@ export const TopProducts: React.FC<{
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-
   const columnConfig: Record<any, ColumnConfig> = {
     name: {
       name: 'Name',
@@ -71,13 +63,13 @@ export const TopProducts: React.FC<{
   useEffect(() => {
     productsByQuantityOrdered({
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format('yyyy-MM-DD').toString(),
-      endDate: moment(dateRange.endDate).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sortDirection: SortDirection.DESCENDING,
       pageNo: 1,
       pageSize: 10,
     });
-  }, [dateRange]);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Top Moving Products">

@@ -36,11 +36,7 @@ export const OrdersChart: React.FC<{
   const chartLegendData = [
     {
       boxFillColor: '#0067FF',
-      label: 'Your Orders',
-    },
-    {
-      boxFillColor: '#2ABB7F',
-      label: 'Customer Orders',
+      label: 'Orders',
     },
   ];
 
@@ -67,7 +63,7 @@ export const OrdersChart: React.FC<{
       endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Orders">
@@ -139,7 +135,9 @@ export const OrdersChart: React.FC<{
         </VictoryChart>
       )}
       <div>
-        {!fetchDailyOrdersResponse?.isLoading && (
+        {fetchDailyOrdersResponse?.isLoading ||
+        fetchDailyOrdersResponse?.isError ||
+        fetchDailyOrdersResponse?.data?.data?.length === 0 ? null : (
           <ChartLegend data={chartLegendData} />
         )}
       </div>

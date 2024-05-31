@@ -160,3 +160,10 @@ export interface ProductsByQuantitySoldResponse {
   minimumprice: string;
   quantity: string;
 }
+
+export interface ReceivedOrdersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  viewField: string;
+}

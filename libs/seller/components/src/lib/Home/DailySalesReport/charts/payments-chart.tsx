@@ -83,7 +83,7 @@ export const PaymentsChart: React.FC<{
       endDate: endDate,
       sellerWorkspaceId: workspaceId,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Payments">
@@ -156,7 +156,9 @@ export const PaymentsChart: React.FC<{
           />
         </VictoryChart>
       )}
-      {!fetchDailyPaymentsResponse?.isLoading && (
+      {fetchDailyPaymentsResponse?.isLoading ||
+      fetchDailyPaymentsResponse?.isError ||
+      fetchDailyPaymentsResponse?.data?.data?.length === 0 ? null : (
         <ChartLegend data={chartLegendData} />
       )}
     </HomeCard>
