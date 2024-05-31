@@ -151,7 +151,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
 
   useEffect(() => {
     fetchPrincipalInvite();
-  }, [fetchPrincipalInviteResponse]);
+  }, []);
 
   useEffect(() => {
     if (

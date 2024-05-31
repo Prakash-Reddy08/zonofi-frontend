@@ -243,7 +243,11 @@ export const HomeScreen: React.FC<
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
+        subHeaderText={
+          isSalesRoleEnabled || !selectedPrincipalAccount.customerCode
+            ? ''
+            : SubHeader
+        }
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
