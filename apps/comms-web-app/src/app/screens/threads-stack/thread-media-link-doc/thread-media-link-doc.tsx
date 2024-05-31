@@ -189,7 +189,7 @@ export const ThreadMediaLinkDoc: React.FC<ThreadMediaLinkDoc> = ({
               // ariaLabel="loading"
             />
           </div>
-        ) : files.length ? (
+        ) : files?.length ? (
           <div
             style={{
               display: 'flex',
@@ -200,7 +200,7 @@ export const ThreadMediaLinkDoc: React.FC<ThreadMediaLinkDoc> = ({
               overflowY: 'scroll',
             }}
           >
-            {files.map((file, index) => renderItem(file, index))}
+            {files?.map((file, index) => renderItem(file, index))}
           </div>
         ) : (
           <div

@@ -20,7 +20,10 @@ import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
-export const OrdersChart: React.FC = () => {
+export const OrdersChart: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [fetchDailyOrders, fetchDailyOrdersResponse] =
@@ -33,11 +36,7 @@ export const OrdersChart: React.FC = () => {
   const chartLegendData = [
     {
       boxFillColor: '#0067FF',
-      label: 'Your Orders',
-    },
-    {
-      boxFillColor: '#2ABB7F',
-      label: 'Customer Orders',
+      label: 'Orders',
     },
   ];
 
@@ -60,13 +59,11 @@ export const OrdersChart: React.FC = () => {
 
   useEffect(() => {
     fetchDailyOrders({
-      startDate: moment(new Date().setDate(new Date().getDate() - 6))
-        .format('yyyy-MM-DD')
-        .toString(),
-      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Orders">
@@ -138,7 +135,9 @@ export const OrdersChart: React.FC = () => {
         </VictoryChart>
       )}
       <div>
-        {!fetchDailyOrdersResponse?.isLoading && (
+        {fetchDailyOrdersResponse?.isLoading ||
+        fetchDailyOrdersResponse?.isError ||
+        fetchDailyOrdersResponse?.data?.data?.length === 0 ? null : (
           <ChartLegend data={chartLegendData} />
         )}
       </div>
