@@ -27,6 +27,7 @@ import {
   colors,
   fontConfig,
   Avatar as AvatarNew,
+  SelectedTabEnum
 } from '@zonofi/shared';
 
 import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
@@ -36,15 +37,6 @@ import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
-
-export enum SelectedTabEnum {
-  ORDERS = 'ORDERS',
-  INVOICES = 'INVOICES',
-  PAYMENTS = 'PAYMENTS',
-  MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
-  STARED_MESSAGES = 'STARED MESSAGES',
-  DETAILS = 'detais',
-}
 
 interface threadListItemProps {
   userType: string;

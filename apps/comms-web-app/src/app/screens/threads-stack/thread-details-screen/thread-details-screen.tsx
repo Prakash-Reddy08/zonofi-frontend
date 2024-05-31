@@ -5,8 +5,8 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadListItem, ThreadHeader, SelectedTabEnum } from '@zonofi/comms-threads-stack';
-import { globalStyles } from '@zonofi/shared';
+import { ThreadListItem, ThreadHeader } from '@zonofi/comms-threads-stack';
+import { globalStyles,  SelectedTabEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
