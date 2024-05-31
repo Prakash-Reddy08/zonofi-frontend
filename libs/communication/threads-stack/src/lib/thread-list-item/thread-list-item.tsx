@@ -8,7 +8,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useAddChannelMemberMutation,
-  useDeleteTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
   getSelectedPrincipalAccount,
   useChangeChannelMemberRoleMutation,
@@ -37,7 +36,15 @@ import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
-import { SelectedTabEnum } from '../thread-details-screen/thread-details-screen';
+
+export enum SelectedTabEnum {
+  ORDERS = 'ORDERS',
+  INVOICES = 'INVOICES',
+  PAYMENTS = 'PAYMENTS',
+  MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
+  STARED_MESSAGES = 'STARED MESSAGES',
+  DETAILS = 'detais',
+}
 
 interface threadListItemProps {
   userType: string;
@@ -45,9 +52,9 @@ interface threadListItemProps {
   setSelectedTeamMember: React.Dispatch<
     React.SetStateAction<ChannelTeamMember>
   >;
-  setSelectedCustomer: React.Dispatch<React.SetStateAction<ChannelCustomer>>;
+  setSelectedCustomer: React.Dispatch<React.SetStateAction<ChannelCustomer | undefined>>;
   customer: ChannelCustomer;
-  setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>
+  setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
 }
 
 interface Member {
@@ -71,9 +78,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   customer,
   setSelectedTeamMember,
   setSelectedCustomer,
-  setSelectedTab
+  setSelectedTab,
 }) => {
-   const channel = useAppSelector(getCurrentChannel);
+  const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const uuid = useAppSelector(getUserData)?.id;
   const inviteId = useAppSelector(getUserData)?.inviteId;
@@ -87,7 +94,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     warningMsg: '',
     action: () => {},
   });
-  console.log( channel, 'channel')
   const loggedInUser = useGetLoggedInUserType();
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
@@ -115,7 +121,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     });
   };
 
-  const onRemoveMember = (teamMemberId) => {
+  const onRemoveMember = (teamMemberId: string) => {
     const removePayload: RemoveChannelMemberRequest = {
       channelId: channel?.id,
       workspaceId: workspaceId,
@@ -129,7 +135,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const [selectedTeamMembers, setSelectedTeamMembers] =
-    useState<TeamMember[]>();
+    useState<TeamMember[]>([]);
 
   const [popup, setPopup] = useState({
     id: '',
@@ -202,7 +208,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id)
                 );
               } else {
-                setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
+                 setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
               }
             }
           }}
@@ -273,11 +279,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       text: 'View Info',
       action: (id: string) => {
         const member = teamMembers?.find((x) => x?.inviteId === id);
-        if (userType === 'customer') {
+        if (userType === 'customer' && member) {
           setSelectedTeamMember(member);
           setSelectedCustomer(undefined);
         } else {
-          customers?.length > 0 && setSelectedCustomer(customers[0]);
+          customers?.length &&  customers?.length > 0 && setSelectedCustomer(customers[0]);
         }
       },
     },
@@ -590,21 +596,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Order,
       name: 'Order',
       action: () => {
-        setSelectedTab(SelectedTabEnum.ORDERS)
+        setSelectedTab(SelectedTabEnum.ORDERS);
       },
     },
     {
       icon: SHARED_SVGS.Invoice,
       name: 'Invoices',
       action: () => {
-        setSelectedTab(SelectedTabEnum.INVOICES)
+        setSelectedTab(SelectedTabEnum.INVOICES);
       },
     },
     {
       icon: SHARED_SVGS.Payment,
       name: 'Payments',
       action: () => {
-        setSelectedTab(SelectedTabEnum.PAYMENTS)
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
       },
     },
   ];
@@ -614,14 +620,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.Media,
       name: 'Media, Links & Docs',
       action: () => {
-        setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS)
+        setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS);
       },
     },
     {
       icon: SHARED_SVGS.Star,
       name: 'Started Messages',
       action: () => {
-        setSelectedTab(SelectedTabEnum.STARED_MESSAGES)
+        setSelectedTab(SelectedTabEnum.STARED_MESSAGES);
       },
     },
   ];
@@ -655,7 +661,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           {userType === 'teamMember'
             ? `Team Member • ${teamMember?.role}`
             : `${customer?.distributorCode} • ${
-                teamMembers?.length + customers?.length
+                teamMembers?.length
+                  ? teamMembers?.length
+                  : 0 + (customers?.length ? customers?.length : 0)
               } Members`}
         </div>
       </div>
@@ -733,7 +741,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           {customers?.map((customer) => (
             <>
               {getMemberItem({
-                name: customer?.companyName,
+                name: customer?.companyName ?? '',
                 userType: 'customer',
                 role:
                   uuid === ownerId || customer?.inviteId === channel?.customerId
@@ -752,7 +760,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           {teamMembers?.map((member) => (
             <>
               {getMemberItem({
-                name: member?.employeeName,
+                name: member?.employeeName ?? '',
                 userType: 'memeber',
                 role: `Team Member • ${member?.teamMemberRole}`,
                 self: false,

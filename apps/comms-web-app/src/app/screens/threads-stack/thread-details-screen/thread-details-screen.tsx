@@ -5,24 +5,14 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadListItem, ThreadHeader } from '@zonofi/comms-threads-stack';
+import { ThreadListItem, ThreadHeader, SelectedTabEnum } from '@zonofi/comms-threads-stack';
 import { globalStyles } from '@zonofi/shared';
 import _ from 'lodash';
-import { ThreadHeader } from '../thread-details-header/thread-details-header';
-
 import './styles.scss';
 import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
-}
-export enum SelectedTabEnum {
-  ORDERS = 'ORDERS',
-  INVOICES = 'INVOICES',
-  PAYMENTS = 'PAYMENTS',
-  MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
-  STARED_MESSAGES = 'STARED MESSAGES',
-  DETAILS = 'detais',
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
