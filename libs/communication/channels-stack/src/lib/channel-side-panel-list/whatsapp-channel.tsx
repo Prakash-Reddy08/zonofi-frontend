@@ -57,6 +57,7 @@ export const WhatsAppChannel: React.FC<WhatsAppChannelProps> = (props) => {
       listItem={waFolder}
       key={waFolder.id}
       onWhatsappSync={onSyncWhatsAppGroups}
+      isWhatsapp={true}
     />
   );
 };

@@ -71,7 +71,7 @@ export interface ChannelItemProps {
   setSelectedMoveFolderId: (val: string) => void;
   setMoveFolderModalOpen: (val: boolean) => void;
   setMoveChannelModalOpen: (val: boolean) => void;
-  isWhatsappSync?: boolean;
+  isWhatsapp?: boolean;
   onWhatsappSync?: () => void;
 }
 
@@ -96,9 +96,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     setSelectedMoveFolderId,
     setMoveFolderModalOpen,
     setMoveChannelModalOpen,
-    isWhatsappSync = false,
+    isWhatsapp = false,
     onWhatsappSync,
   } = props;
+  console.log(listItem, isWhatsapp, 'CHANNELITEM');
   const { theme } = React.useContext(ThemeContext);
 
   const currentChannelId = useAppSelector(getCurrentChannelId);
@@ -624,7 +625,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       <ListItemButton
         key={listItem.id}
         onClick={() => {
-          if (isWhatsappSync && onWhatsappSync) onWhatsappSync();
+          if (isChannel && isWhatsapp && onWhatsappSync) onWhatsappSync();
           else {
             isChannel && onChannelPress(listItem.id);
             setCollapseOpenState({
@@ -762,8 +763,9 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   style={{ marginRight: 4 }}
                 />
               )}
-            {(currentChannelId === listItem.id ||
-              (listItem.isFolder && true)) &&
+            {!isWhatsapp &&
+              (currentChannelId === listItem.id ||
+                (listItem.isFolder && true)) &&
               (listItem.role === 'ADMIN' ||
                 (listItem.isFolder && isUserPermittedToCreateChannel)) && (
                 <Icon
@@ -825,17 +827,19 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   {...props}
                   listItem={lci}
                   key={lci.id}
-                  isWhatsappSync={lci.id === 'syncWhatsapp'}
+                  isWhatsapp={lci.id.toLowerCase().includes('whatsapp')}
                 />
               );
             })}
         </Collapse>
       )}
-      {isParentFolder &&
+      {!isWhatsapp &&
+        isParentFolder &&
         listItem.isFolder &&
         selectedFolderData.id === listItem.id &&
         PopoverRightClickForFolder()}
-      {!isParentFolder &&
+      {!isWhatsapp &&
+        !isParentFolder &&
         listItem.isFolder &&
         selectedFolderData.id === listItem.id &&
         PopoverRightClickForSubFolder()}
