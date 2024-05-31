@@ -32,20 +32,22 @@ export const AppearAnimatedComponent: React.FC<
   }, [trigger, opacity, delay]);
 
   return (
-    <Animated.View
-      style={{
-        opacity: trigger ? 1 : 0,
-        // transform: [
-        //   {
-        //     translateY: opacity.interpolate({
-        //       inputRange: [0, 1],
-        //       outputRange: [-20, 0],
-        //     }),
-        //   },
-        // ],
-      }}
-    >
-      {children}
-    </Animated.View>
+    trigger && (
+      <Animated.View
+        style={{
+          opacity: 1,
+          // transform: [
+          //   {
+          //     translateY: opacity.interpolate({
+          //       inputRange: [0, 1],
+          //       outputRange: [-20, 0],
+          //     }),
+          //   },
+          // ],
+        }}
+      >
+        {children}
+      </Animated.View>
+    )
   );
 };

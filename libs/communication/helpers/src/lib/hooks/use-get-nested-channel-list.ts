@@ -23,6 +23,7 @@ export interface ChannelListItem {
   role?: ChannelMemberRole;
   colorCode?: string;
   shadeVariation?: string;
+  icon?: JSX.Element;
 }
 
 export const useGetNestedChannelList = (): ChannelListItem[] => {
