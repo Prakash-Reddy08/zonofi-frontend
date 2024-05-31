@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThreadListItem, ThreadHeader } from '@zonofi/comms-threads-stack';
-import { globalStyles,  SelectedTabEnum } from '@zonofi/shared';
+import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
@@ -30,10 +30,36 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     useState<ChannelTeamMember>();
 
   useEffect(() => {
-    setSelctedCustomer(
-      channel?.customers?.find((item) => item?.inviteId === channel.customerId)
-    );
+    if (!_.isEmpty(channel?.customers)) {
+      if (channel?.customers?.some(
+        (item) => item?.inviteId === channel?.customerId
+      )) {
+        setSelctedCustomer(
+          channel?.customers?.find(
+            (item) => item?.inviteId === channel?.customerId
+          )
+        );
+      } else {
+        setSelctedCustomer(undefined)
+        setSelectedTeamMember({
+          inviteId: channel?.customerId,
+          employeeName: channel?.channelName,
+          isActive: channel?.isActive,
+          role: 'ADMIN',
+        });
+      }
+   
+    } else {
+      setSelectedTeamMember({
+        inviteId: channel?.customerId,
+        employeeName: channel?.channelName,
+        isActive: channel?.isActive,
+        role: 'ADMIN',
+      });
+    }
   }, [channel]);
+
+  console.log('selectedCustomer', selectedCustomer);
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
@@ -49,11 +75,24 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             <ThreadHeader
               onClose={onClose}
               goBack={() => {
-                setSelctedCustomer(
-                  channel.customers?.find(
-                    (item) => item?.inviteId === channel.customerId
-                  )
-                );
+
+                if (_.isEmpty(channel?.customers) || !channel?.customers?.some(
+                  (item) => item?.inviteId === channel?.customerId
+                )) {
+                  setSelectedTeamMember({
+                    inviteId: channel?.customerId,
+                    employeeName: channel?.channelName,
+                    isActive: channel?.isActive,
+                    role: 'ADMIN',
+                  });
+                } else {
+                  setSelctedCustomer(
+                    channel.customers?.find(
+                      (item) => item?.inviteId === channel.customerId
+                    )
+                  );
+                }
+               
               }}
               isBackShow={_.isUndefined(selectedCustomer)}
             />
@@ -66,7 +105,9 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             >
               <ThreadListItem
                 userType={
-                  !_.isUndefined(selectedCustomer) ? 'customer' : 'teamMember'
+                  !_.isUndefined(selectedCustomer)
+                    ? 'customer'
+                    : 'teamMember'
                 }
                 teamMember={selectedTeamMember}
                 setSelectedTeamMember={setSelectedTeamMember}
