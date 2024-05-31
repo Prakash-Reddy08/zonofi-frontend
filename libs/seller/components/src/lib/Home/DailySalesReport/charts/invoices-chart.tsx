@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   VictoryAxis,
@@ -37,24 +37,22 @@ export const InvoicesChart: React.FC<{
   //       ) || [])
   //     );
 
-  const chartData = [];
-
-  // const chartData = React.useMemo(
-  //   () =>
-  //     fetchDailyInvoicesResponse?.data?.data.map((item) => {
-  //       const dateRange = item.invoice_date_range.split(' - ');
-  //       return {
-  //         ...item,
-  //         invoice_date_range: getChartDateLabel(
-  //           dateRange[0],
-  //           dateRange[1],
-  //           'DD-MM-YYYY',
-  //           isAllDatesOfCurrentYear
-  //         ),
-  //       };
-  //     }) || [],
-  //   [fetchDailyInvoicesResponse?.data?.data, isAllDatesOfCurrentYear]
-  // );
+  const chartData = useMemo(
+    () =>
+      fetchDailyInvoicesResponse?.data?.data?.map((item) => {
+        const dateRange = item?.invoice_date_range.split(' - ');
+        return {
+          ...item,
+          invoice_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
+          ),
+        };
+      }) || [],
+    [fetchDailyInvoicesResponse, isAllDatesOfCurrentYear]
+  );
 
   const chartLegendData = [
     {
@@ -108,7 +106,7 @@ export const InvoicesChart: React.FC<{
             style={{ background: { fill: 'white' } }} // Set background to transparent
           >
             <VictoryAxis
-              tickValues={chartData.map((item) => item.invoice_date_range)}
+              tickValues={chartData.map((item) => item?.invoice_date_range)}
               style={{
                 axis: { stroke: '#F4F5F7' },
                 tickLabels: {
@@ -147,7 +145,7 @@ export const InvoicesChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="invoice_date_range"
-              y="invoicesCount"
+              y="invoiceCount"
               barWidth={10}
               style={{
                 data: { fill: '#0067FF' },

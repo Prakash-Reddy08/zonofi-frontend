@@ -12,22 +12,6 @@ import moment from 'moment';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 
-function formatLargeNumber(num: number) {
-  const suffixes = ['', 'k', 'm', 'b', 't']; // Add more suffixes as needed
-  if (num < 100) {
-    return num.toString();
-  } else {
-    const suffixNum = Math.floor(('' + num).length / 3);
-    let shortValue: number | string = parseFloat(
-      (suffixNum !== 0 ? num / Math.pow(1000, suffixNum) : num).toPrecision(2)
-    );
-    if (shortValue % 1 !== 0) {
-      shortValue = shortValue.toFixed(2).replace(/\.?0+$/, ''); // Remove trailing zeros
-    }
-    return shortValue + suffixes[suffixNum];
-  }
-}
-
 export const PaymentsChart: React.FC<{
   startDate: string;
   endDate: string;
@@ -48,27 +32,22 @@ export const PaymentsChart: React.FC<{
   //       ) || [])
   //     );
 
-  const chartData = [];
-  // const chartData = React.useMemo(
-  //   () =>
-  //     fetchDailyPaymentsResponse?.data?.data?.map((item) => {
-  //       const dateRange = item?.payment_date_range?.split(' - ');
-  //       return {
-  //         ...item,
-  //         payments_date_range: getChartDateLabel(
-  //           dateRange[0],
-  //           dateRange[1],
-  //           'DD-MM-YYYY',
-  //           isAllDatesOfCurrentYear
-  //         ),
-  //       };
-  //     }) || [],
-  //   [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
-  // );
-
-  const yformatTick = (value) => {
-    return formatLargeNumber(value);
-  };
+  const chartData = React.useMemo(
+    () =>
+      fetchDailyPaymentsResponse?.data?.data?.map((item) => {
+        const dateRange = item?.payment_date_range?.split(' - ');
+        return {
+          ...item,
+          payment_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
+          ),
+        };
+      }) || [],
+    [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
+  );
 
   const chartLegendData = [
     {
@@ -123,7 +102,7 @@ export const PaymentsChart: React.FC<{
             // animate={{ duration: 500 }}
           >
             <VictoryAxis
-              tickValues={chartData.map((item) => item.payments_date_range)}
+              tickValues={chartData.map((item) => item?.payment_date_range)}
               style={{
                 axis: { stroke: '#F4F5F7' },
                 tickLabels: {
@@ -144,7 +123,8 @@ export const PaymentsChart: React.FC<{
             />
             <VictoryAxis
               dependentAxis
-              tickFormat={yformatTick}
+              crossAxis
+              tickFormat={(t) => `${t}`}
               style={{
                 grid: {
                   stroke: '#F4F5F7',
@@ -161,7 +141,7 @@ export const PaymentsChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="payments_date_range"
-              y="paymentsCount"
+              y="paymentCount"
               barWidth={10}
               style={{
                 data: { fill: '#0067FF' },
