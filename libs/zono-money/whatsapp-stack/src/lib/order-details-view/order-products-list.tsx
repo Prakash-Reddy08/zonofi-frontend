@@ -1,11 +1,11 @@
-import { POLine } from '@zonofi/zono-money-store';
 import React from 'react';
 import { ProductCard } from './product-card';
 import { SearchBar } from '../common';
+import { OrderDataLine } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
-  poLines: POLine[];
+  poLines: OrderDataLine[];
   showPrice: boolean;
 }
 
@@ -19,10 +19,10 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
     () =>
       poLines?.filter(
         (line) =>
-          line?.productVariant?.translations?.[0]?.name
+          line?.title
             ?.toLocaleLowerCase()
             ?.includes(searchKey.toLocaleLowerCase()) ||
-          line?.productVariant?.sku
+          line?.skuCode
             ?.toLocaleLowerCase()
             ?.includes(searchKey.toLocaleLowerCase())
       ),

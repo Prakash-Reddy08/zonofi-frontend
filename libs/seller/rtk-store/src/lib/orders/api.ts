@@ -946,7 +946,7 @@ export const ordersApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `invoiceservice/invoices/download/${args.workspaceId}&sellerWorkspaceId=${args.workspaceId}`,
+          url: `invoiceservice/invoices/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: args.body,
           responseHandler: (response) => response.text(),

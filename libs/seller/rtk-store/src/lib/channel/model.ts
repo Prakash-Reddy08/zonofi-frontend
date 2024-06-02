@@ -51,6 +51,7 @@ export interface Channel {
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
   role: ChannelMemberRole;
+  channelSubType?: string;
 }
 
 export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
@@ -247,4 +248,62 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
+}
+
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  isNew: boolean;
+  customers: PreviewWhatsAppSyncCustomer[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  name: string;
+  mobileNumber: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members?: PreviewWhatsAppSyncMember[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
+}
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface PreviewWhatsAppSyncMember {
+  mobile: string;
+  name: string;
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'THC',
+  ISSUETHREAD = 'THT',
+  GROUPTHREAD = 'THG',
+  ZOAI = 'zo.ai',
+  WHATSAPP = 'WA',
 }

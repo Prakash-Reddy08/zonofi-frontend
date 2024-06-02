@@ -93,8 +93,9 @@ export const ChannelDetailsMembersTable: React.FC<
         return customers?.map((item) => {
           return {
             customerName: {
-              companyName: item?.companyName,
+              companyName: item?.name,
               textOverflowLimit: 18,
+              onClick: () => {},
             },
             customerCode: item.distributorCode,
             city: item.cityName || '-',

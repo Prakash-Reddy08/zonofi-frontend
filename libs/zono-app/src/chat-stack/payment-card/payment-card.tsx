@@ -129,6 +129,11 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
   const cardData = MessageCard(data, media)[variant];
 
+  const imageDimension = {
+    height: ACTUAL_HEIGHT * (variant === 'sendPaymentRequest' ? 0.7 : 0.2),
+    width: ACTUAL_WIDTH * 0.7,
+  };
+
   return cardData ? (
     <View
       style={[
@@ -159,7 +164,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       )}
       <Image
         source={{ uri: cardData?.image }}
-        style={[styles.image, !cardData?.header && globalStyles.borderRdTop16]}
+        style={[
+          imageDimension,
+          !cardData?.header && globalStyles.borderRdTop16,
+          variant === 'sendPaymentRequest' && {
+            height: ACTUAL_HEIGHT * 0.7,
+          },
+        ]}
       />
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
@@ -331,11 +342,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   cardIsOwn: {
-    backgroundColor: '#edf3fd',
-  },
-  image: {
-    width: ACTUAL_WIDTH * 0.7,
-    height: ACTUAL_HEIGHT * 0.2,
+    backgroundColor: colors['lightTheme'].cerulean,
   },
   content: {
     padding: 12,

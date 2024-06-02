@@ -19,6 +19,7 @@ import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+import { camelCase, startCase } from 'lodash';
 
 export interface TopHeaderProps {
   // Navigation
@@ -91,9 +92,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return typeof subHeaderText === 'string' ? (
       <Text
         style={[
+          globalStyles.ttHovesRegular12,
           {
-            ...fonts.ttHovesRegular,
-            fontSize: 12,
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
           },
@@ -139,15 +139,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <View>
             <Text
               style={[
+                globalStyles.ttHovesDemiBold20,
                 {
-                  ...fonts.ttHovesDemiBold,
-                  fontSize: 20,
                   color: colors['lightTheme'].textPrimary,
-                  maxWidth: ACTUAL_WIDTH * 0.7,
+                  maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}
             >
-              {headerText}
+              {startCase(camelCase(headerText))}
             </Text>
             {getSubHeaderText()}
           </View>

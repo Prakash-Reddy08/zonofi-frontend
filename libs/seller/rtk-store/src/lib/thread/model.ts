@@ -46,22 +46,33 @@ export interface ThreadMember {
 
 export interface SearchThreadsResponse {
   members: ThreadMemberItem[];
-  customerThread?: Thread[];
-  threads: Thread[];
+  customerThread?: SearchCustomerItem[];
+  threads: ThreadItem[];
 }
-export interface ThreadItem {
+
+interface SearchCustomerItem {
+  channel_channelSubType: null;
+  inviteId: string;
+  phone: string;
+  channelId: string | null;
+  channelName: string | null;
+  createdAt: string;
+  firstName: null;
+  lastName: null;
+  distributorCode: string;
+  companyName: string;
+  spaceName: string;
+}
+
+interface ThreadItem {
+  id: string;
   createdAt: string;
   channelName: string;
   channelSubType: string;
-  channelMembers: ChannelMember[];
+  channelMembers: ThreadChannelMember[];
 }
-export interface CustomerThreadItem {
-  createdAt: string;
-  channelName: string;
-  channelSubType: string | null;
-  channelMembers: ChannelMember[];
-}
-export interface ThreadMemberItem {
+
+interface ThreadMemberItem {
   customerId?: string;
   mobile?: string;
   firstName?: string;
@@ -75,8 +86,7 @@ export interface ThreadMemberItem {
   id?: string;
 }
 
-
-export interface ChannelMember {
+interface ThreadChannelMember {
   id: string;
   userId: string;
 }
@@ -99,6 +109,23 @@ export interface CreateCustomerThreadResonse {
   status: string;
   createdDate: string;
   updatedDate: string;
+  customerGroups: CustomerGroups;
+  customerThread: CustomerThread;
+}
+interface CustomerThread {
+  customerId: string;
+  workspaceId: string;
+  channelType: string;
+  channelName: string;
+  enableWhatsappNotification: boolean;
+  folderId: string | null;
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  isDefault: boolean;
+}
+interface CustomerGroups {
+  // Todo
 }
 
 interface CustomerDetails {
@@ -151,4 +178,9 @@ export interface CreateCustomerThreadRequest {
     companyName: string;
     distributorCode: string;
   };
+}
+
+export interface CreateThread {
+  sellerWorkspaceId: string;
+  inviteIds: string[];
 }

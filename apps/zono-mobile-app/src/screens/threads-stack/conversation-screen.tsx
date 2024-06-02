@@ -4,7 +4,6 @@ import {
   ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
-  store,
   updateCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -15,7 +14,6 @@ import {
   MessageList,
   ZONOAPPROUTES,
   TopHeader,
-  WarningModal,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -28,10 +26,10 @@ export const ConversationScreen: React.FC = () => {
 
   const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
     delete: () => ref?.current?.onDeleteMessage(),
-    forward: () => ref?.current?.onForwardMessage()
+    forward: () => ref?.current?.onForwardMessage(),
   };
 
-  const channel = getCurrentChannel(store.getState());
+  const channel = useAppSelector(getCurrentChannel);
   const {
     channelName,
     customers = [],
@@ -64,9 +62,7 @@ export const ConversationScreen: React.FC = () => {
       <View
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         <TopHeader
@@ -79,10 +75,12 @@ export const ConversationScreen: React.FC = () => {
           }
         />
 
-        <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
+        <View style={[globalStyles.flex1]}>
           <MessageList onMessageActionPress={onMessageActionPress} />
         </View>
-        <MessageInput hidden={!canType} />
+        <View style={[globalStyles.topBorderR12]}>
+          <MessageInput hidden={!canType} />
+        </View>
       </View>
       <ConversationModalGroup ref={ref} />
     </>

@@ -17,10 +17,12 @@ import Popup from 'reactjs-popup';
 /* eslint-disable-next-line */
 export interface MessageOptionsMenuProps {
   handleFileChange: (val: FileUploadOutput[]) => void;
+  disabled?: boolean;
 }
 
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
+  disabled = false,
 }) => {
   const ref = useRef(null);
   const { theme } = React.useContext(ThemeContext);
@@ -102,10 +104,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   };
 
   let OPTIONS = [];
-  if (loggedInUser === 'distributor') {
+  if (disabled) {
+    OPTIONS = [MESSAGEOPTIONS['sendTemplate']];
+  } else if (loggedInUser === 'distributor') {
     OPTIONS = [MESSAGEOPTIONS['uploadMedia']];
-  }
-  if (!isChannelsPage) {
+  } else if (!isChannelsPage) {
     OPTIONS = Object.values(MESSAGEOPTIONS);
   } else {
     const requiredKeys = [

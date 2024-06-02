@@ -16,7 +16,7 @@ import {
 import { Strings } from '../../constants';
 import ForwardMessageBottomModal from '../forward-message/forward-message-bottom-modal';
 
-interface ConversationModalGroupProps { }
+interface ConversationModalGroupProps {}
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
@@ -24,7 +24,7 @@ export const ConversationModalGroup = forwardRef(
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const deleteMsg = useAppSelector(getDeleteMessage);
-    const forwardMessage =useAppSelector(getForwardMessage)
+    const forwardMessage = useAppSelector(getForwardMessage);
 
     const onDeleteSuccess = () => {
       dispatch(
@@ -73,7 +73,7 @@ export const ConversationModalGroup = forwardRef(
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
           closeModal={() => bottomSheetModalRef.current?.close()}
-          forwardMessage={forwardMessage}
+          envelope={forwardMessage}
         />
       </React.Fragment>
     );
