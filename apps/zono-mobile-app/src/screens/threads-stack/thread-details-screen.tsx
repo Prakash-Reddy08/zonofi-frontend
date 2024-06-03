@@ -22,6 +22,7 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   ChannelTypeEnum,
+  RemoveThreadAction,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
@@ -138,21 +139,19 @@ export const ThreadDetails: React.FC = () => {
     archiveChannelThreadResponse.isSuccess,
   ]);
 
-  console.log('channelRole------->', channelRole, type, isSalesRoleEnabled);
-
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
     typeOf: string
   ) => {
     setModalNum(1);
-    if (typeOf === 'customer') {
+    if (typeOf === RemoveThreadAction.CUSTOMER) {
       setSnapPoints(
         type === ChannelTypeEnum.CUSTOMERTHREAD
           ? snapPointsremove
           : snapPointsmember
       );
       setCustomerSelected(item as ChannelCustomer);
-    } else if (typeOf === 'teamMember') {
+    } else if (typeOf === RemoveThreadAction.MEMBER) {
       setSnapPoints(snapPointsmember);
       setMemberSelected(item as ChannelTeamMember);
     }
@@ -317,8 +316,10 @@ export const ThreadDetails: React.FC = () => {
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
     };
     let updatedPayload: AddChannelMemberRequest;
-    let role = isSalesRoleEnabled ? 'admin' : 'customeradmin';
-    if (type === 'MakeAdmin') {
+    let role = isSalesRoleEnabled
+      ? RemoveThreadAction.ADMIN
+      : RemoveThreadAction.CUSTOMERADMIN;
+    if (type === RemoveThreadAction.MAKEADMIN) {
       updatedPayload = {
         ...payload,
         members: [
@@ -431,7 +432,9 @@ export const ThreadDetails: React.FC = () => {
     return (
       <RemoveThreadBottomSheet
         title={
-          leaveType === 'main' ? Strings.LEAVE_THREAD : Strings.REMOVE_THREAD
+          leaveType === RemoveThreadAction.MAIN
+            ? Strings.LEAVE_THREAD
+            : Strings.REMOVE_THREAD
         }
         isloading={
           leaveChannelResponse?.isLoading ||
@@ -445,7 +448,7 @@ export const ThreadDetails: React.FC = () => {
         rightButtonText={Strings.REMOVE}
         onRightButtonPress={removeFromThreadPress}
         content={
-          leaveType === 'main' ? (
+          leaveType === RemoveThreadAction.MAIN ? (
             <Text
               style={[
                 globalStyles.ttHovesRegular16,
@@ -509,7 +512,7 @@ export const ThreadDetails: React.FC = () => {
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText="Thread Details" onGoBack={onGoBack} />
+      <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}

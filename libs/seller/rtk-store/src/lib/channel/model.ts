@@ -308,3 +308,12 @@ export enum ChannelTypeEnum {
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
 }
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  MEMBER = 'teamMember',
+}
