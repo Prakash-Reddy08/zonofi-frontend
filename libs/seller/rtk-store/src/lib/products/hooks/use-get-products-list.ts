@@ -2,6 +2,7 @@ import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import {
   getAppliedFilters,
+  getFilters,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
@@ -9,10 +10,11 @@ import {
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
-import {  useAppSelector } from '../../root';
+import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getUserData } from '../../auth';
+import { getSelectedChipCategory } from '../slice';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -34,7 +36,11 @@ export const useGetProductsList = ({
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const isSalesRoleEnabled =
     useAppSelector(getUserData).inviteUserType === 'Sales';
-    
+
+  const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
+
+  const selectedCategory = useAppSelector(getSelectedChipCategory);
+
   const getData = (
     filter: {
       inventoryFilter: string;
@@ -44,6 +50,7 @@ export const useGetProductsList = ({
       statusFilter: string;
       collectionIds: (string | number)[];
       skuCode: string;
+      categoryCodes: string[];
     },
     composition: string
   ) => {
@@ -58,6 +65,7 @@ export const useGetProductsList = ({
       },
       body: {
         searchKey: searchKey,
+        includeCategoryCodesList: true,
         includeFacets: true,
         includeDivisions: true,
         includeCfas: true,
@@ -69,7 +77,9 @@ export const useGetProductsList = ({
         ...filter,
       },
       dispatchFilter:
-        _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+        _.isEmpty(filter?.divisionIds) &&
+        _.isEmpty(filter?.cfaIds) &&
+        !Categories,
     });
   };
 
@@ -88,6 +98,7 @@ export const useGetProductsList = ({
         includeFacets: true,
         includeDivisions: true,
         includeCfas: true,
+        includeCategoryCodesList: true,
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
@@ -138,6 +149,12 @@ export const useGetProductsList = ({
         collectionIds: getSelectedIds(
           listInputItems[ListInputItemOptions.collections]
         ).map(String),
+        categoryCodes:
+          selectedCategory?.categoryCode === 'All'
+            ? []
+            : selectedCategory?.categoryCode
+            ? [selectedCategory?.categoryCode]
+            : [],
       };
       getData(filterResult, composition);
     } else {
@@ -150,6 +167,12 @@ export const useGetProductsList = ({
           statusFilter: '',
           collectionIds: [],
           skuCode: '',
+          categoryCodes:
+            selectedCategory?.categoryCode === 'All'
+              ? []
+              : selectedCategory?.categoryCode
+              ? [selectedCategory?.categoryCode]
+              : [],
         },
         composition
       );
@@ -178,11 +201,11 @@ export const useGetProductsList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters]);
+  }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
     getProducts();
-  }, [pageNo, appliedFilters]);
+  }, [pageNo, appliedFilters, selectedCategory]);
 
   useEffect(() => {
     if (

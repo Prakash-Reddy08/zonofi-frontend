@@ -2,7 +2,7 @@ import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { debounce } from 'lodash';
 import React, { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../constants';
@@ -48,6 +48,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     }, [])
   );
 
+  const onChangeTextHandler = debounce((text) => {
+    dispatch(updateSearchKey(text));
+    if (!_.isUndefined(onChangeText)) {
+      onChangeText(text);
+    }
+  }, 400);
+
   return (
     <>
       <View
@@ -84,13 +91,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               globalStyles.flex1,
               { color: colors['lightTheme'].black },
             ]}
-            onChangeText={(text) => {
-              dispatch(updateSearchKey(text));
-              if (!_.isUndefined(onChangeText)) {
-                onChangeText(text);
-              }
-            }}
-            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
+            onChangeText={onChangeTextHandler}
           />
           {crossIcon && value && (
             <TouchableOpacity

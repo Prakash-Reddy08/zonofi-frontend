@@ -30,7 +30,7 @@ const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: colors['lightTheme'].primary,
+    primary: colors['lightTheme'].black,
   },
 };
 
@@ -87,18 +87,18 @@ const App = () => {
 
   // useFreeRasp(config, actions);
 
-  useEffect(() => {
-    if (!__DEV__) {
-      if (
-        riskDetected ||
-        (global.Buffer && global.Buffer.from(fridaIndicator))
-      ) {
-        Alert.alert('ALERT', `Something went wrong!`, [
-          { text: 'Exit', onPress: () => RNExitApp.exitApp() },
-        ]);
-      }
-    }
-  }, [riskDetected, risk]);
+  // useEffect(() => {
+  //   if (!__DEV__) {
+  //     if (
+  //       riskDetected ||
+  //       (global.Buffer && global.Buffer.from(fridaIndicator))
+  //     ) {
+  //       Alert.alert('ALERT', `Something went wrong!`, [
+  //         { text: 'Exit', onPress: () => RNExitApp.exitApp() },
+  //       ]);
+  //     }
+  //   }
+  // }, [riskDetected, risk]);
 
   React.useEffect(() => {
     onAppBootstrap();

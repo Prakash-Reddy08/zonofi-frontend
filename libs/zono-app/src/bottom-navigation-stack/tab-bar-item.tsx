@@ -17,8 +17,8 @@ interface TabBarItemProps {
 }
 
 const Icons = {
-  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['HomeInActive'],
-  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZonoLogoSmall'],
+  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['ZonoLogoSmall'],
   [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
   [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
@@ -30,13 +30,15 @@ const Icons = {
 const getSvg = (routeName, isFocused) => {
   const inactiveIcons = {
     [ZONOAPPROUTES.HOME_SCREEN]: isFocused
-      ? SVGS['HomeInActive']
-      : SVGS['ZonoGrey'],
+      ? SVGS['ZonoLogoSmall']
+      : SVGS['ZonoLogoSmallGrey'],
     [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: isFocused
-      ? SVGS['HomeInActive']
-      : SVGS['ZonoGrey'],
+      ? SVGS['ZonoLogoSmall']
+      : SVGS['ZonoLogoSmallGrey'],
     [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
-    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: isFocused
+      ? SVGS['ZonoLogoSmall']
+      : SVGS['ZonoLogoSmallGrey'],
     [ZONOAPPROUTES.CUSTOMERS_SCREEN]: isFocused
       ? SVGS['CustomersBlack']
       : SVGS['Customers'],

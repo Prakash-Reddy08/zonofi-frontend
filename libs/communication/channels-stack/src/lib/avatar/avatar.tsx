@@ -2,12 +2,14 @@ import React from 'react';
 import { ThemeContext, colors, hash } from '@zonofi/shared';
 import MuiAvatar from '@mui/material/Avatar';
 
+
 interface IAvatar {
-  title: string;
+  title?: string;
   size?: number | string;
+  icon?: React.JSX.Element;
 }
 
-export const Avatar: React.FC<IAvatar> = ({ title, size = 32 }) => {
+export const Avatar: React.FC<IAvatar> = ({ title, size = 32 ,icon}) => {
   const { theme } = React.useContext(ThemeContext);
   const backGrounds = [
     colors.lightGoldenrodYellow.color,
@@ -25,7 +27,7 @@ export const Avatar: React.FC<IAvatar> = ({ title, size = 32 }) => {
 
   const bgColor = backGrounds[hash(title, backGrounds.length)];
   return (
-    <MuiAvatar sx={{ bgcolor: bgColor, width: size, height: size }}>
+    <MuiAvatar sx={{ bgcolor: bgColor, width: size, height: size }} style={{ pointerEvents:'none',}}>
       <div
         style={{
           ...theme.fontConfig.semiBold,
@@ -33,7 +35,7 @@ export const Avatar: React.FC<IAvatar> = ({ title, size = 32 }) => {
           fontSize: 12,
         }}
       >
-        {title.slice(0, 2).toLocaleUpperCase()}
+        {title ? title.slice(0, 2).toLocaleUpperCase() : icon}
       </div>
     </MuiAvatar>
   );

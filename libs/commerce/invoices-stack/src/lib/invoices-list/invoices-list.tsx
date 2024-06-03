@@ -5,18 +5,17 @@ import React, {
   SetStateAction,
   useRef,
 } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
+import { TouchableOpacity, View, Text, Image } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   colors,
   fontConfig,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice } from '@zonofi/seller-rtk-store';
+import { Invoice, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
@@ -338,7 +337,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );

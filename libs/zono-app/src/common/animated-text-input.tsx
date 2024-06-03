@@ -7,6 +7,7 @@ import {
   View,
   ViewStyle,
   Platform,
+  ColorValue,
 } from 'react-native';
 import Animated, {
   Easing,

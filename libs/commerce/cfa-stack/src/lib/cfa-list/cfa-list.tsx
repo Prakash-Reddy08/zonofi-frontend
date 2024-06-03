@@ -1,10 +1,14 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Location, UpdateProps } from '@zonofi/seller-rtk-store';
+import {
+  Location,
+  UpdateProps,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
@@ -137,7 +141,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   return (

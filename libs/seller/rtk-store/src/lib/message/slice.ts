@@ -17,6 +17,8 @@ export interface MsgState {
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
+  deleteMessage?: MessageEnvelope;
+  forwardMessage?: MessageEnvelope;
 }
 
 export const initialMsgState: MsgState = {
@@ -36,6 +38,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+  forwardMessage: undefined,
 };
 
 export const msgSlice = createSlice({
@@ -152,16 +155,15 @@ export const msgSlice = createSlice({
         }
       });
 
-      const threadTypes = ['TH', 'C'];
-
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
           (_.isUndefined(x.type) ||
-            ![...threadTypes, 'zo.ai'].includes(x.type)) &&
+            x.type !== 'zo.ai' ||
+            !x.type?.includes('TH')) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => threadTypes.includes(x.type) && x.count > 0
+        (x) => x.type?.includes('TH') && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;
@@ -188,6 +190,18 @@ export const msgSlice = createSlice({
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
     },
+    updateDeleteMessage(
+      state,
+      action: PayloadAction<MessageEnvelope | undefined>
+    ) {
+      state.deleteMessage = action.payload;
+    },
+    updateForwardMessage(
+      state,
+      action: PayloadAction<MessageEnvelope | undefined>
+    ) {
+      state.forwardMessage = action.payload;
+    },
   },
 });
 
@@ -204,6 +218,8 @@ export const {
   updateChatActionDrawer,
   updateScrollToBottom,
   closeChatActionDrawer,
+  updateDeleteMessage,
+  updateForwardMessage,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -265,4 +281,14 @@ export const getChatActionDrawer = createSelector(
 export const getIsScrollToBottom = createSelector(
   getMsgSliceState,
   (state) => state.scrollToBottom
+);
+
+export const getDeleteMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.deleteMessage
+);
+
+export const getForwardMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.forwardMessage
 );

@@ -2,7 +2,6 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { LoginOnBehalfModal } from '@zonofi/support';
 import RemoteApp from 'support-web-app/Module';
 
 const SupportWebApp: React.FC = () => {
@@ -24,9 +23,6 @@ const SupportWebApp: React.FC = () => {
           </View>
         }
       >
-        <div style={{ display: 'none' }}>
-          <LoginOnBehalfModal />
-        </div>
         <RemoteApp />
       </Suspense>
     </LinearGradient>

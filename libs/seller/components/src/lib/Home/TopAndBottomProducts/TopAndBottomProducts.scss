@@ -1,0 +1,22 @@
+.top-and-bottom-customers-root {
+  display: flex;
+  gap: 20px;
+}
+
+.top-customer-chart-skeleton {
+  display: flex;
+  flex: 1;
+}
+
+.bottom-customer-chart-skeleton {
+  display: flex;
+  flex: 1;
+}
+
+.top-and-bottom-customers-no-data-table {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  min-height: 250px;
+}

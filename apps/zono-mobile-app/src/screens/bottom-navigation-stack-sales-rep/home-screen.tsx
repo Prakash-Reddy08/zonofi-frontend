@@ -6,6 +6,7 @@ import {
   FeedsModal,
   MetricsCard,
   SalesLeaderBoard,
+  TeamInviteWelcomeModal,
   TopHeader,
   colors,
   getFormattedName,
@@ -14,11 +15,13 @@ import {
 import { DrawerActions } from '@react-navigation/native';
 import {
   EntityType,
+  dispatch,
   getUserData,
   getWorkspace,
   store,
+  updateUser,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const SalesRepHomeScreen: React.FC<
@@ -34,6 +37,25 @@ export const SalesRepHomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const snapPoints = React.useMemo(() => ['60%'], []);
+
+  useEffect(() => {
+    if (userData?.newUser) {
+      teamInviteWecomeRef.current?.present();
+    }
+  }, [userData]);
+
+  const onOkayPress = () => {
+    dispatch(
+      updateUser({
+        ...userData,
+        newUser: false,
+      })
+    );
+    teamInviteWecomeRef.current?.close();
+  };
 
   return (
     <View
@@ -80,6 +102,13 @@ export const SalesRepHomeScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+      />
+      <TeamInviteWelcomeModal
+        ref={teamInviteWecomeRef}
+        userName={userName}
+        snapPoints={snapPoints}
+        workspaceName={getFormattedName(workspace?.spaceName || '')}
+        onOkayPress={onOkayPress}
       />
     </View>
   );

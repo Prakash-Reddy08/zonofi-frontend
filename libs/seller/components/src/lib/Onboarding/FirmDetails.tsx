@@ -5,8 +5,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../AlertMessage';
-import { imageTitle, isWeb } from '@zonofi/shared';
+import { imageTitle } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 

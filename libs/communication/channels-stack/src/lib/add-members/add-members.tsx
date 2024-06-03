@@ -20,14 +20,14 @@ import {
   useLazyGetCustomerListSearchQuery,
   getConfigByTableKey,
   useGetLoggedInUserType,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChannelTypeEnum,
-  ListInputItemOptions,
   RadioButton,
   TableSkeleton,
   ThemeContext,
-  getSelectedFilterIds,
   globalStyles,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -366,13 +366,16 @@ export const AddMembers: React.FC<AddMembersProps> = ({
 
   const requiredOptions = useMemo(
     () =>
-      OPTIONS.filter(
-        (item) =>
-          !(
-            loggedInUser === 'distributor' ||
-            channel.type === ChannelTypeEnum.CUSTOMERTHREAD
-          ) && item.value === 'customers'
-      ),
+      OPTIONS.filter((item) => {
+        if (
+          (loggedInUser === 'distributor' ||
+            channel.type === ChannelTypeEnum.CUSTOMERTHREAD) &&
+          item.value === 'customers'
+        ) {
+          return false;
+        }
+        return true;
+      }),
     []
   );
 

@@ -30,7 +30,7 @@ import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const { publishMessage, publishBotMessage } = usePublishMessage();
   const conversationRef = useRef<HTMLDivElement>(null);
   const zoeyCurrentScreen = useAppSelector(getZoeyActiveScreen);
   const newMessageSent = useAppSelector(getIsScrollToBottom);
@@ -164,7 +164,7 @@ export const ZoeyConversation: React.FC = () => {
           <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
         );
       case 'pendingSubmittedOrders':
-        return <PendingSubmittedOrders onPublishMessage={onPublishMessage} />;
+        return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':
         return <PendingDraftOrders />;
       default:

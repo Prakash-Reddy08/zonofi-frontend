@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState, useMemo, useRef } from 'react';
 import {
   LinearGradientCard,
   ThemeContext,
-  getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
@@ -13,12 +12,13 @@ import {
   colors,
   SHARED_SVGS,
   getConfigValue,
-  ListInputItemOptions,
   OrderStatusEnum,
   CustomSvg,
-  TableKey,
 } from '@zonofi/shared';
 import {
+  TableKey,
+  getSelectedFilterIds,
+  ListInputItemOptions,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   dispatch,
@@ -45,6 +45,7 @@ import {
   useUpdateOrderMutation,
   useNotifyToBuyerMutation,
   useGetLoggedInUserType,
+  DiscountType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -366,7 +367,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.AcceptTick }}
+                source={{ uri: SVGS.AcceptTickPath }}
                 style={{
                   height: 100,
                   width: 100,
@@ -610,7 +611,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (searchKey.length !== 0) {
+    if (searchKey.length !== 0 && !isOpenAddProduct) {
       let searchTerm = searchKey?.toLowerCase();
       setFilteredData(
         response?.data?.lines?.filter((item) => {
@@ -698,6 +699,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType: DiscountType;
   }) => {
     setEditingLineId(updatedLineData?.poFileLineId);
     let lines: UpdatedLine = {
@@ -705,6 +708,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       productVariantId: updatedLineData?.productVariantId,
       orderLineId: updatedLineData?.orderLineId,
       poFileLineId: updatedLineData?.poFileLineId,
+      discount: updatedLineData?.discount,
+      discountType: updatedLineData?.discountType,
     };
     if (updatedLineData?.price) {
       lines = {
@@ -853,6 +858,30 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 editingLineId === line?.poFileLineId ||
                 editingLineId === line?.productVariantId?.toString()
               ) {
+                return {
+                  ...updatedLine,
+                  listPrice: updatedLine?.listPrice?.toString(),
+                  status: line?.status,
+                  packSize: updatedLine?.productVariant?.packSize,
+                  productVariantId: updatedLine?.productVariant?.id,
+                  uploadedProductName: line?.uploadedProductName,
+                  uploadedQty: line?.uploadedQty,
+                  quantity: updatedLine2?.quantity,
+                };
+              }
+              return line;
+            }) || []),
+          ]);
+        } else if (
+          replacingLine &&
+          filteredData?.find(
+            (line) => line?.poFileLineId === replacingLine?.poFileLineId
+          )
+        ) {
+          // Replace case
+          setFilteredData([
+            ...(filteredData?.map((line) => {
+              if (line?.poFileLineId === replacingLine?.poFileLineId) {
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice?.toString(),
@@ -1333,6 +1362,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               productVariantId: updatedLineData?.productVariantId,
               orderLineId: updatedLineData?.orderLineId,
               poFileLineId: updatedLineData?.poFileLineId,
+              discountType: updatedLineData?.discountType,
             });
           }
           if (actionType === 'deleteLine') {

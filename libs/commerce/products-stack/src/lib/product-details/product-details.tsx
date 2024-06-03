@@ -12,6 +12,7 @@ import {
   Switch,
   getConfigValue,
   Environment,
+  getTagItem,
 } from '@zonofi/shared';
 import { DetailsSection } from '@zonofi/commerce-common';
 import {
@@ -23,6 +24,8 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getFormattedAmount } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
+import { margin, positions } from '@mui/system';
 
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
@@ -184,8 +187,109 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               }
             />
             <DetailsItem
-              heading={'Category'}
-              value={productDetails?.categoryName} 
+              heading={'Categories'}
+              list={
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      height: 'auto',
+                      flexWrap: 'wrap',
+                      width: 'auto',
+                    }}
+                  >
+                    {productDetails?.categories
+                      ?.slice(0, 2)
+                      .map((item) =>
+                        getTagItem(
+                          item.categoryName,
+                          25,
+                          theme?.enableEdit,
+                          false,
+                          () => null
+                        )
+                      )}
+                  </View>
+                  {productDetails?.categories?.length > 2 && (
+                    <Hoverable>
+                      {({ hovered }) => (
+                        <CustomPopUp
+                          icon={
+                            <View
+                              style={[
+                                {
+                                  borderRadius: 4,
+                                  marginLeft: 6,
+                                  borderWidth: 1,
+                                  borderColor: 'transparent',
+                                  width: 30,
+                                  height: 20,
+                                  flexDirection: 'row',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                },
+                                hovered && {
+                                  ...theme.filterButton.selected,
+                                },
+                              ]}
+                            >
+                              <p
+                                style={{
+                                  fontSize: 14,
+                                  color: theme.text.primary,
+                                  fontFamily:
+                                    theme.fontConfig.regular.fontFamily,
+                                  padding: 0,
+                                  margin: 0,
+                                  marginBottom: 3,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {`+ ${productDetails?.categories?.length - 2}`}
+                              </p>
+                            </View>
+                          }
+                          iconStyles={{
+                            width: 100,
+                          }}
+                          event="hover"
+                          arrow={true}
+                          color={theme.primary}
+                          position={['bottom center', 'bottom left']}
+                          content={
+                            <View
+                              style={[
+                                styles.popupContainer,
+                                {
+                                  width: 200,
+                                  height: 100,
+                                  flexDirection: 'row',
+                                  flexWrap: 'wrap',
+                                  overflow: 'scroll',
+                                  zIndex: 999995454545,
+                                },
+                              ]}
+                            >
+                              {productDetails?.categories
+                                ?.slice(2, productDetails?.categories?.length)
+                                .map((item) =>
+                                  getTagItem(
+                                    item.categoryName,
+                                    25,
+                                    theme?.enableEdit,
+                                    false,
+                                    () => null
+                                  )
+                                )}
+                            </View>
+                          }
+                        />
+                      )}
+                    </Hoverable>
+                  )}
+                </View>
+              }
+              // value={productDetails?.categoryName}
             />
           </View>
         </View>
@@ -458,6 +562,21 @@ const styles = EStyleSheet.create({
     marginTop: '1%',
     marginBottom: '2%',
     marginHorizontal: '2%',
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    position: 'absolute',
+    minWidth: 100,
+    top: 10,
+    left: -230,
   },
 });
 export default ProductDetails;

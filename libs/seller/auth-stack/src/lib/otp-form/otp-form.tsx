@@ -45,6 +45,8 @@ import {
   updateLoginTime,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetUserPermissionsQuery,
+  useLazyGetAllAssignedCustomersQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -106,6 +108,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useGetMappedWorkspacesForSupportUserMutation();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
+  const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
+    useLazyGetAllAssignedCustomersQuery();
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -160,7 +166,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       } else {
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
-          dispatch(updateUserRoles(verifyUserResponse?.data?.workspaceRoles));
+          dispatch(
+            updateUserRoles(verifyUserResponse?.data?.workspaceRoles ?? [])
+          );
         dispatch(updateLoginTime(moment().valueOf()));
 
         if (mfaStatus) {
@@ -188,7 +196,17 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions();
+            getUserPermissions()?.then((res) => {
+              fetchWorkspaces();
+            });
+          }
+          if (loggedInUserType === 'sales') {
+            getAllAssignedCustomers({
+              teamMemberId: verifyUserResponse?.data?.inviteId || '',
+              workspaceId: verifyUserResponse?.data?.workspaceId || '',
+            })?.then((res) => {
+              fetchWorkspaces();
+            });
           } else {
             fetchWorkspaces();
           }
@@ -380,12 +398,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setOtp(emailOtpFromStore);
     }
   }, [otpFromStore, emailOtpFromStore]);
-
-  useEffect(() => {
-    if (getUserPermissionsResponse?.isSuccess) {
-      fetchWorkspaces();
-    }
-  }, [getUserPermissionsResponse]);
 
   const isBtnDisabled = useMemo(() => {
     return (

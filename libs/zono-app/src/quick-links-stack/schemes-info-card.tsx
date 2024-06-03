@@ -56,6 +56,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   };
   return (
     <ThreeVerticalSectionsCard
+      containerStyles={[globalStyles.mV6]}
       border={true}
       onPress={() => onPress(schemeItem?.id)}
       firstSection={

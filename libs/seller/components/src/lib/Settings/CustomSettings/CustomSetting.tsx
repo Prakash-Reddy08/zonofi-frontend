@@ -6,7 +6,8 @@ import { useTheme, Button } from 'react-native-paper';
 import { CheckBox } from '../../Icons';
 import { CheckBoxGreen } from '../../Icons';
 import { Email } from '../../Icons';
-import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;

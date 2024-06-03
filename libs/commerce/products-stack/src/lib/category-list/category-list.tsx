@@ -12,17 +12,17 @@ import {
   dispatch,
   updateListInputItem,
   updateAppliedFilters,
+  ListInputItemOptions,
+  ColumnConfig,
+  ColumnKey,
   CategoryFilterItem,
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Button,
-  ColumnConfig,
-  ColumnKey,
   CustomPopUp,
   CustomSvg,
-  ListInputItemOptions,
   ThemeContext,
   colors,
   fontConfig,
@@ -133,6 +133,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
+
 
   React.useEffect(() => {
     setOpenWarningModal(false);

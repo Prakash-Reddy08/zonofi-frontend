@@ -1,10 +1,14 @@
-import { Division, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import {
-  AllInclusiveTable,
+  Division,
+  useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
+} from '@zonofi/seller-rtk-store';
+import {
+  AllInclusiveTable,
   CustomSvg,
   Environment,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   getConfigValue,
@@ -12,7 +16,6 @@ import {
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ActivityIndicator } from 'react-native-paper';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 
@@ -44,7 +47,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;

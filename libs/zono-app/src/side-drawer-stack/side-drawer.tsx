@@ -147,7 +147,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 globalStyles.ttHovesDemiBold20,
                 globalStyles.pV2,
                 globalStyles.lineHeight20,
-                { color: '#091E42', maxWidth: ACTUAL_WIDTH * 0.6 },
+                { color: colors['lightTheme'].primaryTextBlack, maxWidth: ACTUAL_WIDTH * 0.6 },
               ]}
             >
               {getFormattedName(user?.firstName)}

@@ -2,25 +2,25 @@ import { StatusBar, Text, View, Animated as RNAnimated } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
   Strings,
   Toast,
   colors,
-  getSelectedFilterIds,
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
   ZONOAPPROUTES,
   TopHeader,
-  MoreOptionsPopup,
+  MoreOptionTootlip,
+  SVGS,
 } from '@zonofi/zono-app';
 import React, { useCallback } from 'react';
 import _ from 'lodash';
 import {
   clearAppliedFilter,
   dispatch,
+  getSelectedFilterIds,
   getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -28,6 +28,7 @@ import {
   useAppSelector,
   useGetOrderDetailsMutation,
   updateReOrderProductList,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
@@ -88,6 +89,24 @@ export const OrderDetailsScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
+  const moreOptionActionItems = [
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        showInvoiceDownloadModal();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+    {
+      text: Strings.ORDER_STATUS,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        handlePresentModalPress();
+      },
+      icon: <SVGS.OrderStatus />,
+    },
+  ];
 
   React.useEffect(() => {
     const selectedScheme = getSelectedFilterIds(
@@ -241,21 +260,6 @@ export const OrderDetailsScreen: React.FC<
           }}
         />
       </View>
-      {moreOptionsOpen && (
-        <MoreOptionsPopup
-          screen="orderDetails"
-          onOrderStatusClick={handlePresentModalPress}
-          onDownloadClick={showInvoiceDownloadModal}
-          backDropStyles={{ backgroundColor: 'transparent' }}
-          handleClickBackdrop={() => setMoreOptionsOpen(!moreOptionsOpen)}
-          containerStyles={{
-            alignSelf: 'flex-end',
-            top: 60,
-            width: SCREEN_WIDTH * 0.5,
-            right: SCREEN_WIDTH * 0.03,
-          }}
-        />
-      )}
       <OrderDetailsModalGroup
         ref={orderDetailsModalGroupRef}
         variant="order"
@@ -292,6 +296,13 @@ export const OrderDetailsScreen: React.FC<
             linePrice={item?.linePrice}
           />
         )}
+      />
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
       <Toast />
     </React.Fragment>

@@ -12,7 +12,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
 import { DropDownOptions } from '../types';
 import { Text } from 'react-native';
-import { isWeb } from '../helpers';
+import { isWeb } from '@zonofi/common';
 import _, { min } from 'lodash';
 import { Modal } from 'react-bootstrap';
 

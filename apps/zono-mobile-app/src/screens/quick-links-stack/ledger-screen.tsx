@@ -1,10 +1,4 @@
-import {
-  SafeAreaView,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -20,11 +14,9 @@ import {
   ComingSoonPlaceholder,
   AppName,
   TopHeader,
-  MoreOptionsPopup,
   SVGS,
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
   DateRangeButton,
+  MoreOptionTootlip,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
@@ -69,23 +61,16 @@ export const LedgerScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
-
-  if (UltimateConfig.APP === AppName.PHARMCONNECT) {
-    return (
-      <SafeAreaView
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].tertiary },
-        ]}
-      >
-        <ActionsHeader
-          title={Strings.LEDGER}
-          goBack={() => navigation.goBack()}
-        />
-        <ComingSoonPlaceholder featureName={Strings.LEDGER} />
-      </SafeAreaView>
-    );
-  }
+  const moreOptionActionItems = [
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMenuOptions(false);
+        showDownloadModal();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+  ];
 
   return (
     <SafeAreaView
@@ -146,20 +131,6 @@ export const LedgerScreen: React.FC<
       </View>
       <LedgerView dateRange={dateRange} />
       <LedgerScreenModalGroup ref={ref} dateRange={dateRange} />
-      {menuOptions && (
-        <MoreOptionsPopup
-          screen="ledgerDetails"
-          onDownloadClick={showDownloadModal}
-          backDropStyles={{ backgroundColor: 'transparent' }}
-          handleClickBackdrop={() => setMenuOptions(!menuOptions)}
-          containerStyles={{
-            alignSelf: 'flex-end',
-            top: 60,
-            width: ACTUAL_WIDTH * 0.5,
-            right: ACTUAL_WIDTH * 0.03,
-          }}
-        />
-      )}
       <DatePickerModal
         locale="en"
         mode="range"
@@ -168,7 +139,14 @@ export const LedgerScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
+      />
+      <MoreOptionTootlip
+        showToolTip={menuOptions}
+        onClose={() => {
+          setMenuOptions(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
       <Toast />
     </SafeAreaView>

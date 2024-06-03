@@ -3,12 +3,13 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   OrderStatusTags,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
@@ -169,7 +170,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

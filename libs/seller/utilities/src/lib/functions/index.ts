@@ -1,5 +1,4 @@
 export * from './notification';
-export * from './media-operations';
 export * from './shift-cases';
 export * from './table-config-selector';
 export * from './get-connected-pod';

@@ -31,7 +31,25 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
     return sub;
   };
   return (
-    <View style={[globalStyles.flexRowAlFlexStartJcStart, globalStyles.pH24]}>
+    <View
+      style={[
+        globalStyles.flexRowAlFlexStartJcStart,
+        globalStyles.p8,
+        globalStyles.mH10,
+        globalStyles.borderRd10,
+        {
+          backgroundColor: colors['lightTheme'].white,
+
+          // iOS shadow properties
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 5 },
+          shadowOpacity: 0.1,
+          shadowRadius: 3,
+          // Android shadow properties
+          elevation: 5,
+        },
+      ]}
+    >
       <View
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
       >
@@ -75,7 +93,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {moment(item.date).format(Strings.DAY_AND_TIME_DATE_FORMAT)}
+          {moment(item.date).format(Strings.TIME_FORMAT)}
         </Text>
       </View>
     </View>

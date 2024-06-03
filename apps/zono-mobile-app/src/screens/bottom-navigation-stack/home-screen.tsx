@@ -38,13 +38,18 @@ import {
 } from '@zonofi/zono-app';
 import {
   EntityType,
+  dispatch,
   getBottomTabBarHeight,
   getCampaigns,
+  getDefaultCategory,
   getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
   getVisitedCustomers,
   store,
+  updateCategoriesChipList,
+  updateSelectedChipCategory,
+  updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -52,6 +57,7 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { camelCase, startCase } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
@@ -92,6 +98,8 @@ export const HomeScreen: React.FC<
   const { goToNth } = useCopilot();
   const allCampaigns = getCampaigns(store.getState());
 
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
+
   const filteredCampaigns = React.useMemo(
     () =>
       allCampaigns.filter(
@@ -101,6 +109,12 @@ export const HomeScreen: React.FC<
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
+
+  useFocusEffect(() => {
+    dispatch(updateCategoriesChipList([]));
+    dispatch(updateSubCategoriesChipList([]));
+    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
+  });
 
   React.useEffect(() => {
     getData();
@@ -244,16 +258,13 @@ export const HomeScreen: React.FC<
         }
       />
       <ScrollView>
-        <LinearGradient
-          colors={Object.values(
-            colors['lightTheme'].homeScreen.backgroundGradient
-          )}
+        <View
+          style={[{ backgroundColor: colors['lightTheme'].blueGray }]}
           onLayout={() => {
             if (!guidedTourComplete) {
               goToNth(2);
             }
           }}
-          locations={[0, 0.4]}
         >
           {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
@@ -302,7 +313,7 @@ export const HomeScreen: React.FC<
               globalStyles.flexRow,
               globalStyles.mH12,
               globalStyles.mT12,
-              globalStyles.mB4,
+              globalStyles.mB15,
               globalStyles.borderRd8,
               {
                 backgroundColor: colors['lightTheme'].white,
@@ -433,7 +444,7 @@ export const HomeScreen: React.FC<
             type={CheckinModalType.HOME_SCREEN}
             ref={checkinBottomSheetModalRef}
           />
-        </LinearGradient>
+        </View>
       </ScrollView>
     </View>
   );

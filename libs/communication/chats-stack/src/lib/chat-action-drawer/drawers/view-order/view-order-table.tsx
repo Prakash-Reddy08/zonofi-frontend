@@ -2,7 +2,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   LoadingSpinner,
   SHARED_SVGS,
   Theme,
@@ -14,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType, ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewOrderTableProps {
@@ -109,6 +108,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   // };
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
+    const hasMoreThanOneItem = data.length > 1;
     return data
       ?.map((item, index) => {
         // const isEdit = true;
@@ -359,29 +359,31 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                       <span className="comms-font-size-small">Replace</span>
                     </div>
                   )}
-                  <div
-                    style={{
-                      padding: 8,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      gap: 10,
-                      alignItems: 'center',
-                      ...theme.fontConfig.regular,
-                    }}
-                    onClick={() => {
-                      setEditLineId(
-                        item?.productVariantId || item?.poFileLineId || ''
-                      );
-                      onDelete();
-                    }}
-                  >
-                    <COMMS_SVGS.DeleteIcon
-                      color="#EA0500"
-                      width={24}
-                      height={24}
-                    />
-                    <span className="comms-font-size-small">Delete</span>
-                  </div>
+                  {hasMoreThanOneItem && (
+                    <div
+                      style={{
+                        padding: 8,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        ...theme.fontConfig.regular,
+                      }}
+                      onClick={() => {
+                        setEditLineId(
+                          item?.productVariantId || item?.poFileLineId || ''
+                        );
+                        onDelete();
+                      }}
+                    >
+                      <COMMS_SVGS.DeleteIcon
+                        color="#EA0500"
+                        width={24}
+                        height={24}
+                      />
+                      <span className="comms-font-size-small">Delete</span>
+                    </div>
+                  )}
                 </div>
               </Popup>
             ) : (

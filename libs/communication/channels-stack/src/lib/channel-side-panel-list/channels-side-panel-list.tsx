@@ -19,16 +19,18 @@ import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
 import { useGetNestedChannelList } from '@zonofi/comms-helpers';
-import { ChannelItem } from './channel-item';
+import { ChannelItem, ChannelItemProps } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
+import { WhatsAppChannel } from './whatsapp-channel';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
-  setSelectedFolderIdForCreateChannel: (val: string) => void;
+  setSelectedFolderIdForCreateChannel: (val?: string) => void;
   setCreateChannelModalOpen: (val: boolean) => void;
   setCreateSubFolderModalOpen: (val: boolean) => void;
   addChannelMembersModalOpen: (isCreate: boolean) => void;
+  onSyncWhatsAppGroups: () => void;
 }
 
 export type SelectedFolderType = {
@@ -108,6 +110,29 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
+  const channelItemProps: ChannelItemProps = {
+    ...props,
+    selectedFolderData,
+    rightClickPopoverOpen,
+    selectedChannelData,
+    setRightClickPopoverOpen,
+    setSelectedFolderData,
+    setSelectedChannelData,
+    setRenameFolderModalOpen,
+    setWarningModalOpen,
+    setRenameSubfolderOpen,
+    setRenameChannelModalOpen,
+    setSelectedMoveFolderId,
+    setMoveFolderModalOpen,
+    setMoveChannelModalOpen,
+    listItem: {
+      isFolder: false,
+      id: '',
+      name: '',
+      isRoot: false,
+    },
+  };
+
   return (
     <div
       style={{
@@ -162,6 +187,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
+        {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
+          <WhatsAppChannel
+            {...channelItemProps}
+            onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
+          />
+        ) : null}
         <Collapse
           in={!collapseChannel}
           timeout="auto"
@@ -182,22 +213,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               })
             : nestedChannelsList?.map((chnl) => (
                 <ChannelItem
-                  {...props}
+                  {...channelItemProps}
                   listItem={chnl}
                   key={chnl.id}
-                  selectedFolderData={selectedFolderData}
-                  rightClickPopoverOpen={rightClickPopoverOpen}
-                  selectedChannelData={selectedChannelData}
-                  setRightClickPopoverOpen={setRightClickPopoverOpen}
-                  setSelectedFolderData={setSelectedFolderData}
-                  setSelectedChannelData={setSelectedChannelData}
-                  setRenameFolderModalOpen={setRenameFolderModalOpen}
-                  setWarningModalOpen={setWarningModalOpen}
-                  setRenameSubfolderOpen={setRenameSubfolderOpen}
-                  setRenameChannelModalOpen={setRenameChannelModalOpen}
-                  setSelectedMoveFolderId={setSelectedMoveFolderId}
-                  setMoveFolderModalOpen={setMoveFolderModalOpen}
-                  setMoveChannelModalOpen={setMoveChannelModalOpen}
                 />
               ))}
         </Collapse>

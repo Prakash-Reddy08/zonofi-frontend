@@ -1,11 +1,11 @@
 import Pubnub from 'pubnub';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { ChannelMetadata, ChannelTypeEnum } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import { isArray, isUndefined } from 'lodash';
 
 export const useGetAllChannelsMetaData = (
   pubnub: Pubnub,
-  workspaceId?: string
+  workspaceId?: string | string[]
 ) => {
   const [channelMetadata, setChannelMetadata] = useState<
     Record<string, ChannelMetadata>
@@ -15,12 +15,16 @@ export const useGetAllChannelsMetaData = (
 
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
-    const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
-    const filterType = `channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
+    const filterId = workspaceId
+      ? !isArray(workspaceId)
+        ? `custom.sid == "${workspaceId}"`
+        : workspaceId.map((wId) => `custom.sid == "${wId}"`).join(' || ')
+      : '';
+    const filterType = `channel.custom.type == "groupthread" || channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
 
     const filter =
       filterId && filterType
-        ? `${filterId} && (${filterType})`
+        ? `(${filterId}) && (${filterType})`
         : filterId || filterType;
 
     while (hasNextPage) {
@@ -48,12 +52,14 @@ export const useGetAllChannelsMetaData = (
                   channelCustom['latestMessageTimeToken'] =
                     new Date(channel?.updated).getTime().toString() + '0000';
                 }
-                if (_.isUndefined(channelCustom['isActive'])) {
+                if (isUndefined(channelCustom['isActive'])) {
                   channelCustom['isActive'] = true;
                 }
                 const type =
                   channelCustom['title'] === 'zo.ai'
                     ? ChannelTypeEnum.ZOAI
+                    : channelCustom['type'] === 'groupthread'
+                    ? ChannelTypeEnum.GROUPTHREAD
                     : channelCustom['type'] === 'issuethread'
                     ? ChannelTypeEnum.ISSUETHREAD
                     : channelCustom['type'] === 'customerthread'
@@ -82,6 +88,7 @@ export const useGetAllChannelsMetaData = (
                   latestWaMessageTimeToken: channelCustom[
                     'latestWaMessageTimeToken'
                   ] as string,
+                  sellerWorkspaceId: (item?.custom?.['sid'] as string) || '',
                 };
               }
             });

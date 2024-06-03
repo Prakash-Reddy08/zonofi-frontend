@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 const MOBILE_DIGITS = 10;

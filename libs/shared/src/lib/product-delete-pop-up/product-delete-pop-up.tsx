@@ -2,7 +2,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
-import CustomSvg from '../custom-svg/custom-svg';
+import { CustomSvg } from '../custom-svg/custom-svg';
 
 interface ProductDeletePopUpProps {
   handleClick: React.Dispatch<React.SetStateAction<boolean>>;

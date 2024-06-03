@@ -2,16 +2,19 @@ import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ThemeContext,
   OrderStatusTags,
   ProductQuantityInfo,
+  CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { TouchableOpacity, View, Image, Text } from 'react-native';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
@@ -56,7 +59,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 
@@ -196,8 +199,11 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                   )
                 }
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </TouchableOpacity>
             )}

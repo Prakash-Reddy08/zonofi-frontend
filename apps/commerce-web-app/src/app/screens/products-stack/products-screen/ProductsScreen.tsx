@@ -10,15 +10,15 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  ColumnConfig,
-  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  ColumnConfig,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getSelectedFilterIds,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -139,6 +139,7 @@ export const ProductsScreen: React.FC = () => {
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  // const filterInputs = useAppSelector(getFilters);
 
 
   const columnConfig = useMemo(() => {
@@ -595,7 +596,7 @@ export const ProductsScreen: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
-                {/* <Hoverable>
+                <Hoverable>
                   {({ hovered }) => (
                     <Pressable
                       style={{
@@ -636,7 +637,7 @@ export const ProductsScreen: React.FC = () => {
                       </View>
                     </Pressable>
                   )}
-                </Hoverable> */}
+                </Hoverable>
               </View>
             }
           />

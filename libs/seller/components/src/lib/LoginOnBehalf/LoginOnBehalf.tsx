@@ -6,7 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../AlertMessage';
 import Header from './Header';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import {
   clearSession,
   dispatch,
@@ -18,6 +18,7 @@ import {
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;

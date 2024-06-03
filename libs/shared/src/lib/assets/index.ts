@@ -16,17 +16,17 @@ import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
 import SidebarSettingsIcon from './svgs/sidebar-settings-icon.svg';
 import SidebarHomeIcon from './svgs/sidebar-home-icon.svg';
-import sidebarHomeIcon from './svgs/sidebar-apps-and-content-icon.svg';
-import sidebarGstPortalIcon from './svgs/sidebar-gst-portal-icon.svg';
-import sidebarImportIcon from './svgs/sidebar-import-icon.svg';
-import sidebarMyAccountIcon from './svgs/sidebar-my-account-icon.svg';
-import sidebarNotificationIcon from './svgs/sidebar-notification-icon.svg';
-import sidebarPaymentsIcon from './svgs/sidebar-payments-icon.svg';
-import sidebarTeamIcon from './svgs/sidebar-team-icon.svg';
-import sidebarAppsAndConcentIcon from './svgs/sidebar-apps-and-content-icon.svg';
-import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
-import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg';
-import sidebarHomeActiveIcon from './svgs/sidebar-home-active-icon.svg';
+import { ReactComponent as sidebarHomeIcon } from './svgs/sidebar-apps-and-content-icon.svg';
+import { ReactComponent as sidebarGstPortalIcon } from './svgs/sidebar-gst-portal-icon.svg';
+import { ReactComponent as sidebarImportIcon } from './svgs/sidebar-import-icon.svg';
+import { ReactComponent as sidebarMyAccountIcon } from './svgs/sidebar-my-account-icon.svg';
+import { ReactComponent as sidebarNotificationIcon } from './svgs/sidebar-notification-icon.svg';
+import { ReactComponent as sidebarPaymentsIcon } from './svgs/sidebar-payments-icon.svg';
+import { ReactComponent as sidebarTeamIcon } from './svgs/sidebar-team-icon.svg';
+import { ReactComponent as sidebarAppsAndConcentIcon } from './svgs/sidebar-apps-and-content-icon.svg';
+import { ReactComponent as sidebarReturnsIcon } from './svgs/sidebar-returns-icon.svg';
+import { ReactComponent as sidebarConfigSettingsIcon } from './svgs/sidebar-config-settings.svg';
+import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-active-icon.svg';
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
@@ -34,7 +34,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
-import ConfigIconSVG from './svgs/configIcon.svg';
+import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
 import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
@@ -44,17 +44,18 @@ import {
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import { ReactComponent as DeleteIconComponent } from './svgs/delete-icon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
-import CloseIcon from './svgs/closeIcon.svg';
+import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
-import UploadFile from './svgs/upload_file.svg';
+import { ReactComponent as UploadFile } from './svgs/upload_file.svg';
 import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
 import DTERP from './svgs/dterp.svg';
-import SearchProperty from './svgs/search_property.svg';
+import { ReactComponent as SearchProperty } from './svgs/search_property.svg';
 import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
@@ -95,7 +96,8 @@ import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
-import PromotionPurple from './svgs/promotionPurple.svg';
+import { ReactComponent as PromotionPurple } from './svgs/promotionPurple.svg';
+import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
@@ -105,6 +107,17 @@ import Facebook from './svgs/facebook.svg';
 import Camera from './svgs/camera.svg';
 import BusinessCard from './svgs/businessCard.svg';
 import Document from './svgs/document.svg';
+import Star from './svgs/star.svg';
+import Media from './svgs/media.svg';
+import Invoice from './svgs/invoice.svg';
+import Order from './svgs/order.svg';
+import Payment from './svgs/payment.svg';
+import Message from './svgs/message.svg';
+import Minus from './svgs/minus.svg';
+import AddMember from './svgs/add-member.svg';
+import Info from './svgs/info.svg';
+import ArrowRight from './svgs/arrow-right.svg';
+import ArrowLeft from './svgs/arrow-left.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -128,11 +141,11 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
-import DefaultSize from './pngs/default-size.png'
+import DefaultSize from './pngs/default-size.png';
 
 export const SHARED_PNGS = {
-  DefaultSize: DefaultSize
-}
+  DefaultSize: DefaultSize,
+};
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -164,6 +177,7 @@ export const SHARED_SVGS = {
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
   PromotionPurple,
+  PromotionPurplePath,
   AddButton,
   brandLogo,
   brandLogoWhite,
@@ -180,6 +194,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteIconComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
   WarningIcon,
@@ -258,4 +273,15 @@ export const SHARED_SVGS = {
   Camera,
   BusinessCard,
   Document,
+  Star,
+  Message,
+  Media,
+  Order,
+  Invoice,
+  Payment,
+  Minus,
+  AddMember,
+  Info,
+  ArrowRight,
+  ArrowLeft
 };

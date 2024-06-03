@@ -1,5 +1,5 @@
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
@@ -17,6 +17,15 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import './CompanyHome.scss';
+import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
+import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
+import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
+import moment from 'moment';
+import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
+import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
+import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
+
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',
@@ -167,6 +176,12 @@ export const CompanyHome: React.FC = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
+  const [dateRange, setDateRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    key: 'selection',
+  });
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -178,6 +193,7 @@ export const CompanyHome: React.FC = () => {
         maxHeight: '100vh',
         paddingHorizontal: 15,
         paddingVertical: 8,
+        paddingBottom: 15,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -188,7 +204,65 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <ConsolidatedDataStrip />
+        {loggedInUserType === 'principal' ? (
+          <RevenueMetrics />
+        ) : (
+          <ConsolidatedDataStrip />
+        )}
+
+        {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
+          <>
+            <div className="company-home-report">
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Sales Team Report
+                </span>
+                <ReportsDateRangeSelector
+                  dateRange={dateRange}
+                  setDateRange={setDateRange}
+                />
+              </div>
+
+              <SalesTeamReport
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
+            </div>
+
+            <div className="company-home-report">
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Daily Sale Report
+                </span>
+              </div>
+              <DailySalesReport
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
+            </div>
+
+            <div className="company-home-report">
+              <TopAndBottomCustomers
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
+            </div>
+
+            <div className="company-home-report">
+              <TopAndBottomProducts
+                startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
+                endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
+              />
+            </div>
+          </>
+        ) : null}
+        {/*
         <View>
           <Text
             style={[
@@ -196,7 +270,7 @@ export const CompanyHome: React.FC = () => {
               { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
             ]}
           >
-            Metrics
+            Metricss
           </Text>
           <View style={styles.gap20}>
             <View
@@ -226,8 +300,8 @@ export const CompanyHome: React.FC = () => {
               />
             </View>
             {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
-          </View>
-        </View>
+        {/*</View>
+        </View> */}
       </Animated.ScrollView>
     </LinearGradient>
   );

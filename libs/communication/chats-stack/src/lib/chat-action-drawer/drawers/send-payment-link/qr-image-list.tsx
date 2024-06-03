@@ -9,9 +9,7 @@ import {
 import {
   FileUploadOutput,
   LoadingSpinner,
-  RemoveFromS3,
   ThemeContext,
-  UploadToS3,
   colors,
   getDocumentAsync,
   WarningModal,
@@ -20,6 +18,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
 import jsQR from 'jsqr';
+import { RemoveFromS3, UploadToS3 } from '@zonofi/common';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 

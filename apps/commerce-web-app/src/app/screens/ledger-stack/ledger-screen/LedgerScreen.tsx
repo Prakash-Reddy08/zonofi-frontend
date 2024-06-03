@@ -3,10 +3,8 @@ import {
   colors,
   ComingSoon,
   getConfigValue,
-  getSelectedFilterIds,
-  highlight,
   LinearGradientCard,
-  ListInputItemOptions,
+  highlight,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -14,6 +12,8 @@ import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
 import { cloneDeep, isEmpty } from 'lodash';
 import {
+  getSelectedFilterIds,
+  ListInputItemOptions,
   CustomerRecordsEntity,
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -96,8 +96,8 @@ export const LedgerScreen: React.FC = () => {
   const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchLedgerBalance, ledgerBalanceResponse] =
-    useLazyGetPrincipalLedgerBalanceQuery();
+  // const [fetchLedgerBalance, ledgerBalanceResponse] =
+  //   useLazyGetPrincipalLedgerBalanceQuery();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -165,10 +165,10 @@ export const LedgerScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const ledgerSummaryData = useMemo(
-    () => ledgerBalanceResponse?.data || summaryData,
-    [ledgerBalanceResponse, summaryData]
-  );
+  // const summaryData = useMemo(
+  //   () => ledgerBalanceResponse?.data || summaryData,
+  //   [ledgerBalanceResponse, summaryData]
+  // );
 
   useEffect(() => {
     setPageNo(1);
@@ -341,17 +341,10 @@ export const LedgerScreen: React.FC = () => {
 
   const loggedInUser = useGetLoggedInUserType();
   const firstCardConfig = useMemo(() => {
-    let heading =
-      ledgerSummaryData?.outStandingBalance ||
-      summaryData?.outStandingBalance > 0
-        ? 'To Receive'
-        : 'To Pay';
+    console.log('summaryData', summaryData);
+    let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
     if (loggedInUser === 'distributor') {
-      heading =
-        ledgerSummaryData?.outStandingBalance ||
-        summaryData?.outStandingBalance > 0
-          ? 'To Pay'
-          : 'To Receive';
+      heading = summaryData?.outStandingBalance > 0 ? 'To Pay' : 'To Receive';
     }
     let color =
       heading === 'To Receive'
@@ -365,7 +358,7 @@ export const LedgerScreen: React.FC = () => {
     }
     return {
       heading,
-      value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
+      value: Math.abs(summaryData?.outStandingBalance ?? 0),
       color,
       isButton: true,
       buttonAction: () => {
@@ -373,18 +366,18 @@ export const LedgerScreen: React.FC = () => {
         setSelectedTab(1);
       },
     };
-  }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
+  }, [summaryData, isCfaOrPrincipalView]);
 
   let cards = [
     {
       heading: 'Opening Balance',
-      value: ledgerSummaryData?.openingBalance ?? 0,
+      value: summaryData?.openingBalance ?? 0,
       color: theme.text.primary,
       isButton: false,
     },
     {
       heading: 'Credited',
-      value: ledgerSummaryData?.creditAmount ?? 0,
+      value: summaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
       isButton: true,
       buttonAction: () => {
@@ -409,7 +402,7 @@ export const LedgerScreen: React.FC = () => {
     },
     {
       heading: 'Debited',
-      value: ledgerSummaryData?.debitAmount ?? 0,
+      value: summaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
       isButton: true,
       buttonAction: () => {
@@ -459,7 +452,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: ledgerSummaryData?.creditLimit ?? 0,
+        value: summaryData?.creditLimit ?? 0,
         color: theme.text.primary,
         isButton: false,
         buttonAction: () => {},
@@ -470,7 +463,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: ledgerSummaryData?.creditLimit ?? 0,
+        value: summaryData?.creditLimit ?? 0,
         color: theme.text.primary,
         isButton: false,
         buttonAction: () => {},
@@ -533,14 +526,14 @@ export const LedgerScreen: React.FC = () => {
       includeOpeningBalance: true,
     };
 
-    let payloadData =
+    const payloadData =
       showCreditLimit && selectedDivisionId !== 'all'
         ? {
             ...payload,
             divisionId: selectedDivisionId ?? '',
           }
         : payload;
-    let payloadSummaryData =
+    const payloadSummaryData =
       showCreditLimit && selectedDivisionId !== 'all'
         ? {
             ...summaryPayload,
@@ -548,23 +541,23 @@ export const LedgerScreen: React.FC = () => {
           }
         : summaryPayload;
 
-    if (isZonoIndiaV1) {
-      fetchLedgerBalance({
-        workspaceId: workspaceId,
-        params: {
-          partyWorkspaceId: selectedPrincipal?.id,
-          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-        },
-      });
-      fetchV1Ledger();
-    } else {
-      const fetchFunc =
-        searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
+    // if (isZonoIndiaV1) {
+    //   fetchLedgerBalance({
+    //     workspaceId: workspaceId,
+    //     params: {
+    //       partyWorkspaceId: selectedPrincipal?.id,
+    //       fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+    //       toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+    //     },
+    //   });
+    //   fetchV1Ledger();
+    // } else {
+    const fetchFunc =
+      searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
 
-      fetchFunc(payloadData);
-      fetchSummary(payloadSummaryData);
-    }
+    fetchFunc(payloadData);
+    fetchSummary(payloadSummaryData);
+    // }
   };
 
   useEffect(() => {
@@ -639,14 +632,12 @@ export const LedgerScreen: React.FC = () => {
       dispatch(clearAppliedFilter());
     // console.log('selected', selected)
     let heading =
-      ledgerSummaryData?.outStandingBalance ||
-      summaryData?.outStandingBalance > 0
+      summaryData?.outStandingBalance || summaryData?.outStandingBalance > 0
         ? 'To Receive'
         : 'To Pay';
     if (loggedInUser === 'distributor') {
       heading =
-        ledgerSummaryData?.outStandingBalance ||
-        summaryData?.outStandingBalance > 0
+        summaryData?.outStandingBalance || summaryData?.outStandingBalance > 0
           ? 'To Pay'
           : 'To Receive';
     }

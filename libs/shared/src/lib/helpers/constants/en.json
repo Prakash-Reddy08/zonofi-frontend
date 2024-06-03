@@ -1,4 +1,10 @@
 {
+  "ADD_MEMBERS": "Add members",
+  "ADD_CUSTOMER": "Add a Customer",
+  "CUSTOMER": "Customer",
+  "CUSTOMER_THREAD": "Customer Thread",
+  "THREADS": "Threads",
+  "MEMBERS": "Members",
   "CONTINUE": "Continue",
   "ZONOFI": "Zonofi",
   "MOBILE_NUMBER": "Mobile Number",

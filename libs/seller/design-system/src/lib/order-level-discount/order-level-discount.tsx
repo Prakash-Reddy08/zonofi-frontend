@@ -1,4 +1,12 @@
-import { Button, Divider, IconButton, InputBase, Popover } from '@mui/material';
+import {
+  Button,
+  Divider,
+  IconButton,
+  InputBase,
+  MenuItem,
+  Popover,
+  Select,
+} from '@mui/material';
 import { DiscountType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -86,7 +94,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'row' }}>
-        <span
+        {/* <span
           style={{
             height: 28,
             width: 36,
@@ -110,7 +118,23 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           }}
         >
           {discountType === 'percent' ? '%' : '₹'}
-        </span>
+        </span> */}
+        <Select
+          labelId="demo-simple-select-helper-label"
+          id="demo-simple-select-helper"
+          value={discountType}
+          label="Discount Type"
+          //@ts-ignore
+          onChange={(e) => setDiscountType(e.target.value)}
+          sx={{ backgroundColor: 'white', height: 28 }}
+        >
+          <MenuItem value="percent">
+            <em>%</em>
+          </MenuItem>
+          <MenuItem value="direct">
+            <em>₹</em>
+          </MenuItem>
+        </Select>
         <input
           style={{
             height: 20,
@@ -127,6 +151,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             fontSize: 14,
             width: 250,
           }}
+          value={discountInputValue}
           onChange={(e) => {
             if (
               (Number(e.target.value) > -1 && Number(e.target.value) < 101) ||
@@ -137,120 +162,11 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           }}
         />
         {applyBtn()}
+        {cancelBtn()}
       </div>
     </div>
   );
-  const renderBody = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
 
-        flexDirection: 'column',
-        color: 'white',
-      }}
-    >
-      <div
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: 10,
-          color: 'white',
-          marginBottom: 12,
-        }}
-      >
-        ESTIMATE:
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Inline Total</div> <div>{73}</div>{' '}
-      </div>
-    </div>
-  );
   const applyBtn = () => (
     <div
       style={{
@@ -278,12 +194,38 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
               discountType: discountType,
               discount: discountInputValue,
             });
-                        props.handleClose();
-
+            props.handleClose();
           }
         }}
       >
         Apply
+      </Button>
+    </div>
+  );
+  const cancelBtn = () => (
+    <div
+      style={{
+        display: 'flex',
+        // justifyContent: 'flex-end',
+      }}
+    >
+      <Button
+        style={{
+          background: 'white',
+          ...theme.fontConfig.semiBold,
+          fontSize: 14,
+          height: 28,
+          color: theme.text.primary,
+          cursor: 'pointer',
+          textTransform: 'none',
+          marginLeft: 6,
+          border: '1px solid #0067FF',
+        }}
+        onClick={() => {
+          props.handleClose();
+        }}
+      >
+        Cancel
       </Button>
     </div>
   );
@@ -295,6 +237,9 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       }}
       anchorEl={props.anchorEl}
       open={props.openDiscountPopup}
+      onClose={() => {
+        props.handleClose();
+      }}
       // trigger={props.children}
     >
       <div

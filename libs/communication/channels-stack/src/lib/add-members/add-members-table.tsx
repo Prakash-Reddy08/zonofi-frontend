@@ -1,13 +1,13 @@
 import {
   AllInclusiveTable,
   CheckboxNavigate,
-  ColumnConfig,
-  ColumnKey,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useState } from 'react';
 import {
+  ColumnConfig,
+  ColumnKey,
   AddChannelMemberRequest,
   CustomerData,
   TeamMember,

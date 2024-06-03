@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { AlertMessage } from '../AlertMessage';
-import { FIRM_DETAILS, GSTPROFILE, PAYMENTS, NOTIFICATION_SETTINGS } from './constants';
+import {
+  FIRM_DETAILS,
+  GSTPROFILE,
+  PAYMENTS,
+  NOTIFICATION_SETTINGS,
+} from './constants';
 import Settings from './Settings';
 import {
   useAppSelector,
@@ -14,7 +19,7 @@ import {
   useUpdateUserMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation } from 'react-router-dom';
-import { isWeb } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 const Container = (props) => {
@@ -27,30 +32,28 @@ const Container = (props) => {
   const [updateWorkspaceDetails] = useUpdateWorkspaceDetailsMutation();
   const [updateWorkspaceCredentials] = useUpdateWorkspaceCredentialsMutation();
   const [updateUserToServer] = useUpdateUserMutation();
-  const [activeTab, setActiveTab] = useState(
-    FIRM_DETAILS
-  );
-  const pathName = useLocation()?.pathname
+  const [activeTab, setActiveTab] = useState(FIRM_DETAILS);
+  const pathName = useLocation()?.pathname;
 
   useEffect(() => {
     switch (pathName) {
       case ALL_ROUTES.FIRM_DETAILS.path:
-        setActiveTab(FIRM_DETAILS)
+        setActiveTab(FIRM_DETAILS);
         break;
-        case ALL_ROUTES.NOTIFICATIONS.path:
-        setActiveTab(NOTIFICATION_SETTINGS)  
+      case ALL_ROUTES.NOTIFICATIONS.path:
+        setActiveTab(NOTIFICATION_SETTINGS);
         break;
-        case ALL_ROUTES.PAYMENTS.path:
-          setActiveTab(PAYMENTS)
+      case ALL_ROUTES.PAYMENTS.path:
+        setActiveTab(PAYMENTS);
         break;
-        case ALL_ROUTES.CREDENTIALS.path:
-          setActiveTab(GSTPROFILE)
-        break;  
+      case ALL_ROUTES.CREDENTIALS.path:
+        setActiveTab(GSTPROFILE);
+        break;
       default:
         break;
     }
     // setActiveTab()
-  },[])
+  }, []);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -74,9 +77,7 @@ const Container = (props) => {
     }
   };
 
-  return isWeb() ? (
-    null
-  ) : (
+  return isWeb() ? null : (
     <Settings
       updateWorkspaceCredentials={updateWorkspaceCredentials}
       updateUserToServer={updateUserToServer}

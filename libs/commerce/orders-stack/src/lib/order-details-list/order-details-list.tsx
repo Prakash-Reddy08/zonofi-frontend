@@ -1,24 +1,26 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   colors,
   ThemeContext,
   getConfigValue,
   Environment,
   LoadingSpinner,
   Theme,
+  CustomSvg,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
   EditLineData,
   LineData,
   useGetLoggedInUserType,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _, { isArray } from 'lodash';
+import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
@@ -537,8 +539,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   onDelete(item);
                 }}
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </div>
             </div>
@@ -627,7 +632,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );

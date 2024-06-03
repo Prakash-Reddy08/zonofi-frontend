@@ -14,14 +14,11 @@ import {
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  LinearGradientCard,
   ListInputItemOptions,
   InputItem,
   StringInputItemOptions,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,

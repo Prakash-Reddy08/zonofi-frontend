@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 import {
   TouchableOpacity,
-  StyleSheet,
   TextInput,
   FlatList,
   View,
@@ -27,7 +26,6 @@ import {
   ThemeContext,
   textInputValidate,
 } from '@zonofi/shared';
-import { isWeb } from '@zonofi/seller-utilities';
 import {
   BatchSearchRequest,
   BatchSearchResponse,
@@ -40,6 +38,8 @@ import {
   useCreateReturnMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { isWeb } from '@zonofi/common';
 
 export interface BatchFlatList {
   id: string;
@@ -500,8 +500,6 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

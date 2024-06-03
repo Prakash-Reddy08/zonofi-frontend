@@ -18,10 +18,14 @@ import {
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
+  PublishMessagePayload,
   WhatsappTemplateData,
+  CheckWhatsAppSyncStatusRequest,
+  PreviewWhatsAppSyncRequest,
+  PreviewWhatsAppSyncResponse,
+  CheckWhatsAppSyncStatusResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { MessagePayload } from '../message';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -336,15 +340,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishMessage: builder.mutation<
-      void,
-      {
-        sellerWorkspaceId: string;
-        channelId?: string;
-        inviteIds?: string[];
-        message: MessagePayload;
-      }
-    >({
+    publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
@@ -386,10 +382,7 @@ export const communicationApi = Api.injectEndpoints({
         } else return response as WhatsappTemplateData[];
       },
     }),
-    forwardToCustomer: builder.mutation<
-      void,
-      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
-    >({
+    forwardToCustomer: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/forward',
@@ -405,6 +398,51 @@ export const communicationApi = Api.injectEndpoints({
           method: 'POST',
           body: arg.body,
         };
+      },
+    }),
+    previewWhatsAppSync: builder.query<
+      PreviewWhatsAppSyncResponse,
+      PreviewWhatsAppSyncRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/wa/sync/preview/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    checkWhatsAppSyncStatus: builder.mutation<
+      CheckWhatsAppSyncStatusResponse,
+      CheckWhatsAppSyncStatusRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/wa/sync/status',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    syncWhatsAppGroups: builder.mutation<any, CheckWhatsAppSyncStatusRequest>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/wa/sync',
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              sellerWorkspaceId: request.sellerWorkspaceId,
+              workspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
       },
     }),
   }),
@@ -431,4 +469,7 @@ export const {
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
   useLogZoAIActionsMutation,
+  useLazyPreviewWhatsAppSyncQuery,
+  useCheckWhatsAppSyncStatusMutation,
+  useSyncWhatsAppGroupsMutation,
 } = communicationApi;

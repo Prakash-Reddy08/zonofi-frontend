@@ -1,16 +1,17 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ErrorVariants,
   RowData,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ColumnConfig,
+  ColumnKey,
   CartPOFileDisplayData,
   ConfigModule,
   OrderSplitBy,
@@ -289,7 +290,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     (val: string) => setSort({ ...sort, by: val }),
     sort.direction,
     (val: string) => setSort({ ...sort, direction: val }),
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} },
     SVGS.Info,

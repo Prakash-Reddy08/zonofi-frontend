@@ -78,7 +78,7 @@ export const CustomersScreen: React.FC<
   React.useEffect(() => {
     fetch({
       workspaceId: workspaceId,
-      inviteId: inviteId,
+      teamMemberId: inviteId,
     });
   }, [workspaceId, inviteId]);
 
@@ -86,7 +86,7 @@ export const CustomersScreen: React.FC<
     if (refreshing) {
       fetch({
         workspaceId: workspaceId,
-        inviteId: inviteId,
+        teamMemberId: inviteId,
       });
     }
   }, [refreshing]);

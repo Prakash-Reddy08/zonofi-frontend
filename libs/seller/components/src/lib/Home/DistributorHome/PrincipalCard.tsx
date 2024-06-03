@@ -103,13 +103,13 @@ const MiniCard: React.FC<MiniCard> = ({
   const getSVG = (name) => {
     switch (name) {
       case 'Order Placed':
-        return SVGS.OrderPlaced;
+        return SVGS.OrderPlacedComponent;
       case 'Credit Notes Issued':
-        return SVGS.CreditNote;
+        return SVGS.CreditNoteComponent;
       case 'Active Schemes':
-        return SVGS.Discount;
+        return SVGS.DiscountComponent;
       default:
-        return '';
+        return null;
     }
   };
   if (isReturnCard)

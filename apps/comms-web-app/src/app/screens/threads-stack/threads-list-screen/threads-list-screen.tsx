@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   ChatActionType,
   MultiToast,
@@ -6,8 +6,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
-import { ThreadsListLeftContainer } from '../threads-list-left-container';
-import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
+import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   getIsCreateNewThread,
   useAppSelector,
@@ -15,15 +14,23 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   getChatActionDrawer,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const location = useLocation();
+
+  console.log('location: ', location);
+
+  const [searchParams] = useSearchParams();
+  const paramChannelId = searchParams.get('channelId');
 
   const openChannelDetails = () => {
     setDetailsDrawerState(true);
@@ -38,13 +45,19 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, [actionDrawer]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     //  updating root css variables value  as per env
     document.documentElement.style.setProperty(
       '--chat--light__hover--1',
       theme.secondary
     );
   }, []);
+
+  useEffect(() => {
+    if (paramChannelId) {
+      dispatch(updateCurrentChannel(paramChannelId));
+    }
+  }, [paramChannelId]);
 
   return (
     <div className="threads-root">
@@ -54,13 +67,10 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        {isCreateNewThread ? (
-          <CreateThreadPanel />
-        ) : (
-          <Conversation openDetailsDrawer={openChannelDetails} />
-        )}
+        <Conversation openDetailsDrawer={openChannelDetails} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
+      
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
@@ -68,7 +78,11 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      <ChannelDetailsDrawer
+      {detailsDrawerState && (
+        <ThreadDetailsScreen onClose={setDetailsDrawerState} />
+      )}
+
+      {/* <ChannelDetailsDrawer
         isThread={true}
         open={detailsDrawerState}
         onClose={() => setDetailsDrawerState(false)}
@@ -76,7 +90,7 @@ export const ThreadsListScreen: React.FC = () => {
           // setTabSelection(val);
           // setOpenModal(true);
         }}
-      />
+      /> */}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

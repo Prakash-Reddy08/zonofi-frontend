@@ -2,14 +2,11 @@ import React, { useState } from 'react';
 import {
   colors,
   ColumnFilter,
-  ColumnKey,
   CustomPopUp,
   CustomSvg,
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
-  ListInputItemOptions,
-  StringInputItemOptions,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -22,6 +19,9 @@ import {
   updateSearchActive,
   updateSearchActiveScreen,
   useAppSelector,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';

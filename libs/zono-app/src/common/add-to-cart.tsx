@@ -304,7 +304,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     <View
       style={
         variant === AddToCartVariant.CART
-          ? globalStyles.flexColumnAlFlexEnd
+          ? [globalStyles.flexRowAlCenter]
           : styles(variant).alignment
       }
     >
@@ -404,7 +404,11 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         <Icon
           name={type}
           type="antdesign"
-          color={colors['lightTheme'].black}
+          color={
+            isLoading || isMoq
+              ? colors['lightTheme'].silverSand
+              : colors['lightTheme'].black
+          }
           size={22}
         />
       }
@@ -428,9 +432,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
 const styles = (variant: AddToCartVariant) =>
   StyleSheet.create({
     deleteIcon:
-      variant === AddToCartVariant.CART
-        ? globalStyles.mB40
-        : variant === AddToCartVariant.DETAILS
+      variant === AddToCartVariant.DETAILS
         ? { ...globalStyles.flex40Percent, ...globalStyles.mL24 }
         : globalStyles.mL12,
     addToCartButton:

@@ -2,13 +2,11 @@ import React, { useState, useContext, useRef } from 'react';
 import Icon from 'react-native-easy-icon';
 import { SmartFilter, Z_SVGS } from '@zonofi/seller-design-system';
 import { Text, TouchableOpacity, View, Image, StyleSheet } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
+import { DropdownHeader } from './DropdownHeader';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
-  ThemeContext,
-} from '@zonofi/shared';
-import { DropdownHeader } from './DropdownHeader';
-import {
   SelectedPrincipal,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';

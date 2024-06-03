@@ -52,6 +52,16 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   containerStyles = [],
   isShowCustomerName = false,
 }) => {
+  const svgTopPadding = isLatest ? [globalStyles.mT4] : [];
+
+  const svgPadding = isLatest
+    ? [globalStyles.pH18, globalStyles.pV8, globalStyles.pB18]
+    : [globalStyles.pH18, globalStyles.pB14];
+
+  const lastSection = isLatest
+    ? [globalStyles.pH20, globalStyles.pV18]
+    : [globalStyles.pH20, globalStyles.pV2, globalStyles.pT16];
+
   const importSource =
     orderItem?.userType === Strings.UPC_SALES
       ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
@@ -89,7 +99,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 globalStyles.topBorderR16,
                 globalStyles.borderSolidBottomWidth1,
                 {
-                  backgroundColor: '#F7F8F9',
+                  backgroundColor: colors['lightTheme'].silverGray,
                   borderBottomColor: colors['lightTheme'].chineseWhite,
                 },
               ]}
@@ -110,7 +120,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               </Text>
               <TouchableOpacity
                 onPress={onLatestPress}
-                style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p16]}
+                style={[
+                  globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.p12,
+                  globalStyles.pH2,
+                ]}
               >
                 <Text
                   style={[
@@ -131,11 +145,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.mT12,
-              globalStyles.pH12,
+              svgPadding,
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <View style={[globalStyles.flexColumn]}>
+              <View style={[globalStyles.flexColumn, svgTopPadding]}>
                 <View>
                   <SVGS.LatestOrder />
                 </View>
@@ -143,7 +157,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   style={[
                     {
                       position: 'absolute',
-                      bottom: 8,
+                      bottom: 4,
                       right: 0,
                       backgroundColor: colors['lightTheme'].white,
                       width: 18,
@@ -158,7 +172,10 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               </View>
               <View>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
                 >
                   {orderItem?.orderMetaData?.refOrderNumber ||
                     Strings.NOT_AVAILABLE}
@@ -207,13 +224,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               marginHorizontal: 16,
             }}
           />
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH12,
-              globalStyles.pV12,
-            ]}
-          >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
             <HeaderWithSub
               headerFontStyle={
                 isZonoDigital

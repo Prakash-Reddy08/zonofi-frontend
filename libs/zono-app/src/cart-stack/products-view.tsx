@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   RefreshControl,
   Animated as RNAnimated,
-  View,
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
@@ -14,9 +13,11 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getCategoriesList,
   getSelectedPrincipalAccount,
   getUserData,
   store,
+  updateCategoriesChipList,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsList,
@@ -24,19 +25,15 @@ import {
   useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { useFocusEffect } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductsViewProps {
   navigation: any;
@@ -76,10 +73,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
 
-  const totalManualSkuCounts = cartData?.reduce(
-    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
-    0
-  );
+  const CategoryList = useAppSelector(getCategoriesList);
+
+  const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
@@ -104,6 +100,46 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
   };
+
+  const getSchemeSavings = () => {
+    let schemeSavings = 0;
+    cartData?.[0]?.lines?.map(
+      (i) =>
+        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
+    );
+    return schemeSavings;
+  };
+
+  useEffect(() => {
+    if (CategoryList?.length === 0) {
+      const tree =
+        !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
+        FetchProductsResponse?.data?.categoryTree?.length > 0
+          ? [...FetchProductsResponse.data.categoryTree]
+          : [];
+
+      let allCategories = [
+        {
+          id: '',
+          name: 'All',
+          categoryCode: '',
+          children: [],
+        },
+      ];
+
+      tree?.map((i) => {
+        if (i?.children?.length > 0) {
+          i?.children?.map((i) => allCategories.push(i));
+        }
+      });
+
+      if (allCategories?.length === 1) {
+        allCategories = [];
+      }
+
+      dispatch(updateCategoriesChipList(allCategories));
+    }
+  }, [FetchProductsResponse]);
 
   const getCartList = () => {
     if (
@@ -236,6 +272,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
           totalOrderValue={totalManualOrderValue}
+          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}
           buttonText={Strings.ADD_TO_CART}

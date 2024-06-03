@@ -451,7 +451,7 @@ export const OldSalesRepHomeScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
       <FeedsModal
