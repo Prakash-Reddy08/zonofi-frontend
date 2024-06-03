@@ -305,5 +305,4 @@ export enum ChannelTypeEnum {
   ISSUETHREAD = 'THT',
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
-  WHATSAPP = 'WA',
 }
