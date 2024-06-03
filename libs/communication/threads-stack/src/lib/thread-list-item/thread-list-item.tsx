@@ -179,6 +179,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   useEffect(() => {
    if (createThreadResponse?.isSuccess) {
     setCreatePopup(false);
+    fetchChannelDetails();
    } else if (addMembersResponse?.isError) {
     setCreatePopup(false);
    }
@@ -435,6 +436,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 if (
                   threadTabNavigationValue === 'THG' &&
                   channel?.teamMembers &&
+                  channel?.teamMembers?.length > 0 &&
                   channel?.teamMembers?.length <= 2
                 ) {
                   const ids = channel?.teamMembers?.map((x) => x?.inviteId);
