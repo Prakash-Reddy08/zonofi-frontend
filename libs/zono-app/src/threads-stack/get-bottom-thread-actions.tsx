@@ -19,22 +19,18 @@ interface CreateBottomThreadOptionsParams {
   channelRole: string;
   memberSelected: any;
   customerSelected: any;
-  changeMemberCustomerRoleResponse: ChangeMemberCustomerRoleResponse | null;
+  isLoading: boolean;
   setSnapPoints: (snapPoints: string[]) => void;
   setModalNum: (modalNum: number) => void;
   snapPoints: string[];
   ChangeMemberRole: (role: string) => void;
 }
 
-interface ChangeMemberCustomerRoleResponse {
-  isLoading: boolean;
-}
-
 export const createBottomThreadOptions = ({
   type,
   channelRole,
   memberSelected,
-  changeMemberCustomerRoleResponse,
+  isLoading,
   setSnapPoints,
   setModalNum,
   snapPoints,
@@ -90,7 +86,7 @@ export const createBottomThreadOptions = ({
 
   if (
     type === ChannelTypeEnum.CUSTOMERTHREAD &&
-    channelRole === 'ADMIN' &&
+    (channelRole === 'ADMIN' || channelRole === 'CUSTOMERADMIN') &&
     hasValue(memberSelected)
   ) {
     addAction(
@@ -110,7 +106,7 @@ export const createBottomThreadOptions = ({
         ? colors['lightTheme'].red70Opacity
         : colors['lightTheme'].secondaryBlack,
       false,
-      changeMemberCustomerRoleResponse?.isLoading,
+      isLoading,
       memberSelected?.role === 'ADMIN' ||
         memberSelected?.role === 'CUSTOMERADMIN'
         ? colors['lightTheme'].red70Opacity
@@ -144,7 +140,7 @@ export const createBottomThreadOptions = ({
         ? colors['lightTheme'].red70Opacity
         : colors['lightTheme'].secondaryBlack,
       false,
-      changeMemberCustomerRoleResponse?.isLoading,
+      isLoading,
       memberSelected?.role === 'ADMIN' ||
         memberSelected?.role === 'CUSTOMERADMIN'
         ? colors['lightTheme'].red70Opacity
