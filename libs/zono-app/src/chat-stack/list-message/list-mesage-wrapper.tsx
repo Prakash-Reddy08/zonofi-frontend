@@ -75,6 +75,8 @@ export const ListMessageWrapper = <T,>({
           style={[
             globalStyles.ttHovesDemiBold16,
             globalStyles.borderRdTop16,
+            globalStyles.mL12,
+            globalStyles.mT8,
             { color: colors['lightTheme'].chat[part].headerName },
           ]}
         >
@@ -119,8 +121,8 @@ export const ListMessageWrapper = <T,>({
               {item[1].map(({ value, isTitle }, i) => (
                 <Text key={i}>
                   {isTitle ? (
-                    <TouchableOpacity onPress={() => onItemClick?.(item[0])}>
                       <Text
+                        onPress={() => onItemClick?.(item[0])}
                         style={[
                           styles.listItemTitle,
                           globalStyles.ttHovesRegular16,
@@ -132,7 +134,6 @@ export const ListMessageWrapper = <T,>({
                       >
                         {value}
                       </Text>
-                    </TouchableOpacity>
                   ) : (
                     <Text
                       style={[
