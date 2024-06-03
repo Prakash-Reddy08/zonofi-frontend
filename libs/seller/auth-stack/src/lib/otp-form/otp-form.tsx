@@ -534,7 +534,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 <>
                   <Countdown
                     key={key}
-                    date={locked ? Date.now() : Date.now() + 10000}
+                    date={locked ? Date.now() : Date.now() + 120000}
                     renderer={renderer}
                     onComplete={() => {
                       if (!locked) {
