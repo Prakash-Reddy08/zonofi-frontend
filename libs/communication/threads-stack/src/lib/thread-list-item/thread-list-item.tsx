@@ -17,6 +17,8 @@ import {
   useLazyGetChannelDetailsQuery,
   useRemoveChannelMemberMutation,
   RemoveChannelMemberRequest,
+  getThreadTabNavigationValue,
+  useCreateThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -98,16 +100,18 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const isTeamMemberThread =
     _.isEmpty(channel?.customers) ||
     !channel?.customers?.some((item) => item?.inviteId === channel?.customerId);
-  
+  const [createThread, createThreadResponse] = useCreateThreadMutation();
+
   const threadCustomerId = channel?.customerId;
 
   const isAllowAddTeamMember =
-  (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
-  customer?.inviteId === channel?.customerId;
+    (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+    customer?.inviteId === channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -165,8 +169,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     if (addMembersResponse?.isSuccess) {
       setPopup({ id: '', open: false });
       fetchChannelDetails();
+      setCreatePopup(false);
+    } else if (addMembersResponse?.isError) {
+      setPopup({ id: '', open: false })
+      setCreatePopup(false);
     }
   }, [addMembersResponse]);
+
+  useEffect(() => {
+   if (createThreadResponse?.isSuccess) {
+    setCreatePopup(false);
+    fetchChannelDetails();
+   } else if (addMembersResponse?.isError) {
+    setCreatePopup(false);
+   }
+  },[createThreadResponse])
 
   useEffect(() => {
     if (deleteTeamMemberRes?.isSuccess) {
@@ -416,7 +433,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               variant={'gradient'}
               text={'Add'}
               onPress={() => {
-                onAddMember(selectedTeamMembers?.map((x) => x?.id));
+                if (
+                  threadTabNavigationValue === 'THG' &&
+                  channel?.teamMembers &&
+                  channel?.teamMembers?.length > 0 &&
+                  channel?.teamMembers?.length <= 2
+                ) {
+                  const ids = channel?.teamMembers?.map((x) => x?.inviteId);
+                  const selectedIds = selectedTeamMembers?.map((x) => x?.id);
+                  createThread({
+                    sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+                    inviteIds: [...ids, ...selectedIds],
+                  });
+                } else {
+                  onAddMember(selectedTeamMembers?.map((x) => x?.id));
+                }
               }}
               disabled={!isButtonEnabled}
               style={{
@@ -589,8 +620,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       </div>
     );
   };
-
-
 
   const title = titleTruncate(
     userType === 'teamMember'

@@ -255,14 +255,15 @@ export const commsSlice = createSlice({
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
-          updatedData.channelType = ChannelTypeEnum.CUSTOMERTHREAD;
+          updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
         const { type, channelType, channelName, channelSubType } = updatedData;
+
         const targetState =
           channelName === 'zo.ai'
             ? state.zoai
             : type === ChannelTypeEnum.APP
             ? state.appChannels
-            : channelSubType === ChannelTypeEnum.WHATSAPP
+            : channelSubType === 'WA'
             ? state.waChannels
             : type.includes('TH') || channelType.includes('TH')
             ? state.threads
@@ -515,7 +516,12 @@ export const getThreadListSearchQuery = createSelector(
 
 export const getAllChannelsAndThreads = createSelector(
   getCommsSliceState,
-  (state) => ({ ...state.channels, ...state.appChannels, ...state.threads })
+  (state) => ({
+    ...state.channels,
+    ...state.waChannels,
+    ...state.appChannels,
+    ...state.threads,
+  })
 );
 
 export const getIsCreateNewThread = createSelector(
