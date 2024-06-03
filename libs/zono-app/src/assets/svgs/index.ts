@@ -192,6 +192,7 @@ import Airplane from './airplane.svg';
 import Copy from './copy.svg';
 import Delete from './delete.svg';
 import EditGrey from './edit_grey.svg';
+import ForwardGray from './forward_gray.svg';
 import Forward from './forward.svg';
 import Pin from './pin.svg';
 import Reply from './reply.svg';
@@ -409,4 +410,5 @@ export const SVGS = {
   SmallInfoIcon: SmallInfoIcon,
   RemoveAsAdmin: RemoveAsAdmin,
   LeaveThread: LeaveThread,
+  ForwardGray: ForwardGray,
 };

@@ -666,6 +666,7 @@
   "EXTRA_PRODUCT_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.",
   "REPLY": "Reply",
   "FORWARD": "Forward",
+  "FORWARDED": "Forwarded",
   "EDIT": "Edit",
   "STAR": "Star",
   "PIN": "Pin",
@@ -726,5 +727,5 @@
   "ACTION_UNDONE": "This action cannot be undone.",
   "CONTACT_NAME": "Contact Name",
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
-  "CLOSED_THREAD":"You have closed this thread. If you have any query on this topic, please feel free to reopen again."
+  "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again."
 }

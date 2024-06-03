@@ -5,9 +5,17 @@ import {
   groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/pubnub-common';
-import { isEmpty } from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { isEmpty, throttle } from 'lodash';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
@@ -34,17 +42,28 @@ export const MessageList: React.FC<MessageListProps> = ({
     setUnreadMessages,
     unreadMessages,
     initMessagesLoaded,
+    setInitMessagesLoaded,
     isThread,
     addReaction,
     removeReaction,
+    paginationEnd,
   } = useMessageListCore({ isZoey: false });
 
   const [loadMore, setLoadMore] = useState(false);
-  const flatlistRef = React.useRef<FlashList<(string | MessageEnvelope)[]>>();
+  const flatlistRef =
+    React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
+  const listHeight = React.useRef(0);
+  const currentChannelInitMessagesLoaded = initMessagesLoaded[channel];
+
   async function fetchMoreHistory() {
     await fetchHistory();
     setLoadMore(false);
   }
+
+  const scrollToBottom = useCallback(() => {
+    setScrolledBottom(true);
+    flatlistRef.current.scrollToOffset({ offset: 0 });
+  }, [setScrolledBottom]);
 
   const onScrollToReplyMessage = React.useCallback((index: number) => {
     flatlistRef.current?.scrollToIndex({ animated: true, index });
@@ -95,7 +114,29 @@ export const MessageList: React.FC<MessageListProps> = ({
       updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
-  const renderItem = ({ item, index }) => {
+  useEffect(() => {
+    if (!scrolledBottom) return;
+    if (prevMessages?.length !== messages.length) scrollToBottom();
+  }, [messages?.length, prevMessages?.length, scrolledBottom]);
+
+  const handleScrollBottom = throttle(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const scrolledBottom = event.nativeEvent.contentOffset.y < 30;
+      if (scrolledBottom) setUnreadMessages(0);
+      setScrolledBottom(scrolledBottom);
+    },
+    500
+  );
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      event.persist();
+      handleScrollBottom(event);
+    },
+    [handleScrollBottom]
+  );
+
+  const renderItem = ({ item }) => {
     if (typeof item === 'string') {
       // Rendering header
       return (
@@ -155,31 +196,72 @@ export const MessageList: React.FC<MessageListProps> = ({
     );
 
   return (
-    <FlashList
-      ref={flatlistRef}
-      data={groupedMessages}
-      renderItem={renderItem}
-      getItemType={(item) => {
-        // To achieve better performance, specify the type based on the item
-        return typeof item === 'string' ? 'sectionHeader' : 'row';
-      }}
-      inverted={fetchingMessages || isEmpty(messages) ? false : true}
-      estimatedItemSize={300}
-      keyExtractor={(_, index) => index.toString()}
-      onEndReached={() => {
-        fetchingMessages && isEmpty(messages)
-          ? setLoadMore(false)
-          : setLoadMore(true);
-      }}
-      ListEmptyComponent={ListEmptyComponent}
-      ListFooterComponent={
-        loadMore ? (
-          <ActivityIndicator
-            size="large"
-            color={colors['lightTheme'].darkGrey}
-          />
-        ) : null
-      }
-    />
+    <>
+      {messages.length > 0 && unreadMessages > 0 && (
+        <Pressable style={style.unread} onPress={scrollToBottom}>
+          <Text style={style.unreadText}>
+            {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}
+          </Text>
+        </Pressable>
+      )}
+      <FlashList
+        ref={flatlistRef}
+        data={groupedMessages}
+        renderItem={renderItem}
+        getItemType={(item) => {
+          // To achieve better performance, specify the type based on the item
+          return typeof item === 'string' ? 'sectionHeader' : 'row';
+        }}
+        inverted={fetchingMessages || isEmpty(messages) ? false : true}
+        estimatedItemSize={300}
+        keyExtractor={(_, index) => index.toString()}
+        onEndReached={() => {
+          fetchingMessages && isEmpty(messages)
+            ? setLoadMore(false)
+            : setLoadMore(true);
+        }}
+        ListEmptyComponent={ListEmptyComponent}
+        ListFooterComponent={
+          loadMore ? (
+            <ActivityIndicator
+              size="large"
+              color={colors['lightTheme'].darkGrey}
+            />
+          ) : null
+        }
+        onScroll={handleScroll}
+        onContentSizeChange={(_, contentHeight) => {
+          if (
+            contentHeight <= listHeight.current &&
+            !paginationEnd &&
+            !currentChannelInitMessagesLoaded
+          ) {
+            if (!fetchingMessages) fetchHistory();
+          } else {
+            setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
+          }
+        }}
+        onLayout={(ev) => {
+          listHeight.current = ev.nativeEvent.layout.height;
+        }}
+      />
+    </>
   );
 };
+
+const style = StyleSheet.create({
+  unread: {
+    alignSelf: 'center',
+    backgroundColor: colors['lightTheme'].grey90Opacity,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    position: 'absolute',
+    top: 20,
+    zIndex: 10,
+  },
+  unreadText: {
+    color: colors['lightTheme'].white,
+    fontSize: 13,
+  },
+});

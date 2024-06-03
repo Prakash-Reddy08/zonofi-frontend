@@ -7,7 +7,7 @@ import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 
 export const WelcomeMessage: React.FC = () => {
   const channel = getCurrentChannel(store.getState());
-  const { channelName } = channel || {};
+  const { channelName = '' } = channel || {};
 
   return (
     <View

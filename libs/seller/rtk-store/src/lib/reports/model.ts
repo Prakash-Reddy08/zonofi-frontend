@@ -117,7 +117,7 @@ export interface DailyInvoicesReportRequest {
 }
 
 export interface DailyInvoicesReportResponse {
-  paymentCount: number;
+  invoiceCount: number;
   data: DailyInvoicesReportData[];
   percentageIncrease: any;
 }
@@ -159,4 +159,43 @@ export interface ProductsByQuantitySoldResponse {
   maximumprice: string;
   minimumprice: string;
   quantity: string;
+}
+
+export interface ReceivedOrdersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  viewField: string;
+}
+
+export interface RevenueReportRequest {
+  sellerWorkspaceId: string;
+  revenueDate: string;
+}
+
+export interface RevenueReportResponse {
+  revenueFY: RevenueFy;
+  revenueCurrentMonth: RevenueCurrentMonth;
+  aovFY: AovFy;
+  aovCurrentMonth: AovCurrentMonth;
+}
+
+export interface RevenueFy {
+  totalValue: string;
+  percentIncrease: number;
+}
+
+export interface RevenueCurrentMonth {
+  totalValue: string;
+  percentIncrease: string;
+}
+
+export interface AovFy {
+  avgTotalValue: number;
+  percentIncrease: number;
+}
+
+export interface AovCurrentMonth {
+  avgOrderValue: string;
+  percentIncrease: number;
 }

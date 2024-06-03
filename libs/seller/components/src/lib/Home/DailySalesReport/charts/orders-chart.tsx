@@ -20,7 +20,10 @@ import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
-export const OrdersChart: React.FC = () => {
+export const OrdersChart: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [fetchDailyOrders, fetchDailyOrdersResponse] =
@@ -33,11 +36,7 @@ export const OrdersChart: React.FC = () => {
   const chartLegendData = [
     {
       boxFillColor: '#0067FF',
-      label: 'Your Orders',
-    },
-    {
-      boxFillColor: '#2ABB7F',
-      label: 'Customer Orders',
+      label: 'Orders',
     },
   ];
 
@@ -60,13 +59,11 @@ export const OrdersChart: React.FC = () => {
 
   useEffect(() => {
     fetchDailyOrders({
-      startDate: moment(new Date().setDate(new Date().getDate() - 6))
-        .format('yyyy-MM-DD')
-        .toString(),
-      endDate: moment(new Date()).format('yyyy-MM-DD').toString(),
+      startDate: startDate,
+      endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
     });
-  }, []);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Orders">
@@ -83,62 +80,81 @@ export const OrdersChart: React.FC = () => {
           No data found
         </span>
       ) : (
-        <VictoryChart
-          domainPadding={{ x: [10, 0] }}
-          style={{ background: { fill: 'white' } }}
-        >
-          <VictoryAxis
-            tickValues={chartData.map((item) => item?.order_date_range)}
-            style={{
-              axis: { stroke: '#F4F5F7' },
-              tickLabels: {
-                fill: '#8590A2',
-                fontSize: 12,
-              },
-            }}
-            tickLabelComponent={
-              <VictoryLabel
-                textAnchor="middle"
-                verticalAnchor="start"
-                // since date string will be long for different year, so there should be tilted date label,
-                // otherwise it will collide with other labels
-                angle={isAllDatesOfCurrentYear ? 0 : 45}
-                dx={isAllDatesOfCurrentYear ? 0 : 10}
-              />
-            }
-          />
-          <VictoryAxis
-            dependentAxis
-            tickFormat={(t) => `${getCalculatedAmount(t)}`}
-            style={{
-              grid: {
-                stroke: '#F4F5F7',
-                strokeWidth: 1,
-              },
-              axis: { stroke: 'transparent' },
-              ticks: { stroke: 'transparent' },
-              tickLabels: {
-                fill: '#8590A2',
-                fontSize: 12,
-              },
-            }}
-          />
-          <VictoryBar
-            data={chartData}
-            x="order_date_range"
-            y="orderTotalValue"
-            barWidth={10}
-            style={{
-              data: { fill: '#0067FF' },
-            }}
-            cornerRadius={{
-              top: 6,
-            }}
-          />
-        </VictoryChart>
+        <div className="daily-sales-chart">
+          <div className="daily-sales-chart-preview">
+            <span
+              style={{ ...theme.fontConfig.semiBold }}
+              className="daily-sales-chart-preview-count"
+            >
+              {fetchDailyOrdersResponse?.data?.orderCount}
+            </span>
+            <span
+              style={{ ...theme.fontConfig.regular }}
+              className="daily-sales-chart-preview-count"
+            >
+              Orders
+            </span>
+            <span></span>
+          </div>
+          <VictoryChart
+            domainPadding={{ x: [10, 0] }}
+            style={{ background: { fill: 'white' } }}
+          >
+            <VictoryAxis
+              tickValues={chartData.map((item) => item?.order_date_range)}
+              style={{
+                axis: { stroke: '#F4F5F7' },
+                tickLabels: {
+                  fill: '#8590A2',
+                  fontSize: 12,
+                },
+              }}
+              tickLabelComponent={
+                <VictoryLabel
+                  textAnchor="middle"
+                  verticalAnchor="start"
+                  // since date string will be long for different year, so there should be tilted date label,
+                  // otherwise it will collide with other labels
+                  angle={isAllDatesOfCurrentYear ? 0 : 45}
+                  dx={isAllDatesOfCurrentYear ? 0 : 10}
+                />
+              }
+            />
+            <VictoryAxis
+              dependentAxis
+              tickFormat={(t) => `${getCalculatedAmount(t)}`}
+              style={{
+                grid: {
+                  stroke: '#F4F5F7',
+                  strokeWidth: 1,
+                },
+                axis: { stroke: 'transparent' },
+                ticks: { stroke: 'transparent' },
+                tickLabels: {
+                  fill: '#8590A2',
+                  fontSize: 12,
+                },
+              }}
+            />
+            <VictoryBar
+              data={chartData}
+              x="order_date_range"
+              y="orderTotalValue"
+              barWidth={10}
+              style={{
+                data: { fill: '#0067FF' },
+              }}
+              cornerRadius={{
+                top: 6,
+              }}
+            />
+          </VictoryChart>
+        </div>
       )}
       <div>
-        {!fetchDailyOrdersResponse?.isLoading && (
+        {fetchDailyOrdersResponse?.isLoading ||
+        fetchDailyOrdersResponse?.isError ||
+        fetchDailyOrdersResponse?.data?.data?.length === 0 ? null : (
           <ChartLegend data={chartLegendData} />
         )}
       </div>

@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   ColumnConfig,
   PreviewWhatsAppSyncCustomer,
@@ -8,6 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { TailSpin } from 'react-loader-spinner';
 
 export const PreviewTable: React.FC<{
   isMapping: boolean;
@@ -168,7 +173,11 @@ export const PreviewTable: React.FC<{
             <span className="comms-font-size-regular">{item?.name}</span>
             <span
               style={{
-                color: statusColor(),
+                color:
+                  item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
+                  !item?.type
+                    ? '#2ABB7F'
+                    : '#626F86',
               }}
               className={'comms-font-size-small'}
             >
@@ -176,10 +185,11 @@ export const PreviewTable: React.FC<{
               !item?.type
                 ? 'New Customer'
                 : ''}
-              {(item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP ||
-                item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) &&
+              {item?.status !== WhatsAppSyncCustomerStatus.NEW_USER &&
               item?.type !== WhatsAppSyncCustomerType.TEAM
-                ? 'Existing Customer'
+                ? item?.companyName
+                  ? item?.companyName
+                  : 'Existing Customer'
                 : null}
             </span>
           </div>
@@ -222,7 +232,16 @@ export const PreviewTable: React.FC<{
             onClick={onSubmit}
             disabled={selectedUsers?.length === 0 || isSyncing}
           >
-            Sync Contacts
+            {isSyncing ? (
+              <TailSpin
+                height={18}
+                width={18}
+                color={'#ffffff'}
+                strokeWidth={2.6}
+              />
+            ) : (
+              `Sync Contacts`
+            )}
           </button>
         </div>
       </div>
