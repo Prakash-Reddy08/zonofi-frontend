@@ -80,27 +80,29 @@ export const communicationApi = Api.injectEndpoints({
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(
-            communicationApi.endpoints.getChannels.initiate({
-              ...request,
-              sellerWorkspaceId: request.sellerWorkspaceId,
-            })
-          );
+        if (request.type !== 'thread') {
+          queryFulfilled.then(() => {
+            dispatch(
+              communicationApi.endpoints.getChannels.initiate({
+                ...request,
+                sellerWorkspaceId: request.sellerWorkspaceId,
+              })
+            );
 
-          const actionToastContentData = actionToastContent({
-            actionPerformed: 'deleted',
-            entity: 'channel',
+            const actionToastContentData = actionToastContent({
+              actionPerformed: 'deleted',
+              entity: 'channel',
+            });
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+                type: MultiToastType.SUCCESS,
+              })
+            );
           });
-          dispatch(
-            commsSlice.actions.updateActionToastData({
-              visibility: true,
-              title: actionToastContentData.title,
-              description: actionToastContentData.description,
-              type: MultiToastType.SUCCESS,
-            })
-          );
-        });
+        }
       },
     }),
     deleteFolderV2: builder.mutation<void, any>({

@@ -207,6 +207,7 @@ import MakeAsAdmin from './make_as_admin.svg';
 import RemoveThread from './remove_thread.svg';
 import SmallInfoIcon from './view_info_small.svg';
 import RemoveAsAdmin from './remove_as_admin.svg';
+import LeaveThread from './leave-thread.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -408,5 +409,6 @@ export const SVGS = {
   RemoveThread: RemoveThread,
   SmallInfoIcon: SmallInfoIcon,
   RemoveAsAdmin: RemoveAsAdmin,
+  LeaveThread: LeaveThread,
   ForwardGray: ForwardGray,
 };
