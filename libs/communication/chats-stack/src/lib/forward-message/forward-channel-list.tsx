@@ -21,7 +21,7 @@ export const ForwardChannelList: React.FC<ForwardChannelListProps> = (
   const channnelIds = selectedChannels.map((x) => x);
   const folders: string[] = [];
 
-  const filterNestedList = (list: ChannelListItem[]) => {
+  const filterNestedList = (list: ChannelListItem[]): ChannelListItem[] => {
     return list.filter((item) => {
       if (item.isFolder && item.child && item.child.length > 0) {
         folders.push(item.id);

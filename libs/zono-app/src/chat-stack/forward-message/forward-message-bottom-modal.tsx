@@ -46,7 +46,7 @@ const ForwardMessageBottomModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
     const [fetchCustomers, customersResponse] =
       useLazyGetCustomerListSearchQuery();
-    const { type: channelType } = currentChannel;
+    const { type: channelType } = currentChannel || {};
     const threadList = Object.values(useAppSelector(getAllThreads));
 
     useEffect(() => {
@@ -85,7 +85,7 @@ const ForwardMessageBottomModal = forwardRef(
             })),
           },
         ];
-      } else if (channelType.includes('TH')) {
+      } else if (channelType?.includes('TH')) {
         const threads = threadList
           ?.filter(
             ({ channelType, sellerWorkspaceId, type }) =>

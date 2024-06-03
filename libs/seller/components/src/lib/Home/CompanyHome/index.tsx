@@ -24,6 +24,7 @@ import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProduc
 import moment from 'moment';
 import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
+import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
 
 const mockDataProducts = [
   {
@@ -203,7 +204,11 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <ConsolidatedDataStrip />
+        {loggedInUserType === 'principal' ? (
+          <RevenueMetrics />
+        ) : (
+          <ConsolidatedDataStrip />
+        )}
 
         {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>
@@ -213,7 +218,7 @@ export const CompanyHome: React.FC = () => {
                   className="company-home-report-title"
                   style={{ ...theme.fontConfig.bold }}
                 >
-                  Daily Sale Report
+                  Sales Team Report
                 </span>
                 <ReportsDateRangeSelector
                   dateRange={dateRange}
@@ -225,7 +230,17 @@ export const CompanyHome: React.FC = () => {
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
               />
+            </div>
 
+            <div className="company-home-report">
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Daily Sale Report
+                </span>
+              </div>
               <DailySalesReport
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}

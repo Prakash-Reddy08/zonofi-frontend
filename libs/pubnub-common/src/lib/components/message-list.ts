@@ -285,6 +285,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
+    setInitMessagesLoaded,
     isThread: (currentChannel?.type || '').includes('TH'),
   };
 };

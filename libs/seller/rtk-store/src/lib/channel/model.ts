@@ -14,7 +14,7 @@ export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
@@ -139,6 +139,7 @@ export interface ChannelDetails {
   appId: string;
   channelType: string;
   channelSubType?: string;
+  channelRole?: string;
   customerId: null;
   workspaceId: string;
   folderId: string;
@@ -176,7 +177,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
 }
 
@@ -198,6 +199,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;
@@ -305,5 +307,13 @@ export enum ChannelTypeEnum {
   ISSUETHREAD = 'THT',
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
-  WHATSAPP = 'WA',
+}
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  MEMBER = 'teamMember',
 }
