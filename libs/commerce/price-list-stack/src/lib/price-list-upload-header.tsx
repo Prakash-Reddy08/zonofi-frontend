@@ -1,0 +1,106 @@
+import React, { useContext } from 'react';
+import './list.scss';
+import Icon from 'react-native-easy-icon';
+import { CFA_COMMERCE_APP_ROUTES, ThemeContext, colors } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+
+interface PriceListUploadHeaderProps {
+  page: number;
+  onClickBack: ()=> void;
+}
+
+export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
+  const {page, onClickBack} = props;
+  const navigate = useNavigate();
+  const currentTheme = useContext(ThemeContext); // theme context
+  const { theme } = currentTheme;
+
+  const onClikBackButton =() => {
+    if(page === 1) {
+      navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST)
+      return;
+    }
+    onClickBack()
+  }
+
+  return (
+    <div className="header">
+      <div className="left">
+        <div onClick={() => onClikBackButton()}>
+          <Icon
+            type={'entypo'}
+            name={'chevron-thin-left'}
+            size={16}
+            style={{ marginTop: '2px' }}
+          />
+        </div>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: '16px',
+            color: `${colors.raisinBlack.secondary}`,
+          }}
+        >
+          Upload Pricing List
+        </span>
+      </div>
+      <div className="center">
+        <div className="criteria">
+          <Icon
+            type={'material-community'}
+            name={'numeric-1-circle'}
+            size={20}
+            style={{ marginTop: '2px' }}
+          />
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: `${colors.raisinBlack.secondary}`,
+            }}
+          >
+            Criteria
+          </div>
+        </div>
+        <div className="header-divider" />
+        <div className="criteria">
+          <Icon
+            type={'material-community'}
+            name={'numeric-2-circle'}
+            size={20}
+            style={{ marginTop: '2px' }}
+          />
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: `${colors.raisinBlack.secondary}`,
+            }}
+          >
+            Upload & Map
+          </div>
+        </div>
+        <div className="header-divider" />
+        <div className="criteria">
+          <Icon
+            type={'material-community'}
+            name={'numeric-3-circle'}
+            size={20}
+            style={{ marginTop: '2px' }}
+          />
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: `${colors.raisinBlack.secondary}`,
+            }}
+          >
+            Review
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PriceListUploadHeader;

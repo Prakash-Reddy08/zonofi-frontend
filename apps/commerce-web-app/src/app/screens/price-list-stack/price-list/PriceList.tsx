@@ -1,98 +1,61 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import './price-list.scss';
+import '../price-list.scss';
 import {
   ListInputItemOptions,
   getConfigByTableKey,
-  getNavigateFunctions,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  CustomPopUp,
-  CustomSvg,
+  CFA_COMMERCE_APP_ROUTES,
   LinearGradientCard,
   ThemeContext,
-  colors,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { PriceListTable } from '@zonofi/commerce-price-list-stack';
+import { useNavigate } from 'react-router-dom';
 
 export const PriceList: React.FC = () => {
-  const currentTheme = useContext(ThemeContext);
+  const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
-    open: false,
-    type: 'new',
-  });
+  const navigate = useNavigate(); // navigation
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
+  // price list config
   const columnConfig = useAppSelector(getConfigByTableKey('priceListConfig'));
-  // for showing the dropDown icon up and down
-  const [showUp, setShowUp] = useState(false);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
 
-  const goToUploadCfa = () => {
-    return navigateFunctions.navigateToUploadCfa();
-  };
+  // const navigateFunctions = useAppSelector(getNavigateFunctions);
+  // const goToUploadCfa = () => {
+  //   return navigateFunctions.navigateToUploadCfa();
+  // };
 
   const CreateCFADropdown = () => {
     return (
       <div style={{ position: 'relative' }}>
-        <div className="dropDownBox" onClick={() => setShowUp(!showUp)}>
+        <div
+          className="dropDownBox"
+          onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
+        >
           <div className="dropDownList">
             <Icon
               type={'entypo'}
               name={'circle-with-plus'}
               size={14}
+              style={{ marginTop: '2px' }}
               color="#33A7E8"
             />
             <span
               style={{
                 fontSize: '16px',
+                lineHeight: '16px',
                 ...theme.fontConfig.medium,
                 color: '#33A7E8',
               }}
             >
               Create Price List
             </span>
-            <Icon
-              type={'antdesign'}
-              name={showUp ? 'caretup' : 'caretdown'}
-              size={8}
-              color="#33A7E8"
-            />
           </div>
         </div>
-        {showUp && (
-          <div className="dropDown">
-            <div className="dropDownItem">
-              <Icon
-                type={'antdesign'}
-                name={'pluscircleo'}
-                size={14}
-                color="#8D9198"
-              />
-              <span style={{ ...theme.fontConfig.regular, fontSize: '14px' }}>
-                Manual
-              </span>
-            </div>
-            <div className="dropDownItem">
-              <Icon
-                type={'feather'}
-                name={'upload'}
-                size={14}
-                color="#8D9198"
-              />
-              <span style={{ ...theme.fontConfig.regular, fontSize: '14px' }}>
-                Upload
-              </span>
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -112,7 +75,14 @@ export const PriceList: React.FC = () => {
       <div style={{ padding: '0px 16px' }}>
         <CustomHeader
           left={['heading']}
-          right={['search', 'filter', 'other', 'break', 'pagination']}
+          right={[
+            'search',
+            'columns',
+            'filter',
+            'other',
+            'break',
+            'pagination',
+          ]}
           heading={{ text: 'Price List' }}
           pagination={{
             startRecord: 0, //response?.data?.startRecord ?? 0,
@@ -128,24 +98,29 @@ export const PriceList: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfaStatus,
               ListInputItemOptions.states,
+              ListInputItemOptions.cfaCustomers,
             ],
           }}
-          // search={{
-          //   handleKeyEnter: ()=>{},
-          //   renderSearchCard: renderSearchCard,
-          //   searchData: SearchResponse?.data?.cfas,
-          //   placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-          //   showSearchCard: {false},
-          //   isLoading: {false},
-          // }}
+          columnsFilter={{
+            columns: [{ name: 'Customer', key: '1' }, { name: 'CFA' }],
+            setColumns: (val) => {
+              console.log('Val', val);
+            },
+          }}
+          search={{
+            handleKeyEnter: () => {},
+            // renderSearchCard: renderSearchCard,
+            // searchData: SearchResponse?.data?.cfas,
+            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            showSearchCard: showSearchCard,
+            // isLoading: {false},
+          }}
           extraJSXElements={[<CreateCFADropdown />]}
         />
       </div>
-      <div style={{zIndex:-1}}>
+      <div style={{ zIndex: -1 }}>
         <PriceListTable columnConFig={columnConfig} />
       </div>
     </LinearGradientCard>
   );
 };
-
-// export default PriceList;

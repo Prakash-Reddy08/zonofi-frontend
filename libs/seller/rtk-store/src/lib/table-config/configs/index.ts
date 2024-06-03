@@ -35,3 +35,4 @@ export * from './zoey-ai';
 export * from './payment-request-config';
 export * from './category-config';
 export * from './price-list-config';
+export * from './price-product-list-config';

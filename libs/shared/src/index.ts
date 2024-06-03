@@ -97,3 +97,4 @@ export * from './lib/payment-status-tag/payment-status-tag';
 export * from './lib/multi-select-dropdown/multi-select-dropdown';
 export * from './lib/chart-skeleton/chart-skeleton';
 export * from './lib/list-skeleton/list-skeleton';
+export * from './lib/InputText/InputText';
