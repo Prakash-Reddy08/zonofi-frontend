@@ -387,6 +387,7 @@ export const globalStyles = StyleSheet.create({
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
+  mT18: { marginTop: 18 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
@@ -1392,6 +1393,14 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 12,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 1,
   },
   chatBoxLeft: {
     borderBottomRightRadius: 16,

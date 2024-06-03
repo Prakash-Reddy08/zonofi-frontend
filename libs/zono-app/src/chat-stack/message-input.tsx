@@ -119,6 +119,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             placeholder={
               disabled ? Strings.SEND_TEMPLATE_ONLY : Strings.TYPE_MSG
             }
+            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
             style={[
               globalStyles.flex1,
               globalStyles.ttHovesMedium16,
