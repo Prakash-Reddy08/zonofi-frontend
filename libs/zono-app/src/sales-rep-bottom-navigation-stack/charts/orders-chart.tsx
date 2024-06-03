@@ -168,7 +168,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ) : (
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
-          width={ACTUAL_WIDTH * 0.9}
+          width={ACTUAL_WIDTH * 0.92}
           height={ACTUAL_HEIGHT * 0.35}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
@@ -194,7 +194,6 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               />
             }
           />
-
           <VictoryAxis
             dependentAxis
             tickFormat={(t) => `${t}`}

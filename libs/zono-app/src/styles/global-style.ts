@@ -588,6 +588,9 @@ export const globalStyles = StyleSheet.create({
   pH24: {
     paddingHorizontal: 24,
   },
+  pH26: {
+    paddingHorizontal: 26,
+  },
   pH28: {
     paddingHorizontal: 28,
   },
@@ -663,6 +666,9 @@ export const globalStyles = StyleSheet.create({
   pT50: {
     paddingTop: 50,
   },
+  pT60: {
+    paddingTop: 60,
+  },
   pT120: {
     paddingTop: 120,
   },
@@ -728,6 +734,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB12: {
     paddingBottom: 12,
+  },
+  pT18: {
+    paddingTop: 18,
   },
   pT20: {
     paddingTop: 20,
@@ -1107,6 +1116,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesMedium14: {
     fontSize: 14,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesMedium15: {
+    fontSize: 15,
     ...fonts.ttHovesMedium,
   },
   ttHovesMedium16: {

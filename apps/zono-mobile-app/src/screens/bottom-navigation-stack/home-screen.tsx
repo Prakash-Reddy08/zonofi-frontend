@@ -244,8 +244,8 @@ export const HomeScreen: React.FC<
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={
-          isSalesRoleEnabled || !selectedPrincipalAccount.customerCode
-            ? ''
+          isSalesRoleEnabled
+            ? selectedAssignedCustomer?.physicalAddress?.address1
             : SubHeader
         }
         onGoBack={() => {

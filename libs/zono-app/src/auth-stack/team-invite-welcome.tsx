@@ -78,8 +78,8 @@ export const TeamInviteWelcomeModal = forwardRef(
                 globalStyles.alignItemsCenter,
                 globalStyles.mV25,
                 {
-                    backgroundColor:colors['lightTheme'].black
-                }
+                  backgroundColor: colors['lightTheme'].black,
+                },
               ]}
             >
               <Text
