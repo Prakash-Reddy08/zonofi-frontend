@@ -165,7 +165,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         onPress={onPressReplyMessage}
         style={[
           globalStyles.flexRow,
-          globalStyles.mV4,
+          globalStyles.mV8,
           globalStyles.mH12,
           globalStyles.gap4,
           showToolTip && globalStyles.shadowGrey90Effect,
