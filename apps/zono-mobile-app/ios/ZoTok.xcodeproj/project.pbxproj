@@ -35,8 +35,6 @@
 		705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
 		705AFC7C2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
 		705AFC7D2A7B6F9600F2F906 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		70E9170B2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
-		70E9170C2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
 		7913F805B7E940C6A40E3354 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
 		7F73E4E992CD4578A675EDF5 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
 		87CE64F5B09040A98ED9F182 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
@@ -104,9 +102,6 @@
 		705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Foundation.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Foundation.ttf"; sourceTree = "<group>"; };
 		705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = MaterialCommunityIcons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
 		705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Octicons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
-		7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok qa-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok qa-Info.plist"; sourceTree = "<absolute>"; };
-		7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok uat-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok uat-Info.plist"; sourceTree = "<absolute>"; };
-		7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok dev-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok dev-Info.plist"; sourceTree = "<absolute>"; };
 		70E9170A2B45E201005A9196 /* rnuc.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = rnuc.xcconfig; sourceTree = "<group>"; };
 		720F40D7A09BDDBAD82D2D2A /* Pods_Z_tok_ZoTokTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Z_tok_ZoTokTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
@@ -235,9 +230,6 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				B33C3FED1126491898822A8E /* Resources */,
-				7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */,
-				7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */,
-				7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */,
 				94DEF7D72BB835E00068F094 /* Recovered References */,
 			);
 			indentWidth = 2;
@@ -358,7 +350,8 @@
 		83CBB9F71A601CBA00E9B192 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1210;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1530;
 				TargetAttributes = {
 					00E356ED1AD99517003FC87E = {
 						CreatedOnToolsVersion = 6.2;
@@ -393,7 +386,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				70E9170C2B45E201005A9196 /* rnuc.xcconfig in Resources */,
 				9433A2E72BB833CE00EF0D53 /* Contents.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -407,7 +399,6 @@
 				0218A9DF6C104B42A246544D /* Poppins-Black.ttf in Resources */,
 				089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */,
 				705AFC702A7B6F9600F2F906 /* EvilIcons.ttf in Resources */,
-				70E9170B2B45E201005A9196 /* rnuc.xcconfig in Resources */,
 				396F7E9A673842D087F55550 /* Poppins-Bold.ttf in Resources */,
 				705AFC762A7B6F9600F2F906 /* FontAwesome.ttf in Resources */,
 				705AFC792A7B6F9600F2F906 /* Zocial.ttf in Resources */,
@@ -642,6 +633,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = D7941E8120DF8A5F480289CE /* Pods-ZoTok-ZoTokTests.debug.xcconfig */;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				DEAD_CODE_STRIPPING = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -676,6 +668,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ADE6419999F0C0F5813E91A6 /* Pods-ZoTok-ZoTokTests.release.xcconfig */;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
@@ -714,6 +707,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = ZoTok/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZoTok;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
@@ -751,6 +745,7 @@
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = ZoTok/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZoTok;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
@@ -811,6 +806,7 @@
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -819,6 +815,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
+					_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION,
 				);
 				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -853,6 +850,11 @@
 					"-DFOLLY_NO_CONFIG",
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl",
+					"-ld_classic",
 				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
@@ -893,9 +895,14 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION,
+				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -927,6 +934,11 @@
 					"-DFOLLY_NO_CONFIG",
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl",
+					"-ld_classic",
 				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
