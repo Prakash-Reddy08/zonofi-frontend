@@ -59,7 +59,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel]);
 
-  console.log('selectedCustomer', selectedCustomer);
 
   const returnDetailsItems = () => {
     switch (selectedTab) {

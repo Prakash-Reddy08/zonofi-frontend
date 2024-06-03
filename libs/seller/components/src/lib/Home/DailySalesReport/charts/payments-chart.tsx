@@ -12,22 +12,6 @@ import moment from 'moment';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 
-function formatLargeNumber(num: number) {
-  const suffixes = ['', 'k', 'm', 'b', 't']; // Add more suffixes as needed
-  if (num < 100) {
-    return num.toString();
-  } else {
-    const suffixNum = Math.floor(('' + num).length / 3);
-    let shortValue: number | string = parseFloat(
-      (suffixNum !== 0 ? num / Math.pow(1000, suffixNum) : num).toPrecision(2)
-    );
-    if (shortValue % 1 !== 0) {
-      shortValue = shortValue.toFixed(2).replace(/\.?0+$/, ''); // Remove trailing zeros
-    }
-    return shortValue + suffixes[suffixNum];
-  }
-}
-
 export const PaymentsChart: React.FC<{
   startDate: string;
   endDate: string;
@@ -48,27 +32,22 @@ export const PaymentsChart: React.FC<{
   //       ) || [])
   //     );
 
-  const chartData = [];
-  // const chartData = React.useMemo(
-  //   () =>
-  //     fetchDailyPaymentsResponse?.data?.data?.map((item) => {
-  //       const dateRange = item?.payment_date_range?.split(' - ');
-  //       return {
-  //         ...item,
-  //         payments_date_range: getChartDateLabel(
-  //           dateRange[0],
-  //           dateRange[1],
-  //           'DD-MM-YYYY',
-  //           isAllDatesOfCurrentYear
-  //         ),
-  //       };
-  //     }) || [],
-  //   [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
-  // );
-
-  const yformatTick = (value) => {
-    return formatLargeNumber(value);
-  };
+  const chartData = React.useMemo(
+    () =>
+      fetchDailyPaymentsResponse?.data?.data?.map((item) => {
+        const dateRange = item?.payment_date_range?.split(' - ');
+        return {
+          ...item,
+          payment_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
+          ),
+        };
+      }) || [],
+    [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
+  );
 
   const chartLegendData = [
     {
@@ -100,67 +79,87 @@ export const PaymentsChart: React.FC<{
           No data found
         </span>
       ) : (
-        <VictoryChart
-          domainPadding={{ x: 10 }}
-          // domain={{ y: [0, maxPayment] }}
-          style={{ background: { fill: 'white' } }} // Set background to transparent
-          // animate={{ duration: 500 }}
-        >
-          <VictoryAxis
-            tickValues={chartData.map((item) => item.payments_date_range)}
-            style={{
-              axis: { stroke: '#F4F5F7' },
-              tickLabels: {
-                fill: '#8590A2',
-                fontSize: 12,
-              },
-            }}
-            tickLabelComponent={
-              <VictoryLabel
-                textAnchor="middle"
-                verticalAnchor="start"
-                // since date string will be long for different year, so there should be tilted date label,
-                // otherwise it will collide with other labels
-                angle={isAllDatesOfCurrentYear ? 0 : 45}
-                dx={isAllDatesOfCurrentYear ? 0 : 10}
-              />
-            }
-          />
-          <VictoryAxis
-            dependentAxis
-            tickFormat={yformatTick}
-            style={{
-              grid: {
-                stroke: '#F4F5F7',
-                strokeWidth: 1,
-              },
-              axis: { stroke: 'transparent' },
-              ticks: { stroke: 'transparent' },
-              tickLabels: {
-                fill: '#8590A2',
-                fontSize: 12,
-              },
-            }}
-          />
-          <VictoryBar
-            data={chartData}
-            x="payments_date_range"
-            y="paymentsCount"
-            barWidth={10}
-            style={{
-              data: { fill: '#0067FF' },
-            }}
-            cornerRadius={{
-              top: 6,
-            }}
-          />
-        </VictoryChart>
+        <div className="daily-sales-chart">
+          <div className="daily-sales-chart-preview">
+            <span
+              style={{ ...theme.fontConfig.semiBold }}
+              className="daily-sales-chart-preview-count"
+            >
+              {fetchDailyPaymentsResponse?.data?.paymentCount}
+            </span>
+            <span
+              style={{ ...theme.fontConfig.regular }}
+              className="daily-sales-chart-preview-count"
+            >
+              Payments
+            </span>
+            <span></span>
+          </div>
+          <VictoryChart
+            domainPadding={{ x: 10 }}
+            // domain={{ y: [0, maxPayment] }}
+            style={{ background: { fill: 'white' } }} // Set background to transparent
+            // animate={{ duration: 500 }}
+          >
+            <VictoryAxis
+              tickValues={chartData.map((item) => item?.payment_date_range)}
+              style={{
+                axis: { stroke: '#F4F5F7' },
+                tickLabels: {
+                  fill: '#8590A2',
+                  fontSize: 12,
+                },
+              }}
+              tickLabelComponent={
+                <VictoryLabel
+                  textAnchor="middle"
+                  verticalAnchor="start"
+                  // since date string will be long for different year, so there should be tilted date label,
+                  // otherwise it will collide with other labels
+                  angle={isAllDatesOfCurrentYear ? 0 : 45}
+                  dx={isAllDatesOfCurrentYear ? 0 : 10}
+                />
+              }
+            />
+            <VictoryAxis
+              dependentAxis
+              crossAxis
+              tickFormat={(t) => `${t}`}
+              style={{
+                grid: {
+                  stroke: '#F4F5F7',
+                  strokeWidth: 1,
+                },
+                axis: { stroke: 'transparent' },
+                ticks: { stroke: 'transparent' },
+                tickLabels: {
+                  fill: '#8590A2',
+                  fontSize: 12,
+                },
+              }}
+            />
+            <VictoryBar
+              data={chartData}
+              x="payments_date_range"
+              y="paymentCount"
+              barWidth={10}
+              style={{
+                data: { fill: '#0067FF' },
+              }}
+              cornerRadius={{
+                top: 6,
+              }}
+            />
+          </VictoryChart>
+        </div>
       )}
-      {fetchDailyPaymentsResponse?.isLoading ||
-      fetchDailyPaymentsResponse?.isError ||
-      fetchDailyPaymentsResponse?.data?.data?.length === 0 ? null : (
-        <ChartLegend data={chartLegendData} />
-      )}
+      <div>
+        {fetchDailyPaymentsResponse?.isLoading ||
+        fetchDailyPaymentsResponse?.isError ||
+        fetchDailyPaymentsResponse?.data?.data?.length === 0 ? null : (
+          <ChartLegend data={chartLegendData} />
+        )}
+      </div>
     </HomeCard>
   );
 };

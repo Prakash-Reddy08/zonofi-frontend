@@ -4,6 +4,12 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Drawer } from '@mui/material';
 import { GroupsPreview } from './groups-preview/groups-preview';
 import { StepsToSync } from './steps-to-sync';
+import {
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetChannelsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const SyncWAppGroups: React.FC<{
   open: boolean;
@@ -11,9 +17,24 @@ export const SyncWAppGroups: React.FC<{
 }> = ({ open, setOpen }) => {
   const { theme } = useContext(ThemeContext);
   const urlParams = new URLSearchParams(window.location.search);
+  const [getChannels] = useLazyGetChannelsQuery();
+
+  const inviteId = useAppSelector(getUserData).inviteId;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const showPreview = urlParams.get('showPreview');
   const [showGroupsPreview, setShowGroupsPreview] = useState(false);
+
+  const onClose = () => {
+    setOpen(false);
+    setShowGroupsPreview(false);
+
+    getChannels({
+      inviteId,
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   useEffect(() => {
     if (showPreview) {
@@ -25,10 +46,7 @@ export const SyncWAppGroups: React.FC<{
   return (
     <Drawer
       open={open}
-      onClose={() => {
-        setOpen(false);
-        setShowGroupsPreview(false);
-      }}
+      onClose={onClose}
       anchor="right"
       PaperProps={{
         sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
@@ -49,13 +67,7 @@ export const SyncWAppGroups: React.FC<{
             </span>
           </div>
           <Button className="sync-wapp-groups-close">
-            <img
-              src={SHARED_SVGS.CloseIconOutline}
-              onClick={() => {
-                setOpen(false);
-                setShowGroupsPreview(false);
-              }}
-            />
+            <img src={SHARED_SVGS.CloseIconOutline} onClick={onClose} />
           </Button>
         </div>
         {showGroupsPreview ? (

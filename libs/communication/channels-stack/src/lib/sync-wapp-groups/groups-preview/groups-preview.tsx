@@ -30,22 +30,26 @@ export const GroupsPreview: React.FC = () => {
     useCheckWhatsAppSyncStatusMutation();
   const [syncGroups, syncGroupsResponse] = useSyncWhatsAppGroupsMutation();
 
+  const checkSyncStatusAPICall = (group: PreviewWhatsAppSyncGroup) => {
+    checkSyncStatus({
+      groupName: group?.name,
+      sellerWorkspaceId: workspaceId,
+      members:
+        group?.customers?.map((customer) => {
+          return {
+            mobile: customer?.mobileNumber,
+            name: customer?.name,
+          };
+        }) || [],
+    });
+  };
+
   const onGroupSelected = (group: PreviewWhatsAppSyncGroup) => {
     setSelectedGroupName(group?.name);
     setSelectedUsers([]);
     setSelectedGroupCustomers(group?.customers);
     if (selectedGroupName) {
-      checkSyncStatus({
-        groupName: group?.name,
-        sellerWorkspaceId: workspaceId,
-        members:
-          group?.customers?.map((customer) => {
-            return {
-              mobile: customer?.mobileNumber,
-              name: customer?.name,
-            };
-          }) || [],
-      });
+      checkSyncStatusAPICall(group);
     }
   };
 
@@ -122,17 +126,7 @@ export const GroupsPreview: React.FC = () => {
 
       const temp = fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0];
       if (temp) {
-        checkSyncStatus({
-          groupName: temp?.name,
-          sellerWorkspaceId: workspaceId,
-          members:
-            temp?.customers?.map((customer) => {
-              return {
-                mobile: customer?.mobileNumber,
-                name: customer?.name,
-              };
-            }) || [],
-        });
+        checkSyncStatusAPICall(temp);
       }
     }
   }, [fetchWhatsAppSyncPreviewResponse]);
@@ -148,6 +142,7 @@ export const GroupsPreview: React.FC = () => {
               ...x,
               status: customer?.status,
               type: customer?.type,
+              companyName: customer?.companyName,
             };
           }
           return x;
@@ -161,6 +156,13 @@ export const GroupsPreview: React.FC = () => {
   useEffect(() => {
     if (syncGroupsResponse?.isSuccess) {
       console.log('syncGroupsResponse: ', syncGroupsResponse);
+      const selectedGroup =
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (group) => group?.name === selectedGroupName
+        );
+      if (selectedGroup) {
+        checkSyncStatusAPICall(selectedGroup);
+      }
     }
   }, [syncGroupsResponse]);
 

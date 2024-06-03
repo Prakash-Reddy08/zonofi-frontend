@@ -51,6 +51,7 @@ export interface Channel {
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
   role: ChannelMemberRole;
+  channelSubType?: string;
 }
 
 export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
@@ -267,6 +268,7 @@ export interface PreviewWhatsAppSyncCustomer {
   mobileNumber: string;
   status: string;
   type?: string;
+  companyName?: string;
 }
 
 export interface CheckWhatsAppSyncStatusRequest {
@@ -286,6 +288,7 @@ export interface CheckWhatsAppSyncStatusResponseMember {
   mobile: string;
   status: string;
   type?: string;
+  companyName?: string;
 }
 
 export interface PreviewWhatsAppSyncMember {
