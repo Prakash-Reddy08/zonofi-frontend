@@ -1,4 +1,12 @@
-import { Button, Divider, IconButton, InputBase, Popover } from '@mui/material';
+import {
+  Button,
+  Divider,
+  IconButton,
+  InputBase,
+  MenuItem,
+  Popover,
+  Select,
+} from '@mui/material';
 import { DiscountType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -86,7 +94,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'row' }}>
-        <span
+        {/* <span
           style={{
             height: 28,
             width: 36,
@@ -110,7 +118,23 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           }}
         >
           {discountType === 'percent' ? '%' : '₹'}
-        </span>
+        </span> */}
+        <Select
+          labelId="demo-simple-select-helper-label"
+          id="demo-simple-select-helper"
+          value={discountType}
+          label="Discount Type"
+          //@ts-ignore
+          onChange={(e) => setDiscountType(e.target.value)}
+          sx={{ backgroundColor: 'white', height: 28 }}
+        >
+          <MenuItem value="percent">
+            <em>%</em>
+          </MenuItem>
+          <MenuItem value="direct">
+            <em>₹</em>
+          </MenuItem>
+        </Select>
         <input
           style={{
             height: 20,
