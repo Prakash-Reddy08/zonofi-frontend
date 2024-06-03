@@ -1,5 +1,6 @@
 {
   "ALL_CUSTOMERS": "All Customers",
+  "ALL_CUSTOMER": "All Customer",
   "ADD_A_CUSTOMER": "Add a Customer",
   "ADD_CUSTOMER": "Add Customer",
   "ADD_MEMBERS": "Add members",
@@ -19,7 +20,7 @@
   "RETURNS": "Returns",
   "LEDGER": "Ledger",
   "CATALOGUE": "Catalogue",
-  "QUICK_LINKS": "Quick Links",
+  "QUICK_LINKS": "QUICK LINKS",
   "PRODUCTS": "Products",
   "CATALOG": "Catalogue",
   "ZONO_MONEY": "Zono Money",

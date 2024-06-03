@@ -11,19 +11,22 @@ export const ChartLegend: React.FC<Props> = ({ data, textStyle = {} }) => {
       style={[
         globalStyles.flexRowAlCenterJcFlexStart,
         globalStyles.alignSelfFlexStart,
-        globalStyles.gap8,
-        globalStyles.mV16,
+        globalStyles.pH6,
       ]}
     >
       {data?.map((item, index) => (
         <View
           key={index}
-          style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+          style={[
+            globalStyles.flexRowAlCenter,
+            index !== 0 && globalStyles.mL28,
+          ]}
         >
           <Box fillColor={item.boxFillColor} size={item.boxSize || 10} />
           <Text
             style={[
               globalStyles.ttHovesMedium12,
+              globalStyles.mL10,
               { color: colors['lightTheme'].textPrimaryGrey },
               textStyle,
             ]}
