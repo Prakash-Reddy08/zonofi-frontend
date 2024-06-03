@@ -93,7 +93,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
       icon: <SVGS.Forward />,
       onPress: () => {
         dispatch(updateForwardMessage(envelope));
-        onMessageActionPress?.['forward'] && onMessageActionPress?.['forward']();
+        onMessageActionPress?.['forward'] &&
+          onMessageActionPress?.['forward']();
         onHideTooltip();
       },
     },
@@ -175,11 +176,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
           },
           isOwn
             ? {
-              justifyContent: 'flex-end',
-            }
+                justifyContent: 'flex-end',
+              }
             : {
-              justifyContent: 'flex-start',
-            },
+                justifyContent: 'flex-start',
+              },
         ]}
       >
         {!isOwn && fName && (
@@ -190,7 +191,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               },
             ]}
           >
-            <Avatar title={fName} size={34} styles={[{ marginLeft: 0 }]} />
+            <Avatar
+              title={fName}
+              size={30}
+              styles={[{ marginLeft: 0 }]}
+              labelStyles={[globalStyles.ttHovesMedium12]}
+            />
           </View>
         )}
         {children}

@@ -126,8 +126,7 @@ export const TextMessage: React.FC<Props> = ({
         <Text
           style={[
             globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.mT12,
+            globalStyles.mT4,
             { color: colors['lightTheme'].chat[part].time },
           ]}
         >

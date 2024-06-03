@@ -66,7 +66,7 @@ export const ListMessageWrapper = <T,>({
         {
           paddingHorizontal: 0,
           paddingTop: 0,
-          width: ACTUAL_WIDTH * 0.8,
+          width: ACTUAL_WIDTH * 0.6,
         },
       ]}
     >
@@ -184,8 +184,7 @@ export const ListMessageWrapper = <T,>({
       <Text
         style={[
           globalStyles.ttHovesRegular14,
-          globalStyles.alignSelfFlexEnd,
-          globalStyles.mR16,
+          globalStyles.mL16,
           { color: colors['lightTheme'].chat[part].time },
         ]}
       >

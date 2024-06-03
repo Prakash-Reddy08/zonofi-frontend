@@ -1380,6 +1380,14 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 12,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 1,
   },
   chatBoxLeft: {
     borderBottomRightRadius: 16,
