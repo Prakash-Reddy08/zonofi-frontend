@@ -138,6 +138,7 @@ export interface ChannelDetails {
   appId: string;
   channelType: string;
   channelSubType?: string;
+  channelRole?: string;
   customerId: null;
   workspaceId: string;
   folderId: string;

@@ -9,11 +9,14 @@ import {
   hasValue,
   RemoveThreadBottomSheet,
   ZONOAPPROUTES,
-  ThreadDetailItemProps,
+  createContactDetailObj,
+  InviteUserType,
+  createBottomThreadOptions,
+  getLeaveThreadActions,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
@@ -25,7 +28,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
-  useDeleteChannelV2Mutation,
   useLazyGetChannelDetailsQuery,
   useLeaveChannelMutation,
   useRemoveChannelMemberMutation,
@@ -53,18 +55,8 @@ export const ThreadDetails: React.FC = () => {
   const { inviteId, id: userId } = userData;
 
   const snapPointsmember = React.useMemo(() => ['44%'], []);
-  const snapPointscustomer = React.useMemo(() => ['38%'], []);
   const snapPointsremove = React.useMemo(() => ['30%'], []);
-
-  const navigation = useNavigation();
-  const route = useRoute();
-  const { params } = route;
-
-  const onBackdropPress = React.useCallback(() => {
-    setCustomerSelected({} as ChannelCustomer);
-    setMemberSelected({} as ChannelTeamMember);
-    customerMemberRef.current?.close();
-  }, []);
+  const snapPointscustomer = React.useMemo(() => ['38%'], []);
 
   const [customerSelected, setCustomerSelected] = useState<
     ChannelCustomer | undefined
@@ -72,16 +64,29 @@ export const ThreadDetails: React.FC = () => {
   const [memberSelected, setMemberSelected] = useState<
     ChannelTeamMember | undefined
   >();
+
+  const navigation = useNavigation();
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+
+  const resetSelectedData = React.useCallback(() => {
+    setCustomerSelected({} as ChannelCustomer);
+    setMemberSelected({} as ChannelTeamMember);
+  }, []);
+
+  const onBackdropPress = React.useCallback(() => {
+    resetSelectedData();
+    customerMemberRef.current?.close();
+  }, []);
+
   const [snapPoints, setSnapPoints] = useState<string[]>([]);
   const [modalNum, setModalNum] = useState<number>(0);
+  const [channelRole, setChannelRole] = useState<string>('');
 
   const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
   const [removeChannelMember, removeChannelMemberResponse] =
     useRemoveChannelMemberMutation();
   const [changeMemberCustomerRole, changeMemberCustomerRoleResponse] =
     useChangeChannelMemberRoleMutation();
-  const [deleteChannelThread, deleteChannelThreadResponse] =
-    useDeleteChannelV2Mutation();
   const [archiveChannelThread, archiveChannelThreadResponse] =
     useUpdateThreadStateMutation();
   const customerMemberRef = React.useRef<BottomSheetModal>(null);
@@ -110,10 +115,11 @@ export const ThreadDetails: React.FC = () => {
 
   //Various api respnse success
   useEffect(() => {
-    if (
-      leaveChannelResponse.isSuccess ||
-      deleteChannelThreadResponse.isSuccess
-    ) {
+    resetSelectedData();
+    if (response.isSuccess) {
+      setChannelRole(response.data.channelRole);
+    }
+    if (leaveChannelResponse.isSuccess) {
       navigateToThreadScreen();
     } else if (
       removeChannelMemberResponse.isSuccess ||
@@ -125,91 +131,54 @@ export const ThreadDetails: React.FC = () => {
       navigation.goBack();
     }
   }, [
+    response.isSuccess,
     leaveChannelResponse.isSuccess,
     removeChannelMemberResponse.isSuccess,
     changeMemberCustomerRoleResponse.isSuccess,
-    deleteChannelThreadResponse.isSuccess,
     archiveChannelThreadResponse.isSuccess,
   ]);
 
-  // creating Customer response for the UI
-  const customerObj =
-    response.data?.customers?.map((customer) => ({
-      leftIcon: (
-        <Avatar
-          size={42}
-          title={customer.companyName}
-          styles={{ marginHorizontal: 0 }}
-        />
-      ),
-      descText: customer.companyName || 'NA',
-      subDescText: customer.name,
-      onPress: () => {
-        setModalNum(1);
-        setSnapPoints(snapPointscustomer);
-        setCustomerSelected(customer);
-        customerMemberRef.current?.present();
-      },
-      // showRightIcon: false,
-    })) || [];
+  const handlePress = (
+    item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
+    typeOf: string
+  ) => {
+    setModalNum(1);
+    if (typeOf === 'customer') {
+      setSnapPoints(
+        type === ChannelTypeEnum.CUSTOMERTHREAD
+          ? snapPointsremove
+          : snapPointsmember
+      );
+      setCustomerSelected(item as ChannelCustomer);
+    } else if (typeOf === 'teamMember') {
+      setSnapPoints(snapPointsmember);
+      setMemberSelected(item as ChannelTeamMember);
+    }
+    customerMemberRef.current?.present();
+  };
 
-  // createing a response for the UI
-  const teamMemberObj =
-    response.data?.teamMembers?.map((teamMember) => ({
-      leftIcon: (
-        <Avatar
-          size={42}
-          title={teamMember.employeeName}
-          styles={{ marginHorizontal: 0 }}
-        />
-      ),
-      descText: teamMember.employeeName || 'NA',
-      subDescText: teamMember.role ? teamMember.role : 'Member',
-      onPress: () => {
-        setModalNum(1);
-        setSnapPoints(snapPointsmember);
-        setMemberSelected(teamMember);
-        customerMemberRef.current?.present();
-      },
-    })) || [];
+  // Creating customerObj and teamMemberObj using the reusable function
+  const customerObj = response.data?.customers
+    ? createContactDetailObj(
+        response.data.customers,
+        'companyName',
+        'companyName',
+        'name',
+        handlePress,
+        'customer'
+      )
+    : [];
 
-  // TransactionDetails Object
-  const TransactionDetailsObj = [
-    {
-      leftIcon: <SVGS.OrderIcon />,
-      descText: Strings.ORDERS,
-      count: '30',
-      onPress: () => console.log('Orders Pressed'),
-    },
-    {
-      leftIcon: <SVGS.InovoiceThread />,
-      descText: Strings.INVOICES,
-      count: '30',
-      onPress: () => console.log('Invoices Pressed'),
-    },
-    {
-      leftIcon: <SVGS.PaymentsThread />,
-      descText: Strings.PAYMENTS,
-      onPress: () => console.log('Payments Pressed'),
-      count: '30',
-    },
-  ];
-
-  // Media details obj
-  const MediaDetailObj = [
-    {
-      leftIcon: <SVGS.MediaThread />,
-      descText: Strings.MEDIA_LINKS_DOCS,
-      onPress: () => console.log('Media Pressed'),
-      count: '30',
-    },
-    {
-      leftIcon: <SVGS.StarThread />,
-      descText: Strings.STARED_MESSAGES,
-      onPress: () => console.log('Stared Pressed'),
-      count: '30',
-    },
-  ];
+  const teamMemberObj = response.data?.teamMembers
+    ? createContactDetailObj(
+        response.data.teamMembers,
+        'employeeName',
+        'employeeName',
+        'role',
+        handlePress,
+        'teamMember'
+      )
+    : [];
 
   // Contact details obj
   const ContactDetails = [
@@ -250,43 +219,66 @@ export const ThreadDetails: React.FC = () => {
     ...teamMemberObj,
   ];
 
-  //Leave, Delete or Archive object
-  const LeaveThreadItemObj: ThreadDetailItemProps[] = [
+  // TransactionDetails Object
+  const TransactionDetailsObj = [
     {
-      leftIcon: <SVGS.Delete />,
-      descText: Strings.LEAVE_THREAD,
-      textColor: colors['lightTheme'].red70Opacity,
-      showRightIcon: false,
-      onPress: () => {
-        setModalNum(2);
-        setSnapPoints(snapPointsremove);
-        customerMemberRef.current?.present();
-      },
+      leftIcon: <SVGS.OrderIcon />,
+      descText: Strings.ORDERS,
+      count: '30',
+      onPress: () => console.log('Orders Pressed'),
+    },
+    {
+      leftIcon: <SVGS.InovoiceThread />,
+      descText: Strings.INVOICES,
+      count: '30',
+      onPress: () => console.log('Invoices Pressed'),
+    },
+    {
+      leftIcon: <SVGS.PaymentsThread />,
+      descText: Strings.PAYMENTS,
+      onPress: () => console.log('Payments Pressed'),
+      count: '30',
     },
   ];
 
-  if (params?.type === ChannelTypeEnum.GROUPTHREAD) {
-    LeaveThreadItemObj.push({
-      leftIcon: <SVGS.Delete />,
-      textColor: colors['lightTheme'].red70Opacity,
-      descText: Strings.DELETE_THREAD,
-      isloading: deleteChannelThreadResponse.isLoading,
-      loaderColor: colors['lightTheme'].red70Opacity,
-      showRightIcon: false,
-      onPress: () => OnDeleteThread(),
-    });
-  }
-  if (showArchive) {
-    LeaveThreadItemObj.push({
-      leftIcon: <SVGS.Delete />,
-      textColor: colors['lightTheme'].red70Opacity,
-      descText: !isActive ? Strings.UNARCHIVE_THREAD : Strings.ARCHIVE_THREAD,
-      isloading: archiveChannelThreadResponse.isLoading,
-      loaderColor: colors['lightTheme'].red70Opacity,
-      showRightIcon: false,
-      onPress: () => onArchiveThread(),
-    });
-  }
+  // Media details obj
+  const MediaDetailObj = [
+    {
+      leftIcon: <SVGS.MediaThread />,
+      descText: Strings.MEDIA_LINKS_DOCS,
+      onPress: () => console.log('Media Pressed'),
+      count: '30',
+    },
+    {
+      leftIcon: <SVGS.StarThread />,
+      descText: Strings.STARED_MESSAGES,
+      onPress: () => console.log('Stared Pressed'),
+      count: '30',
+    },
+  ];
+
+  const onArchiveThread = () => {
+    const payload = {
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      channelId: channelId,
+      isActive: !isActive,
+    };
+    archiveChannelThread(payload);
+  };
+
+  const loading = archiveChannelThreadResponse.isLoading;
+
+  const LeaveThreadItemObj = getLeaveThreadActions(
+    showArchive,
+    isActive,
+    loading,
+    () => {
+      setModalNum(2);
+      setSnapPoints(snapPointsremove);
+      customerMemberRef.current?.present();
+    },
+    onArchiveThread
+  );
 
   //Customer/member/admin details
   const mainOption = [
@@ -313,81 +305,6 @@ export const ThreadDetails: React.FC = () => {
     },
   ];
 
-  //Customer/member/admin differnt funtions
-  const bottomOptions: ThreadDetailItemProps[] = [
-    {
-      leftIcon: <SVGS.SmallInfoIcon />,
-      descText: Strings.VIEW_INFO,
-      onPress: () => {
-        console.log('----VIEW_INFO pressed');
-      },
-      showRightIcon: false,
-    },
-    {
-      leftIcon: <SVGS.RemoveThread />,
-      descText: Strings.REMOVE_THREAD,
-      onPress: () => {
-        setSnapPoints(snapPointsremove);
-        setModalNum(2);
-      },
-      textColor: colors['lightTheme'].red70Opacity,
-      showRightIcon: false,
-    },
-  ];
-
-  if (
-    !hasValue(customerSelected) &&
-    hasValue(memberSelected) &&
-    (memberSelected?.role == 'MEMBER' || memberSelected?.role == null)
-  ) {
-    bottomOptions.splice(1, 0, {
-      leftIcon: <SVGS.MakeAsAdmin />,
-      descText: Strings.MAKE_AS_ADMIN,
-      onPress: () => {
-        ChangeMemberRole('MakeAdmin');
-      },
-      showRightIcon: false,
-      isloading: changeMemberCustomerRoleResponse?.isLoading,
-      loaderColor: colors['lightTheme'].secondaryBlack,
-    });
-  }
-
-  if (
-    !hasValue(customerSelected) &&
-    hasValue(memberSelected) &&
-    (memberSelected?.role == 'ADMIN' || memberSelected?.role == 'CUSTOMERADMIN')
-  ) {
-    bottomOptions.splice(1, 0, {
-      leftIcon: <SVGS.RemoveAsAdmin />,
-      descText: Strings.REMOVE_AS_ADMIN,
-      onPress: () => ChangeMemberRole('RemoveAdmin'),
-      textColor: colors['lightTheme'].red70Opacity,
-      showRightIcon: false,
-      isloading: changeMemberCustomerRoleResponse?.isLoading,
-      loaderColor: colors['lightTheme'].red70Opacity,
-    });
-  }
-
-  const OnDeleteThread = () => {
-    const payload = {
-      workspaceId: workSpaceId,
-      channelId: channelId,
-      inviteId: inviteId,
-      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-      type: 'thread',
-    };
-    deleteChannelThread(payload);
-  };
-
-  const onArchiveThread = () => {
-    const payload = {
-      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-      channelId: channelId,
-      isActive: !isActive,
-    };
-    archiveChannelThread(payload);
-  };
-
   //Change roles api
   const ChangeMemberRole = (type: string) => {
     const payload = {
@@ -413,9 +330,22 @@ export const ThreadDetails: React.FC = () => {
     changeMemberCustomerRole(updatedPayload);
   };
 
+  //Customer/member/admin differnt funtions
+  const bottomOptions = createBottomThreadOptions({
+    type,
+    channelRole,
+    memberSelected,
+    customerSelected,
+    changeMemberCustomerRoleResponse,
+    setSnapPoints,
+    setModalNum,
+    snapPoints: snapPointsremove,
+    ChangeMemberRole,
+  });
+
   //Remove member/admin/customer from thread apis
   const removeFromThreadPress = () => {
-    if (params?.isSalesRoleEnabled) {
+    if (isSalesRoleEnabled) {
       //remove particular channel member
       if (hasValue(customerSelected) || hasValue(memberSelected)) {
         const payload = {
@@ -496,11 +426,9 @@ export const ThreadDetails: React.FC = () => {
       <RemoveThreadBottomSheet
         title={
           (hasValue(customerSelected) || hasValue(memberSelected)) &&
-          params?.isSalesRoleEnabled
+          isSalesRoleEnabled
             ? Strings.REMOVE_THREAD
-            : params?.isSalesRoleEnabled
-            ? Strings.LEAVE_THREAD
-            : ''
+            : Strings.LEAVE_THREAD
         }
         isloading={
           leaveChannelResponse?.isLoading ||
@@ -508,15 +436,14 @@ export const ThreadDetails: React.FC = () => {
         }
         leftButtonText={Strings.CANCEL}
         onLeftButtonPress={() => {
-          setCustomerSelected({} as ChannelCustomer);
-          setMemberSelected({} as ChannelTeamMember);
+          resetSelectedData();
           customerMemberRef.current?.close();
         }}
         rightButtonText={Strings.REMOVE}
         onRightButtonPress={removeFromThreadPress}
         content={
           (hasValue(customerSelected) || hasValue(memberSelected)) &&
-          params?.isSalesRoleEnabled ? (
+          isSalesRoleEnabled ? (
             <Text
               style={[
                 globalStyles.ttHovesRegular16,
@@ -543,7 +470,7 @@ export const ThreadDetails: React.FC = () => {
               >{`${response.data?.channelName}`}</Text>
               {` ${Strings.THREAD}?`}
             </Text>
-          ) : params?.isSalesRoleEnabled ? (
+          ) : (
             <Text
               style={[
                 globalStyles.ttHovesRegular16,
@@ -566,8 +493,6 @@ export const ThreadDetails: React.FC = () => {
               {`${Strings.THREAD}?`}
               {`${Strings.ACTION_UNDONE}`}
             </Text>
-          ) : (
-            <Text></Text>
           )
         }
       />
@@ -626,7 +551,16 @@ export const ThreadDetails: React.FC = () => {
 
         <MemberBottomSheetModal
           ref={customerMemberRef}
-          snapPoints={snapPoints}
+          snapPoints={
+            (hasValue(memberSelected) && memberSelected?.role === 'ADMIN') ||
+            memberSelected?.role === 'CUSTOMERADMIN'
+              ? snapPointscustomer
+              : hasValue(customerSelected) &&
+                (type === ChannelTypeEnum.ISSUETHREAD ||
+                  type === ChannelTypeEnum.GROUPTHREAD)
+              ? snapPointsremove
+              : snapPoints
+          }
           onBackdropPress={onBackdropPress}
           content={
             modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
