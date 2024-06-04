@@ -35,7 +35,7 @@ export const MediaMessage: React.FC<Props> = ({
         globalStyles.chatBox,
         isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
         {
-          maxWidth: ACTUAL_WIDTH * 0.8,
+          maxWidth: ACTUAL_WIDTH * 0.6,
           paddingHorizontal: 0,
           paddingTop: isOwn && 0,
         },
@@ -80,7 +80,7 @@ export const MediaMessage: React.FC<Props> = ({
         {firstMedia?.cntType.startsWith('image') ? (
           <Image
             source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
-            width={ACTUAL_WIDTH * 0.7}
+            width={ACTUAL_WIDTH * 0.6}
             height={ACTUAL_HEIGHT * 0.2}
             style={[isOwn && globalStyles.borderRdTop16]}
           />
@@ -140,7 +140,6 @@ export const MediaMessage: React.FC<Props> = ({
       <Text
         style={[
           globalStyles.ttHovesRegular14,
-          globalStyles.alignSelfFlexEnd,
           globalStyles.pH16,
           { color: colors['lightTheme'].chat[part].time },
         ]}

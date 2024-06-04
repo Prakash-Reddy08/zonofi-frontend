@@ -152,8 +152,8 @@ export const CustomerDrawerCfaSection: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
-        borderTop: '1px solid #00000029',
-        paddingTop: 10,
+        borderTop: '0px solid #00000029',
+        // paddingTop: 10,
       }}
     >
       <Autocomplete
