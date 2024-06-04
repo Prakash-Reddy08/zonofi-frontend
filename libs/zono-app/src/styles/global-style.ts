@@ -248,6 +248,9 @@ export const globalStyles = StyleSheet.create({
   mB24: {
     marginBottom: 24,
   },
+  mB28: {
+    marginBottom: 28,
+  },
   mB30: {
     marginBottom: 30,
   },
@@ -298,6 +301,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL28: {
     marginLeft: 28,
+  },
+  mL4per: {
+    marginLeft: '4%',
   },
   mR2: {
     marginRight: 2,
@@ -381,6 +387,7 @@ export const globalStyles = StyleSheet.create({
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
+  mT18: { marginTop: 18 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
@@ -411,6 +418,7 @@ export const globalStyles = StyleSheet.create({
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
   mT32: { marginTop: 32 },
+  mT36: { marginTop: 36 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
@@ -580,6 +588,9 @@ export const globalStyles = StyleSheet.create({
   pH24: {
     paddingHorizontal: 24,
   },
+  pH26: {
+    paddingHorizontal: 26,
+  },
   pH28: {
     paddingHorizontal: 28,
   },
@@ -655,6 +666,9 @@ export const globalStyles = StyleSheet.create({
   pT50: {
     paddingTop: 50,
   },
+  pT60: {
+    paddingTop: 60,
+  },
   pT120: {
     paddingTop: 120,
   },
@@ -681,6 +695,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB16: {
     paddingBottom: 16,
+  },
+  pB18: {
+    paddingBottom: 18,
   },
   pB20: {
     paddingBottom: 20,
@@ -717,6 +734,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB12: {
     paddingBottom: 12,
+  },
+  pT18: {
+    paddingTop: 18,
   },
   pT20: {
     paddingTop: 20,
@@ -766,6 +786,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap24: {
     gap: 24,
+  },
+  gap28: {
+    gap: 28,
   },
   gap36: {
     gap: 36,
@@ -1095,6 +1118,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 14,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium15: {
+    fontSize: 15,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium16: {
     fontSize: 16,
     ...fonts.ttHovesMedium,
@@ -1350,16 +1377,6 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
-  dotStyle: {
-    height: 8,
-    borderRadius: 5,
-    marginHorizontal: 5,
-    backgroundColor: colors['lightTheme'].slategray,
-  },
-  swiperStyle: {
-    width: '100%',
-    height: '100%',
-  },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
@@ -1376,6 +1393,14 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 12,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 1,
   },
   chatBoxLeft: {
     borderBottomRightRadius: 16,
@@ -1426,6 +1451,13 @@ export const globalStyles = StyleSheet.create({
   welcomeInviteImage: {
     height: 260,
     width: 270,
+  },
+  homePageStyle: {
+    position: 'absolute',
+    top: 180,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: '100%',
   },
   blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
 });

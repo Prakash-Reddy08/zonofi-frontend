@@ -80,7 +80,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     <View style={[globalStyles.mT12]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.poppinSemiBold10,
           { color: colors['lightTheme'].homeScreenHeaderText },
           styles.scrollHeader,
         ]}
@@ -94,6 +94,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           globalStyles.mL4,
           globalStyles.mR8,
           globalStyles.gap8,
+          globalStyles.mT16,
         ]}
       >
         {quickLinks.map((val) => {
@@ -135,8 +136,9 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
 
 const styles = StyleSheet.create({
   scrollHeader: {
-    lineHeight: 24,
     marginLeft: 10,
-    marginBottom: 8,
+    position: 'absolute',
+    top: 7,
+    left: 3,
   },
 });

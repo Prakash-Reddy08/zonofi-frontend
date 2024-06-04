@@ -10,6 +10,7 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useCreateThreadMutation,
+  useGetLoggedInUserType,
   useLazyGetChannelDetailsQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -22,14 +23,15 @@ import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
-
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
+  onPressAddCustomer: () => void;
 }
 export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   navigation,
   closeSearch,
+  onPressAddCustomer,
 }) => {
   const [fetchSearchThreads, searchThreadsRes] = useLazySearchThreadsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -37,7 +39,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
-
+  const userType = useGetLoggedInUserType();
   const onCreateThread = (inviteId: string) => {
     createThread({ sellerWorkspaceId: workspaceId, inviteIds: [inviteId] });
   };
@@ -69,7 +71,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
   };
 
-  const addMember = {
+  const addCustomer = {
     leftIcon: (
       <Avatar
         size={42}
@@ -82,29 +84,35 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       />
     ),
     textColor: colors['lightTheme'].brandiesBlue,
-    descText: Strings.ADD_MEMBERS,
+    descText: Strings.ADD_CUSTOMER,
     showRightIcon: false,
-    onPress: () => console.log('Pressed'),
+    onPress: onPressAddCustomer,
   };
 
-  const customerSearch: ThreadDetailItemProps[] =
-    searchThreadsRes.data?.customerThread?.map((thread) => ({
-      leftIcon: (
-        <Avatar
-          size={42}
-          styles={{
-            marginHorizontal: 0,
-            backgroundColor: colors['lightTheme'].cerulean,
-          }}
-          title={thread?.channelName || 'NA'}
-        />
-      ),
-      descText: thread?.channelName || 'N/A',
-      onPress: () =>
-        thread.channelId
-          ? routeToConversationScreen(thread.channelId)
-          : onCreateThread(thread.inviteId),
-    }));
+  const customerSearch: ThreadDetailItemProps[] = React.useMemo(
+    () => [
+      ...(searchThreadsRes.data?.customerThread?.map((thread) => ({
+        leftIcon: (
+          <Avatar
+            size={42}
+            styles={{
+              marginHorizontal: 0,
+              backgroundColor: colors['lightTheme'].cerulean,
+            }}
+            title={thread?.channelName || 'NA'}
+          />
+        ),
+        descText: thread?.channelName || 'N/A',
+        onPress: () =>
+          thread.channelId
+            ? routeToConversationScreen(thread.channelId)
+            : onCreateThread(thread.inviteId),
+      })) || []),
+
+      ...(userType !== 'distributor' ? [addCustomer] : []),
+    ],
+    [searchThreadsRes.data]
+  );
 
   const threadSearch: ThreadDetailItemProps[] =
     searchThreadsRes.data?.threads?.map((thread) => ({
@@ -137,8 +145,6 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       descText: thread?.firstName || 'N/A',
       onPress: () => onCreateThread(thread?.teamMemberId),
     }));
-
-  customerSearch?.push(addMember);
 
   const searchListData: ThreadSectionProps[] =
     [

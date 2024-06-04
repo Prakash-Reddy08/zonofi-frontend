@@ -262,6 +262,7 @@ export const ThreadsScreen: React.FC<
       {!isSalesRoleEnabled && (
         <>
           <SectionList
+            estimatedItemSize={90}
             contentContainerStyle={{
               backgroundColor: colors['lightTheme'].white,
             }}

@@ -5,22 +5,25 @@ import {
   registerTranslation,
 } from 'react-native-paper-dates';
 import { DatePickerState } from '../types';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import { isDateWithinThisWeek } from '../helpers';
+import { StyleProp } from 'react-native';
 
 interface Props {
   datePicker: DatePickerState;
   headerText: string;
   isHideDatePicker?: boolean;
+  containerStyles?: StyleProp<TextStyle>;
 }
 
 export const SalesChartHeader: React.FC<Props> = ({
   datePicker,
   headerText,
   isHideDatePicker = false,
+  containerStyles,
 }) => {
   const isThisWeek = false;
   // isDateWithinThisWeek(datePicker.startDate) &&
@@ -28,7 +31,7 @@ export const SalesChartHeader: React.FC<Props> = ({
   registerTranslation('en', en);
   return (
     <>
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, containerStyles]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
@@ -79,7 +82,7 @@ export const SalesChartHeader: React.FC<Props> = ({
         startDate={moment(datePicker.startDate).toDate()}
         endDate={moment(datePicker.endDate).toDate()}
         onConfirm={datePicker.onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </>

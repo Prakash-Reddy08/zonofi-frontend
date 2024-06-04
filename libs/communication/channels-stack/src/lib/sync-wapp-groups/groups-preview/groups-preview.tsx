@@ -1,0 +1,211 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { TableSkeleton } from '@zonofi/shared';
+import {
+  PreviewWhatsAppSyncCustomer,
+  PreviewWhatsAppSyncGroup,
+  WhatsAppSyncCustomerStatus,
+  getWorkspaceId,
+  useAppSelector,
+  useCheckWhatsAppSyncStatusMutation,
+  useLazyPreviewWhatsAppSyncQuery,
+  useSyncWhatsAppGroupsMutation,
+} from '@zonofi/seller-rtk-store';
+import { PreviewHeader } from './preview-header';
+import { PreviewList } from './preview-list';
+import { PreviewTable } from './preview-table';
+
+export const GroupsPreview: React.FC = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [selectedGroupCustomers, setSelectedGroupCustomers] =
+    useState<PreviewWhatsAppSyncCustomer[]>();
+  const [selectedGroupName, setSelectedGroupName] = useState<string>('');
+  const [selectedUsers, setSelectedUsers] = useState<
+    PreviewWhatsAppSyncCustomer[]
+  >([]);
+
+  const [fetchWhatsAppSyncPreview, fetchWhatsAppSyncPreviewResponse] =
+    useLazyPreviewWhatsAppSyncQuery();
+  const [checkSyncStatus, checkSyncStatusResponse] =
+    useCheckWhatsAppSyncStatusMutation();
+  const [syncGroups, syncGroupsResponse] = useSyncWhatsAppGroupsMutation();
+
+  const checkSyncStatusAPICall = (group: PreviewWhatsAppSyncGroup) => {
+    checkSyncStatus({
+      groupName: group?.name,
+      sellerWorkspaceId: workspaceId,
+      members:
+        group?.customers?.map((customer) => {
+          return {
+            mobile: customer?.mobileNumber,
+            name: customer?.name,
+          };
+        }) || [],
+    });
+  };
+
+  const onGroupSelected = (group: PreviewWhatsAppSyncGroup) => {
+    setSelectedGroupName(group?.name);
+    setSelectedUsers([]);
+    setSelectedGroupCustomers(group?.customers);
+    if (selectedGroupName) {
+      checkSyncStatusAPICall(group);
+    }
+  };
+
+  const onCheck = (item: PreviewWhatsAppSyncCustomer) => {
+    if (selectedUsers?.find((i) => i?.mobileNumber === item?.mobileNumber)) {
+      setSelectedUsers((prevState) => {
+        return [
+          ...(prevState?.filter(
+            (i) => i?.mobileNumber !== item?.mobileNumber
+          ) || []),
+        ];
+      });
+    } else {
+      setSelectedUsers((prevState) => {
+        return [...prevState, item];
+      });
+    }
+  };
+
+  const onSubmit = () => {
+    syncGroups({
+      sellerWorkspaceId: workspaceId,
+      groupName: selectedGroupName,
+      members: selectedUsers?.map((customer) => {
+        return {
+          mobile: customer?.mobileNumber,
+          name: customer?.name,
+        };
+      }),
+    });
+  };
+
+  const newCustomerCount = useMemo(() => {
+    if (checkSyncStatusResponse?.isSuccess) {
+      return checkSyncStatusResponse?.data?.members?.filter(
+        (customer) =>
+          customer?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
+          customer?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
+      )?.length;
+    }
+    return 0;
+  }, [checkSyncStatusResponse]);
+
+  const existingCustomerCount = useMemo(() => {
+    if (checkSyncStatusResponse?.isSuccess) {
+      return checkSyncStatusResponse?.data?.members?.filter(
+        (customer) =>
+          customer?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP
+      )?.length;
+    }
+    return 0;
+  }, [checkSyncStatusResponse]);
+
+  useEffect(() => {
+    fetchWhatsAppSyncPreview({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (
+      fetchWhatsAppSyncPreviewResponse?.isSuccess &&
+      fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0
+    ) {
+      setSelectedGroupName(
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0]?.name
+      );
+
+      setSelectedGroupCustomers(
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (item, index) => index === 0
+        )?.customers
+      );
+
+      const temp = fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0];
+      if (temp) {
+        checkSyncStatusAPICall(temp);
+      }
+    }
+  }, [fetchWhatsAppSyncPreviewResponse]);
+
+  useEffect(() => {
+    if (checkSyncStatusResponse?.isSuccess) {
+      let tempState = selectedGroupCustomers ? [...selectedGroupCustomers] : [];
+
+      checkSyncStatusResponse?.data?.members?.forEach((customer) => {
+        tempState = tempState?.map((x) => {
+          if (`0${x?.mobileNumber}` === customer?.mobile) {
+            return {
+              ...x,
+              status: customer?.status,
+              type: customer?.type,
+              companyName: customer?.companyName,
+            };
+          }
+          return x;
+        });
+      });
+
+      setSelectedGroupCustomers(tempState);
+    }
+  }, [checkSyncStatusResponse]);
+
+  useEffect(() => {
+    if (syncGroupsResponse?.isSuccess) {
+      console.log('syncGroupsResponse: ', syncGroupsResponse);
+      const selectedGroup =
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (group) => group?.name === selectedGroupName
+        );
+      if (selectedGroup) {
+        checkSyncStatusAPICall(selectedGroup);
+      }
+    }
+  }, [syncGroupsResponse]);
+
+  return (
+    <div className="sync-wapp-groups-main">
+      <PreviewHeader
+        groups={fetchWhatsAppSyncPreviewResponse?.data?.groups || []}
+        selectedGroupName={selectedGroupName}
+        newCustomerCount={newCustomerCount}
+        existingCustomerCount={existingCustomerCount}
+        isMapping={checkSyncStatusResponse?.isLoading}
+        isLoading={
+          fetchWhatsAppSyncPreviewResponse?.isFetching ||
+          fetchWhatsAppSyncPreviewResponse?.isLoading
+        }
+      />
+      <div className="sync-wapp-groups-main-content">
+        <PreviewList
+          groups={fetchWhatsAppSyncPreviewResponse?.data?.groups || []}
+          selectedGroupName={selectedGroupName}
+          isLoading={
+            fetchWhatsAppSyncPreviewResponse?.isFetching ||
+            fetchWhatsAppSyncPreviewResponse?.isLoading
+          }
+          onGroupSelected={onGroupSelected}
+        />
+        <div className="sync-wapp-groups-details">
+          {fetchWhatsAppSyncPreviewResponse?.isFetching ||
+          fetchWhatsAppSyncPreviewResponse?.isLoading ? (
+            <TableSkeleton columnCount={3} />
+          ) : (
+            <PreviewTable
+              isMapping={checkSyncStatusResponse?.isLoading}
+              onCheck={onCheck}
+              selectedGroupCustomers={selectedGroupCustomers || []}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
+              onSubmit={onSubmit}
+              isSyncing={syncGroupsResponse?.isLoading}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

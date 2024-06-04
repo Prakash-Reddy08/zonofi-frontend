@@ -22,6 +22,7 @@ import {
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { displayDateTime } from '@zonofi/pubnub-common';
+import { camelCase, startCase } from 'lodash';
 
 interface ThreadItemProps {
   data: ThreadListItem;
@@ -83,7 +84,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {titleTruncate(data?.channelName || data?.description, 20)}
+            {startCase(
+              camelCase(
+                titleTruncate(data?.channelName || data?.description, 20)
+              )
+            )}
           </Text>
           <Text
             numberOfLines={1}
@@ -93,13 +98,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               {
                 color: colors['lightTheme'].darkGrey,
                 overflow: 'hidden',
-                maxWidth: ACTUAL_WIDTH * 0.68,
+                maxWidth: ACTUAL_WIDTH * 0.66,
               },
             ]}
           >
             {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
           </Text>
-          <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+          <View style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}>
             {data?.hasLatestOrder && (
               <View
                 style={[

@@ -123,11 +123,13 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.gap16,
+        globalStyles.pH20,
+        globalStyles.pT18,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       <SalesChartHeader
-        headerText={Strings.ALL_CUSTOMERS}
+        headerText={Strings.ALL_CUSTOMER}
         datePicker={{
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,

@@ -54,11 +54,13 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
 
-  const [getPrincipalProfile, principalProfileResponse] =
-    useLazyGetDocumentsQuery();
+  const ledgerOutStandingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
+    [ledgerDetailsResponse]
+  );
 
-  const ledgerClosingBalance = React.useMemo(
-    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+  const customerCode = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.customerCode ?? '-',
     [ledgerDetailsResponse]
   );
 
@@ -67,23 +69,32 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.ORDER_PLACED,
         value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
-        valueColor: '#172B4D',
+        valueColor: colors['lightTheme'].textPrimary,
       },
       {
         text:
-          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
-        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
-        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+          ledgerOutStandingBalance < 0
+            ? Strings.OUTSTANDING
+            : Strings.TO_RECEIVE,
+        value: getCalculatedAmount(String(Math.abs(ledgerOutStandingBalance))),
+        valueColor:
+          ledgerOutStandingBalance < 0
+            ? colors['lightTheme'].danger
+            : colors['lightTheme'].limeGreen,
       },
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
           String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
-        valueColor: '#2ABB7F',
+        valueColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+    [
+      ledgerOutStandingBalance,
+      orderSchemeSummaryResponse,
+      ledgerDetailsResponse,
+    ]
   );
 
   React.useEffect(() => {
@@ -104,24 +115,16 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         customerWorkspaceId: item?.clientWorkspaceId,
       },
     });
-
-    getPrincipalProfile({
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: item?.principalWorkspaceId,
-      workspaceId: item?.principalWorkspaceId,
-      documentType: 'customer',
-    });
   }, []);
 
   return (
     <View
       style={[
-        globalStyles.p16,
         globalStyles.borderRd16,
+        globalStyles.pH16,
+        globalStyles.pB16,
         globalStyles.mH16,
         globalStyles.mB10,
-        // globalStyles.mT8,
         {
           borderColor: colors['lightTheme'].background,
           borderWidth: 1,
@@ -132,7 +135,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pH6,
-          globalStyles.pV6,
+          globalStyles.pV8,
+          globalStyles.mT4,
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
@@ -146,7 +150,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
-          {item?.customerCode && (
+          {customerCode && (
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text
                 style={[
@@ -169,21 +173,23 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   },
                 ]}
               >
-                {item.customerCode}
+                {customerCode}
               </Text>
             </View>
           )}
         </View>
-        {principalProfileResponse?.data?.[0]?.url && (
-          <Image
-            source={{ uri: principalProfileResponse?.data?.[0]?.url }}
-            style={{
-              width: IMAGE_DIMENTION,
-              height: IMAGE_DIMENTION,
-              resizeMode: 'contain',
-            }}
-          />
-        )}
+        <View style={{ width: IMAGE_DIMENTION, height: IMAGE_DIMENTION }}>
+          {item?.profilePic && (
+            <Image
+              source={{ uri: item?.profilePic }}
+              style={{
+                width: IMAGE_DIMENTION,
+                height: IMAGE_DIMENTION,
+                resizeMode: 'contain',
+              }}
+            />
+          )}
+        </View>
       </View>
       <Divider
         style={[

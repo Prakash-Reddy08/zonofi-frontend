@@ -34,6 +34,7 @@ export const NewProductCard: React.FC<Props> = ({
     (principalWorkspace) =>
       principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
+
   const foundProfile = allWorkspacesProfile.find(
     (profile) => profile.workspaceId === product?.workspaceId
   );
@@ -102,7 +103,7 @@ export const NewProductCard: React.FC<Props> = ({
           ]}
         />
       </View>
-      <View style={[globalStyles.gap10]}>
+      <View style={[globalStyles.gap10, globalStyles.pT10]}>
         {foundPrincipal?.spaceName && (
           <Text
             style={[
@@ -129,6 +130,7 @@ export const NewProductCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
+              globalStyles.mB2,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -192,6 +194,7 @@ export const NewProductCard: React.FC<Props> = ({
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.borderRd16,
           globalStyles.alignSelfFlexStart,
+          globalStyles.mB8,
           {
             backgroundColor: colors['lightTheme'].black,
             alignContent: 'flex-end',

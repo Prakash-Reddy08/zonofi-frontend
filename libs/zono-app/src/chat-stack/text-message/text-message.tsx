@@ -9,6 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { SVGS } from '../../assets';
 
 interface Props {
   isOwn: boolean;
@@ -18,6 +19,7 @@ interface Props {
   isEdit: boolean;
   isShowTime?: boolean;
   replyMessageEnvelope?: MessageEnvelope | undefined;
+  isForwarded?: boolean;
 }
 
 export const TextMessage: React.FC<Props> = ({
@@ -28,6 +30,7 @@ export const TextMessage: React.FC<Props> = ({
   isEdit,
   isShowTime = true,
   replyMessageEnvelope,
+  isForwarded,
 }) => {
   const part = isOwn ? 'right' : 'left';
   const isReplyMessageExist = !isEmpty(replyMessageEnvelope);
@@ -52,6 +55,22 @@ export const TextMessage: React.FC<Props> = ({
         },
       ]}
     >
+      {isForwarded && (
+        <View style={[globalStyles.flexRow]}>
+          <SVGS.ForwardGray />
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].textSecondary,
+                fontStyle: 'italic',
+              },
+            ]}
+          >
+            {Strings.FORWARDED}{' '}
+          </Text>
+        </View>
+      )}
       {isReplyMessageExist && (
         <View
           style={[
@@ -107,8 +126,7 @@ export const TextMessage: React.FC<Props> = ({
         <Text
           style={[
             globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.mT12,
+            globalStyles.mT4,
             { color: colors['lightTheme'].chat[part].time },
           ]}
         >

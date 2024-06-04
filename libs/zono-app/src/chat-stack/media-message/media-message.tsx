@@ -35,7 +35,7 @@ export const MediaMessage: React.FC<Props> = ({
         globalStyles.chatBox,
         isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
         {
-          maxWidth: ACTUAL_WIDTH * 0.8,
+          maxWidth: ACTUAL_WIDTH * 0.6,
           paddingHorizontal: 0,
           paddingTop: isOwn && 0,
         },
@@ -63,23 +63,24 @@ export const MediaMessage: React.FC<Props> = ({
             },
           ]}
         >
-          {(Boolean(firstMedia?.path) || Boolean(firstMedia?.cUrl)) && (
-            <DownloadItem
-              fileName={name}
-              format={'image/jpeg'}
-              onClose={() => {}}
-              apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
-              isUrl={true}
-              isShowText={false}
-              iconColor={colors['lightTheme'].grey}
-              isSignedUrl={true}
-            />
-          )}
+          {firstMedia?.cntType.startsWith('image') &&
+            (Boolean(firstMedia?.path) || Boolean(firstMedia?.cUrl)) && (
+              <DownloadItem
+                fileName={name}
+                format={'image/jpeg'}
+                onClose={() => {}}
+                apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
+                isUrl={true}
+                isShowText={false}
+                iconColor={colors['lightTheme'].grey}
+                isSignedUrl={true}
+              />
+            )}
         </TouchableOpacity>
         {firstMedia?.cntType.startsWith('image') ? (
           <Image
             source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
-            width={ACTUAL_WIDTH * 0.7}
+            width={ACTUAL_WIDTH * 0.6}
             height={ACTUAL_HEIGHT * 0.2}
             style={[isOwn && globalStyles.borderRdTop16]}
           />
@@ -114,6 +115,16 @@ export const MediaMessage: React.FC<Props> = ({
                 {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
               </Text>
             </View>
+            <DownloadItem
+              fileName={name}
+              format={cntType}
+              onClose={() => {}}
+              apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
+              isUrl={true}
+              isShowText={false}
+              iconColor={colors['lightTheme'].grey}
+              isSignedUrl={true}
+            />
           </View>
         )}
       </View>
@@ -129,7 +140,6 @@ export const MediaMessage: React.FC<Props> = ({
       <Text
         style={[
           globalStyles.ttHovesRegular14,
-          globalStyles.alignSelfFlexEnd,
           globalStyles.pH16,
           { color: colors['lightTheme'].chat[part].time },
         ]}

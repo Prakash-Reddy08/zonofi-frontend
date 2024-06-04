@@ -192,6 +192,7 @@ import Airplane from './airplane.svg';
 import Copy from './copy.svg';
 import Delete from './delete.svg';
 import EditGrey from './edit_grey.svg';
+import ForwardGray from './forward_gray.svg';
 import Forward from './forward.svg';
 import Pin from './pin.svg';
 import Reply from './reply.svg';
@@ -202,10 +203,11 @@ import InovoiceThread from './Invoices-thread-detail.svg';
 import PaymentsThread from './payments-thread-detail.svg';
 import MediaThread from './media-thread.svg';
 import StarThread from './star-thread.svg';
-import MakeAsAdmin from './make_as_admin.svg'
-import RemoveThread from './remove_thread.svg'
-import SmallInfoIcon from './view_info_small.svg'
-import RemoveAsAdmin from './remove_as_admin.svg'
+import MakeAsAdmin from './make_as_admin.svg';
+import RemoveThread from './remove_thread.svg';
+import SmallInfoIcon from './view_info_small.svg';
+import RemoveAsAdmin from './remove_as_admin.svg';
+import LeaveThread from './leave-thread.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -406,5 +408,7 @@ export const SVGS = {
   MakeAsAdmin: MakeAsAdmin,
   RemoveThread: RemoveThread,
   SmallInfoIcon: SmallInfoIcon,
-  RemoveAsAdmin: RemoveAsAdmin
+  RemoveAsAdmin: RemoveAsAdmin,
+  LeaveThread: LeaveThread,
+  ForwardGray: ForwardGray,
 };

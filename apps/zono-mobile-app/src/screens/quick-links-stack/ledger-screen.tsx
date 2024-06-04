@@ -139,7 +139,7 @@ export const LedgerScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
       />
       <MoreOptionTootlip
         showToolTip={menuOptions}

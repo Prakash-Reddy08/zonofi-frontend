@@ -14,7 +14,7 @@ export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
@@ -51,6 +51,7 @@ export interface Channel {
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
   role: ChannelMemberRole;
+  channelSubType?: string;
 }
 
 export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
@@ -138,6 +139,7 @@ export interface ChannelDetails {
   appId: string;
   channelType: string;
   channelSubType?: string;
+  channelRole?: string;
   customerId: null;
   workspaceId: string;
   folderId: string;
@@ -175,7 +177,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
 }
 
@@ -197,6 +199,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;
@@ -249,6 +252,52 @@ export interface PublishMessagePayload {
   message: MessagePayload;
 }
 
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  isNew: boolean;
+  customers: PreviewWhatsAppSyncCustomer[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  name: string;
+  mobileNumber: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members?: PreviewWhatsAppSyncMember[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
+}
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface PreviewWhatsAppSyncMember {
+  mobile: string;
+  name: string;
+}
+
 export enum ChannelTypeEnum {
   APP = 'app',
   PRINCIPAL = 'principal',
@@ -258,4 +307,13 @@ export enum ChannelTypeEnum {
   ISSUETHREAD = 'THT',
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
+}
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  MEMBER = 'teamMember',
 }

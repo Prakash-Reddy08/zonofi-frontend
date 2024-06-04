@@ -1,15 +1,15 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { EditedPOLine } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React from 'react';
 import AddToOrder from '../add-to-order/add-to-order';
 import Icon from 'react-native-easy-icon';
+import { OrderDataLine } from '@zonofi/zono-money-helpers';
 
 interface ProductCardProps {
-  orderline: EditedPOLine;
+  orderline: OrderDataLine;
   isEdit: boolean;
-  updateLine: (line: EditedPOLine) => void;
+  updateLine: (line: OrderDataLine) => void;
   setPoFileLineId: (vl: string) => void;
 }
 
@@ -57,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               gap: 2,
             }}
           >
-            <div>{`SKU: ${orderline.productVariant?.sku || '-'}`}</div>
+            <div>{`SKU: ${orderline.skuCode || '-'}`}</div>
             {!_.isEmpty(orderline.promotionIds) && (
               <Tag
                 label="OFFER APPLIED"
@@ -82,11 +82,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             ...styles.blackText,
           }}
         >
-          <div>
-            {orderline.productVariant?.translations?.[0]?.name ||
-              orderline?.distributorProductName ||
-              '-'}
-          </div>
+          <div>{orderline.title || orderline?.uploadedProductName || '-'}</div>
           <div>
             {isEdit &&
             !_.isNull(orderline?.productVariantId) &&

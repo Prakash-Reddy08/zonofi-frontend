@@ -20,6 +20,10 @@ import {
   LogZoAIActionsRequest,
   PublishMessagePayload,
   WhatsappTemplateData,
+  CheckWhatsAppSyncStatusRequest,
+  PreviewWhatsAppSyncRequest,
+  PreviewWhatsAppSyncResponse,
+  CheckWhatsAppSyncStatusResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
@@ -76,27 +80,29 @@ export const communicationApi = Api.injectEndpoints({
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(
-            communicationApi.endpoints.getChannels.initiate({
-              ...request,
-              sellerWorkspaceId: request.sellerWorkspaceId,
-            })
-          );
+        if (request.type !== 'thread') {
+          queryFulfilled.then(() => {
+            dispatch(
+              communicationApi.endpoints.getChannels.initiate({
+                ...request,
+                sellerWorkspaceId: request.sellerWorkspaceId,
+              })
+            );
 
-          const actionToastContentData = actionToastContent({
-            actionPerformed: 'deleted',
-            entity: 'channel',
+            const actionToastContentData = actionToastContent({
+              actionPerformed: 'deleted',
+              entity: 'channel',
+            });
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+                type: MultiToastType.SUCCESS,
+              })
+            );
           });
-          dispatch(
-            commsSlice.actions.updateActionToastData({
-              visibility: true,
-              title: actionToastContentData.title,
-              description: actionToastContentData.description,
-              type: MultiToastType.SUCCESS,
-            })
-          );
-        });
+        }
       },
     }),
     deleteFolderV2: builder.mutation<void, any>({
@@ -396,6 +402,51 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    previewWhatsAppSync: builder.query<
+      PreviewWhatsAppSyncResponse,
+      PreviewWhatsAppSyncRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/wa/sync/preview/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    checkWhatsAppSyncStatus: builder.mutation<
+      CheckWhatsAppSyncStatusResponse,
+      CheckWhatsAppSyncStatusRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/wa/sync/status',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    syncWhatsAppGroups: builder.mutation<any, CheckWhatsAppSyncStatusRequest>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/wa/sync',
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              sellerWorkspaceId: request.sellerWorkspaceId,
+              workspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
   }),
 });
 
@@ -420,4 +471,7 @@ export const {
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
   useLogZoAIActionsMutation,
+  useLazyPreviewWhatsAppSyncQuery,
+  useCheckWhatsAppSyncStatusMutation,
+  useSyncWhatsAppGroupsMutation,
 } = communicationApi;
