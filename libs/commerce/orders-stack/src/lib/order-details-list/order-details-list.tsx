@@ -396,6 +396,15 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
+            // text="33"
+
+            discountDetails={{
+              oldPrice: Number(item?.unitPrice) || 0,
+              newPrice: Number(item?.unitPrice) || 0,
+              quantity: item?.quantity || 0,
+              discount: Number(item?.discount) || 0,
+              lineDetails: item,
+            }}
             text={item?.productVariant?.translations[0]?.name ?? '-'}
             promotionId={
               item?.promotionIds && !_.isEmpty(item?.promotionIds)
