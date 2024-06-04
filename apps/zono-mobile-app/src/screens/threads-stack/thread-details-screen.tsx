@@ -16,17 +16,18 @@ import {
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
   ChannelTeamMember,
   ChannelTypeEnum,
   RemoveThreadAction,
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  updateSelectedPrincipal,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
   useLazyGetChannelDetailsQuery,
@@ -36,8 +37,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import MemberBottomSheetModal from './member-bottom-modal';
+import { ThreadsStackNavProps } from '../../navigation';
+import { isEmpty } from 'lodash';
 
-export const ThreadDetails: React.FC = () => {
+export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
+  navigation,
+}) => {
   const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
   const channel = useAppSelector(getCurrentChannel);
   const {
@@ -46,6 +51,7 @@ export const ThreadDetails: React.FC = () => {
     isActive,
     type,
     ownerId,
+    customerId,
   } = channel || {};
   const workSpaceId = useAppSelector(getWorkspaceId);
 
@@ -66,7 +72,6 @@ export const ThreadDetails: React.FC = () => {
     ChannelTeamMember | undefined
   >();
 
-  const navigation = useNavigation();
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
 
   const resetSelectedData = React.useCallback(() => {
@@ -90,8 +95,32 @@ export const ThreadDetails: React.FC = () => {
     useChangeChannelMemberRoleMutation();
   const [archiveChannelThread, archiveChannelThreadResponse] =
     useUpdateThreadStateMutation();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const customerMemberRef = React.useRef<BottomSheetModal>(null);
+  const [selectedCustomer, setSelctedCustomer] = useState<
+    ChannelCustomer | undefined
+  >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
 
+  useEffect(() => {
+    if (!isEmpty(channel?.customers)) {
+      const foundCustomer = channel?.customers?.find(
+        (item) => item?.inviteId === channel?.customerId
+      );
+      if (foundCustomer) {
+        setSelctedCustomer(foundCustomer);
+      }
+    }
+  }, [channel]);
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+      })
+    );
+  };
   const threadTypes = [
     ChannelTypeEnum.THREAD,
     ChannelTypeEnum.ISSUETHREAD,
@@ -225,21 +254,29 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.OrderIcon />,
       descText: Strings.ORDERS,
-      count: '30',
-      onPress: () => console.log('Orders Pressed'),
+      onPress: () => {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.ORDERS_SCREEN,
+        });
+      },
     },
     {
       leftIcon: <SVGS.InovoiceThread />,
       descText: Strings.INVOICES,
-      count: '30',
-      onPress: () => console.log('Invoices Pressed'),
+      onPress: () => {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_SCREEN,
+        });
+      },
     },
-    {
-      leftIcon: <SVGS.PaymentsThread />,
-      descText: Strings.PAYMENTS,
-      onPress: () => console.log('Payments Pressed'),
-      count: '30',
-    },
+    // {
+    //   leftIcon: <SVGS.PaymentsThread />,
+    //   descText: Strings.PAYMENTS,
+    //   onPress: () => console.log('Payments Pressed'),
+
+    // },
   ];
 
   // Media details obj
@@ -247,14 +284,14 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.MediaThread />,
       descText: Strings.MEDIA_LINKS_DOCS,
-      onPress: () => console.log('Media Pressed'),
-      count: '30',
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.MEDIA_SCREEN);
+      },
     },
     {
       leftIcon: <SVGS.StarThread />,
       descText: Strings.STARED_MESSAGES,
       onPress: () => console.log('Stared Pressed'),
-      count: '30',
     },
   ];
 
@@ -544,6 +581,13 @@ export const ThreadDetails: React.FC = () => {
             ]}
           >
             {`${
+              selectedCustomer?.distributorCode
+                ? selectedCustomer?.distributorCode +
+                  ' ' +
+                  Strings.DOT_SEPERATOR_M +
+                  ' '
+                : ''
+            }${
               response.data?.customers.length +
               response.data?.teamMembers.length
             } ${Strings.MEMBER}`}

@@ -7,6 +7,7 @@ export interface CustomerFormDetails {
   name: string;
   code: string;
   mobile: string;
+  mobile2: string;
   email: string;
   pin: string;
   state: {
@@ -742,6 +743,7 @@ export interface CustomerSearchDivision {
 export interface Invite {
   id: string;
   phone: string;
+  phone2: string;
   inviteType: string;
   userType: string;
   senderUserId: string;

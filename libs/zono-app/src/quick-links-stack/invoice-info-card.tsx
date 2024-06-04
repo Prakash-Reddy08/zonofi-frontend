@@ -88,7 +88,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
               globalStyles.flexRowAlCenterJcSpaceBetn,
             ]}
           >
-            <View style={[globalStyles.gap24, globalStyles.flexRow]}>
+            <View style={[globalStyles.gap12, globalStyles.flexRow]}>
               {getInvoiceIcon(item?.invoiceStatus)}
               <View>
                 <Text
@@ -115,6 +115,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
               backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
               textColor={invoiceStatus[item?.invoiceStatus]?.color}
               containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
+              font={[globalStyles.ttHovesMedium12]}
             />
           </View>
           <Divider
