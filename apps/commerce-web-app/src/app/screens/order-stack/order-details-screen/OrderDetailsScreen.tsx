@@ -205,7 +205,7 @@ export const OrderDetailsScreen: React.FC = () => {
     orderLineId?: number;
     poFileLineId?: string;
     discount?: number;
-    discountType: DiscountType;
+    discountType?: DiscountType;
   }) => {
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
