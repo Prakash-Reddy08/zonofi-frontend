@@ -13,6 +13,7 @@ import {
   InviteUserType,
   createBottomThreadOptions,
   getLeaveThreadActions,
+  Toast,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
@@ -225,20 +226,17 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.OrderIcon />,
       descText: Strings.ORDERS,
-      count: '30',
       onPress: () => console.log('Orders Pressed'),
     },
     {
       leftIcon: <SVGS.InovoiceThread />,
       descText: Strings.INVOICES,
-      count: '30',
       onPress: () => console.log('Invoices Pressed'),
     },
     {
       leftIcon: <SVGS.PaymentsThread />,
       descText: Strings.PAYMENTS,
       onPress: () => console.log('Payments Pressed'),
-      count: '30',
     },
   ];
 
@@ -248,13 +246,6 @@ export const ThreadDetails: React.FC = () => {
       leftIcon: <SVGS.MediaThread />,
       descText: Strings.MEDIA_LINKS_DOCS,
       onPress: () => console.log('Media Pressed'),
-      count: '30',
-    },
-    {
-      leftIcon: <SVGS.StarThread />,
-      descText: Strings.STARED_MESSAGES,
-      onPress: () => console.log('Stared Pressed'),
-      count: '30',
     },
   ];
 
@@ -314,6 +305,7 @@ export const ThreadDetails: React.FC = () => {
       inviteId: inviteId,
       customerIds: [],
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      employeeName: memberSelected?.employeeName,
     };
     let updatedPayload: AddChannelMemberRequest;
     let role = isSalesRoleEnabled
@@ -365,6 +357,9 @@ export const ThreadDetails: React.FC = () => {
           ? [customerSelected?.inviteId]
           : [],
         inviteId: inviteId,
+        employeeName: hasValue(customerSelected)
+          ? customerSelected?.companyName
+          : memberSelected?.employeeName,
         sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       };
       removeChannelMember(payload);
@@ -549,7 +544,9 @@ export const ThreadDetails: React.FC = () => {
             } ${Strings.MEMBER}`}
           </Text>
         </View>
-        <ThreadDetailSection items={TransactionDetailsObj} />
+        {type === ChannelTypeEnum.CUSTOMERTHREAD && (
+          <ThreadDetailSection items={TransactionDetailsObj} />
+        )}
         <ThreadDetailSection items={MediaDetailObj} />
         <ThreadDetailSection items={ContactDetails} />
         {isSalesRoleEnabled ? (
@@ -576,6 +573,12 @@ export const ThreadDetails: React.FC = () => {
           content={
             modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
           }
+        />
+        <Toast
+          position={{
+            top: 40,
+            bottom: 0,
+          }}
         />
       </ScrollView>
     </View>
