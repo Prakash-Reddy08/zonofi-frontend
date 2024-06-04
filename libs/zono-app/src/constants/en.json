@@ -602,7 +602,7 @@
   "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
   "COMMING_SOON": "Coming Soon",
   "CHECKIN": "Check In",
-  "YOU_SURE_CHECK_IN_X": "Are sure you want to check in at X",
+  "YOU_SURE_CHECK_IN_X": "Are you sure want to check in at X",
   "CHECKINS": "Checkins",
   "BUY": "Buy",
   "SELL": "Sell",
@@ -729,5 +729,5 @@
   "CONTACT_NAME": "Contact Name",
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
-  "THREAD_DETAILS":"Thread Details"
+  "THREAD_DETAILS": "Thread Details"
 }

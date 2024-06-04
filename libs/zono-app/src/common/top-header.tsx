@@ -96,6 +96,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
+            maxWidth: ACTUAL_WIDTH * 0.5,
           },
         ]}
       >

@@ -51,6 +51,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
     <ThreeVerticalSectionsCard
       showShadow={true}
       isShowDefaultContainerStyle={false}
+      containerStyles={[globalStyles.borderRd16]}
       firstSection={
         <>
           <View

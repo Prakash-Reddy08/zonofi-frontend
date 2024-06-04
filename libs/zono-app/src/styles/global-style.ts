@@ -713,6 +713,9 @@ export const globalStyles = StyleSheet.create({
   pB50: {
     paddingBottom: 50,
   },
+  pB70: {
+    paddingBottom: 70,
+  },
   pB100: {
     paddingBottom: 100,
   },
