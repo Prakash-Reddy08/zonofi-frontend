@@ -393,7 +393,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         setToastMsg({
           toast: false,
           toastType: ToastType.SUCCESS,
-          msg: `${memberName} is now ${rest} of Aditya Pvt. Ltd. customer thread.`,
+          msg: `${memberName} is now ${rest} of ${channel?.channelName} customer thread.`,
           title: `Made as thread ${rest}`,
         });
         changeChannelMemberRole({
