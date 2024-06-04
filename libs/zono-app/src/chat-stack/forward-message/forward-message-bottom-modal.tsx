@@ -10,8 +10,6 @@ import React, {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../../constants';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
-import ForwardThreadList, { ForwardItem } from './forward-thread-list';
-import ModalWrapper from '../../common/modal-wrapper';
 import { useForwardMessage } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
@@ -22,6 +20,8 @@ import {
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
+import { ForwardItem, ForwardThreadList } from './forward-thread-list';
+import { ModalWrapper } from '../../common';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -29,7 +29,7 @@ interface ForwardMessageBottomModalProps {
   closeModal: () => void;
 }
 
-const ForwardMessageBottomModal = forwardRef(
+export const ForwardMessageBottomModal = forwardRef(
   (props: ForwardMessageBottomModalProps, ref: Ref<BottomSheetModal>) => {
     const { envelope, closeModal } = props;
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -179,5 +179,3 @@ const ForwardMessageBottomModal = forwardRef(
     );
   }
 );
-
-export default ForwardMessageBottomModal;
