@@ -640,15 +640,16 @@ export interface InvoiceDetailsRequest {
 export interface CreateInvoiceRequest {
   workspaceId: string;
 
-  invoiceAmount: number;
-  invoiceDate: string;
-  dueDate: string;
+  invoiceAmount?: number;
+  invoiceDate?: string;
+  dueDate?: string;
   docNumber: string;
   inviteId: string;
-  orderIds: number[];
+  orderIds?: number[];
   itemList?: ItemList[];
   isVersionTwo?: boolean;
   description?: string;
+  docs?: string;
 }
 
 export interface ItemList {
