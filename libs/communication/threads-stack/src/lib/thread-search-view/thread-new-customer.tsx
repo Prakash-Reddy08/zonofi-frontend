@@ -124,6 +124,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
             ...thread,
             type: ChannelTypeEnum.CUSTOMERTHREAD,
             customerId: response?.data?.customerDetails?.inviteId,
+            isActive: true,
           },
         })
       );
