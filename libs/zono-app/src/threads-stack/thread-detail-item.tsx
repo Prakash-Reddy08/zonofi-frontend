@@ -13,12 +13,13 @@ import { ViewStyle } from 'react-native';
 
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
+  rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
   count?: string;
   isloading?: boolean;
   showRightIcon?: boolean;
-  onPress: () => void | false;
+  onPress: (() => void) | false;
   textColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
   loaderColor?: ColorValue;
@@ -37,7 +38,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => onPress()}
+      onPress={() => onPress && onPress()}
       style={[
         globalStyles.pH16,
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -45,7 +46,11 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
       ]}
     >
       {isloading ? (
-        <ActivityIndicator size={'small'} color={loaderColor} style={[globalStyles.mL10]}/>
+        <ActivityIndicator
+          size={'small'}
+          color={loaderColor}
+          style={[globalStyles.mL10]}
+        />
       ) : (
         <View
           style={[
@@ -89,14 +94,17 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
         {props.count && (
           <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
         )}
-        {showRightIcon && (
-          <Icon
-            type={'entypo'}
-            name={'chevron-thin-right'}
-            size={18}
-            style={[globalStyles.mT2, globalStyles.mL3]}
-          />
-        )}
+        {showRightIcon &&
+          (props?.rightIcon ? (
+            props?.rightIcon
+          ) : (
+            <Icon
+              type={'entypo'}
+              name={'chevron-thin-right'}
+              size={18}
+              style={[globalStyles.mT2, globalStyles.mL3]}
+            />
+          ))}
       </View>
     </TouchableOpacity>
   );

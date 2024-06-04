@@ -48,6 +48,7 @@ interface customerUpload {
   customerName: string;
   customerCode: string;
   mobileNumber: string;
+  mobileNumber2?: string;
   email: string;
   cfa: string;
   division: string;
@@ -169,6 +170,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     name: '',
     code: '',
     mobile: '',
+    mobile2: '',
     email: '',
     pin: '',
     state: {
@@ -499,6 +501,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   name: item?.customerName,
                   code: item?.customerCode,
                   mobile: item?.mobileNumber,
+                  mobile2: item?.mobileNumber2,
                   email: item?.email,
                   pin: item?.pinCode,
                   state: item?.state,

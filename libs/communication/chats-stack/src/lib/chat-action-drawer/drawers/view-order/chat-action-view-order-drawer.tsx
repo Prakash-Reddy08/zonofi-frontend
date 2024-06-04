@@ -305,6 +305,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         editOrderResponse?.data?.order
       );
 
+      getOrder();
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       if (updatedLine && formattedEditResponse?.lines?.length === 1) {
@@ -531,7 +532,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
         }}
         primaryButton={{
           text: 'Cancel',
-          onPress: () => setShowWarningModal(false),
+          onPress: () => {
+            setShowWarningModal(false);
+          },
         }}
         heading={''}
       />
