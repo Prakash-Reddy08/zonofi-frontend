@@ -122,7 +122,7 @@ export const OrdersChart: React.FC<{
             />
             <VictoryAxis
               dependentAxis
-              tickFormat={(t) => `${getCalculatedAmount(t)}`}
+              tickFormat={(t) => t}
               style={{
                 grid: {
                   stroke: '#F4F5F7',
@@ -139,7 +139,7 @@ export const OrdersChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="order_date_range"
-              y="orderTotalValue"
+              y="ordersCount"
               barWidth={10}
               style={{
                 data: { fill: '#0067FF' },
