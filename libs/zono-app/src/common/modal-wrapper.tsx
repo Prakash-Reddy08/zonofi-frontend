@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   useWindowDimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
@@ -26,10 +27,11 @@ interface ModalWrapperProps {
   onSearchChangeText: () => void;
   content: React.ReactNode;
   selectedThreads?: string;
-  onActionPress: () => void;
+  onActionPress?: () => void;
+  loading?: boolean;
 }
 
-const ModalWrapper = forwardRef(
+export const ModalWrapper = forwardRef(
   (props: ModalWrapperProps, ref: Ref<BottomSheetModal>) => {
     const {
       title,
@@ -42,6 +44,7 @@ const ModalWrapper = forwardRef(
       content,
       selectedThreads = '',
       onActionPress,
+      loading = false,
     } = props;
     const { width } = useWindowDimensions();
     const snapPoints = React.useMemo(() => ['100%'], []);
@@ -133,17 +136,24 @@ const ModalWrapper = forwardRef(
               >
                 {title}
               </Text>
-
-              <TouchableOpacity onPress={onRightPress}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {rightText}
-                </Text>
-              </TouchableOpacity>
+              {loading ? (
+                <ActivityIndicator
+                  size={'small'}
+                  color={colors['lightTheme'].brandiesBlue}
+                  style={[globalStyles.mR10]}
+                />
+              ) : (
+                <TouchableOpacity onPress={onRightPress}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {rightText}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
             <AnimatedSearchBar
               placeholder={Strings.SEARCH}
@@ -162,5 +172,3 @@ const ModalWrapper = forwardRef(
     );
   }
 );
-
-export default ModalWrapper;

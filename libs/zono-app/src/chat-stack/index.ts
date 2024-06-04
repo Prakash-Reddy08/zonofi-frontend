@@ -9,3 +9,4 @@ export * from './message-input';
 export * from './converstion-modal';
 export * from './reply-message-view';
 export * from './remove-thread-modal'
+export * from './forward-message'
