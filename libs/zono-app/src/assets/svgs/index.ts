@@ -208,6 +208,10 @@ import RemoveThread from './remove_thread.svg';
 import SmallInfoIcon from './view_info_small.svg';
 import RemoveAsAdmin from './remove_as_admin.svg';
 import LeaveThread from './leave-thread.svg';
+import TextFile from './file-type/text_file.svg';
+import PdfFile from './file-type/pdf_file.svg';
+import UnknownFile from './file-type/unknown_file.svg';
+import XlsFile from './file-type/xls_file.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -411,4 +415,8 @@ export const SVGS = {
   RemoveAsAdmin: RemoveAsAdmin,
   LeaveThread: LeaveThread,
   ForwardGray: ForwardGray,
+  TextFile: TextFile,
+  PdfFile: PdfFile,
+  UnknownFile: UnknownFile,
+  XlsFile: XlsFile,
 };
