@@ -928,7 +928,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             <>
               {getMemberItem({
                 name: member?.employeeName ?? '',
-                userType: 'memeber',
+                userType: member?.role
+                  ? member?.role?.toLocaleLowerCase()
+                  : 'member',
                 role: `Team Member • ${member?.role}`,
                 roleType: member?.role ?? '',
                 self: false,
