@@ -21,7 +21,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ForwardItem, ForwardThreadList } from './forward-thread-list';
-import { ModalWrapper } from '@zonofi/zono-app';
+import { ModalWrapper } from '../../common';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
