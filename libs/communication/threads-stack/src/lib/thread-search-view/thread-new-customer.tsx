@@ -1,8 +1,12 @@
 import { triggerToast } from '@zonofi/seller-design-system';
 import {
+  ChannelTypeEnum,
   NotificationTypeEnum,
+  dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
+  updateCurrentChannel,
+  upsertChannel,
   useAppSelector,
   useCreateCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -113,6 +117,19 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         poFileId: '',
         orderType: '',
       });
+      const thread = response?.data?.customerThread;
+      const { id: threadId } = thread || {};
+      dispatch(
+        upsertChannel({
+          [threadId]: {
+            ...thread,
+            type: ChannelTypeEnum.CUSTOMERTHREAD,
+            customerId: response?.data?.customerDetails?.inviteId,
+            isActive: true,
+          },
+        })
+      );
+      dispatch(updateCurrentChannel(threadId));
       setSearchText();
     }
   }, [response]);
@@ -129,7 +146,12 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         isError={false}
         btnIsLoading={false}
         btnText={'Add Customer'}
-        isBtnDisabled={ (newMemberDetails.customerCode === '' || newMemberDetails.customerName === '' || newMemberDetails.firmName === '' || newMemberDetails.mobile === '')}
+        isBtnDisabled={
+          newMemberDetails.customerCode === '' ||
+          newMemberDetails.customerName === '' ||
+          newMemberDetails.firmName === '' ||
+          newMemberDetails.mobile === ''
+        }
         onSubmit={() => onFormSubmit()}
         tabs={tabs}
         formEdited={formEdited}
