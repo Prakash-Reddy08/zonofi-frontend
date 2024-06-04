@@ -4,6 +4,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Text,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -57,12 +58,30 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return hidden ? (
-    <View />
+    <View
+      style={[
+        globalStyles.pV20,
+        globalStyles.pH26,
+        globalStyles.mT5,
+        isReplyMessageExist && globalStyles.pT2,
+        globalStyles.shadowEffect,
+        globalStyles.flexRowAlCenterJcCenter,
+        {
+          backgroundColor: colors['lightTheme'].background,
+        },
+      ]}
+    >
+      <SVGS.SmallInfoIcon />
+      <Text style={[globalStyles.ttHovesMedium15]}>
+        {Strings.CLOSED_THREAD}
+      </Text>
+    </View>
   ) : (
     <View
       style={[
         globalStyles.pB16,
         globalStyles.pT16,
+        globalStyles.mT5,
         isReplyMessageExist && globalStyles.pT2,
         globalStyles.borderRdTop16,
         globalStyles.shadowEffect,
@@ -100,6 +119,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             placeholder={
               disabled ? Strings.SEND_TEMPLATE_ONLY : Strings.TYPE_MSG
             }
+            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
             style={[
               globalStyles.flex1,
               globalStyles.ttHovesMedium16,

@@ -215,22 +215,6 @@ export const PrincipleInviteModal = forwardRef(
                   globalStyles.mH16,
                 ]}
               />
-
-              <TouchableOpacity activeOpacity={0.7}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.mV14,
-                    {
-                      color: colors['lightTheme'].brandiesBlue,
-                      textAlign: 'center',
-                      textDecorationLine: 'underline',
-                    },
-                  ]}
-                >
-                  {Strings.LET_ME}
-                </Text>
-              </TouchableOpacity>
             </View>
           </BottomSheetView>
         </KeyboardAwareScrollView>

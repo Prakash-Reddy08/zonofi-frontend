@@ -50,6 +50,8 @@
   .thread-media-doc-list-item-container {
       padding: 10px;
       margin-top: 10px;
+      overflow-y: scroll;
+      height: 78vh;
       
   }
   .thread-document-container {

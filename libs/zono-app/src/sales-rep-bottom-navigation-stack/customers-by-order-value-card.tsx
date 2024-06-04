@@ -344,9 +344,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           }}
         />
         <View style={[globalStyles.flexRow, globalStyles.pV6]}>
-          <Text>{`${moment(dateRange.startDate).format(
-            'MMM DD, YYYY'
-          )} - ${moment(dateRange.endDate).format('MMM DD, YYYY')}`}</Text>
+          <Text
+            style={[{ color: colors['lightTheme'].textPrimaryGrey }]}
+          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
+            dateRange.endDate
+          ).format('MMM DD, YYYY')}`}</Text>
         </View>
       </View>
       {chartType === 'top' &&
@@ -378,7 +380,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.36 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.35 },
               ]}
             >
               Purchase{' '}

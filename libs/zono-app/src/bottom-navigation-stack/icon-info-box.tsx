@@ -10,6 +10,7 @@ import {
 import { colors, fonts, globalStyles } from '../styles';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { ACTUAL_WIDTH } from '../constants';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     marginLeft: 10,
-    minWidth: 220,
+    minWidth: ACTUAL_WIDTH * 0.4,
   },
   header: {
     fontSize: 14,

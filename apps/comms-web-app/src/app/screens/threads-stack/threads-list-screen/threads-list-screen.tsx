@@ -70,6 +70,7 @@ export const ThreadsListScreen: React.FC = () => {
         <Conversation openDetailsDrawer={openChannelDetails} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
+      
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''

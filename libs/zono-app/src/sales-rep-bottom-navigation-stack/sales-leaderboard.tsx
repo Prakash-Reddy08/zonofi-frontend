@@ -108,6 +108,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
             onConfirm,
             onDismiss,
           }}
+          containerStyles={[globalStyles.pH6]}
         />
         <View
           style={[
@@ -171,8 +172,8 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH16,
-            globalStyles.pV12,
+            globalStyles.pH20,
+            globalStyles.pV16,
             globalStyles.bottomBorderR16,
             { backgroundColor: '#00445D' },
           ]}
