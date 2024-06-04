@@ -177,8 +177,12 @@ export const CompanyHome: React.FC = () => {
     : linkedWorkspace?.spaceName;
 
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: new Date(
+      moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD')
+    ),
+    endDate: new Date(
+      moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD')
+    ),
     key: 'selection',
   });
 

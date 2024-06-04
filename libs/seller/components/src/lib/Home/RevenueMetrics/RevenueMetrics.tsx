@@ -97,7 +97,11 @@ export const RevenueMetrics: React.FC<any> = () => {
               className="revenue-metric-sub-heading"
             >
               Revenue <br />
-              FY 23-24
+              {fetchRevenueReportResponse?.isLoading ? (
+                <Skeleton animation="wave" variant="text" width={80} />
+              ) : (
+                <>{`FY ${fetchRevenueReportResponse?.data?.financialYear}`}</>
+              )}
             </span>
 
             <img src={PNGS.ReportIcon1} />
@@ -118,7 +122,8 @@ export const RevenueMetrics: React.FC<any> = () => {
               className="revenue-metric-sub-heading"
             >
               Revenue <br />
-              Current Month
+              Current Month (
+              {moment().startOf('month').format('MMMM')?.substring(0, 3)})
             </span>
 
             <img src={PNGS.ReportIcon2} />
@@ -143,7 +148,11 @@ export const RevenueMetrics: React.FC<any> = () => {
               className="revenue-metric-sub-heading"
             >
               Average Order Value (AOV) <br />
-              FY 23-24
+              {fetchRevenueReportResponse?.isLoading ? (
+                <Skeleton animation="wave" variant="text" width={80} />
+              ) : (
+                <>{`FY ${fetchRevenueReportResponse?.data?.financialYear}`}</>
+              )}
             </span>
 
             <img src={PNGS.ReportIcon3} />
@@ -164,7 +173,8 @@ export const RevenueMetrics: React.FC<any> = () => {
               className="revenue-metric-sub-heading"
             >
               Average Order Value (AOV) <br />
-              Current Month
+              Current Month (
+              {moment().startOf('month').format('MMMM')?.substring(0, 3)})
             </span>
 
             <img src={PNGS.ReportIcon4} />
