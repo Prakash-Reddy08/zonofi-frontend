@@ -5,6 +5,7 @@ import {
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
+  updateCurrentChannel,
   upsertChannel,
   useAppSelector,
   useCreateCustomerThreadMutation,
@@ -128,7 +129,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
           },
         })
       );
-      dispatch(updateCurrentChannelId(threadId));
+      dispatch(updateCurrentChannel(threadId));
       setSearchText();
     }
   }, [response]);
@@ -192,6 +193,3 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     </>
   );
 };
-function updateCurrentChannelId(threadId: string): any {
-  throw new Error('Function not implemented.');
-}
