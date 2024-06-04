@@ -57,6 +57,8 @@ export interface OrderDetailsListProps {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: LineData) => any;
   isLoading: boolean;
@@ -396,14 +398,25 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
-            // text="33"
-
             discountDetails={{
               oldPrice: Number(item?.unitPrice) || 0,
               newPrice: Number(item?.unitPrice) || 0,
               quantity: item?.quantity || 0,
               discount: Number(item?.discount) || 0,
               lineDetails: item,
+            }}
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariant?.id || 0,
+                orderId: item?.orderId?.toString() || '',
+                orderLineId: item?.id,
+                poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
             }}
             text={item?.productVariant?.translations[0]?.name ?? '-'}
             promotionId={
