@@ -70,6 +70,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       name: '',
       code: '',
       mobile: '',
+      mobile2: '',
       email: '',
       address: '',
       pin: '',
@@ -449,6 +450,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
+      phone2: '091' + customerDetails?.mobile2 ,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -588,6 +590,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         name: details?.name,
         code: details?.distributorCode,
         mobile: details?.invite?.phone?.substring(3),
+        mobile2: details?.invite?.phone2?.substring(3),
         email: details?.email || '',
         pin: details?.postalCode || '',
         state: {
