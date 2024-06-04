@@ -54,7 +54,6 @@
       "options": {
         "buildTarget": "seller-web-app:build",
         "watch": true,
-        "liveReload": false,
         "port": 4200
       },
       "configurations": {
@@ -87,8 +86,7 @@
         "buildTarget": "seller-web-app:build",
         "port": 4200,
 
-        "watch": true,
-        "liveReload": false
+        "watch": true
       },
       "configurations": {
         "development": {
