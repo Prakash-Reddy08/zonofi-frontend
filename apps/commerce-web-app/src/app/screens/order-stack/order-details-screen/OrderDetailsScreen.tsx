@@ -54,6 +54,7 @@ import {
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
   useGetLoggedInUserType,
+  DiscountType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -203,12 +204,16 @@ export const OrderDetailsScreen: React.FC = () => {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType: DiscountType;
   }) => {
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
       productVariantId: updatedLineData?.productVariantId,
       orderLineId: updatedLineData?.orderLineId,
+      discount: updatedLineData?.discount,
+      discountType: updatedLineData?.discountType,
     };
     if (updatedLineData?.price) {
       lines = {

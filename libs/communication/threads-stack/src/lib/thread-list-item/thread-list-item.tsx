@@ -90,7 +90,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const uuid = useAppSelector(getUserData)?.id;
-  const {firstName ,inviteId } = useAppSelector(getUserData)
+  const { firstName, inviteId } = useAppSelector(getUserData);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -103,7 +103,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     action: () => {},
   });
   const loggedInUser = useGetLoggedInUserType();
-  const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
+  const [changeChannelMemberRole, channelMmeberRoleResponse] =
+    useChangeChannelMemberRoleMutation();
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
   const [deleteTeamMember, deleteTeamMemberRes] =
     useRemoveChannelMemberMutation();
@@ -230,8 +231,32 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         msg: 'Member Deleted Successfully.',
         title: ToastType.SUCCESS,
       });
+    } else if (deleteTeamMemberRes?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Something went wrong.',
+        title: ToastType.ERROR,
+      });
     }
   }, [deleteTeamMemberRes]);
+
+  useEffect(() => {
+    if (channelMmeberRoleResponse?.isSuccess) {
+      setToastMsg((prevState) => ({
+        ...prevState,
+        toast: true,
+        toastType: ToastType.SUCCESS,
+      }));
+    } else if (channelMmeberRoleResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Something went wrong.',
+        title: ToastType.ERROR,
+      });
+    }
+  }, [channelMmeberRoleResponse]);
 
   useEffect(() => {
     if (leaveThreadResponse?.isSuccess) {
@@ -362,6 +387,15 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.AddMember,
       text: 'Make as Admin',
       action: (id: string, rest: string) => {
+        const memberName = channel?.teamMembers?.find(
+          (x) => x?.inviteId === id
+        )?.employeeName;
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.SUCCESS,
+          msg: `${memberName} is now ${rest} of ${channel?.channelName} customer thread.`,
+          title: `Made as thread ${rest}`,
+        });
         changeChannelMemberRole({
           channelId: channel.id,
           workspaceId: workspaceId,
@@ -576,11 +610,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             <div
               style={theme.fontConfig.regular}
               className="pn-header__left__text comms-font-size-regular"
-            >{`${member?.name} ${
+            >{`${member?.name}${
               member?.self
                 ? loggedInUser === 'distributor'
                   ? ' (You)'
-                  : `${firstName} (You)`
+                  : `, ${firstName} (You)`
                 : ''
             }`}</div>
             <div
@@ -894,8 +928,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             <>
               {getMemberItem({
                 name: member?.employeeName ?? '',
-                userType: 'memeber',
-                role: `Team Member • ${member?.teamMemberRole}`,
+                userType: member?.role
+                  ? member?.role?.toLocaleLowerCase()
+                  : 'member',
+                role: `Team Member • ${member?.role}`,
                 roleType: member?.role ?? '',
                 self: false,
                 id: member?.inviteId,
