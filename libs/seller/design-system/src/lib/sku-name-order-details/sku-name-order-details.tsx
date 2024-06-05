@@ -59,7 +59,7 @@ export interface SkuNameOrderDetailsProps {
   promotionName: string;
   updateDiscount: (data: DiscountPayloadData) => void;
   isEdit: boolean;
-  discountDetails: DiscountDetails;
+  discountDetails: DiscountDetails | undefined;
 }
 
 export interface DiscountDetails {
@@ -258,10 +258,12 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
 
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
-      <DiscountDetailsBelowSKU
-        handleApplyDiscount={handleApplyDiscount}
-        discountDetails={discountDetails}
-      />
+      {discountDetails && (
+        <DiscountDetailsBelowSKU
+          handleApplyDiscount={handleApplyDiscount}
+          discountDetails={discountDetails}
+        />
+      )}
     </div>
   );
 };
