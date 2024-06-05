@@ -53,7 +53,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     if (!_.isUndefined(onChangeText)) {
       onChangeText(text);
     }
-  }, 400);
+  }, 500);
 
   return (
     <>
