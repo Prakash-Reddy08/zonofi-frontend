@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  EmptyStateView,
   InviteUserType,
+  SVGS,
   SectionList,
   Strings,
   ThreadScreenModalRef,
@@ -162,14 +164,22 @@ export const ThreadsScreen: React.FC<
   const stickyHeaderIndices = [0, customerThreads.length + 1];
   const distributorThreadListData = useMemo(
     () => [
-      {
-        title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-        data: customerThreads,
-      },
-      {
-        title: `${otherThreads.length} ${Strings.THREADS}`,
-        data: otherThreads,
-      },
+      ...(customerThreads.length
+        ? [
+            {
+              title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+              data: customerThreads,
+            },
+          ]
+        : []),
+      ...(otherThreads.length
+        ? [
+            {
+              title: `${otherThreads.length} ${Strings.THREADS}`,
+              data: otherThreads,
+            },
+          ]
+        : []),
     ],
     [customerThreads, otherThreads, appliedFilters]
   );
@@ -293,7 +303,13 @@ export const ThreadsScreen: React.FC<
             ItemSeparatorComponent={() => (
               <Divider style={[globalStyles.divider]} />
             )}
-            stickyHeaderIndices={stickyHeaderIndices}
+            ListEmptyComponent={
+              <EmptyStateView
+                icon={<SVGS.Threads />}
+                headerText="No Thread Found!"
+              />
+            }
+            // stickyHeaderIndices={stickyHeaderIndices}
           />
         </>
       )}
