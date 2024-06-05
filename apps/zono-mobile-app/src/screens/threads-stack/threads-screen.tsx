@@ -20,9 +20,12 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
+  InputItem,
   ListInputItemOptions,
+  addListInputItems,
   clearAppliedFilter,
   dispatch,
+  getAllAssignedCustomers,
   getAllThreads,
   getAppliedFilters,
   getSelectedFilterIds,
@@ -64,6 +67,7 @@ export const ThreadsScreen: React.FC<
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
   }, [isSalesRoleEnabled, workspace]);
+  const teamCustomers = useAppSelector(getAllAssignedCustomers);
 
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
@@ -92,6 +96,20 @@ export const ThreadsScreen: React.FC<
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   useEffect(() => {
+    const customers: InputItem[] = teamCustomers.map(({ id, name }) => ({
+      id,
+      value: name,
+      selected: false,
+    }));
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.customers,
+        inputItems: customers,
+      })
+    );
+  }, [teamCustomers]);
+
+  useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
 
@@ -106,6 +124,11 @@ export const ThreadsScreen: React.FC<
   const principals = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.principal
+  );
+
+  const customers = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.customers
   );
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
@@ -135,7 +158,12 @@ export const ThreadsScreen: React.FC<
           const principal = isEmpty(principals)
             ? true
             : principals.includes(thread?.sellerWorkspaceId);
-          return unread && tag && principal;
+          const customer = isEmpty(customers)
+            ? true
+            : thread.customers
+                ?.map((x) => x.inviteId)
+                ?.map((id) => customers?.includes(id));
+          return unread && tag && principal && customer;
         })
         .sort(
           (a, b) =>
@@ -313,7 +341,7 @@ export const ThreadsScreen: React.FC<
           />
         </>
       )}
-      <ThreadsModalGroup ref={ref} />
+      <ThreadsModalGroup ref={ref} isSales={isSalesRoleEnabled} />
     </View>
   );
 };
