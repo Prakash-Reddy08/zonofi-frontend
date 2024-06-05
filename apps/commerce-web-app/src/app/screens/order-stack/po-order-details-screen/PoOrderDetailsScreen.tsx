@@ -45,6 +45,7 @@ import {
   useNotifyToBuyerMutation,
   useGetLoggedInUserType,
   DiscountType,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -100,7 +101,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
 
-  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
@@ -280,7 +281,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [response, unfilteredColumnConfig]);
 
   const poFileId =
-    loggedInUserType === 'cfa' || loggedInUserType === 'principal'
+    loggedInUserType !== 'distributor'
       ? location?.pathname?.split('/')[4]
       : location?.pathname?.split('/')[6];
 
@@ -527,6 +528,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    console.log(workspaceId, poFileId, 'why tf u dont work');
     if (workspaceId && poFileId) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));

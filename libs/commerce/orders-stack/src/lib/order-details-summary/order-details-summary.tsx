@@ -1,5 +1,6 @@
 import {
   CreateOrderResponse,
+  DiscountType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, DetailsItem, titleTruncate } from '@zonofi/shared';
@@ -17,6 +18,7 @@ export interface OrderDetailsSummaryProps {
   onDownload?: () => void;
   showCreditLimit?: boolean;
   creditLimit?: string;
+  handleApplyDiscount?: (data: HandleDiscountPayload) => void;
 }
 
 interface SummaryItem {
@@ -29,12 +31,18 @@ interface SummaryItem {
   bold?: boolean;
 }
 
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
+}
+
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
   isCfaView,
   onDownload,
   showCreditLimit,
   creditLimit,
+  handleApplyDiscount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -202,6 +210,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             underline={item.underline}
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+            orderLevelDiscountData={{
+              handleApplyDiscount: (payload: HandleDiscountPayload) =>
+                handleApplyDiscount && handleApplyDiscount(payload),
+            }}
           />
         )}
       </View>
