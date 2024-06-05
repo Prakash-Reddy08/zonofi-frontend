@@ -4,6 +4,8 @@ export * from './thread-detail-section';
 export * from './thread-search-view';
 export * from './threads-modal-group';
 export * from './add-customer-thread-modal';
-export * from './get-member-customer'
-export * from './get-bottom-thread-actions'
-export * from './get-leave-thread-action'
+export * from './get-member-customer';
+export * from './get-bottom-thread-actions';
+export * from './get-leave-thread-action';
+export * from './get-all-contact-details';
+export * from './get-transaction-details';
