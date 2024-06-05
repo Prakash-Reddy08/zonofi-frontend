@@ -66,7 +66,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const { inviteId, id: userId } = userData;
 
   const snapPointsmember = React.useMemo(() => ['44%'], []);
-  const snapPointsremove = React.useMemo(() => ['30%'], []);
+  const snapPointsremove = React.useMemo(() => ['32%'], []);
   const snapPointscustomer = React.useMemo(() => ['38%'], []);
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -263,13 +263,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addMembersApiCall();
   };
 
-  const onInviteMembers = () => {};
-
   const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
     channelRole,
     onAddMembers,
-    onInviteMembers,
     customerObj,
     teamMemberObj,
     showAll,

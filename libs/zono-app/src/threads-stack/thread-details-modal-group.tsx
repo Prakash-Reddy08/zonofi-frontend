@@ -143,14 +143,10 @@ export const ThreadDetailsModalGroup = forwardRef(
             ]}
           >
             {leaveType === RemoveThreadAction.MAIN
-              ? `${
-                  hasValue(channel?.channelName) ? channel?.channelName : ''
-                } `
-              : `${
-                  hasValue(customerSelected)
-                    ? customerSelected?.companyName
-                    : memberSelected?.employeeName
-                }`}
+              ? `${hasValue(channel?.channelName) ? channel?.channelName : ''} `
+              : hasValue(customerSelected)
+              ? `${customerSelected?.companyName} (${Strings.CUSTOMER})`
+              : `${memberSelected?.employeeName} (${Strings.MEMBER})`}
           </Text>
           {leaveType === RemoveThreadAction.MAIN ? (
             `${Strings.THREAD}? ${Strings.ACTION_UNDONE}`
