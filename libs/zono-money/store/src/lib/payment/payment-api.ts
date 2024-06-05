@@ -20,7 +20,7 @@ import {
 import axios from 'axios';
 import { getToken } from '../user-auth';
 import { store } from '../root/ReduxStore.store';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 
 export const paymentApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({

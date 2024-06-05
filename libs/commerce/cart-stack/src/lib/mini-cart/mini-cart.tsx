@@ -32,16 +32,9 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  Dimensions,
-  ScrollView,
-} from 'react-native';
+import { TouchableOpacity, View, Dimensions, ScrollView } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
@@ -77,7 +70,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => {

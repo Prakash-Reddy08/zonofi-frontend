@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import { DatePicker, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   getDateFilters,
@@ -9,7 +10,6 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
-  getConfigValue,
   heightPercentageToDPBoundsViewPort as hvp,
   LoadingSpinner,
   SearchBar,

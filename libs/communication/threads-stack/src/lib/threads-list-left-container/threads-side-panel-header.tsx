@@ -1,11 +1,5 @@
 import * as React from 'react';
-import {
-  Modal,
-  SHARED_SVGS,
-  ThemeContext,
-  getConfigValue,
-  globalStyles,
-} from '@zonofi/shared';
+import { Modal, SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -18,6 +12,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
+import { getConfigValue } from '@zonofi/common';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -32,7 +27,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
-    wapp_platform_number
+    wapp_platform_number || ''
   )}&token=${token}`;
 
   const onClick = () => {

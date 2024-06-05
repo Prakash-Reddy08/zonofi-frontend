@@ -232,7 +232,7 @@ export const ProductsDrawerConfig: Record<
               },
               {
                 inputType: 'dropdownInput',
-                name: 'expiry period',
+                name: 'period',
                 label: 'Expiry Period',
                 required: false,
                 placeholder: 'Select',

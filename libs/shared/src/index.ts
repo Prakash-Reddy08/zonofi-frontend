@@ -28,7 +28,6 @@ export * from './lib/shared';
 export * from './lib/helpers';
 export * from './lib/hooks';
 export * from './lib/loading-spinner/loading-spinner';
-export * from './lib/helpers/get-config';
 export * from './lib/colors/colors';
 export * from './lib/shimmer-place-holder/shimmer-place-holder';
 export * from './lib/shimmer-text/shimmer-text';

@@ -1,4 +1,5 @@
-import { Environment, getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import { Environment } from '@zonofi/shared';
 import React, { useEffect } from 'react';
 
 export const FavIcon: React.FC = () => {
