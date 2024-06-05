@@ -29,7 +29,6 @@ import {
   Environment,
   OrderImportSourceEnum,
   ThemeContext,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import { View, ScrollView } from 'react-native';
@@ -68,7 +67,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getExtendedCartState);
   const closeCart = () => {

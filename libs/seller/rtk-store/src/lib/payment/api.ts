@@ -32,8 +32,9 @@ import {
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
-import { getConfigValue, getQueryParams } from '../helpers';
+import { getQueryParams } from '../helpers';
 import { updateReceivedPaymentsData } from './slice';
+import { getConfigValue } from '@zonofi/common';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -1,24 +1,20 @@
 /* eslint-disable-next-line */
 
 import { SVGS } from '@zonofi/commerce-design-system';
-import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   CustomSvg,
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, {
   FunctionComponent,
   SVGProps,
   useContext,
-  useEffect,
   useState,
 } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Pressable, Text, View } from 'react-native';
 
 export interface Buttons {
   buttonName: string;
@@ -40,8 +36,6 @@ export const CommonHeaderButtonDropdown: React.FC<
   const { theme } = themeContext;
 
   const [headerOpened, setHeaderOpened] = useState(false);
-
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const onSelectItem = (item: Buttons) => {
     setHeaderOpened(false);
