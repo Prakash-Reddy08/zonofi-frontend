@@ -735,5 +735,6 @@
   "THREAD_DETAILS": "Thread Details",
   "TEAM_MEMBERS": "Team Members",
   "NO_IMAGE_FOUND": "No Image Found",
-  "NO_DOC_FOUND": "No Document Found"
+  "NO_DOC_FOUND": "No Document Found",
+  "NETWORK_ERROR": "TypeError: Network request failed"
 }
