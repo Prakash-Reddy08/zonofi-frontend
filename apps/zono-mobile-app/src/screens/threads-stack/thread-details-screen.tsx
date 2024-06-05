@@ -111,6 +111,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ChannelTypeEnum.THREAD,
     ChannelTypeEnum.ISSUETHREAD,
     ChannelTypeEnum.CUSTOMERTHREAD,
+    ChannelTypeEnum.GROUPTHREAD,
   ] as string[];
 
   const isThread = threadTypes.includes(type);
