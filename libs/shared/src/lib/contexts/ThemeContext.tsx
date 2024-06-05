@@ -1,7 +1,7 @@
 import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
-import { getConfigValue } from '../helpers';
+import { getConfigValue } from '@zonofi/common';
 
 const appTheme: AppTheme = {
   dark: {

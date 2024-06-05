@@ -1,5 +1,5 @@
 // Import the functions you need from the SDKs you need
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 
 export const firebaseConfig = {
   apiKey: getConfigValue('FIREBASE_API_KEY'),

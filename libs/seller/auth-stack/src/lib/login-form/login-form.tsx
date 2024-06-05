@@ -10,9 +10,7 @@ import {
   fontConfig,
   mobileNumberValidate,
   valueRequired,
-  SUPPORT_USER_ROUTES,
   SHARED_SVGS,
-  getConfigValue,
   Environment,
   ThemeContext,
 } from '@zonofi/shared';
@@ -25,6 +23,7 @@ import {
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {

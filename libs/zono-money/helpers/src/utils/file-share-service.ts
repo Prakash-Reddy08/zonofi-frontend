@@ -1,7 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 // import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
-import { getConfigValue } from './get-config';
 
 const requestPermission = async () => {
   if (Platform.OS === 'android') {

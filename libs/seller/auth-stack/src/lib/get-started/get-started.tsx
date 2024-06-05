@@ -1,12 +1,19 @@
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
-import { Environment, SHARED_SVGS, ThemeContext, colors, fontConfig, getConfigValue } from '@zonofi/shared';
+import {
+  Environment,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View, StyleSheet, Text, Image, ScrollView } from 'react-native';
+import { View, StyleSheet, Text, ScrollView } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import GetStartedImageCard from '../get-started-image-card/get-started-image-card';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface GetStartedProps {

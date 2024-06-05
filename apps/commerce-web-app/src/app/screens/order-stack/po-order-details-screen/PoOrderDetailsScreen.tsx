@@ -11,7 +11,6 @@ import {
   Button,
   colors,
   SHARED_SVGS,
-  getConfigValue,
   OrderStatusEnum,
   CustomSvg,
 } from '@zonofi/shared';
@@ -79,7 +78,7 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();

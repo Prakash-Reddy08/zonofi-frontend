@@ -10,7 +10,6 @@ import {
   Button,
   OrderStatusTags,
   SHARED_SVGS,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import {
@@ -35,7 +34,7 @@ import {
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 
@@ -667,7 +666,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             </TouchableOpacity>
           </>
         )}
-        {false && (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+        {false &&
+        (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
         isZonoDigital &&
         (status === OrderStatusEnum.APPROVED_BY_CFA ||
           status === OrderStatusEnum.APPROVED ||

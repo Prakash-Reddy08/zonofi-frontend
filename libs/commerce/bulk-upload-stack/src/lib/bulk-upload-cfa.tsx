@@ -23,7 +23,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
@@ -36,6 +35,7 @@ import { useNavigate } from 'react-router-dom';
 import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { CfaAddDrawer } from '@zonofi/commerce-cfa-stack';
 import { isObject } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
   sortBy: string;

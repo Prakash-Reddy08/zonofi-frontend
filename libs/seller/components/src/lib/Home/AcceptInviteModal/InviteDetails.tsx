@@ -11,12 +11,12 @@ import {
   Strings,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
