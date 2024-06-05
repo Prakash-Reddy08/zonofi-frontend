@@ -179,13 +179,14 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
 
   const messageData = useMemo(() => {
     return selectedOptions.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount } = invoice;
+      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
 
       return {
         id,
         docNumber,
         dueDate,
         invoiceAmount,
+        docs,
       };
     });
   }, [selectedOptions]);

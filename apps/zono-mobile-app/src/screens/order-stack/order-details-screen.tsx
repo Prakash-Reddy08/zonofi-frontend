@@ -16,7 +16,7 @@ import {
   SVGS,
 } from '@zonofi/zono-app';
 import React, { useCallback } from 'react';
-import _ from 'lodash';
+import _, { padStart } from 'lodash';
 import {
   clearAppliedFilter,
   dispatch,
@@ -91,20 +91,20 @@ export const OrderDetailsScreen: React.FC<
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const moreOptionActionItems = [
     {
-      text: Strings.DOWNLOAD,
-      onPress: () => {
-        setMoreOptionsOpen(false);
-        showInvoiceDownloadModal();
-      },
-      icon: <SVGS.DownloadArrow />,
-    },
-    {
       text: Strings.ORDER_STATUS,
       onPress: () => {
         setMoreOptionsOpen(false);
         handlePresentModalPress();
       },
       icon: <SVGS.OrderStatus />,
+    },
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        showInvoiceDownloadModal();
+      },
+      icon: <SVGS.DownloadArrow />,
     },
   ];
 
@@ -199,7 +199,9 @@ export const OrderDetailsScreen: React.FC<
               globalStyles.ttHovesDemiBold10,
               { color: colors['lightTheme'].textPrimary },
             ]}
-          >{`${response?.data?.lines?.length ?? 0} ${
+          >{`${
+            padStart(response?.data?.lines?.length?.toString(), 2, '0') ?? 0
+          } ${
             response?.data?.lines?.length < 2
               ? Strings.PRODUCTS_ORDERED.replace('S', '')
               : Strings.PRODUCTS_ORDERED

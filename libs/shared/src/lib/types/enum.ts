@@ -461,6 +461,8 @@ export enum Environment {
   ZONO_DIGITAL = 'zono-digital',
 }
 
+
+
 export enum OrderStatusEnum {
   CREATED = 'OrderCreated',
   ADDING_ITEMS = 'AddingItems',
@@ -500,7 +502,19 @@ export enum OrderStatusEnum {
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
   SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  SUBMITTED_2 = 'Submitted',
 }
+
+export const BeforeConfirmedOrderStatuses = [
+  OrderStatusEnum.CREATED,
+  OrderStatusEnum.SUBMITTED,
+  OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+  OrderStatusEnum.ADDING_ITEMS,
+  OrderStatusEnum.DRAFT,
+  OrderStatusEnum.SUBMITTED_BY_CFA,
+  OrderStatusEnum.SUBMITTED_2,
+];
 
 export enum ReturnStatusEnum {
   APPROVED = 'APPROVED',

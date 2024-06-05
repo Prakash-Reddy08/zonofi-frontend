@@ -1379,6 +1379,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
              setReplacingLine={setReplacingLine}
              selectedIds={selectedIds}
              setSelectedIds={setSelectedIds}
+             status={summaryData.orderStatus}
            />
          ) : (
            <EmptyView
