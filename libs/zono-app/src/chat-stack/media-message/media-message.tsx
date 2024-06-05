@@ -129,12 +129,15 @@ export const MediaMessage: React.FC<Props> = ({
         )}
       </View>
       {text.length ? (
-        <TextMessage
-          text={text}
-          isEdit={false}
-          isOwn={isOwn}
-          isShowTime={false}
-        />
+        <Text
+          style={[
+            globalStyles.pH16,
+            globalStyles.ttHovesRegular16,
+            { color: colors['lightTheme'].chat[part].text },
+          ]}
+        >
+          {text}
+        </Text>
       ) : null}
 
       <Text
