@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   PermissionsAndroid,
@@ -12,13 +12,8 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import _ from 'lodash';
-import { getConfigValue } from '../helpers';
-import Share from 'react-native-share';
-import {
-  getSelectedPrincipalAccount,
-  getUserData,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface DownloadItemProps {
   displayText?: string;

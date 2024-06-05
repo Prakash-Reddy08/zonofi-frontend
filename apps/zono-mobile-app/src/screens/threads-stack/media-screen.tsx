@@ -2,6 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 import {
   DownloadItem,
+  EmptyStateView,
   SVGS,
   Strings,
   ThreadDetailItemProps,
@@ -21,6 +22,7 @@ import React from 'react';
 import { camelCase, startCase } from 'lodash';
 import { ImageType } from '@zonofi/pubnub-common';
 import { MediaList } from './media-list';
+import Icon from 'react-native-easy-icon';
 
 const getDocType = (type: string) => {
   switch (type) {
@@ -158,7 +160,21 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
           isLoading={responseMedia.isFetching || responseMedia.isLoading}
         />
         <ScrollView>
-          <ThreadDetailSection items={docsList} key={2} />
+          {docsList?.length ? (
+            <ThreadDetailSection items={docsList} key={2} />
+          ) : (
+            <EmptyStateView
+              headerText={Strings.NO_DOC_FOUND}
+              icon={
+                <Icon
+                  name={'file-document-multiple'}
+                  type={'material-community'}
+                  size={32}
+                  color={colors['lightTheme'].black}
+                />
+              }
+            />
+          )}
         </ScrollView>
       </PagerView>
     </View>

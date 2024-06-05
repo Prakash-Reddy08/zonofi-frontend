@@ -17,7 +17,6 @@ import {
   ThemeContext,
   TabNavigator,
   DrawerTab,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -29,6 +28,7 @@ import ProductOtherDetails from '../product-other-details/product-other-details'
 import { AddToCart } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const emptyState = {
   title: '',

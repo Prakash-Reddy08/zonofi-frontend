@@ -22,6 +22,7 @@ export interface LinearGradientCardProps {
     | undefined;
   children: React.ReactNode;
   cardStyle?: StyleProp<ViewStyle>;
+  maxHeight?: any;
 }
 
 export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
@@ -30,6 +31,7 @@ export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
   cardStyle,
   start,
   end,
+  maxHeight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,7 +40,7 @@ export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
       colors={colors ?? Object.values(theme.table.linearGradient)}
       start={!_.isUndefined(start) ? start : { x: 0.25, y: 0 }}
       end={!_.isUndefined(end) ? end : { x: 1, y: 1 }}
-      style={cardStyle}
+      style={[cardStyle, { ...(maxHeight ? { maxHeight } : {}) }]}
     >
       {children}
     </LinearGradient>

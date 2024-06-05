@@ -33,13 +33,13 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { getConfigValue } from '@zonofi/common';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);

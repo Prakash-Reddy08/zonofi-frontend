@@ -17,7 +17,6 @@ import {
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -31,7 +30,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 
 interface Props {
   principal: Principal;

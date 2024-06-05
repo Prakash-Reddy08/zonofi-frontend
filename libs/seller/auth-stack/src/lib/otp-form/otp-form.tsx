@@ -1,7 +1,6 @@
 import {
   ALL_ROUTES,
   Environment,
-  getConfigValue,
   SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
@@ -52,6 +51,7 @@ import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -644,7 +644,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       )}
     </View>
   );
-};;;;;;;;;;;;;;;
+};
 
 const styles = StyleSheet.create({
   outerContainer: {

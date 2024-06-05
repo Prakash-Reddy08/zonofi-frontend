@@ -1,12 +1,7 @@
 /* eslint-disable-next-line */
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import React from 'react';
-import {
-  colors,
-  DetailsItem,
-  Environment,
-  getConfigValue,
-} from '@zonofi/shared';
+import { colors, DetailsItem, Environment } from '@zonofi/shared';
 import { InvoiceLine } from '@zonofi/seller-rtk-store';
 import InvoiceDetailsSection from '../invoice-details-section/invoice-details-section';
 import moment from 'moment';
@@ -108,6 +103,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   container: {

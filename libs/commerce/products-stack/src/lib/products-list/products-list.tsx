@@ -67,6 +67,7 @@ export interface ProductsListProps {
   onClickDisableEnable?: (selectedProductId: number) => any;
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
+  categoryActionType?: string;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -87,6 +88,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onClickDisableEnable,
   addingProductToOrder,
   categoryEdit,
+  categoryActionType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -483,7 +485,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       ]);
                     }
                   }}
-                  disabled={false}
+                  disabled={
+                    categoryActionType &&
+                    categoryActionType === 'remove' &&
+                    product?.categories?.length === 0
+                      ? true
+                      : false
+                  }
                   style={{
                     paddingRight: 20,
                     paddingLeft: 5,
@@ -491,9 +499,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 >
                   <Image
                     source={{
-                      uri: selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                      uri:
+                        categoryActionType &&
+                        categoryActionType === 'remove' &&
+                        product?.categories?.length === 0
+                          ? SVGS.CheckBoxGrey
+                          : selectedIds?.includes(product?.productVariantId)
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
                     }}
                     style={[
                       {
@@ -999,7 +1012,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
-      maxHeight={'85.5vh'}
     />
   );
 };

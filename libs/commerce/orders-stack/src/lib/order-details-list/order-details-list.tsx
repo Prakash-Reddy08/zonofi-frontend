@@ -3,12 +3,13 @@ import {
   AllInclusiveTable,
   colors,
   ThemeContext,
-  getConfigValue,
   Environment,
   LoadingSpinner,
   Theme,
   CustomSvg,
   SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -137,7 +138,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     'price'
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
     active: false,
@@ -368,7 +368,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
-
+      console.log(
+        response,
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.DRAFT,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ].includes(response?.data?.status),
+        'ORDER DETAILS LIST STATUS'
+      );
       return {
         sequence: {
           title:
@@ -398,13 +407,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
-            discountDetails={{
-              oldPrice: Number(item?.unitPrice) || 0,
-              newPrice: Number(item?.unitPrice) || 0,
-              quantity: item?.quantity || 0,
-              discount: Number(item?.discount) || 0,
-              lineDetails: item,
-            }}
+            discountDetails={
+              BeforeConfirmedOrderStatuses.includes(response?.data?.status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.unitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
             updateDiscount={({ discountType, discount }) => {
               setReplacingLine(item);
 
@@ -556,9 +569,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
                 <CustomSvg

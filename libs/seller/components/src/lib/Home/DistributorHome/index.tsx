@@ -13,7 +13,7 @@ import {
   useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getConfigValue } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -30,7 +30,11 @@ import PendingInvite from '../../PendingInvite/PendingInvite';
 import { AcceptInviteModal } from '../AcceptInviteModal';
 import MFAEnabledModal from '../MFAEnabledModal';
 import { KeyboardShortcutInfo } from '../../KeyboardShortcutInfo';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import {
+  getCalculatedAmount,
+  getConfigValue,
+  getFormattedAmount,
+} from '@zonofi/common';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),

@@ -9,7 +9,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
@@ -19,6 +18,7 @@ import {
 } from 'react-native-responsive-screen';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useAddMfaChannelMutation } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 const MASK_PATTERN = '9999999999';
 

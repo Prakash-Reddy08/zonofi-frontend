@@ -1,12 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import {
-  Environment,
-  Strings,
-  ThemeContext,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Environment, Strings, ThemeContext, colors } from '@zonofi/shared';
 import {
   dispatch,
   getUserData,
@@ -20,6 +14,7 @@ import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
 import { HelpMenu } from '../../HelpMenu';
 import { FeedsButton } from '../../Feeds';
+import { getConfigValue } from '@zonofi/common';
 
 interface Props {
   scrollPosition: Animated.Value;
