@@ -3,7 +3,12 @@ import {
   DiscountType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, titleTruncate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  DetailsItem,
+  titleTruncate,
+  OrderStatusEnum,
+} from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
@@ -211,6 +216,20 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
             orderLevelDiscountData={{
+              enableDiscount: () => {
+                if (
+                  summary?.status &&
+                  [
+                    OrderStatusEnum.ADDING_ITEMS,
+                    'Submitted',
+                    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                  ].includes(summary?.status)
+                ) {
+                  return true;
+                } else {
+                  return false;
+                }
+              },
               handleApplyDiscount: (payload: HandleDiscountPayload) =>
                 handleApplyDiscount && handleApplyDiscount(payload),
             }}
