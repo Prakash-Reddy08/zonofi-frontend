@@ -6,7 +6,6 @@ import {
   ThemeContext,
   colors,
   getCSVDocumentAsync,
-  getConfigValue,
   getFileSize,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -20,7 +19,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
-import { checkIsValidFile } from '@zonofi/common';
+import { checkIsValidFile, getConfigValue } from '@zonofi/common';
 
 export interface FileUploadOutput {
   uri: string | null | ArrayBuffer;

@@ -1,11 +1,10 @@
+import { getConfigValue } from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
-  getUser,
   updateOtp,
   updateToken,
   useAddMfaChannelMutation,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -16,7 +15,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';

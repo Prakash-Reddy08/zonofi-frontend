@@ -1,20 +1,20 @@
-import { getPrincipalWorkspaceDetails, getToken, store, useAppSelector } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import { getToken, store } from '@zonofi/seller-rtk-store';
 
 export const downloadOrder = async ({
   workspaceId,
   orderId,
   fileName,
-  customerId
+  customerId,
 }: {
   workspaceId: string;
   orderId: string;
   fileName: string;
-  customerId: string
+  customerId: string;
 }) => {
   const accessToken = getToken(store.getState());
-  const baseUrl = getConfigValue('API_ENDPOINT');;
-  
+  const baseUrl = getConfigValue('API_ENDPOINT');
+
   fetch(
     `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=CSV&customerId=${customerId}`,
     {

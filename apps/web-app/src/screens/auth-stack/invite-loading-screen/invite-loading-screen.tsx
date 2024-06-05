@@ -1,4 +1,5 @@
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import { getQueryParams } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';

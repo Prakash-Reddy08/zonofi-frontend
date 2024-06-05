@@ -6,7 +6,6 @@ import {
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
-  getConfigValue,
   Environment,
   CustomSvg,
   CustomPopUp,
@@ -63,6 +62,7 @@ import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -140,7 +140,6 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
-
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {

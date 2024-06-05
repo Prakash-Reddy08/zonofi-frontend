@@ -10,7 +10,6 @@ import {
   Strings,
   WarningModal,
   Switch,
-  getConfigValue,
   Environment,
   getTagItem,
 } from '@zonofi/shared';
@@ -23,7 +22,7 @@ import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { margin, positions } from '@mui/system';
 
@@ -46,7 +45,6 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [showWarningModal, setShowWarningModal] = useState(false);
 
   const userType = useGetLoggedInUserType();
-  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const renderDescription = () =>
     `Are you sure you want to ${

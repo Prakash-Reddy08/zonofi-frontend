@@ -3,13 +3,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import {
-  Button,
-  ThemeContext,
-  colors,
-  fontConfig,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Button, ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   heightPercentageToDP as hp,
@@ -20,6 +14,7 @@ import {
   WorkspacePostRequest,
   useCreateWorkspaceMutation,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {

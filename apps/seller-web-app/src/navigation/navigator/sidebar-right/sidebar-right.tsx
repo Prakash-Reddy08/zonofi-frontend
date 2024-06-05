@@ -20,7 +20,6 @@ import {
   CustomPopUp,
   CustomSvg,
   Environment,
-  getConfigValue,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -37,6 +36,7 @@ import {
   PoweredBy,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;

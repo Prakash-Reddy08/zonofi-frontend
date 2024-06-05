@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import {
   CustomerSearchCard,
@@ -46,7 +45,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -56,6 +54,7 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
+import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
   sortBy: string;

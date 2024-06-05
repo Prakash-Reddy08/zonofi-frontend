@@ -1,11 +1,9 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import {
   ALL_ROUTES,
   Environment,
   Strings,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, {
   MutableRefObject,
@@ -33,6 +31,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 export interface BaseLayoutProps {
   component: any;

@@ -1,12 +1,9 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
-  Environment,
   ErrorVariants,
-  Modal,
   ThemeContext,
   WarningModal,
-  getConfigValue,
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {

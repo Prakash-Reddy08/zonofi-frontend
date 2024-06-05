@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getConfigValue } from '@zonofi/common';
 import {
   HeadDivision,
   useGetLoggedInUserType,
@@ -12,7 +13,6 @@ import {
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity } from 'react-native';

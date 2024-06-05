@@ -5,18 +5,17 @@ import {
   dispatch,
   updateIsInvite,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   Button,
   Environment,
   Strings,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 interface OnboardingInviteScreen {
   inviteDetails: CustomerInviteResponse;

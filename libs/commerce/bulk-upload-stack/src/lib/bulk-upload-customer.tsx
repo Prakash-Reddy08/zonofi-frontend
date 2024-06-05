@@ -27,7 +27,6 @@ import {
   ErrorVariants,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -36,6 +35,7 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import { isArray } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface BulkCustomerProps {
   convertedData: any;
