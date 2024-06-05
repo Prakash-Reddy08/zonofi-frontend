@@ -1,10 +1,6 @@
+import { getConfigValue } from '@zonofi/common';
 import { CartPOFileDisplayData } from '@zonofi/seller-rtk-store';
-import {
-  Environment,
-  ThemeContext,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Environment, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 

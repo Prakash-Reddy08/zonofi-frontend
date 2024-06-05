@@ -17,6 +17,7 @@ import {
   ReceivedOrdersReportRequest,
   RevenueReportRequest,
   RevenueReportResponse,
+  ReceivedOrdersReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -73,7 +74,10 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    receivedOrdersReport: builder.mutation<any, ReceivedOrdersReportRequest>({
+    receivedOrdersReport: builder.mutation<
+      ReceivedOrdersReportResponse[],
+      ReceivedOrdersReportRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/received-orders',

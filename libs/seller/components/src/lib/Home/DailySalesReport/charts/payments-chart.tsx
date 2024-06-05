@@ -144,7 +144,7 @@ export const PaymentsChart: React.FC<{
               y="paymentCount"
               barWidth={10}
               style={{
-                data: { fill: '#0067FF' },
+                data: { fill: '#8C3CFF' },
               }}
               cornerRadius={{
                 top: 6,

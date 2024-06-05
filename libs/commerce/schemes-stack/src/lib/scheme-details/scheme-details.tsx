@@ -11,13 +11,7 @@ import {
   GetScheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  Button,
-  Environment,
-  ThemeContext,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Button, Environment, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
@@ -412,6 +406,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   container: {

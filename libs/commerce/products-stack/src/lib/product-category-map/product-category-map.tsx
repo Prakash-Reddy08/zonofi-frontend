@@ -133,7 +133,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     ) {
       setTimeout(() => {
         fetchProducts();
-      }, 800);
+      }, 3800);
       setSelectedIds([]);
       setCategoryEdit(false);
       setToastMsg({
@@ -178,7 +178,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       setCategoryEdit(false);
       setTimeout(() => {
         fetchProducts();
-      }, 800);
+      }, 3800);
     } else if (unmapCategoriesFromProdutRes?.error) {
       setSelectedIds([]);
       setCategoryEdit(false);

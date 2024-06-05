@@ -14,7 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
-import ForwardMessageBottomModal from '../forward-message/forward-message-bottom-modal';
+import { ForwardMessageBottomModal } from '../forward-message';
 
 interface ConversationModalGroupProps {}
 

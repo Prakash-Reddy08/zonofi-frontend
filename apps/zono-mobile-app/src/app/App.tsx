@@ -11,7 +11,6 @@ import {
   EmitterKeys,
   TourTooltip,
   colors,
-  getConfigValue,
   getSvgMaskPath,
   globalStyles,
   useNotificationServices,
@@ -56,7 +55,7 @@ const App = () => {
     },
     iosConfig: {
       appBundleId: Config.BUNDLE_ID,
-      appTeamId: getConfigValue('APPLE_TEAM_ID'),
+      appTeamId: Config.NX_APPLE_TEAM_ID,
     },
     watcherMail: 'your_email_address@example.com',
     isProd: !__DEV__,

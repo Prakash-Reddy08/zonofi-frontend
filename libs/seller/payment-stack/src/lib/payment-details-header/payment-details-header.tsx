@@ -7,13 +7,14 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   shareFile,
   LoadingSpinner,
-  getConfigValue,
+  fontConfig,
 } from '@zonofi/shared';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getToken } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsHeaderProps {

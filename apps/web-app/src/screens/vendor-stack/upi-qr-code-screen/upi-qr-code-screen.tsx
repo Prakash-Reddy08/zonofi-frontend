@@ -6,29 +6,18 @@ import {
   SVGS,
 } from '@zonofi/zono-money-design-system';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Config from 'react-native-config';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import CountDown from 'react-native-countdown-component';
 import {
-  getConfigValue,
   PaymentRequestStatusEnum,
   Strings,
   UrlParamKeys,
-  usePaymentVerificationTimer,
   WEBROUTES,
 } from '@zonofi/zono-money-helpers';
-import {
-  getCustomerInvite,
-  getPaymentDetails,
-  getQRCodeBase64,
-  store,
-  useCreatePaymentMutation,
-  useCreatePaymentWithOutTokenMutation,
-} from '@zonofi/zono-money-store';
+import { getQRCodeBase64, store } from '@zonofi/zono-money-store';
 import { UpiQrCodeVerificationCountdown } from '@zonofi/zono-money-vendor-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 

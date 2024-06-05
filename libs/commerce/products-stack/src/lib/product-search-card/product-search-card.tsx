@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getConfigValue } from '@zonofi/common';
 import {
   AddToCart,
   AddToOrder,
@@ -16,7 +17,6 @@ import {
   KeyboardItemMetaData,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import Parser from 'html-react-parser';
 import _, { isUndefined } from 'lodash';

@@ -3,7 +3,6 @@ import {
   AllInclusiveTable,
   colors,
   ThemeContext,
-  getConfigValue,
   Environment,
   LoadingSpinner,
   Theme,
@@ -137,7 +136,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     'price'
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
     active: false,
@@ -556,9 +554,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
                 <CustomSvg

@@ -6,11 +6,9 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { FunctionComponent, SVGProps, useContext } from 'react';
-import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
 import './cart-tabs.css';
 
@@ -166,6 +164,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   badge: {

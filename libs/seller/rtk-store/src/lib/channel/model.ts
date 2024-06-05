@@ -8,6 +8,7 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface RemoveChannelMemberRequest {
@@ -18,6 +19,7 @@ export interface RemoveChannelMemberRequest {
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface CreateChannelRequest {

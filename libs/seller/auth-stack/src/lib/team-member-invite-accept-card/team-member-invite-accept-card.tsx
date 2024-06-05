@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   TeamInvite,
@@ -17,7 +18,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 

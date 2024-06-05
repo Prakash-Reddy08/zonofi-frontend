@@ -11,6 +11,7 @@ export interface ForwardItem {
   name: string;
   isFirst: boolean;
   isLast: boolean;
+  disabled?: boolean;
 }
 
 interface ForwardProps {
@@ -18,20 +19,24 @@ interface ForwardProps {
   onItemPress: (val: string) => void;
   showSpace: number;
   list: { title: string; data: ForwardItem[] }[];
-  onListEnd: () => void;
+  onListEnd?: () => void;
 }
 
 interface RenderItemProps {
   item: ForwardItem;
 }
 
-const ForwardThreadList: React.FC<ForwardProps> = React.memo(
+export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
   ({ showSpace, selectedIds, onItemPress, list, onListEnd }) => {
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
-      const { id, name, isFirst, isLast } = item;
+      const { id, name, isFirst, isLast, disabled } = item;
       const selected = selectedIds.includes(id);
       return (
-        <TouchableOpacity activeOpacity={0.8} onPress={() => onItemPress(id)}>
+        <TouchableOpacity
+          disabled={disabled}
+          activeOpacity={0.8}
+          onPress={() => onItemPress(id)}
+        >
           <View
             style={[
               globalStyles.flexRow,
@@ -70,7 +75,9 @@ const ForwardThreadList: React.FC<ForwardProps> = React.memo(
                 name={selected ? 'checkmark-circle' : 'ellipse-outline'}
                 size={20}
                 color={
-                  selected
+                  disabled
+                    ? colors['lightTheme'].textSecondaryGRey
+                    : selected
                     ? colors['lightTheme'].brandiesBlue
                     : colors['lightTheme'].textSecondaryGRey
                 }
@@ -100,7 +107,7 @@ const ForwardThreadList: React.FC<ForwardProps> = React.memo(
             return (
               <Text
                 style={[
-                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.ttHovesDemiBold12,
                   globalStyles.mT20,
                   globalStyles.mB12,
                   { color: colors['lightTheme'].secondaryBlack },
@@ -162,5 +169,3 @@ const ForwardThreadList: React.FC<ForwardProps> = React.memo(
     );
   }
 );
-
-export default ForwardThreadList;

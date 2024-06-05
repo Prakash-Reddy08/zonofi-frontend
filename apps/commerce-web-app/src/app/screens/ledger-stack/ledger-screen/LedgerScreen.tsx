@@ -2,7 +2,6 @@ import {
   checkRouteType,
   colors,
   ComingSoon,
-  getConfigValue,
   LinearGradientCard,
   highlight,
   TableSkeleton,
@@ -55,6 +54,7 @@ import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

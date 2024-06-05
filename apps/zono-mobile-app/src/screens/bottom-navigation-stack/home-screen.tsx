@@ -200,7 +200,7 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
-  const SubHeader = (
+  const SubHeader = selectedPrincipalAccount?.customerCode && (
     <View style={[globalStyles.flexRow]}>
       <Text
         style={[

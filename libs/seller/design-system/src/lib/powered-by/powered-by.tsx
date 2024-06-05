@@ -1,12 +1,7 @@
-import {
-  Environment,
-  SHARED_SVGS,
-  ThemeContext,
-  getConfigValue,
-} from '@zonofi/shared';
-import { Z_SVGS } from '../assets';
+import { Environment, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Image, Text, View } from 'react-native';
 import React from 'react';
+import { getConfigValue } from '@zonofi/common';
 
 export const PoweredBy = () => {
   const { theme } = React.useContext(ThemeContext);

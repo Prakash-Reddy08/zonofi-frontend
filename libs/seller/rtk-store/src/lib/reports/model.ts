@@ -168,6 +168,13 @@ export interface ReceivedOrdersReportRequest {
   viewField: string;
 }
 
+export interface ReceivedOrdersReportResponse {
+  order_date_range: string;
+  cfaOrderValue: number;
+  customerOrderValue: number;
+  salesmenOrdersValue: number;
+}
+
 export interface RevenueReportRequest {
   sellerWorkspaceId: string;
   revenueDate: string;
@@ -178,6 +185,7 @@ export interface RevenueReportResponse {
   revenueCurrentMonth: RevenueCurrentMonth;
   aovFY: AovFy;
   aovCurrentMonth: AovCurrentMonth;
+  financialYear: string;
 }
 
 export interface RevenueFy {

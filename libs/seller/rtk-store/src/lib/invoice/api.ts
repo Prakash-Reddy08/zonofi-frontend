@@ -24,14 +24,15 @@ import {
   InvoiceDetailsRequest,
   CreateInvoiceRequest,
   InvoiceParsedDataRequest,
-  InvoiceParsedDataResponse
+  InvoiceParsedDataResponse,
 } from './model';
 import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { getConfigValue, getQueryParams } from '../helpers';
+import { getQueryParams } from '../helpers';
+import { getConfigValue } from '@zonofi/common';
 
 let INVITE_ID: string;
 
@@ -259,19 +260,19 @@ export const invoiceApi = Api.injectEndpoints({
       },
     }),
     getInvoiceParsedData: builder.query<
-    InvoiceParsedDataResponse,
-    InvoiceParsedDataRequest
-  >({
-    query(params) {
-      const { body, ...otherParams} = params
-      return {
-        url: `hub/bot/api/v1/messages`,
-        method: 'POST',
-        params: otherParams,
-        body: body
-      };
-    },
-  }), 
+      InvoiceParsedDataResponse,
+      InvoiceParsedDataRequest
+    >({
+      query(params) {
+        const { body, ...otherParams } = params;
+        return {
+          url: `hub/bot/api/v1/messages`,
+          method: 'POST',
+          params: otherParams,
+          body: body,
+        };
+      },
+    }),
   }),
 });
 

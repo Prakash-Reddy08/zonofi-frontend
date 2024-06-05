@@ -1,4 +1,4 @@
-import { Environment, colors, getConfigValue } from '@zonofi/shared';
+import { Environment, colors } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -19,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import MapWrapper from '../map-wrapper/map-wrapper';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
