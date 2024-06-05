@@ -1,10 +1,11 @@
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Switch } from 'react-native-paper';
-import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
+import { Environment, ThemeContext } from '@zonofi/shared';
 import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../Assets'; 
+import { SVGS } from '../Assets';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 interface NotificationItemProps {
   notificationType: NotificationType | any;

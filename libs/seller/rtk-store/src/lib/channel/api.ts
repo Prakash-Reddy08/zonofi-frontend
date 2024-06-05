@@ -26,6 +26,7 @@ import {
   CheckWhatsAppSyncStatusResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
+import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -63,6 +64,19 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
+          if (request?.members && request?.members.length > 0) {
+            dispatch(
+              showToast({
+                message:
+                  request?.members[0]?.role === 'admin'
+                    ? `${request?.employeeName} is admin now.`
+                    : `${request?.employeeName} is removed as admin.`,
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          }
         });
       },
     }),
@@ -72,6 +86,18 @@ export const communicationApi = Api.injectEndpoints({
         method: 'PUT',
         body: arg,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            showToast({
+              message: `${request?.employeeName} is removed from the thread.`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        });
+      },
     }),
     deleteChannelV2: builder.mutation<void, DeleteChannelV2Request>({
       query: (args) => ({
@@ -80,27 +106,29 @@ export const communicationApi = Api.injectEndpoints({
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(
-            communicationApi.endpoints.getChannels.initiate({
-              ...request,
-              sellerWorkspaceId: request.sellerWorkspaceId,
-            })
-          );
+        if (request.type !== 'thread') {
+          queryFulfilled.then(() => {
+            dispatch(
+              communicationApi.endpoints.getChannels.initiate({
+                ...request,
+                sellerWorkspaceId: request.sellerWorkspaceId,
+              })
+            );
 
-          const actionToastContentData = actionToastContent({
-            actionPerformed: 'deleted',
-            entity: 'channel',
+            const actionToastContentData = actionToastContent({
+              actionPerformed: 'deleted',
+              entity: 'channel',
+            });
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+                type: MultiToastType.SUCCESS,
+              })
+            );
           });
-          dispatch(
-            commsSlice.actions.updateActionToastData({
-              visibility: true,
-              title: actionToastContentData.title,
-              description: actionToastContentData.description,
-              type: MultiToastType.SUCCESS,
-            })
-          );
-        });
+        }
       },
     }),
     deleteFolderV2: builder.mutation<void, any>({

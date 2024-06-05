@@ -11,7 +11,6 @@ import {
 import {
   CustomPopUp,
   Environment,
-  getConfigValue,
   imageTitle,
   ThemeContext,
 } from '@zonofi/shared';
@@ -21,6 +20,7 @@ import Icon from 'react-native-easy-icon';
 import './styles.css';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 interface PrincipalSelectionDropDownButtonProps {
   dt_tour_ref: MutableRefObject<any>;

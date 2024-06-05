@@ -1,61 +1,89 @@
-import { View, Text, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  ColorValue,
+} from 'react-native';
 import { globalStyles, colors } from '../styles';
 import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
+
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
+  rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
   count?: string;
+  isloading?: boolean;
   showRightIcon?: boolean;
-  onPress: () => void | false;
+  onPress: (() => void) | false;
   textColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  loaderColor?: ColorValue;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
-  const { textColor, onPress, showRightIcon = true, containerStyle } = props;
+  const {
+    textColor,
+    onPress,
+    showRightIcon = true,
+    containerStyle,
+    isloading,
+    loaderColor,
+  } = props;
 
   return (
-    <Pressable
-      onPress={() => onPress()}
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => onPress && onPress()}
       style={[
         globalStyles.pH16,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         containerStyle,
       ]}
     >
-      <View
-        style={[
-          globalStyles.flexRow,
-          globalStyles.alignItemsCenter,
-          globalStyles.gap12,
-          globalStyles.flex80Percent,
-        ]}
-      >
-        {props?.leftIcon}
-        <View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              {
-                color: textColor
-                  ? textColor
-                  : colors['lightTheme'].secondaryBlack,
-              },
-            ]}
-          >
-            {props?.descText}
-          </Text>
-          {props.subDescText && (
-            <Text style={[globalStyles.ttHovesRegular12]}>
-              {props.subDescText}
+      {isloading ? (
+        <ActivityIndicator
+          size={'small'}
+          color={loaderColor}
+          style={[globalStyles.mL10]}
+        />
+      ) : (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.alignItemsCenter,
+            globalStyles.gap12,
+            globalStyles.flex80Percent,
+          ]}
+        >
+          {props?.leftIcon}
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: textColor
+                    ? textColor
+                    : colors['lightTheme'].secondaryBlack,
+                },
+              ]}
+            >
+              {props?.descText}
             </Text>
-          )}
+
+            {props.subDescText && (
+              <Text style={[globalStyles.ttHovesRegular12]}>
+                {props.subDescText}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
+      )}
+
       <View
         style={[
           globalStyles.flexRow,
@@ -66,15 +94,18 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
         {props.count && (
           <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
         )}
-        {showRightIcon && (
-          <Icon
-            type={'entypo'}
-            name={'chevron-thin-right'}
-            size={18}
-            style={[globalStyles.mT2, globalStyles.mL3]}
-          />
-        )}
+        {showRightIcon &&
+          (props?.rightIcon ? (
+            props?.rightIcon
+          ) : (
+            <Icon
+              type={'entypo'}
+              name={'chevron-thin-right'}
+              size={18}
+              style={[globalStyles.mT2, globalStyles.mL3]}
+            />
+          ))}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 };

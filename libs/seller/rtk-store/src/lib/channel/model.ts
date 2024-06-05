@@ -8,16 +8,18 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface CreateChannelRequest {
@@ -130,18 +132,19 @@ export interface ChannelDetails {
   channelName: string;
   linkedWorkspaceId: string;
   accessType: string;
-  profilePic: null;
+  profilePic?: string | null;
   updatedBy: null;
   emojiId: string;
   description: string;
-  ownerId: null;
+  ownerId?: string | null;
   isDefault?: boolean;
   appId: string;
   channelType: string;
   channelSubType?: string;
-  customerId: null;
+  customerId?: string;
+  channelRole?: string;
   workspaceId: string;
-  folderId: string;
+  folderId?: string | null;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
@@ -176,7 +179,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
 }
 
@@ -198,6 +201,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;
@@ -305,4 +309,13 @@ export enum ChannelTypeEnum {
   ISSUETHREAD = 'THT',
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
+}
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  MEMBER = 'teamMember',
 }

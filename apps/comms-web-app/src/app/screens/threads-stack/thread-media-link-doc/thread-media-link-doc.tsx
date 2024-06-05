@@ -197,6 +197,7 @@ export const ThreadMediaLinkDoc: React.FC<ThreadMediaLinkDoc> = ({
               flexWrap: 'wrap',
               justifyContent: 'space-evenly',
               gap: 6,
+              height: 'auto',
               overflowY: 'scroll',
             }}
           >

@@ -10,8 +10,6 @@ import React, {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../../constants';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
-import ForwardThreadList, { ForwardItem } from './forward-thread-list';
-import ModalWrapper from '../../common/modal-wrapper';
 import { useForwardMessage } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
@@ -22,6 +20,8 @@ import {
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
+import { ForwardItem, ForwardThreadList } from './forward-thread-list';
+import { ModalWrapper } from '../../common';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -29,7 +29,7 @@ interface ForwardMessageBottomModalProps {
   closeModal: () => void;
 }
 
-const ForwardMessageBottomModal = forwardRef(
+export const ForwardMessageBottomModal = forwardRef(
   (props: ForwardMessageBottomModalProps, ref: Ref<BottomSheetModal>) => {
     const { envelope, closeModal } = props;
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -46,7 +46,7 @@ const ForwardMessageBottomModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
     const [fetchCustomers, customersResponse] =
       useLazyGetCustomerListSearchQuery();
-    const { type: channelType } = currentChannel;
+    const { type: channelType } = currentChannel || {};
     const threadList = Object.values(useAppSelector(getAllThreads));
 
     useEffect(() => {
@@ -85,7 +85,7 @@ const ForwardMessageBottomModal = forwardRef(
             })),
           },
         ];
-      } else if (channelType.includes('TH')) {
+      } else if (channelType?.includes('TH')) {
         const threads = threadList
           ?.filter(
             ({ channelType, sellerWorkspaceId, type }) =>
@@ -179,5 +179,3 @@ const ForwardMessageBottomModal = forwardRef(
     );
   }
 );
-
-export default ForwardMessageBottomModal;

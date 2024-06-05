@@ -82,6 +82,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
       name: '',
       code: '',
       mobile: '',
+      mobile2: '',
       email: '',
       address: '',
       pin: '',

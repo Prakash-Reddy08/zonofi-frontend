@@ -18,7 +18,6 @@ import {
   AvatarNameStatus,
   Button,
   Environment,
-  getConfigValue,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -44,6 +43,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
   sortBy: string;

@@ -18,7 +18,6 @@ import {
   Strings,
   ZONOAPPROUTES,
   OptionView,
-  getConfigValue,
   UploadProfileModal,
   Encoding,
   uploadToS3,

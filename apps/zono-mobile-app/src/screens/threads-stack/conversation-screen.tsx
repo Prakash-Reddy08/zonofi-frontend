@@ -44,8 +44,7 @@ export const ConversationScreen: React.FC = () => {
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };
-
-  const isClosedThread = type?.includes('TH') && !isActive;
+  const isClosedThread = type?.includes('THT') && !isActive;
 
   const canType = useMemo(
     () =>

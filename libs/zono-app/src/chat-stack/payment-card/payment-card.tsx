@@ -130,8 +130,8 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const cardData = MessageCard(data, media)[variant];
 
   const imageDimension = {
-    height: ACTUAL_HEIGHT * (variant === 'sendPaymentRequest' ? 0.7 : 0.2),
-    width: ACTUAL_WIDTH * 0.7,
+    height: ACTUAL_HEIGHT * (variant === 'sendPaymentRequest' ? 0.7 : 0.14),
+    width: ACTUAL_WIDTH * 0.6,
   };
 
   return cardData ? (
@@ -243,14 +243,16 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
               </Text>
             </View>
           ))}
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {cardData?.content?.[2]}
-        </Text>
+        {Boolean(cardData?.content?.[2]) && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {cardData?.content?.[2]}
+          </Text>
+        )}
         {data?.note && (
           <Text
             style={[
@@ -261,18 +263,17 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             Note: {data?.note}
           </Text>
         )}
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.mR16,
-            {
-              color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
-            },
-          ]}
-        >
-          {displayDateTime(messageTimetoken || '0', 'time')}
-        </Text>
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          globalStyles.mB4,
+          {
+            color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
+          },
+        ]}
+      >
+        {displayDateTime(messageTimetoken || '0', 'time')}
+      </Text>
       </View>
       {cardData?.buttons?.length !== 0 && (
         <View style={styles.buttonContainer}>
@@ -284,7 +285,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
                   key={index}
                   style={[
                     styles.button,
-                    globalStyles.pV4,
+                    globalStyles.pV8,
                     globalStyles.alignItemsCenter,
                   ]}
                   onPress={() => onButtonClick(id)}
@@ -312,10 +313,10 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyContainer: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyView: {
     // Add styles for reply view
@@ -339,13 +340,13 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 20,
-    elevation: 3,
+    elevation: 1,
   },
   cardIsOwn: {
     backgroundColor: colors['lightTheme'].cerulean,
   },
   content: {
-    padding: 12,
+    paddingHorizontal: 12,
   },
   headerText: {
     // Add styles for header text

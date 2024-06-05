@@ -16,7 +16,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
   ComingSoon,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import {
@@ -58,6 +57,7 @@ import {
   useGetIsUserPermitted,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/common';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables

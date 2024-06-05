@@ -17,7 +17,6 @@ import {
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -25,7 +24,7 @@ import React, { MutableRefObject, useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */

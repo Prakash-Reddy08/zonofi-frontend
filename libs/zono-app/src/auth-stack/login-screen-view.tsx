@@ -40,7 +40,6 @@ interface LoginScreenViewProps {
     mfaStatus: boolean
   ) => void;
   errorRef: Ref<AuthErrorStateRefObject>;
-  showErrorModal: () => void;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
@@ -50,7 +49,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   mfaActivationRequired = false,
   onOtpSuccessCustomNavigation,
   errorRef,
-  showErrorModal,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
@@ -61,7 +59,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const internetState: NetInfoState = useNetInfo();
 
   const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
-
   const setLockMessage = (time: number, uom: string, message: string) => {
     setError({
       locked: {
@@ -134,14 +131,18 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         }
       }
     } else if (response.isError && response.error) {
+      const isNetworkError =
+        //@ts-ignore
+        response.error?.error === Strings.NETWORK_ERROR;
+
       setError({
         ...error,
-        //@ts-ignore
-        errorMessage: response.error?.data?.message,
+        errorMessage: isNetworkError
+          ? Strings.CONNECTION_ERROR_OTP_FAILED
+          : //@ts-ignore
+            response.error?.data?.message || response.error?.error,
         disabled: true,
-        showErrorModal: true,
       });
-      showErrorModal();
     }
   }, [response]);
 
@@ -301,34 +302,36 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 >
                   {error.errorMessage}
                 </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setError(errorInitialState);
-                    inputRef.current?.onClear();
-                  }}
-                >
-                  <LinearGradient
-                    colors={Object.values(
-                      colors['lightTheme'].errorButtonGradient
-                    )}
-                    start={{ x: 0, y: 1 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[
-                      globalStyles.alignItemsCenter,
-                      globalStyles.borderRd8,
-                      globalStyles.p6,
-                    ]}
+                {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setError(errorInitialState);
+                      inputRef.current?.onClear();
+                    }}
                   >
-                    <Text
+                    <LinearGradient
+                      colors={Object.values(
+                        colors['lightTheme'].errorButtonGradient
+                      )}
+                      start={{ x: 0, y: 1 }}
+                      end={{ x: 1, y: 1 }}
                       style={[
-                        globalStyles.poppinBold14,
-                        { color: colors['lightTheme'].textTertiary },
+                        globalStyles.alignItemsCenter,
+                        globalStyles.borderRd8,
+                        globalStyles.p6,
                       ]}
                     >
-                      {Strings.DISMISS}
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                      <Text
+                        style={[
+                          globalStyles.poppinBold14,
+                          { color: colors['lightTheme'].textTertiary },
+                        ]}
+                      >
+                        {Strings.DISMISS}
+                      </Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                )}
               </View>
             ))}
         </View>

@@ -136,6 +136,9 @@ export const AppNavigator = () => {
 };
 
 export const RootNavigator = () => {
+  const linking = {
+    prefixes: [],
+  };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
 
@@ -164,6 +167,7 @@ export const RootNavigator = () => {
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      linking={linking}
       // onReady={onMessagingInitialNotification}
     >
       <PubNubProvider client={pubnub}>

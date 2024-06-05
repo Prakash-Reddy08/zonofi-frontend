@@ -1,10 +1,5 @@
-import {
-  Environment,
-  Strings,
-  colors,
-  fontConfig,
-  getConfigValue,
-} from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import { Environment, Strings, colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';

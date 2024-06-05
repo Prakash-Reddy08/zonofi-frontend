@@ -3,7 +3,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { areNil, colors, getConfigValue } from '@zonofi/shared';
+import { areNil, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
@@ -14,6 +14,7 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {}

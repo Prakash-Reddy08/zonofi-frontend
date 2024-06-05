@@ -1,8 +1,5 @@
 import { Menu } from '@mui/material';
-import {
-  useAddSupportUserMutation,
-  useCreatePrincipalWorkspaceMutation,
-} from '@zonofi/seller-rtk-store';
+import { useAddSupportUserMutation } from '@zonofi/seller-rtk-store';
 import {
   Button,
   InputField,
@@ -11,13 +8,12 @@ import {
   ThemeContext,
   colors,
   emailValidate,
-  getConfigValue,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
-import { capitalize } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface CreateUser {
   fullName: string;
@@ -236,8 +232,8 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
           You have successfully created user
         </div>
         <div style={styles.detailsInfo}>
-          Share the below credentials with support user to access the
-          Zono Digital.
+          Share the below credentials with support user to access the Zono
+          Digital.
         </div>
         {inviteDetails.map((inviteDetailsProps) => (
           <ClipBoardLine {...inviteDetailsProps} />

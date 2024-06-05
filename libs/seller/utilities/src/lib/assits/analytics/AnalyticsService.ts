@@ -1,5 +1,5 @@
 // import ReactGA from 'react-ga';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 import GA4React from 'ga-4-react';
 
 // import { firebaseApp } from '../FCM/Firebase';

@@ -200,7 +200,7 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
-  const SubHeader = (
+  const SubHeader = selectedPrincipalAccount?.customerCode && (
     <View style={[globalStyles.flexRow]}>
       <Text
         style={[
@@ -243,7 +243,11 @@ export const HomeScreen: React.FC<
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
+        subHeaderText={
+          isSalesRoleEnabled
+            ? selectedAssignedCustomer?.physicalAddress?.address1
+            : SubHeader
+        }
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}

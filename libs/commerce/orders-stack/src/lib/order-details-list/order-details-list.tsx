@@ -3,7 +3,6 @@ import {
   AllInclusiveTable,
   colors,
   ThemeContext,
-  getConfigValue,
   Environment,
   LoadingSpinner,
   Theme,
@@ -57,6 +56,8 @@ export interface OrderDetailsListProps {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: LineData) => any;
   isLoading: boolean;
@@ -135,7 +136,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     'price'
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
     active: false,
@@ -396,6 +396,26 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
+            discountDetails={{
+              oldPrice: Number(item?.unitPrice) || 0,
+              newPrice: Number(item?.unitPrice) || 0,
+              quantity: item?.quantity || 0,
+              discount: Number(item?.discount) || 0,
+              lineDetails: item,
+            }}
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariant?.id || 0,
+                orderId: item?.orderId?.toString() || '',
+                orderLineId: item?.id,
+                poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
+            }}
             text={item?.productVariant?.translations[0]?.name ?? '-'}
             promotionId={
               item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -534,9 +554,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
                 <CustomSvg

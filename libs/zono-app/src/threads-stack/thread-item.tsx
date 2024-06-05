@@ -104,7 +104,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           >
             {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
           </Text>
-          <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+          <View style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}>
             {data?.hasLatestOrder && (
               <View
                 style={[
