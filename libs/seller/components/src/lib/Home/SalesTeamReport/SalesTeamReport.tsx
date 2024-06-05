@@ -10,7 +10,6 @@ export const SalesTeamReport: React.FC<{
     <div className="sales-team-report-root">
       <ReceivedOrdersChart startDate={startDate} endDate={endDate} />
       <div></div>
-      <div></div>
     </div>
   );
 };

@@ -34,6 +34,7 @@
   "CHANNELS": "Channels",
   "TRACK_PO": "Track PO",
   "CLOSE": "Close",
+  "ADD": "Add",
   "SEARCH_ORDER_NO": "Search by Order Number",
   "SEARCH_RETURNS": "Search Returns",
   "SEARCH_PRODUCTS": "Search Products",
@@ -731,5 +732,6 @@
   "CONTACT_NAME": "Contact Name",
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
-  "THREAD_DETAILS":"Thread Details"
+  "THREAD_DETAILS": "Thread Details",
+  "TEAM_MEMBERS": "Team Members"
 }
