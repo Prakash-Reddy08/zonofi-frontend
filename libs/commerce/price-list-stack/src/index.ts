@@ -3,3 +3,4 @@ export * from './lib/price-list-upload-header';
 export * from './lib/price-list-form';
 export * from './lib/bottom-view'; // price list bottom view
 export * from './lib/price-product-list';
+export * from './lib/price-list-details';

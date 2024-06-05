@@ -1,11 +1,107 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
-import { MenuItem } from '@mui/material';
 import MultiInputDropDwon from './multi-input-drop-down';
 import DatePickers from './date-picker';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+  useLazyGetCustomerListSearchQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+
+interface FormDetails {
+  name: string;
+  code: string;
+}
+
+interface Option {
+  name: string;
+  id: string;
+}
+
+const MaxInputName = 40;
 
 export const PriceListFrom = () => {
+  const initialState: FormDetails = useMemo(() => {
+    return { name: '', code: '' };
+  }, []);
+  const [details, setDetails] = useState<FormDetails>(initialState);
+  const [countName, setCountName] = useState(0);
+
+  const [cfaValue, setCfaValue] = useState<Option[]>([]);
+  const [customerValue, setCustomerValue] = useState([]);
+
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  const [cfaOptions, setCfaOptions] = useState<any>([]);
+  const [customerOptions, setCustomerOption] = useState<any>([]);
+
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const onInputChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+  ) => {
+    if (e.target.value.length > MaxInputName && e.target.name === 'name') {
+      return;
+    }
+    if (e.target.name === 'name') {
+      setCountName(e.target.value.length);
+    }
+    setDetails((prevState) => {
+      return {
+        ...prevState,
+        [e.target.name]: e.target.value,
+      };
+    });
+  };
+
+  // Api call for the CFA and Customer
+  useEffect(() => {
+    cfaRequest({ workspaceId: selectedPrincipal?.sellerId });
+    customerRequest({ workspaceId: selectedPrincipal?.sellerId });
+  }, []);
+
+  useEffect(() => {
+    const cfaIds = cfaValue.map((cfa) => cfa.id);
+
+    customerRequest({
+      workspaceId: selectedPrincipal?.sellerId,
+      cfaIds: cfaIds,
+    });
+  }, [cfaValue]);
+
+  useEffect(() => {
+    if (cfaResponse.isSuccess) {
+      setCfaOptions(
+        cfaResponse?.data?.cfas.map((cfa) => {
+          return {
+            name: cfa?.supplierName,
+            id: cfa?.id,
+          };
+        })
+      );
+    }
+  }, [cfaResponse]);
+
+  useEffect(() => {
+    if (customerRes.isSuccess) {
+      setCustomerOption(
+        customerRes?.data?.customers?.map((customer) => {
+          return {
+            name: customer?.name,
+            id: customer?.id,
+          };
+        })
+      );
+    }
+  }, [customerRes]);
+
+  console.log('cfaValue', cfaValue);
+
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   function endAdornment(): React.JSX.Element {
@@ -17,29 +113,11 @@ export const PriceListFrom = () => {
           fontSize: '14px',
         }}
       >
-        {' '}
-        32/40{' '}
+        {countName}/{MaxInputName}
       </span>
     );
   }
-  const currencies = [
-    {
-      value: 'USD',
-      label: '$',
-    },
-    {
-      value: 'EUR',
-      label: '€',
-    },
-    {
-      value: 'BTC',
-      label: '฿',
-    },
-    {
-      value: 'JPY',
-      label: '¥',
-    },
-  ];
+
   return (
     <div className="from-header">
       <div
@@ -60,19 +138,23 @@ export const PriceListFrom = () => {
         <div className="input-section">
           <InputText
             label={'Name'}
-            value={''}
+            value={details?.name}
+            textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            onChange={() => {}}
+            onChange={(e) => {
+              onInputChange(e);
+            }}
             endAdornment={endAdornment()}
           />
           <InputText
             label={'Code'}
-            value={''}
+            value={details?.code}
             required={true}
             name={'code'}
-            onChange={() => {}}
+            onChange={(e) => onInputChange(e)}
             helperText="This is auto generated code, you can modify it."
+            textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
               style: {
                 ...theme.fontConfig.regular,
@@ -84,21 +166,6 @@ export const PriceListFrom = () => {
               },
             }}
           />
-          <InputText
-            label={'Price List Type'}
-            // value={''}
-            required={true}
-            name={'priceListType'}
-            onChange={() => {}}
-            isSelect={true}
-            defaultValue="EUR"
-          >
-            {currencies.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </InputText>
         </div>
       </div>
       {/* Diveder */}
@@ -132,10 +199,16 @@ export const PriceListFrom = () => {
           required={true}
           title="CFAs Selection*"
           placeholder="Search CFA"
+          value={cfaValue}
+          setValue={(val) => setCfaValue(val)}
+          options={cfaOptions}
         />
         <MultiInputDropDwon
           title="Customers Selection"
           placeholder="Search Customers"
+          options={customerOptions}
+          value={customerValue}
+          setValue={(val) => setCustomerValue(val)}
         />
       </div>
       <div className="divider" />
@@ -150,17 +223,30 @@ export const PriceListFrom = () => {
         >
           {Strings.ACTIVATE_PRICE_LIST_ON}
         </span>
-        <DatePickers label={'End Date'} isRequired={true} onChange={() => {}} />
+        <DatePickers
+          label={'End Date'}
+          isRequired={true}
+          value={endDate}
+          onChange={(val) => {
+            setEndDate(moment(val).format('DD/MM/YYYY').toString());
+          }}
+        />
         <div style={{ display: 'flex', gap: '16px' }}>
           <DatePickers
             label={'Start Date'}
+            value={startDate}
             placeholder="Select date"
-            onChange={() => {}}
+            onChange={(val) =>
+              setStartDate(moment(val).format('DD/MM/YYYY').toString())
+            }
           />
           <DatePickers
             label={'End Date'}
+            value={endDate}
             placeholder="Select date"
-            onChange={() => {}}
+            onChange={(val) => {
+              setEndDate(moment(val).format('DD/MM/YYYY').toString());
+            }}
           />
         </div>
       </div>

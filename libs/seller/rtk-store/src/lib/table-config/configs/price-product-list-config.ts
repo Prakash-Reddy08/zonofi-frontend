@@ -22,10 +22,20 @@ export const PriceProductListConfig: Record<
   },
   sellingPrice: {
     name: 'Your Selling Price',
-    field: 'component'
+    field: 'component',
+    isVisible: true,
   },
   marginPrice: {
     name: 'Price with Margin',
-    field: 'component'
+    field: 'component',
+    isVisible: true,
+  },
+  newBuyingPrice: {
+    name: 'New Buying Price',
+    isVisible: false,
+  },
+  newSellingPrice: {
+    name: 'New Selling Price',
+    isVisible: false,
   },
 };

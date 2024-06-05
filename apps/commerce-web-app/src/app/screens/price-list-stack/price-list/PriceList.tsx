@@ -2,7 +2,9 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import '../price-list.scss';
 import {
   ListInputItemOptions,
+  dispatch,
   getConfigByTableKey,
+  updateColumnToggleState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -29,7 +31,7 @@ export const PriceList: React.FC = () => {
   //   return navigateFunctions.navigateToUploadCfa();
   // };
 
-  const CreateCFADropdown = () => {
+  const CreatePriceList = () => {
     return (
       <div style={{ position: 'relative' }}>
         <div
@@ -102,9 +104,13 @@ export const PriceList: React.FC = () => {
             ],
           }}
           columnsFilter={{
-            columns: [{ name: 'Customer', key: '1' }, { name: 'CFA' }],
+            columns: [{ name: 'Customer', key: 'customer' }, { name: 'Cfa', key:'cfa' }],
             setColumns: (val) => {
-              console.log('Val', val);
+              console.log("🚀 ~ val:", val)
+              dispatch(updateColumnToggleState({
+                key:'priceListConfig',
+                toggleColumn: val.key
+              }));
             },
           }}
           search={{
@@ -115,7 +121,7 @@ export const PriceList: React.FC = () => {
             showSearchCard: showSearchCard,
             // isLoading: {false},
           }}
-          extraJSXElements={[<CreateCFADropdown />]}
+          extraJSXElements={[<CreatePriceList />]}
         />
       </div>
       <div style={{ zIndex: -1 }}>

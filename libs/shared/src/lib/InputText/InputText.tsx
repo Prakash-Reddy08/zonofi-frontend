@@ -3,12 +3,11 @@ import {
   TextField,
   TextFieldVariants,
 } from '@mui/material';
-import React from 'react';
+import React, { CSSProperties, InputHTMLAttributes } from 'react';
 
 export interface InputTextProps {
   /**
    * The label text displayed above the input field.
-   *
    */
   label?: string;
   /**
@@ -80,10 +79,19 @@ export interface InputTextProps {
    */
   helperTextProps?: FormHelperTextProps;
   /**
+   * Props to customize the appearance of the Text field.
+   * By default width:100% and height= 44px is given`
+   */
+  textFeildStyleProps?: CSSProperties;
+  /**
+   * Additional HTML attributes to be spread onto the input element.
+   */
+  inputFieldProps?: InputHTMLAttributes<HTMLInputElement>;
+  /**
    * Any additional elements or components to be rendered within this component.
    * Example: Custom buttons or additional inputs.
    */
-  children?: any;
+  children?: React.JSX.Element;
 }
 
 export const InputText = (props: InputTextProps) => {
@@ -104,6 +112,8 @@ export const InputText = (props: InputTextProps) => {
     isSelect = false,
     textDirection,
     error = false,
+    textFeildStyleProps,
+    inputFieldProps,
   } = props;
   return (
     <TextField
@@ -117,9 +127,9 @@ export const InputText = (props: InputTextProps) => {
       variant={varient}
       onChange={(e) => onChange(e)}
       required={required}
-      style={{ width: '100%', height: '44px' }}
+      style={{ width: '100%', height: '44px', ...textFeildStyleProps }}
       FormHelperTextProps={helperTextProps}
-      InputLabelProps={{ style: { fontSize: '12px', lineHeight: '12px' } }}
+      InputLabelProps={{ style: { fontSize: '12px' } }}
       InputProps={{
         style: { height: '44px', paddingLeft: 0 },
         startAdornment: startAdornment && startAdornment,
@@ -128,6 +138,7 @@ export const InputText = (props: InputTextProps) => {
       inputProps={{
         style: { height: '20px', padding: '12px' },
         dir: textDirection,
+        ...inputFieldProps,
       }}
       select={isSelect}
     >

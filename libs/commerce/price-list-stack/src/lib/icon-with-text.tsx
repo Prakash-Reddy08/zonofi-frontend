@@ -5,7 +5,9 @@ import { IconType } from 'react-native-easy-icon/src/Icon';
 
 interface PriceListCodeProps {
   title: string;
-  iconWithText?: {
+  fontSize?: string;
+  titleColor?: string;
+  iconProps?: {
     text: string;
     textColor?: string;
     size?: number;
@@ -15,8 +17,8 @@ interface PriceListCodeProps {
   };
 }
 
-const PriceListCode = (props: PriceListCodeProps) => {
-  const { title, iconWithText } = props;
+const IconWithText = (props: PriceListCodeProps) => {
+  const { title, iconProps, fontSize, titleColor } = props;
   const {
     text,
     textColor,
@@ -24,7 +26,7 @@ const PriceListCode = (props: PriceListCodeProps) => {
     iconName = '',
     iconType = 'antdesign',
     size = 12,
-  } = iconWithText || {};
+  } = iconProps || {};
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -39,8 +41,8 @@ const PriceListCode = (props: PriceListCodeProps) => {
       <span
         style={{
           ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#2C9AD9',
+          fontSize: `${fontSize || '14px'}`,
+          color: titleColor || '#2C9AD9',
           textDecoration: 'underline',
           cursor: 'pointer',
         }}
@@ -63,4 +65,4 @@ const PriceListCode = (props: PriceListCodeProps) => {
   );
 };
 
-export default PriceListCode;
+export default IconWithText;

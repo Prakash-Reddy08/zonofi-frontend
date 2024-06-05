@@ -39,7 +39,9 @@ export type PriceListColumnKey =
   | 'criteria'
   | 'createdOn'
   | 'options'
-  | 'numProducts';
+  | 'numProducts'
+  | 'cfa'
+  | 'customer';
 
 export type PriceProductListColumnKey =
   | 'sNo'
@@ -48,7 +50,9 @@ export type PriceProductListColumnKey =
   | 'status'
   | 'categories'
   | 'sellingPrice'
-  | 'marginPrice';
+  | 'marginPrice'
+  | 'newBuyingPrice'
+  | 'newSellingPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'

@@ -3,7 +3,7 @@ import { ColumnConfig, PriceListColumnKey } from '../model';
 export const PriceListConfig: Record<PriceListColumnKey, ColumnConfig> = {
   code: {
     name: 'Code',
-    field: 'component'
+    field: 'component',
   },
   name: {
     name: 'Name',
@@ -19,13 +19,21 @@ export const PriceListConfig: Record<PriceListColumnKey, ColumnConfig> = {
     name: 'Criteria',
   },
   numProducts: {
-    name: 'No.Of Products'
+    name: 'No.Of Products',
   },
   status: {
     name: 'Status',
   },
+  cfa: {
+    name: 'CFA',
+    isVisible: false,
+  },
+  customer: {
+    name: 'Customer',
+    isVisible: false,
+  },
   options: {
     name: '',
     field: 'component',
-  }
+  },
 };

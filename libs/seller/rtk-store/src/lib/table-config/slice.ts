@@ -101,6 +101,11 @@ interface TableConfig {
   config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
 }
 
+interface ToggleMultipleColumns {
+  toggleColumn:ColumnKey;
+  isVisible: boolean,
+}
+
 export const initialTableConfigState: TableConfig = {
   config: {
     priceListConfig: PriceListConfig,
@@ -229,13 +234,36 @@ export const tableConfigSlice = createSlice({
       }
     },
 
+    updateMultipleColumnsState: (
+      state,
+      action: PayloadAction<{
+        key: TableKey;
+        toggleColumns: ToggleMultipleColumns[];
+      }>
+    ) => {
+      const { key, toggleColumns } = action.payload;
+      if (state.config) {
+        for (let i = 0; i < toggleColumns.length; i++) {
+          state.config = {
+            ...state.config,
+            [key]: {
+              ...state.config[key],
+              [toggleColumns[i].toggleColumn]: {
+                ...state.config[key][toggleColumns[i].toggleColumn],
+                isVisible: toggleColumns[i].isVisible,
+              },
+            },
+          };
+        }
+      }
+    },
     resetTableConfig: (state) => {
       Object.assign(state, initialTableConfigState);
     },
   },
 });
 
-export const { updateColumnToggleState, resetTableConfig } =
+export const { updateColumnToggleState, updateMultipleColumnsState,resetTableConfig } =
   tableConfigSlice.actions;
 
 export const getTableConfigState = (rootState: RootState): TableConfig =>

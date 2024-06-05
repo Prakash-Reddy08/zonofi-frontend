@@ -21,7 +21,7 @@ interface DatePickerProps {
   /**
    * Callback function to be called on change of the date.
    */
-  onChange: () => void;
+  onChange: (val: any) => void;
   /**
    * Provide value for the date picker.
    */
@@ -29,7 +29,13 @@ interface DatePickerProps {
 }
 
 const DatePickers = (props: DatePickerProps) => {
-  const { label, isRequired = false, onChange, placeholder='DD/MM/YYYY', value } = props;
+  const {
+    label,
+    isRequired = false,
+    onChange,
+    placeholder = 'DD/MM/YYYY',
+    value,
+  } = props;
   const [open, setOpen] = useState(false);
   const CalenderIcon = (
     <Icon
@@ -59,13 +65,13 @@ const DatePickers = (props: DatePickerProps) => {
         format="DD/MM/YYYY"
         open={open}
         onClose={() => setOpen(false)}
-        onChange={(e) => console.log(e)}
+        onChange={(value) => onChange(value)}
         slotProps={{
           textField: {
             onClick: () => {
               setOpen(true);
             },
-            placeholder: placeholder ,
+            placeholder: placeholder,
             InputLabelProps: {
               style: {
                 ...theme.fontConfig.regular,

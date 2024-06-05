@@ -6,22 +6,22 @@ import { useNavigate } from 'react-router-dom';
 
 interface PriceListUploadHeaderProps {
   page: number;
-  onClickBack: ()=> void;
+  onClickBack: () => void;
 }
 
 export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
-  const {page, onClickBack} = props;
+  const { page, onClickBack } = props;
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
-  const onClikBackButton =() => {
-    if(page === 1) {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST)
+  const onClikBackButton = () => {
+    if (page === 1) {
+      navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
       return;
     }
-    onClickBack()
-  }
+    onClickBack();
+  };
 
   return (
     <div className="header">
@@ -50,13 +50,14 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             type={'material-community'}
             name={'numeric-1-circle'}
             size={20}
+            color={page > 1 ? '#2ABB7F' : '#091E42'}
             style={{ marginTop: '2px' }}
           />
           <div
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
+              color: `${page > 1 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
             }}
           >
             Criteria
@@ -68,13 +69,14 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             type={'material-community'}
             name={'numeric-2-circle'}
             size={20}
+            color={page > 2 ? '#2ABB7F' : '#091E42'}
             style={{ marginTop: '2px' }}
           />
           <div
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
+              color: `${page > 2 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
             }}
           >
             Upload & Map

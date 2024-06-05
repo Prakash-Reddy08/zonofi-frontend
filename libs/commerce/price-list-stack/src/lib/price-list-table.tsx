@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
+import React, { useContext, useEffect } from 'react';
+import { ColumnKey, ColumnConfig, useLazyPriceListQuery, useAppSelector, getPrincipalWorkspaceDetails } from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -7,7 +7,8 @@ import { TouchableOpacity, View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { TexitWithBgColor } from './text-with-bg-color';
-import PriceListCode from './icon-with-text';
+import IconWithText from './icon-with-text';
+import moment from 'moment';
 
 export interface PriceListStackProps {
   columnConFig: Record<ColumnKey, ColumnConfig>;
@@ -18,54 +19,66 @@ export function PriceListTable(props: PriceListStackProps) {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
+  const [priceListReq, PriceListResonse] = useLazyPriceListQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const data = [
-    {
-      code: 'PRJ001',
-      name: 'Website Redesign',
-      createdOn: '2024-01-15',
-      type: 'Development',
-      criteria: 'Complete redesign of the company website',
-      status: 'ACTIVE',
-      noOfProducts: 5,
-    },
-    {
-      code: 'MK002',
-      name: 'Marketing Campaign Q3',
-      createdOn: '2024-02-10',
-      type: 'Marketing',
-      criteria: 'CFA-Customer',
-      status: 'DRAFT',
-      noOfProducts: 8,
-    },
-    {
-      code: 'HR003',
-      name: 'Employee Onboarding',
-      createdOn: '2024-03-05',
-      type: 'Human Resources',
-      criteria: 'Streamline the onboarding process for new hires',
-      status: 'EXPIRED',
-      noOfProducts: 2,
-    },
-    {
-      code: 'FN004',
-      name: 'Budget Review',
-      createdOn: '2024-01-25',
-      type: 'Finance',
-      criteria: 'CFA-Customer',
-      status: 'Schedule',
-      noOfProducts: 1,
-    },
-    {
-      code: 'IT005',
-      name: 'Server Upgrade',
-      createdOn: '2024-04-12',
-      type: 'IT',
-      criteria: 'Upgrade servers to improve performance',
-      status: 'ACTIVE',
-      noOfProducts: 3,
-    },
-  ];
+  useEffect(()=>{
+    priceListReq({sellerWorkSpaceId:selectedPrincipal.sellerId})
+  },[priceListReq, selectedPrincipal.sellerId]);
+
+  useEffect(()=>{
+
+  },[PriceListResonse])
+
+  console.log("🚀 ~ PriceListTable ~ PriceListResonse:", PriceListResonse)
+
+  // const data = [
+  //   {
+  //     code: 'PRJ001',
+  //     name: 'Website Redesign',
+  //     createdOn: '2024-01-15',
+  //     type: 'Development',
+  //     Criteria: 'Complete redesign of the company website',
+  //     status: 'ACTIVE',
+  //     noOfProducts: 5,
+  //   },
+  //   {
+  //     code: 'MK002',
+  //     name: 'Marketing Campaign Q3',
+  //     createdOn: '2024-02-10',
+  //     type: 'Marketing',
+  //     Criteria: 'CFA-Customer',
+  //     status: 'DRAFT',
+  //     noOfProducts: 8,
+  //   },
+  //   {
+  //     code: 'HR003',
+  //     name: 'Employee Onboarding',
+  //     createdOn: '2024-03-05',
+  //     type: 'Human Resources',
+  //     Criteria: 'Streamline the onboarding process for new hires',
+  //     status: 'EXPIRED',
+  //     noOfProducts: 2,
+  //   },
+  //   {
+  //     code: 'FN004',
+  //     name: 'Budget Review',
+  //     createdOn: '2024-01-25',
+  //     type: 'Finance',
+  //     Criteria: 'CFA-Customer',
+  //     status: 'Schedule',
+  //     noOfProducts: 1,
+  //   },
+  //   {
+  //     code: 'IT005',
+  //     name: 'Server Upgrade',
+  //     createdOn: '2024-04-12',
+  //     type: 'IT',
+  //     Criteria: 'Upgrade servers to improve performance',
+  //     status: 'ACTIVE',
+  //     noOfProducts: 3,
+  //   },
+  // ];
 
   const EditAction = () => (
     <div
@@ -167,27 +180,27 @@ export function PriceListTable(props: PriceListStackProps) {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const getRowData = () => {
-    return data.map((item, index) => ({
+    return PriceListResonse?.data?.map((item, index) => ({
       name: {
         title: item.name,
         isHyperLink: true,
         navigate: () => console.log('Item index', index),
       },
       code: (
-        <PriceListCode
+        <IconWithText
           title={item.code}
-          iconWithText={{
-            text: item.criteria === 'CFA-Customer' ? 'Applied' : 'Not Apllied',
-            textColor: item.criteria === 'CFA-Customer' ? '#249F6C' : '#8C5E00',
+          iconProps={{
+            text: item.Criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
+            textColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
             size: 14,
             iconName:
-              item.criteria === 'CFA-Customer' ? 'checkcircle' : 'warning',
+              item.Criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
             iconType: 'antdesign',
-            iconColor: item.criteria === 'CFA-Customer' ? '#249F6C' : '#DA9100',
+            iconColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
           }}
         />
       ),
-      type: item.type,
+      type: item.Type,
       status: (
         <TexitWithBgColor
           text={item.status.toUpperCase()}
@@ -196,8 +209,8 @@ export function PriceListTable(props: PriceListStackProps) {
         />
       ),
       numProducts: item.noOfProducts,
-      createdOn: item.createdOn,
-      criteria: item.criteria,
+      createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
+      criteria: item.Criteria,
       options: <EditAction />,
     }));
   };
@@ -205,7 +218,7 @@ export function PriceListTable(props: PriceListStackProps) {
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getRowData()}
+      data={getRowData() || []}
       wrapperClassName={'fixActionColumn'}
     />
   );

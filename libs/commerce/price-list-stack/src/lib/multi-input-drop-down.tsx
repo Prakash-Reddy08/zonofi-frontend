@@ -1,20 +1,30 @@
 import React, { useContext } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
 import { Avatar, ThemeContext } from '@zonofi/shared';
 
+interface option {
+  name: string;
+  id: string;
+}
 interface MultiInputDropDwonProps {
   /**
    * Provide options which is shwon in the drop donw list.
    */
-  options?: [] | undefined;
+  options: option[];
   /**
    * Provide the tite of the drop down list.
    */
   title?: string;
+
+  /**
+   * Value for dorp down
+   */
+  value: any;
+  setValue: (val: any) => void;
   /**
    * Placeholder text for the drop down
    */
@@ -42,14 +52,13 @@ const closeIcon = (
 );
 
 export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
-  const { title, options, placeholder, required } = props;
+  const { title, options, placeholder, required, value, setValue } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   return (
     <div
       style={{
-        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         gap: '6px',
@@ -66,33 +75,48 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
       </span>
       <Autocomplete
         multiple
-        id="checkboxes-tags-demo"
-        options={options || top100Films}
+        value={value}
         disableCloseOnSelect
         limitTags={4}
-        style={{ width: '100%' }}
+        options={options}
+        style={{ width: '350px' }}
         clearIcon={null}
-        getOptionLabel={(option) => option.title}
-        renderOption={(props, option, { selected }) => (
-          <li {...props}>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                gap: '12px',
-                alignItems: 'center',
-              }}
-            >
-              <Checkbox
-                icon={uncheckedIcon}
-                checkedIcon={checkedIcon}
-                checked={selected}
-              />
-              <Avatar cfa={true} title={option.title} size={16} />
-              {option.title}
-            </div>
-          </li>
-        )}
+        onChange={(event, newValue) => {
+          if (newValue.find((option) => option.all))
+            return setValue(value.length === options.length ? [] : options);
+
+          setValue(newValue);
+        }}
+        getOptionLabel={(option: any) => option.name}
+        filterOptions={(options: any, params: any) => {
+          const filter = createFilterOptions();
+          const filtered = filter(options, params);
+          return [{ name: 'Select All', all: true }, ...filtered];
+        }}
+        renderOption={(props, option, { selected }) => {
+          return (
+            <li {...props}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: '12px',
+                  alignItems: 'center',
+                }}
+              >
+                <Checkbox
+                  icon={uncheckedIcon}
+                  checkedIcon={checkedIcon}
+                  checked={
+                    option.all ? !!(value.length === options.length) : selected
+                  }
+                />
+                <Avatar cfa={true} title={option.name} size={16} />
+                {option.name}
+              </div>
+            </li>
+          );
+        }}
         renderInput={(params) => (
           <TextField
             {...params}
@@ -103,6 +127,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
               endAdornment: null,
               sx: {
                 minHeight: '88px',
+                maxHeight: '176px',
                 alignItems: 'flex-start',
                 border: '1px solid #B3B9C4',
                 borderRadius: '6px',
@@ -124,8 +149,8 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         renderTags={(value, getTagProps) =>
           value.map((option, index) => (
             <Chip
-              avatar={<Avatar cfa={true} title={option.title} size={16} />}
-              label={option.title}
+              avatar={<Avatar cfa={true} title={option.name} size={16} />}
+              label={option.name}
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{
@@ -141,55 +166,3 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
     </div>
   );
 }
-
-// Top 100 films as rated by IMDb users. http://www.imdb.com/chart/top
-const top100Films = [
-  { title: 'Select All' },
-  { title: 'The Shawshank Redemption', year: 1994 },
-  { title: 'The Godfather', year: 1972 },
-  { title: 'The Godfather: Part II', year: 1974 },
-  { title: 'The Dark Knight', year: 2008 },
-  { title: '12 Angry Men', year: 1957 },
-  { title: "Schindler's List", year: 1993 },
-  { title: 'Pulp Fiction', year: 1994 },
-  {
-    title: 'The Lord of the Rings: The Return of the King',
-    year: 2003,
-  },
-  { title: 'The Good, the Bad and the Ugly', year: 1966 },
-  { title: 'Fight Club', year: 1999 },
-  {
-    title: 'The Lord of the Rings: The Fellowship of the Ring',
-    year: 2001,
-  },
-  {
-    title: 'Star Wars: Episode V - The Empire Strikes Back',
-    year: 1980,
-  },
-  { title: 'Forrest Gump', year: 1994 },
-  { title: 'Inception', year: 2010 },
-  {
-    title: 'The Lord of the Rings: The Two Towers',
-    year: 2002,
-  },
-  { title: "One Flew Over the Cuckoo's Nest", year: 1975 },
-  { title: 'Goodfellas', year: 1990 },
-  { title: 'The Matrix', year: 1999 },
-  { title: 'Seven Samurai', year: 1954 },
-  {
-    title: 'Star Wars: Episode IV - A New Hope',
-    year: 1977,
-  },
-  { title: 'City of God', year: 2002 },
-  { title: 'Se7en', year: 1995 },
-  { title: 'The Silence of the Lambs', year: 1991 },
-  { title: "It's a Wonderful Life", year: 1946 },
-  { title: 'Life Is Beautiful', year: 1997 },
-  { title: 'The Usual Suspects', year: 1995 },
-  { title: 'Léon: The Professional', year: 1994 },
-  { title: 'Spirited Away', year: 2001 },
-  { title: 'Saving Private Ryan', year: 1998 },
-  { title: 'Once Upon a Time in the West', year: 1968 },
-  { title: 'American History X', year: 1998 },
-  { title: 'Interstellar', year: 2014 },
-];
