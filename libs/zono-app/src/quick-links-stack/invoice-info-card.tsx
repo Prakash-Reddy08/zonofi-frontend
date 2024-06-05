@@ -114,6 +114,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
               text={invoiceStatus[item?.invoiceStatus]?.text}
               backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
               textColor={invoiceStatus[item?.invoiceStatus]?.color}
+              containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
               font={[globalStyles.ttHovesMedium12]}
             />
           </View>

@@ -308,7 +308,7 @@ const PoDetailsSummary: React.FC<PoDetailsSummaryProps> = ({
           headerFontStyle={globalStyles.ttHovesMedium12}
           subFontStyle={globalStyles.ttHovesMedium14}
           header={Strings.ORDER_TYPE}
-          sub={startCase(poFile?.importSource || 'manual')}
+          sub={`${startCase(poFile?.importSource || 'manual')} Order`}
           alignContents="flex-start"
         />
       </View>

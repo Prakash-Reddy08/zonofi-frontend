@@ -181,7 +181,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           }
         )}
         contentContainerStyle={{
-          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingBottom:
+            totalManualSkuCounts > 0
+              ? globalStyles.pB70.paddingBottom
+              : globalStyles.pB20.paddingBottom,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           backgroundColor: colors['lightTheme'].background,
         }}

@@ -22,6 +22,7 @@ import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import UltimateConfig from 'react-native-ultimate-config';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -33,6 +34,8 @@ export const LedgerScreen: React.FC<
   const showDownloadModal = () => ref?.current?.showDownloadModal();
 
   const [menuOptions, setMenuOptions] = useState(false);
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipal);
 
   const [transactionsRange, setTransactionRange] = useState('Last 1 Month');
 
@@ -77,14 +80,15 @@ export const LedgerScreen: React.FC<
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].background },
+        globalStyles.mB12,
       ]}
     >
       <TopHeader
         headerText={Strings.LEDGER}
-        subHeaderText={`${transactionsRange} Transactions`}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
+        subHeaderText={selectedPrincipalAccount.spaceName}
         showMenuOptions
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}
