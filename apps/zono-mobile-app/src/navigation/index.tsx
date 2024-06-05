@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { Text } from 'react-native';
+import { Alert, Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
@@ -163,6 +163,27 @@ export const RootNavigator = () => {
 
   // const { onMessagingInitialNotification } = useNotificationServices();
 
+  useEffect(() => {
+    // Get the deep link used to open the app
+    const getUrl = async () => {
+      const initialUrl = await Linking.getInitialURL();
+
+      if (initialUrl === null) {
+        return;
+      }
+
+      if (initialUrl.includes('channels')) {
+        Alert.alert(initialUrl);
+        navigationRef?.current?.navigate(
+          // @ts-ignore
+          ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
+          { screen: ZONOAPPROUTES.THREAD_SCREEN }
+        );
+      }
+    };
+
+    getUrl();
+  });
   return (
     <NavigationContainer
       ref={navigationRef}
