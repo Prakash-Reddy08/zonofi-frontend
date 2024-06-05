@@ -167,7 +167,7 @@ export const RootNavigator = () => {
     // Get the deep link used to open the app
     const getUrl = async () => {
       const initialUrl = await Linking.getInitialURL();
-      Alert.alert('url: ', initialUrl);
+      // Alert.alert('url: ', initialUrl);
 
       // if (initialUrl === null) {
       //   return;
