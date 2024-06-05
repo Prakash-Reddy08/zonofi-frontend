@@ -141,10 +141,13 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           }}
           type="number"
           value={discountInputValue}
-          max={100}
-          min={0}
           onChange={(e) => {
-            if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
+            if (discountType === 'direct') {
+              setDiscountInputVaue(Number(e.target.value));
+            } else if (
+              Number(e.target.value) > -1 &&
+              Number(e.target.value) < 101
+            ) {
               setDiscountInputVaue(Number(e.target.value));
             }
           }}
