@@ -8,6 +8,8 @@ import {
   Theme,
   CustomSvg,
   SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
 import {
@@ -57,6 +59,7 @@ export interface PoOrderDetailsListProps {
   setReplacingLine: (val: POLines) => any;
   selectedIds: string[];
   setSelectedIds: (ids: string[]) => void;
+  status: string;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -132,6 +135,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   setReplacingLine,
   selectedIds,
   setSelectedIds,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -264,6 +268,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           : index + 1
       )?.toString();
 
+      console.log(item?.status, 'PO ORDER DETAILS LIST STATUS');
+
       return {
         sequence:
           loggedInUserType === 'distributor' || isEditable
@@ -305,13 +311,18 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
-            discountDetails={{
-              oldPrice: Number(item?.unitPrice) || 0,
-              newPrice: Number(item?.unitPrice) || 0,
-              quantity: item?.quantity || 0,
-              discount: Number(item?.discount) || 0,
-              lineDetails: item,
-            }}
+            discountDetails={
+              //@ts-ignore
+              BeforeConfirmedOrderStatuses.includes(status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.unitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
             updateDiscount={({ discountType, discount }) => {
               setReplacingLine(item);
 
