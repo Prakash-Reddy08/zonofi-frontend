@@ -14,7 +14,8 @@ import {
   useAppSelector,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
-import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

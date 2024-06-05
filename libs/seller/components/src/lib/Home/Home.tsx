@@ -46,19 +46,13 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import {
-  Environment,
-  Strings,
-  ThemeContext,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Environment, Strings, ThemeContext, colors } from '@zonofi/shared';
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { AppHeader } from '../AppHeader/AppHeader';
+import { getConfigValue } from '@zonofi/common';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);

@@ -50,11 +50,10 @@
       }
     },
     "serve": {
-      "executor": "@nx/webpack:dev-server",
+      "executor": "@nx/react:module-federation-dev-server",
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "hmr": false,
         "port": 4204
       },
       "configurations": {
@@ -83,7 +82,6 @@
     },
     "serve-static": {
       "executor": "@nx/web:file-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
         "port": 4204

@@ -48,7 +48,8 @@ export type HeaderFeatures =
   | 'edit'
   | 'msg'
   | 'customComponent'
-  | 'allDivisions';
+  | 'allDivisions'
+  | 'text';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -116,6 +117,7 @@ export interface CustomHeaderProps {
   };
   share?: JSX.Element;
   extraJSXElements?: React.ReactNode[];
+  textJsxElement?: JSX.Element;
   customComponents?: React.ReactNode[];
   iconViewColor?: string;
   iconSize?: number;
@@ -147,6 +149,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   addMembersContent,
   extraMessage,
   listItemsDropDownData,
+  textJsxElement,
   toggleEdit,
   editEnable,
 }) => {
@@ -412,6 +415,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ) : null,
     },
     { id: 'other', content: extraJSXElements },
+    { id: 'text', content: textJsxElement },
     {
       id: 'share',
       content: share ? (

@@ -17,12 +17,12 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  isWeb,
   textInputValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { isWeb } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

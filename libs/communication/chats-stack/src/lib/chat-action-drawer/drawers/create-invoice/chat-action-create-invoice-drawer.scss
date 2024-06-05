@@ -22,6 +22,18 @@
   display: block;
 }
 
+.invoice-header-action {
+  display: flex;
+  align-items: center;
+  color: #4481b4;
+  gap: 10px;
+  cursor: pointer;
+
+  .arrow {
+    rotate: 180deg;
+  }
+}
+
 @media screen and (max-width: 1366px) {
   //   .chat-action-invoice-number-input {
   //     input {

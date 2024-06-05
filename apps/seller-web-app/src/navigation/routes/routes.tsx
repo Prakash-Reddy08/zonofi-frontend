@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import { NavigationService } from '@zonofi/seller-utilities';
 import moment from 'moment-timezone';
@@ -16,14 +16,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import Navigator from '../navigator/app-navigator';
 
 function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
   const userId = useAppSelector(getUserData)?.id;
 
   const navigatorRef = React.useRef();
-  const Navigator = React.lazy(() => import('../navigator/app-navigator'));
+  // const Navigator = React.lazy(() => import('../navigator/app-navigator'));
 
   useReduxDevToolsExtension(navigatorRef);
 
@@ -78,9 +79,9 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      <Suspense fallback={<div>Loading...</div>}>
-        <Navigator />
-      </Suspense>
+      {/* <Suspense fallback={<div>Loading...</div>}> */}
+      <Navigator />
+      {/* </Suspense> */}
     </PubNubProvider>
   );
 }

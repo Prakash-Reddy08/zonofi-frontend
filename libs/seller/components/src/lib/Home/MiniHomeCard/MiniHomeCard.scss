@@ -1,0 +1,28 @@
+.mini-home-card {
+  padding: 12px 15px;
+  border-radius: 8px;
+  box-shadow: 0px 3px 8px 2px #73737326;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 250px;
+}
+
+@media screen and (max-width: 1366px) {
+  .mini-home-card {
+    min-width: 180px !important;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .mini-home-card {
+    min-width: 210px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .mini-home-card {
+    min-width: 250px !important;
+  }
+}

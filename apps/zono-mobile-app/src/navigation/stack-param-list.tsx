@@ -1,5 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 
 /**
  * @description
@@ -73,6 +74,7 @@ export type AuthStackParamList = {
     channel: 'mobile' | 'email';
     existingContact: string;
   };
+  PrincipleInviteScreen: undefined;
 };
 
 /**
@@ -616,7 +618,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * It defines the available screens with navigation parameters.
  *
  * @property ConversationScreen - Represents the Threads screen with navigation parameters.
- 
+
  * @example
  * ```
  * // Sample usage:
@@ -627,6 +629,11 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
+  MediaScreen: undefined;
+  ThreadDetails: undefined;
+  ThreadSearchScreen: {
+    searchType: RecentSearchTypes;
+  };
 };
 
 /**

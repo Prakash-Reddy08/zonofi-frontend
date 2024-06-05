@@ -22,9 +22,9 @@ import {
   useGetLoggedInUserType,
   ListInputItemOptions,
   getSelectedFilterIds,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChannelTypeEnum,
   RadioButton,
   TableSkeleton,
   ThemeContext,
@@ -202,7 +202,6 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       workspaceId: workspaceId,
       divisionIds,
       cfaIds,
-      onboardingStatus: 'A',
     };
     if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
       fetchCustomerFilters({
@@ -367,13 +366,16 @@ export const AddMembers: React.FC<AddMembersProps> = ({
 
   const requiredOptions = useMemo(
     () =>
-      OPTIONS.filter(
-        (item) =>
-          !(
-            loggedInUser === 'distributor' ||
-            channel.type === ChannelTypeEnum.CUSTOMERTHREAD
-          ) && item.value === 'customers'
-      ),
+      OPTIONS.filter((item) => {
+        if (
+          (loggedInUser === 'distributor' ||
+            channel.type === ChannelTypeEnum.CUSTOMERTHREAD) &&
+          item.value === 'customers'
+        ) {
+          return false;
+        }
+        return true;
+      }),
     []
   );
 

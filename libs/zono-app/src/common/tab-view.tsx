@@ -22,13 +22,15 @@ import { usePagerScrollHandler } from '../helpers';
 import { AppName, Route } from '../types';
 import { SceneView } from './scene-view';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
 import {
+  dispatch,
   getSelectedPrincipalAccount,
   getUserData,
   store,
+  updateSelectedOrder,
+  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
@@ -120,6 +122,10 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const activeTabHandle = (index) => {
     setActiveTab(index);
+    if (ZONOAPPROUTES.CART_SCREEN) {
+      dispatch(updateSelectedOrder([]));
+      dispatch(updateSelectedPos([]));
+    }
   };
 
   const handler = usePagerScrollHandler(
@@ -217,6 +223,7 @@ export const TabView: React.FC<TabViewProps> = ({
         onPageScrollStateChanged={handlePageStateScrollChanged}
         onPageSelected={(e) => {
           tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
+          activeTabHandle(e.nativeEvent.position);
         }}
         style={[globalStyles.flex1]}
         ref={pagerRef}

@@ -66,7 +66,7 @@ import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
-import PaymentsIcon from './svgs/payments.svg';
+import { ReactComponent as PaymentsIcon } from './svgs/payments.svg';
 import Phone from './svgs/phone.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
@@ -119,27 +119,27 @@ import NoSearchResults from './svgs/NoSearchResults.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 import ChannelsIcon from './svgs/channels.svg';
-import SalesTabIcon from './svgs/bar_chart.svg';
-import PrincipalTabIcon from './svgs/bookmark.svg';
-import CustomersTabIcon from './svgs/customersTabIcon.svg';
-import ReportsIcon from './svgs/reportsIcon.svg';
-import ProductsTabIcon from './svgs/productsIcon.svg';
-import SchemesTabIcon from './svgs/schemesTabIcon.svg';
-import InvoiceTabIcon from './svgs/invoiceTabIcon.svg';
-import LedgerTabIcon from './svgs/ledgerTabIcon.svg';
-import OrdersTabIcon from './svgs/ordersTabIcon.svg';
-import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
-import PaymentsNavIcon from './svgs/payments_nav.svg';
+import { ReactComponent as SalesTabIcon } from './svgs/bar_chart.svg';
+import { ReactComponent as PrincipalTabIcon } from './svgs/bookmark.svg';
+import { ReactComponent as CustomersTabIcon } from './svgs/customersTabIcon.svg';
+import { ReactComponent as ReportsIcon } from './svgs/reportsIcon.svg';
+import { ReactComponent as ProductsTabIcon } from './svgs/productsIcon.svg';
+import { ReactComponent as SchemesTabIcon } from './svgs/schemesTabIcon.svg';
+import { ReactComponent as InvoiceTabIcon } from './svgs/invoiceTabIcon.svg';
+import { ReactComponent as LedgerTabIcon } from './svgs/ledgerTabIcon.svg';
+import { ReactComponent as OrdersTabIcon } from './svgs/ordersTabIcon.svg';
+import { ReactComponent as DivisionsTabIcon } from './svgs/divisionsTabIcon.svg';
+import { ReactComponent as PaymentsNavIcon } from './svgs/payments_nav.svg';
 import PharmConnectIcon from './svgs/pharma.svg';
 import OTPIcon from './svgs/otp.svg';
-import Notification from './svgs/Notification.svg';
-import NotificationUnread from './svgs/NotificationUnread.svg';
+import { ReactComponent as Notification } from './svgs/Notification.svg';
+import { ReactComponent as NotificationUnread } from './svgs/NotificationUnread.svg';
 import SettingsIcon from './svgs/settingsIcon.svg';
 import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
 import CheckboxskyBlue from './svgs/checkboxskyblue.svg';
-import SchemesIcon from './svgs/SchemesIcon.svg';
+import { ReactComponent as SchemesIcon } from './svgs/SchemesIcon.svg';
 import CustomersSideBarIcon from './svgs/CustomersSideBarIcon.svg';
 import ReportsSideBarIcon from './svgs/ReportsSideBarIcon.svg';
 import Help from './svgs/Help.svg';
@@ -147,12 +147,15 @@ import AccountIcon from './svgs/Account.svg';
 import NotificationActiveIcon from './svgs/NotificationActive.svg';
 import OtipIcon from './svgs/otip.svg';
 import StocksIcon from './svgs/stocks.svg';
-import Dashboard from './svgs/dashboard.svg';
-import Cfa from './svgs/Cfa.svg';
+import { ReactComponent as Dashboard } from './svgs/dashboard.svg';
+import { ReactComponent as Cfa } from './svgs/Cfa.svg';
 import OrderPlaced from './svgs/orderplaced.svg';
+import { ReactComponent as OrderPlacedComponent } from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
+import { ReactComponent as CreditNoteComponent } from './svgs/creditnote.svg';
 import Discount from './svgs/discount.svg';
-import Hierarchy from './svgs/Hierarchy.svg';
+import { ReactComponent as DiscountComponent } from './svgs/discount.svg';
+import { ReactComponent as Hierarchy } from './svgs/Hierarchy.svg';
 import MFA from './pngs/mfa.png';
 import AltKeyIcon from './pngs/alt.png';
 import DeleteKeyIcon from './pngs/delete.png';
@@ -170,6 +173,11 @@ import OKeyIcon from './pngs/O.png';
 import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
+
+import ReportIcon1 from './pngs/report-icon-1.png';
+import ReportIcon2 from './pngs/report-icon-2.png';
+import ReportIcon3 from './pngs/report-icon-3.png';
+import ReportIcon4 from './pngs/report-icon-4.png';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -210,6 +218,10 @@ export const PNGS = {
   RKeyIcon: RKeyIcon,
   IKeyIcon: IKeyIcon,
   LKeyIcon: LKeyIcon,
+  ReportIcon1,
+  ReportIcon2,
+  ReportIcon3,
+  ReportIcon4,
 };
 
 export const SVGS = {
@@ -346,6 +358,9 @@ export const SVGS = {
   OrderPlaced: OrderPlaced,
   CreditNote: CreditNote,
   Discount: Discount,
+  OrderPlacedComponent,
+  CreditNoteComponent,
+  DiscountComponent,
   Hierarchy: Hierarchy,
   CheckboxskyBlue: CheckboxskyBlue,
 };

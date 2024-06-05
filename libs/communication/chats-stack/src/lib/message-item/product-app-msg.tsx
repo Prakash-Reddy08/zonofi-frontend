@@ -1,10 +1,9 @@
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import {
   Environment,
   Tag,
   ThemeContext,
   colors,
-  getConfigValue,
   globalStyles,
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';

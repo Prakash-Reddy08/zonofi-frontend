@@ -14,6 +14,7 @@ import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getUserData } from '../../auth';
+import { getSelectedChipCategory } from '../slice';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -38,9 +39,7 @@ export const useGetProductsList = ({
 
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
-  const selectedCategory = useAppSelector(getFilters)?.listInputItem?.[
-    'Categories'
-  ]?.filter((i) => i?.selected);
+  const selectedCategory = useAppSelector(getSelectedChipCategory);
 
   const getData = (
     filter: {
@@ -151,10 +150,10 @@ export const useGetProductsList = ({
           listInputItems[ListInputItemOptions.collections]
         ).map(String),
         categoryCodes:
-          selectedCategory?.[0]?.value === 'All'
+          selectedCategory?.categoryCode === 'All'
             ? []
-            : selectedCategory
-            ? selectedCategory?.map((i) => i?.id?.toString())
+            : selectedCategory?.categoryCode
+            ? [selectedCategory?.categoryCode]
             : [],
       };
       getData(filterResult, composition);
@@ -169,10 +168,10 @@ export const useGetProductsList = ({
           collectionIds: [],
           skuCode: '',
           categoryCodes:
-            selectedCategory?.[0]?.value === 'All'
+            selectedCategory?.categoryCode === 'All'
               ? []
-              : selectedCategory
-              ? selectedCategory?.map((i) => i?.id?.toString())
+              : selectedCategory?.categoryCode
+              ? [selectedCategory?.categoryCode]
               : [],
         },
         composition
@@ -202,11 +201,11 @@ export const useGetProductsList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, Categories]);
+  }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
     getProducts();
-  }, [pageNo, appliedFilters, Categories]);
+  }, [pageNo, appliedFilters, selectedCategory]);
 
   useEffect(() => {
     if (

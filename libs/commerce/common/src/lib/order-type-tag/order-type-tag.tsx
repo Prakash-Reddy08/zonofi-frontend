@@ -46,26 +46,32 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
     [OrderImportSourceEnum.MANUAL]: {
       label: `Manual ${category}`,
       svg: SHARED_SVGS.SearchProperty,
-      svgRight: SVGS.Info,
+      svgRight: SVGS.InfoComponent,
       theme: theme.orderTypeTags.manual,
     },
     [OrderImportSourceEnum.UPLOAD]: {
       label: `Upload ${category}`,
       svg: SHARED_SVGS.UploadFile,
-      svgRight: SVGS.Info,
+      svgRight: SVGS.InfoComponent,
       theme: theme.orderTypeTags.upload,
     },
     [OrderImportSourceEnum.EMAIL]: {
       label: `Email ${category}`,
       svg: SHARED_SVGS.Bot,
-      svgRight: SVGS.Info,
+      svgRight: SVGS.InfoComponent,
       theme: theme.orderTypeTags.email,
     },
     [OrderImportSourceEnum.DTERP]: {
       label: `DT-ERP`,
       svg: SHARED_SVGS.DTERP,
-      svgRight: SVGS.Info,
+      svgRight: SVGS.InfoComponent,
       theme: theme.orderTypeTags.dterp,
+    },
+    [OrderImportSourceEnum.WHATSAPP]: {
+      label: `WhatsApp ${category}`,
+      svg: SHARED_SVGS.UploadFile,
+      svgRight: SVGS.InfoComponent,
+      theme: theme.orderTypeTags.upload,
     },
   };
 

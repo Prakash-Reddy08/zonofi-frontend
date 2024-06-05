@@ -18,6 +18,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
   openDetailsDrawer: () => void;
+  onSyncWhatsAppGroups: () => void;
 }
 
 export const ChannelsListLeftContainer = (
@@ -199,6 +200,7 @@ export const ChannelsListLeftContainer = (
         openDetailsDrawer={props.openDetailsDrawer}
         setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
         addChannelMembersModalOpen={props.addChannelMembersModalOpen}
+        onSyncWhatsAppGroups={props.onSyncWhatsAppGroups}
       />
       {isUserPermittedToCreateChannel &&
         ['principal', 'cfa'].includes(loggedInUserType) && <CreateButton />}

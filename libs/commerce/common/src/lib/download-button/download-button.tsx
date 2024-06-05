@@ -50,14 +50,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
           ]}
         >
           {fromTable ? (
-             <Image
-             source={{ uri: SVGS.Download }}
-             style={{
-               width: 18,
-               height: 18,
-               marginRight: 4,
-             }}
-           />
+            <Image
+              source={{ uri: SVGS.DownloadPath }}
+              style={{
+                width: 18,
+                height: 18,
+                marginRight: 4,
+              }}
+            />
           ) : (
             <CustomSvg
               svg={SVGS.Download}
@@ -107,14 +107,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               alignItems: 'center',
             }}
           >
-             <Image
-                source={{ uri: SVGS.DownloadBlue }}
-                style={{
-                  width: 16,
-                  height: 16,
-                  marginRight: 6,
-                }}
-              />
+            <Image
+              source={{ uri: SVGS.DownloadBlue }}
+              style={{
+                width: 16,
+                height: 16,
+                marginRight: 6,
+              }}
+            />
             <Text
               style={{
                 color: theme.text.primary,

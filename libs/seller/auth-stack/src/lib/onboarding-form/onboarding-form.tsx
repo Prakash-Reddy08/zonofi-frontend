@@ -13,8 +13,6 @@ import {
   checkWebConnectivity,
   colors,
   fontConfig,
-  getConfigValue,
-  isNullOrUndefined,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
@@ -25,6 +23,7 @@ import {
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import TermsAndConditionsModal from '../terms-and-conditions-modal/terms-and-conditions-modal';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OnboardingFormProps {

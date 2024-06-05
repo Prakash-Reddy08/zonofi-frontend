@@ -1,12 +1,12 @@
 import { Media } from '@zonofi/seller-rtk-store';
 import {
   Image,
-  Text,
-  TouchableOpacity,
-  View,
   Modal,
   Pressable,
   StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
@@ -14,9 +14,9 @@ import { TextMessage } from '../text-message';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DownloadItem } from '../../order-stack';
-import React, { useRef } from 'react';
-import { ImageViewer } from '../../common';
+import React from 'react';
 import Icon from 'react-native-easy-icon';
+import { ImageViewer } from '../../common';
 
 interface Props {
   text?: string;
@@ -34,11 +34,11 @@ export const MediaMessage: React.FC<Props> = ({
   fname,
 }) => {
   const firstMedia = media?.[0];
-  const { path, name, _id, cntType } = firstMedia;
-  const part = isOwn ? 'right' : 'left';
+  const name = firstMedia?.name;
+  const cntType = firstMedia?.cntType;
   const [showImageModal, setShowImageModal] = React.useState(false);
   const [showHeader, setShowHeader] = React.useState(true);
-
+  const part = isOwn ? 'right' : 'left';
   return (
     <>
       <View
@@ -47,7 +47,7 @@ export const MediaMessage: React.FC<Props> = ({
           globalStyles.chatBox,
           isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
           {
-            maxWidth: ACTUAL_WIDTH * 0.8,
+            maxWidth: ACTUAL_WIDTH * 0.6,
             paddingHorizontal: 0,
             paddingTop: isOwn && 0,
           },
@@ -75,31 +75,27 @@ export const MediaMessage: React.FC<Props> = ({
               },
             ]}
           >
-            <DownloadItem
-              fileName={name}
-              format={'image/jpeg'}
-              onClose={() => {}}
-              apiEndPoint={firstMedia.path || firstMedia.cUrl}
-              isUrl={true}
-              isShowText={false}
-              iconColor={colors['lightTheme'].grey}
-              isSignedUrl={true}
-            />
+            {firstMedia?.cntType.startsWith('image') &&
+              (Boolean(firstMedia?.path) || Boolean(firstMedia?.cUrl)) && (
+                <DownloadItem
+                  fileName={name}
+                  format={'image/jpeg'}
+                  onClose={() => {}}
+                  apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
+                  isUrl={true}
+                  isShowText={false}
+                  iconColor={colors['lightTheme'].grey}
+                  isSignedUrl={true}
+                />
+              )}
           </TouchableOpacity>
-          {firstMedia.cntType.startsWith('image') ? (
-            <Pressable
-              onPress={() => {
-                setShowImageModal(true);
-              }}
-            >
-              <Image
-                progressiveRenderingEnabled={true}
-                source={{ uri: firstMedia.path || firstMedia.cUrl }}
-                width={ACTUAL_WIDTH * 0.7}
-                height={ACTUAL_HEIGHT * 0.2}
-                style={[isOwn && globalStyles.borderRdTop16]}
-              />
-            </Pressable>
+          {firstMedia?.cntType.startsWith('image') ? (
+            <Image
+              source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
+              width={ACTUAL_WIDTH * 0.6}
+              height={ACTUAL_HEIGHT * 0.2}
+              style={[isOwn && globalStyles.borderRdTop16]}
+            />
           ) : (
             <View
               style={[
@@ -131,22 +127,34 @@ export const MediaMessage: React.FC<Props> = ({
                   {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
                 </Text>
               </View>
+              <DownloadItem
+                fileName={name}
+                format={cntType}
+                onClose={() => {}}
+                apiEndPoint={firstMedia?.path || firstMedia?.cUrl}
+                isUrl={true}
+                isShowText={false}
+                iconColor={colors['lightTheme'].grey}
+                isSignedUrl={true}
+              />
             </View>
           )}
         </View>
         {text.length ? (
-          <TextMessage
-            text={text}
-            isEdit={false}
-            isOwn={isOwn}
-            isShowTime={false}
-          />
+          <Text
+            style={[
+              globalStyles.pH16,
+              globalStyles.ttHovesRegular16,
+              { color: colors['lightTheme'].chat[part].text },
+            ]}
+          >
+            {text}
+          </Text>
         ) : null}
 
         <Text
           style={[
             globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
             globalStyles.pH16,
             { color: colors['lightTheme'].chat[part].time },
           ]}
@@ -154,6 +162,7 @@ export const MediaMessage: React.FC<Props> = ({
           {displayDateTime(latestTimeToken || '0', 'time')}
         </Text>
       </View>
+
       <Modal
         animationType="slide"
         transparent={false}

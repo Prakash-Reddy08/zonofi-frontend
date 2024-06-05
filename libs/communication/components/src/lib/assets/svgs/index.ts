@@ -64,7 +64,7 @@ import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
 import { ReactComponent as FileBlue } from './file-blue.svg';
 import { ReactComponent as ReplaceIcon } from './replace.svg';
-import { Environment, getConfigValue } from '@zonofi/shared';
+import { Environment } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
 import ComingSoon from './comming-soon.svg';
@@ -77,7 +77,10 @@ import { ReactComponent as ZoeyAvatarIcon } from './zoey-avatar-icon.svg';
 import { ReactComponent as AccessibilityIcon } from './accessibility.svg';
 import { ReactComponent as SendIcon } from './sendIcon.svg';
 import { ReactComponent as PromotionPurple } from './promotionPurple.svg';
-
+import { ReactComponent as GreenCircle } from './green-circle.svg';
+import { ReactComponent as RedCircleMinus } from './red-circle-minus.svg';
+import { ReactComponent as GreyTick } from './grey-tick.svg';
+import { getConfigValue } from '@zonofi/common';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -162,4 +165,7 @@ export const COMMS_SVGS = {
   AccessibilityIcon,
   SendIcon,
   PromotionPurple,
+  GreenCircle,
+  RedCircleMinus,
+  GreyTick,
 };

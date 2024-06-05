@@ -2,19 +2,22 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 
 export const WelcomeMessage: React.FC = () => {
   const channel = getCurrentChannel(store.getState());
-  const { channelName } = channel;
+  const { channelName = '' } = channel || {};
 
   return (
     <View
       style={[
-        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.flexColumnAlCenter,
         globalStyles.mH16,
         globalStyles.mB16,
+        globalStyles.flex1,
+        globalStyles.justifyContentFlexEnd,
+        { height: ACTUAL_HEIGHT * 0.7 },
       ]}
     >
       <Avatar size={60} title={channelName} />
@@ -32,6 +35,7 @@ export const WelcomeMessage: React.FC = () => {
         style={[
           globalStyles.mV8,
           globalStyles.ttHovesRegular16,
+          globalStyles.textAlignCenter,
           { color: colors['lightTheme'].darkGrey },
         ]}
       >

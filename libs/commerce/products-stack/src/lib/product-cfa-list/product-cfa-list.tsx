@@ -1,4 +1,5 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { getConfigValue } from '@zonofi/common';
 import { Cfa } from '@zonofi/seller-rtk-store';
 import {
   UseTableConfigSelector,
@@ -8,8 +9,8 @@ import {
   AllInclusiveTable,
   colors,
   Environment,
-  getConfigValue,
   LoadingSpinner,
+  SHARED_SVGS,
   Tag,
   textInputValidate,
   ThemeContext,
@@ -66,7 +67,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const getTag = (text: string, image: string, index: number) => {

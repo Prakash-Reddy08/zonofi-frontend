@@ -145,7 +145,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
     {
       displayText: 'Payments',
       permissions: [],
-      icon: SHARED_SVGS.sidebarPaymentsIcon,
+      icon: SVGS.PaymentsIcon,
       path: ALL_ROUTES.PAYMENTS.path,
     },
     {

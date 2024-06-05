@@ -6,6 +6,10 @@ import {
   OrderStatusTags,
   LoadingSpinner,
   Theme,
+  CustomSvg,
+  SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
 import {
@@ -13,12 +17,16 @@ import {
   POLines,
   ColumnConfig,
   ColumnKey,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
-import { TextWithOffer } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
 
@@ -41,12 +49,17 @@ export interface PoOrderDetailsListProps {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: POLines) => any;
   isLoading: boolean;
   editingLineId: string;
   replacingLine: POLines;
   setReplacingLine: (val: POLines) => any;
+  selectedIds: string[];
+  setSelectedIds: (ids: string[]) => void;
+  status: string;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -120,9 +133,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   editingLineId,
   replacingLine,
   setReplacingLine,
+  selectedIds,
+  setSelectedIds,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
   const [activeRow, setActiveRow] = useState<number>(0);
@@ -179,15 +196,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     }
   };
 
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.SortIcon,
-    handleNavigate
-  );
-
   const renderStatus = (status: string) => {
     if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
@@ -195,6 +203,47 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       return status;
     }
   };
+
+  const checkboxDisable = (item: POLines) => {
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      item?.erpOrderNumber
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const renderImage = (item: POLines) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.poFileLineId ?? '')
+          ? setSelectedIds(
+              selectedIds.filter((x) => x !== item?.poFileLineId ?? '')
+            )
+          : setSelectedIds([...selectedIds, item?.poFileLineId ?? '']);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+        opacity: checkboxDisable(item) ? 0.5 : 1,
+      }}
+      disabled={checkboxDisable(item)}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.poFileLineId ?? '')
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
 
   const getSequence = (sequenceNumber: any, array: POLines[]) => {
     const sequence = Number(sequenceNumber);
@@ -211,10 +260,26 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ...getPoFilteredObj(item),
       };
 
+      const sequenceNumber = (
+        item?.sequence === 0
+          ? item?.sequence + 1
+          : item?.sequence
+          ? item?.sequence + 1
+          : index + 1
+      )?.toString();
+
+      console.log(item?.status, 'PO ORDER DETAILS LIST STATUS');
+
       return {
-        sequence: item?.sequence?.toString()
-          ? getSequence(item?.sequence, orderItems)
-          : index + 1,
+        sequence:
+          loggedInUserType === 'distributor' || isEditable
+            ? sequenceNumber
+            : {
+                title: sequenceNumber,
+                image: renderImage(item),
+                isHyperLink: false,
+                alignment: 'flex-end',
+              },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
@@ -246,6 +311,31 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            discountDetails={
+              //@ts-ignore
+              BeforeConfirmedOrderStatuses.includes(status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.unitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariantId || 0,
+                orderId: item?.orderId?.toString() || '',
+                orderLineId: item?.orderLineId,
+                poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
+            }}
           />
         ),
         orderNo: {
@@ -411,13 +501,18 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               )}
 
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </div>
             </div>
@@ -425,6 +520,44 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       };
     });
   };
+
+  const selectAllRows = () => {
+    let temp = [];
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      temp = data
+        ?.filter((y) => !y.erpOrderNumber)
+        ?.map((x) => x?.poFileLineId || '');
+    } else {
+      temp = data?.map((x) => x?.poFileLineId || '');
+    }
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      selectAllRows();
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    handleNavigate,
+    checkboxData
+  );
 
   return (
     <View

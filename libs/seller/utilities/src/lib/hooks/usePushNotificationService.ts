@@ -4,7 +4,7 @@ import {
   getToken,
   onMessage,
 } from 'firebase/messaging';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
@@ -46,6 +46,9 @@ interface CustomData {
   orderDate: string;
   notificationType: any;
   channelId: string;
+  cId: string;
+  poNumber: string;
+  orderType: string;
 }
 
 export const usePushNotificationService = () => {
@@ -89,12 +92,12 @@ export const usePushNotificationService = () => {
           triggerToast({
             title: payload?.notification?.title,
             body: payload?.notification?.body,
-            entityName: payload?.data?.entityName,
             orderId: payload?.data?.orderId,
             inviteId: payload?.data?.inviteId,
-            loggedInUserType: loggedInUserType,
             notificationType: payload?.data?.notificationType,
-            channelId: payload?.data?.channelId,
+            channelId: payload?.data?.channelId || payload?.data?.cId,
+            poFileId: payload?.data?.poNumber,
+            orderType: payload?.data?.orderType,
           });
       });
     }

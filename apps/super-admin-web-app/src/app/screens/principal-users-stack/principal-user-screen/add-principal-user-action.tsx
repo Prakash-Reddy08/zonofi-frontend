@@ -1,4 +1,3 @@
-import { Menu } from '@mui/material';
 import {
   Address,
   useCreatePrincipalWorkspaceMutation,
@@ -11,8 +10,6 @@ import {
   ThemeContext,
   colors,
   emailValidate,
-  getConfigValue,
-  gstinValidate,
   mobileNumberValidate,
   validateGSTNumber,
   valueRequired,
@@ -20,6 +17,7 @@ import {
 import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import Popup from 'reactjs-popup';
+import { getConfigValue } from '@zonofi/common';
 
 interface CreateUser {
   fullName: string;
@@ -158,7 +156,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     initialUserInputError
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
-   const appUrl = getConfigValue('LOGIN');
+  const appUrl = getConfigValue('LOGIN');
 
   const [userInputListElement, setUserInputListElement] =
     React.useState<null | HTMLElement>(null);
@@ -378,8 +376,8 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
           You have successfully created user
         </div>
         <div style={styles.detailsInfo}>
-          Share the below credentials with support user to access the
-          PharmConncet.
+          Share the below credentials with support user to access the Zono
+          Digital.
         </div>
         {inviteDetails.map((inviteDetailsProps) => (
           <ClipBoardLine {...inviteDetailsProps} />

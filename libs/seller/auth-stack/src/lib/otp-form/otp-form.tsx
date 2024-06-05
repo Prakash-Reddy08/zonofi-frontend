@@ -1,7 +1,6 @@
 import {
   ALL_ROUTES,
   Environment,
-  getConfigValue,
   SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
@@ -22,9 +21,10 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import Icon from 'react-native-easy-icon';
-import CountDown from 'react-native-countdown-component';
+// import CountDown from 'react-native-countdown-component';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import Countdown from 'react-countdown';
 import {
   authenticate,
   dispatch,
@@ -44,11 +44,14 @@ import {
   updateLoginTime,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetUserPermissionsQuery,
+  useLazyGetAllAssignedCustomersQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -105,6 +108,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useGetMappedWorkspacesForSupportUserMutation();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
+  const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
+    useLazyGetAllAssignedCustomersQuery();
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -159,7 +166,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       } else {
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
-          dispatch(updateUserRoles(verifyUserResponse?.data?.workspaceRoles));
+          dispatch(
+            updateUserRoles(verifyUserResponse?.data?.workspaceRoles ?? [])
+          );
         dispatch(updateLoginTime(moment().valueOf()));
 
         if (mfaStatus) {
@@ -187,7 +196,17 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions();
+            getUserPermissions()?.then((res) => {
+              fetchWorkspaces();
+            });
+          }
+          if (loggedInUserType === 'sales') {
+            getAllAssignedCustomers({
+              teamMemberId: verifyUserResponse?.data?.inviteId || '',
+              workspaceId: verifyUserResponse?.data?.workspaceId || '',
+            })?.then((res) => {
+              fetchWorkspaces();
+            });
           } else {
             fetchWorkspaces();
           }
@@ -380,12 +399,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [otpFromStore, emailOtpFromStore]);
 
-  useEffect(() => {
-    if (getUserPermissionsResponse?.isSuccess) {
-      fetchWorkspaces();
-    }
-  }, [getUserPermissionsResponse]);
-
   const isBtnDisabled = useMemo(() => {
     return (
       isOTPInputEmpty ||
@@ -411,6 +424,21 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     isMobile &&
     isOTPInputEmpty &&
     !locked;
+
+  const renderer = ({ hours, minutes, seconds, completed }) => {
+    if (completed || locked || resendCodeEnabled) {
+      // Render a complete state
+      return <>0:0</>;
+    } else {
+      // Render a countdown
+      return (
+        <span>
+          {minutes}:{seconds}
+        </span>
+      );
+    }
+  };
+  // }
 
   return (
     <View style={styles.outerContainer}>
@@ -515,24 +543,38 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={styles.expireText}>
               {`${Strings.RESEND_OTP_IN} `}
               {
+                <>
+                  <Countdown
+                    key={key}
+                    date={locked ? Date.now() : Date.now() + 120000}
+                    renderer={renderer}
+                    onComplete={() => {
+                      if (!locked) {
+                        setResendCodeEnabled(true);
+                      }
+                      setOtp('');
+                    }}
+                  />
+                  {/* <CountDown untisl={locked ? 0 : RESEND_COUNTER_SECONDS} /> */}
+                </>
                 // @ts-ignore
-                <CountDown
-                  key={key}
-                  until={locked ? 0 : RESEND_COUNTER_SECONDS}
-                  // @ts-ignore
-                  digitStyle={styles.digitBackgroundStyle}
-                  digitTxtStyle={styles.digitTextStyle}
-                  onFinish={() => {
-                    if (!locked) {
-                      setResendCodeEnabled(true);
-                    }
-                    setOtp('');
-                  }}
-                  separatorStyle={styles.seperatorStyle}
-                  timeToShow={['M', 'S']}
-                  showSeparator
-                  timeLabels={{ m: '', s: '' }}
-                />
+                // <CountDown
+                //   key={key}
+                //   until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                //   // @ts-ignore
+                //   digitStyle={styles.digitBackgroundStyle}
+                //   digitTxtStyle={styles.digitTextStyle}
+                //   onFinish={() => {
+                //     if (!locked) {
+                //       setResendCodeEnabled(true);
+                //     }
+                //     setOtp('');
+                //   }}
+                //   separatorStyle={styles.seperatorStyle}
+                //   timeToShow={['M', 'S']}
+                //   showSeparator
+                //   timeLabels={{ m: '', s: '' }}
+                // />
               }{' '}
             </Text>
           </View>

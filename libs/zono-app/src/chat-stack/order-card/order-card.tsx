@@ -17,8 +17,9 @@ import {
   displayDateTime,
   getOrderCardVariant,
 } from '@zonofi/pubnub-common';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -40,7 +41,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-
+  const navigation = useNavigation();
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
     if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
@@ -61,10 +62,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
-      case 'viewOrder':
+      case 'viewOrder': {
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: { id: order?.orderId },
+        });
         break;
-      case 'viewInvoice':
+      }
+      case 'viewInvoice': {
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+          params: { id: invoice?.invoiceId },
+        });
         break;
+      }
       case 'createInvoice':
         break;
       case 'downloadInvoice':
@@ -111,7 +122,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.flex1,
             styles.card,
             isOwn && styles.cardIsOwn,
-            globalStyles.gap12,
+            globalStyles.gap4,
           ]}
         >
           {cardData?.image && (
@@ -216,8 +227,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
-              globalStyles.alignSelfFlexEnd,
-              globalStyles.mR16,
+              globalStyles.mL16,
               {
                 color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
               },
@@ -238,7 +248,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                       key={index}
                       style={[
                         styles.button,
-                        globalStyles.pV4,
+                        globalStyles.pV8,
                         globalStyles.alignItemsCenter,
                       ]}
                       onPress={() => onButtonClick(id)}
@@ -285,10 +295,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyContainer: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyView: {
     // Add styles for reply view
@@ -312,17 +322,17 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 20,
-    elevation: 3,
+    elevation: 1,
   },
   cardIsOwn: {
-    backgroundColor: '#edf3fd',
+    backgroundColor: colors['lightTheme'].cerulean,
   },
   image: {
     width: '100%',
     aspectRatio: 300 / 144,
   },
   content: {
-    padding: 12,
+    paddingHorizontal: 12,
   },
   headerText: {
     // Add styles for header text

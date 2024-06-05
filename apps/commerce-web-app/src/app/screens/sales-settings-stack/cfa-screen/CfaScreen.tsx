@@ -33,13 +33,13 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { getConfigValue } from '@zonofi/common';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -451,13 +451,15 @@ export const CfaScreen: React.FC = () => {
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-      <CfaAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getCfas={getData}
-        cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
-        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
-      />
+      {isOpenDrawer.open && (
+        <CfaAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getCfas={getData}
+          cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
+          getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
+        />
+      )}
     </LinearGradientCard>
   );
 };

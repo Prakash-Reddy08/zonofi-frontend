@@ -1,3 +1,5 @@
+import { MessagePayload } from '../message';
+
 export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
@@ -6,16 +8,18 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?:string
 }
 
 export interface CreateChannelRequest {
@@ -49,6 +53,7 @@ export interface Channel {
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
   role: ChannelMemberRole;
+  channelSubType?: string;
 }
 
 export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
@@ -127,18 +132,19 @@ export interface ChannelDetails {
   channelName: string;
   linkedWorkspaceId: string;
   accessType: string;
-  profilePic: null;
+  profilePic?: string | null;
   updatedBy: null;
   emojiId: string;
   description: string;
-  ownerId: null;
+  ownerId?: string | null;
   isDefault?: boolean;
   appId: string;
   channelType: string;
   channelSubType?: string;
-  customerId: null;
+  customerId?: string;
+  channelRole?: string;
   workspaceId: string;
-  folderId: string;
+  folderId?: string | null;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
@@ -152,9 +158,11 @@ export interface ChannelDetails {
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
+  sellerWorkspaceId?: string;
 }
 
 export interface ChannelCustomer {
+  name?: string;
   inviteId: string;
   distributorCode?: string;
   companyName?: string;
@@ -171,7 +179,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
 }
 
@@ -193,6 +201,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;
@@ -212,6 +221,13 @@ interface Component {
 }
 
 export interface GetWhatsappTemplateResponse {
+  code: number;
+  error_data: any;
+  status: string;
+  data: WhatsappTemplateData;
+}
+
+export interface WhatsappTemplateData {
   name: string;
   components: Component[];
   language: string;
@@ -231,3 +247,75 @@ interface LogZoAIActionsRequestBody {
   entityIds?: number[] | string[];
 }
 
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
+}
+
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  isNew: boolean;
+  customers: PreviewWhatsAppSyncCustomer[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  name: string;
+  mobileNumber: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members?: PreviewWhatsAppSyncMember[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
+}
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+}
+
+export interface PreviewWhatsAppSyncMember {
+  mobile: string;
+  name: string;
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'THC',
+  ISSUETHREAD = 'THT',
+  GROUPTHREAD = 'THG',
+  ZOAI = 'zo.ai',
+}
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  MEMBER = 'teamMember',
+}

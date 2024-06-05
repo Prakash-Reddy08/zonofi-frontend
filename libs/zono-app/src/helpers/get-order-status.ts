@@ -4,8 +4,7 @@ import { colors } from '../styles';
 import { OrderStatusEnum } from '../types';
 
 export const getOrderStatus = (status: string) => {
-  console.log(status, 'STATUS');
-  switch (status?.toUpperCase()) {
+  switch (status) {
     case OrderStatusEnum.ADDING_ITEMS:
       return Strings.DRAFT;
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:

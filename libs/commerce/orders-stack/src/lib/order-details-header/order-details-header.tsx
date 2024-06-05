@@ -10,7 +10,6 @@ import {
   Button,
   OrderStatusTags,
   SHARED_SVGS,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import {
@@ -30,11 +29,12 @@ import {
   dispatch,
   updateSearchActive,
   updateSearchKey,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getFormattedAmount } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 
@@ -47,7 +47,6 @@ export interface OrderDetailsHeaderProps {
   tagRequired?: boolean;
   goBack: () => void;
   status?: string;
-  isCfaView: boolean;
   onSubmit?: () => void;
   onDownload?: () => void;
   onPoFileDownload?: () => void;
@@ -91,7 +90,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   tagRequired,
   goBack,
   status,
-  isCfaView,
   onSubmit,
   isDownloading = false,
   onDownload,
@@ -124,6 +122,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -262,12 +262,11 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 }}
               />
             ) : (
-              <Image
-                source={{ uri: SVGS.AcceptTick }}
-                style={{
-                  height: 100,
-                  width: 100,
-                }}
+              <CustomSvg
+                svg={SVGS.AcceptTick}
+                height={100}
+                width={100}
+                colors={{}}
               />
             )}
           </View>
@@ -563,7 +562,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
-            {isCfaView && showAcknowledgeBtn && (
+            {showAcknowledgeBtn && (
               <TouchableOpacity
                 style={{
                   flexDirection: 'row',
@@ -607,41 +606,45 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 />
               </TouchableOpacity>
             )}
-            {isCfaView && showNotifyBtn && isZonoDigital && (
-              <button
-                style={{
-                  backgroundColor: enableNotifyButton ? '#4481B4' : 'grey',
-                  borderRadius: 4,
-                  color: '#FFFFFF',
-                  cursor: enableNotifyButton ? 'pointer' : 'not-allowed',
-                  padding: '8px 12px',
-                  marginRight: 8,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  border: 'none',
-                }}
-                onClick={onNotifyBuyer}
-                disabled={isDataEmpty || !enableNotifyButton}
-              >
-                <span
+            {(loggedInUserType === 'cfa' ||
+              loggedInUserType === 'principal' ||
+              loggedInUserType === 'sales') &&
+              showNotifyBtn &&
+              isZonoDigital && (
+                <button
                   style={{
-                    ...theme.fontConfig.bold,
-                    fontSize: 16,
-                    color: colors.white.color,
+                    backgroundColor: enableNotifyButton ? '#4481B4' : 'grey',
+                    borderRadius: 4,
+                    color: '#FFFFFF',
+                    cursor: enableNotifyButton ? 'pointer' : 'not-allowed',
+                    padding: '8px 12px',
+                    marginRight: 8,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    border: 'none',
                   }}
+                  onClick={onNotifyBuyer}
+                  disabled={isDataEmpty || !enableNotifyButton}
                 >
-                  Notify Buyer
-                </span>
-                <Image
-                  source={{ uri: SVGS.SendIcon }}
-                  style={{
-                    height: 15,
-                    width: 15,
-                  }}
-                />
-              </button>
-            )}
+                  <span
+                    style={{
+                      ...theme.fontConfig.bold,
+                      fontSize: 16,
+                      color: colors.white.color,
+                    }}
+                  >
+                    Notify Buyer
+                  </span>
+                  <Image
+                    source={{ uri: SVGS.SendIcon }}
+                    style={{
+                      height: 15,
+                      width: 15,
+                    }}
+                  />
+                </button>
+              )}
 
             {showReOrderIcon &&
               !isEdit &&
@@ -663,7 +666,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             </TouchableOpacity>
           </>
         )}
-        {isCfaView &&
+        {false &&
+        (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
         isZonoDigital &&
         (status === OrderStatusEnum.APPROVED_BY_CFA ||
           status === OrderStatusEnum.APPROVED ||

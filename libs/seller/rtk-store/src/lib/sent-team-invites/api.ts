@@ -19,8 +19,10 @@ import {
   GetCustomersRequest,
   TeamMembersRequest,
 } from './model';
+import { sentTeamInvitesSlice } from './slice';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
+  // tagTypes: [''],
   endpoints: (builder) => ({
     getChannelMembersSentInvite: builder.query<
       TeamMember[],
@@ -29,9 +31,26 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       query: (args) => ({
         url: `teams/list/${
           args.workspaceId
-        }?includeCustomerGroups=${true}&&includePendingInvites=${true}`,
+        }?includeCustomerGroups=${true}&&includePendingInvites=${
+          args.includePendingInvites !== undefined
+            ? args.includePendingInvites
+            : true
+        }`,
         method: 'GET',
       }),
+      providesTags: ['TeamInvites'],
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            dispatch(
+              sentTeamInvitesSlice.actions.updateTeamMembers(response.data)
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     sendTeamMemberInvite: builder.mutation<TeamMember[], TeamInvitesRequest>({
       query(params) {

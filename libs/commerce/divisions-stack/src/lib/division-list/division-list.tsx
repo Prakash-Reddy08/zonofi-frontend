@@ -8,15 +8,16 @@ import {
   AllInclusiveTable,
   CustomSvg,
   Environment,
+  SHARED_SVGS,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
@@ -46,7 +47,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon
+    SHARED_SVGS.SortIcon
   );
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;

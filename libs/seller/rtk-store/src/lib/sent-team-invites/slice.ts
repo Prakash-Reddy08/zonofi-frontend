@@ -2,9 +2,11 @@ import {
   createSlice,
   createEntityAdapter,
   PayloadAction,
+  createSelector,
 } from '@reduxjs/toolkit';
 import { sentTeamsInvitesApi } from './api';
 import { TeamMember } from './model';
+import { RootState } from '../root';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
   selectId: (invite: TeamMember) => invite.id,
@@ -12,10 +14,12 @@ export const sentTeamInvitesAdapter = createEntityAdapter({
 
 interface State {
   isLoading: boolean;
+  teamMembers: TeamMember[];
 }
 
 const initialState: State = {
   isLoading: false,
+  teamMembers: [],
 };
 
 export const sentTeamInvitesSlice = createSlice({
@@ -32,6 +36,9 @@ export const sentTeamInvitesSlice = createSlice({
     },
     getSentTeamInvitesFailed(state, action: PayloadAction<string>) {
       console.log('in get team invite failure ', state, action);
+    },
+    updateTeamMembers(state, action: PayloadAction<TeamMember[]>) {
+      state.teamMembers = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -51,3 +58,13 @@ export const {
   updateSentTeamInvite,
   removeSentTeamInvite,
 } = sentTeamInvitesSlice.actions;
+
+const SLICE_FEATURE_KEY = 'sentTeamInvites';
+
+export const sentTeamInvitesSliceState = (rootState: RootState): State =>
+  rootState[SLICE_FEATURE_KEY];
+
+export const getTeamMembers = createSelector(
+  sentTeamInvitesSliceState,
+  (state) => state?.teamMembers
+);

@@ -10,27 +10,19 @@ import React, {
   useMemo,
   useContext,
 } from 'react';
-import {
-  COMMS_SVGS,
-  CommonMessageInputProps,
-  useMessageInputCore,
-} from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
-import {
-  ChannelTypeEnum,
-  FileUploadOutput,
-  MessageType,
-  ThemeContext,
-} from '@zonofi/shared';
+import { FileUploadOutput, MessageType, ThemeContext } from '@zonofi/shared';
 import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
 import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { timeDiffIs24Hrs } from '@zonofi/pubnub-common';
+import {
+  CommonMessageInputProps,
+  useMessageInputCore,
+} from '@zonofi/pubnub-common';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -65,9 +57,8 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const { draftMessage, typingIndicator, hidden } = props;
+  const { typingIndicator, hidden } = props;
   const { theme } = useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
 
   const {
     file,
@@ -81,10 +72,8 @@ export const MessageInput: FC<MessageInputProps> = (
     stopTypingIndicator,
     messageType,
     setMessageType,
-  } = useMessageInputCore({
-    draftMessage,
-    typingIndicator,
-  });
+    disabled,
+  } = useMessageInputCore();
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resizeTextAreaEntry = useResizeObserver(inputRef);
@@ -143,16 +132,6 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  const disabled = useMemo(() => {
-    const { latestWaMessageTimeToken, type } = currentChannel || {};
-    if (
-      type === ChannelTypeEnum.CUSTOMERTHREAD &&
-      !_.isUndefined(latestWaMessageTimeToken)
-    )
-      return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
-    return false;
-  }, [currentChannel]);
-
   const inputDisabled = useMemo(
     () => loader || disabled || !isValidInputText(),
     [disabled, isValidInputText, loader]
@@ -167,11 +146,18 @@ export const MessageInput: FC<MessageInputProps> = (
           alignItems: 'center',
         }}
       >
-        <MessageOptionsMenu handleFileChange={handleFileChange} />
+        <MessageOptionsMenu
+          handleFileChange={handleFileChange}
+          disabled={disabled}
+        />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <TextInput
             className="msg-input__textarea comms-font-size-regular"
-            placeholder="Type message..."
+            placeholder={
+              disabled
+                ? 'You can send only template messages'
+                : 'Type message...'
+            }
             onInputChange={handleInputChange}
             onEnterPress={sendMessage}
             initialText={text}

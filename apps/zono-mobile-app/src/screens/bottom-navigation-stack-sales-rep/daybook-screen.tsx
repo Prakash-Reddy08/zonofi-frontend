@@ -4,7 +4,6 @@ import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   InitialSortValues,
-  ListInputItemOptions,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
@@ -19,6 +18,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
@@ -43,7 +43,7 @@ export const DayBookScreen: React.FC<
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
   });
 
   const [openDateRange, setOpenDateRange] = React.useState(false);
@@ -197,7 +197,7 @@ export const DayBookScreen: React.FC<
           ref={filterModalRef}
           listInputItemOptions={[
             ListInputItemOptions.cfa,
-            ListInputItemOptions.headDivisions,
+            ListInputItemOptions.headDivision,
             ListInputItemOptions.orderStatus,
           ]}
           sortFilters={[
@@ -221,7 +221,7 @@ export const DayBookScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </View>

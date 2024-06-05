@@ -48,6 +48,8 @@ export enum ListInputItemOptions {
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
+  threadTransactionTags = 'Tags',
+  principal = 'Principal',
 }
 
 export enum StringInputItemOptions {
@@ -60,6 +62,7 @@ export enum StringInputItemOptions {
 
 export enum BooleanInputItemOptions {
   PendingPayment = 'Include Pending Payment',
+  UnreadMessages = 'Unread',
 }
 
 export enum ArithmeticOperatorInputOptions {
@@ -100,7 +103,7 @@ export type ArithmeticOperatorInputItem = {
 };
 
 export type BooleanInputItem = {
-  [key: string]: boolean;
+  [key in BooleanInputItemOptions]: boolean;
 };
 
 export type CalendarInputItem = {
@@ -140,4 +143,5 @@ export enum RecentSearchTypes {
   LEDGER = 'ledger',
   Invoice = 'invoice',
   CUTOMERS = 'customers',
+  THREADS = 'threads',
 }

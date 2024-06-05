@@ -183,10 +183,44 @@ import LockIcon from './lock_icon.svg';
 import RightArrowDot from './right_arrow_dot.svg';
 import NeonGreenCheck from './neonGreenCheck.svg';
 import BlackCheckmark from './blackCheckmark.svg';
-import { ReactComponent as MsgImage } from './msgImage.svg';
+import MsgImage from './msgImage.svg';
 import PdfIcon from './pdf.svg';
+import ZoTokLogo from './ZoTok_Logo.svg';
+import ZoLogoSmall from './ZoLogoSmall.svg';
+import ZoLogoSmallGrey from './ZoLogoSmallGrey.svg';
+import Airplane from './airplane.svg';
+import Copy from './copy.svg';
+import Delete from './delete.svg';
+import EditGrey from './edit_grey.svg';
+import ForwardGray from './forward_gray.svg';
+import Forward from './forward.svg';
+import Pin from './pin.svg';
+import Reply from './reply.svg';
+import Star from './star.svg';
+import InfoIcon from './thread-detail-infoIcon.svg';
+import OrderIcon from './thread-detail-orderIcon.svg';
+import InovoiceThread from './Invoices-thread-detail.svg';
+import PaymentsThread from './payments-thread-detail.svg';
+import MediaThread from './media-thread.svg';
+import StarThread from './star-thread.svg';
+import MakeAsAdmin from './make_as_admin.svg';
+import RemoveThread from './remove_thread.svg';
+import SmallInfoIcon from './view_info_small.svg';
+import RemoveAsAdmin from './remove_as_admin.svg';
+import LeaveThread from './leave-thread.svg';
+import Pencil from './pencil.svg';
+import TextFile from './file-type/text_file.svg';
+import PdfFile from './file-type/pdf_file.svg';
+import UnknownFile from './file-type/unknown_file.svg';
+import XlsFile from './file-type/xls_file.svg';
 
 export const SVGS = {
+  InfoIcon: InfoIcon,
+  OrderIcon: OrderIcon,
+  MediaThread: MediaThread,
+  StarThread: StarThread,
+  PaymentsThread: PaymentsThread,
+  InovoiceThread: InovoiceThread,
   SpeedoMeter: SpeedoMeter,
   LendMoney: LendMoney,
   OpeningBalance: OpeningBalance,
@@ -214,7 +248,7 @@ export const SVGS = {
   Comment: Comment,
   PharmarackLogo: PharmarackLogo,
   HorizontalLogo:
-    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZonoHorizontal,
+    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZoTokLogo,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
@@ -255,7 +289,7 @@ export const SVGS = {
   Payments: Config.APP === AppName.PHARMCONNECT ? Payments : PaymentsZono,
   PharmConnectLogo: PharmConnectLogo,
   LogoWithName:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZonoLogo,
+    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZoTokLogo,
   PharmConnectName: PharmConnectName,
   SliderImage1: SliderImage1,
   SliderImage2: SliderImage2,
@@ -365,4 +399,26 @@ export const SVGS = {
   InvoicePending: InvoicePending,
   MsgImage: MsgImage,
   PdfIcon: PdfIcon,
+  ZoTokLogo: ZoTokLogo,
+  ZonoLogoSmall: ZoLogoSmall,
+  ZonoLogoSmallGrey: ZoLogoSmallGrey,
+  Airplane,
+  Copy: Copy,
+  Delete: Delete,
+  EditGrey: EditGrey,
+  Forward: Forward,
+  Pin: Pin,
+  Reply: Reply,
+  Star: Star,
+  MakeAsAdmin: MakeAsAdmin,
+  RemoveThread: RemoveThread,
+  SmallInfoIcon: SmallInfoIcon,
+  RemoveAsAdmin: RemoveAsAdmin,
+  LeaveThread: LeaveThread,
+  ForwardGray: ForwardGray,
+  Pencil: Pencil,
+  TextFile: TextFile,
+  PdfFile: PdfFile,
+  UnknownFile: UnknownFile,
+  XlsFile: XlsFile,
 };

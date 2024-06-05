@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { getConfigValue } from '../helpers';
+import { getConfigValue } from '@zonofi/common';
 import { Environment } from '../types';
 import { colors } from '../colors/colors';
 

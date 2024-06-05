@@ -2,6 +2,7 @@ import {
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
+  MessagePayload,
   MessageType,
   OrderMessage,
   PaymentMesssage,
@@ -14,7 +15,7 @@ import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
-import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MessageActionKeys, isOwnMessage } from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
@@ -25,28 +26,79 @@ import {
   PriceListMessage,
   SchemeListMessage,
 } from '../list-message';
+import React from 'react';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
-  index: number;
+  isReply?: boolean;
+  onScrollToReplyMessage: (index: number) => void;
+  allMessages: (string | MessageEnvelope)[];
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
 
-export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
-  const initialText = messageEnvelope.message?.text || '';
-
+export const DisplayMessage: React.FC<Props> = ({
+  messageEnvelope,
+  isReply,
+  onScrollToReplyMessage,
+  allMessages,
+  onMessageActionPress,
+}) => {
   const { message, channel, timetoken, actions } = messageEnvelope;
+  // const messages = useAppSelector(getCurrentChannelMessages(channel));
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const fname = message?.user?.fName || '';
-  const data = message.data;
-  const messageType = message.type;
-  const isOwn = isOwnMessage(message.sId, currentChannel);
-  const isReply = false;
-  const msgMedia = message?.media || [];
+
+  const initialType = message.type;
+
+  const getModifiedMessage = React.useCallback( (): MessagePayload => {
+    let modifiedMessage = message;
+    if (initialType === 'forward') {
+      while (modifiedMessage?.data?.message) {
+        modifiedMessage = modifiedMessage.data?.message;
+      }
+      return modifiedMessage;
+    }
+    return modifiedMessage;
+  }, [message]);
+
+  const {
+    user,
+    data,
+    type,
+    sId,
+    media,
+    rFor,
+    sType,
+    text: initialText = '',
+  } = getModifiedMessage() || {};
+  const fname = user?.fName || '';
+  const isOwn = isOwnMessage(sId, currentChannel);
+  const msgMedia = media || [];
+  const messageType = type === MessageType.ISSUE ? sType : type;
 
   // To Do
   const onProductDetails = (id: string) => {
     //  open modal to show product details related to id
+  };
+
+  const replyForMessageIndex = React.useMemo(() => {
+    if (rFor) {
+      return allMessages?.findIndex(
+        (x) => typeof x !== 'string' && x?.message?._id === rFor
+      );
+    }
+    return -1;
+  }, [allMessages, rFor]);
+
+  const replyForMessage: MessageEnvelope | undefined =
+    replyForMessageIndex !== -1
+      ? (allMessages[replyForMessageIndex] as MessageEnvelope)
+      : undefined;
+
+  const onPressReplyMessage = () => {
+    if (replyForMessageIndex !== -1) {
+      onScrollToReplyMessage(replyForMessageIndex);
+    }
   };
 
   const getMessageContents = () => {
@@ -87,6 +139,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        replyMessageEnvelope={replyForMessage}
         isEdit={false}
       />
     ),
@@ -96,6 +149,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        replyMessageEnvelope={replyForMessage}
         isEdit={false}
       />
     ),
@@ -106,6 +160,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         latestTimeToken={messageTimetoken}
         fname={fname}
         isEdit={false}
+        replyMessageEnvelope={replyForMessage}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (
@@ -117,6 +172,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         latestTimeToken={messageTimetoken}
         fname={fname}
         isEdit={false}
+        replyMessageEnvelope={replyForMessage}
       />
     ),
     [MessageType.PRICE_LIST]: (
@@ -201,18 +257,35 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         latestTimeToken={messageTimetoken}
       />
     ),
-
-    // [MessageType.WHATSAPP_TEMPLATE]: (
-    //   <TemplateMessage
-    //     messageData={template as TemplateFormat}
-    //     templateData={whatsappTemplateData}
-    //     className={className}
-    //     text={initialText}
-    //   />
-    // ),
+    [MessageType.WHATSAPP_TEMPLATE]: (
+      <TextMessage
+        text={initialText}
+        isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        fname={fname}
+        replyMessageEnvelope={replyForMessage}
+        isEdit={false}
+        isForwarded={initialType === 'forward'}
+      />
+      // <TemplateMessage
+      //   messageData={template as TemplateFormat}
+      //   templateData={whatsappTemplateData}
+      //   className={className}
+      //   text={initialText}
+      // />
+    ),
   };
 
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  if (deleted) return null;
+
   return (
-    <MessageItem children={getMessageContents()} isOwn={isOwn} title={fname} />
+    <MessageItem
+      children={getMessageContents()}
+      envelope={messageEnvelope}
+      replyMessageEnvelope={replyForMessage}
+      onPressReplyMessage={onPressReplyMessage}
+      onMessageActionPress={onMessageActionPress}
+    />
   );
 };

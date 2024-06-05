@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ThemeContext, globalStyles, ChannelTypeEnum } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  ChannelTypeEnum,
   ChannelCustomer,
   ChannelTeamMember,
   dispatch,

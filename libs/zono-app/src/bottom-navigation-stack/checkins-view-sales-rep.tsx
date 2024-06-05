@@ -40,6 +40,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
+  const [checkinsData, setCheckinsData] = React.useState<VisitResponse[]>([]);
   const { id, inviteId } = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const onRefresh = React.useCallback(() => {
@@ -64,6 +65,18 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     }
   }, [inviteId, dateRange]);
 
+  React.useEffect(() => {
+    if (visitsResponse.isSuccess) {
+      const data = [...(visitsResponse.data || [])];
+      setCheckinsData(
+        data.sort(
+          (a, b) =>
+            new Date(b?.updatedDate)?.getTime() -
+            new Date(a?.updatedDate).getTime()
+        )
+      );
+    }
+  }, [visitsResponse]);
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} />;
   }, []);
@@ -72,12 +85,13 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     <ListShimmerLoader paddingTop={paddingTop} />
   ) : headerTransparentOnScroll ? (
     <AnimatedFlashList
-      data={visitsResponse?.data ? visitsResponse.data : []}
+      data={checkinsData}
       showsVerticalScrollIndicator={false}
       estimatedItemSize={100}
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
       onScroll={RNAnimated.event(
@@ -110,12 +124,13 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     />
   ) : (
     <FlashList
-      data={visitsResponse?.data ? visitsResponse.data : []}
+      data={checkinsData}
       showsVerticalScrollIndicator={false}
       estimatedItemSize={100}
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
       renderItem={({ item }) => <VisitListItem item={item} />}

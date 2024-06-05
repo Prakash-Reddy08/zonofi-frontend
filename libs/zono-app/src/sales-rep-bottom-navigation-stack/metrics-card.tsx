@@ -6,7 +6,7 @@ import {
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -14,6 +14,7 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect } from '@react-navigation/native';
+import { padStart } from 'lodash';
 
 interface Props {}
 
@@ -69,8 +70,8 @@ export const MetricsCard: React.FC<Props> = () => {
       fetchOrdersPlaced({
         teamMemberId: customerId,
         sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       });
 
       fetchVisits({
@@ -110,6 +111,7 @@ export const MetricsCard: React.FC<Props> = () => {
         globalStyles.p16,
         globalStyles.gap24,
         globalStyles.borderRd16,
+        globalStyles.pB20,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -123,18 +125,19 @@ export const MetricsCard: React.FC<Props> = () => {
           onConfirm,
           onDismiss,
         }}
+        containerStyles={[globalStyles.pH6, globalStyles.pT3]}
       />
 
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
         {salesMatrics.map((data, index) => (
-          <View key={index} style={globalStyles.gap12}>
+          <View key={index} style={globalStyles.gap4}>
             <Text
               style={[
                 globalStyles.ttHovesDemiBold24,
                 { color: data.textColor },
               ]}
             >
-              {data.value}
+              {padStart(data.value, 2, '0')}
             </Text>
             <View
               style={[

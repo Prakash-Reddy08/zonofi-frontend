@@ -4,15 +4,11 @@ export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
   {
     orderNo: {
       name: 'Order No. & Date',
+      field: 'checkboxText',
+      isCheckboxField: true,
     },
-    // orderDate: {
-    //   name: 'Order Date',
-    // },
     status: {
       name: 'Status',
-    },
-    coNumber: {
-      name: 'CO Number',
     },
     skuCount: {
       name: 'SKU Count',
@@ -27,10 +23,4 @@ export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
     action: {
       name: '',
     },
-    // invoiceNo: {
-    //   name: 'Invoice No.',
-    // },
-    // invoiceValue: {
-    //   name: 'Invoice Value',
-    // },
   };

@@ -1,5 +1,6 @@
 import {
   colors,
+  CustomSvg,
   fontConfig,
   ThemeContext,
   titleTruncate,
@@ -30,7 +31,7 @@ export const LedgerDropDown: React.FC<LedgerDropDownProps> = ({
         <Text style={[styles.text, { color: theme.text.primary }]}>
           {titleTruncate(selectedCustomer?.companyName ?? '', 15)}
         </Text>
-        <img src={SVGS.DropDown} />
+        <CustomSvg svg={SVGS.DropDown} colors={{}} />
       </View>
       <Text style={styles.subText}>{selectedCustomer?.gstin ?? ''}</Text>
     </TouchableOpacity>

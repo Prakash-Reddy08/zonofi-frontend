@@ -1,12 +1,14 @@
-import { ColumnConfig, CFATrackPODetailsDefaultKey } from '../../model';
+import { ColumnConfig, CFATrackPODetailsViewKey } from '../../model';
 
 export const cfaTrackPODetailsViewConfig: Record<
-  CFATrackPODetailsDefaultKey,
+  CFATrackPODetailsViewKey,
   ColumnConfig
 > = {
   sequence: {
     name: 'Sequence',
     sortField: 'sequence',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
   },
   orderNo: {
     name: 'Order No.',

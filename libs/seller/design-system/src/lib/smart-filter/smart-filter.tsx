@@ -44,7 +44,6 @@ import {
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
   textInputValidate,
 } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
@@ -52,6 +51,7 @@ import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
+import { getConfigValue } from '@zonofi/common';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];

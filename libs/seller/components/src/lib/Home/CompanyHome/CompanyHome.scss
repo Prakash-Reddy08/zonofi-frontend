@@ -1,0 +1,17 @@
+.company-home-report {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2em;
+  gap: 12px;
+}
+
+.company-home-report-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.company-home-report-title {
+  font-size: 16px;
+}

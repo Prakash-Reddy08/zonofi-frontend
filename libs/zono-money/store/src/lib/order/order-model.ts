@@ -13,10 +13,15 @@ export interface OrderDetailsRequestBody {
 }
 
 export interface OrderDetailsResponse {
+  customerName?: string;
+  notifyToBuyer?: boolean;
   id: number;
   documentDate: string;
   customerId: string;
+  divisionId: string;
+  headDivisionId: string;
   status: string;
+  importSource: string;
   createdBy: string;
   createdByName: string;
   userType: string;
@@ -39,6 +44,7 @@ export interface OrderDetailsResponse {
   lines: OrderLine[];
   poFile: PoFile;
   estimatedDeliveryDate: null;
+  showPrice: boolean;
   invoiceSummary: OrderInvoiceSummary;
 }
 
@@ -50,13 +56,20 @@ export interface Division {
 export interface OrderInvoiceSummary {
   totalQty: number;
   totalAmount: string;
-  invoicedItem: number;
-  invoiceCount: number;
+  invoicedItem?: number;
+  invoiceCount?: number;
   invoices: any[];
+  discount?: string;
+  taxAmount?: string;
+  totalItems?: number;
 }
 
 export interface OrderLine {
-  productVariantId?: number;
+  poFileLineId?: string;
+  packSize?: number;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  sequence?: string | number;
   createdAt: string;
   updatedAt: string;
   initialListPrice?: string;
@@ -65,7 +78,7 @@ export interface OrderLine {
   quantity?: number;
   cancelledQuantity?: number;
   minOrderQty?: number;
-  erpOrderNumber?: null;
+  erpOrderNumber?: string;
   orderId: number;
   unitPrice: string;
   unitPriceWithTax: string;
@@ -81,41 +94,23 @@ export interface OrderLine {
   divisionId?: string;
   divisionName?: string;
   headDivisionId?: string;
-  headDivisonName?: null;
+  headDivisonName?: string;
   proratedLinePrice?: string;
   proratedLinePriceWithTax?: string;
   proratedLineTax?: string;
   isDeleted?: boolean;
-  id?: number;
+  id: number;
   refundId?: null;
   customFields?: CustomFields;
   productVariant: OrderProduct;
-  unitPriceWithTaxChangeSinceAdded?: number;
-  totalLi?: number;
-  discounts?: any[];
-  taxLines?: TaxLine[];
-  promotionIds?: any[];
-  invoiceLineSummary?: InvoiceLineSummary;
-  uploadedProductName?: string;
-  sequence?: number;
-  isMultiMappingAvailable?: boolean;
-  distributorProductName?: string;
-  poFileLineId: string;
-  uploadedQty?: number;
-}
-
-export interface EditedOrderLine extends OrderLine {
-  isEdited: boolean;
-  deleted: boolean;
-  newQty: number;
-  moqError?: boolean;
-}
-
-export interface EditedPOLine extends POLine {
-  isEdited: boolean;
-  deleted: boolean;
-  newQty: number;
-  moqError?: boolean;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  taxLines: TaxLine[];
+  promotionIds: number[];
+  promotionNames: string[];
+  adjustedPrice: string;
+  invoiceLineSummary: InvoiceLineSummary;
 }
 
 export interface CustomFields {
@@ -123,24 +118,13 @@ export interface CustomFields {
   skuType: null;
 }
 
-export interface InvoiceLineSummary {
-  totalQty: number;
-  totalAmount: string;
-  invoicedItem: number;
-  invoiceLines: any[];
-}
-
 export interface OrderProduct {
-  id?: number;
-  sku?: string;
-  translations?: Translation[];
-  MOQ?: number;
-  packSize?: number;
-  productVariantId?: number;
-}
-
-export interface Translation {
-  name: string;
+  MOQ: number;
+  id: number;
+  sku: string;
+  translations: Translation[];
+  packSize: number;
+  productVariantId: number;
 }
 
 export interface TaxLine {
@@ -156,178 +140,126 @@ export interface PoFile {
   importSource: string;
 }
 
+export interface CustomFields {
+  perItemPrice: null;
+  skuType: null;
+}
+
 export interface PoOrderDetailsResponse {
-  divisions: PODivision[];
+  divisions: Division[];
   lines: POLine[];
-  allStatus: PODetailStatus;
-  customerId: string;
+  allStatus: AllStatus;
   pofileId: string;
   status: string;
+  orderState: string;
+  refOrderNumber: string;
+  customerId: string;
   skuCount: string;
   uploadedDate: string;
   importSource: string;
   poNumber: string;
-  customerName: string;
+  totalQuantity: number;
+  waMessage: WaMessage;
   total: string;
   totalWithTax: string;
   tax: string;
+  subTotal: string;
+  subTotalWithTax: string;
   discount: string;
-  discountedPrice: string;
-  discountedPriceWithTax: string;
   userType: string;
   userName: string;
-  companyName: string;
-  orderedBy: OrderBy;
-  invoiceSummary: POInvoice;
-  orderState?: string;
-  refOrderNumber?: string;
+  orderedBy: string;
+  cfa: null;
+  invoiceSummary: OrderInvoiceSummary;
   showPrice: boolean;
+  notifyToBuyer: boolean;
+}
+
+export interface AllStatus {
+  MODIFYING: string;
+  CANCELLED: string;
+  CONFIRMED: string;
+  BILLED: string;
+  PAYMENT_AUTHORIZED: string;
+  WAITING_FOR_CONFIRMATION: string;
+  APPROVED_BY_CFA: string;
+  SUBMITTED: string;
+  SUBMITTED_BY_CFA: string;
+  DISPATCHED: string;
+  REJECTED_BY_CFA: string;
+  DELIVERED: string;
+  ACKNOWLEDGED_BY_CFA: string;
+  DRAFT: string;
+  IN_CART: string;
+  MAPPING_FAILED: string;
+  PARSING_FAILED: string;
 }
 
 export interface POLine {
-  poFileLinesId?: string;
-  errorMessage?: string;
-  poFileLinesStatus?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  poFileLineId: string;
+  errorMessage: string;
+  status: string;
+  createdAt: string;
   initialListPrice?: string;
+  uploadedProductName: string;
+  distributorProductName: string;
+  uploadedQty: number;
   listPrice?: string;
-  listPriceIncludesTax?: boolean;
-  promotionId?: number;
-  cancelledQuantity?: number;
-  erpOrderNumber?: null | string;
-  refOrderNumberL?: string;
-  unitPriceWithTax?: string;
-  discountedUnitPrice?: string;
-  discountedUnitPriceWithTax?: string;
-  proratedUnitPrice?: string;
-  lineTa?: string;
-  cfaId?: string;
-  cfa?: string;
-  proratedLineTax?: string;
-  isDeleted?: boolean;
-  refundId?: any;
-  customFields?: {
-    perItemPrice: null;
-    skuType: null;
-  };
-  productVariant?: OrderProduct;
-  unitPriceWithTaxChangeSinceAdded?: number;
-  totalLi?: number;
-  discounts?: never[];
-  taxLines?: {
-    taxRate?: string;
-    taxAmount?: string;
-    taxCategory?: string;
-    taxCode?: string;
-  }[];
-  promotionIds?: number[];
-  invoiceLineSummary?: {
-    totalQty?: number;
-    totalAmount?: string;
-    invoicedItem?: number;
-    invoiceLines?: never[];
-  };
-  uploadedQty?: number;
-  roundedAmount?: string;
-  POFileId?: string;
-  POLineId?: string;
-  distributorErpSku?: string;
-  distributorProductName?: string;
-  principleProductName?: string;
-  sku?: string;
-  status?: string;
-  skuName?: string;
-  description?: string;
-  unitPrice?: string;
   quantity?: number;
-  discount?: string;
-  taxAmount?: string;
-  orderLineId?: number;
-  totalWithTax?: string;
-  orderId?: number;
-  proratedLinePriceWithTax?: string;
-  proratedUnitPriceWithTax?: string;
-  sequence?: string | null;
-  linePrice?: string;
-  linePriceWithTax?: string;
-  discountedLinePrice?: string;
-  discountedLinePriceWithTax?: string;
-  proratedLinePrice?: string;
-  divisionId?: string;
-  headDivisionId?: null;
-  orderedBy?: string;
-  CFAId?: string;
-  CFA?: null;
-  divisionName?: string;
-  headDivisionName?: string;
-  refOrderNumber?: string;
-  principalErpSku?: string;
-  product?: {
-    sku?: string;
-    description?: string;
-    MOQ?: number;
-    divisionId?: string;
-    name?: string;
-  };
-  invoices?: {
-    invoicedItem: number;
-    totalAmount: number;
-  };
-  invoice?: {
-    totalItems: number;
-    totalAmount: number;
-  };
-  MOQ?: number;
-  packSize?: number;
-  productVariantId?: number;
-  poFileLineId?: string;
-  isOrderSubmitted?: boolean;
-  uploadedProductName?: string;
-  moqError?: boolean;
-  updatedQty?: number;
-}
-
-export interface PODivision {
+  sequence: number;
+  erpOrderNumber?: string;
+  refOrderNumberL: string;
+  orderId: number;
+  productVariantId: number;
+  unitPrice: string;
+  unitPriceWithTax: string;
+  discountedUnitPrice: string;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: string;
+  proratedUnitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  lineTax: string;
+  cfaId: string;
+  cfa: string;
   divisionId: string;
   divisionName: string;
-}
-export interface PODetailStatus {
-  MODIFYING?: string;
-  CANCELLED?: string;
-  CONFIRMED?: string;
-  BILLED?: string;
-  PAYMENT_AUTHORIZED?: string;
-  WAITING_FOR_CONFIRMATION?: string;
-  APPROVED_BY_CFA?: string;
-  SUBMITTED?: string;
-  SUBMITTED_BY_CFA?: string;
-  DISPATCHED?: string;
-  REJECTED_BY_CFA?: string;
-  DELIVERED?: string;
-}
-
-export interface OrderBy {
-  userType: string;
-  userName: string | null;
-  companyName: string | null;
+  headDivisionId: string;
+  headDivisionName: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  proratedLineTax: string;
+  orderLineId: number;
+  productVariant: OrderProduct;
+  MOQ: number;
+  packSize: number;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  taxLines: TaxLine[];
+  promotionIds: number[];
+  promotionId: number;
+  promotionNames: string[];
+  adjustedPrice: string;
+  invoiceLineSummary: InvoiceLineSummary;
 }
 
-export interface POInvoice {
-  totalAmount: string;
+export interface InvoiceLineSummary {
   totalQty: number;
-  discount: string;
-  taxAmount: string;
-  totalItems: number;
-  invoices: {
-    totalAmount: number;
-    totalQty: number;
-    discount: number;
-    taxAmount: number;
-    invoiceId: string;
-    invoiceNumber: string;
-    id: string;
-  }[];
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface Translation {
+  name: string;
+}
+
+export interface WaMessage {
+  type: string;
+  data: number[];
 }
 
 export interface TrackPODetailsRequest {
@@ -347,6 +279,7 @@ export interface TrackPODetailsRequest {
     searchKey?: string;
     sortBy?: string;
     sortDirection?: string;
+    customerId?: string;
   };
   dispatchFilters?: boolean;
 }

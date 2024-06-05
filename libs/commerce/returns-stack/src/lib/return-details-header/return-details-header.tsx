@@ -12,7 +12,14 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   OrderStatusTags,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, {
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+  FunctionComponent,
+  SVGProps,
+} from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -457,7 +464,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const hoverButton = (
     id: number,
     text: string,
-    icon: string,
+    icon: FunctionComponent<SVGProps<SVGSVGElement>>,
     onPress?: () => void,
     disabled?: boolean
   ) => {

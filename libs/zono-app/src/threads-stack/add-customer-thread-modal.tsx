@@ -1,0 +1,280 @@
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import React, { Ref } from 'react';
+import { AnimatedTextInput, BottomSheetModalWrapper } from '../common';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { colors, globalStyles } from '../styles';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { Text, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
+import {
+  AnimatedTextInputRef,
+  ErrorVariants,
+  InputKeyboardType,
+} from '../types';
+import {
+  dispatch,
+  getWorkspaceId,
+  showToast,
+  updateCurrentChannel,
+  useAppSelector,
+  useCreateCustomerThreadMutation,
+} from '@zonofi/seller-rtk-store';
+import { mobileNumberValidate, valueRequired } from '../helpers';
+import { ActivityIndicator } from 'react-native';
+
+interface Props {
+  navigation: any;
+}
+export const AddCustomerThreadModal = React.forwardRef(
+  (props: Props, ref: Ref<BottomSheetModal>) => {
+    const { navigation } = props;
+    // modal related props
+    const snapPoints = React.useMemo(() => ['55%'], []);
+    const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
+    const inputRef = React.useRef<AnimatedTextInputRef>();
+    const [createCustomerThread, createCustomerThreadRes] =
+      useCreateCustomerThreadMutation();
+    const workSpaceId = useAppSelector(getWorkspaceId);
+    const [newCustomerInfo, setNewCustomerInfo] = React.useState({
+      firmName: '',
+      contactName: '',
+      mobile: '',
+      customerCode: '',
+    });
+
+    const onClearNewCustomerFields = () => {
+      setNewCustomerInfo({
+        firmName: '',
+        contactName: '',
+        mobile: '',
+        customerCode: '',
+      });
+      setErrors({
+        firmName: true,
+        contactName: true,
+        mobile: true,
+        customerCode: true,
+      });
+    };
+
+    const [errors, setErrors] = React.useState({
+      firmName: true,
+      contactName: true,
+      mobile: true,
+      customerCode: true,
+    });
+    const isAnyFieldInValid = React.useMemo(
+      () => Object.values(errors).some((error) => error),
+      [errors]
+    );
+
+    const onCloseModal = () => {
+      onClearNewCustomerFields();
+      ref?.current?.dismiss();
+    };
+
+    const inputs = React.useMemo(
+      () => [
+        {
+          key: 'firmName',
+          label: Strings.FIRM_NAME,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+        {
+          key: 'contactName',
+          label: Strings.CONTACT_NAME,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+        {
+          key: 'mobile',
+          label: Strings.MOBILE_NUM,
+          keyboardType: InputKeyboardType.PHONE,
+          prefix: '+91',
+          validationRules: [valueRequired, mobileNumberValidate],
+          maxLength: 10,
+        },
+        {
+          key: 'customerCode',
+          label: Strings.CUSTOMER_CODE,
+          keyboardType: InputKeyboardType.TEXT,
+          validationRules: [valueRequired],
+        },
+      ],
+      []
+    );
+
+    const onChangeText = React.useCallback((text: string, key: string) => {
+      setNewCustomerInfo((prev) => ({
+        ...prev,
+        [key]: text,
+      }));
+    }, []);
+
+    const onValidateError = (isValid: boolean, key: string) => {
+      setErrors((prev) => ({
+        ...prev,
+        [key]: !isValid,
+      }));
+    };
+
+    const onPressAddCustomer = () => {
+      createCustomerThread({
+        phone: '091' + newCustomerInfo.mobile,
+        isActive: true,
+        senderWorkspaceId: workSpaceId,
+        customerDetails: {
+          name: newCustomerInfo.contactName,
+          companyName: newCustomerInfo.firmName,
+          distributorCode: newCustomerInfo.customerCode,
+        },
+      });
+    };
+
+    const actions = React.useMemo(
+      () => [
+        {
+          color: colors['lightTheme'].primaryTextBlack,
+          background: colors['lightTheme'].grayishblue,
+          text: Strings.CANCEL,
+          onPress: onCloseModal,
+        },
+        {
+          color: isAnyFieldInValid
+            ? colors['lightTheme'].primaryTextBlack
+            : colors['lightTheme'].white,
+          background: isAnyFieldInValid
+            ? colors['lightTheme'].grayishblue
+            : colors['lightTheme'].black,
+          text: Strings.ADD_CUSTOMER,
+          onPress: onPressAddCustomer,
+          isLoading: createCustomerThreadRes.isLoading,
+          isDisabled: createCustomerThreadRes.isLoading || isAnyFieldInValid,
+        },
+      ],
+      [createCustomerThreadRes, isAnyFieldInValid]
+    );
+
+    React.useEffect(() => {
+      if (createCustomerThreadRes.isSuccess && createCustomerThreadRes.data) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.ADD_USER_SUCCESS_TEXT,
+            responseStatus: '',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        onCloseModal();
+        const threadId = createCustomerThreadRes.data?.customerThread.id;
+        dispatch(updateCurrentChannel(threadId));
+
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      }
+
+      if (createCustomerThreadRes.isError) {
+        onCloseModal();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: createCustomerThreadRes.error?.data?.message as string,
+            responseStatus: '',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }, [createCustomerThreadRes]);
+
+    return (
+      <BottomSheetModalWrapper ref={ref} snapPoints={snapPoints}>
+        <KeyboardAwareScrollView
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps={'handled'}
+          enableOnAndroid={true}
+        >
+          <BottomSheetView
+            style={[
+              globalStyles.flex1,
+              globalStyles.alignItemsCenter,
+              globalStyles.flexColJcSpaceBetn,
+              globalStyles.gap28,
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold18,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {Strings.ADD_A_CUSTOMER}
+            </Text>
+            <View>
+              {inputs.map((item) => (
+                <AnimatedTextInput
+                  key={item.key}
+                  ref={inputRef}
+                  value={newCustomerInfo[item.key]}
+                  label={item.label}
+                  onChangeText={(text) => {
+                    onChangeText(text, item.key);
+                  }}
+                  onValidate={(isValid) => {
+                    if (isValid === errors[item.key]) {
+                      onValidateError(isValid, item.key);
+                    }
+                  }}
+                  maxLength={item?.maxLength}
+                  containerStyle={[
+                    globalStyles.width86,
+                    globalStyles.mB8,
+                    globalStyles.alignSelfCenter,
+                  ]}
+                  keyboardType={item.keyboardType}
+                  displayError={true}
+                  prefix={item?.prefix || ''}
+                  validationRules={item.validationRules}
+                />
+              ))}
+            </View>
+            <View
+              style={[
+                globalStyles.flexRow,
+                globalStyles.gap16,
+                globalStyles.width86,
+              ]}
+            >
+              {actions.map((item, index) => (
+                <TouchableOpacity
+                  disabled={item.isDisabled}
+                  key={index}
+                  style={[
+                    globalStyles.flex1,
+                    globalStyles.pV16,
+                    globalStyles.borderRd12,
+                    { backgroundColor: item.background },
+                  ]}
+                  onPress={item.onPress}
+                >
+                  {item?.isLoading ? (
+                    <ActivityIndicator color={colors['lightTheme'].white} />
+                  ) : (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold16,
+                        globalStyles.textAlignCenter,
+                        { color: item.color },
+                      ]}
+                    >
+                      {item.text}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          </BottomSheetView>
+        </KeyboardAwareScrollView>
+      </BottomSheetModalWrapper>
+    );
+  }
+);

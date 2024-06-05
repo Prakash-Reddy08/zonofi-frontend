@@ -66,31 +66,12 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.flexColAlCenterJcSpaceArnd,
+        globalStyles.flexColAlCenterJcFlexStart,
         globalStyles.pH36,
       ]}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
-        <SVGS.LogoWithName height={69} width={161} />
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.pV8,
-            globalStyles.pH30,
-          ]}
-        >
-          {headingText.icon}
-          <Text
-            style={[
-              globalStyles.poppinRegular12,
-              globalStyles.textAlignCenter,
-              { color: headingText.color },
-              headingText.icon && globalStyles.mL4,
-            ]}
-          >
-            {headingText.text}
-          </Text>
-        </View>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
+        <SVGS.LogoWithName height={70} width={110} />
       </View>
       <OtpCodeField
         mfaStatus={mfaStatus}

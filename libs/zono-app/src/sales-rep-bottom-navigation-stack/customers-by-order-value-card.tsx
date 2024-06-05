@@ -171,7 +171,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -226,8 +225,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     customerByOrderValue({
       customerIds: allAssignedCustomersIds,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       sortBy: 'purchaseValue',
       sortDirection:
         chartType === 'top'
@@ -256,7 +255,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     const parentHeight = ACTUAL_HEIGHT * 0.12;
 
     return (
-      <>
+      <View>
         {customerByOrderValueRes.isLoading ||
         customerByOrderValueRes.isError ? (
           <ShimmerView
@@ -314,7 +313,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             ))}
           </View>
         )}
-      </>
+      </View>
     );
   };
 
@@ -345,9 +344,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           }}
         />
         <View style={[globalStyles.flexRow, globalStyles.pV6]}>
-          <Text>{`${moment(dateRange.startDate).format(
-            'MMM DD, YYYY'
-          )} - ${moment(dateRange.endDate).format('MMM DD, YYYY')}`}</Text>
+          <Text
+            style={[{ color: colors['lightTheme'].textPrimaryGrey }]}
+          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
+            dateRange.endDate
+          ).format('MMM DD, YYYY')}`}</Text>
         </View>
       </View>
       {chartType === 'top' &&
@@ -379,7 +380,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.36 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.35 },
               ]}
             >
               Purchase{' '}

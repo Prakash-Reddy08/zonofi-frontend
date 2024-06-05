@@ -33,7 +33,7 @@ import { usePublishMessage } from '@zonofi/pubnub-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const { publishMessage, publishBotMessage } = usePublishMessage();
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
   const userDetails = useAppSelector(getUserData);

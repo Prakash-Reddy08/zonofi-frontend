@@ -6,7 +6,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext, useMemo } from 'react';
@@ -43,6 +42,7 @@ import {
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -525,16 +525,18 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
-      <DivisionAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getDivisions={getData}
-        getHeadDivisions={getData}
-        selectedTab={selectedTab}
-        selectedDivisionDetails={selectedDivisionDetails}
-        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
-        resetSelected={resetSelected}
-      />
+      {isOpenDrawer.open && (
+        <DivisionAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getDivisions={getData}
+          getHeadDivisions={getData}
+          selectedTab={selectedTab}
+          selectedDivisionDetails={selectedDivisionDetails}
+          selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+          resetSelected={resetSelected}
+        />
+      )}
     </>
   );
 };

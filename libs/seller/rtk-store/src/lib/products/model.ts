@@ -1,3 +1,4 @@
+import { Children } from '../category';
 import { Location } from '../cfa';
 
 export interface CategoryFilterItem {
@@ -6,6 +7,7 @@ export interface CategoryFilterItem {
   categoryName: string;
   selected?: boolean;
 }
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -13,6 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
+  categoryTree: CategoryTreeItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -167,6 +170,7 @@ export interface Product {
   productAsset?: any;
   source?: string;
   preview?: string;
+  workspaceId?: string;
 }
 
 export interface ProductSKUsRequest {
@@ -549,6 +553,7 @@ export interface ProductDetailsInputData {
   taxCategory: number;
   facets?: Facets[];
   taxCategoryName: string | undefined;
+  categories: CategoryFilterItem[];
   ZINS?: boolean;
   division?: Divisions[];
   MRP?: string;
@@ -732,4 +737,40 @@ export interface CollectionData {
   description: string;
   id: number;
   parentId: number;
+}
+
+interface Category {
+  id: number;
+  categoryName: string;
+  categoryCode: string;
+  productCount?: number;
+  childData?: Children[];
+}
+
+export type CategoryItem = {
+  [key: string]: Category;
+};
+
+export interface CategoryObj {
+  id: number;
+  parentId?: number;
+  isSubChild?: boolean;
+  categoryName: string;
+  categoryCode: string;
+  description?: string;
+  productCount?: number | undefined;
+  childrenData?: Category[] | undefined;
+  parentData: Category | null;
+}
+
+export interface CategoryTreeItem {
+  children: CategoryChildren[];
+  id: string;
+}
+
+export interface CategoryChildren {
+  id: string;
+  name: string;
+  categoryCode: string;
+  children: CategoryChildren[];
 }

@@ -7,6 +7,7 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+import { FunctionComponent, SVGProps } from 'react';
 
 export interface SidebarRightItem {
   pathMethod?: any;
@@ -15,7 +16,7 @@ export interface SidebarRightItem {
   displayText: string;
   iconHighlightPaths?: [];
   visible?: boolean;
-  icon: any; // Adjust the type of 'icon' accordingly based on SVGS
+  icon: FunctionComponent<SVGProps<SVGSVGElement>>; // Adjust the type of 'icon' accordingly based on SVGS
 }
 
 type SidebarRightMap = {
@@ -48,7 +49,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
   },
   {
-    pathMethod:  CUSTOMER_COMMERCE_APP_ROUTES.PAYMENTS_LIST.method,
+    pathMethod: CUSTOMER_COMMERCE_APP_ROUTES.PAYMENTS_LIST.method,
     displayText: 'Payments',
     icon: SVGS.PaymentsIcon,
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,

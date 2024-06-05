@@ -14,7 +14,7 @@ import {
   SceneRendererProps,
   TabView,
 } from 'react-native-tab-view';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
@@ -106,19 +106,13 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
 
   React.useEffect(() => {
     const payload = {
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId,
       sellerWorkspaceId,
     };
 
-    fetchSalesOrderReport({
-      startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
-      endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
-      teamMemberId,
-      sellerWorkspaceId,
-    });
-
+    fetchSalesOrderReport(payload);
     fetchSalesInvoicesReport(payload);
     fetchPaymentsOrderReport(payload);
   }, [dateRange]);
@@ -129,11 +123,13 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.gap16,
+        globalStyles.pH20,
+        globalStyles.pT18,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       <SalesChartHeader
-        headerText={Strings.ALL_CUSTOMERS}
+        headerText={Strings.ALL_CUSTOMER}
         datePicker={{
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,

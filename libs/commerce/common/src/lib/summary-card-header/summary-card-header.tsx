@@ -1,13 +1,9 @@
-import React, { useContext, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  Text,
-  Touchable,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useContext } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
+import EStyleSheet from 'react-native-extended-stylesheet';
+
 /* eslint-disable-next-line */
 
 interface Cards {
@@ -87,8 +83,6 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

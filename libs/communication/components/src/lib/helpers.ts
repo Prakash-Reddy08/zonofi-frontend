@@ -2,13 +2,10 @@ import {
   MessagePayload,
   MessageEnvelope,
   MessageAction,
-  getUserData,
-  ChannelDetails,
-  store,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 import _ from 'lodash';
-import { ChannelTypeEnum, MessageType } from '@zonofi/shared';
+import { MessageType } from '@zonofi/shared';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';

@@ -1,56 +1,103 @@
 import { ScrollView, View } from 'react-native';
 import {
-  ListInputItemOptions,
   dispatch,
-  getFilters,
-  updateListInputItem,
+  getCategoriesList,
+  getDefaultCategory,
+  getSelectedChipCategory,
+  getSubCategoryChipList,
+  updateSelectedChipCategory,
+  updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import CategoryChip from './category-chip';
+import React, { useEffect, useRef } from 'react';
+import SubCategoryChips from './sub-category-chip';
+import { globalStyles } from '../styles';
 
 export const CategoriesComponent = () => {
-  const CategoryList =
-    useAppSelector(getFilters)?.listInputItem?.['Categories'];
+  const CategoryList = useAppSelector(getCategoriesList);
+  const getSelectedCategory = useAppSelector(getSelectedChipCategory);
+
+  const subCategoriesList = useAppSelector(getSubCategoryChipList);
+
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
+
+  const scrollRef = useRef(null);
 
   const handleChipPress = (item) => {
-    const newCategories = [];
-    CategoryList?.map((i) => {
-      if (i?.id === item?.id) {
-        newCategories.push({
-          ...i,
-          selected: true,
-        });
-      } else {
-        newCategories.push({ ...i, selected: false });
-      }
-    });
-    dispatch(
-      updateListInputItem({
-        value: newCategories,
-        key: ListInputItemOptions.categories,
-      })
-    );
+    if (item?.children?.length > 0) {
+      dispatch(updateSubCategoriesChipList([...subCategoriesList, item]));
+    }
+
+    if (item?.name === 'All' && subCategoriesList?.length > 0) {
+      dispatch(
+        updateSelectedChipCategory(
+          subCategoriesList?.[subCategoriesList?.length - 1]
+        )
+      );
+    } else {
+      dispatch(updateSelectedChipCategory(item));
+    }
+  };
+
+  useEffect(() => {
+    if (scrollRef?.current && subCategoriesList?.length === 1) {
+      scrollRef.current.scrollTo(0, 0);
+    }
+  }, [subCategoriesList]);
+
+  const rightChips = () => {
+    const childrenData =
+      subCategoriesList?.[subCategoriesList?.length - 1]?.children ?? [];
+
+    return [
+      {
+        ...defaultAllCategory,
+      },
+      ...childrenData,
+    ];
+  };
+
+  const handleLeftChipRemove = (index) => {
+    if (index === 0) {
+      dispatch(updateSubCategoriesChipList([]));
+      dispatch(
+        updateSelectedChipCategory({
+          ...defaultAllCategory,
+        })
+      );
+    } else {
+      const list = [...subCategoriesList].slice(0, index);
+      dispatch(updateSubCategoriesChipList(list));
+      dispatch(updateSelectedChipCategory(list[list.length - 1]));
+    }
   };
 
   return (
-    <View style={{ height: 'auto' }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {/* {selectedCategories && selectedCategories?.[0] ? (
-          <SubCategoriesChips
-            handleRightChipClick={() => null}
-            leftChips={[]}
-            rightChips={[]}
-            handleLeftChipRemove={() => null}
+    <View style={[{ height: 'auto' }]}>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.flexRow]}
+      >
+        {subCategoriesList && subCategoriesList?.length > 0 ? (
+          <SubCategoryChips
+            handleRightChipClick={handleChipPress}
+            leftChips={subCategoriesList}
+            rightChips={rightChips()}
+            handleLeftChipRemove={handleLeftChipRemove}
           />
-        ) : ( */}
-        {CategoryList?.map((i) => (
-          <CategoryChip
-            filterText={i?.value}
-            handleChipPress={() => handleChipPress(i)}
-            isSelected={i?.selected}
-          />
-        ))}
-        {/* )} */}
+        ) : (
+          CategoryList?.filter((i) => i?.name?.length > 0)?.map((i) => (
+            <CategoryChip
+              filterText={i?.name}
+              handleChipPress={() => handleChipPress(i)}
+              isSelected={getSelectedCategory?.id === i?.id}
+              hasSubCategories={i?.children?.length > 0}
+            />
+          ))
+        )}
       </ScrollView>
     </View>
   );

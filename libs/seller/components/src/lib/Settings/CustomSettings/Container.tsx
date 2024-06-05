@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AlertMessage } from '../../AlertMessage';
 import CustomSetting from './CustomSetting';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 const isWebPlatform = isWeb();
 
 const Container = (props) => {
@@ -24,7 +24,6 @@ const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const userPreferenceData = useAppSelector(getUserPreferencesState);
   const activeTab = userPreferenceData?.selectedPreferences?.activeTab;
-
 
   const saveFirmDetails = async () => {
     setIsSaveActive(false);
@@ -47,10 +46,8 @@ const Container = (props) => {
   }, [response]);
 
   return (
-    <View style={{width : '98.6%'}}>
-      {isWebPlatform ? (
-        null
-      ) : (
+    <View style={{ width: '98.6%' }}>
+      {isWebPlatform ? null : (
         <CustomSetting
           workspaceData={workspaceData}
           isSandBox={isSandBox}

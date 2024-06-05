@@ -5,21 +5,27 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   OrderDetailsView,
   OrderEditView,
 } from '@zonofi/zono-money-whatsapp-stack';
 import {
-  PoOrderDetailsResponse,
   getCustomerInvite,
   useCheckoutOrdersMutation,
+  useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  extractDataFromOrder,
+  extractDataFromPO,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
+import { isEmpty } from 'lodash';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -30,33 +36,74 @@ export const OrderDetailsScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const { height } = Dimensions.get('window');
+  const [data, setData] = useState<OrderData>();
 
-  const [fetch, response] = useGetTrackPODetailsMutation();
+  const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
+  const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
-  const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
+  const isPoFile = isNaN(Number(orderId));
 
-  const getOrder = () => {
-    fetch({
-      workspaceId: seller?.workspaceId,
-      body: {
-        includeInvoice: true,
-        includeTax: true,
-        pofileId: orderId,
-      },
-    });
+  const getOrder = async () => {
+    if (isPoFile) {
+      await fetchPoFile({
+        workspaceId: seller?.workspaceId,
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          pofileId: String(orderId),
+          sortBy: 'sequence',
+          sortDirection: 'ASC',
+          customerId: inviteId,
+        },
+      });
+    } else {
+      fetchOrder({
+        workspaceId: seller?.workspaceId,
+        orderId: Number(orderId),
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          includeCustomer: true,
+          includePromotions: true,
+          customerId: inviteId,
+        },
+      });
+    }
   };
 
   useEffect(() => {
     getOrder();
   }, [orderId]);
 
+  useEffect(() => {
+    if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
+      if (isEmpty(fetchOrderResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromOrder(fetchOrderResponse?.data);
+        setData(data);
+      }
+    }
+  }, [fetchOrderResponse]);
+
+  useEffect(() => {
+    if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
+      if (isEmpty(fetchPoFileResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromPO(fetchPoFileResponse?.data);
+        setData(data);
+      }
+    }
+  }, [fetchPoFileResponse]);
+
   const onConfirm = () => {
-    if (orderData?.pofileId)
+    if (data?.poFileId)
       checkout({
         customerId: inviteId,
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [orderData?.pofileId],
+        poFileIds: [data?.poFileId],
       });
   };
 
@@ -66,30 +113,39 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [checkoutResponse]);
 
-  useEffect(() => {
-    if (response?.isSuccess) {
-      setOrderData(response?.data);
-    }
-  }, [response]);
+  const showLoader = useMemo(
+    () =>
+      !isPoFile
+        ? fetchOrderResponse?.isUninitialized || fetchOrderResponse?.isLoading
+        : fetchPoFileResponse?.isUninitialized ||
+          fetchPoFileResponse?.isLoading,
+    [
+      fetchOrderResponse?.isLoading,
+      fetchOrderResponse?.isUninitialized,
+      fetchPoFileResponse?.isLoading,
+      fetchPoFileResponse?.isUninitialized,
+      isPoFile,
+    ]
+  );
 
   return (
     <div
       className="screen"
       style={{ background: colors.cultured.color, height }}
     >
-      {response?.isUninitialized || response?.isLoading ? (
+      {showLoader ? (
         <LoadingSpinner />
-      ) : orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
+      ) : data?.status === OrderStatusEnum.ADDING_ITEMS ? (
         <OrderEditView
-          orderData={orderData}
+          orderData={data}
           getOrder={getOrder}
           isEdit={isEdit}
           setIsEdit={setIsEdit}
         />
       ) : (
-        <OrderDetailsView orderData={orderData} />
+        <OrderDetailsView orderData={data} />
       )}
-      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS && (
+      {data?.status === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
           text={'Send Order'}

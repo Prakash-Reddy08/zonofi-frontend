@@ -1,12 +1,9 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
-  Environment,
   ErrorVariants,
-  Modal,
   ThemeContext,
   WarningModal,
-  getConfigValue,
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
@@ -70,6 +67,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       name: '',
       code: '',
       mobile: '',
+      mobile2: '',
       email: '',
       address: '',
       pin: '',
@@ -143,12 +141,19 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       <div
         style={{
           display: 'flex',
-          flexDirection: 'column',
+          flexDirection: 'row',
           alignItems: 'stretch',
           flex: 1,
           // margin: 20,
         }}
       >
+        <CustomerDrawerCfaSection
+          setFormEdited={setFormEdited}
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
+        />
         <CustomerDrawerDivisionSection
           setFormEdited={setFormEdited}
           customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
@@ -159,13 +164,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           onOpenDivisionDropdown={onOpenDivisionDropdown}
           isFetching={divisionsAPIResponse?.isFetching}
         />
-        <CustomerDrawerCfaSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-        />
+
         {/* <CustomerDrawerTeamSection /> */}
       </div>
     );
@@ -415,6 +414,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
+    if (
+      customerDetails?.division?.length === 0 ||
+      customerDetails?.cfa?.length === 0
+    ) {
+      setErrorModal({
+        show: true,
+        message: 'CFA and Division are required fields',
+      });
+      return;
+    }
+
     const divisions: CreateCustomerDivisionCode[] =
       customerDetails?.division?.map((selectedVal) => {
         return {
@@ -437,6 +447,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
+      phone2: '091' + customerDetails?.mobile2 ,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -495,6 +506,15 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       });
       return;
     }
+
+    if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
+      setErrorModal({
+        show: true,
+        message: 'CFA and Division are required fields',
+      });
+      return;
+    }
+
     const newObj = {
       customerName: bulkEditRow?.name,
       customerCode: bulkEditRow?.code,
@@ -566,38 +586,39 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         id: details?.id,
         name: details?.name,
         code: details?.distributorCode,
-        mobile: details?.telephone?.substring(3),
-        email: details?.email,
-        pin: details?.postalCode,
+        mobile: details?.invite?.phone?.substring(3),
+        mobile2: details?.invite?.phone2?.substring(3),
+        email: details?.email || '',
+        pin: details?.postalCode || '',
         state: {
           value: details?.stateDetails?.stateCode ?? '',
           label: details?.stateDetails?.name ?? '',
         },
-        city: details?.cityName,
-        gst: details?.gstin,
+        city: details?.cityName || '',
+        gst: details?.gstin || '',
         cst: details?.CSTNumber ?? '',
-        dlNumber: details?.dlNumber,
+        dlNumber: details?.dlNumber || '',
         dlExpiry: details?.dlExpiry?.includes('-')
           ? dayjs(details?.dlExpiry, 'YYYY-MM-DD').format('DD/MM/YYYY')
-          : details?.dlExpiry,
+          : details?.dlExpiry || '',
         upDownCountry: '',
         firmName: details?.companyName,
-        address1: details?.physicalAddress?.address1,
-        address2: details?.physicalAddress?.address2,
+        address1: details?.physicalAddress?.address1 || '',
+        address2: details?.physicalAddress?.address2 || '',
         country: 'IN',
-        shippingAddress1: details?.shippingAddress?.shippingAddress1,
-        shippingAddress2: details?.shippingAddress?.shippingAddress2,
-        shippingPin: details?.shippingAddress?.pincode,
-        shippingCity: details?.shippingAddress?.city,
+        shippingAddress1: details?.shippingAddress?.shippingAddress1 || '',
+        shippingAddress2: details?.shippingAddress?.shippingAddress2 || '',
+        shippingPin: details?.shippingAddress?.pincode || '',
+        shippingCity: details?.shippingAddress?.city || '',
         shippingState: {
-          label: details?.shippingAddress?.state,
-          value: details?.shippingAddress?.state,
+          label: details?.shippingAddress?.state || '',
+          value: details?.shippingAddress?.state || '',
         },
         shippingCountry: 'IN',
-        creditLimit: details?.grossCreditLimit?.toString(),
-        creditLimitPeriod: details?.creditLimitPeriod?.toString(),
-        cfa: details?.cfa,
-        division: divisions,
+        creditLimit: details?.grossCreditLimit?.toString() || '',
+        creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
+        cfa: details?.cfa || [],
+        division: divisions || [],
         shippingSameAsPhysical: false,
       });
     }
@@ -733,4 +754,4 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       />
     </div>
   );
-};
+};;

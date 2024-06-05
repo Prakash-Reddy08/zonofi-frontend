@@ -30,6 +30,7 @@ interface NotificationCard {
   appId: AppId;
   allNotifications: NotificationPreferences[];
   onUpdateNotification: (notification: NotificationPreferences) => void;
+  isSeller: boolean;
 }
 
 const isDefined = (value) => {
@@ -42,15 +43,22 @@ export const NotificationCard: React.FC<NotificationCard> = ({
   appId,
   allNotifications,
   onUpdateNotification,
+  isSeller,
 }) => {
+  const partyType = React.useMemo(
+    () => (isSeller ? PartyType.SELLER : PartyType.BUYER),
+    [isSeller]
+  );
+
 
   const currentNotification = React.useMemo(() => {
     return allNotifications?.find(
       (notification) =>
         notification.appId === appId &&
-        notification.partyType === PartyType.BUYER
+        notification.partyType ===
+          (isSeller ? PartyType.SELLER : PartyType.BUYER)
     );
-  }, [allNotifications]);
+  }, [allNotifications, isSeller]);
 
   const isAnyNotificationChecked = React.useMemo(() => {
     if (
@@ -71,6 +79,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       const tempNotification = {
         ...currentNotification,
         [key]: !value,
+        partyType,
       };
       onUpdateNotification(tempNotification);
     }
@@ -79,11 +88,12 @@ export const NotificationCard: React.FC<NotificationCard> = ({
   const allSelectionHandler = React.useCallback(
     (value: boolean) => {
       if (value) {
-        onUpdateNotification({ ...trueNotification, appId });
+        onUpdateNotification({ ...trueNotification, appId, partyType });
       } else {
         onUpdateNotification({
           ...falseNotification,
           appId,
+          partyType,
         });
       }
     },

@@ -113,7 +113,9 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
   return (
     <View
       style={[
-        styles.container,
+        globalStyles.flex1,
+        globalStyles.mT18,
+        globalStyles.flexColAlCenterJcCenter,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -159,7 +161,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
               axis: { stroke: colors['lightTheme'].background },
               tickLabels: {
                 ...globalStyles.ttHovesMedium12,
-                fill: styles.labels.color,
+                fill: colors['lightTheme'].textPrimaryGrey,
               },
             }}
             tickLabelComponent={
@@ -185,7 +187,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
               axis: { stroke: 'transparent' },
               ticks: { stroke: 'transparent' },
               tickLabels: {
-                fill: styles.labels.color,
+                fill: colors['lightTheme'].textPrimaryGrey,
                 ...globalStyles.ttHovesMedium12,
               },
             }}
@@ -209,13 +211,3 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  labels: {
-    color: '#8590A2',
-  },
-});
