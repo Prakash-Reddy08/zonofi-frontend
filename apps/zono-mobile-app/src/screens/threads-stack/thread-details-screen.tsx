@@ -7,27 +7,20 @@ import {
   globalStyles,
   Avatar,
   hasValue,
-  RemoveThreadBottomSheet,
   ZONOAPPROUTES,
   createContactDetailObj,
   InviteUserType,
   createBottomThreadOptions,
   getLeaveThreadActions,
   Toast,
-  ModalWrapper,
-  ForwardThreadList,
   ForwardItem,
   generateContactDetails,
   generateTransactionDetails,
+  ThreadDetailsModalGroup,
+  ThreadDetailsModalRef,
 } from '@zonofi/zono-app';
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
@@ -49,8 +42,6 @@ import {
   useRemoveChannelMemberMutation,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import MemberBottomSheetModal from './member-bottom-modal';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
 
@@ -91,12 +82,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const resetSelectedData = React.useCallback(() => {
     setCustomerSelected({} as ChannelCustomer);
     setMemberSelected({} as ChannelTeamMember);
-  }, []);
-  const customerMemberRef = React.useRef<BottomSheetModal>(null);
-  const addmemberModalRef = React.useRef<BottomSheetModal>(null);
-  const onBackdropPress = React.useCallback(() => {
-    resetSelectedData();
-    customerMemberRef.current?.close();
   }, []);
 
   const [snapPoints, setSnapPoints] = useState<string[]>([]);
@@ -179,14 +164,14 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       changeMemberCustomerRoleResponse.isSuccess
     ) {
       fetchChannelDetails();
-      customerMemberRef.current?.close();
+      ref.current?.customerMemberModalClose();
       resetSelectedData();
     }
     if (archiveChannelThreadResponse.isSuccess) {
       navigation.goBack();
     }
     if (addChannleMembersResponse.isSuccess) {
-      addmemberModalRef.current?.close();
+      ref.current?.addmemberModalModalClose();
     }
   }, [
     response.isSuccess,
@@ -204,7 +189,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   //On leveing thread navigation
   const navigateToThreadScreen = () => {
-    customerMemberRef.current?.close();
+    ref.current?.customerMemberModalClose();
     navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
       screen: ZONOAPPROUTES.THREAD_SCREEN,
     });
@@ -227,7 +212,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       setSnapPoints(snapPointsmember);
       setMemberSelected(item as ChannelTeamMember);
     }
-    customerMemberRef.current?.present();
+    ref.current?.customerMemberModal();
   };
 
   const customerObj = channel?.customers
@@ -275,17 +260,20 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   };
 
   const onAddMembers = () => {
-    addmemberModalRef.current?.present();
+    ref.current?.addmemberModalModal();
     addMembersApiCall();
   };
 
   const onInviteMembers = () => {};
 
+  const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
+    channelRole,
     onAddMembers,
     onInviteMembers,
     customerObj,
     teamMemberObj,
+    showAll,
   });
 
   // ----- Order and invoice fucntionality -----
@@ -324,7 +312,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     setModalNum(2);
     setleaveType('main');
     setSnapPoints(snapPointsremove);
-    customerMemberRef.current?.present();
+    ref.current?.customerMemberModal();
   };
   const onArchiveThread = () => {
     const payload = {
@@ -449,114 +437,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
   };
 
-  // ----- Mmember/Admin info and functionality modal with role change options -----
-  const CustomerMemberInfo = () => {
-    return (
-      <View>
-        <View style={[globalStyles.flexRow, globalStyles.mB10]}>
-          <TouchableOpacity onPress={onBackdropPress}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
-            >
-              {Strings.CLOSE}
-            </Text>
-          </TouchableOpacity>
-
-          <View style={globalStyles.centerItem}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold18,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.MEMBER}
-            </Text>
-          </View>
-        </View>
-        <ThreadDetailSection items={mainOption} />
-        <ThreadDetailSection items={bottomOptions} />
-      </View>
-    );
-  };
-
-  // ----- Remove modal with functionality -----
-  const RemoveFromThread = () => {
-    return (
-      <RemoveThreadBottomSheet
-        title={
-          leaveType === RemoveThreadAction.MAIN
-            ? Strings.LEAVE_THREAD
-            : Strings.REMOVE_THREAD
-        }
-        isloading={
-          leaveChannelResponse?.isLoading ||
-          removeChannelMemberResponse?.isLoading
-        }
-        leftButtonText={Strings.CANCEL}
-        onLeftButtonPress={() => {
-          resetSelectedData();
-          customerMemberRef.current?.close();
-        }}
-        rightButtonText={Strings.REMOVE}
-        onRightButtonPress={removeFromThreadPress}
-        content={
-          leaveType === RemoveThreadAction.MAIN ? (
-            <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                { color: colors['lightTheme'].darkGrey },
-              ]}
-            >
-              {`${Strings.ARE_YOU_SURE} `}
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {`${
-                  hasValue(channel?.channelName) ? channel?.channelName : ''
-                } `}
-              </Text>
-              {`${Strings.THREAD}? `}
-              {`${Strings.ACTION_UNDONE}`}
-            </Text>
-          ) : (
-            <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                { color: colors['lightTheme'].darkGrey },
-              ]}
-            >
-              {`${Strings.REMOVE} `}
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >{`${
-                hasValue(customerSelected)
-                  ? customerSelected?.companyName
-                  : memberSelected?.employeeName
-              }`}</Text>
-              {` ${Strings.FROM} `}
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >{`${channel?.channelName}`}</Text>
-              {` ${Strings.THREAD}?`}
-            </Text>
-          )
-        }
-      />
-    );
-  };
-
   // ----- add members dynamic list -----
   const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
     return [
@@ -602,6 +482,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addChannelMembers(payload);
   };
 
+  const ref = React.useRef<ThreadDetailsModalRef>(null);
+
   return (
     <View
       style={[
@@ -611,11 +493,23 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       ]}
     >
       <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
+      <Toast
+        position={{
+          top: 40,
+          bottom: 0,
+        }}
+      />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB20]}>
+        <View
+          style={[
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.mB20,
+            globalStyles.mT10,
+          ]}
+        >
           <Avatar
             size={100}
             title={channel?.channelName}
@@ -657,7 +551,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           <ThreadDetailSection items={TransactionDetailsObj} />
         )}
         <ThreadDetailSection items={MediaDetailObj} />
-        <ThreadDetailSection items={ContactDetails} />
+        <ThreadDetailSection
+          items={ContactDetails}
+          showAll={showAll}
+          onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+        />
         {isSalesRoleEnabled ? (
           <ThreadDetailSection items={LeaveThreadItemObj} />
         ) : (
@@ -666,58 +564,32 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             <ThreadDetailSection items={LeaveThreadItemObj} />
           )
         )}
-        <MemberBottomSheetModal
-          ref={customerMemberRef}
-          snapPoints={
-            (hasValue(memberSelected) && memberSelected?.role === 'ADMIN') ||
-            memberSelected?.role === 'CUSTOMERADMIN'
-              ? snapPointscustomer
-              : hasValue(customerSelected) &&
-                (type === ChannelTypeEnum.ISSUETHREAD ||
-                  type === ChannelTypeEnum.GROUPTHREAD)
-              ? snapPointsremove
-              : snapPoints
+        <ThreadDetailsModalGroup
+          ref={ref}
+          memberSelected={memberSelected}
+          customerSelected={customerSelected}
+          snapPointscustomer={snapPointscustomer}
+          snapPointsremove={snapPointsremove}
+          snapPoints={snapPoints}
+          resetSelectedData={resetSelectedData}
+          onRightPress={onRightPress}
+          initialSelectedIds={initialSelectedIds}
+          selectedIds={selectedIds}
+          setSelectedIds={setSelectedIds}
+          dataloading={loading}
+          list={list}
+          rightLoader={addChannleMembersResponse.isLoading}
+          onItemPress={onItemPress}
+          modalNum={modalNum}
+          channel={channel}
+          leaveType={leaveType}
+          removeFromThreadPress={removeFromThreadPress}
+          mainOption={mainOption}
+          bottomOptions={bottomOptions}
+          removeLoading={
+            leaveChannelResponse?.isLoading ||
+            removeChannelMemberResponse?.isLoading
           }
-          onBackdropPress={onBackdropPress}
-          content={
-            modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
-          }
-        />
-        <ModalWrapper
-          ref={addmemberModalRef}
-          title={Strings.ADD_MEMBERS}
-          leftText={Strings.CLOSE}
-          rightText={Strings.ADD}
-          onLeftPress={() => {
-            setSelectedIds([]);
-            addmemberModalRef.current?.close();
-          }}
-          loading={addChannleMembersResponse.isLoading}
-          onSearchChangeText={() => {}}
-          onBackdropPress={() => addmemberModalRef.current?.close()}
-          onRightPress={() => onRightPress()}
-          content={
-            loading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].secondaryTextBlack}
-                style={[globalStyles.mT20]}
-              />
-            ) : (
-              <ForwardThreadList
-                selectedIds={[...initialSelectedIds, ...selectedIds]}
-                onItemPress={onItemPress}
-                showSpace={list.length - 1}
-                list={list}
-              />
-            )
-          }
-        />
-        <Toast
-          position={{
-            top: 40,
-            bottom: 0,
-          }}
         />
       </ScrollView>
     </View>
