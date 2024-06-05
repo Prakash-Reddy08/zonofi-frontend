@@ -554,9 +554,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
                 <CustomSvg
