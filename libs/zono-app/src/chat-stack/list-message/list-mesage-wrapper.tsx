@@ -87,7 +87,8 @@ export const ListMessageWrapper = <T,>({
         style={[
           globalStyles.pH16,
           globalStyles.pV8,
-          isOwn && globalStyles.borderRdTop16,
+
+          globalStyles.borderRdTop16,
           { backgroundColor: colors['lightTheme'].chat[part].headerBg },
         ]}
       >

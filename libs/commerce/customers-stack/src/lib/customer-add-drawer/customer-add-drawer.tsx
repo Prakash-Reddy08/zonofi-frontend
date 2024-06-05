@@ -67,6 +67,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       name: '',
       code: '',
       mobile: '',
+      mobile2: '',
       email: '',
       address: '',
       pin: '',
@@ -140,12 +141,19 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       <div
         style={{
           display: 'flex',
-          flexDirection: 'column',
+          flexDirection: 'row',
           alignItems: 'stretch',
           flex: 1,
           // margin: 20,
         }}
       >
+        <CustomerDrawerCfaSection
+          setFormEdited={setFormEdited}
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
+        />
         <CustomerDrawerDivisionSection
           setFormEdited={setFormEdited}
           customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
@@ -156,13 +164,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           onOpenDivisionDropdown={onOpenDivisionDropdown}
           isFetching={divisionsAPIResponse?.isFetching}
         />
-        <CustomerDrawerCfaSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-        />
+
         {/* <CustomerDrawerTeamSection /> */}
       </div>
     );
@@ -412,6 +414,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
+    if (
+      customerDetails?.division?.length === 0 ||
+      customerDetails?.cfa?.length === 0
+    ) {
+      setErrorModal({
+        show: true,
+        message: 'CFA and Division are required fields',
+      });
+      return;
+    }
+
     const divisions: CreateCustomerDivisionCode[] =
       customerDetails?.division?.map((selectedVal) => {
         return {
@@ -434,6 +447,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
+      phone2: '091' + customerDetails?.mobile2 ,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -492,6 +506,15 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       });
       return;
     }
+
+    if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
+      setErrorModal({
+        show: true,
+        message: 'CFA and Division are required fields',
+      });
+      return;
+    }
+
     const newObj = {
       customerName: bulkEditRow?.name,
       customerCode: bulkEditRow?.code,
@@ -564,6 +587,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         name: details?.name,
         code: details?.distributorCode,
         mobile: details?.invite?.phone?.substring(3),
+        mobile2: details?.invite?.phone2?.substring(3),
         email: details?.email || '',
         pin: details?.postalCode || '',
         state: {
@@ -730,4 +754,4 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       />
     </div>
   );
-};
+};;

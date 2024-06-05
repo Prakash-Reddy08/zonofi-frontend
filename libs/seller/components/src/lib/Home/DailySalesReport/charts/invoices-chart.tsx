@@ -56,7 +56,7 @@ export const InvoicesChart: React.FC<{
 
   const chartLegendData = [
     {
-      boxFillColor: '#0067FF',
+      boxFillColor: '#00e096',
       label: 'Invoices Raised',
     },
   ];
@@ -148,7 +148,7 @@ export const InvoicesChart: React.FC<{
               y="invoiceCount"
               barWidth={10}
               style={{
-                data: { fill: '#0067FF' },
+                data: { fill: '#00e096' },
               }}
               cornerRadius={{
                 top: 6,

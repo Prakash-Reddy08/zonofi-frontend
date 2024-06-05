@@ -13,31 +13,48 @@ import {
   InviteUserType,
   createBottomThreadOptions,
   getLeaveThreadActions,
+  Toast,
+  ModalWrapper,
+  ForwardThreadList,
+  ForwardItem,
 } from '@zonofi/zono-app';
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
   ChannelTeamMember,
   ChannelTypeEnum,
   RemoveThreadAction,
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  useAddChannelMemberMutation,
+  updateSelectedPrincipal,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
   useLazyGetChannelDetailsQuery,
+  useLazyGetChannelMembersSentInviteQuery,
   useLeaveChannelMutation,
   useRemoveChannelMemberMutation,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import MemberBottomSheetModal from './member-bottom-modal';
+import _, { isEmpty } from 'lodash';
+import { ThreadsStackNavProps } from '../../navigation';
 
-export const ThreadDetails: React.FC = () => {
+export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
+  navigation,
+}) => {
   const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
   const channel = useAppSelector(getCurrentChannel);
   const {
@@ -46,6 +63,7 @@ export const ThreadDetails: React.FC = () => {
     isActive,
     type,
     ownerId,
+    customerId,
   } = channel || {};
   const workSpaceId = useAppSelector(getWorkspaceId);
 
@@ -66,14 +84,14 @@ export const ThreadDetails: React.FC = () => {
     ChannelTeamMember | undefined
   >();
 
-  const navigation = useNavigation();
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
 
   const resetSelectedData = React.useCallback(() => {
     setCustomerSelected({} as ChannelCustomer);
     setMemberSelected({} as ChannelTeamMember);
   }, []);
-
+  const customerMemberRef = React.useRef<BottomSheetModal>(null);
+  const addmemberModalRef = React.useRef<BottomSheetModal>(null);
   const onBackdropPress = React.useCallback(() => {
     resetSelectedData();
     customerMemberRef.current?.close();
@@ -90,8 +108,39 @@ export const ThreadDetails: React.FC = () => {
     useChangeChannelMemberRoleMutation();
   const [archiveChannelThread, archiveChannelThreadResponse] =
     useUpdateThreadStateMutation();
-  const customerMemberRef = React.useRef<BottomSheetModal>(null);
+  const [fetchChannelMembers] = useLazyGetChannelMembersSentInviteQuery();
+  const [addChannelMembers, addChannleMembersResponse] =
+    useAddChannelMemberMutation();
 
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [initialSelectedIds, setInitialSelectedIds] = useState<string[]>([]);
+  const [memberList, setMemberList] = useState([]);
+  const [loading, setloading] = useState(false);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [selectedCustomer, setSelctedCustomer] = useState<
+    ChannelCustomer | undefined
+  >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
+
+  useEffect(() => {
+    if (!isEmpty(channel?.customers)) {
+      const foundCustomer = channel?.customers?.find(
+        (item) => item?.inviteId === channel?.customerId
+      );
+      if (foundCustomer) {
+        setSelctedCustomer(foundCustomer);
+      }
+    }
+  }, [channel]);
+
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+      })
+    );
+  };
   const threadTypes = [
     ChannelTypeEnum.THREAD,
     ChannelTypeEnum.ISSUETHREAD,
@@ -117,19 +166,25 @@ export const ThreadDetails: React.FC = () => {
   //Various api respnse success
   useEffect(() => {
     if (response.isSuccess) {
-      setChannelRole(response.data.channelRole);
+      setChannelRole(channel.channelRole);
     }
     if (leaveChannelResponse.isSuccess) {
       navigateToThreadScreen();
-    } else if (
+    }
+    if (
       removeChannelMemberResponse.isSuccess ||
       changeMemberCustomerRoleResponse.isSuccess
     ) {
       fetchChannelDetails();
       customerMemberRef.current?.close();
       resetSelectedData();
-    } else if (archiveChannelThreadResponse.isSuccess) {
+    }
+    if (archiveChannelThreadResponse.isSuccess) {
       navigation.goBack();
+    }
+    if (addChannleMembersResponse.isSuccess) {
+      // fetchChannelDetails();
+      addmemberModalRef.current?.close();
     }
   }, [
     response.isSuccess,
@@ -137,6 +192,7 @@ export const ThreadDetails: React.FC = () => {
     removeChannelMemberResponse.isSuccess,
     changeMemberCustomerRoleResponse.isSuccess,
     archiveChannelThreadResponse.isSuccess,
+    addChannleMembersResponse.isSuccess,
   ]);
 
   const handlePress = (
@@ -159,9 +215,9 @@ export const ThreadDetails: React.FC = () => {
   };
 
   // Creating customerObj and teamMemberObj using the reusable function
-  const customerObj = response.data?.customers
+  const customerObj = channel?.customers
     ? createContactDetailObj(
-        response.data.customers,
+        channel.customers,
         'companyName',
         'companyName',
         'name',
@@ -170,9 +226,9 @@ export const ThreadDetails: React.FC = () => {
       )
     : [];
 
-  const teamMemberObj = response.data?.teamMembers
+  const teamMemberObj = channel?.teamMembers
     ? createContactDetailObj(
-        response.data.teamMembers,
+        channel.teamMembers,
         'employeeName',
         'employeeName',
         'role',
@@ -180,6 +236,32 @@ export const ThreadDetails: React.FC = () => {
         'teamMember'
       )
     : [];
+
+  const addMembersApiCall = () => {
+    setloading(true);
+    fetchChannelMembers({
+      workspaceId: workSpaceId,
+      includePendingInvites: false,
+    }).then(({ data }) => {
+      if (!_.isEmpty(data)) {
+        const dataIds = new Set(data.map(({ id }) => id));
+        const matchingInviteIds = [];
+        channel?.teamMembers.forEach(({ inviteId }) => {
+          if (dataIds.has(inviteId)) {
+            matchingInviteIds.push(inviteId);
+          }
+        });
+        setloading(false);
+        setMemberList(data);
+        setInitialSelectedIds(matchingInviteIds);
+      }
+    });
+  };
+
+  const onAddMembers = () => {
+    addmemberModalRef.current?.present();
+    addMembersApiCall();
+  };
 
   // Contact details obj
   const ContactDetails = [
@@ -198,7 +280,7 @@ export const ThreadDetails: React.FC = () => {
       textColor: colors['lightTheme'].textFour,
       descText: Strings.ADD_MEMBERS,
       showRightIcon: false,
-      onPress: () => console.log('Pressed'),
+      onPress: () => onAddMembers(),
     },
     {
       leftIcon: (
@@ -225,21 +307,28 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.OrderIcon />,
       descText: Strings.ORDERS,
-      count: '30',
-      onPress: () => console.log('Orders Pressed'),
+      onPress: () => {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.ORDERS_SCREEN,
+        });
+      },
     },
     {
       leftIcon: <SVGS.InovoiceThread />,
       descText: Strings.INVOICES,
-      count: '30',
-      onPress: () => console.log('Invoices Pressed'),
+      onPress: () => {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_SCREEN,
+        });
+      },
     },
-    {
-      leftIcon: <SVGS.PaymentsThread />,
-      descText: Strings.PAYMENTS,
-      onPress: () => console.log('Payments Pressed'),
-      count: '30',
-    },
+    // {
+    //   leftIcon: <SVGS.PaymentsThread />,
+    //   descText: Strings.PAYMENTS,
+    //   onPress: () => console.log('Payments Pressed'),
+    // },
   ];
 
   // Media details obj
@@ -247,14 +336,14 @@ export const ThreadDetails: React.FC = () => {
     {
       leftIcon: <SVGS.MediaThread />,
       descText: Strings.MEDIA_LINKS_DOCS,
-      onPress: () => console.log('Media Pressed'),
-      count: '30',
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.MEDIA_SCREEN);
+      },
     },
     {
       leftIcon: <SVGS.StarThread />,
       descText: Strings.STARED_MESSAGES,
       onPress: () => console.log('Stared Pressed'),
-      count: '30',
     },
   ];
 
@@ -314,6 +403,7 @@ export const ThreadDetails: React.FC = () => {
       inviteId: inviteId,
       customerIds: [],
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      employeeName: memberSelected?.employeeName,
     };
     let updatedPayload: AddChannelMemberRequest;
     let role = isSalesRoleEnabled
@@ -365,6 +455,9 @@ export const ThreadDetails: React.FC = () => {
           ? [customerSelected?.inviteId]
           : [],
         inviteId: inviteId,
+        employeeName: hasValue(customerSelected)
+          ? customerSelected?.companyName
+          : memberSelected?.employeeName,
         sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       };
       removeChannelMember(payload);
@@ -463,9 +556,7 @@ export const ThreadDetails: React.FC = () => {
                 ]}
               >
                 {`${
-                  hasValue(response.data?.channelName)
-                    ? response.data?.channelName
-                    : ''
+                  hasValue(channel?.channelName) ? channel?.channelName : ''
                 } `}
               </Text>
               {`${Strings.THREAD}? `}
@@ -495,13 +586,54 @@ export const ThreadDetails: React.FC = () => {
                   globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].secondaryBlack },
                 ]}
-              >{`${response.data?.channelName}`}</Text>
+              >{`${channel?.channelName}`}</Text>
               {` ${Strings.THREAD}?`}
             </Text>
           )
         }
       />
     );
+  };
+
+  const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
+    return [
+      {
+        title: Strings.TEAM_MEMBERS,
+        data: memberList?.map(({ id, name }, index) => ({
+          id: id,
+          name: name || '-',
+          isFirst: index === 0,
+          isLast: index === memberList.length - 1,
+          disabled: initialSelectedIds.includes(id),
+        })),
+      },
+    ];
+  }, [memberList, initialSelectedIds]);
+
+  const onItemPress = (id: string) => {
+    if (selectedIds.includes(id)) {
+      const temp = selectedIds.filter((x) => x !== id);
+      setSelectedIds(temp);
+    } else {
+      const temp = [...selectedIds, id];
+      setSelectedIds(temp);
+    }
+  };
+
+  const onRightPress = () => {
+    const payload = {
+      channelId: channelId,
+      workspaceId: workSpaceId,
+      userId: userId,
+      customerIds: [],
+      members: selectedIds.map((id) => ({
+        id: id,
+        role: 'member',
+      })),
+      inviteId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+    };
+    addChannelMembers(payload);
   };
 
   return (
@@ -520,7 +652,7 @@ export const ThreadDetails: React.FC = () => {
         <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB20]}>
           <Avatar
             size={100}
-            title={response.data?.channelName}
+            title={channel?.channelName}
             labelStyles={[globalStyles.ttHovesDemiBold34]}
           />
           <Text
@@ -532,7 +664,7 @@ export const ThreadDetails: React.FC = () => {
               },
             ]}
           >
-            {response.data?.channelName}
+            {channel?.channelName}
           </Text>
           <Text
             style={[
@@ -544,12 +676,20 @@ export const ThreadDetails: React.FC = () => {
             ]}
           >
             {`${
-              response.data?.customers.length +
-              response.data?.teamMembers.length
-            } ${Strings.MEMBER}`}
+              selectedCustomer?.distributorCode
+                ? selectedCustomer?.distributorCode +
+                  ' ' +
+                  Strings.DOT_SEPERATOR_M +
+                  ' '
+                : ''
+            }${channel?.customers.length + channel?.teamMembers.length} ${
+              Strings.MEMBER
+            }`}
           </Text>
         </View>
-        <ThreadDetailSection items={TransactionDetailsObj} />
+        {type === ChannelTypeEnum.CUSTOMERTHREAD && (
+          <ThreadDetailSection items={TransactionDetailsObj} />
+        )}
         <ThreadDetailSection items={MediaDetailObj} />
         <ThreadDetailSection items={ContactDetails} />
         {isSalesRoleEnabled ? (
@@ -576,6 +716,42 @@ export const ThreadDetails: React.FC = () => {
           content={
             modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
           }
+        />
+        <ModalWrapper
+          ref={addmemberModalRef}
+          title={Strings.ADD_MEMBERS}
+          leftText={Strings.CLOSE}
+          rightText={Strings.ADD}
+          onLeftPress={() => {
+            setSelectedIds([]);
+            addmemberModalRef.current?.close();
+          }}
+          loading={addChannleMembersResponse.isLoading}
+          onSearchChangeText={() => {}}
+          onBackdropPress={() => addmemberModalRef.current?.close()}
+          onRightPress={() => onRightPress()}
+          content={
+            loading ? (
+              <ActivityIndicator
+                size={'large'}
+                color={colors['lightTheme'].secondaryTextBlack}
+                style={[globalStyles.mT20]}
+              />
+            ) : (
+              <ForwardThreadList
+                selectedIds={[...initialSelectedIds, ...selectedIds]}
+                onItemPress={onItemPress}
+                showSpace={list.length - 1}
+                list={list}
+              />
+            )
+          }
+        />
+        <Toast
+          position={{
+            top: 40,
+            bottom: 0,
+          }}
         />
       </ScrollView>
     </View>

@@ -9,6 +9,7 @@
   "HOME": "Home",
   "CART": "Cart",
   "MORE_OPTIONS": "More Options",
+  "MEDIA": "Media",
   "MEDIA_LINKS_DOCS": "Media, Links & Docs",
   "INVITE_MEMBERS_VIA_LINK": "Invite members via link",
   "CLICK_TO_COPY_THE_LINK": "Click to copy the link",
@@ -33,6 +34,7 @@
   "CHANNELS": "Channels",
   "TRACK_PO": "Track PO",
   "CLOSE": "Close",
+  "ADD": "Add",
   "SEARCH_ORDER_NO": "Search by Order Number",
   "SEARCH_RETURNS": "Search Returns",
   "SEARCH_PRODUCTS": "Search Products",
@@ -69,6 +71,7 @@
   "Due Date": "Due Date",
   "DOC_TYPE": "Doc Type",
   "DOC_NO": "Doc No:",
+  "DOCS": "Docs",
   "BAL": "BAL :",
   "DEBIT_AMOUNT": "Debit Amount",
   "ORDERED_DATE": "Ordered Date",
@@ -729,5 +732,6 @@
   "CONTACT_NAME": "Contact Name",
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
-  "THREAD_DETAILS":"Thread Details"
+  "THREAD_DETAILS": "Thread Details",
+  "TEAM_MEMBERS": "Team Members"
 }
