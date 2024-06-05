@@ -134,7 +134,7 @@ export const ProductsScreen: React.FC = () => {
     location.state?.selectedTab ?? 0
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const [categoryActionType, setCategoryActionType] = useState('');
+  const [categoryActionType, setCategoryActionType] = useState<string>('');
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
@@ -368,7 +368,6 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    setSelectedIds([]);
     setSelectedRows([]);
   }, [pageNo]);
 
@@ -975,6 +974,7 @@ export const ProductsScreen: React.FC = () => {
             zIndex: -1,
             flex: 1,
           }}
+          maxHeight={selectedIds?.length > 0 ? '81%' : '100%'}
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
@@ -1000,6 +1000,7 @@ export const ProductsScreen: React.FC = () => {
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
+                categoryActionType={categoryActionType}
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
                 onClickDisableEnable={onClickDisableEnable}
