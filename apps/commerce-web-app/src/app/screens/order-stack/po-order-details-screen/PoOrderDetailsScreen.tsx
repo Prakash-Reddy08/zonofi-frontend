@@ -1259,7 +1259,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                customerId: response?.data?.customerId,
                lines: [
                  {
-                   productVariantId: filteredData[0]?.productVariant?.id,
+                   productVariantId: filteredData[0]?.productVariantId,
                    quantity: filteredData[0]?.quantity?.toString(),
                  },
                ],
