@@ -151,14 +151,14 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
               <View style={[globalStyles.flexColumn, svgTopPadding]}>
-                <View>
+                <View style={[isLatest ? globalStyles.pT1 : globalStyles.pT4]}>
                   <SVGS.LatestOrder />
                 </View>
                 <View
                   style={[
                     {
                       position: 'absolute',
-                      bottom: -1,
+                      bottom: 0,
                       right: 0,
                       backgroundColor: colors['lightTheme'].white,
                       width: 18,
@@ -171,11 +171,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   {getOrderSvg(importSource?.text)}
                 </View>
               </View>
-              <View
-                style={[
-                  !isLatest && { position: 'absolute', top: -5, left: 50 },
-                ]}
-              >
+              <View style={[globalStyles.flex1]}>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
@@ -210,6 +206,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                         backgroundColor: !isEmpty(orderItem?.status)
                           ? orderStyle.backgroundColor
                           : 'tranparent',
+                        position: 'absolute',
+                        right: 0,
+                        bottom: 13,
                       },
                     ]}
                   >
