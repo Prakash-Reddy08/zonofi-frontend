@@ -13,13 +13,12 @@ import {
   createBottomThreadOptions,
   getLeaveThreadActions,
   Toast,
-  ForwardItem,
   generateContactDetails,
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
 } from '@zonofi/zono-app';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import {
   AddChannelMemberRequest,
@@ -154,7 +153,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   //Various api respnse success
   useEffect(() => {
     if (response.isSuccess) {
-      setChannelRole(channel.channelRole);
+      setChannelRole(channel?.channelRole);
     }
     if (leaveChannelResponse.isSuccess) {
       navigateToThreadScreen();
@@ -437,22 +436,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
   };
 
-  // ----- add members dynamic list -----
-  const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
-    return [
-      {
-        title: Strings.TEAM_MEMBERS,
-        data: memberList?.map(({ id, name }, index) => ({
-          id: id,
-          name: name || '-',
-          isFirst: index === 0,
-          isLast: index === memberList.length - 1,
-          disabled: initialSelectedIds.includes(id),
-        })),
-      },
-    ];
-  }, [memberList, initialSelectedIds]);
-
   // ----- add members modal selected members functionality -----
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
@@ -577,7 +560,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
           dataloading={loading}
-          list={list}
+          list={memberList}
           rightLoader={addChannleMembersResponse.isLoading}
           onItemPress={onItemPress}
           modalNum={modalNum}

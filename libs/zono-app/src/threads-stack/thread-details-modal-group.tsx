@@ -15,7 +15,11 @@ import { ModalWrapper } from '../common';
 import { Strings } from '../constants';
 import { ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { ForwardThreadList, RemoveThreadBottomSheet } from '../chat-stack';
+import {
+  ForwardItem,
+  ForwardThreadList,
+  RemoveThreadBottomSheet,
+} from '../chat-stack';
 import { ThreadDetailSection } from './thread-detail-section';
 
 interface ThreadDetailsModalGroupProps {
@@ -80,6 +84,8 @@ export const ThreadDetailsModalGroup = forwardRef(
       addmemberModalModalClose: () => addmemberModalRef?.current?.close(),
     }));
 
+    const [searchText, setSearchText] = React.useState('');
+
     const onBackdropPress = React.useCallback(() => {
       resetSelectedData();
       customerMemberRef.current?.close();
@@ -119,53 +125,53 @@ export const ThreadDetailsModalGroup = forwardRef(
       );
     };
 
-    // ----- Remove modal with functionality -----
-    const RemoveFromThread = () => {
-      const LeaveRemoveThread = () => {
-        return (
+    const LeaveRemoveThread = () => {
+      return (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular16,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {leaveType === RemoveThreadAction.MAIN
+            ? `${Strings.ARE_YOU_SURE} `
+            : `${Strings.REMOVE} `}
           <Text
             style={[
-              globalStyles.ttHovesRegular16,
-              { color: colors['lightTheme'].darkGrey },
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
             {leaveType === RemoveThreadAction.MAIN
-              ? `${Strings.ARE_YOU_SURE} `
-              : `${Strings.REMOVE} `}
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {leaveType === RemoveThreadAction.MAIN
-                ? `${
-                    hasValue(channel?.channelName) ? channel?.channelName : ''
-                  } `
-                : `${
-                    hasValue(customerSelected)
-                      ? customerSelected?.companyName
-                      : memberSelected?.employeeName
-                  }`}
-            </Text>
-            {leaveType === RemoveThreadAction.MAIN ? (
-              `${Strings.THREAD}? ${Strings.ACTION_UNDONE}`
-            ) : (
-              <>
-                {` ${Strings.FROM} `}
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >{`${channel?.channelName}`}</Text>
-                {` ${Strings.THREAD}?`}
-              </>
-            )}
+              ? `${
+                  hasValue(channel?.channelName) ? channel?.channelName : ''
+                } `
+              : `${
+                  hasValue(customerSelected)
+                    ? customerSelected?.companyName
+                    : memberSelected?.employeeName
+                }`}
           </Text>
-        );
-      };
+          {leaveType === RemoveThreadAction.MAIN ? (
+            `${Strings.THREAD}? ${Strings.ACTION_UNDONE}`
+          ) : (
+            <>
+              {` ${Strings.FROM} `}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >{`${channel?.channelName}`}</Text>
+              {` ${Strings.THREAD}?`}
+            </>
+          )}
+        </Text>
+      );
+    };
 
+    // ----- Remove modal with functionality -----
+    const RemoveFromThread = () => {
       return (
         <RemoveThreadBottomSheet
           title={
@@ -186,13 +192,39 @@ export const ThreadDetailsModalGroup = forwardRef(
       );
     };
 
+    const handleSearchChange = (text: React.SetStateAction<string>) => {
+      setSearchText(text);
+    };
+
+    const filteredList: { title: string; data: ForwardItem[] }[] =
+      React.useMemo(() => {
+        const filteredMembers = !!searchText
+          ? list.filter((member) =>
+              member.name.toLowerCase().includes(searchText.toLowerCase())
+            )
+          : list;
+
+        return [
+          {
+            title: Strings.TEAM_MEMBERS,
+            data: filteredMembers?.map(({ id, name }, index) => ({
+              id: id,
+              name: name || '-',
+              isFirst: index === 0,
+              isLast: index === filteredMembers.length - 1,
+              disabled: initialSelectedIds.includes(id),
+            })),
+          },
+        ];
+      }, [list, initialSelectedIds, searchText]);
+
     return (
       <>
         <MemberBottomSheetModal
           ref={customerMemberRef}
           snapPoints={
-            channel.channelRole === 'ADMIN' ||
-            channel.channelRole === 'CUSTOMERADMIN'
+            channel?.channelRole === 'ADMIN' ||
+            channel?.channelRole === 'CUSTOMERADMIN'
               ? memberSelected?.role === 'ADMIN' ||
                 memberSelected?.role === 'CUSTOMERADMIN'
                 ? snapPointscustomer
@@ -214,13 +246,17 @@ export const ThreadDetailsModalGroup = forwardRef(
           leftText={Strings.CLOSE}
           rightText={Strings.ADD}
           onLeftPress={() => {
+            setSearchText('');
             setSelectedIds([]);
             addmemberModalRef.current?.close();
           }}
           loading={rightLoader}
-          onSearchChangeText={() => {}}
+          onSearchChangeText={(text: string) => handleSearchChange(text)}
           onBackdropPress={onBackdropPress}
-          onRightPress={() => onRightPress()}
+          onRightPress={() => {
+            onRightPress(), setSearchText('');
+          }}
+          onCrossIconPress={() => setSearchText('')}
           content={
             dataloading ? (
               <ActivityIndicator
@@ -232,8 +268,8 @@ export const ThreadDetailsModalGroup = forwardRef(
               <ForwardThreadList
                 selectedIds={[...initialSelectedIds, ...selectedIds]}
                 onItemPress={onItemPress}
-                showSpace={list.length - 1}
-                list={list}
+                showSpace={filteredList.length - 1}
+                list={filteredList}
               />
             )
           }
