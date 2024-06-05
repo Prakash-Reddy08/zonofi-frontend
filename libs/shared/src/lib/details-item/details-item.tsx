@@ -18,6 +18,7 @@ interface HandleDiscountPayload {
 
 interface OrderLevelDiscountData {
   handleApplyDiscount: (payload: HandleDiscountPayload) => void;
+  enableDiscount: () => boolean;
 }
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
@@ -118,22 +119,23 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             >
               {value}
             </Text>
-            {heading?.includes('Scheme') && (
-              <button
-                style={{
-                  color: '#0067FF',
-                  ...theme.fontConfig.semiBold,
+            {heading?.includes('Scheme') &&
+              orderLevelDiscountData?.enableDiscount() && (
+                <button
+                  style={{
+                    color: '#0067FF',
+                    ...theme.fontConfig.semiBold,
 
-                  fontSize: 10,
-                }}
-                onClick={(e) => {
-                  handleClick(e);
-                  setDiscountPopupOpen(true);
-                }}
-              >
-                + add discount
-              </button>
-            )}
+                    fontSize: 10,
+                  }}
+                  onClick={(e) => {
+                    handleClick(e);
+                    setDiscountPopupOpen(true);
+                  }}
+                >
+                  + add discount
+                </button>
+              )}
             {discountPopupOpen && (
               <OrderLevelDiscount2
                 openDiscountPopup={discountPopupOpen}
