@@ -733,5 +733,8 @@
   "ADD_USER_SUCCESS_TEXT": "User added successfully!",
   "CLOSED_THREAD": "You have closed this thread. If you have any query on this topic, please feel free to reopen again.",
   "THREAD_DETAILS": "Thread Details",
-  "TEAM_MEMBERS": "Team Members"
+  "TEAM_MEMBERS": "Team Members",
+  "NO_IMAGE_FOUND": "No Image Found",
+  "NO_DOC_FOUND": "No Document Found",
+  "NETWORK_ERROR": "TypeError: Network request failed"
 }
