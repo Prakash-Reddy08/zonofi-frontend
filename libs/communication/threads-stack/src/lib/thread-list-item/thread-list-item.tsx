@@ -70,6 +70,7 @@ interface Member {
   role: string;
   roleType: string;
   self: boolean;
+  cursor: 'pointer' | 'text';
   onClick: () => void;
 }
 
@@ -90,7 +91,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const uuid = useAppSelector(getUserData)?.id;
-  const { firstName, inviteId } = useAppSelector(getUserData);
+  const userData = useAppSelector(getUserData);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -131,7 +132,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       channelId: channel.id,
       workspaceId: workspaceId,
       userId: uuid,
-      inviteId,
+      inviteId: userData?.inviteId,
       customerIds: [],
       members: teamMemberIds.map((id) => ({
         id: id,
@@ -148,7 +149,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       userId: uuid,
       memberIds: [teamMemberId],
       customerIds: [],
-      inviteId,
+      inviteId: userData?.inviteId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     };
     deleteTeamMember(removePayload);
@@ -400,7 +401,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           channelId: channel.id,
           workspaceId: workspaceId,
           userId: uuid,
-          inviteId,
+          inviteId: userData?.inviteId,
           customerIds: [],
           sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           members: [{ id, role: rest }],
@@ -561,6 +562,77 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     />
   );
 
+  const renderLeaveThreadData = (string: string, type: string) => {
+    return (
+      <div className="thread-list-item-container">
+        <div className="thread-list-item">
+          <div
+            style={{
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.displayFlex,
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              setOpenWarningModal(true);
+
+              if (selectedPrincipal.inviteId === channel?.customerId) {
+                setWarningModal({
+                  warningMsg: (
+                    <span
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: colors.gray.primary,
+                        paddingTop: 12,
+                      }}
+                    >
+                      {`Are you sure, you want to ${type}`}
+                      <span
+                        style={{
+                          color: '#1D1D22',
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        {channel?.channelName}
+                      </span>{' '}
+                      thread?
+                      <br />
+                      This action cannot be undone.
+                    </span>
+                  ),
+                  action: leaveFromThread,
+                });
+              } else {
+                userType === 'teamMember' &&
+                  onRemoveMember(teamMember?.inviteId);
+              }
+            }}
+          >
+            <img
+              src={
+                customer?.inviteId === channel?.customerId
+                  ? SHARED_SVGS.ArrowRight
+                  : SHARED_SVGS.Minus
+              }
+              alt=""
+              style={{ marginRight: 16, marginLeft: 10, height: 28 }}
+            />
+            <div
+              style={{
+                ...theme.fontConfig.medium,
+                color: 'rgb(213 64 27)',
+                marginTop: -4,
+              }}
+              className="comms-font-size-medium add-button-text"
+            >
+              {string}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const getListItem = (icon: any, text: string, action: () => void) => {
     return (
       <div className="thread-list-item" onClick={action}>
@@ -598,13 +670,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
-            cursor: 'pointer',
+            cursor: member?.cursor,
           }}
           onClick={() => {
-            member.onClick();
+            member?.onClick();
           }}
         >
-          <Avatar size="small" title={member.nameCode} id={channel?.id} />
+          <Avatar size="small" title={member?.nameCode} id={channel?.id} />
 
           <div style={{ ...globalStyles.flexColumn, marginLeft: 7 }}>
             <div
@@ -614,7 +686,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               member?.self
                 ? loggedInUser === 'distributor'
                   ? ' (You)'
-                  : `, ${firstName} (You)`
+                  : userType === 'seller' && loggedInUser === 'principal'
+                  ? ' (You)'
+                  : ''
                 : ''
             }`}</div>
             <div
@@ -723,7 +797,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       let payload: LeaveChannelRequest = {
         workspaceId: workspaceId,
         channelId: channel.id,
-        inviteId: inviteId || '',
+        inviteId: userData?.inviteId || '',
         sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       };
       if (loggedInUser === 'distributor') {
@@ -903,6 +977,30 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
           <div className="hr-line" />
+          {loggedInUser === 'principal' &&
+            getMemberItem({
+              name: userData?.firstName ?? '',
+              userType: 'seller',
+              role: 'seller',
+              roleType: userData?.role,
+              self: true,
+              cursor: 'text',
+              id: customer?.inviteId,
+              nameCode: userData?.firstName ?? 'NA',
+              onClick: () => {},
+            })}
+          {loggedInUser === 'distributor' &&
+            getMemberItem({
+              name: selectedPrincipal?.customerName ?? '',
+              userType: 'seller',
+              role: 'seller',
+              roleType: 'admin',
+              self: false,
+              cursor: 'text',
+              id: customer?.inviteId,
+              nameCode: selectedPrincipal?.customerName ?? 'NA',
+              onClick: () => {},
+            })}
           {channel?.customers?.map((customer) => (
             <>
               {getMemberItem({
@@ -914,6 +1012,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     ? 'Owner • Admin'
                     : 'Sales Person',
                 roleType: '',
+                cursor: 'text',
                 self: customer?.inviteId === channel?.customerId,
                 id: customer?.inviteId,
                 nameCode: customer?.companyName ?? 'NA',
@@ -935,6 +1034,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 roleType: member?.role ?? '',
                 self: false,
                 id: member?.inviteId,
+                cursor: 'pointer',
                 nameCode: member?.employeeName ?? 'NA',
                 onClick: () => {
                   setSelectedTeamMember(member);
@@ -946,79 +1046,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
-      <div className="thread-list-item-container">
-        <div className="thread-list-item">
-          <div
-            style={{
-              ...globalStyles.flexRowAlCenter,
-              ...globalStyles.displayFlex,
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              setOpenWarningModal(true);
+      {selectedPrincipal.inviteId === channel?.customerId &&
+        renderLeaveThreadData('Leave Thread', 'leave')}
 
-              if (
-                customer?.inviteId === channel?.customerId ||
-                (isTeamMemberThread &&
-                  threadCustomerId === teamMember?.inviteId)
-              ) {
-                setWarningModal({
-                  warningMsg: (
-                    <span
-                      style={{
-                        ...theme.fontConfig.regular,
-                        fontSize: 16,
-                        color: colors.gray.primary,
-                        paddingTop: 12,
-                      }}
-                    >
-                      Are you sure, you want to leave{' '}
-                      <span
-                        style={{
-                          color: '#1D1D22',
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        {channel?.channelName}
-                      </span>{' '}
-                      thread?
-                      <br />
-                      This action cannot be undone.
-                    </span>
-                  ),
-                  action: leaveFromThread,
-                });
-              } else {
-                userType === 'teamMember' &&
-                  onRemoveMember(teamMember?.inviteId);
-              }
-            }}
-          >
-            <img
-              src={
-                customer?.inviteId === channel?.customerId
-                  ? SHARED_SVGS.ArrowRight
-                  : SHARED_SVGS.Minus
-              }
-              alt=""
-              style={{ marginRight: 16, marginLeft: 10, height: 28 }}
-            />
-            <div
-              style={{
-                ...theme.fontConfig.medium,
-                color: 'rgb(213 64 27)',
-                marginTop: -4,
-              }}
-              className="comms-font-size-medium add-button-text"
-            >
-              {customer?.inviteId === channel?.customerId ||
-              (isTeamMemberThread && threadCustomerId === teamMember?.inviteId)
-                ? 'Leave Thread'
-                : 'Remove from Thread'}
-            </div>
-          </div>
-        </div>
-      </div>
+      {customer?.inviteId !== channel?.customerId &&
+        teamMember?.inviteId !== channel?.customerId &&
+        renderLeaveThreadData('Remove from Thread', 'remove')}
+
       <WarningModal
         open={openWarningModal}
         onClose={() => setOpenWarningModal(false)}
