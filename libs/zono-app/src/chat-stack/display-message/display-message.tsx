@@ -50,7 +50,7 @@ export const DisplayMessage: React.FC<Props> = ({
 
   const initialType = message.type;
 
-  const getModifiedMessage = React.useCallback( (): MessagePayload => {
+  const getModifiedMessage = React.useCallback((): MessagePayload => {
     let modifiedMessage = message;
     if (initialType === 'forward') {
       while (modifiedMessage?.data?.message) {
@@ -101,6 +101,9 @@ export const DisplayMessage: React.FC<Props> = ({
     }
   };
 
+  const onZoomImage = (url: string) => {
+    onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
+  };
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
@@ -220,6 +223,7 @@ export const DisplayMessage: React.FC<Props> = ({
         messageId={message._id}
         messageTimetoken={messageTimetoken}
         actions={actions}
+        onZoomImage={onZoomImage}
       />
     ),
     [MessageType.INVOICE]: (
@@ -237,6 +241,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        onZoomImage={onZoomImage}
       />
     ),
     nonEditableMedia: (
@@ -246,6 +251,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        onZoomImage={onZoomImage}
       />
     ),
 
