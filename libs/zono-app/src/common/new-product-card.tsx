@@ -186,8 +186,8 @@ export const NewProductCard: React.FC<Props> = ({
               ]}
             >
               {getFormattedAmount(
-                (productVariant?.PTR - productVariant?.price) / 100
-              ) || 0}
+                Math.abs((productVariant?.PTR - productVariant?.price) / 100
+              )) || 0}
             </Text>
           </View>
         </View>
