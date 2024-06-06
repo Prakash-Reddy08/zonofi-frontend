@@ -162,6 +162,7 @@ export const AddCustomerThreadModal = React.forwardRef(
     );
 
     React.useEffect(() => {
+
       if (createCustomerThreadRes.isSuccess && createCustomerThreadRes.data) {
         dispatch(
           showToast({
@@ -172,7 +173,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           })
         );
         onCloseModal();
-        const threadId = createCustomerThreadRes.data?.customerThread.id;
+        const threadId = createCustomerThreadRes.data?.[0]?.customerThread?.id;
         dispatch(updateCurrentChannel(threadId));
 
         navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);

@@ -123,7 +123,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
         <ListFilterChip
           listFilter={
             Object.fromEntries(
-              Object.entries(appliedFilters?.searchListInputItem).map(
+              Object.entries(appliedFilters?.searchListInputItem || {}).map(
                 ([key, { listInputItem }]) => [key, listInputItem]
               )
             ) as ListInputItem
