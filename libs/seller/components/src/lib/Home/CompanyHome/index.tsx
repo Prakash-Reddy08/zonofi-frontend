@@ -1,4 +1,4 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { NotificationTypeEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -25,6 +25,7 @@ import moment from 'moment';
 import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
+import { triggerToast } from '@zonofi/seller-design-system';
 
 const mockDataProducts = [
   {
@@ -196,6 +197,22 @@ export const CompanyHome: React.FC = () => {
         paddingBottom: 15,
       }}
     >
+      <button
+        onClick={() => {
+          triggerToast({
+            title: 'Channel Created!',
+            body: 'A new channel South Group with 7 customers has been created in the WhatsApp folder.',
+            orderId: '',
+            inviteId: '',
+            notificationType: NotificationTypeEnum.WAPPGROUPSYNCED,
+            channelId: '',
+            poFileId: '',
+            orderType: '',
+          });
+        }}
+      >
+        Heloo
+      </button>
       <TopHeader scrollPosition={scrollPosition} />
       <Animated.ScrollView
         onScroll={Animated.event(
