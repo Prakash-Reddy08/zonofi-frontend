@@ -10,6 +10,7 @@ import { colors } from '../colors/colors';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { DiscountType } from '@zonofi/seller-rtk-store';
 import { OrderLevelDiscount2 } from './order-level-discount-2';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -78,6 +79,11 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
+
+  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+    'order_write',
+    'sales_order_write',
+  ]);
   return (
     <>
       <View
@@ -120,7 +126,8 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               {value}
             </Text>
             {heading?.includes('Scheme') &&
-              orderLevelDiscountData?.enableDiscount() && (
+              orderLevelDiscountData?.enableDiscount() &&
+              isUserAllowedToEditDiscount && (
                 <button
                   style={{
                     color: '#0067FF',

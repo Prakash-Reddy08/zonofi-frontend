@@ -16,6 +16,7 @@ interface Props {
   latestTimeToken: string;
   fname: string;
   isForwarded?: boolean;
+  onZoomImage: (url: string) => void;
 }
 
 export const MediaMessage: React.FC<Props> = ({
@@ -25,6 +26,7 @@ export const MediaMessage: React.FC<Props> = ({
   latestTimeToken,
   fname,
   isForwarded,
+  onZoomImage,
 }) => {
   const firstMedia = media?.[0];
   const name = firstMedia?.name;
@@ -86,12 +88,19 @@ export const MediaMessage: React.FC<Props> = ({
             )}
         </TouchableOpacity>
         {firstMedia?.cntType.startsWith('image') ? (
-          <Image
-            source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
-            width={ACTUAL_WIDTH * 0.6}
-            height={ACTUAL_HEIGHT * 0.2}
-            style={[isOwn && globalStyles.borderRdTop16]}
-          />
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {
+              onZoomImage(firstMedia?.path || firstMedia?.cUrl);
+            }}
+          >
+            <Image
+              source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
+              width={ACTUAL_WIDTH * 0.6}
+              height={ACTUAL_HEIGHT * 0.2}
+              style={[isOwn && globalStyles.borderRdTop16]}
+            />
+          </TouchableOpacity>
         ) : (
           <View
             style={[

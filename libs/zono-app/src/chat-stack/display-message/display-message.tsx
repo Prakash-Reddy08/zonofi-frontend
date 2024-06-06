@@ -101,6 +101,9 @@ export const DisplayMessage: React.FC<Props> = ({
     }
   };
 
+  const onZoomImage = (url: string) => {
+    onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
+  };
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
@@ -228,6 +231,7 @@ export const DisplayMessage: React.FC<Props> = ({
         messageTimetoken={messageTimetoken}
         actions={actions}
         isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
     [MessageType.INVOICE]: (
@@ -247,6 +251,7 @@ export const DisplayMessage: React.FC<Props> = ({
         latestTimeToken={messageTimetoken}
         fname={fname}
         isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
     nonEditableMedia: (
@@ -257,6 +262,7 @@ export const DisplayMessage: React.FC<Props> = ({
         latestTimeToken={messageTimetoken}
         fname={fname}
         isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
 

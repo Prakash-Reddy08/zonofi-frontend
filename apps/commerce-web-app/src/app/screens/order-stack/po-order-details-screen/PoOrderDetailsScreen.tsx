@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   OrderStatusEnum,
   CustomSvg,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
   TableKey,
@@ -197,13 +198,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
    const isUserPermittedToWrite = useGetIsUserPermitted(['order_write']);
 
    const isEditable = useMemo(() => {
-     if (
-       [
-         OrderStatusEnum.ADDING_ITEMS,
-         'Submitted',
-         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-       ].includes(response?.data?.orderState)
-     ) {
+     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
        if (['distributor'].includes(loggedInUserType)) {
          return isUserPermittedToWrite;
        } else if (['sales'].includes(loggedInUserType)) {
@@ -220,13 +215,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
    ]);
 
    const showAcknowledgeBtn = useMemo(() => {
-     if (
-       [
-         OrderStatusEnum.ADDING_ITEMS,
-         'Submitted',
-         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-       ].includes(response?.data?.orderState)
-     ) {
+     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
        if (['distributor'].includes(loggedInUserType)) {
          return isUserPermittedToWrite;
        } else if (['sales'].includes(loggedInUserType)) {

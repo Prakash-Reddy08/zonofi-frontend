@@ -64,6 +64,7 @@ import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
 import { ReactComponent as FileBlue } from './file-blue.svg';
 import { ReactComponent as ReplaceIcon } from './replace.svg';
+import { ReactComponent as AirplaneOutline} from './airplane-outline.svg'
 import { Environment } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
@@ -86,6 +87,7 @@ const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
   Airplane,
+  AirplaneOutline,
   InfoIcon,
   InfoIconReverse,
   MemberIcon,

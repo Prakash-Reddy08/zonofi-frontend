@@ -119,18 +119,23 @@ export const AddCustomerThreadModal = React.forwardRef(
       }));
     };
 
-    const onPressAddCustomer = () => {
+    const onPressAddCustomer = React.useCallback(() => {
       createCustomerThread({
-        phone: '091' + newCustomerInfo.mobile,
-        isActive: true,
-        senderWorkspaceId: workSpaceId,
-        customerDetails: {
-          name: newCustomerInfo.contactName,
-          companyName: newCustomerInfo.firmName,
-          distributorCode: newCustomerInfo.customerCode,
-        },
+        workspaceId: workSpaceId,
+        body: [
+          {
+            phone: '091' + newCustomerInfo.mobile,
+            isActive: true,
+            senderWorkspaceId: workSpaceId,
+            customerDetails: {
+              name: newCustomerInfo.contactName,
+              companyName: newCustomerInfo.firmName,
+              distributorCode: newCustomerInfo.customerCode,
+            },
+          },
+        ],
       });
-    };
+    }, [newCustomerInfo, workSpaceId]);
 
     const actions = React.useMemo(
       () => [
@@ -153,7 +158,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           isDisabled: createCustomerThreadRes.isLoading || isAnyFieldInValid,
         },
       ],
-      [createCustomerThreadRes, isAnyFieldInValid]
+      [createCustomerThreadRes, isAnyFieldInValid, onPressAddCustomer]
     );
 
     React.useEffect(() => {

@@ -35,6 +35,7 @@ interface PaymentRequestCardProps {
   messageTimetoken: string;
   actions?: MessageAction;
   isForwarded?: boolean;
+  onZoomImage: (url: string) => void;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -49,6 +50,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   messageTimetoken,
   actions = {},
   isForwarded,
+  onZoomImage,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -76,6 +78,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
 
+  //actions
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'confirmPayment':
@@ -130,6 +133,12 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     setWarningModal(false);
   };
 
+  const onImageZoomHander = () => {
+    if (variant === 'sendPaymentRequest') {
+      onZoomImage(cardData?.image);
+    }
+  };
+
   const cardData = MessageCard(data, media)[variant];
 
   const imageDimension = {
@@ -166,16 +175,18 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <Image
-        source={{ uri: cardData?.image }}
-        style={[
-          imageDimension,
-          !cardData?.header && globalStyles.borderRdTop16,
-          variant === 'sendPaymentRequest' && {
-            height: ACTUAL_HEIGHT * 0.7,
-          },
-        ]}
-      />
+      <TouchableOpacity activeOpacity={1} onPress={onImageZoomHander}>
+        <Image
+          source={{ uri: cardData?.image }}
+          style={[
+            imageDimension,
+            !cardData?.header && globalStyles.borderRdTop16,
+            variant === 'sendPaymentRequest' && {
+              height: ACTUAL_HEIGHT * 0.7,
+            },
+          ]}
+        />
+      </TouchableOpacity>
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[
