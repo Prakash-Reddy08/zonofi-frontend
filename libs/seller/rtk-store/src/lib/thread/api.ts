@@ -109,9 +109,9 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `customer/create/sellerThread`,
+          url: `customers/${arg.workspaceId}?doCreateCustomerThread=true`,
           method: 'POST',
-          body: arg,
+          body: arg.body,
         };
       },
     }),
@@ -127,7 +127,7 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data: thread } = response;
-            const { id, channelName,  channelType } = thread;
+            const { id, channelName, channelType } = thread;
             const type =
               channelType === 'C'
                 ? ChannelTypeEnum.CUSTOMERTHREAD

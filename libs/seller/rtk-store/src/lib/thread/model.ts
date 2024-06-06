@@ -169,7 +169,7 @@ interface ShippingAddress {
   shippingAddress2: string;
 }
 
-export interface CreateCustomerThreadRequest {
+interface CreateCustomerThreadBody {
   phone: string;
   senderWorkspaceId: string;
   isActive: boolean;
@@ -178,6 +178,10 @@ export interface CreateCustomerThreadRequest {
     companyName: string;
     distributorCode: string;
   };
+}
+export interface CreateCustomerThreadRequest {
+  workspaceId: string;
+  body: CreateCustomerThreadBody[];
 }
 
 export interface CreateThread {
