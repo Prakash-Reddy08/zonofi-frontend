@@ -104,7 +104,7 @@ export const threadApi = Api.injectEndpoints({
       },
     }),
     createCustomerThread: builder.mutation<
-      CreateCustomerThreadResonse,
+      CreateCustomerThreadResonse[],
       CreateCustomerThreadRequest
     >({
       query(arg) {
@@ -127,7 +127,7 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data: thread } = response;
-            const { id, channelName, channelType } = thread;
+            const { id, channelName, channelType, customerId } = thread;
             const type =
               channelType === 'C'
                 ? ChannelTypeEnum.CUSTOMERTHREAD
@@ -140,6 +140,7 @@ export const threadApi = Api.injectEndpoints({
                   type,
                   latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
+                  customerId: customerId || undefined,
                 },
               })
             );
