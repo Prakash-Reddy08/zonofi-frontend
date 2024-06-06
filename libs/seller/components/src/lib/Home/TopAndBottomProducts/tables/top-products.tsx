@@ -50,9 +50,9 @@ export const TopProducts: React.FC<{
       return {
         name: item?.productname,
         qty: item?.quantity,
-        minPrice: getFormattedAmount(Number(item?.minimumprice)),
-        maxPrice: getFormattedAmount(Number(item?.maximumprice)),
-        asp: item?.asp,
+        minPrice: getFormattedAmount(Number(item?.minimumprice) / 100),
+        maxPrice: getFormattedAmount(Number(item?.maximumprice) / 100),
+        asp: getFormattedAmount(Number(item?.asp) / 100),
         // sales: '',
       };
     });
