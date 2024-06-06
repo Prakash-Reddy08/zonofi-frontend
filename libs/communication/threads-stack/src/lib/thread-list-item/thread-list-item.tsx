@@ -575,37 +575,38 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             onClick={() => {
               setOpenWarningModal(true);
 
-              if (selectedPrincipal.inviteId === channel?.customerId) {
-                setWarningModal({
-                  warningMsg: (
+              setWarningModal({
+                warningMsg: (
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 16,
+                      color: colors.gray.primary,
+                      paddingTop: 12,
+                    }}
+                  >
+                    {`Are you sure, you want to ${type}`}
                     <span
                       style={{
-                        ...theme.fontConfig.regular,
-                        fontSize: 16,
-                        color: colors.gray.primary,
-                        paddingTop: 12,
+                        color: '#1D1D22',
+                        ...theme.fontConfig.semiBold,
                       }}
                     >
-                      {`Are you sure, you want to ${type}`}
-                      <span
-                        style={{
-                          color: '#1D1D22',
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        {channel?.channelName}
-                      </span>{' '}
-                      thread?
-                      <br />
-                      This action cannot be undone.
-                    </span>
-                  ),
-                  action: leaveFromThread,
-                });
-              } else {
-                userType === 'teamMember' &&
-                  onRemoveMember(teamMember?.inviteId);
-              }
+                      {channel?.channelName}
+                    </span>{' '}
+                    thread?
+                    <br />
+                    This action cannot be undone.
+                  </span>
+                ),
+                action: () => {
+                  if (selectedPrincipal.inviteId === channel?.customerId) {
+                    leaveFromThread();
+                  } else if (userType === 'teamMember') {
+                    onRemoveMember(teamMember?.inviteId);
+                  }
+                },
+              });
             }}
           >
             <img
