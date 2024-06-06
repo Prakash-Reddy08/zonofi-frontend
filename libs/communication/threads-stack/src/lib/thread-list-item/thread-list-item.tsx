@@ -562,7 +562,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     />
   );
 
-  const renderLeaveThreadData = (string: string, type: string) => {
+  const renderLeaveThreadData = (
+    string: string,
+    type: string,
+    actionType: string
+  ) => {
     return (
       <div className="thread-list-item-container">
         <div className="thread-list-item">
@@ -585,7 +589,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                       paddingTop: 12,
                     }}
                   >
-                    {`Are you sure, you want to ${type}`}
+                    {`Are you sure, you want to ${type} `}
                     <span
                       style={{
                         color: '#1D1D22',
@@ -600,9 +604,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   </span>
                 ),
                 action: () => {
-                  if (selectedPrincipal.inviteId === channel?.customerId) {
+                  if (actionType === 'self') {
                     leaveFromThread();
-                  } else if (userType === 'teamMember') {
+                  } else {
                     onRemoveMember(teamMember?.inviteId);
                   }
                 },
@@ -797,15 +801,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     if (channel?.teamMembers?.map((x) => x?.role)?.includes('ADMIN')) {
       let payload: LeaveChannelRequest = {
         workspaceId: workspaceId,
-        channelId: channel.id,
+        channelId: channel?.id || '',
         inviteId: userData?.inviteId || '',
         sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       };
+
       if (loggedInUser === 'distributor') {
         payload = {
           ...payload,
           principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          inviteId: selectedPrincipal?.inviteId || '',
+          inviteId: selectedPrincipal?.inviteId || channel?.customerId || '',
         };
       }
       leaveThread(payload);
@@ -978,7 +983,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </div>
           </div>
           <div className="hr-line" />
-          {loggedInUser === 'principal' &&
+          {/* {loggedInUser === 'principal' &&
             getMemberItem({
               name: userData?.firstName ?? '',
               userType: 'seller',
@@ -1001,7 +1006,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               id: customer?.inviteId,
               nameCode: selectedPrincipal?.customerName ?? 'NA',
               onClick: () => {},
-            })}
+            })} */}
           {channel?.customers?.map((customer) => (
             <>
               {getMemberItem({
@@ -1047,12 +1052,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
         </div>
       )}
-      {selectedPrincipal.inviteId === channel?.customerId &&
-        renderLeaveThreadData('Leave Thread', 'leave')}
 
       {customer?.inviteId !== channel?.customerId &&
-        teamMember?.inviteId !== channel?.customerId &&
-        renderLeaveThreadData('Remove from Thread', 'remove')}
+      teamMember?.inviteId !== channel?.customerId
+        ? renderLeaveThreadData('Remove from Thread', 'remove', 'member')
+        : renderLeaveThreadData('Leave Thread', 'leave', 'self')}
 
       <WarningModal
         open={openWarningModal}
