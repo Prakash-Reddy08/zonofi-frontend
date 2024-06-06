@@ -208,6 +208,7 @@ import RemoveThread from './remove_thread.svg';
 import SmallInfoIcon from './view_info_small.svg';
 import RemoveAsAdmin from './remove_as_admin.svg';
 import LeaveThread from './leave-thread.svg';
+import Pencil from './pencil.svg';
 import TextFile from './file-type/text_file.svg';
 import PdfFile from './file-type/pdf_file.svg';
 import UnknownFile from './file-type/unknown_file.svg';
@@ -415,6 +416,7 @@ export const SVGS = {
   RemoveAsAdmin: RemoveAsAdmin,
   LeaveThread: LeaveThread,
   ForwardGray: ForwardGray,
+  Pencil: Pencil,
   TextFile: TextFile,
   PdfFile: PdfFile,
   UnknownFile: UnknownFile,

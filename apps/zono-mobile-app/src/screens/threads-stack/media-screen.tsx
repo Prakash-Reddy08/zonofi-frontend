@@ -2,6 +2,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 import {
   DownloadItem,
+  EmptyStateView,
+  ImageZoomModal,
   SVGS,
   Strings,
   ThreadDetailItemProps,
@@ -21,6 +23,7 @@ import React from 'react';
 import { camelCase, startCase } from 'lodash';
 import { ImageType } from '@zonofi/pubnub-common';
 import { MediaList } from './media-list';
+import Icon from 'react-native-easy-icon';
 
 const getDocType = (type: string) => {
   switch (type) {
@@ -54,20 +57,23 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
 }) => {
   const [fetchMedia, responseMedia] = useLazyGetSignedUrlListQuery();
   const channel = useAppSelector(getCurrentChannel);
-  const {
-    channelName,
-    customers = [],
-    teamMembers = [],
-    id: channelId,
-    type,
-    isActive,
-  } = channel || {};
-
+  const { channelName, id: channelId } = channel || {};
+  const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
+  const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
+  };
+
+  const onCloseZoomModal = () => {
+    setIsZoomModelOpen(false);
+  };
+
+  const onZoomImage = (url: string) => {
+    setSelectedImageUrl(url);
+    setIsZoomModelOpen(true);
   };
 
   const tabBarData = [
@@ -155,12 +161,32 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         <MediaList
           key={1}
           media={mediaData}
+          onZoomImage={onZoomImage}
           isLoading={responseMedia.isFetching || responseMedia.isLoading}
         />
         <ScrollView>
-          <ThreadDetailSection items={docsList} key={2} />
+          {docsList?.length ? (
+            <ThreadDetailSection items={docsList} key={2} />
+          ) : (
+            <EmptyStateView
+              headerText={Strings.NO_DOC_FOUND}
+              icon={
+                <Icon
+                  name={'file-document-multiple'}
+                  type={'material-community'}
+                  size={32}
+                  color={colors['lightTheme'].black}
+                />
+              }
+            />
+          )}
         </ScrollView>
       </PagerView>
+      <ImageZoomModal
+        isOpen={isZoomModalOpen}
+        onClose={onCloseZoomModal}
+        url={selectedImageUrl}
+      />
     </View>
   );
 };

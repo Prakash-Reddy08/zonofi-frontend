@@ -33,6 +33,7 @@ interface PaymentRequestCardProps {
   messageId: string;
   messageTimetoken: string;
   actions?: MessageAction;
+  onZoomImage: (url: string) => void;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -46,6 +47,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   messageId,
   messageTimetoken,
   actions = {},
+  onZoomImage,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -73,6 +75,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
 
+  //actions
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'confirmPayment':
@@ -127,6 +130,12 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     setWarningModal(false);
   };
 
+  const onImageZoomHander = () => {
+    if (variant === 'sendPaymentRequest') {
+      onZoomImage(cardData?.image);
+    }
+  };
+
   const cardData = MessageCard(data, media)[variant];
 
   const imageDimension = {
@@ -162,16 +171,18 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <Image
-        source={{ uri: cardData?.image }}
-        style={[
-          imageDimension,
-          !cardData?.header && globalStyles.borderRdTop16,
-          variant === 'sendPaymentRequest' && {
-            height: ACTUAL_HEIGHT * 0.7,
-          },
-        ]}
-      />
+      <TouchableOpacity activeOpacity={1} onPress={onImageZoomHander}>
+        <Image
+          source={{ uri: cardData?.image }}
+          style={[
+            imageDimension,
+            !cardData?.header && globalStyles.borderRdTop16,
+            variant === 'sendPaymentRequest' && {
+              height: ACTUAL_HEIGHT * 0.7,
+            },
+          ]}
+        />
+      </TouchableOpacity>
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[
@@ -263,17 +274,17 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             Note: {data?.note}
           </Text>
         )}
-      <Text
-        style={[
-          globalStyles.ttHovesRegular14,
-          globalStyles.mB4,
-          {
-            color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
-          },
-        ]}
-      >
-        {displayDateTime(messageTimetoken || '0', 'time')}
-      </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            globalStyles.mB4,
+            {
+              color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
+            },
+          ]}
+        >
+          {displayDateTime(messageTimetoken || '0', 'time')}
+        </Text>
       </View>
       {cardData?.buttons?.length !== 0 && (
         <View style={styles.buttonContainer}>

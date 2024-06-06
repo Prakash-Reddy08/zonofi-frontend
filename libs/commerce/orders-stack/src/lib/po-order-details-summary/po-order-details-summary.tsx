@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext, DetailsItem, OrderStatusEnum } from '@zonofi/shared';
 import { Text, View } from 'react-native';
-import { PoDetailsSummaryData } from '@zonofi/seller-rtk-store';
+import { DiscountType, PoDetailsSummaryData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isFinite } from 'lodash';
 import { DetailsSummaryWrapper, OrderTypeTag } from '@zonofi/commerce-common';
@@ -10,6 +10,7 @@ import { getFormattedAmount } from '@zonofi/common';
 export interface PoOrderDetailsSummaryProps {
   summary: PoDetailsSummaryData;
   onDownload?: () => void;
+  handleApplyDiscount?: (data: HandleDiscountPayload) => void;
 }
 
 interface SummaryItem {
@@ -21,9 +22,15 @@ interface SummaryItem {
   bold?: boolean;
 }
 
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
+}
+
 export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
   summary,
   onDownload,
+  handleApplyDiscount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -186,6 +193,24 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             headingFont={theme.fontConfig.bold}
             underline={item.underline}
             textColor={item.color}
+            orderLevelDiscountData={{
+              enableDiscount: () => {
+                if (
+                  summary?.orderStatus &&
+                  [
+                    OrderStatusEnum.ADDING_ITEMS,
+                    'Submitted',
+                    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                  ].includes(summary?.orderStatus)
+                ) {
+                  return true;
+                } else {
+                  return false;
+                }
+              },
+              handleApplyDiscount: (payload: HandleDiscountPayload) =>
+                handleApplyDiscount && handleApplyDiscount(payload),
+            }}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
           />
         )}

@@ -1,28 +1,33 @@
 import { ImageType } from '@zonofi/pubnub-common';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import {
-    ACTUAL_HEIGHT,
-    ACTUAL_WIDTH,
-    EmptyStateView,
-    SVGS,
-    globalStyles,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  EmptyStateView,
+  SVGS,
+  Strings,
+  colors,
+  globalStyles,
 } from '@zonofi/zono-app';
 import {
-    ActivityIndicator,
-    FlatList,
-    Image,
-    TouchableOpacity
+  ActivityIndicator,
+  FlatList,
+  Image,
+  TouchableOpacity,
 } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 interface MediaListProps {
   media: SignedUrlResponse[];
   isLoading: boolean;
+  onZoomImage: (url: string) => void;
 }
 
-
-export const MediaList: React.FC<MediaListProps> = ({ media, isLoading }) => {
-  const imagesType = Object.values(ImageType);
-  console.log('images Type => ', imagesType);
+export const MediaList: React.FC<MediaListProps> = ({
+  media,
+  isLoading,
+  onZoomImage,
+}) => {
   return (
     <FlatList
       data={media}
@@ -32,7 +37,11 @@ export const MediaList: React.FC<MediaListProps> = ({ media, isLoading }) => {
       style={[globalStyles.gap2]}
       renderItem={({ item }) => {
         return (
-          <TouchableOpacity onPress={() => {}}>
+          <TouchableOpacity
+            onPress={() => {
+              if (item.file) onZoomImage(item.file);
+            }}
+          >
             <Image
               source={{ uri: item.file }}
               style={[
@@ -52,8 +61,15 @@ export const MediaList: React.FC<MediaListProps> = ({ media, isLoading }) => {
           <ActivityIndicator />
         ) : (
           <EmptyStateView
-            headerText="No Image Found"
-            icon={<SVGS.NoProduct />}
+            headerText={Strings.NO_IMAGE_FOUND}
+            icon={
+              <Icon
+                name={'images'}
+                type={'entypo'}
+                size={32}
+                color={colors['lightTheme'].black}
+              />
+            }
           />
         )
       }

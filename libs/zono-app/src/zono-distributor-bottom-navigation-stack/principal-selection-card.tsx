@@ -19,7 +19,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -118,7 +118,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   }, []);
 
   return (
-    <View
+    <TouchableOpacity
+      onPress={() => onSelectPrincipal(item)}
       style={[
         globalStyles.borderRd16,
         globalStyles.pH16,
@@ -140,14 +141,15 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
         ]}
       >
-        <View style={[globalStyles.gap4]}>
+        <View style={[globalStyles.gap4, { width: ACTUAL_WIDTH * 0.6 }]}>
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].primaryTextBlack },
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+              },
             ]}
           >
-            {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
           {customerCode && (
@@ -335,6 +337,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };

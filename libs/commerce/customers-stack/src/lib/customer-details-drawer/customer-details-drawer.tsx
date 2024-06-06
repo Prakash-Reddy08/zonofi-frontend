@@ -122,6 +122,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       setCustomerDetails({
         customerCode: data?.distributorCode,
         phoneNumber: data?.invite?.phone,
+        phoneNumber2: data?.invite?.phone2,
         telephone: data?.telephone,
         emailId: data?.email,
         gstNumber: data?.gstin,

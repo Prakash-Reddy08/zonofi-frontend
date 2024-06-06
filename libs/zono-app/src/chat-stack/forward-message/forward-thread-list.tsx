@@ -157,14 +157,7 @@ export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
           }}
           showsVerticalScrollIndicator={false}
         />
-        {showSpace === list.length - 1 && (
-          <View
-            style={[
-              globalStyles.height25,
-              { backgroundColor: colors['lightTheme'].cloudedPearl },
-            ]}
-          />
-        )}
+        {showSpace === list.length - 1 && <View style={[globalStyles.pB20]} />}
       </Animated.View>
     );
   }

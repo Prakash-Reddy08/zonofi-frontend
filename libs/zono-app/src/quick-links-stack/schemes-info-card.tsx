@@ -89,7 +89,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 size={14}
                 style={[
                   { color: colors['lightTheme'].checkGreen },
-                  globalStyles.mH4,
+                  globalStyles.mH8,
                 ]}
               />
             ) : (
@@ -97,7 +97,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 type="entypo"
                 name="back-in-time"
                 size={14}
-                style={[{ color: colors['lightTheme'].danger }]}
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.mH8,
+                ]}
               />
             )}
             <PromotionTag

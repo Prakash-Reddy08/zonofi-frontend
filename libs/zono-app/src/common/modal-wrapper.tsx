@@ -29,6 +29,7 @@ interface ModalWrapperProps {
   selectedThreads?: string;
   onActionPress?: () => void;
   loading?: boolean;
+  onCrossIconPress?: () => void;
 }
 
 export const ModalWrapper = forwardRef(
@@ -45,6 +46,7 @@ export const ModalWrapper = forwardRef(
       selectedThreads = '',
       onActionPress,
       loading = false,
+      onCrossIconPress,
     } = props;
     const { width } = useWindowDimensions();
     const snapPoints = React.useMemo(() => ['100%'], []);
@@ -160,10 +162,14 @@ export const ModalWrapper = forwardRef(
               onChangeText={onSearchChangeText}
               showSearchIcon
               hideCancel
+              onCrossIconPress={onCrossIconPress}
             />
           </View>
           <Divider style={[globalStyles.dividerGray]} />
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[globalStyles.flex1]}
+          >
             {content}
           </ScrollView>
         </BottomSheetView>

@@ -15,6 +15,7 @@ import {
   SHARED_SVGS,
   MultiToastType,
   MultiToast,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
   getSelectedFilterIds,
@@ -55,6 +56,7 @@ import {
   useGetCustomerInvoicesMutation,
   useGetLoggedInUserType,
   DiscountType,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -92,6 +94,11 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
+}
 
 const getFilteredObj = (line: LineData): EditLineData => ({
   sequence: line?.sequence,
@@ -380,22 +387,22 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   const showAcknowledgeBtn =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(
+      orderDetailsSummary?.status as OrderStatusEnum
+    );
 
   const isEditable =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(
+      orderDetailsSummary?.status as OrderStatusEnum
+    );
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -1269,6 +1276,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [editOrderResponse]);
 
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1347,6 +1356,24 @@ export const OrderDetailsScreen: React.FC = () => {
         isCfaView={loggedInUserType === 'cfa'}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
+        handleApplyDiscount={(payload: HandleDiscountPayload) => {
+          editOrder({
+            workspaceId:
+              selectedPrincipalAccount?.principalWorkspaceId || workspaceId,
+            body: {
+              customerId: customerId,
+              lines: [
+                {
+                  productVariantId: filteredData[0]?.productVariant?.id,
+                  quantity: filteredData[0]?.quantity?.toString(),
+                },
+              ],
+              discount: payload.discount,
+              discountType: payload.discountType,
+              orderId: filteredData[0]?.orderId?.toString(),
+            },
+          });
+        }}
       />
       <LinearGradientCard
         cardStyle={{
