@@ -197,22 +197,6 @@ export const CompanyHome: React.FC = () => {
         paddingBottom: 15,
       }}
     >
-      <button
-        onClick={() => {
-          triggerToast({
-            title: 'Channel Created!',
-            body: 'A new channel South Group with 7 customers has been created in the WhatsApp folder.',
-            orderId: '',
-            inviteId: '',
-            notificationType: NotificationTypeEnum.WAPPGROUPSYNCED,
-            channelId: '',
-            poFileId: '',
-            orderType: '',
-          });
-        }}
-      >
-        Heloo
-      </button>
       <TopHeader scrollPosition={scrollPosition} />
       <Animated.ScrollView
         onScroll={Animated.event(
