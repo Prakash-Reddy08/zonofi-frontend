@@ -258,6 +258,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setActiveInputType={setActiveInputType}
         setActiveRowInput={setActiveRowInput}
         keyboardHandler={handleKeyPress}
+        status={data?.status}
       />
     ),
     orderData: (

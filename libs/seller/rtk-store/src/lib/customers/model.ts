@@ -786,6 +786,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   customerCode: string;
   phoneNumber: string;
+  phoneNumber2: string;
   emailId: string;
   gstNumber: string;
   cstNumber: string;

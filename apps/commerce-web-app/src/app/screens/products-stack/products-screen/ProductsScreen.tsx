@@ -58,7 +58,10 @@ import {
   ProductCategoryMap,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -876,6 +879,10 @@ export const ProductsScreen: React.FC = () => {
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
+  
+  const isUserPermittedToCreateProducts = useGetIsUserPermitted([
+    'product_write',
+  ]);
 
   return (
     <>
@@ -959,7 +966,9 @@ export const ProductsScreen: React.FC = () => {
               }}
               iconViewColor={theme.table.linearGradient.primary}
               extraJSXElements={
-                isZonoDigital && userType === 'principal'
+                isZonoDigital &&
+                userType !== 'distributor' &&
+                isUserPermittedToCreateProducts
                   ? [createProductDropdown()]
                   : []
               }

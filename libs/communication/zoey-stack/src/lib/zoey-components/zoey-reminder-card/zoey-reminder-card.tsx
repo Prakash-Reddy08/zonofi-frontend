@@ -32,7 +32,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
           <div className="zoey-reminder-card-btns">
             <ZoeyActionButton
               btnText="View Invoices"
-              btnIcon={<COMMS_SVGS.Eye />}
+              btnIcon={<COMMS_SVGS.AirplaneOutline />}
               onClick={() => {
                 dispatch(updateActiveZoAIMessageData(data));
                 dispatch(updateZoeyScreen('pendingInvoices'));
@@ -45,7 +45,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
           <div className="zoey-reminder-card-btns">
             <ZoeyActionButton
               btnText="View Orders"
-              btnIcon={<COMMS_SVGS.Eye />}
+              btnIcon={<COMMS_SVGS.AirplaneOutline />}
               onClick={() => {
                 dispatch(updateActiveZoAIMessageData(data));
 
@@ -66,7 +66,9 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
 
   return (
     <div className="zoey-reminder-card comms-message-bubble-text">
-      <span style={theme.fontConfig.regular}>Reminder</span>
+      <span style={{ ...theme.fontConfig.semiBold, ...{ color: '#7f4eff' } }}>
+        Reminder
+      </span>
       <span style={theme.fontConfig.bold}>{lines?.[0]}</span>
       {lines?.slice(1).map((data) => {
         const index = data.indexOf(':');

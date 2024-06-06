@@ -141,10 +141,13 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           }}
           type="number"
           value={discountInputValue}
-          max={100}
-          min={0}
           onChange={(e) => {
-            if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
+            if (discountType === 'direct') {
+              setDiscountInputVaue(Number(e.target.value));
+            } else if (
+              Number(e.target.value) > -1 &&
+              Number(e.target.value) < 101
+            ) {
               setDiscountInputVaue(Number(e.target.value));
             }
           }}
@@ -152,6 +155,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       </div>
     </div>
   );
+  const discountedPricePerQuantity =
+    discountInputValue / props.discountDetails.quantity;
   const renderBody = () => (
     <div
       style={{
@@ -196,7 +201,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Discount</div> <div>{discountInputValue} %</div>{' '}
+        <div>Discount</div>{' '}
+        <div>
+          {discountType === 'percent'
+            ? `${discountInputValue} %`
+            : `₹ ${discountedPricePerQuantity.toFixed(2)}`}{' '}
+        </div>{' '}
       </div>
       <Divider
         sx={{
@@ -223,8 +233,13 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         {' '}
         <div>New Price</div>{' '}
         <div>
-          {props.discountDetails?.oldPrice -
-            discountInputValue * 0.01 * props.discountDetails?.oldPrice}
+          {discountType === 'percent'
+            ? props.discountDetails?.oldPrice -
+              discountInputValue * 0.01 * props.discountDetails?.oldPrice
+            : (
+                parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
+                parseFloat(discountedPricePerQuantity.toFixed(2))
+              )?.toFixed(2)}
         </div>{' '}
       </div>
       <div
@@ -265,9 +280,16 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         {' '}
         <div>Inline Total</div>{' '}
         <div>
-          {(props.discountDetails?.oldPrice -
-            discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
-            props.discountDetails?.quantity}
+          {discountType === 'percent'
+            ? (props.discountDetails?.oldPrice -
+                discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
+              props.discountDetails?.quantity
+            : parseFloat(
+                (
+                  parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
+                  parseFloat(discountedPricePerQuantity.toFixed(2))
+                )?.toFixed(2)
+              ) * props.discountDetails?.quantity}
         </div>{' '}
       </div>
     </div>

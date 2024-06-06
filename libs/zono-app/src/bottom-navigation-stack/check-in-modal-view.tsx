@@ -301,6 +301,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         style={[
           globalStyles.ttHovesRegular16,
           globalStyles.flexWrap,
+          globalStyles.pT14,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
@@ -329,7 +330,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         isLoading={isLoading}
       />
 
-      <TouchableOpacity onPress={close} style={[globalStyles.mV25]}>
+      <TouchableOpacity onPress={close} style={[globalStyles.mV20]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,

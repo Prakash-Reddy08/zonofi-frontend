@@ -3,6 +3,7 @@ import { ThreadsStackNavProps } from '../../navigation';
 import {
   DownloadItem,
   EmptyStateView,
+  ImageZoomModal,
   SVGS,
   Strings,
   ThreadDetailItemProps,
@@ -56,20 +57,23 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
 }) => {
   const [fetchMedia, responseMedia] = useLazyGetSignedUrlListQuery();
   const channel = useAppSelector(getCurrentChannel);
-  const {
-    channelName,
-    customers = [],
-    teamMembers = [],
-    id: channelId,
-    type,
-    isActive,
-  } = channel || {};
-
+  const { channelName, id: channelId } = channel || {};
+  const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
+  const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
+  };
+
+  const onCloseZoomModal = () => {
+    setIsZoomModelOpen(false);
+  };
+
+  const onZoomImage = (url: string) => {
+    setSelectedImageUrl(url);
+    setIsZoomModelOpen(true);
   };
 
   const tabBarData = [
@@ -157,6 +161,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         <MediaList
           key={1}
           media={mediaData}
+          onZoomImage={onZoomImage}
           isLoading={responseMedia.isFetching || responseMedia.isLoading}
         />
         <ScrollView>
@@ -177,6 +182,11 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
           )}
         </ScrollView>
       </PagerView>
+      <ImageZoomModal
+        isOpen={isZoomModalOpen}
+        onClose={onCloseZoomModal}
+        url={selectedImageUrl}
+      />
     </View>
   );
 };
