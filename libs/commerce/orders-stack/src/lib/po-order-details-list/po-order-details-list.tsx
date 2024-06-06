@@ -272,7 +272,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
       return {
         sequence:
-          loggedInUserType === 'distributor' || isEditable
+          loggedInUserType === 'distributor' ||
+          isEditable ||
+          loggedInUserType === 'sales'
             ? sequenceNumber
             : {
                 title: sequenceNumber,
