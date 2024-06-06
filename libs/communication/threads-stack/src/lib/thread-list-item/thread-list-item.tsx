@@ -562,7 +562,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     />
   );
 
-  const renderLeaveThreadData = (string: string, type: string) => {
+  const renderLeaveThreadData = (
+    string: string,
+    type: string,
+    actionType: string
+  ) => {
     return (
       <div className="thread-list-item-container">
         <div className="thread-list-item">
@@ -600,12 +604,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   </span>
                 ),
                 action: () => {
-                  if (
-                    selectedPrincipal.inviteId === channel?.customerId ||
-                    loggedInUser === 'principal'
-                  ) {
+                  if (actionType === 'self') {
                     leaveFromThread();
-                  } else if (userType === 'teamMember') {
+                  } else {
                     onRemoveMember(teamMember?.inviteId);
                   }
                 },
@@ -1054,8 +1055,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
       {customer?.inviteId !== channel?.customerId &&
       teamMember?.inviteId !== channel?.customerId
-        ? renderLeaveThreadData('Remove from Thread', 'remove')
-        : renderLeaveThreadData('Leave Thread', 'leave')}
+        ? renderLeaveThreadData('Remove from Thread', 'remove', 'member')
+        : renderLeaveThreadData('Leave Thread', 'leave', 'self')}
 
       <WarningModal
         open={openWarningModal}
