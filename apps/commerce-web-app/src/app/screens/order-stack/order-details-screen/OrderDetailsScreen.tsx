@@ -391,6 +391,7 @@ export const OrderDetailsScreen: React.FC = () => {
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
     isCFAPermittedToCreateOrder &&
+    //@ts-ignore
     BeforeConfirmedOrderStatuses.includes(orderDetailsSummary?.status);
 
   const isEditable =
@@ -398,6 +399,7 @@ export const OrderDetailsScreen: React.FC = () => {
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
     isCFAPermittedToCreateOrder &&
+    //@ts-ignore
     BeforeConfirmedOrderStatuses.includes(orderDetailsSummary?.status);
 
   const invoiceFilterItems = [

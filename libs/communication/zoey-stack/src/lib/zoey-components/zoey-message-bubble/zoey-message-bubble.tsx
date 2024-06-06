@@ -56,11 +56,11 @@ export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
         className={`zoey-message-bubble-container zoey-message-bubble-container-author-${author}`}
       >
         <div className="zoey-message-bubble-author-icon">
-          {author === 'zoey' ? (
+          {/* {author === 'zoey' ? (
             <COMMS_SVGS.ZoeyAvatarIcon />
           ) : (
             <COMMS_SVGS.MemberIcon />
-          )}
+          )} */}
         </div>
         <div
           className="zoey-message-bubble-main"
