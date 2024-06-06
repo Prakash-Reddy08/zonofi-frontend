@@ -15,6 +15,7 @@ import {
   SHARED_SVGS,
   MultiToastType,
   MultiToast,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
   getSelectedFilterIds,
@@ -386,22 +387,18 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   const showAcknowledgeBtn =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(orderDetailsSummary?.status);
 
   const isEditable =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(orderDetailsSummary?.status);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -1275,10 +1272,7 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [editOrderResponse]);
 
-    const selectedPrincipalAccount = useAppSelector(
-      getSelectedPrincipalAccount
-    );
-
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   return (
     <LinearGradient

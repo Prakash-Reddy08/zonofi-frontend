@@ -55,6 +55,7 @@ import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface SortBy {
   sortBy: string;
@@ -602,6 +603,10 @@ const Customers: React.FC = () => {
     );
   };
 
+  const isUserPermittedToCreateCustomers = useGetIsUserPermitted([
+    'customer_write',
+  ]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -679,7 +684,10 @@ const Customers: React.FC = () => {
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
             extraJSXElements={
-              isZonoDigital && loggedInUser === 'principal' && !isLedgerFlow
+              isZonoDigital &&
+              loggedInUser !== 'distributor' &&
+              !isLedgerFlow &&
+              isUserPermittedToCreateCustomers
                 ? [<CreateCustomerDropdown />]
                 : []
             }
