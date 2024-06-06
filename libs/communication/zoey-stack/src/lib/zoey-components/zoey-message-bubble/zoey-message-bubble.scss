@@ -27,7 +27,7 @@
 .zoey-message-bubble {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--zoey-ai-message-bubble-border-color);
+  background-color: #e8d8ff;
   border-radius: var(--zoey-ai-border-radius);
   padding: 12px 14px;
   white-space: pre-line;

@@ -22,18 +22,18 @@ export const ZoeyActionButton: React.FC<ZoeyActionButtonProps> = ({
       onClick={onClick}
     >
       {/* <div className="zoey-action-btn-container"> */}
+      <span
+        className="zoey-action-btn-text comms-font-size-regular"
+        style={theme.fontConfig.semiBold}
+      >
+        {btnText}
+      </span>
       <div
         className="zoey-action-btn-icon"
         style={{ display: btnIcon ? 'flex' : 'none' }}
       >
         {btnIcon}
       </div>
-      <span
-        className="zoey-action-btn-text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        {btnText}
-      </span>
       {/* </div> */}
     </Button>
   );
