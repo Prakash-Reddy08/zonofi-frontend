@@ -19,19 +19,23 @@ interface FilterContainerProps {
   handleCloseModalPress: () => void;
   hideSort: boolean;
   listInputItemOptions: ListInputItemOptions[];
+  searchListInputItemOptions: ListInputItemOptions[];
   stringInputItemOptions: StringInputItemOptions[];
   booleanInputItemOptions: BooleanInputItemOptions[];
   sortFilters: SortFilter[];
   initialSortField?: SortField;
+  onSearch?: (searchKey: string) => void;
 }
 export const FilterContainer: React.FC<FilterContainerProps> = ({
   handleCloseModalPress,
   hideSort,
   listInputItemOptions,
+  searchListInputItemOptions,
   stringInputItemOptions,
   booleanInputItemOptions,
   sortFilters,
   initialSortField,
+  onSearch,
 }) => {
   const pagerView = React.useRef<PagerView>();
 
@@ -49,6 +53,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
         <FilterSelectionSideView
           listInputItemOptions={listInputItemOptions}
+          searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           hideSort={hideSort}
           onPressOption={(index) => {
@@ -59,8 +64,10 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         <FilterView
           ref={pagerView}
           listInputItemOptions={listInputItemOptions}
+          searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           sortFilters={sortFilters}
+          onSearch={onSearch}
         />
       </View>
       <ApplyFilterButton

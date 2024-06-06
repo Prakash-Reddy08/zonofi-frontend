@@ -8,6 +8,7 @@ import {
   addBooleanInputItem,
   addListInputItems,
   addOperationInputItem,
+  addSearchListInputItems,
   addStringInputItems,
   dispatch,
   getWorkspace,
@@ -27,6 +28,128 @@ export const useSmartFilter = () => {
     })
   );
 
+  // Object literals to store repetitive data using the enum values as keys
+  const statusOptions = {
+    [ListInputItemOptions.principal]: linkedWorkspaceData,
+    [ListInputItemOptions.status]: [
+      { id: 'P', value: 'Success' },
+      { id: 'F', value: 'Failed' },
+      { id: 'N', value: 'Cancelled' },
+    ],
+    [ListInputItemOptions.activeStatus]: [
+      { id: 'ACTIVE', value: 'Active', eitherOr: true },
+      { id: 'INACTIVE', value: 'Inactive', eitherOr: true },
+    ],
+    [ListInputItemOptions.cfaStatus]: [
+      { id: 'Unlocked', value: 'Unlocked', eitherOr: true },
+      { id: 'Locked', value: 'Locked', eitherOr: true },
+    ],
+    [ListInputItemOptions.onboardingStatus]: [
+      { id: 'NotInvited', value: 'Not Invited', eitherOr: true },
+      { id: 'Invited', value: 'Invited', eitherOr: true },
+      { id: 'Accepted', value: 'Accepted', eitherOr: true },
+    ],
+    [ListInputItemOptions.schemeActiveStatus]: [
+      { id: 'ACTIVE', value: 'Active', eitherOr: true },
+      { id: 'EXPIRED', value: 'Expired', eitherOr: true },
+      { id: 'COMING_SOON', value: 'Coming Soon', eitherOr: true },
+    ],
+    [ListInputItemOptions.schemeType]: [
+      { id: 'buy_x_get_y_free', value: 'Free Product', eitherOr: false },
+      { id: 'product_discount', value: 'Offer', eitherOr: false },
+    ],
+    [ListInputItemOptions.cfaInventory]: [
+      { id: 'Low', value: 'Low', eitherOr: true },
+      { id: 'Medium', value: 'Medium', eitherOr: true },
+      { id: 'High', value: 'High', eitherOr: true },
+    ],
+    [ListInputItemOptions.stockLevel]: [
+      { id: 'UnderStock', value: 'Under Stock', eitherOr: true },
+      { id: 'OverStock', value: 'Over Stock', eitherOr: true },
+      { id: 'Available', value: 'Available', eitherOr: true },
+    ],
+    [ListInputItemOptions.invoice]: [
+      { id: 'invoiced', value: 'Invoiced', eitherOr: true },
+      {
+        id: 'notInvoiced',
+        value: 'Not Invoiced',
+        eitherOr: true,
+      },
+    ],
+    [ListInputItemOptions.scheme]: [
+      { id: 'Applied', value: 'Applied', eitherOr: true },
+      {
+        id: 'NotApplied',
+        value: 'Not Applied',
+        eitherOr: true,
+      },
+    ],
+    [ListInputItemOptions.ledgerTransactionType]: [
+      { id: 'INV', value: 'Purchase Invoice' },
+      {
+        id: 'PYMNT',
+        value: 'Payment Transaction',
+      },
+      {
+        id: 'CN',
+        value: 'Credit Note',
+      },
+      {
+        id: 'DN',
+        value: 'Debit Note',
+      },
+    ],
+    [ListInputItemOptions.invoiceStatus]: [
+      { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+      {
+        id: 'P',
+        value: 'Pending',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'PP',
+        value: 'Partially paid',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'C',
+        value: 'Cancelled',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'OD',
+        value: 'Over due',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'UD',
+        value: 'Un Paid',
+        selected: false,
+        eitherOr: true,
+      },
+    ],
+    [ListInputItemOptions.threadTransactionTags]: [
+      { id: 'all', value: 'All', selected: true, eitherOr: true },
+      { id: 'order', value: 'Orders', selected: false, eitherOr: true },
+      {
+        id: 'payment',
+        value: 'Payment Confirmation',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'priceEnquiry',
+        value: 'Price Enquiry',
+        selected: false,
+        eitherOr: true,
+      },
+    ],
+  };
+
   const initializeListInputItemOptions = (
     listInputItemOptions: ListInputItemOptions[]
   ) => {
@@ -35,132 +158,26 @@ export const useSmartFilter = () => {
       dispatch(addListInputItems({ key, inputItems }));
     };
 
-    // Object literals to store repetitive data using the enum values as keys
-    const statusOptions = {
-      [ListInputItemOptions.principal]: linkedWorkspaceData,
-      [ListInputItemOptions.status]: [
-        { id: 'P', value: 'Success' },
-        { id: 'F', value: 'Failed' },
-        { id: 'N', value: 'Cancelled' },
-      ],
-      [ListInputItemOptions.activeStatus]: [
-        { id: 'ACTIVE', value: 'Active', eitherOr: true },
-        { id: 'INACTIVE', value: 'Inactive', eitherOr: true },
-      ],
-      [ListInputItemOptions.cfaStatus]: [
-        { id: 'Unlocked', value: 'Unlocked', eitherOr: true },
-        { id: 'Locked', value: 'Locked', eitherOr: true },
-      ],
-      [ListInputItemOptions.onboardingStatus]: [
-        { id: 'NotInvited', value: 'Not Invited', eitherOr: true },
-        { id: 'Invited', value: 'Invited', eitherOr: true },
-        { id: 'Accepted', value: 'Accepted', eitherOr: true },
-      ],
-      [ListInputItemOptions.schemeActiveStatus]: [
-        { id: 'ACTIVE', value: 'Active', eitherOr: true },
-        { id: 'EXPIRED', value: 'Expired', eitherOr: true },
-        { id: 'COMING_SOON', value: 'Coming Soon', eitherOr: true },
-      ],
-      [ListInputItemOptions.schemeType]: [
-        { id: 'buy_x_get_y_free', value: 'Free Product', eitherOr: false },
-        { id: 'product_discount', value: 'Offer', eitherOr: false },
-      ],
-      [ListInputItemOptions.cfaInventory]: [
-        { id: 'Low', value: 'Low', eitherOr: true },
-        { id: 'Medium', value: 'Medium', eitherOr: true },
-        { id: 'High', value: 'High', eitherOr: true },
-      ],
-      [ListInputItemOptions.stockLevel]: [
-        { id: 'UnderStock', value: 'Under Stock', eitherOr: true },
-        { id: 'OverStock', value: 'Over Stock', eitherOr: true },
-        { id: 'Available', value: 'Available', eitherOr: true },
-      ],
-      [ListInputItemOptions.invoice]: [
-        { id: 'invoiced', value: 'Invoiced', eitherOr: true },
-        {
-          id: 'notInvoiced',
-          value: 'Not Invoiced',
-          eitherOr: true,
-        },
-      ],
-      [ListInputItemOptions.scheme]: [
-        { id: 'Applied', value: 'Applied', eitherOr: true },
-        {
-          id: 'NotApplied',
-          value: 'Not Applied',
-          eitherOr: true,
-        },
-      ],
-      [ListInputItemOptions.ledgerTransactionType]: [
-        { id: 'INV', value: 'Purchase Invoice' },
-        {
-          id: 'PYMNT',
-          value: 'Payment Transaction',
-        },
-        {
-          id: 'CN',
-          value: 'Credit Note',
-        },
-        {
-          id: 'DN',
-          value: 'Debit Note',
-        },
-      ],
-      [ListInputItemOptions.invoiceStatus]: [
-        { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
-        {
-          id: 'P',
-          value: 'Pending',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'PP',
-          value: 'Partially paid',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'C',
-          value: 'Cancelled',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'OD',
-          value: 'Over due',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'UD',
-          value: 'Un Paid',
-          selected: false,
-          eitherOr: true,
-        },
-      ],
-      [ListInputItemOptions.threadTransactionTags]: [
-        { id: 'all', value: 'All', selected: true, eitherOr: true },
-        { id: 'order', value: 'Orders', selected: false, eitherOr: true },
-        {
-          id: 'payment',
-          value: 'Payment Confirmation',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'priceEnquiry',
-          value: 'Price Enquiry',
-          selected: false,
-          eitherOr: true,
-        },
-      ],
-    };
-
     listInputItemOptions?.forEach((option) => {
       if (option in statusOptions) {
         addInputItems(option, statusOptions[option]);
       }
+    });
+  };
+
+  const initializeSearchListInputItemOptions = (
+    listInputItemOptions: ListInputItemOptions[]
+  ) => {
+    listInputItemOptions?.forEach((x) => {
+      dispatch(
+        addSearchListInputItems({
+          value: {
+            searchTerm: '',
+            listInputItem: x in statusOptions ? statusOptions[x] : [],
+          },
+          key: x,
+        })
+      );
     });
   };
 
@@ -212,6 +229,7 @@ export const useSmartFilter = () => {
 
   const initalizeAllFilterOptions = (
     listInputItemOptions: ListInputItemOptions[],
+    searchListInputItemOptions: ListInputItemOptions[],
     stringInputItemOptions: StringInputItemOptions[],
     arithmeticInputItemOptions: ArithmeticOperatorInputOptions[],
     booleanInputItemOptions: BooleanInputItemOptions[],
@@ -219,6 +237,8 @@ export const useSmartFilter = () => {
   ) => {
     listInputItemOptions &&
       initializeListInputItemOptions(listInputItemOptions);
+    searchListInputItemOptions &&
+      initializeSearchListInputItemOptions(searchListInputItemOptions);
     stringInputItemOptions &&
       intializeStringInputItemOptions(stringInputItemOptions);
     arithmeticInputItemOptions &&
@@ -232,6 +252,7 @@ export const useSmartFilter = () => {
     initalizeAllFilterOptions,
     initializeBooleanInputItemOptions,
     initializeListInputItemOptions,
+    initializeSearchListInputItemOptions,
     intializeStringInputItemOptions,
     intializeArithmeticInputItemOptions,
     initializeSelectedSort,

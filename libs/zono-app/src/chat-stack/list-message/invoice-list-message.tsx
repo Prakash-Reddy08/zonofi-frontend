@@ -9,6 +9,7 @@ interface InvoiceListMessageProps {
   isOwn?: boolean;
   fname: string;
   latestTimeToken: string;
+  isForwarded?:boolean
 }
 
 export const InvoiceListMessage: React.FC<InvoiceListMessageProps> = ({
@@ -16,6 +17,7 @@ export const InvoiceListMessage: React.FC<InvoiceListMessageProps> = ({
   isOwn = false,
   fname,
   latestTimeToken,
+  isForwarded
 }) => {
   const dataKeys: DataKeys[] = [
     { keyName: 'docNumber', isTitle: true },
@@ -37,6 +39,7 @@ export const InvoiceListMessage: React.FC<InvoiceListMessageProps> = ({
       dataKeys={dataKeys}
       fname={fname}
       latestTimeToken={latestTimeToken}
+      isForwarded={isForwarded}
     />
   );
 };

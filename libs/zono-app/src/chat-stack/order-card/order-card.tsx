@@ -20,6 +20,7 @@ import {
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { ForwardMessageView } from '../forward-message';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -29,6 +30,7 @@ interface OrderCardProps {
   actions?: MessageAction;
   isReply?: boolean;
   latestTimeToken: string;
+  isForwarded?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -38,6 +40,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   actions = {},
   isReply = false,
   latestTimeToken,
+  isForwarded,
 }) => {
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
@@ -125,6 +128,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.gap4,
           ]}
         >
+          {isForwarded && <ForwardMessageView />}
           {cardData?.image && (
             <Image
               source={{ uri: cardData.image }}

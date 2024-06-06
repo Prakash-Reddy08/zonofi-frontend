@@ -25,6 +25,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
+import { ForwardMessageView } from '../forward-message';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -33,6 +34,7 @@ interface PaymentRequestCardProps {
   messageId: string;
   messageTimetoken: string;
   actions?: MessageAction;
+  isForwarded?: boolean;
   onZoomImage: (url: string) => void;
 }
 
@@ -47,6 +49,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   messageId,
   messageTimetoken,
   actions = {},
+  isForwarded,
   onZoomImage,
 }) => {
   const pubnub = usePubNub();
@@ -153,6 +156,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         globalStyles.topBorderR12,
       ]}
     >
+      {isForwarded && <ForwardMessageView />}
       {cardData?.header && (
         <View
           style={[

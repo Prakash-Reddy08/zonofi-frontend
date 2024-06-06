@@ -118,6 +118,8 @@ export const ChatActionSendPaymentLink: React.FC<
       //@ts-ignore
       sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
+      amount,
+      note,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
       //@ts-ignore

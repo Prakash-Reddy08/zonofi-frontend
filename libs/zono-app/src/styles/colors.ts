@@ -183,6 +183,8 @@ const common = {
   lavenderBlush: '#F9D8FF',
   eerieBlack: '#231F20',
   blueGray: '#F1F2F9',
+  darkerGrey: '#333333',
+  teal: '#589981',
 };
 
 const zonoDigitalColors = {
@@ -278,8 +280,8 @@ const zonoDigitalColors = {
     selected: common.lynxBlue,
   },
   tabBar: {
-    active: common.black,
-    inActive: common.grey50Opacity,
+    active: common.teal,
+    inActive: common.darkerGrey,
   },
   danger: '#DE350B',
   cart: {
