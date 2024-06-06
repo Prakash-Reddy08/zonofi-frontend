@@ -45,6 +45,14 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
+          dispatch(
+            showToast({
+              message: `${request.numOfMember} members added to thread`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
         });
       },
     }),

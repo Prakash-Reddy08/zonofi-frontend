@@ -8,7 +8,8 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
+  numOfMember?: number;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -19,7 +20,7 @@ export interface RemoveChannelMemberRequest {
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
 }
 
 export interface CreateChannelRequest {
@@ -317,5 +318,6 @@ export enum RemoveThreadAction {
   CUSTOMERADMIN = 'customeradmin',
   MAIN = 'main',
   CUSTOMER = 'customer',
-  MEMBER = 'teamMember',
+  TeamMEMBER = 'teamMember',
+  MEMBER = 'member',
 }
