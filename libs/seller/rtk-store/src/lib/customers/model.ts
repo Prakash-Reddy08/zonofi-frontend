@@ -462,6 +462,7 @@ export interface CustomerSearchListRequest {
   includeWorkspaceMembers?: number;
   divisionIds?: string[];
   cfaIds?: string[];
+  onboardingStatus?: string;
 }
 
 export interface LedgerDate {

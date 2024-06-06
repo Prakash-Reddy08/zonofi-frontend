@@ -160,6 +160,7 @@ export interface ChannelDetails {
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
+  unreadCount?: number;
 }
 
 export interface ChannelCustomer {

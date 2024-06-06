@@ -69,6 +69,7 @@ export const useGetAllChannelsMetaData = (
                   id: item.channel.id,
                   channelName: (channelCustom['title'] ||
                     channelCustom['description']) as string,
+                  description: channelCustom['description'] as string,
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
                   hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
