@@ -80,7 +80,7 @@ export const PreviewTable: React.FC<{
   const getRowCellDataMap = (data: PreviewWhatsAppSyncCustomer[]) => {
     return data?.map((item, index) => {
       const isSelected = selectedUsers?.find(
-        (user) => user?.name === item?.name
+        (user) => user?.title === item?.title
       );
       const statusColor = () => {
         if (item?.type === WhatsAppSyncCustomerType.TEAM) {
@@ -164,7 +164,7 @@ export const PreviewTable: React.FC<{
             }}
           >
             <span className="comms-font-size-regular">
-              {item?.name ? item?.name : '-'}
+              {item?.title ? item?.title : '-'}
             </span>
             <span
               style={{
@@ -182,13 +182,16 @@ export const PreviewTable: React.FC<{
                 : ''}
               {item?.status !== WhatsAppSyncCustomerStatus.NEW_USER &&
               item?.type !== WhatsAppSyncCustomerType.TEAM
-                ? item?.companyName
-                  ? item?.companyName
+                ? item?.subTitle
+                  ? item?.subTitle
                   : 'Existing Customer'
                 : null}
-              {item?.type === WhatsAppSyncCustomerType.TEAM
-                ? 'Team Member'
-                : null}
+              {item?.type === WhatsAppSyncCustomerType.TEAM ? (
+                <>
+                  {item?.subTitle}
+                  {` - Team Member`}
+                </>
+              ) : null}
             </span>
           </div>
         ),

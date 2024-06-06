@@ -296,7 +296,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
 
       if (response?.presignedUrl) {
         const presignedUrl = response.presignedUrl;
-        presignedUrls.push(presignedUrl?.split('?')[0]);
+        presignedUrls.push(presignedUrl);
 
         try {
           await UploadToS3(presignedUrl, {

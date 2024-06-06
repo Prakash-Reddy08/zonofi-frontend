@@ -8,7 +8,7 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -19,7 +19,7 @@ export interface RemoveChannelMemberRequest {
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
 }
 
 export interface CreateChannelRequest {
@@ -264,15 +264,18 @@ export interface PreviewWhatsAppSyncResponse {
 export interface PreviewWhatsAppSyncGroup {
   name: string;
   isNew: boolean;
-  customers: PreviewWhatsAppSyncCustomer[];
+  customers: {
+    name: string;
+    mobileNumber: string;
+  }[];
 }
 
 export interface PreviewWhatsAppSyncCustomer {
-  name: string;
+  title: string;
   mobileNumber: string;
   status: string;
   type?: string;
-  companyName?: string;
+  subTitle?: string;
 }
 
 export interface CheckWhatsAppSyncStatusRequest {
@@ -293,6 +296,8 @@ export interface CheckWhatsAppSyncStatusResponseMember {
   status: string;
   type?: string;
   companyName?: string;
+  employeeName?: string;
+  name?: string;
 }
 
 export interface PreviewWhatsAppSyncMember {

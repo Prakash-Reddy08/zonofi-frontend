@@ -59,8 +59,6 @@ export const InvoicesChart: React.FC<{
     });
   }, [startDate, endDate]);
 
-  console.log('invoices chartData: ', chartData);
-
   return (
     <HomeCard title="Invoices">
       {fetchDailyInvoicesResponse?.isLoading ? (

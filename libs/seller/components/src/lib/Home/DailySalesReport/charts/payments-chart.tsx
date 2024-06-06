@@ -136,7 +136,7 @@ export const PaymentsChart: React.FC<{
             />
             <VictoryBar
               data={chartData}
-              x="payments_date_range"
+              x="payment_date_range"
               y="paymentCount"
               labelComponent={
                 <VictoryTooltip
