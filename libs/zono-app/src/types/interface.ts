@@ -186,9 +186,17 @@ export interface DatePickerState {
 export interface ConversationModalRef {
   onDeleteMessage: () => void;
   onForwardMessage: () => void;
+  onZoomImage: (url: string) => void;
 }
 
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+}
+
+export interface ThreadDetailsModalRef {
+  customerMemberModal: () => void;
+  addmemberModalModal: () => void;
+  customerMemberModalClose: () => void;
+  addmemberModalModalClose: () => void;
 }

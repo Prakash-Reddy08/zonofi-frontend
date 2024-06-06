@@ -80,7 +80,7 @@ export const PreviewTable: React.FC<{
   const getRowCellDataMap = (data: PreviewWhatsAppSyncCustomer[]) => {
     return data?.map((item, index) => {
       const isSelected = selectedUsers?.find(
-        (user) => user?.name === item?.name
+        (user) => user?.title === item?.title
       );
       const statusColor = () => {
         if (item?.type === WhatsAppSyncCustomerType.TEAM) {
@@ -102,13 +102,6 @@ export const PreviewTable: React.FC<{
       };
 
       const statusText = () => {
-        if (item?.type === WhatsAppSyncCustomerType.TEAM) {
-          return (
-            <>
-              <COMMS_SVGS.GreyTick /> <span>Team Member</span>
-            </>
-          );
-        }
         if (
           item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
           item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
@@ -170,7 +163,9 @@ export const PreviewTable: React.FC<{
               flexDirection: 'column',
             }}
           >
-            <span className="comms-font-size-regular">{item?.name}</span>
+            <span className="comms-font-size-regular">
+              {item?.title ? item?.title : '-'}
+            </span>
             <span
               style={{
                 color:
@@ -187,10 +182,16 @@ export const PreviewTable: React.FC<{
                 : ''}
               {item?.status !== WhatsAppSyncCustomerStatus.NEW_USER &&
               item?.type !== WhatsAppSyncCustomerType.TEAM
-                ? item?.companyName
-                  ? item?.companyName
+                ? item?.subTitle
+                  ? item?.subTitle
                   : 'Existing Customer'
                 : null}
+              {item?.type === WhatsAppSyncCustomerType.TEAM ? (
+                <>
+                  {item?.subTitle}
+                  {` - Team Member`}
+                </>
+              ) : null}
             </span>
           </div>
         ),
@@ -211,6 +212,8 @@ export const PreviewTable: React.FC<{
       };
     });
   };
+
+  console.log('selectedGroupCustomers: ', selectedGroupCustomers);
 
   return (
     <>

@@ -137,7 +137,7 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const linking = {
-    prefixes: [],
+    prefixes: [UltimateConfig.NX_APP_ENDPOINT],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
@@ -167,19 +167,20 @@ export const RootNavigator = () => {
     // Get the deep link used to open the app
     const getUrl = async () => {
       const initialUrl = await Linking.getInitialURL();
+      // Alert.alert('url: ', initialUrl);
 
-      if (initialUrl === null) {
-        return;
-      }
+      // if (initialUrl === null) {
+      //   return;
+      // }
 
-      if (initialUrl.includes('channels')) {
-        Alert.alert(initialUrl);
-        navigationRef?.current?.navigate(
-          // @ts-ignore
-          ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
-          { screen: ZONOAPPROUTES.THREAD_SCREEN }
-        );
-      }
+      // if (initialUrl.includes('channels')) {
+      //   Alert.alert(initialUrl);
+      //   navigationRef?.current?.navigate(
+      //     // @ts-ignore
+      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
+      //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
+      //   );
+      // }
     };
 
     getUrl();

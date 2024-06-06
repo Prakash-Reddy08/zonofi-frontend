@@ -1430,7 +1430,7 @@ export const globalStyles = StyleSheet.create({
     bottom: 0,
   },
   removeThreadButton: {
-    width: 174,
+    width: 170,
     height: 50,
     borderRadius: 16,
     alignItems: 'center',

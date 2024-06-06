@@ -47,7 +47,15 @@ export const GroupsPreview: React.FC = () => {
   const onGroupSelected = (group: PreviewWhatsAppSyncGroup) => {
     setSelectedGroupName(group?.name);
     setSelectedUsers([]);
-    setSelectedGroupCustomers(group?.customers);
+    setSelectedGroupCustomers(
+      group?.customers?.map((item) => {
+        return {
+          title: item?.name,
+          mobileNumber: item?.mobileNumber,
+          status: '',
+        };
+      })
+    );
     if (selectedGroupName) {
       checkSyncStatusAPICall(group);
     }
@@ -76,7 +84,7 @@ export const GroupsPreview: React.FC = () => {
       members: selectedUsers?.map((customer) => {
         return {
           mobile: customer?.mobileNumber,
-          name: customer?.name,
+          name: customer?.title,
         };
       }),
     });
@@ -119,9 +127,15 @@ export const GroupsPreview: React.FC = () => {
       );
 
       setSelectedGroupCustomers(
-        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
-          (item, index) => index === 0
-        )?.customers
+        fetchWhatsAppSyncPreviewResponse?.data?.groups
+          ?.find((item, index) => index === 0)
+          ?.customers?.map((item) => {
+            return {
+              title: item?.name,
+              mobileNumber: item?.mobileNumber,
+              status: '',
+            };
+          })
       );
 
       const temp = fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0];
@@ -133,7 +147,9 @@ export const GroupsPreview: React.FC = () => {
 
   useEffect(() => {
     if (checkSyncStatusResponse?.isSuccess) {
-      let tempState = selectedGroupCustomers ? [...selectedGroupCustomers] : [];
+      let tempState: PreviewWhatsAppSyncCustomer[] = selectedGroupCustomers
+        ? [...selectedGroupCustomers]
+        : [];
 
       checkSyncStatusResponse?.data?.members?.forEach((customer) => {
         tempState = tempState?.map((x) => {
@@ -142,7 +158,10 @@ export const GroupsPreview: React.FC = () => {
               ...x,
               status: customer?.status,
               type: customer?.type,
-              companyName: customer?.companyName,
+              subTitle:
+                customer?.companyName ??
+                customer?.employeeName ??
+                customer?.name,
             };
           }
           return x;

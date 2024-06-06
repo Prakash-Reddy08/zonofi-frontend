@@ -7,6 +7,7 @@ import {
   VictoryGroup,
   VictoryLabel,
   VictoryLegend,
+  VictoryTooltip,
 } from 'victory';
 import {
   getUserData,
@@ -135,9 +136,23 @@ export const ReceivedOrdersChart: React.FC<{
               data={chartData}
               x="order_date_range"
               y="cfaOrderValue"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 12 }}
+                />
+              }
+              labels={({ datum }) =>
+                `CFA: ${getFormattedAmount(datum?.cfaOrderValue)}`
+              }
+              barWidth={12}
               style={{
-                data: { fill: '#0095ff' },
+                data: { fill: '#0095ff', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 2,
@@ -147,9 +162,23 @@ export const ReceivedOrdersChart: React.FC<{
               data={chartData}
               x="order_date_range"
               y="customerOrderValue"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 12 }}
+                />
+              }
+              labels={({ datum }) =>
+                `Customer: ${getFormattedAmount(datum?.customerOrderValue)}`
+              }
+              barWidth={12}
               style={{
-                data: { fill: '#00e096' },
+                data: { fill: '#00e096', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 2,
@@ -159,9 +188,23 @@ export const ReceivedOrdersChart: React.FC<{
               data={chartData}
               x="order_date_range"
               y="salesmenOrdersValue"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 12 }}
+                />
+              }
+              labels={({ datum }) =>
+                `Salesmen: ${getFormattedAmount(datum?.salesmenOrdersValue)}`
+              }
+              barWidth={12}
               style={{
-                data: { fill: '#cc24b3' },
+                data: { fill: '#cc24b3', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 2,

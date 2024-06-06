@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, SectionList } from '../../common';
 import Icon from 'react-native-easy-icon';
@@ -16,10 +16,11 @@ export interface ForwardItem {
 
 interface ForwardProps {
   selectedIds: string[];
-  onItemPress: (val: string) => void;
-  showSpace: number;
+  onItemPress: (val: string, name: string) => void;
+  showSpace?: number;
   list: { title: string; data: ForwardItem[] }[];
   onListEnd?: () => void;
+  searchLoader?: boolean;
 }
 
 interface RenderItemProps {
@@ -27,64 +28,75 @@ interface RenderItemProps {
 }
 
 export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
-  ({ showSpace, selectedIds, onItemPress, list, onListEnd }) => {
+  ({ showSpace, selectedIds, onItemPress, list, onListEnd, searchLoader }) => {
+    const [loading, setLoading] = React.useState(true);
+
+    useEffect(() => {
+      setTimeout(() => {
+        setLoading(false);
+      }, 2000);
+    }, []);
+
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
       const { id, name, isFirst, isLast, disabled } = item;
       const selected = selectedIds.includes(id);
       return (
-        <TouchableOpacity
-          disabled={disabled}
-          activeOpacity={0.8}
-          onPress={() => onItemPress(id)}
-        >
-          <View
-            style={[
-              globalStyles.flexRow,
-              globalStyles.alignItemsCenter,
-              globalStyles.pV16,
-              isFirst && globalStyles.borderRdTop16,
-              isLast && globalStyles.bottomBorderR16,
-              { backgroundColor: colors['lightTheme'].white },
-            ]}
+        <>
+          <TouchableOpacity
+            disabled={disabled}
+            activeOpacity={0.8}
+            onPress={() => onItemPress(id, name)}
           >
-            <Avatar
-              title={name}
-              size={36}
-              labelStyles={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].tertiaryTextBlack },
-              ]}
-            />
             <View
               style={[
-                globalStyles.flex1,
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pR18,
+                globalStyles.flexRow,
+                globalStyles.alignItemsCenter,
+                globalStyles.pV16,
+                isFirst && globalStyles.borderRdTop16,
+                isLast && globalStyles.bottomBorderR16,
+                { backgroundColor: colors['lightTheme'].white },
               ]}
             >
-              <Text
+              <Avatar
+                title={name}
+                size={36}
+                labelStyles={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].tertiaryTextBlack },
+                ]}
+              />
+              <View
                 style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].primaryTextBlack },
+                  globalStyles.flex1,
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.pR18,
                 ]}
               >
-                {name}
-              </Text>
-              <Icon
-                type="ionicon"
-                name={selected ? 'checkmark-circle' : 'ellipse-outline'}
-                size={20}
-                color={
-                  disabled
-                    ? colors['lightTheme'].textSecondaryGRey
-                    : selected
-                    ? colors['lightTheme'].brandiesBlue
-                    : colors['lightTheme'].textSecondaryGRey
-                }
-              />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {name}
+                </Text>
+                <Icon
+                  type="ionicon"
+                  name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={20}
+                  color={
+                    disabled
+                      ? colors['lightTheme'].textSecondaryGRey
+                      : selected
+                      ? colors['lightTheme'].brandiesBlue
+                      : colors['lightTheme'].textSecondaryGRey
+                  }
+                />
+              </View>
             </View>
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+          {isLast && <View style={[globalStyles.pB20]} />}
+        </>
       );
     };
 
@@ -98,71 +110,72 @@ export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
-        <SectionList
-          sections={list}
-          keyExtractor={(item, index) => index.toString()}
-          onEndReached={onListEnd}
-          estimatedItemSize={70}
-          renderTitle={(title) => {
-            return (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold12,
-                  globalStyles.mT20,
-                  globalStyles.mB12,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {title}
-              </Text>
-            );
-          }}
-          renderListItem={(item) => {
-            return (
-              <>
-                <RenderItem item={item} />
-                {!item?.isLast && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      alignSelf: 'center',
-                    }}
-                  >
+        {searchLoader || loading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].secondaryTextBlack}
+            style={[globalStyles.mT20]}
+          />
+        ) : (
+          <SectionList
+            sections={list}
+            keyExtractor={(item, index) => index.toString()}
+            onEndReached={onListEnd}
+            estimatedItemSize={70}
+            onEndReachedThreshold={0.7}
+            renderTitle={(title) => {
+              return (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.mT20,
+                    globalStyles.mB12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {title}
+                </Text>
+              );
+            }}
+            renderListItem={(item, index) => {
+              return (
+                <>
+                  <RenderItem item={item} />
+                  {!item?.isLast && (
                     <View
-                      style={[
-                        globalStyles.height1,
-                        globalStyles.alignSelfFlexStart,
-                        {
-                          width: ACTUAL_WIDTH / 3.8,
-                          backgroundColor: colors['lightTheme'].white,
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        globalStyles.height1,
-                        globalStyles.alignSelfFlexStart,
-                        {
-                          width: ACTUAL_WIDTH / 1.2,
-                          backgroundColor: colors['lightTheme'].grey50Opacity,
-                        },
-                      ]}
-                    />
-                  </View>
-                )}
-              </>
-            );
-          }}
-          showsVerticalScrollIndicator={false}
-        />
-        {showSpace === list.length - 1 && (
-          <View
-            style={[
-              globalStyles.height25,
-              { backgroundColor: colors['lightTheme'].cloudedPearl },
-            ]}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        alignSelf: 'center',
+                      }}
+                    >
+                      <View
+                        style={[
+                          globalStyles.height1,
+                          globalStyles.alignSelfFlexStart,
+                          {
+                            width: ACTUAL_WIDTH / 3.8,
+                            backgroundColor: colors['lightTheme'].white,
+                          },
+                        ]}
+                      />
+                      <View
+                        style={[
+                          globalStyles.height1,
+                          globalStyles.alignSelfFlexStart,
+                          {
+                            width: ACTUAL_WIDTH / 1.2,
+                            backgroundColor: colors['lightTheme'].grey50Opacity,
+                          },
+                        ]}
+                      />
+                    </View>
+                  )}
+                </>
+              );
+            }}
+            showsVerticalScrollIndicator={false}
           />
         )}
       </Animated.View>

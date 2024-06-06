@@ -9,11 +9,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { RNSmartFilter } from '../smart-filter';
 
-interface ThreadsModalGroupProps {}
+interface ThreadsModalGroupProps {
+  isSales: boolean;
+}
 
 export const ThreadsModalGroup = forwardRef(
   (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const {} = props;
+    const { isSales } = props;
 
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
@@ -22,6 +24,16 @@ export const ThreadsModalGroup = forwardRef(
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.present(),
     }));
+
+    const listInputItemOptions = isSales
+      ? [
+          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.customers,
+        ]
+      : [
+          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.principal,
+        ];
 
     return (
       <>
@@ -32,10 +44,7 @@ export const ThreadsModalGroup = forwardRef(
         <RNSmartFilter
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
-          listInputItemOptions={[
-            ListInputItemOptions.threadTransactionTags,
-            ListInputItemOptions.principal,
-          ]}
+          listInputItemOptions={listInputItemOptions}
         />
       </>
     );

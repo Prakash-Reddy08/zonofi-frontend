@@ -36,6 +36,9 @@ export const RevenueMetrics: React.FC<any> = () => {
 
   const getPercentage = (value: string | number, type: 'month' | 'year') => {
     value = Number(value);
+    if (isNaN(value) || !value) {
+      return null;
+    }
     if (value > 0) {
       return (
         <span
@@ -99,9 +102,9 @@ export const RevenueMetrics: React.FC<any> = () => {
               Revenue <br />
               {fetchRevenueReportResponse?.isLoading ? (
                 <Skeleton animation="wave" variant="text" width={80} />
-              ) : (
+              ) : fetchRevenueReportResponse?.data?.financialYear ? (
                 <>{`FY ${fetchRevenueReportResponse?.data?.financialYear}`}</>
-              )}
+              ) : null}
             </span>
 
             <img src={PNGS.ReportIcon1} />
@@ -150,9 +153,9 @@ export const RevenueMetrics: React.FC<any> = () => {
               Average Order Value (AOV) <br />
               {fetchRevenueReportResponse?.isLoading ? (
                 <Skeleton animation="wave" variant="text" width={80} />
-              ) : (
+              ) : fetchRevenueReportResponse?.data?.financialYear ? (
                 <>{`FY ${fetchRevenueReportResponse?.data?.financialYear}`}</>
-              )}
+              ) : null}
             </span>
 
             <img src={PNGS.ReportIcon3} />

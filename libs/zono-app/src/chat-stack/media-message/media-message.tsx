@@ -7,6 +7,7 @@ import { displayDateTime } from '@zonofi/pubnub-common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DownloadItem } from '../../order-stack';
 import React from 'react';
+import { ForwardMessageView } from '../forward-message';
 
 interface Props {
   text?: string;
@@ -14,6 +15,8 @@ interface Props {
   isOwn: boolean;
   latestTimeToken: string;
   fname: string;
+  isForwarded?: boolean;
+  onZoomImage: (url: string) => void;
 }
 
 export const MediaMessage: React.FC<Props> = ({
@@ -22,6 +25,8 @@ export const MediaMessage: React.FC<Props> = ({
   isOwn,
   latestTimeToken,
   fname,
+  isForwarded,
+  onZoomImage,
 }) => {
   const firstMedia = media?.[0];
   const name = firstMedia?.name;
@@ -41,6 +46,11 @@ export const MediaMessage: React.FC<Props> = ({
         },
       ]}
     >
+      {isForwarded && (
+        <View style={[globalStyles.mL10,globalStyles.mT10]}>
+          <ForwardMessageView />
+        </View>
+      )}
       {isOwn && fname && (
         <Text
           style={[
@@ -78,12 +88,19 @@ export const MediaMessage: React.FC<Props> = ({
             )}
         </TouchableOpacity>
         {firstMedia?.cntType.startsWith('image') ? (
-          <Image
-            source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
-            width={ACTUAL_WIDTH * 0.6}
-            height={ACTUAL_HEIGHT * 0.2}
-            style={[isOwn && globalStyles.borderRdTop16]}
-          />
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {
+              onZoomImage(firstMedia?.path || firstMedia?.cUrl);
+            }}
+          >
+            <Image
+              source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
+              width={ACTUAL_WIDTH * 0.6}
+              height={ACTUAL_HEIGHT * 0.2}
+              style={[isOwn && globalStyles.borderRdTop16]}
+            />
+          </TouchableOpacity>
         ) : (
           <View
             style={[
@@ -129,12 +146,15 @@ export const MediaMessage: React.FC<Props> = ({
         )}
       </View>
       {text.length ? (
-        <TextMessage
-          text={text}
-          isEdit={false}
-          isOwn={isOwn}
-          isShowTime={false}
-        />
+        <Text
+          style={[
+            globalStyles.pH16,
+            globalStyles.ttHovesRegular16,
+            { color: colors['lightTheme'].chat[part].text },
+          ]}
+        >
+          {text}
+        </Text>
       ) : null}
 
       <Text

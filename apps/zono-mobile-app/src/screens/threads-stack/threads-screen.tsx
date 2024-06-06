@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
+  EmptyStateView,
   InviteUserType,
+  SVGS,
   SectionList,
   Strings,
   ThreadScreenModalRef,
@@ -18,9 +20,12 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
+  InputItem,
   ListInputItemOptions,
+  addListInputItems,
   clearAppliedFilter,
   dispatch,
+  getAllAssignedCustomers,
   getAllThreads,
   getAppliedFilters,
   getSelectedFilterIds,
@@ -62,6 +67,7 @@ export const ThreadsScreen: React.FC<
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
   }, [isSalesRoleEnabled, workspace]);
+  const teamCustomers = useAppSelector(getAllAssignedCustomers);
 
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
@@ -90,6 +96,20 @@ export const ThreadsScreen: React.FC<
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   useEffect(() => {
+    const customers: InputItem[] = teamCustomers.map(({ id, name }) => ({
+      id,
+      value: name,
+      selected: false,
+    }));
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.customers,
+        inputItems: customers,
+      })
+    );
+  }, [teamCustomers]);
+
+  useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
 
@@ -104,6 +124,11 @@ export const ThreadsScreen: React.FC<
   const principals = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.principal
+  );
+
+  const customers = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.customers
   );
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
@@ -133,7 +158,12 @@ export const ThreadsScreen: React.FC<
           const principal = isEmpty(principals)
             ? true
             : principals.includes(thread?.sellerWorkspaceId);
-          return unread && tag && principal;
+          const customer = isEmpty(customers)
+            ? true
+            : thread.customers
+                ?.map((x) => x.inviteId)
+                ?.map((id) => customers?.includes(id));
+          return unread && tag && principal && customer;
         })
         .sort(
           (a, b) =>
@@ -162,14 +192,22 @@ export const ThreadsScreen: React.FC<
   const stickyHeaderIndices = [0, customerThreads.length + 1];
   const distributorThreadListData = useMemo(
     () => [
-      {
-        title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
-        data: customerThreads,
-      },
-      {
-        title: `${otherThreads.length} ${Strings.THREADS}`,
-        data: otherThreads,
-      },
+      ...(customerThreads.length
+        ? [
+            {
+              title: `${customerThreads.length} ${Strings.PRINCIPALS}`,
+              data: customerThreads,
+            },
+          ]
+        : []),
+      ...(otherThreads.length
+        ? [
+            {
+              title: `${otherThreads.length} ${Strings.THREADS}`,
+              data: otherThreads,
+            },
+          ]
+        : []),
     ],
     [customerThreads, otherThreads, appliedFilters]
   );
@@ -293,11 +331,17 @@ export const ThreadsScreen: React.FC<
             ItemSeparatorComponent={() => (
               <Divider style={[globalStyles.divider]} />
             )}
-            stickyHeaderIndices={stickyHeaderIndices}
+            ListEmptyComponent={
+              <EmptyStateView
+                icon={<SVGS.Threads />}
+                headerText="No Thread Found!"
+              />
+            }
+            // stickyHeaderIndices={stickyHeaderIndices}
           />
         </>
       )}
-      <ThreadsModalGroup ref={ref} />
+      <ThreadsModalGroup ref={ref} isSales={isSalesRoleEnabled} />
     </View>
   );
 };

@@ -109,7 +109,7 @@ export const ChatActionSendPaymentLink: React.FC<
       invoiceDate: item.invoiceDate,
     }));
     const data: SendPaymentRequestMessage = {
-      type: MessageType.PAYMENT,
+      type: 'PaymentRequest',
       conversation: { id: currentChannel?.customerId },
       channelId: currentChannel?.id,
       inviteId: currentChannel?.customerId,
@@ -118,6 +118,8 @@ export const ChatActionSendPaymentLink: React.FC<
       //@ts-ignore
       sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
+      amount,
+      note,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
       //@ts-ignore
