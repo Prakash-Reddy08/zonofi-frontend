@@ -13,6 +13,7 @@ import {
   store,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -35,8 +36,9 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
 ) => {
   const user = useAppSelector(getUserData);
   const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
-  const workspaceName = getWorkspace(store.getState())?.spaceName;
-
+  const workspace = getWorkspace(store.getState());
+  const workspaceName = workspace?.spaceName;
+  const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const firmNameWithLabel = `${
@@ -124,6 +126,17 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       color: '#DE350B',
     },
   ];
+
+  React.useEffect(() => {
+    fetchProfilePic({
+      workspaceId: workspace.id,
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: workspace.id,
+      documentType: 'customer',
+    });
+  }, []);
+  
   return (
     <DrawerContentScrollView
       scrollEnabled={false}
@@ -133,7 +146,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={user?.firstName || ''}
-          profileUrl={user.profilePic}
+          profileUrl={profilePicRes?.data?.[0]?.url}
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
