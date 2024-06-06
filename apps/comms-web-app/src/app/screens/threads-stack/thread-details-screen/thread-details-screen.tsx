@@ -5,13 +5,16 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadListItem, ThreadHeader, TostMsg  } from '@zonofi/comms-threads-stack';
+import {
+  ThreadListItem,
+  ThreadHeader,
+  TostMsg,
+} from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
@@ -57,7 +60,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           inviteId: channel?.customerId,
           employeeName: channel?.channelName,
           isActive: channel?.isActive,
-          role: 'ADMIN',
+          //@ts-ignore
+          role: channel?.role ?? 'Admin',
         });
       }
     } else {
@@ -65,7 +69,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         inviteId: channel?.customerId,
         employeeName: channel?.channelName,
         isActive: channel?.isActive,
-        role: 'ADMIN',
+        //@ts-ignore
+        role: channel?.role ?? 'Admin',
       });
     }
   }, [channel]);
