@@ -56,6 +56,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     type,
     ownerId,
     customerId,
+    channelName,
   } = channel || {};
   const workSpaceId = useAppSelector(getWorkspaceId);
 
@@ -134,6 +135,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         ...selectedPrincipal,
         inviteId: customerId,
         principalWorkspaceId: sId,
+        spaceName: channelName,
       })
     );
   };
