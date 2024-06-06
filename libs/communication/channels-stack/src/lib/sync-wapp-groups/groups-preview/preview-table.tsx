@@ -102,13 +102,6 @@ export const PreviewTable: React.FC<{
       };
 
       const statusText = () => {
-        if (item?.type === WhatsAppSyncCustomerType.TEAM) {
-          return (
-            <>
-              <COMMS_SVGS.GreyTick /> <span>Team Member</span>
-            </>
-          );
-        }
         if (
           item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
           item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
@@ -170,7 +163,9 @@ export const PreviewTable: React.FC<{
               flexDirection: 'column',
             }}
           >
-            <span className="comms-font-size-regular">{item?.name}</span>
+            <span className="comms-font-size-regular">
+              {item?.name ? item?.name : '-'}
+            </span>
             <span
               style={{
                 color:
@@ -190,6 +185,9 @@ export const PreviewTable: React.FC<{
                 ? item?.companyName
                   ? item?.companyName
                   : 'Existing Customer'
+                : null}
+              {item?.type === WhatsAppSyncCustomerType.TEAM
+                ? 'Team Member'
                 : null}
             </span>
           </div>
@@ -211,6 +209,8 @@ export const PreviewTable: React.FC<{
       };
     });
   };
+
+  console.log('selectedGroupCustomers: ', selectedGroupCustomers);
 
   return (
     <>
