@@ -50,7 +50,7 @@ export const DisplayMessage: React.FC<Props> = ({
 
   const initialType = message.type;
 
-  const getModifiedMessage = React.useCallback( (): MessagePayload => {
+  const getModifiedMessage = React.useCallback((): MessagePayload => {
     let modifiedMessage = message;
     if (initialType === 'forward') {
       while (modifiedMessage?.data?.message) {
@@ -141,6 +141,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         replyMessageEnvelope={replyForMessage}
         isEdit={false}
+        isForwarded={initialType === 'forward'}
       />
     ),
     nonEditableText: (
@@ -151,6 +152,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         replyMessageEnvelope={replyForMessage}
         isEdit={false}
+        isForwarded={initialType === 'forward'}
       />
     ),
     actionText: (
@@ -161,6 +163,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isEdit={false}
         replyMessageEnvelope={replyForMessage}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (
@@ -183,6 +186,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         onProductDetails={onProductDetails}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.SCHEME_LIST]: (
@@ -193,6 +197,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         onProductDetails={onProductDetails}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.REQUIREMENT]: (
@@ -202,6 +207,7 @@ export const DisplayMessage: React.FC<Props> = ({
         type={MessageType.REQUIREMENT}
         isReply={isReply}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.ORDER]: (
@@ -210,6 +216,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         isReply={isReply}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.PAYMENT]: (
@@ -220,6 +227,7 @@ export const DisplayMessage: React.FC<Props> = ({
         messageId={message._id}
         messageTimetoken={messageTimetoken}
         actions={actions}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.INVOICE]: (
@@ -228,6 +236,7 @@ export const DisplayMessage: React.FC<Props> = ({
         type={MessageType.INVOICE}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.MEDIA]: (
@@ -237,6 +246,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        isForwarded={initialType === 'forward'}
       />
     ),
     nonEditableMedia: (
@@ -246,6 +256,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        isForwarded={initialType === 'forward'}
       />
     ),
 
@@ -255,6 +266,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         fname={fname}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.WHATSAPP_TEMPLATE]: (

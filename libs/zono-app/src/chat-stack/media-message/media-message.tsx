@@ -7,6 +7,7 @@ import { displayDateTime } from '@zonofi/pubnub-common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DownloadItem } from '../../order-stack';
 import React from 'react';
+import { ForwardMessageView } from '../forward-message';
 
 interface Props {
   text?: string;
@@ -14,6 +15,7 @@ interface Props {
   isOwn: boolean;
   latestTimeToken: string;
   fname: string;
+  isForwarded?: boolean;
 }
 
 export const MediaMessage: React.FC<Props> = ({
@@ -22,6 +24,7 @@ export const MediaMessage: React.FC<Props> = ({
   isOwn,
   latestTimeToken,
   fname,
+  isForwarded,
 }) => {
   const firstMedia = media?.[0];
   const name = firstMedia?.name;
@@ -41,6 +44,11 @@ export const MediaMessage: React.FC<Props> = ({
         },
       ]}
     >
+      {isForwarded && (
+        <View style={[globalStyles.mL10,globalStyles.mT10]}>
+          <ForwardMessageView />
+        </View>
+      )}
       {isOwn && fname && (
         <Text
           style={[

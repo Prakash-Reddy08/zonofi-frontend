@@ -10,6 +10,7 @@ import _ from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
 import { displayDateTime } from '@zonofi/pubnub-common';
+import { ForwardMessageView } from '../forward-message';
 
 export interface DataKeys {
   keyName: string;
@@ -28,6 +29,7 @@ interface ListMessageWrapperProps<T> {
   fname?: string;
   latestTimeToken: string;
   extraText?: string;
+  isForwarded?: boolean;
 }
 
 export const ListMessageWrapper = <T,>({
@@ -41,6 +43,7 @@ export const ListMessageWrapper = <T,>({
   fname,
   latestTimeToken,
   extraText,
+  isForwarded,
 }: ListMessageWrapperProps<T>) => {
   const displayData = Object.fromEntries(
     data.map((item) => [
@@ -70,6 +73,11 @@ export const ListMessageWrapper = <T,>({
         },
       ]}
     >
+      {isForwarded && (
+        <View style={[globalStyles.mL10, globalStyles.mT10]}>
+          <ForwardMessageView />
+        </View>
+      )}
       {!isOwn && fname && (
         <Text
           style={[
@@ -122,19 +130,19 @@ export const ListMessageWrapper = <T,>({
               {item[1].map(({ value, isTitle }, i) => (
                 <Text key={i}>
                   {isTitle ? (
-                      <Text
-                        onPress={() => onItemClick?.(item[0])}
-                        style={[
-                          styles.listItemTitle,
-                          globalStyles.ttHovesRegular16,
-                          globalStyles.lineHeight20,
-                          {
-                            letterSpacing: 0.16,
-                          },
-                        ]}
-                      >
-                        {value}
-                      </Text>
+                    <Text
+                      onPress={() => onItemClick?.(item[0])}
+                      style={[
+                        styles.listItemTitle,
+                        globalStyles.ttHovesRegular16,
+                        globalStyles.lineHeight20,
+                        {
+                          letterSpacing: 0.16,
+                        },
+                      ]}
+                    >
+                      {value}
+                    </Text>
                   ) : (
                     <Text
                       style={[
