@@ -15,6 +15,7 @@ import Animated, {
   withDecay,
 } from 'react-native-reanimated';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { globalStyles } from '../../styles';
 
 const { width, height } = Dimensions.get('window');
 
@@ -92,7 +93,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
 
   return (
     <Modal visible={isOpen} animationType="fade" onRequestClose={onCloseModal}>
-      <GestureHandlerRootView style={styles.container}>
+      <GestureHandlerRootView style={globalStyles.flex1}>
         <PanGestureHandler onGestureEvent={panGestureHandler}>
           <Animated.View>
             <PinchGestureHandler onGestureEvent={pinchGestureHandler}>
@@ -111,9 +112,6 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   imageContainer: {
     width: ACTUAL_WIDTH,
     height: ACTUAL_HEIGHT,
