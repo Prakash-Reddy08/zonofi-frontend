@@ -156,7 +156,22 @@ export const ThreadsScreen: React.FC<
 
   const customerThreads = useMemo(
     () =>
-      threadData?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
+      threadData
+        ?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
+        .map((th) => {
+          if (!isSalesRoleEnabled) {
+            const principal = workspace?.principal?.find(
+              (x) => x.principalWorkspaceId === th.sellerWorkspaceId
+            );
+            const updated: ChannelDetails = {
+              ...th,
+              channelName: principal?.spaceName || th.channelName,
+              profilePic: principal?.profilePic,
+            };
+            return updated;
+          }
+          return th;
+        }),
     [threadData]
   );
 
