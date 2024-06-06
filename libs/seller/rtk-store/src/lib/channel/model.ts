@@ -8,7 +8,7 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -19,7 +19,7 @@ export interface RemoveChannelMemberRequest {
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
-  employeeName?:string
+  employeeName?: string;
 }
 
 export interface CreateChannelRequest {
@@ -159,6 +159,7 @@ export interface ChannelDetails {
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
+  unreadCount?: number;
 }
 
 export interface ChannelCustomer {

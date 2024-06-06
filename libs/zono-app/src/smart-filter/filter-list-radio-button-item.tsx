@@ -1,9 +1,9 @@
 import {
-  ListInputItem,
   ListInputItemOptions,
   dispatch,
   getFilters,
   updateListInputItem,
+  updateSearchListInputItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -13,34 +13,50 @@ interface FilterListRadioButtonItemProps {
   item: any;
   index: number;
   listInputKey: ListInputItemOptions;
+  isSearch?: boolean;
 }
 
 export const FilterListRadioButtonItem: React.FC<
   FilterListRadioButtonItemProps
-> = ({ index, item, listInputKey }) => {
+> = ({ index, item, listInputKey, isSearch = false }) => {
   const filterInputs = useAppSelector(getFilters);
-  const listInputItem = filterInputs.listInputItem as ListInputItem;
+  const listInputItem = filterInputs.listInputItem;
+  const searchListInputItem = filterInputs.searchListInputItem;
 
   const onItemPress = () => {
-    const itemList = listInputItem[listInputKey];
+    const itemList =
+      listInputItem[listInputKey] ||
+      searchListInputItem[listInputKey].listInputItem;
     const currentItem = itemList?.[index];
     const updatedItem = {
       ...currentItem,
       selected: !currentItem?.selected,
     };
     const updatedList = [
-      ...listInputItem[listInputKey].map((item) => ({
+      ...itemList.map((item) => ({
         ...item,
         selected: false,
       })),
     ];
     updatedList[index] = updatedItem;
-    dispatch(
-      updateListInputItem({
-        value: updatedList,
-        key: listInputKey,
-      })
-    );
+    if (isSearch) {
+      dispatch(
+        updateSearchListInputItem({
+          key: listInputKey,
+          value: {
+            searchTerm: searchListInputItem[listInputKey].searchTerm,
+            listInputItem: updatedList,
+          },
+        })
+      );
+    } else {
+      dispatch(
+        updateListInputItem({
+          value: updatedList,
+          key: listInputKey,
+        })
+      );
+    }
   };
 
   return (
