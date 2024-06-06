@@ -7,6 +7,7 @@ import {
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Image } from 'react-native';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
@@ -36,6 +37,10 @@ export default function DiscountDetailsBelowSKU(
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
+  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+    'order_write',
+    'sales_order_write',
+  ]);
 
   const discountRender = () => {
     let isDiscountApplied = false;
@@ -135,7 +140,7 @@ export default function DiscountDetailsBelowSKU(
           id={id}
         ></DiscountPopupNew>
       )}
-      {discountRender()}
+      {isUserAllowedToEditDiscount && discountRender()}
     </>
   );
 }

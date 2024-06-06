@@ -22,6 +22,7 @@ import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export interface OrderSummaryDetails {
   netOrderValue: number;
@@ -187,6 +188,11 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
+  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+    'order_write',
+    'sales_order_write',
+  ]);
+
   return (
     <footer>
       {discountPopupOpen && (
@@ -215,6 +221,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             });
           }}
           anchorEl={anchorEl}
+          // orderV
           id={id}
         />
       )}
@@ -284,21 +291,23 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                  Scheme Savings •`}
             </span>
 
-            <button
-              style={{
-                color: '#0067FF',
-                ...theme.fontConfig.semiBold,
+            {isUserAllowedToEditDiscount && (
+              <button
+                style={{
+                  color: '#0067FF',
+                  ...theme.fontConfig.semiBold,
 
-                fontSize: 10,
-              }}
-              onClick={(e) => {
-                handleClick(e);
-                setDiscountPopupOpen(true);
-                //  setOpenDiscountPopup(true);
-              }}
-            >
-              + add discount
-            </button>
+                  fontSize: 10,
+                }}
+                onClick={(e) => {
+                  handleClick(e);
+                  setDiscountPopupOpen(true);
+                  //  setOpenDiscountPopup(true);
+                }}
+              >
+                + add discount
+              </button>
+            )}
           </span>
         </span>
       </div>
