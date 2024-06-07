@@ -36,7 +36,7 @@ export const SchemeChipsComponent = () => {
       svg: SVGS.Active,
     },
     {
-      chipText: 'Coming Soon',
+      chipText: 'Expiring Soon',
       icon: {
         iconFamily: '',
         iconName: '',
