@@ -278,7 +278,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}
-          buttonText={Strings.ADD_TO_CART}
+          buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}
