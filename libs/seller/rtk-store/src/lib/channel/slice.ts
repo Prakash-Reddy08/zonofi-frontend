@@ -14,7 +14,7 @@ import {
   updateChannelListForUnreadHelper,
   getChannelsAndFolders,
 } from './helpers';
-import _ from 'lodash';
+import _, { isNull, isUndefined } from 'lodash';
 import { MessageAction, MessagePayload } from '../message';
 import { MessageType, MultiToastType, UnreadMessageCount } from '../helpers';
 
@@ -387,10 +387,26 @@ export const commsSlice = createSlice({
     builder.addMatcher(
       communicationApi.endpoints.getChannelDetails.matchFulfilled,
       (state, action) => {
-        const { id } = action.payload;
+        const channelData: Partial<ChannelDetails> = Object.fromEntries(
+          Object.entries(action.payload).filter(
+            ([_key, value]) => !isNull(value) && !isUndefined(value)
+          )
+        );
+        const { id = '', channelName } = channelData;
+        const oldChannelName = {
+          ...state.channels,
+          ...state.waChannels,
+          ...state.appChannels,
+          ...state.threads,
+        }?.[id]?.channelName;
         const payload = {
           ...action,
-          payload: { [id]: action.payload },
+          payload: {
+            [id]: {
+              ...channelData,
+              channelName: oldChannelName || channelName,
+            },
+          },
         };
         commsSlice.caseReducers.upsertChannel(state, payload);
       }

@@ -33,6 +33,7 @@ import {
   upsertChannel,
   useAppSelector,
   ChannelDetails,
+  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
@@ -65,6 +66,13 @@ export const ThreadsScreen: React.FC<
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
   }, [isSalesRoleEnabled, workspace]);
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
+  );
+
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const allThreads = Object.values(useAppSelector(getAllThreads));
 
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
@@ -77,18 +85,47 @@ export const ThreadsScreen: React.FC<
     });
   };
 
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
-    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
-  );
-
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-
   useEffect(() => {
-    dispatch(upsertChannel(channelMetadata));
+    if (isSalesRoleEnabled) {
+      dispatch(upsertChannel(channelMetadata));
+    } else {
+      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
+      for (const channel in channelMetadata) {
+        const currentChannel = channelMetadata[channel];
+        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+          const principal = workspace?.principal?.find(
+            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
+          );
+          currentChannel.channelName =
+            principal?.spaceName || currentChannel.channelName;
+          currentChannel.profilePic = principal?.profilePic;
+        }
+        updatedChannelMetaData[channel] = currentChannel;
+      }
+      dispatch(upsertChannel(updatedChannelMetaData));
+    }
   }, [channelMetadata]);
 
-  const allThreads = Object.values(useAppSelector(getAllThreads));
+  useEffect(() => {
+    if (!isSalesRoleEnabled) {
+      const principals = workspace.principal;
+      allThreads
+        .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
+        .forEach((th) => {
+          const principal = principals?.find(
+            (x) => x.principalWorkspaceId === th.sellerWorkspaceId
+          );
+          dispatch(
+            upsertChannel({
+              [th.id]: {
+                channelName: principal?.spaceName || th.channelName,
+                profilePic: principal?.profilePic,
+              },
+            })
+          );
+        });
+    }
+  }, [workspace, allThreads.length]);
 
   const filterThreads = useCallback(
     (thread: ChannelDetails): boolean => {
@@ -158,22 +195,7 @@ export const ThreadsScreen: React.FC<
 
   const customerThreads = useMemo(
     () =>
-      threadData
-        ?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
-        .map((th) => {
-          if (!isSalesRoleEnabled) {
-            const principal = workspace?.principal?.find(
-              (x) => x.principalWorkspaceId === th.sellerWorkspaceId
-            );
-            const updated: ChannelDetails = {
-              ...th,
-              channelName: principal?.spaceName || th.channelName,
-              profilePic: principal?.profilePic,
-            };
-            return updated;
-          }
-          return th;
-        }),
+      threadData?.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
     [threadData]
   );
 

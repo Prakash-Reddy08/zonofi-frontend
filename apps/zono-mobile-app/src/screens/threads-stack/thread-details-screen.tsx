@@ -497,6 +497,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             size={100}
             title={channel?.channelName}
             labelStyles={[globalStyles.ttHovesDemiBold34]}
+            profileUrl={channel?.profilePic}
           />
           <Text
             style={[
