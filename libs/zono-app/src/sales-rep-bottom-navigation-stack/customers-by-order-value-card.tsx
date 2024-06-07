@@ -324,7 +324,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
         globalStyles.p16,
         globalStyles.gap24,
         globalStyles.borderRd16,
-        { backgroundColor: colors['lightTheme'].white },
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
       ]}
     >
       <View>
@@ -372,7 +374,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.57 },
               ]}
             >
               Orders{' '}
@@ -380,7 +382,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.35 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.33 },
               ]}
             >
               Purchase{' '}
