@@ -25,6 +25,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
+import { ForwardMessageView } from '../forward-message';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -33,6 +34,8 @@ interface PaymentRequestCardProps {
   messageId: string;
   messageTimetoken: string;
   actions?: MessageAction;
+  isForwarded?: boolean;
+  onZoomImage: (url: string) => void;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -46,6 +49,8 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   messageId,
   messageTimetoken,
   actions = {},
+  isForwarded,
+  onZoomImage,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -73,6 +78,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
 
+  //actions
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'confirmPayment':
@@ -127,11 +133,17 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     setWarningModal(false);
   };
 
+  const onImageZoomHander = () => {
+    if (variant === 'sendPaymentRequest') {
+      onZoomImage(cardData?.image);
+    }
+  };
+
   const cardData = MessageCard(data, media)[variant];
 
   const imageDimension = {
-    height: ACTUAL_HEIGHT * (variant === 'sendPaymentRequest' ? 0.7 : 0.2),
-    width: ACTUAL_WIDTH * 0.7,
+    height: ACTUAL_HEIGHT * (variant === 'sendPaymentRequest' ? 0.7 : 0.14),
+    width: ACTUAL_WIDTH * 0.6,
   };
 
   return cardData ? (
@@ -144,6 +156,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         globalStyles.topBorderR12,
       ]}
     >
+      {isForwarded && <ForwardMessageView />}
       {cardData?.header && (
         <View
           style={[
@@ -162,16 +175,18 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <Image
-        source={{ uri: cardData?.image }}
-        style={[
-          imageDimension,
-          !cardData?.header && globalStyles.borderRdTop16,
-          variant === 'sendPaymentRequest' && {
-            height: ACTUAL_HEIGHT * 0.7,
-          },
-        ]}
-      />
+      <TouchableOpacity activeOpacity={1} onPress={onImageZoomHander}>
+        <Image
+          source={{ uri: cardData?.image }}
+          style={[
+            imageDimension,
+            !cardData?.header && globalStyles.borderRdTop16,
+            variant === 'sendPaymentRequest' && {
+              height: ACTUAL_HEIGHT * 0.7,
+            },
+          ]}
+        />
+      </TouchableOpacity>
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[
@@ -243,14 +258,16 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
               </Text>
             </View>
           ))}
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {cardData?.content?.[2]}
-        </Text>
+        {Boolean(cardData?.content?.[2]) && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {cardData?.content?.[2]}
+          </Text>
+        )}
         {data?.note && (
           <Text
             style={[
@@ -264,8 +281,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         <Text
           style={[
             globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.mR16,
+            globalStyles.mB4,
             {
               color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
             },
@@ -284,7 +300,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
                   key={index}
                   style={[
                     styles.button,
-                    globalStyles.pV4,
+                    globalStyles.pV8,
                     globalStyles.alignItemsCenter,
                   ]}
                   onPress={() => onButtonClick(id)}
@@ -312,10 +328,10 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyContainer: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyView: {
     // Add styles for reply view
@@ -339,13 +355,13 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 20,
-    elevation: 3,
+    elevation: 1,
   },
   cardIsOwn: {
     backgroundColor: colors['lightTheme'].cerulean,
   },
   content: {
-    padding: 12,
+    paddingHorizontal: 12,
   },
   headerText: {
     // Add styles for header text

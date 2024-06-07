@@ -7,9 +7,9 @@ import {
   Strings,
   colors,
   fontConfig,
-  getConfigValue,
 } from '@zonofi/shared';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface PatternedBackdropProps {

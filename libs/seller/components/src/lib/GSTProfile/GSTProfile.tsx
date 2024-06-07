@@ -9,7 +9,6 @@ import {
   fontConfig,
   ThemeContext,
   LinearGradientCard,
-  getConfigValue,
   colors,
   Environment,
 } from '@zonofi/shared';
@@ -19,6 +18,7 @@ import {
   useAppSelector,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 const env = getConfigValue('ENV');
 

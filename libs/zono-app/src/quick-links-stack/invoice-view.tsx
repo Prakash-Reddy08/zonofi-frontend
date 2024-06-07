@@ -108,7 +108,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
         config.paginatedLoading && <ActivityIndicator size={'large'} />
       }
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={globalStyles.pH12}
+      contentContainerStyle={{ ...globalStyles.pH12, ...globalStyles.pB20 }}
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}

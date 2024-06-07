@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { Text } from 'react-native';
+import { Alert, Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
@@ -136,6 +136,9 @@ export const AppNavigator = () => {
 };
 
 export const RootNavigator = () => {
+  const linking = {
+    prefixes: [UltimateConfig.NX_APP_ENDPOINT],
+  };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
 
@@ -160,10 +163,33 @@ export const RootNavigator = () => {
 
   // const { onMessagingInitialNotification } = useNotificationServices();
 
+  useEffect(() => {
+    // Get the deep link used to open the app
+    const getUrl = async () => {
+      const initialUrl = await Linking.getInitialURL();
+      // Alert.alert('url: ', initialUrl);
+
+      // if (initialUrl === null) {
+      //   return;
+      // }
+
+      // if (initialUrl.includes('channels')) {
+      //   Alert.alert(initialUrl);
+      //   navigationRef?.current?.navigate(
+      //     // @ts-ignore
+      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
+      //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
+      //   );
+      // }
+    };
+
+    getUrl();
+  });
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      linking={linking}
       // onReady={onMessagingInitialNotification}
     >
       <PubNubProvider client={pubnub}>

@@ -431,6 +431,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                 borderRadius: 4,
                 zIndex: -1,
                 flex: 1,
+                maxHeight: selectedIds?.length > 0 ? '80%' : '100%'
               }}
             >
               {productsResponse?.isLoading ? (

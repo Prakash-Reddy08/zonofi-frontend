@@ -21,12 +21,18 @@ import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
+type MessageActionsPressProps = Partial<
+  Record<MessageActionKeys, () => void>
+> & {
+  zoom: (url: string) => void;
+};
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
 
-  const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
+  const onMessageActionPress: MessageActionsPressProps = {
     delete: () => ref?.current?.onDeleteMessage(),
     forward: () => ref?.current?.onForwardMessage(),
+    zoom: (url: string) => ref?.current?.onZoomImage(url),
   };
 
   const channel = useAppSelector(getCurrentChannel);
@@ -44,8 +50,7 @@ export const ConversationScreen: React.FC = () => {
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };
-
-  const isClosedThread = type?.includes('TH') && !isActive;
+  const isClosedThread = type?.includes('THT') && !isActive;
 
   const canType = useMemo(
     () =>

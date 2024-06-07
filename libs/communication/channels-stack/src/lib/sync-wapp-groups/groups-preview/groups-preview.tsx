@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { TableSkeleton } from '@zonofi/shared';
+import { NotificationTypeEnum, TableSkeleton } from '@zonofi/shared';
 import {
   PreviewWhatsAppSyncCustomer,
   PreviewWhatsAppSyncGroup,
   WhatsAppSyncCustomerStatus,
+  WhatsAppSyncCustomerType,
   getWorkspaceId,
   useAppSelector,
   useCheckWhatsAppSyncStatusMutation,
@@ -13,6 +14,8 @@ import {
 import { PreviewHeader } from './preview-header';
 import { PreviewList } from './preview-list';
 import { PreviewTable } from './preview-table';
+import { isUndefined } from 'lodash';
+import { triggerToast } from '@zonofi/seller-design-system';
 
 export const GroupsPreview: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -30,22 +33,34 @@ export const GroupsPreview: React.FC = () => {
     useCheckWhatsAppSyncStatusMutation();
   const [syncGroups, syncGroupsResponse] = useSyncWhatsAppGroupsMutation();
 
+  const checkSyncStatusAPICall = (group: PreviewWhatsAppSyncGroup) => {
+    checkSyncStatus({
+      groupName: group?.name,
+      sellerWorkspaceId: workspaceId,
+      members:
+        group?.customers?.map((customer) => {
+          return {
+            mobile: customer?.mobileNumber,
+            name: customer?.name,
+          };
+        }) || [],
+    });
+  };
+
   const onGroupSelected = (group: PreviewWhatsAppSyncGroup) => {
     setSelectedGroupName(group?.name);
     setSelectedUsers([]);
-    setSelectedGroupCustomers(group?.customers);
+    setSelectedGroupCustomers(
+      group?.customers?.map((item) => {
+        return {
+          title: item?.name,
+          mobileNumber: item?.mobileNumber,
+          status: '',
+        };
+      })
+    );
     if (selectedGroupName) {
-      checkSyncStatus({
-        groupName: group?.name,
-        sellerWorkspaceId: workspaceId,
-        members:
-          group?.customers?.map((customer) => {
-            return {
-              mobile: customer?.mobileNumber,
-              name: customer?.name,
-            };
-          }) || [],
-      });
+      checkSyncStatusAPICall(group);
     }
   };
 
@@ -72,7 +87,7 @@ export const GroupsPreview: React.FC = () => {
       members: selectedUsers?.map((customer) => {
         return {
           mobile: customer?.mobileNumber,
-          name: customer?.name,
+          name: customer?.title,
         };
       }),
     });
@@ -99,6 +114,22 @@ export const GroupsPreview: React.FC = () => {
     return 0;
   }, [checkSyncStatusResponse]);
 
+  const updateName = (name: string, rowIndex: number) => {
+    setSelectedGroupCustomers((prevState) => {
+      return prevState?.map((item, index) => {
+        if (index === rowIndex) {
+          return {
+            ...item,
+            title: name,
+          };
+        }
+        return {
+          ...item,
+        };
+      });
+    });
+  };
+
   useEffect(() => {
     fetchWhatsAppSyncPreview({
       sellerWorkspaceId: workspaceId,
@@ -115,31 +146,29 @@ export const GroupsPreview: React.FC = () => {
       );
 
       setSelectedGroupCustomers(
-        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
-          (item, index) => index === 0
-        )?.customers
+        fetchWhatsAppSyncPreviewResponse?.data?.groups
+          ?.find((item, index) => index === 0)
+          ?.customers?.map((item) => {
+            return {
+              title: item?.name,
+              mobileNumber: item?.mobileNumber,
+              status: '',
+            };
+          })
       );
 
       const temp = fetchWhatsAppSyncPreviewResponse?.data?.groups?.[0];
       if (temp) {
-        checkSyncStatus({
-          groupName: temp?.name,
-          sellerWorkspaceId: workspaceId,
-          members:
-            temp?.customers?.map((customer) => {
-              return {
-                mobile: customer?.mobileNumber,
-                name: customer?.name,
-              };
-            }) || [],
-        });
+        checkSyncStatusAPICall(temp);
       }
     }
   }, [fetchWhatsAppSyncPreviewResponse]);
 
   useEffect(() => {
     if (checkSyncStatusResponse?.isSuccess) {
-      let tempState = selectedGroupCustomers ? [...selectedGroupCustomers] : [];
+      let tempState: PreviewWhatsAppSyncCustomer[] = selectedGroupCustomers
+        ? [...selectedGroupCustomers]
+        : [];
 
       checkSyncStatusResponse?.data?.members?.forEach((customer) => {
         tempState = tempState?.map((x) => {
@@ -148,6 +177,10 @@ export const GroupsPreview: React.FC = () => {
               ...x,
               status: customer?.status,
               type: customer?.type,
+              subTitle:
+                customer?.companyName ??
+                customer?.employeeName ??
+                customer?.name,
             };
           }
           return x;
@@ -155,12 +188,39 @@ export const GroupsPreview: React.FC = () => {
       });
 
       setSelectedGroupCustomers(tempState);
+
+      setSelectedUsers(
+        tempState?.filter((item) => {
+          return (
+            !isUndefined(item?.title) ||
+            item?.type === WhatsAppSyncCustomerType.TEAM
+          );
+        })
+      );
     }
   }, [checkSyncStatusResponse]);
 
   useEffect(() => {
     if (syncGroupsResponse?.isSuccess) {
-      console.log('syncGroupsResponse: ', syncGroupsResponse);
+
+      triggerToast({
+        title: 'Channel Created!',
+        body: 'A new channel South Group with 7 customers has been created in the WhatsApp folder.',
+        orderId: '',
+        inviteId: '',
+        notificationType: NotificationTypeEnum.WAPPGROUPSYNCED,
+        channelId: '',
+        poFileId: '',
+        orderType: '',
+      });
+
+      const selectedGroup =
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (group) => group?.name === selectedGroupName
+        );
+      if (selectedGroup) {
+        checkSyncStatusAPICall(selectedGroup);
+      }
     }
   }, [syncGroupsResponse]);
 
@@ -200,6 +260,7 @@ export const GroupsPreview: React.FC = () => {
               setSelectedUsers={setSelectedUsers}
               onSubmit={onSubmit}
               isSyncing={syncGroupsResponse?.isLoading}
+              updateName={updateName}
             />
           )}
         </div>

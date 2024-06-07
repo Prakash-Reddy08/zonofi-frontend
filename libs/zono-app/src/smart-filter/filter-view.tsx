@@ -11,12 +11,15 @@ import { SortFilter } from '../constants';
 import { FilterSort } from './filter-sort';
 import PagerView from 'react-native-pager-view';
 import { Ref, forwardRef, useMemo } from 'react';
-import _ from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
+import { SearchFilterList } from './search-filter-list';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
   listInputItemOptions: ListInputItemOptions[];
+  searchListInputItemOptions: ListInputItemOptions[];
   sortFilters: SortFilter[];
+  onSearch?: (searchKey: string) => void;
 }
 
 export const FilterView = forwardRef(
@@ -25,22 +28,24 @@ export const FilterView = forwardRef(
 
     const {
       listInputItemOptions = [],
+      searchListInputItemOptions = [],
       sortFilters,
-      stringInputItemOptions,
+      stringInputItemOptions = [],
+      onSearch,
     } = props;
 
     const filteredListInputOptions = listInputItemOptions?.filter(
-      (val) => !_.isUndefined(filterInputs.listInputItem?.[val])
+      (val) => !isUndefined(filterInputs.listInputItem?.[val])
     );
 
     const pages = useMemo(() => {
       const filters = [];
 
-      if (!_.isEmpty(sortFilters)) {
+      if (!isEmpty(sortFilters)) {
         filters.push(<FilterSort sortFilters={sortFilters} />);
       }
 
-      if (!_.isEmpty(stringInputItemOptions)) {
+      if (!isEmpty(stringInputItemOptions)) {
         filters.push(
           ...stringInputItemOptions.map((val) => (
             <FilterString key={val} stringInputKey={val} />
@@ -48,7 +53,7 @@ export const FilterView = forwardRef(
         );
       }
 
-      if (!_.isEmpty(filteredListInputOptions)) {
+      if (!isEmpty(filteredListInputOptions)) {
         filters.push(
           ...filteredListInputOptions.map((val) => (
             <FilterList key={val} listInputKey={val} />
@@ -56,8 +61,25 @@ export const FilterView = forwardRef(
         );
       }
 
+      if (!isEmpty(searchListInputItemOptions)) {
+        filters.push(
+          ...searchListInputItemOptions.map((val) => (
+            <SearchFilterList
+              key={val}
+              listInputKey={val}
+              onSearch={onSearch}
+            />
+          ))
+        );
+      }
+
       return filters;
-    }, [stringInputItemOptions, sortFilters, filteredListInputOptions]);
+    }, [
+      stringInputItemOptions,
+      sortFilters,
+      filteredListInputOptions,
+      searchListInputItemOptions,
+    ]);
 
     return (
       <PagerView

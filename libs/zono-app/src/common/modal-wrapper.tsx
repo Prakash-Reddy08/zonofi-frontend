@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   useWindowDimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
@@ -14,22 +15,26 @@ import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 
 interface ModalWrapperProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
   title: string;
   leftText: string;
-  rightText: string;
+  rightText?: string;
   onLeftPress?: () => void;
   onBackdropPress?: () => void;
   onRightPress?: () => void;
-  onSearchChangeText: () => void;
+  onSearchChangeText?: (text: string) => void;
   content: React.ReactNode;
   selectedThreads?: string;
-  onActionPress: () => void;
+  onActionPress?: () => void;
+  loading?: boolean;
+  onCrossIconPress?: () => void;
+  recentSearchTypes?: RecentSearchTypes;
 }
 
-const ModalWrapper = forwardRef(
+export const ModalWrapper = forwardRef(
   (props: ModalWrapperProps, ref: Ref<BottomSheetModal>) => {
     const {
       title,
@@ -42,6 +47,9 @@ const ModalWrapper = forwardRef(
       content,
       selectedThreads = '',
       onActionPress,
+      loading = false,
+      onCrossIconPress,
+      recentSearchTypes,
     } = props;
     const { width } = useWindowDimensions();
     const snapPoints = React.useMemo(() => ['100%'], []);
@@ -124,36 +132,54 @@ const ModalWrapper = forwardRef(
                   {leftText}
                 </Text>
               </TouchableOpacity>
-
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold18,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {title}
-              </Text>
-
-              <TouchableOpacity onPress={onRightPress}>
+              <View style={[globalStyles.centerItem]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
+                    globalStyles.ttHovesDemiBold18,
+                    { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
-                  {rightText}
+                  {title}
                 </Text>
-              </TouchableOpacity>
+              </View>
+
+              {!!rightText && (
+                <>
+                  {loading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].brandiesBlue}
+                      style={[globalStyles.mR10]}
+                    />
+                  ) : (
+                    <TouchableOpacity onPress={onRightPress}>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesDemiBold16,
+                          { color: colors['lightTheme'].brandiesBlue },
+                        ]}
+                      >
+                        {rightText}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </>
+              )}
             </View>
             <AnimatedSearchBar
               placeholder={Strings.SEARCH}
               onChangeText={onSearchChangeText}
               showSearchIcon
               hideCancel
+              onCrossIconPress={onCrossIconPress}
+              recentSearchType={recentSearchTypes}
             />
           </View>
           <Divider style={[globalStyles.dividerGray]} />
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[globalStyles.flex1]}
+          >
             {content}
           </ScrollView>
         </BottomSheetView>
@@ -162,5 +188,3 @@ const ModalWrapper = forwardRef(
     );
   }
 );
-
-export default ModalWrapper;

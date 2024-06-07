@@ -15,13 +15,13 @@ import {
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Avatar } from '@zonofi/comms-channels-stack';
+import Icon from 'react-native-easy-icon';
 import {
-  Avatar,
   ThreadNewCustomerDrawer,
   ThreadSearchItemProps,
   ThreadSearchView,
-} from '@zonofi/comms-channels-stack';
-import Icon from 'react-native-easy-icon';
+} from '../thread-search-view';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);

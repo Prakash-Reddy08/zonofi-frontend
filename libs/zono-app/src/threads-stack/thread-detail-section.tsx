@@ -1,11 +1,14 @@
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
+import { Strings } from '../constants';
 
 export interface ThreadSectionProps {
   title?: string;
   items: ThreadDetailItemProps[];
+  showAll?: boolean;
+  onShowAllToggle?: () => void;
 }
 
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
@@ -36,6 +39,25 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
         </Text>
       )}
       {ItemFun()}
+      {!props?.showAll && props?.items.length > 5 && (
+        <>
+          <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+          <TouchableOpacity onPress={props?.onShowAllToggle}>
+            <Text
+              style={[
+                globalStyles.mV6,
+                globalStyles.ttHovesMedium16,
+                globalStyles.mL20,
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                },
+              ]}
+            >
+              {Strings.SEE_ALL}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 };

@@ -20,6 +20,7 @@ import {
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { ForwardMessageView } from '../forward-message';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -29,6 +30,7 @@ interface OrderCardProps {
   actions?: MessageAction;
   isReply?: boolean;
   latestTimeToken: string;
+  isForwarded?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -38,6 +40,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   actions = {},
   isReply = false,
   latestTimeToken,
+  isForwarded,
 }) => {
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
@@ -122,9 +125,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.flex1,
             styles.card,
             isOwn && styles.cardIsOwn,
-            globalStyles.gap12,
+            globalStyles.gap4,
           ]}
         >
+          {isForwarded && <ForwardMessageView />}
           {cardData?.image && (
             <Image
               source={{ uri: cardData.image }}
@@ -227,8 +231,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
-              globalStyles.alignSelfFlexEnd,
-              globalStyles.mR16,
+              globalStyles.mL16,
               {
                 color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
               },
@@ -296,10 +299,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyContainer: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyView: {
     // Add styles for reply view
@@ -323,7 +326,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 20,
-    elevation: 3,
+    elevation: 1,
   },
   cardIsOwn: {
     backgroundColor: colors['lightTheme'].cerulean,
@@ -333,7 +336,7 @@ const styles = StyleSheet.create({
     aspectRatio: 300 / 144,
   },
   content: {
-    padding: 12,
+    paddingHorizontal: 12,
   },
   headerText: {
     // Add styles for header text

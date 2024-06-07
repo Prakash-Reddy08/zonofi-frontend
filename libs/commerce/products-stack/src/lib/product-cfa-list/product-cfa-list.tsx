@@ -1,4 +1,5 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { getConfigValue } from '@zonofi/common';
 import { Cfa } from '@zonofi/seller-rtk-store';
 import {
   UseTableConfigSelector,
@@ -8,7 +9,6 @@ import {
   AllInclusiveTable,
   colors,
   Environment,
-  getConfigValue,
   LoadingSpinner,
   SHARED_SVGS,
   Tag,

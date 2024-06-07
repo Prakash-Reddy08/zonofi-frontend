@@ -13,8 +13,9 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
-import { Environment, getConfigValue } from '@zonofi/shared';
+import { Environment } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
+import { getConfigValue } from '@zonofi/common';
 
 const LazyLoadedDistributorHome = lazy(() =>
   import('@zonofi/seller-components').then(({ DistributorHome }) => ({

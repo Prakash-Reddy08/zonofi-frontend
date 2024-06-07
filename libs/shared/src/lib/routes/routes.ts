@@ -50,6 +50,7 @@ export type permissions =
   | 'channel_read'
   | 'hierarchy_dimensions_read'
   | 'product_write'
+  | 'customer_write'
   | 'collection_write'
   | 'settings_read'
   | 'country_read'

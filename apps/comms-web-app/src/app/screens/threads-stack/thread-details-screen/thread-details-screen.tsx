@@ -5,11 +5,16 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadListItem, ThreadHeader } from '@zonofi/comms-threads-stack';
+import {
+  ThreadListItem,
+  ThreadHeader,
+  TostMsg,
+} from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
@@ -21,6 +26,14 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
   const channel = useAppSelector(getCurrentChannel);
 
   const [selectedCustomer, setSelctedCustomer] = useState<
@@ -31,35 +44,36 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
-      if (channel?.customers?.some(
-        (item) => item?.inviteId === channel?.customerId
-      )) {
+      if (
+        channel?.customers?.some(
+          (item) => item?.inviteId === channel?.customerId
+        )
+      ) {
         setSelctedCustomer(
           channel?.customers?.find(
             (item) => item?.inviteId === channel?.customerId
           )
         );
       } else {
-        setSelctedCustomer(undefined)
+        setSelctedCustomer(undefined);
         setSelectedTeamMember({
           inviteId: channel?.customerId,
           employeeName: channel?.channelName,
           isActive: channel?.isActive,
-          role: 'ADMIN',
+          //@ts-ignore
+          role: channel?.role ?? 'Admin',
         });
       }
-   
     } else {
       setSelectedTeamMember({
         inviteId: channel?.customerId,
         employeeName: channel?.channelName,
         isActive: channel?.isActive,
-        role: 'ADMIN',
+        //@ts-ignore
+        role: channel?.role ?? 'Admin',
       });
     }
   }, [channel]);
-
-  console.log('selectedCustomer', selectedCustomer);
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
@@ -75,10 +89,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             <ThreadHeader
               onClose={onClose}
               goBack={() => {
-
-                if (_.isEmpty(channel?.customers) || !channel?.customers?.some(
-                  (item) => item?.inviteId === channel?.customerId
-                )) {
+                if (
+                  _.isEmpty(channel?.customers) ||
+                  !channel?.customers?.some(
+                    (item) => item?.inviteId === channel?.customerId
+                  )
+                ) {
                   setSelectedTeamMember({
                     inviteId: channel?.customerId,
                     employeeName: channel?.channelName,
@@ -92,7 +108,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                     )
                   );
                 }
-               
               }}
               isBackShow={_.isUndefined(selectedCustomer)}
             />
@@ -105,15 +120,23 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             >
               <ThreadListItem
                 userType={
-                  !_.isUndefined(selectedCustomer)
-                    ? 'customer'
-                    : 'teamMember'
+                  !_.isUndefined(selectedCustomer) ? 'customer' : 'teamMember'
                 }
                 teamMember={selectedTeamMember}
                 setSelectedTeamMember={setSelectedTeamMember}
                 setSelectedCustomer={setSelctedCustomer}
                 customer={selectedCustomer}
                 setSelectedTab={setSelectedTab}
+                setToastMsg={setToastMsg}
+              />
+              <Toast
+                open={toastMsg.toast}
+                setToast={() =>
+                  setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+                }
+                title={toastMsg.title}
+                description={toastMsg.msg}
+                toastType={toastMsg.toastType}
               />
             </div>
           </>

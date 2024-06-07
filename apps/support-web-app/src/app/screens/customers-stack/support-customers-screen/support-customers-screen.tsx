@@ -80,22 +80,24 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
-      getUserPermissions()
-        .unwrap()
-        .then((response) => {
-          fetchWorkspaces().then((workspaceResponse) => {
-            const userData: CreateUserResponse = {
-              id: '',
-              mobile: '',
-              firstName: selectedUserData.workspace.spaceName,
-              workspaceRoles: [selectedUserData.workspaceRole.slug],
-              workspaceId: workspaceResponse.data?.[0]?.id,
-              role: '',
-              ...workspaceResponse.data?.[0]?.user,
-            };
-            dispatch(updateUser(userData));
-          });
-        });
+        setTimeout(() => {
+          getUserPermissions()
+            .unwrap()
+            .then((response) => {
+              fetchWorkspaces().then((workspaceResponse) => {
+                const userData: CreateUserResponse = {
+                  id: '',
+                  mobile: '',
+                  firstName: selectedUserData.workspace.spaceName,
+                  workspaceRoles: [selectedUserData.workspaceRole.slug],
+                  workspaceId: workspaceResponse.data?.[0]?.id,
+                  role: '',
+                  ...workspaceResponse.data?.[0]?.user,
+                };
+                dispatch(updateUser(userData));
+              });
+            });
+        }, 400);
     }
   }, [onLoginOnBehalfResponse]);
 

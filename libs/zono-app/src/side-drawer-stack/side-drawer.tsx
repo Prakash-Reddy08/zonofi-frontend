@@ -13,6 +13,7 @@ import {
   store,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -35,8 +36,9 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
 ) => {
   const user = useAppSelector(getUserData);
   const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
-  const workspaceName = getWorkspace(store.getState())?.spaceName;
-
+  const workspace = getWorkspace(store.getState());
+  const workspaceName = workspace?.spaceName;
+  const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const firmNameWithLabel = `${
@@ -74,7 +76,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
         });
-        props.navigation.closeDrawer();
       },
     },
     {
@@ -96,7 +97,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
         });
-        props.navigation.closeDrawer();
       },
     },
     {
@@ -106,7 +106,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         props.navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.HELP_SCREEN,
         });
-        props.navigation.closeDrawer();
       },
     },
     {
@@ -116,7 +115,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.ABOUT_SCREEN,
         });
-        props.navigation.closeDrawer();
       },
     },
     {
@@ -128,6 +126,17 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       color: '#DE350B',
     },
   ];
+
+  React.useEffect(() => {
+    fetchProfilePic({
+      workspaceId: workspace.id,
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: workspace.id,
+      documentType: 'customer',
+    });
+  }, []);
+  
   return (
     <DrawerContentScrollView
       scrollEnabled={false}
@@ -137,54 +146,57 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={user?.firstName || ''}
-          profileUrl={user.profilePic}
+          profileUrl={profilePicRes?.data?.[0]?.url}
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
-          <View style={[globalStyles.flexRow, globalStyles.gap6]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold20,
-                globalStyles.pV2,
-                globalStyles.lineHeight20,
-                { color: colors['lightTheme'].primaryTextBlack, maxWidth: ACTUAL_WIDTH * 0.6 },
-              ]}
-            >
-              {getFormattedName(user?.firstName)}
-            </Text>
-            {profilePicTag && (
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap6]}
+          >
+            <View style={[globalStyles.gap6, globalStyles.flexRow]}>
               <Text
                 style={[
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.lineHeight14,
-                  globalStyles.textAlignCenter,
-                  globalStyles.borderRd4,
+                  globalStyles.ttHovesDemiBold20,
                   globalStyles.pV2,
-                  globalStyles.pH6,
+                  globalStyles.lineHeight20,
                   {
-                    color: '#2ABB7F',
-                    backgroundColor: '#CDFAE4',
-                    alignSelf: 'flex-start',
+                    color: colors['lightTheme'].primaryTextBlack,
+                    maxWidth: ACTUAL_WIDTH * 0.6,
                   },
                 ]}
               >
-                {profilePicTag}
+                {getFormattedName(user?.firstName)}
               </Text>
-            )}
+              {profilePicTag && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.lineHeight14,
+                    globalStyles.textAlignCenter,
+                    globalStyles.borderRd4,
+                    globalStyles.pV2,
+                    globalStyles.pH6,
+                    globalStyles.mT2,
+                    {
+                      color: '#2ABB7F',
+                      backgroundColor: '#CDFAE4',
+                      alignSelf: 'flex-start',
+                    },
+                  ]}
+                >
+                  {profilePicTag}
+                </Text>
+              )}
+            </View>
             <TouchableOpacity
               onPress={() => {
                 props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
                   screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
                 });
               }}
-              style={[globalStyles.mL10]}
+              style={[globalStyles.mR14]}
             >
-              <Icon
-                name="pencil"
-                type="octicon"
-                size={18}
-                color={colors['lightTheme'].black}
-              />
+              <SVGS.Pencil />
             </TouchableOpacity>
           </View>
           <Text
@@ -274,6 +286,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
             />
           ))}
           <DrawerItem
+            pressColor={colors['lightTheme'].white}
             label={({ focused }) => (
               <Text
                 style={[

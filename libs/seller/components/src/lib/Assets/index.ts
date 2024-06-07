@@ -174,6 +174,11 @@ import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
 
+import ReportIcon1 from './pngs/report-icon-1.png';
+import ReportIcon2 from './pngs/report-icon-2.png';
+import ReportIcon3 from './pngs/report-icon-3.png';
+import ReportIcon4 from './pngs/report-icon-4.png';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -213,6 +218,10 @@ export const PNGS = {
   RKeyIcon: RKeyIcon,
   IKeyIcon: IKeyIcon,
   LKeyIcon: LKeyIcon,
+  ReportIcon1,
+  ReportIcon2,
+  ReportIcon3,
+  ReportIcon4,
 };
 
 export const SVGS = {

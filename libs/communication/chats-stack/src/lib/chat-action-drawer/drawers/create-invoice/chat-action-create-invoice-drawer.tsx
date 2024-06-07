@@ -102,6 +102,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     useLazyGetInvoiceParsedDataQuery();
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
+  const [updateInvoice, updateInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
@@ -265,6 +266,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const key = Object.keys(invoiceDetails)[i];
       if (
         key !== 'note' &&
+        key !== 'presignedUrls' &&
         (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
       ) {
         isValid = false;
@@ -279,25 +281,27 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     return isValid;
   };
 
-  const uploadFilesToS3 = (invoiceId: string) => {
+  const uploadFilesToS3 = async (invoiceId: string) => {
     let errorOccured = false;
-    uploadedFiles?.forEach(async (item, index) => {
+    let presignedUrls: string[] = [];
+    const uploadPromises = uploadedFiles.map(async (item, index) => {
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
-        mimeType: uploadedFiles?.[0]?.file?.type,
+        mimeType: item?.file?.type,
         subType: 'invoice_copy',
         sequenceNo: (index + 1).toString(),
       }).unwrap();
+
       if (response?.presignedUrl) {
-        const presignedUrl = response?.presignedUrl;
-        console.log('presignedUrl: ', presignedUrl);
+        const presignedUrl = response.presignedUrl;
+        presignedUrls.push(presignedUrl);
 
         try {
           await UploadToS3(presignedUrl, {
-            uri: item?.uri?.toString(),
-            type: item?.file?.type,
+            uri: item.uri?.toString(),
+            type: item.file?.type,
           });
         } catch (e) {
           console.log('error', e);
@@ -305,6 +309,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         }
       }
     });
+
+    await Promise.all(uploadPromises);
+
+    if (presignedUrls?.length !== 0) {
+      updateInvoice({
+        workspaceId: workspaceId,
+        docNumber: invoiceDetails?.invoiceNumber,
+        docs: presignedUrls?.join(','),
+        inviteId: actionDrawer?.customerId,
+      });
+    }
     if (errorOccured) {
       dispatch(
         showToast({
@@ -363,6 +378,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
         isVersionTwo: true,
+        docs: '',
       });
     } else {
       createInvoice({
@@ -378,12 +394,13 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
             return order?.orderId;
           }) || []),
         ],
+        docs: '',
       });
     }
   };
 
   const isLoading = useMemo(() => {
-    return createInvoiceResponse?.isLoading;
+    return createInvoiceResponse?.isLoading || updateInvoiceResponse?.isLoading;
   }, [createInvoiceResponse]);
 
   useEffect(() => {

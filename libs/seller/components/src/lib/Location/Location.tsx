@@ -20,7 +20,7 @@ import {
   useCreateWorkspaceMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 import { isWeb } from '@zonofi/common';
 
 const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');

@@ -75,36 +75,40 @@ export const filtersSlice = createSlice({
     addListInputItems(
       state,
       action: PayloadAction<{
-        inputItems: any[];
+        inputItems: InputItem[];
         key: string;
         parentIdRequired?: boolean;
       }>
     ) {
       const key = action.payload.key as ListInputItemOptions;
-      const data = action.payload.inputItems?.map((x) => {
-        if (action.payload.parentIdRequired) {
-          return {
-            id: x.id,
-            value: x.value,
-            selected: x?.selected ?? false,
-            parentId: x?.parentId,
-            eitherOr: x?.eitherOr ?? false,
-          };
-        } else {
-          return {
-            id: x.id,
-            value: x.value,
-            selected: x?.selected ?? false,
-            eitherOr: x?.eitherOr ?? false,
-          };
-        }
-      });
       if (state.filters) {
         if (state.filters.listInputItem) {
-          state.filters.listInputItem[key] = data;
+          state.filters.listInputItem[key] = action.payload.inputItems;
         } else {
           // @ts-ignore
-          state.filters.listInputItem = { [key]: data };
+          state.filters.listInputItem = { [key]: action.payload.inputItems };
+        }
+      }
+    },
+    addSearchListInputItems(
+      state,
+      action: PayloadAction<{
+        value: {
+          searchTerm: string;
+          listInputItem: InputItem[];
+        };
+        key: string;
+      }>
+    ) {
+      const key = action.payload.key as ListInputItemOptions;
+      if (state.filters) {
+        if (state.filters.searchListInputItem) {
+          state.filters.searchListInputItem[key] = action.payload.value;
+        } else {
+          // @ts-ignore
+          state.filters.searchListInputItem = {
+            [key]: action.payload.value,
+          };
         }
       }
     },
@@ -147,23 +151,20 @@ export const filtersSlice = createSlice({
         ] = newState;
       }
     },
-    updateListSearchInputItem(
+    updateSearchListInputItem(
       state,
       action: PayloadAction<{
-        searchTerm: string;
-        value: InputItem[];
+        value: {
+          searchTerm: string;
+          listInputItem: InputItem[];
+        };
         key: string;
       }>
     ) {
-      if (state.filters.searchInputItem) {
-        const newState = {
-          searchTerm: action?.payload?.searchTerm,
-          listInputItem: {
-            ...state.filters.searchInputItem?.listInputItem,
-            [action.payload.key as ListInputItemOptions]: action.payload.value,
-          },
-        };
-        state.filters.searchInputItem = newState;
+      if (state.filters.searchListInputItem) {
+        state.filters.searchListInputItem[
+          action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
       }
     },
     updateStringInputItems(
@@ -220,7 +221,7 @@ export const filtersSlice = createSlice({
             k,
             [...v]?.map((item) => ({
               ...item,
-              selected: item.id === 'all',
+              selected: item?.id === 'all',
             })) || [],
           ]) || []
         ) as ListInputItem;
@@ -344,7 +345,8 @@ export const {
   addListInputItems,
   deleteListInputItem,
   updateCalendarInputItem,
-  updateListSearchInputItem,
+  addSearchListInputItems,
+  updateSearchListInputItem,
   updateAppliedFilters,
   addStringInputItems,
   updateStringInputItems,

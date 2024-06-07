@@ -1,4 +1,4 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { NotificationTypeEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -24,6 +24,8 @@ import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProduc
 import moment from 'moment';
 import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
+import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
+import { triggerToast } from '@zonofi/seller-design-system';
 
 const mockDataProducts = [
   {
@@ -176,8 +178,8 @@ export const CompanyHome: React.FC = () => {
     : linkedWorkspace?.spaceName;
 
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
     key: 'selection',
   });
 
@@ -203,7 +205,11 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <ConsolidatedDataStrip />
+        {loggedInUserType === 'principal' ? (
+          <RevenueMetrics />
+        ) : (
+          <ConsolidatedDataStrip />
+        )}
 
         {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>
@@ -213,7 +219,7 @@ export const CompanyHome: React.FC = () => {
                   className="company-home-report-title"
                   style={{ ...theme.fontConfig.bold }}
                 >
-                  Daily Sale Report
+                  Sales Team Report
                 </span>
                 <ReportsDateRangeSelector
                   dateRange={dateRange}
@@ -225,7 +231,17 @@ export const CompanyHome: React.FC = () => {
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
               />
+            </div>
 
+            <div className="company-home-report">
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Daily Sale Report
+                </span>
+              </div>
               <DailySalesReport
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}

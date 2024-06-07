@@ -1,19 +1,15 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
 } from '../base-layout/base-layout-new';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
-import { Image, StyleSheet, View } from 'react-native';
-import {
-  Environment,
-  SHARED_SVGS,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
+import { StyleSheet, View } from 'react-native';
+import { Environment, SHARED_SVGS, colors } from '@zonofi/shared';
 import './primary-sidebar.css';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;

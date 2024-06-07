@@ -19,29 +19,6 @@ import { camelCase, startCase } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {}
 
-const mockSalesboardData = [
-  {
-    name: 'Vijay Sharan',
-    value: getCalculatedAmount('656000'),
-    position: 1,
-  },
-  {
-    name: 'Abhay Khanna',
-    value: getCalculatedAmount('594000'),
-    position: 2,
-  },
-  {
-    name: 'Bablu Mehta',
-    value: getCalculatedAmount('576000'),
-    position: 3,
-  },
-  {
-    name: 'Dinesh Goyal',
-    value: getCalculatedAmount('238000'),
-    position: 12,
-  },
-];
-
 export const SalesLeaderBoard: React.FC<Props> = () => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -108,6 +85,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
             onConfirm,
             onDismiss,
           }}
+          containerStyles={[globalStyles.pH6]}
         />
         <View
           style={[
@@ -171,8 +149,8 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH16,
-            globalStyles.pV12,
+            globalStyles.pH20,
+            globalStyles.pV16,
             globalStyles.bottomBorderR16,
             { backgroundColor: '#00445D' },
           ]}

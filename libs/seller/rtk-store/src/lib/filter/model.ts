@@ -81,7 +81,7 @@ export interface FilterInputs {
   arithmeticOperatorInputItem?: ArithmeticOperatorInputItem;
   booleanInputItem?: BooleanInputItem;
   listInputItem?: ListInputItem;
-  searchInputItem?: ListSearchInputItem;
+  searchListInputItem?: SearchListInputItem;
   stringInputItem?: StringInputItem;
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
@@ -90,10 +90,12 @@ export interface FilterInputs {
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
-export interface ListSearchInputItem {
-  listInputItem: ListInputItem;
-  searchTerm: string;
-}
+export type SearchListInputItem = {
+  [key in ListInputItemOptions]: {
+    listInputItem: InputItem[];
+    searchTerm: string;
+  };
+};
 
 export type StringInputItem = {
   [key in StringInputItemOptions]: string;
@@ -144,4 +146,5 @@ export enum RecentSearchTypes {
   Invoice = 'invoice',
   CUTOMERS = 'customers',
   THREADS = 'threads',
+  FORWARD = 'forward',
 }

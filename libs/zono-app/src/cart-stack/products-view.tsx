@@ -247,7 +247,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         contentContainerStyle={{
           paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
-          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingBottom:
+            totalManualSkuCounts > 0
+              ? globalStyles.pB70.paddingBottom
+              : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}

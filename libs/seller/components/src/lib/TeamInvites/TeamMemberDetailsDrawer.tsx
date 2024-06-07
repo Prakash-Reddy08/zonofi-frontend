@@ -1,12 +1,7 @@
 import { TabNavigator } from './Tabnavigator';
 import { DrawerHeader } from './DrawerHeader';
 import { DrawerTab } from './DrawerTab';
-import {
-  Environment,
-  Strings,
-  ThemeContext,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Environment, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
@@ -23,6 +18,7 @@ import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import { ZonoDigitalCFA } from './ZonoDigitalCFA';
+import { getConfigValue } from '@zonofi/common';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;

@@ -3,6 +3,8 @@ export enum NotificationTypeEnum {
   TRANSACTION = 'TRANSACTION',
   CUSTOMERTHREAD = 'CUSTOMERTHREAD',
   TEXT = 'TEXT',
+
+  WAPPGROUPSYNCED = 'WAPPGROUPSYNCED',
 }
 
 export enum ThreadTypesEnum {
@@ -283,7 +285,6 @@ export enum SelectedTabEnum {
   DETAILS = 'detais',
 }
 
-
 export const UploadInvoiceKeyMapper = [
   {
     key: 'Mobile Number',
@@ -500,7 +501,19 @@ export enum OrderStatusEnum {
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
   SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  SUBMITTED_2 = 'Submitted',
 }
+
+export const BeforeConfirmedOrderStatuses = [
+  OrderStatusEnum.CREATED,
+  OrderStatusEnum.SUBMITTED,
+  OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+  OrderStatusEnum.ADDING_ITEMS,
+  OrderStatusEnum.DRAFT,
+  OrderStatusEnum.SUBMITTED_BY_CFA,
+  OrderStatusEnum.SUBMITTED_2,
+];
 
 export enum ReturnStatusEnum {
   APPROVED = 'APPROVED',

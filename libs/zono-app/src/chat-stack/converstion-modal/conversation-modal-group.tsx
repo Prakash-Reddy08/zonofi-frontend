@@ -14,7 +14,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
-import ForwardMessageBottomModal from '../forward-message/forward-message-bottom-modal';
+import { ForwardMessageBottomModal } from '../forward-message';
+import { ImageZoomModal } from './image-zoom-modal';
 
 interface ConversationModalGroupProps {}
 
@@ -25,7 +26,9 @@ export const ConversationModalGroup = forwardRef(
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const deleteMsg = useAppSelector(getDeleteMessage);
     const forwardMessage = useAppSelector(getForwardMessage);
-
+    const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
+    const [selectedImage, setSelectedImage] = React.useState('');
+    
     const onDeleteSuccess = () => {
       dispatch(
         showToast({
@@ -59,6 +62,10 @@ export const ConversationModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onZoomImage: (url: string) => {
+        setSelectedImage(url);
+        setIsOpenImageModal(true);
+      },
     }));
 
     return (
@@ -74,6 +81,11 @@ export const ConversationModalGroup = forwardRef(
           ref={bottomSheetModalRef}
           closeModal={() => bottomSheetModalRef.current?.close()}
           envelope={forwardMessage}
+        />
+        <ImageZoomModal
+          isOpen={isOpenImageModal}
+          onClose={() => setIsOpenImageModal(false)}
+          url={selectedImage}
         />
       </React.Fragment>
     );

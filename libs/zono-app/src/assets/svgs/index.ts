@@ -210,6 +210,14 @@ import RemoveAsAdmin from './remove_as_admin.svg';
 import Active from './Active.svg';
 import ExpiringSoon from './ExpiringSoon.svg';
 import Expired from './Expired.svg';
+import LeaveThread from './leave-thread.svg';
+import Pencil from './pencil.svg';
+import TextFile from './file-type/text_file.svg';
+import PdfFile from './file-type/pdf_file.svg';
+import UnknownFile from './file-type/unknown_file.svg';
+import XlsFile from './file-type/xls_file.svg';
+import ZotokCircle from './ZotokCircle.svg';
+import ZotokCircleDarkGrey from './ZotokCircleDarkGrey.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -411,8 +419,16 @@ export const SVGS = {
   RemoveThread: RemoveThread,
   SmallInfoIcon: SmallInfoIcon,
   RemoveAsAdmin: RemoveAsAdmin,
+  LeaveThread: LeaveThread,
   ForwardGray: ForwardGray,
   Active: Active,
   ExpiringSoon: ExpiringSoon,
   Expired: Expired,
+  Pencil: Pencil,
+  TextFile: TextFile,
+  PdfFile: PdfFile,
+  UnknownFile: UnknownFile,
+  XlsFile: XlsFile,
+  ZotokCircle: ZotokCircle,
+  ZotokCircleDarkGrey: ZotokCircleDarkGrey,
 };

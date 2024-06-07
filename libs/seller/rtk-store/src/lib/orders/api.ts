@@ -869,8 +869,9 @@ export const ordersApi = Api.injectEndpoints({
                 ?.filter((item, index, array) => array.indexOf(item) === index);
 
               const orderNumberInputItems = inputItems?.map((value) => ({
-                id: value,
-                value,
+                id: value || '',
+                value: value || '',
+                selected: false,
               }));
               if (!_.isEmpty(inputItems)) {
                 dispatch(

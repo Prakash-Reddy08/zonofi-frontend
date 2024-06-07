@@ -1,7 +1,6 @@
 import {
   ALL_ROUTES,
   Environment,
-  getConfigValue,
   SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
@@ -22,9 +21,10 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import Icon from 'react-native-easy-icon';
-import CountDown from 'react-native-countdown-component';
+// import CountDown from 'react-native-countdown-component';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import Countdown from 'react-countdown';
 import {
   authenticate,
   dispatch,
@@ -51,6 +51,7 @@ import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -424,6 +425,21 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     isOTPInputEmpty &&
     !locked;
 
+  const renderer = ({ hours, minutes, seconds, completed }) => {
+    if (completed || locked || resendCodeEnabled) {
+      // Render a complete state
+      return <>0:0</>;
+    } else {
+      // Render a countdown
+      return (
+        <span>
+          {minutes}:{seconds}
+        </span>
+      );
+    }
+  };
+  // }
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -527,24 +543,38 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={styles.expireText}>
               {`${Strings.RESEND_OTP_IN} `}
               {
+                <>
+                  <Countdown
+                    key={key}
+                    date={locked ? Date.now() : Date.now() + 120000}
+                    renderer={renderer}
+                    onComplete={() => {
+                      if (!locked) {
+                        setResendCodeEnabled(true);
+                      }
+                      setOtp('');
+                    }}
+                  />
+                  {/* <CountDown untisl={locked ? 0 : RESEND_COUNTER_SECONDS} /> */}
+                </>
                 // @ts-ignore
-                <CountDown
-                  key={key}
-                  until={locked ? 0 : RESEND_COUNTER_SECONDS}
-                  // @ts-ignore
-                  digitStyle={styles.digitBackgroundStyle}
-                  digitTxtStyle={styles.digitTextStyle}
-                  onFinish={() => {
-                    if (!locked) {
-                      setResendCodeEnabled(true);
-                    }
-                    setOtp('');
-                  }}
-                  separatorStyle={styles.seperatorStyle}
-                  timeToShow={['M', 'S']}
-                  showSeparator
-                  timeLabels={{ m: '', s: '' }}
-                />
+                // <CountDown
+                //   key={key}
+                //   until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                //   // @ts-ignore
+                //   digitStyle={styles.digitBackgroundStyle}
+                //   digitTxtStyle={styles.digitTextStyle}
+                //   onFinish={() => {
+                //     if (!locked) {
+                //       setResendCodeEnabled(true);
+                //     }
+                //     setOtp('');
+                //   }}
+                //   separatorStyle={styles.seperatorStyle}
+                //   timeToShow={['M', 'S']}
+                //   showSeparator
+                //   timeLabels={{ m: '', s: '' }}
+                // />
               }{' '}
             </Text>
           </View>

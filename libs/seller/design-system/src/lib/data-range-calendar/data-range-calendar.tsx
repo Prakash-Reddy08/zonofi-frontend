@@ -6,17 +6,13 @@ import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.scss';
-import {
-  colors,
-  Environment,
-  getConfigValue,
-  ThemeContext,
-} from '@zonofi/shared';
+import { colors, Environment, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   updateAppliedFilters,
   updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 export interface DateRangeCalenderProps {
   startDate: Date;

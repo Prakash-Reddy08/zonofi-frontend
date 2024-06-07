@@ -28,6 +28,7 @@ interface AnimatedSearchBarProps {
   hideCancel?: boolean;
   showSearchIcon?: boolean;
   searchBarBackGroundColor?: string;
+  onCrossIconPress?: () => void;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -39,6 +40,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   hideCancel = false,
   showSearchIcon = false,
   searchBarBackGroundColor,
+  onCrossIconPress,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -71,7 +73,9 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
-        onCrossIconPress={() => dispatch(updateSearchKey(''))}
+        onCrossIconPress={() => {
+          dispatch(updateSearchKey('')), onCrossIconPress?.();
+        }}
         containerStyle={
           Platform.OS === 'ios'
             ? [globalStyles.p12]

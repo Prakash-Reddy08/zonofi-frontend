@@ -15,6 +15,9 @@ import {
   ProductsByQuantitySoldRequest,
   ProductsByQuantitySoldResponse,
   ReceivedOrdersReportRequest,
+  RevenueReportRequest,
+  RevenueReportResponse,
+  ReceivedOrdersReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -59,19 +62,22 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    revenueReport: builder.mutation<any, any>({
+    revenueReport: builder.mutation<
+      RevenueReportResponse,
+      RevenueReportRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/revenue-report',
           method: 'POST',
-          body: {
-            sellerWorkspaceId: arg.sellerWorkspaceId,
-            revenueDate: arg.data,
-          },
+          body: arg,
         };
       },
     }),
-    receivedOrdersReport: builder.mutation<any, ReceivedOrdersReportRequest>({
+    receivedOrdersReport: builder.mutation<
+      ReceivedOrdersReportResponse[],
+      ReceivedOrdersReportRequest
+    >({
       query(arg) {
         return {
           url: '/hub/reports/api/v2/received-orders',

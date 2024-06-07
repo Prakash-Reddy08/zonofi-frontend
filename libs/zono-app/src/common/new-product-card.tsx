@@ -93,7 +93,7 @@ export const NewProductCard: React.FC<Props> = ({
           textColor={colors['lightTheme'].textPrimary}
           containerStyle={[
             globalStyles.mT12,
-            globalStyles.alignSelfFlexEnd,
+            globalStyles.alignSelfFlexStart,
             globalStyles.borderRd2,
           ]}
           font={[
@@ -108,10 +108,13 @@ export const NewProductCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold12,
-              { color: colors['lightTheme'].textPrimaryGrey },
+              {
+                color: colors['lightTheme'].textPrimaryGrey,
+                maxWidth: ACTUAL_WIDTH * 0.4,
+              },
             ]}
           >
-            {foundPrincipal.spaceName}
+            {startCase(camelCase(foundPrincipal?.spaceName || ''))}
           </Text>
         )}
         <Text
@@ -183,8 +186,8 @@ export const NewProductCard: React.FC<Props> = ({
               ]}
             >
               {getFormattedAmount(
-                (productVariant?.PTR - productVariant?.price) / 100
-              ) || 0}
+                Math.abs((productVariant?.PTR - productVariant?.price) / 100
+              )) || 0}
             </Text>
           </View>
         </View>
