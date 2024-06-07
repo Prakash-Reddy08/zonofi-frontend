@@ -738,5 +738,6 @@
   "NO_IMAGE_FOUND": "No Image Found",
   "NO_DOC_FOUND": "No Document Found",
   "NETWORK_ERROR": "TypeError: Network request failed",
-  "SORRY_NO": "Sorry, No results found"
+  "SORRY_NO": "Sorry, No results found",
+  "MEMBERS2": "Members"
 }

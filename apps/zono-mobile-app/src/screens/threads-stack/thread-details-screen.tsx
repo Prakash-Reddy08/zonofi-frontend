@@ -527,7 +527,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
                   ' '
                 : ''
             }${channel?.customers.length + channel?.teamMembers.length} ${
-              Strings.MEMBER
+              Strings.MEMBERS2
             }`}
           </Text>
         </View>
