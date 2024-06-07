@@ -1,25 +1,20 @@
 import React, { useContext } from 'react';
-import { Pressable } from 'react-native';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import {
   ALL_ROUTES,
-  Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  NotificationTypeEnum,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import 'react-toastify/dist/ReactToastify.css';
 import {
-  EntityEnum,
   getSelectedPrincipalAccount,
   useAppSelector,
   store,
   useGetLoggedInUserType,
-  dispatch,
-  updateCurrentChannel,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
 import { Z_SVGS } from '../assets';
