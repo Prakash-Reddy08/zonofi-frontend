@@ -2,6 +2,7 @@ import {
   ThemeContext,
   colors,
   fontConfig,
+  getTagItem,
   textInputValidate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -33,10 +34,24 @@ import {
   getWorkspaceId,
   useAppSelector,
   getWorkspace,
+  CreateTeamMemberDropDown,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { OutlinedInput, TextField } from '@mui/material';
+import {
+  TextField,
+  InputAdornment,
+  FormControl,
+  InputLabel,
+  Select,
+  OutlinedInput,
+  FormHelperText,
+  MenuItem,
+  ListItemText,
+  Popover,
+  Button as MuiButton,
+  Typography,
+} from '@mui/material';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -72,6 +87,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+  const [dropDownFocus, setDropDownFocus] = useState(false);
 
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
@@ -101,8 +117,30 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [CFASearchInput, setCFASearchInput] = useState('');
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
   const [fetchCFA, CFAResponse] = useLazyGetAllLocationsQuery();
-  const [emailError, setEmailError] = useState('');
-  const [phoneError, setPhoneError] = useState('');
+  const [firstNameError, setFirstNameError] = useState({
+    error: false,
+    type: '',
+  });
+  const [employeeCodeError, setEmployeeCodeError] = useState({
+    error: false,
+    type: '',
+  });
+  const [roleError, setRoleError] = useState({
+    error: false,
+    type: '',
+  });
+  const [typeError, setTypeError] = useState({
+    error: false,
+    type: '',
+  });
+  const [emailError, setEmailError] = useState({
+    error: false,
+    type: '',
+  });
+  const [phoneError, setPhoneError] = useState({
+    error: false,
+    type: '',
+  });
 
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
@@ -115,6 +153,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
 
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
   const userRoleOptions = rolesResponse?.data?.roles
     ?.map((x) => x?.title)
     ?.filter((y) => y === 'Member' || y === 'Admin');
@@ -184,13 +231,102 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     return isDivision;
   };
 
+  const createTeamMemberFileds: CreateTeamMemberDropDown = {
+    firstName: {
+      id: 1,
+      name: 'firstName',
+      label: 'First Name',
+      placeholder: '',
+      disabled: false,
+      size: 0.5,
+      required: true,
+      inputType: 'textInput',
+      onChange: (val) => {
+        setTeamDetails({ ...teamDetails, fullName: val });
+      },
+    },
+    mobileNumber: {
+      id: 2,
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      placeholder: '',
+      size: 0.5,
+      disabled: false,
+      inputType: 'mobile',
+      required: true,
+      onChange: (val) => {
+        setPhoneError({
+          type: '',
+          error: false,
+        });
+        const phone = val.match(/\d+/g) || [];
+        let number = phone[0] || '';
+        if (number.length >= 10) {
+          number = number.substring(0, 10);
+        }
+        setTeamDetails({ ...teamDetails, mobileNumber: number });
+      },
+    },
+    email: {
+      id: 3,
+      name: 'email',
+      label: 'Email Address',
+      placeholder: '',
+      size: 1,
+      disabled: false,
+      inputType: 'textInput',
+      required: true,
+      onChange: (val) => {
+        setTeamDetails({ ...teamDetails, emailAdress: val });
+      },
+    },
+    employeeCode: {
+      id: 4,
+      name: 'employeeCode',
+      label: 'Employee Code',
+      placeholder: '',
+      size: 0.5,
+      disabled: false,
+      inputType: 'textInput',
+      required: false,
+      onChange: (val) => {
+        setTeamDetails({ ...teamDetails, employeeCode: val });
+      },
+    },
+    role: {
+      id: 5,
+      name: 'role',
+      label: 'Role',
+      placeholder: '',
+      size: 0.5,
+      disabled: false,
+      inputType: 'multiDropdown',
+      required: true,
+      onChange: (val: string[]) => {
+        const list = rolesResponse?.data?.roles
+          ?.filter((x) => val.includes(x?.title))
+          .map((y) => y.id);
+        setRoles(list);
+        setTeamDetails({ ...teamDetails, roles: val });
+      },
+    },
+    type: {
+      id: 6,
+      name: 'type',
+      label: 'Type',
+      placeholder: '',
+      size: 0.5,
+      disabled: false,
+      inputType: 'dropdown',
+      required: true,
+      onChange: (val) => {
+        setTeamDetails({ ...teamDetails, type: val });
+      },
+    },
+  };
+
   useEffect(() => {
-    console.log(
-      'teamDetails I am changing too',
-      teamDetails,
-      saveActive,
-      'Is Save Active'
-    );
+
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
@@ -259,6 +395,52 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setSelectedItems(selectedItems?.filter((x) => x !== id));
   };
 
+  const inputItem = {
+    firstName: {
+      value: teamDetails?.fullName,
+      error: firstNameError.error,
+      errorType: firstNameError.type,
+    },
+    mobileNumber: {
+      value: teamDetails?.mobileNumber,
+      error: phoneError?.error,
+      errorType: phoneError?.type,
+    },
+    email: {
+      value: teamDetails?.emailAdress,
+      error: emailError?.error,
+      errorType: emailError?.type,
+    },
+    employeeCode: {
+      value: teamDetails?.employeeCode,
+      error: employeeCodeError?.error,
+      errorType: employeeCodeError?.type,
+    },
+    role: {
+      value: teamDetails?.roles,
+      error: roleError?.error,
+      errorType: roleError?.type,
+    },
+    type: {
+      value: teamDetails?.type,
+      error: typeError.error,
+      errorType: typeError.type,
+    },
+  };
+
+  const inputOptions = {
+    role: userRoleOptions,
+    type: workspace?.isSeller ? userTypeOptions : userTypesOpt,
+  };
+
+  const inputMethods = {
+    firstName: setFirstNameError,
+    mobileNumber: setPhoneError,
+    email: setEmailError,
+    employeeCode: setEmployeeCodeError,
+    role: setRoleError,
+    type: setTypeError,
+  };
   React.useEffect(() => {
     if (
       updateTeamMemberResponse?.data?.status === 'created' ||
@@ -283,12 +465,18 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       });
       //@ts-ignore
       if (updateTeamMemberResponse?.error?.data?.message?.includes('phone')) {
-        setPhoneError('phone number already exist');
+        setPhoneError({
+          type: 'phone number already exist',
+          error: true,
+        });
       } else if (
         //@ts-ignore
         updateTeamMemberResponse?.error?.data?.message?.includes('email')
       )
-        setEmailError('email ID already exist');
+        setEmailError({
+          error: true,
+          type: 'email ID already exist',
+        });
     }
   }, [updateTeamMemberResponse]);
 
@@ -377,7 +565,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     };
 
     return (
-      <View style={[styles.border, { borderColor: '#29346280' }]}>
+      <View
+        style={[styles.border, { borderColor: '#29346280', marginBottom: 20 }]}
+      >
         <Text
           style={{
             fontSize: 12,
@@ -554,6 +744,258 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       </LinearGradient>
     );
   };
+
+  const renderInput = (item, inputType) => {
+    let prefix = null;
+    if (item?.inputType === 'mobile') {
+      prefix = '+91';
+    }
+    const startAdornment = prefix ? (
+      <InputAdornment position="start">
+        <span style={{ fontSize: '13px' }}>{prefix}</span>
+      </InputAdornment>
+    ) : null;
+
+    const onDelete_ = (val: string) => {
+      const newList = inputItem[item?.name]?.value?.filter((x) => x !== val);
+      item?.onChange(newList);
+    };
+    switch (inputType) {
+      case 'textInput':
+      case 'mobile':
+        return (
+          <TextField
+            variant="outlined"
+            inputProps={{
+              style: { fontSize: 13 },
+              maxLength: item?.inputType === 'mobile' ? 10 : 100,
+            }}
+            InputLabelProps={{ style: { fontSize: 13 } }}
+            InputProps={{
+              sx: { borderRadius: '10px' },
+              startAdornment: startAdornment,
+            }}
+            label={item?.label}
+            name={item?.name}
+            id={item?.name}
+            key={item?.id}
+            placeholder={item?.placeholder}
+            required={item?.required}
+            onChange={(e) => item.onChange(e?.target?.value)}
+            value={inputItem[item?.name]?.value}
+            onBlur={() => {
+              const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+              const isInvalid = inputItem[item?.name]?.value?.length < 2;
+              const error = isEmpty || isInvalid;
+              const errorType = isEmpty
+                ? 'required'
+                : isInvalid
+                ? 'invalid'
+                : '';
+              inputMethods[item?.name]({
+                error,
+                type: errorType,
+              });
+            }}
+            disabled={item?.disabled}
+            style={{
+              flex: 1,
+              marginLeft: 5,
+              marginRight: 5,
+              marginBottom: 15,
+              borderRadius: 6,
+              height:
+                (phoneError?.error || firstNameError?.error) &&
+                (item?.name === 'mobileNumber' || item?.name === 'firstName')
+                  ? 72
+                  : 'auto',
+              minWidth: item?.size === 0.5 ? 198 : '88%',
+              maxWidth: item?.size === 0.5 ? 198 : '100%',
+
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+            error={inputItem[item?.name]?.error}
+            helperText={
+              inputItem[item?.name]?.errorType === 'required'
+                ? 'Required field'
+                : inputItem[item?.name]?.errorType === 'invalid'
+                ? 'Invalid'
+                : !_.isEmpty(inputItem[item?.name]?.errorType)
+                ? inputItem[item?.name]?.errorType
+                : null
+            }
+          />
+        );
+      case 'multiDropdown':
+      case 'dropdown':
+        return (
+          <FormControl
+            style={{
+              minWidth: item?.size === 0.5 ? 198 : '100%',
+              marginLeft: 5,
+              marginRight: 5,
+              marginBottom: 22,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              height:
+                (roleError?.error || typeError?.error) &&
+                (item?.name === 'role' || item?.name === 'type')
+                  ? 72
+                  : 'auto',
+            }}
+            required={item?.required}
+            error={inputItem[item?.name]?.error}
+          >
+            {item?.inputType !== 'multiDropdown' && (
+              <InputLabel
+                id="select-label"
+                style={{
+                  fontSize: 13,
+                  ...((inputItem[item?.name] &&
+                    inputItem[item?.name]?.value?.length > 0) ||
+                  dropDownFocus
+                    ? {
+                        transform: 'translate(14px, -6px) scale(0.75)',
+                        backgroundColor: '#fff',
+                        padding: '0 2px',
+                        zIndex: 1,
+                      }
+                    : {}),
+                }}
+                shrink={
+                  (inputItem[item?.name] &&
+                    inputItem[item?.name]?.value?.length > 0) ||
+                  dropDownFocus
+                    ? true
+                    : false
+                }
+              >
+                {item?.label}
+              </InputLabel>
+            )}
+
+            {item?.inputType === 'multiDropdown' && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  position: 'absolute',
+                  top: 7,
+                  display: 'flex',
+                  left: 5,
+                  flexWrap: 'wrap',
+                  maxHeight: 50,
+                  overflow: 'scroll',
+                  width: '100%',
+                  zIndex: 99,
+                }}
+              >
+                {inputItem[item?.name] &&
+                  inputItem[item?.name]?.value?.length > 0 &&
+                  inputItem[item?.name]?.value?.map((x) =>
+                    getTagItem(x, 12, theme?.enableEdit, true, () =>
+                      onDelete_(x)
+                    )
+                  )}
+              </View>
+            )}
+
+            <Select
+              labelId="select-label"
+              name={item?.name}
+              id={item?.name}
+              key={item?.id}
+              required={item?.required}
+              value={
+                item?.inputType === 'multiDropdown'
+                  ? ''
+                  : inputItem[item?.name]?.value
+              }
+              onOpen={() => {}}
+              onFocus={() => setDropDownFocus(true)}
+              onBlur={() => {
+                // setDropDownFocus(false);
+                const isEmpty = _.isEmpty(inputItem[item?.name]?.value);
+
+                const error = isEmpty;
+                const errorType = isEmpty ? 'required' : '';
+                inputMethods[item?.name]({
+                  error,
+                  type: errorType,
+                });
+              }}
+              onChange={(e) => {
+                if (
+                  item?.inputType === 'multiDropdown' &&
+                  !_.isUndefined(inputItem[item?.name]?.value)
+                ) {
+                  const val = inputItem[item?.name]?.value;
+                  if (val?.includes(e?.target?.value)) {
+                    item?.onChange(val?.filter((x) => x !== e?.target?.value));
+                  } else {
+                    item?.onChange([...val, e?.target?.value]);
+                  }
+                } else {
+                  item?.onChange(e?.target?.value);
+                }
+
+                setOpenModal(true);
+              }}
+              input={
+                <OutlinedInput
+                  label={item?.label}
+                  sx={{ fontSize: 13 }}
+                  placeholder={item?.placeholder || ''}
+                />
+              }
+              MenuProps={{
+                PaperProps: {
+                  style: {
+                    minWidth: item?.size === 0.5 ? 198 : '100%',
+                    maxWidth: item?.size === 0.5 ? 198 : '100%',
+                    fontSize: 13,
+                    height: 'auto',
+                    minHeight: 'auto',
+                    maxHeight: 378,
+                    marginBottom: 20,
+                  },
+                },
+              }}
+              onClick={() => {
+                setOpenModal(true);
+              }}
+              style={{
+                minWidth: item?.size === 0.5 ? 198 : '100%',
+                maxWidth: item?.size === 0.5 ? 198 : '100%',
+                borderRadius: '10px',
+                // maxLength: 40,
+              }}
+            >
+              {inputOptions[item?.name] &&
+                inputOptions[item?.name]?.map((option) => (
+                  <MenuItem key={option} value={option}>
+                    <ListItemText
+                      disableTypography
+                      primary={option}
+                      sx={{ fontSize: 13, margin: 0 }}
+                    />
+                  </MenuItem>
+                ))}
+            </Select>
+            {inputItem[item?.name]?.errorType === 'required' ? (
+              <FormHelperText>Required field</FormHelperText>
+            ) : inputItem[item?.name]?.errorType === 'invalid' ? (
+              <FormHelperText>Invalid</FormHelperText>
+            ) : !_.isEmpty(inputItem[item?.name]?.errorType) ? (
+              <FormHelperText>
+                {inputItem[item?.name]?.errorType}
+              </FormHelperText>
+            ) : null}
+          </FormControl>
+        );
+      default:
+        return null;
+    }
+  };
   const renderTeamInvitesPopup = () => {
     return (
       <View
@@ -562,291 +1004,58 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           {
             backgroundColor: theme?.menu?.background,
             borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height:
-              teamDetails?.type === 'CFA' || teamDetails?.type === 'Sales'
-                ? 583
-                : 473,
+            height: 'auto',
           },
         ]}
       >
-        <View>
-          <Text
-            style={[
-              {
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              },
-            ]}
-          >
-            Add Team Member
-          </Text>
-          <Text
-            style={{
-              color: theme.enableEdit ? theme.text.primary : '#808285',
-              fontSize: 12,
-              marginTop: 2,
-            }}
-          >
-            Get started by entering the team details you want to create.
-          </Text>
-          <View
-            style={[
-              styles.flexRow,
-              { marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8 },
-            ]}
-          >
-            <TextField
-              variant="outlined"
-              inputProps={{
-                style: { fontSize: 13 },
-                maxLength: 40,
-              }}
-              InputLabelProps={{ style: { fontSize: 13 } }}
-              InputProps={{
-                sx: { borderRadius: '10px' },
-                // startAdornment: startAdornment,
-              }}
-              label={'First Name'}
-              name={'First Name'}
-              // id={drawerInput?.name}
-              // key={index}
-              placeholder={'First Name'}
-              required={true}
-              onChange={(v) => {
-                console.log('I am changing', v);
-                setTeamDetails({ ...teamDetails, fullName: v.target.value });
-              }}
-              value={teamDetails?.fullName}
-              // disabled={disabledInputs && disabledInputs[drawerInput?.name]}
-              // style={{
-              //   flex: 1,
-              //   marginLeft: 5,
-              //   marginRight: 5,
-              //   fontFamily: theme.fontConfig.regular.fontFamily,
-              // }}
-              // error={errorInput === drawerInput?.name || false}
-              // helperText={
-              //   errorInput === drawerInput?.name
-              //     ? errorType === ErrorTypes.REQUIRED
-              //       ? 'Required field'
-              //       : 'Invalid'
-              //     : null
-              // }
-            />
-            {/* <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginRight: 18,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: theme.input.placeHolder,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              textInputStyles={[
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              title="Full Name*"
-              value={teamDetails?.fullName ?? ''}
-              onChangeText={(v) =>
-                setTeamDetails({ ...teamDetails, fullName: v })
-              }
-            /> */}
-            <View
-              style={[
-                styles.flexColumn,
-                {
-                  height: 'auto',
-                  marginBottom: phoneError?.length > 0 ? -10 : 0,
-                },
-              ]}
-            >
-              <FloatingTextInput
-                containerStyle={[
-                  styles.inputContainerStyle,
-                  {
-                    borderColor: theme.input.border,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-                placeholderTextstyle={[
-                  styles.placeholderTextstyle,
-                  {
-                    color: theme.input.placeHolder,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-                textInputStyles={[
-                  styles.textInputStyle,
-                  { color: theme.text.primary },
-                ]}
-                isMobileNumber
-                title="Mobile Number*"
-                disabled={false}
-                countryCode={'+91 '}
-                editable={true}
-                keyboardType="numeric"
-                value={teamDetails?.mobileNumber ?? ''}
-                onChangeText={(v) => {
-                  setPhoneError('');
-                  const phone = v.match(/\d+/g) || [];
-                  let number = phone[0] || '';
-                  if (number.length >= 10) {
-                    number = number.substring(0, 10);
-                  }
-                  setTeamDetails({ ...teamDetails, mobileNumber: number });
-                }}
-              />
-              <Text
-                style={[
-                  styles.errorMessage,
-                  {
-                    color: colors.redLinearGradient.firstColor,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    marginTop: -5,
-                  },
-                ]}
-              >
-                {phoneError}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.flexColumn}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  width: 414,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: theme.input.placeHolder,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              textInputStyles={[
-                theme2.fonts.regular,
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Email Address"
-              title="Email Address*"
-              setErrorMessage={setEmailError}
-              isEmail
-              value={teamDetails?.emailAdress ?? ''}
-              onChangeText={(v) => {
-                setEmailError('');
-                setTeamDetails({ ...teamDetails, emailAdress: v });
-              }}
-            />
-            <Text
-              style={[
-                styles.errorMessage,
-                {
-                  color: colors.redLinearGradient.firstColor,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginTop: -5,
-                },
-              ]}
-            >
-              {emailError}
-            </Text>
-          </View>
+        <Text
+          style={[
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          Add Team Member
+        </Text>
+        <Text
+          style={{
+            color: theme.enableEdit ? theme.text.primary : '#808285',
+            fontSize: 12,
+            marginTop: 5,
+            marginBottom: 20,
+          }}
+        >
+          Get started by entering the team details you want to create.
+        </Text>
 
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              {
-                borderColor: theme.input.border,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            placeholderTextstyle={[
-              styles.placeholderTextstyle,
-              {
-                color: theme.input.placeHolder,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            textInputStyles={[
-              theme2.fonts.regular,
-              styles.textInputStyle,
-              { color: theme.text.primary },
-            ]}
-            title="Employee Code*"
-            value={teamDetails?.employeeCode ?? ''}
-            onChangeText={(v) =>
-              setTeamDetails({ ...teamDetails, employeeCode: v })
-            }
-          />
+        <View style={[styles.flexRow, { flexWrap: 'wrap' }]}>
+          {Object.keys(createTeamMemberFileds)?.map((key, index) => {
+            const item = createTeamMemberFileds[key];
+            return (
+              <>
+                {item?.name === 'role' && (
+                  <Text
+                    style={[
+                      {
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.semiBold.fontFamily,
+                        marginBottom: 10,
+                        width: '100%',
+                      },
+                    ]}
+                  >
+                    Access
+                  </Text>
+                )}
 
-          <Text
-            style={[
-              {
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                marginTop: 16,
-                marginBottom: 8,
-              },
-            ]}
-          >
-            Access
-          </Text>
-          <View style={styles.flexRow}>
-            <SelectDropDown
-              data={userRoleOptions}
-              title="Role*"
-              containerStyles={[
-                styles.selectContainerStyle,
-                { marginTop: 20, marginRight: 18 },
-              ]}
-              isEditTM
-              disabled={false}
-              dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              showDropdown={roleDropDownShown}
-              setShowDropdown={setRoleDropDownShown}
-              optionList={teamDetails?.roles}
-              multiSelect={true}
-              iconStyles={{ marginLeft: -10 }}
-              multiOption
-              changeSelectedOptions={(v) => {
-                const list = rolesResponse?.data?.roles
-                  ?.filter((x) => v.includes(x?.title))
-                  .map((y) => y.id);
-                setRoles(list);
-                setTeamDetails({ ...teamDetails, roles: v });
-              }}
-              onOpen={() => setPopupActive(false)}
-            />
-            <SelectDropDown
-              data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
-              title="Type*"
-              containerStyles={[styles.selectContainerStyle, { marginTop: 20 }]}
-              disabled={false}
-              dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              showDropdown={typeDropDownShown}
-              setShowDropdown={setTypeDropDownShown}
-              selectedValue={teamDetails?.type}
-              iconStyles={{ marginLeft: -10 }}
-              changeSelected={(v) => {
-                setTeamDetails({ ...teamDetails, type: v });
-              }}
-              onOpen={() => setPopupActive(false)}
-            />
-          </View>
+                {renderInput(item, item?.inputType)}
+              </>
+            );
+          })}
+
           {teamDetails?.type === 'Sales' &&
             renderCFADivisionSelector(
               'Select division name',
@@ -893,6 +1102,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       </View>
     );
   };
+
+  const open = Boolean(anchorEl);
+  const id = open ? 'simple-popover' : undefined;
 
   return (
     <View style={styles.container}>
@@ -964,51 +1176,68 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           )}
         </View>
         {isUserAllowedToUpdateTeamMember && (
-          <TouchableOpacity>
-            <Popup
-              ref={popupRef}
-              trigger={
-                <View style={{ marginRight: 30 }}>
-                  <LinearGradient
-                    colors={Object.values(theme.gradientButton)}
-                    start={{ y: 0.0, x: 0.0 }}
-                    end={{ y: 0.0, x: 1.0 }}
-                    style={[styles.linearGradient, { height: 36, width: 135 }]}
-                  >
-                    <View style={[styles.button2]}>
-                      <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                        + Add Member
-                      </Text>
-                    </View>
-                  </LinearGradient>
-                </View>
-              }
-              open={openModal}
-              onOpen={() => setOpenModal(true)}
-              on={['click']}
-              onClose={() => {
-                setOpenModal(false);
-                setEmailError('');
-                setPhoneError('');
-                if (isCreated) {
-                  setIsCreated(false);
-                  setTeamDetails({
-                    fullName: '',
-                    mobileNumber: '',
-                    emailAdress: '',
-                    roles: ['Member'],
-                    type: '',
-                    employeeCode: '',
-                  });
-                }
-              }}
-              closeOnDocumentClick={popupActive}
-              position={['bottom right', 'bottom left', 'top center']}
-              contentStyle={{ zIndex: 420000 }}
+          <>
+            <MuiButton
+              variant="contained"
+              onClick={handleClick}
+              style={{ height: 36, width: 135, marginRight: 30 }}
             >
+              <LinearGradient
+                colors={Object.values(theme.gradientButton)}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={[styles.linearGradient, { height: 36, width: 135 }]}
+              >
+                <View style={[styles.button2]}>
+                  <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                    + Add Member
+                  </Text>
+                </View>
+              </LinearGradient>
+            </MuiButton>
+            <Popover
+              id={id}
+              open={open}
+              anchorEl={anchorEl}
+              onClose={handleClose}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'center',
+              }}
+              PaperProps={{
+                sx: {
+                  // p: 2,
+                  marginTop: 4,
+                  backgroundColor: theme?.menu?.background,
+                },
+                elevation: 3, // Android elevation
+                shadowColor: '#00000029',
+                shadowOffset: {
+                  width: 0,
+                  height: 3,
+                },
+                backgroundColor: theme?.menu?.background,
+                borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+                height: 'auto',
+                shadowOpacity: 0.6,
+                shadowRadius: 6,
+                borderWidth: 1,
+                borderStyle: 'solid',
+                maxWidth: 460,
+                borderRadius: 8,
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'center',
+              }}
+            >
+              {/* <Typography sx={{ p: 2 }}> */}
               {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-            </Popup>
-          </TouchableOpacity>
+              {/* </Typography> */}
+            </Popover>
+          </>
         )}
       </View>
       <Toast
@@ -1083,7 +1312,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     borderWidth: 1,
     borderStyle: 'solid',
-    height: 583,
+    height: 'auto',
     width: 460,
     borderRadius: 8,
     flexDirection: 'column',
