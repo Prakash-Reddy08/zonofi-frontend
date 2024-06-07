@@ -287,7 +287,8 @@ const Input = ({
         <>
           <input
             style={{
-              border: '1px solid #efefef',
+              border: '1px solid #d0cfcf',
+              borderRadius: 6,
               width: '100%',
               background: 'inherit',
               padding: 4,
