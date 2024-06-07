@@ -55,7 +55,7 @@ export const triggerToast = ({
 }: triggerToastProps) => {
   const currentChannelId = store.getState().commsData.currentChannelId;
 
-  if (currentChannelId === channelId) {
+  if (currentChannelId && currentChannelId === channelId) {
     return;
   }
 
@@ -77,6 +77,8 @@ export const triggerToast = ({
           ? 'customer_thread'
           : notificationType === NotificationTypeEnum.REMINDER
           ? 'reminder'
+          : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
+          ? 'wapp_groups_synced'
           : 'transaction',
     }
   );
@@ -152,6 +154,8 @@ export const ToastContent: React.FC<any> = ({
           <img src={Z_SVGS.NotificationThreadIcon} />
         ) : notificationType === NotificationTypeEnum.REMINDER ? (
           <img src={Z_SVGS.NotificationZoeyIcon} />
+        ) : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED ? (
+          <img src={Z_SVGS.NotificationWAppSyncedIcon} />
         ) : (
           <img src={Z_SVGS.NotificationTransactionIcon} />
         )}

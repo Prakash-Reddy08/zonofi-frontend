@@ -146,7 +146,7 @@ export const PaymentsChart: React.FC<{
                     stroke: '#8590A2',
                     fill: '#fff',
                   }}
-                  style={{ fontSize: 12 }}
+                  style={{ fontSize: 14 }}
                 />
               }
               labels={({ datum }) => `Payments: ${datum?.paymentCount}`}
