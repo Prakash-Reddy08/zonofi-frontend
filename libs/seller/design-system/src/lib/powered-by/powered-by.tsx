@@ -26,7 +26,7 @@ export const PoweredBy = () => {
       </Text>
 
       <Image
-        source={{ uri: SHARED_SVGS.PoweredByZonoNavLogo }}
+        source={{ uri: SHARED_SVGS.ZotokLogo }}
         style={{ width: 55, height: 14 }}
       />
     </View>
