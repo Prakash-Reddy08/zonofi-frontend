@@ -223,7 +223,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           onPress={navigateToCart}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           disabled={totalManualSkuCounts === 0}
-          buttonText={Strings.ADD_TO_CART}
+          buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}

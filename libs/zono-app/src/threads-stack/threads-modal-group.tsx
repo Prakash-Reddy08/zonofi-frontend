@@ -104,10 +104,10 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
           listInputItemOptions={listInputItemOptions}
-          searchListInputItemOptions={
-            isSales ? [ListInputItemOptions.customers] : []
-          }
-          onSearch={onSearchFilter}
+          // searchListInputItemOptions={
+          //   isSales ? [ListInputItemOptions.customers] : []
+          // }
+          // onSearch={onSearchFilter}
         />
       </>
     );
