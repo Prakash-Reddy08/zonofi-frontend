@@ -43,6 +43,23 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     return val;
   }, [filterState.listInputItem]);
 
+  const selectedSearchListItemCount = React.useMemo(() => {
+    const val =
+      Object.values(filterState.searchListInputItem || {})?.reduce?.(
+        (acc, x) => {
+          if (x?.listInputItem) {
+            acc +=
+              x?.listInputItem?.filter?.(
+                (listItem: InputItem) => listItem?.selected
+              ).length || 0;
+          }
+          return acc;
+        },
+        0
+      ) || 0;
+    return val;
+  }, [filterState.searchListInputItem]);
+
   const stringFilterCount = React.useMemo(
     () =>
       Object.values(filterState.stringInputItem || {}).filter(
@@ -66,16 +83,35 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 
   const isFiltersActive = React.useMemo(() => {
     return (
-      selectedListItemCount + stringFilterCount + booleanFilterCount > 0 ||
-      !_.isEmpty(sortField?.field)
+      selectedListItemCount +
+        selectedSearchListItemCount +
+        stringFilterCount +
+        booleanFilterCount >
+        0 || !_.isEmpty(sortField?.field)
     );
-  }, [selectedListItemCount, stringFilterCount, booleanFilterCount, sortField]);
+  }, [
+    selectedListItemCount,
+    selectedSearchListItemCount,
+    stringFilterCount,
+    booleanFilterCount,
+    sortField?.field,
+  ]);
 
   const filterCount = React.useMemo(() => {
     return (
-      selectedListItemCount + stringFilterCount + booleanFilterCount + sortCount
+      selectedListItemCount +
+      selectedSearchListItemCount +
+      stringFilterCount +
+      booleanFilterCount +
+      sortCount
     );
-  }, [selectedListItemCount, stringFilterCount, booleanFilterCount, sortCount]);
+  }, [
+    selectedListItemCount,
+    selectedSearchListItemCount,
+    stringFilterCount,
+    booleanFilterCount,
+    sortCount,
+  ]);
 
   const buttonText = React.useMemo(() => {
     let temp = Strings.APPLY_FILTER;

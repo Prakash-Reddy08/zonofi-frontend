@@ -479,12 +479,13 @@ const Customers: React.FC = () => {
                     }}
                   >
                     + Add Customer&nbsp;
-                    <CustomSvg
+                    <SVGS.SmallDropdown />
+                    {/* <img
                       svg={SVGS.SmallDropdown}
                       colors={{
                         fill: '#2C9AD9',
                       }}
-                    />
+                    /> */}
                   </Text>
                 </View>
               </>

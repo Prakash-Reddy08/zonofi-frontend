@@ -86,14 +86,19 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       return;
     }
     createCustomerThread({
-      phone: '091' + newMemberDetails.mobile,
-      isActive: true,
-      senderWorkspaceId: workSpaceId,
-      customerDetails: {
-        name: newMemberDetails.customerName,
-        companyName: newMemberDetails.firmName,
-        distributorCode: newMemberDetails.customerCode,
-      },
+      workspaceId: workSpaceId,
+      body: [
+        {
+          phone: '091' + newMemberDetails.mobile,
+          isActive: true,
+          senderWorkspaceId: workSpaceId,
+          customerDetails: {
+            name: newMemberDetails.customerName,
+            companyName: newMemberDetails.firmName,
+            distributorCode: newMemberDetails.customerCode,
+          },
+        },
+      ],
     });
   };
 
@@ -106,10 +111,11 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     }
 
     if (response.isSuccess) {
+      const data = response?.data?.[0];
       onClose();
       triggerToast({
         title: 'New Customer Added',
-        body: `New customer ${newMemberDetails.customerName} has been added to the customer and a new thread has been created.`,
+        body: `New customer ${data?.customerDetails?.companyName} has been added to the customer and a new thread has been created.`,
         orderId: '',
         inviteId: '',
         notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
@@ -117,14 +123,14 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         poFileId: '',
         orderType: '',
       });
-      const thread = response?.data?.customerThread;
+      const thread = data?.customerThread;
       const { id: threadId } = thread || {};
       dispatch(
         upsertChannel({
           [threadId]: {
             ...thread,
             type: ChannelTypeEnum.CUSTOMERTHREAD,
-            customerId: response?.data?.customerDetails?.inviteId,
+            customerId: data?.customerDetails?.inviteId,
             isActive: true,
           },
         })

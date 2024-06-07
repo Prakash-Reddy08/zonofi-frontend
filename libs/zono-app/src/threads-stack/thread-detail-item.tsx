@@ -76,7 +76,12 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             </Text>
 
             {props.subDescText && (
-              <Text style={[globalStyles.ttHovesRegular12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
                 {props.subDescText}
               </Text>
             )}

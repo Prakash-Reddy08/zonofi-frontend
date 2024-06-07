@@ -1,10 +1,3 @@
-export enum NotificationTypeEnum {
-  REMINDER = 'REMINDER',
-  TRANSACTION = 'TRANSACTION',
-  CUSTOMERTHREAD = 'CUSTOMERTHREAD',
-  TEXT = 'TEXT',
-}
-
 export enum ThreadTypesEnum {
   Thread = 'TH',
   IssueThread = 'THT',
@@ -283,7 +276,6 @@ export enum SelectedTabEnum {
   DETAILS = 'detais',
 }
 
-
 export const UploadInvoiceKeyMapper = [
   {
     key: 'Mobile Number',
@@ -460,8 +452,6 @@ export enum Environment {
   PHARM_CONNECT = 'PHARM_CONNECT',
   ZONO_DIGITAL = 'zono-digital',
 }
-
-
 
 export enum OrderStatusEnum {
   CREATED = 'OrderCreated',

@@ -20,12 +20,9 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   BooleanInputItemOptions,
   ChannelTypeEnum,
-  InputItem,
   ListInputItemOptions,
-  addListInputItems,
   clearAppliedFilter,
   dispatch,
-  getAllAssignedCustomers,
   getAllThreads,
   getAppliedFilters,
   getSelectedFilterIds,
@@ -35,6 +32,8 @@ import {
   store,
   upsertChannel,
   useAppSelector,
+  ChannelDetails,
+  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
@@ -67,7 +66,13 @@ export const ThreadsScreen: React.FC<
     const firmName = getFormattedName(workspace?.spaceName || '');
     return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
   }, [isSalesRoleEnabled, workspace]);
-  const teamCustomers = useAppSelector(getAllAssignedCustomers);
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
+  );
+
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const allThreads = Object.values(useAppSelector(getAllThreads));
 
   const onSelectTab = (tabIndex: number) => {
     pagerViewRef.current?.setPage(tabIndex);
@@ -80,58 +85,94 @@ export const ThreadsScreen: React.FC<
     });
   };
 
-  const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
-    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
-  );
-
-  const unreadFilter = useMemo(
-    () =>
-      appliedFilters?.booleanInputItem?.[
-        BooleanInputItemOptions.UnreadMessages
-      ],
-    [appliedFilters]
-  );
-
-  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-
   useEffect(() => {
-    const customers: InputItem[] = teamCustomers.map(({ id, name }) => ({
-      id,
-      value: name,
-      selected: false,
-    }));
-    dispatch(
-      addListInputItems({
-        key: ListInputItemOptions.customers,
-        inputItems: customers,
-      })
-    );
-  }, [teamCustomers]);
-
-  useEffect(() => {
-    dispatch(upsertChannel(channelMetadata));
+    if (isSalesRoleEnabled) {
+      dispatch(upsertChannel(channelMetadata));
+    } else {
+      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
+      for (const channel in channelMetadata) {
+        const currentChannel = channelMetadata[channel];
+        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+          const principal = workspace?.principal?.find(
+            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
+          );
+          currentChannel.channelName =
+            principal?.spaceName || currentChannel.channelName;
+          currentChannel.profilePic = principal?.profilePic;
+        }
+        updatedChannelMetaData[channel] = currentChannel;
+      }
+      dispatch(upsertChannel(updatedChannelMetaData));
+    }
   }, [channelMetadata]);
 
-  const transactionTagFilter = useMemo(
-    () =>
-      appliedFilters?.listInputItem?.[
+  useEffect(() => {
+    if (!isSalesRoleEnabled) {
+      const principals = workspace.principal;
+      allThreads
+        .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
+        .forEach((th) => {
+          const principal = principals?.find(
+            (x) => x.principalWorkspaceId === th.sellerWorkspaceId
+          );
+          dispatch(
+            upsertChannel({
+              [th.id]: {
+                channelName: principal?.spaceName || th.channelName,
+                profilePic: principal?.profilePic,
+              },
+            })
+          );
+        });
+    }
+  }, [workspace, allThreads.length]);
+
+  const filterThreads = useCallback(
+    (thread: ChannelDetails): boolean => {
+      const unreadFilter =
+        appliedFilters?.booleanInputItem?.[
+          BooleanInputItemOptions.UnreadMessages
+        ];
+      const transactionTagFilter = appliedFilters?.listInputItem?.[
         ListInputItemOptions.threadTransactionTags
-      ].find((f) => f.selected),
+      ].find((f) => f.selected).id;
+      const principals =
+        getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
+        [];
+      const selectedCustomers = appliedFilters?.searchListInputItem?.[
+        ListInputItemOptions.customers
+      ]?.listInputItem?.filter((x) => x.selected);
+      const customers = selectedCustomers?.map((x) => x.id);
+      const customersNames = selectedCustomers?.map((x) =>
+        x?.value?.toLowerCase()
+      );
+      const unread = unreadFilter ? thread.unreadCount > 0 : true;
+      const tag =
+        transactionTagFilter === 'order'
+          ? thread.hasLatestOrder
+          : transactionTagFilter === 'payment'
+          ? thread.hasLatestPayment
+          : transactionTagFilter === 'priceEnquiry'
+          ? thread.hasPriceListEnquiry
+          : true;
+      const principal = isEmpty(principals)
+        ? true
+        : principals.includes(thread?.sellerWorkspaceId);
+      const customer = isEmpty(customers)
+        ? true
+        : customers.includes(thread?.customerId) ||
+          customersNames.includes(thread?.channelName?.toLowerCase()) ||
+          thread.customers
+            ?.map((x) => x.inviteId)
+            ?.some((id) => customers.some((x) => x === id)) ||
+          thread.description
+            ?.split(',')
+            .map((x) => x.trim().toLowerCase())
+            .some((name) => customersNames?.some((x) => name === x));
+      return tag && unread && principal && customer;
+    },
     [appliedFilters]
   );
-
-  const principals = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.principal
-  );
-
-  const customers = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.customers
-  );
-
-  const allThreads = Object.values(useAppSelector(getAllThreads));
 
   const threadData = useMemo(
     () =>
@@ -143,34 +184,13 @@ export const ThreadsScreen: React.FC<
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
-        .filter((thread) => {
-          const unread = unreadFilter ? thread.unreadCount > 0 : true;
-          const tag =
-            transactionTagFilter?.id === 'all'
-              ? true
-              : transactionTagFilter?.id === 'order'
-              ? thread.hasLatestOrder
-              : transactionTagFilter?.id === 'payment'
-              ? thread.hasLatestPayment
-              : transactionTagFilter?.id === 'priceEnquiry'
-              ? thread.hasPriceListEnquiry
-              : true;
-          const principal = isEmpty(principals)
-            ? true
-            : principals.includes(thread?.sellerWorkspaceId);
-          const customer = isEmpty(customers)
-            ? true
-            : thread.customers
-                ?.map((x) => x.inviteId)
-                ?.map((id) => customers?.includes(id));
-          return unread && tag && principal && customer;
-        })
+        .filter(filterThreads)
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount, transactionTagFilter, unreadFilter]
+    [allThreads, unReadMessagesCount]
   );
 
   const customerThreads = useMemo(

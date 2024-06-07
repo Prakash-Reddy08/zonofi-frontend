@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   AllInclusiveTable,
   LoadingSpinner,
@@ -13,6 +13,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TailSpin } from 'react-loader-spinner';
+import { isUndefined } from 'lodash';
 
 export const PreviewTable: React.FC<{
   isMapping: boolean;
@@ -22,6 +23,7 @@ export const PreviewTable: React.FC<{
   setSelectedUsers: (val: PreviewWhatsAppSyncCustomer[]) => any;
   onCheck: (val: PreviewWhatsAppSyncCustomer) => any;
   onSubmit: () => any;
+  updateName: (name: string, rowIndex: number) => void;
 }> = ({
   isMapping,
   isSyncing,
@@ -30,6 +32,7 @@ export const PreviewTable: React.FC<{
   setSelectedUsers,
   onCheck,
   onSubmit,
+  updateName,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -47,7 +50,7 @@ export const PreviewTable: React.FC<{
       name: 'Mobile Number',
     },
     status: {
-      name: 'Status',
+      name: 'Group Status',
     },
   };
 
@@ -80,7 +83,7 @@ export const PreviewTable: React.FC<{
   const getRowCellDataMap = (data: PreviewWhatsAppSyncCustomer[]) => {
     return data?.map((item, index) => {
       const isSelected = selectedUsers?.find(
-        (user) => user?.name === item?.name
+        (user) => user?.mobileNumber === item?.mobileNumber
       );
       const statusColor = () => {
         if (item?.type === WhatsAppSyncCustomerType.TEAM) {
@@ -102,13 +105,6 @@ export const PreviewTable: React.FC<{
       };
 
       const statusText = () => {
-        if (item?.type === WhatsAppSyncCustomerType.TEAM) {
-          return (
-            <>
-              <COMMS_SVGS.GreyTick /> <span>Team Member</span>
-            </>
-          );
-        }
         if (
           item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
           item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
@@ -138,7 +134,7 @@ export const PreviewTable: React.FC<{
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
-              onClick={() => onCheck(item)}
+              onClick={() => (isUndefined(item?.title) ? null : onCheck(item))}
             >
               {isSelected ? (
                 <COMMS_SVGS.CheckboxChecked
@@ -154,6 +150,7 @@ export const PreviewTable: React.FC<{
                     marginRight: 10,
                     cursor: 'pointer',
                     color: theme.secondary,
+                    opacity: isUndefined(item?.title) ? 0.3 : 1,
                   }}
                 />
               )}
@@ -170,7 +167,19 @@ export const PreviewTable: React.FC<{
               flexDirection: 'column',
             }}
           >
-            <span className="comms-font-size-regular">{item?.name}</span>
+            <span className="comms-font-size-regular">
+              {item?.title ? (
+                item?.title
+              ) : item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
+                item?.type !== WhatsAppSyncCustomerType.TEAM ? (
+                <Input
+                  theme={theme}
+                  updateName={(name) => updateName(name, index)}
+                />
+              ) : (
+                '-'
+              )}
+            </span>
             <span
               style={{
                 color:
@@ -186,11 +195,18 @@ export const PreviewTable: React.FC<{
                 ? 'New Customer'
                 : ''}
               {item?.status !== WhatsAppSyncCustomerStatus.NEW_USER &&
-              item?.type !== WhatsAppSyncCustomerType.TEAM
-                ? item?.companyName
-                  ? item?.companyName
+              item?.type !== WhatsAppSyncCustomerType.TEAM &&
+              item?.type !== ''
+                ? item?.subTitle
+                  ? item?.subTitle
                   : 'Existing Customer'
                 : null}
+              {item?.type === WhatsAppSyncCustomerType.TEAM ? (
+                <>
+                  {item?.subTitle}
+                  {` - Team Member`}
+                </>
+              ) : null}
             </span>
           </div>
         ),
@@ -211,6 +227,8 @@ export const PreviewTable: React.FC<{
       };
     });
   };
+
+  console.log('selectedGroupCustomers: ', selectedGroupCustomers);
 
   return (
     <>
@@ -246,5 +264,68 @@ export const PreviewTable: React.FC<{
         </div>
       </div>
     </>
+  );
+};
+
+const Input = ({
+  theme,
+  updateName,
+}: {
+  theme: any;
+  updateName: (val: string) => any;
+}) => {
+  const [val, setVal] = useState('');
+  const [showInput, setShowInput] = useState(false);
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: 10,
+      }}
+    >
+      {showInput ? (
+        <>
+          <input
+            style={{
+              border: '1px solid #d0cfcf',
+              borderRadius: 6,
+              width: '100%',
+              background: 'inherit',
+              padding: 4,
+              paddingTop: 2,
+              paddingBottom: 2,
+            }}
+            className="comms-font-size-small"
+            onChange={(e) => {
+              setVal(e?.target.value);
+            }}
+            value={val}
+          />
+          <COMMS_SVGS.DoneTick
+            width={18}
+            onClick={() => updateName(val)}
+            style={{ cursor: 'pointer' }}
+          />
+          <COMMS_SVGS.CloseCross
+            width={15}
+            onClick={() => setShowInput(false)}
+            style={{ cursor: 'pointer' }}
+          />
+        </>
+      ) : (
+        <span
+          className="comms-font-size-regular "
+          style={{
+            ...theme.fontConfig.regular,
+            color: '#34a7e8',
+            cursor: 'pointer',
+            textDecorationLine: 'underline',
+          }}
+          onClick={() => setShowInput(true)}
+        >
+          Add Name
+        </span>
+      )}
+    </div>
   );
 };

@@ -11,6 +11,7 @@ interface SchemeListMessageProps {
   onProductDetails: (id: string) => void;
   fname: string;
   latestTimeToken: string;
+  isForwarded?: boolean;
 }
 
 export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
@@ -20,6 +21,7 @@ export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
   onProductDetails,
   fname,
   latestTimeToken,
+  isForwarded,
 }) => {
   const dataKeys: DataKeys[] = [
     { keyName: 'title', isTitle: true },
@@ -44,6 +46,7 @@ export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
       //   onItemClick={onProductDetails}
       latestTimeToken={latestTimeToken}
       extraText={Strings.EXTRA_SCHEME_TEXT}
+      isForwarded={isForwarded}
     />
   );
 };

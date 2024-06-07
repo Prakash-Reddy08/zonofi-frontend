@@ -160,6 +160,7 @@ export interface ChannelDetails {
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
+  unreadCount?: number;
 }
 
 export interface ChannelCustomer {
@@ -265,15 +266,18 @@ export interface PreviewWhatsAppSyncResponse {
 export interface PreviewWhatsAppSyncGroup {
   name: string;
   isNew: boolean;
-  customers: PreviewWhatsAppSyncCustomer[];
+  customers: {
+    name: string;
+    mobileNumber: string;
+  }[];
 }
 
 export interface PreviewWhatsAppSyncCustomer {
-  name: string;
+  title: string;
   mobileNumber: string;
   status: string;
   type?: string;
-  companyName?: string;
+  subTitle?: string;
 }
 
 export interface CheckWhatsAppSyncStatusRequest {
@@ -294,6 +298,8 @@ export interface CheckWhatsAppSyncStatusResponseMember {
   status: string;
   type?: string;
   companyName?: string;
+  employeeName?: string;
+  name?: string;
 }
 
 export interface PreviewWhatsAppSyncMember {

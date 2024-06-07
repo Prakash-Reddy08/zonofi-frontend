@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlashList } from '@shopify/flash-list/src';
-import { ThreadListItem } from '@zonofi/seller-rtk-store';
+import { ChannelDetails } from '@zonofi/seller-rtk-store';
 import { RefreshControl } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
@@ -9,7 +9,7 @@ import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 
 interface ThreadsListProps {
-  threads: ThreadListItem[];
+  threads: ChannelDetails[];
 }
 
 export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {

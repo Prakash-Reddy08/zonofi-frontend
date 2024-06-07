@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { SVGS } from '../../assets';
+import { ForwardMessageView } from '../forward-message';
 
 interface Props {
   isOwn: boolean;
@@ -55,22 +55,7 @@ export const TextMessage: React.FC<Props> = ({
         },
       ]}
     >
-      {isForwarded && (
-        <View style={[globalStyles.flexRow]}>
-          <SVGS.ForwardGray />
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              {
-                color: colors['lightTheme'].textSecondary,
-                fontStyle: 'italic',
-              },
-            ]}
-          >
-            {Strings.FORWARDED}{' '}
-          </Text>
-        </View>
-      )}
+      {isForwarded && <ForwardMessageView />}
       {isReplyMessageExist && (
         <View
           style={[

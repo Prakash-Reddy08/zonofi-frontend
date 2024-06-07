@@ -50,7 +50,7 @@
   "STARED_MESSAGES": "Stared Messages",
   "DOC_NUMBER": "Document Number",
   "RECENT_SEARCH": "RECENT SEARCHES",
-  "X_RECORDS_FOUND": "X Y found",
+  "X_RECORDS_FOUND": "X Y FOUND",
   "LATEST_INVOICE": "LATEST INVOICE",
   "VIEW_ALL_INVOICES": "View all Invoices",
   "VIEW_PENDING_INVOICES": "View Pending Invoices",
@@ -737,5 +737,7 @@
   "SEE_ALL": "See All",
   "NO_IMAGE_FOUND": "No Image Found",
   "NO_DOC_FOUND": "No Document Found",
-  "NETWORK_ERROR": "TypeError: Network request failed"
+  "NETWORK_ERROR": "TypeError: Network request failed",
+  "SORRY_NO": "Sorry, No results found",
+  "MEMBERS2": "Members"
 }

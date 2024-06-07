@@ -56,6 +56,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     type,
     ownerId,
     customerId,
+    channelName,
   } = channel || {};
   const workSpaceId = useAppSelector(getWorkspaceId);
 
@@ -65,9 +66,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
-  const snapPointsmember = React.useMemo(() => ['44%'], []);
+  const snapPointsmember = React.useMemo(() => ['46%'], []);
   const snapPointsremove = React.useMemo(() => ['32%'], []);
-  const snapPointscustomer = React.useMemo(() => ['38%'], []);
+  const snapPointscustomer = React.useMemo(() => ['40%'], []);
 
   const [customerSelected, setCustomerSelected] = useState<
     ChannelCustomer | undefined
@@ -134,6 +135,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         ...selectedPrincipal,
         inviteId: customerId,
         principalWorkspaceId: sId,
+        spaceName: channelName,
       })
     );
   };
@@ -476,7 +478,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
       <Toast
         position={{
-          top: 40,
+          top: 50,
           bottom: 0,
         }}
       />
@@ -495,6 +497,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             size={100}
             title={channel?.channelName}
             labelStyles={[globalStyles.ttHovesDemiBold34]}
+            profileUrl={channel?.profilePic}
           />
           <Text
             style={[
@@ -524,7 +527,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
                   ' '
                 : ''
             }${channel?.customers.length + channel?.teamMembers.length} ${
-              Strings.MEMBER
+              Strings.MEMBERS2
             }`}
           </Text>
         </View>

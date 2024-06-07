@@ -4,17 +4,15 @@ import {
   VictoryAxis,
   VictoryBar,
   VictoryChart,
-  VictoryGroup,
   VictoryLabel,
+  VictoryTooltip,
 } from 'victory';
 import {
   getUserData,
   useAppSelector,
   useDailyInvoicesReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
 import { getChartDateLabel } from './helpers';
-import moment from 'moment';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
 
@@ -28,14 +26,6 @@ export const InvoicesChart: React.FC<{
     useDailyInvoicesReportMutation();
   const { workspaceId: sellerWorkspaceId } = useAppSelector(getUserData);
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
-
-  // const maxInvoice = isEmpty(fetchDailyInvoicesResponse?.data?.data)
-  //   ? 0
-  //   : Math.max(
-  //       ...(fetchDailyInvoicesResponse?.data?.data.map((item) =>
-  //         Math.abs(item.invoicesRaised)
-  //       ) || [])
-  //     );
 
   const chartData = useMemo(
     () =>
@@ -146,9 +136,21 @@ export const InvoicesChart: React.FC<{
               data={chartData}
               x="invoice_date_range"
               y="invoiceCount"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 14 }}
+                />
+              }
+              labels={({ datum }) => `Invoices: ${datum?.invoiceCount}`}
+              barWidth={12}
               style={{
-                data: { fill: '#00e096' },
+                data: { fill: '#00e096', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 6,

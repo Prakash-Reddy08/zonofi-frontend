@@ -153,7 +153,7 @@ export const CustomersScreen: React.FC<
             data={DATA}
             estimatedItemSize={180}
             contentContainerStyle={{
-              paddingBottom: route?.params?.bottomInsets,
+              paddingBottom: route?.params?.bottomInsets + 30,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (

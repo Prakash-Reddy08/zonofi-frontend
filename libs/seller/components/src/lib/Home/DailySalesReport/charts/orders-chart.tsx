@@ -4,21 +4,17 @@ import {
   VictoryAxis,
   VictoryBar,
   VictoryChart,
-  VictoryGroup,
   VictoryLabel,
-  VictoryLegend,
+  VictoryTooltip,
 } from 'victory';
 import {
   getUserData,
   useAppSelector,
   useDailyOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { getChartDateLabel } from './helpers';
-import { isEmpty } from 'lodash';
-import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 export const OrdersChart: React.FC<{
   startDate: string;
@@ -140,9 +136,21 @@ export const OrdersChart: React.FC<{
               data={chartData}
               x="order_date_range"
               y="ordersCount"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 14 }}
+                />
+              }
+              labels={({ datum }) => `Orders: ${datum?.ordersCount}`}
+              barWidth={12}
               style={{
-                data: { fill: '#0067FF' },
+                data: { fill: '#0067FF', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 6,
