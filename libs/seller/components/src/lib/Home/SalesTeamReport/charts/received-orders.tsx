@@ -117,7 +117,9 @@ export const ReceivedOrdersChart: React.FC<{
           />
           <VictoryAxis
             dependentAxis
-            tickFormat={(t) => `${getCalculatedAmount(t)}`}
+            tickFormat={(t: number) =>
+              `${getCalculatedAmount((t / 100).toString())}`
+            }
             style={{
               grid: {
                 stroke: '#F4F5F7',
@@ -148,7 +150,7 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `CFA: ${getFormattedAmount(datum?.cfaOrderValue)}`
+                `CFA: ${getFormattedAmount(Number(datum?.cfaOrderValue) / 100)}`
               }
               barWidth={12}
               style={{
@@ -174,7 +176,9 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `Customer: ${getFormattedAmount(datum?.customerOrderValue)}`
+                `Customer: ${getFormattedAmount(
+                  Number(datum?.customerOrderValue) / 100
+                )}`
               }
               barWidth={12}
               style={{
@@ -200,7 +204,9 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `Salesmen: ${getFormattedAmount(datum?.salesmenOrdersValue)}`
+                `Salesmen: ${getFormattedAmount(
+                  Number(datum?.salesmenOrdersValue) / 100
+                )}`
               }
               barWidth={12}
               style={{
