@@ -739,5 +739,7 @@
   "NO_DOC_FOUND": "No Document Found",
   "NETWORK_ERROR": "TypeError: Network request failed",
   "SORRY_NO": "Sorry, No results found",
-  "MEMBERS2": "Members"
+  "MEMBERS2": "Members",
+  "CHECKED_IN": "Checked In",
+  "COMPLETED_CHECKIN_TXT": "You have completed the check in at"
 }

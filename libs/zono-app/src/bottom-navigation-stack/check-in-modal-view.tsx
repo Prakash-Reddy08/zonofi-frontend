@@ -1,7 +1,14 @@
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { colors, globalStyles } from '../styles';
-import { Alert, Platform, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { SVGS } from '../assets';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
@@ -145,7 +152,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           customerId: selectedAssignedCustomer.id,
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),
-          visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+          visitedDateTime: moment().toISOString(),
         });
       },
       (error) => {
@@ -230,6 +237,8 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           key={2}
           selectedAssignedCustomer={selectedAssignedCustomer}
           visitedDateTime={response?.data?.visitedDateTime}
+          lat={response?.data?.lat || ''}
+          lng={response?.data?.lng || ''}
           closeModal={() => {
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
@@ -301,7 +310,6 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         style={[
           globalStyles.ttHovesRegular16,
           globalStyles.flexWrap,
-          globalStyles.pT14,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
@@ -316,6 +324,18 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       >
         {startCase(camelCase(selectedAssignedCustomer?.name || ''))}
       </Text>
+      <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+        <Icon name="map-pin" type="feather" style={[globalStyles.pV10]} />
+        <Text style={[globalStyles.poppinRegular14, globalStyles.pL8]}>
+          {startCase(
+            camelCase(
+              Object.values(
+                selectedAssignedCustomer?.physicalAddress || ''
+              ).join(' ')
+            )
+          )}
+        </Text>
+      </View>
       <GradientButton
         onPress={getLatLngAndRecordCheckIn}
         containerStyle={[
@@ -348,15 +368,22 @@ interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
   selectedAssignedCustomer: CustomerAssignedDetail;
   closeModal: () => void;
+  lat: string;
+  lng: string;
 }
 
 const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
   visitedDateTime,
   selectedAssignedCustomer,
   closeModal,
+  lat,
+  lng,
 }) => {
-  const navigation = useNavigation();
-
+  const onPressLocation = () => {
+    if (lat && lng) {
+      Linking.openURL(`https://www.google.com/maps?q=loc:${lat}+${lng}`);
+    }
+  };
   return (
     <View
       style={[
@@ -373,7 +400,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           { color: colors['lightTheme'].cashyGreen },
         ]}
       >
-        Checked In
+        {Strings.CHECKED_IN}
       </Text>
       <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
         {formatDateTime(visitedDateTime)}
@@ -387,7 +414,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
             globalStyles.pT12,
           ]}
         >
-          You have completed the check in at
+          {Strings.COMPLETED_CHECKIN_TXT}
         </Text>
 
         <View
@@ -401,28 +428,20 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           </View>
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
             <Icon name="map-pin" type="feather" style={[globalStyles.pV10]} />
-            <Text
-              style={[
-                globalStyles.poppinRegular14,
-                globalStyles.pV10,
-                globalStyles.pL8,
-              ]}
-            >
-              {startCase(
-                camelCase(
-                  Object.values(
-                    selectedAssignedCustomer?.physicalAddress || ''
-                  ).join('')
-                )
-              )}
-            </Text>
+            <TouchableOpacity onPress={onPressLocation}>
+              <Text
+                style={[
+                  globalStyles.poppinRegular14,
+                  globalStyles.pV10,
+                  globalStyles.pL8,
+                  globalStyles.textUnderline,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {lat && lng ? `${lat}, ${lng}` : ''}
+              </Text>
+            </TouchableOpacity>
           </View>
-          {/* <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-            <Icon name="phone" type="feather" />
-            <Text style={[globalStyles.poppinRegular14, globalStyles.pL8]}>
-              {selectedAssignedCustomer?.}
-            </Text>
-          </View> */}
         </View>
       </View>
       <GradientButton
