@@ -200,3 +200,8 @@ export interface ThreadDetailsModalRef {
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
 }
+
+export interface DateRange {
+  startDate: string;
+  endDate: string;
+}
