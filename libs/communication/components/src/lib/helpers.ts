@@ -4,18 +4,7 @@ import {
   MessageAction,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
-import _ from 'lodash';
 import { MessageType } from '@zonofi/shared';
-
-export const getNameInitials = (name: string): string => {
-  if (!name || !name.length) return '';
-  const nameSplit = name.split(' ').filter((x) => !_.isEmpty(x));
-  const initials =
-    nameSplit.length === 1
-      ? nameSplit[0].substring(0, 2)
-      : nameSplit[0][0] + nameSplit[1][0];
-  return initials.toUpperCase();
-};
 
 export const getPredefinedColor = (uuid: string): string => {
   if (!uuid || !uuid.length) return '';

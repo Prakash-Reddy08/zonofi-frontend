@@ -88,10 +88,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {startCase(
-              camelCase(
-                titleTruncate(data?.channelName || data?.description, 20)
-              )
+            {titleTruncate(
+              startCase(
+                camelCase(data?.channelName || data?.description || '')
+              ),
+              20
             )}
           </Text>
           <Text
