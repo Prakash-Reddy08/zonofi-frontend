@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { NotificationTypeEnum, TableSkeleton } from '@zonofi/shared';
+import { TableSkeleton } from '@zonofi/shared';
 import {
+  NotificationTypeEnum,
   PreviewWhatsAppSyncCustomer,
   PreviewWhatsAppSyncGroup,
   WhatsAppSyncCustomerStatus,
@@ -202,10 +203,22 @@ export const GroupsPreview: React.FC = () => {
 
   useEffect(() => {
     if (syncGroupsResponse?.isSuccess) {
+      const selectedGroup =
+        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
+          (group) => group?.name === selectedGroupName
+        );
+
+      const title = selectedGroup?.isNew
+        ? 'Channel Created!'
+        : 'Channel Synced!';
+
+      const message = selectedGroup?.isNew
+        ? 'A new channel has been created in the WhatsApp folder.'
+        : 'Channel has been synced/updated';
 
       triggerToast({
-        title: 'Channel Created!',
-        body: 'A new channel South Group with 7 customers has been created in the WhatsApp folder.',
+        title: title,
+        body: message,
         orderId: '',
         inviteId: '',
         notificationType: NotificationTypeEnum.WAPPGROUPSYNCED,
@@ -214,10 +227,6 @@ export const GroupsPreview: React.FC = () => {
         orderType: '',
       });
 
-      const selectedGroup =
-        fetchWhatsAppSyncPreviewResponse?.data?.groups?.find(
-          (group) => group?.name === selectedGroupName
-        );
       if (selectedGroup) {
         checkSyncStatusAPICall(selectedGroup);
       }
