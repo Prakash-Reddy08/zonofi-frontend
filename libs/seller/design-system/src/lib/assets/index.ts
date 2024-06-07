@@ -170,6 +170,7 @@ import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
+import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -339,6 +340,7 @@ export const Z_SVGS = {
   NotificationTransactionIcon,
   NotificationThreadIcon,
   NotificationZoeyIcon,
+  NotificationWAppSyncedIcon,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

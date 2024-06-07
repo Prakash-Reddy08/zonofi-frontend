@@ -19,14 +19,22 @@ import { SortField } from '../constants';
 
 export const useSmartFilter = () => {
   const workspace = useAppSelector(getWorkspace);
-  const linkedWorkspaceData: InputItem[] = workspace?.principal?.map(
-    (principal) => ({
-      id: principal?.principalWorkspaceId,
-      value: principal?.spaceName,
-      selected: false,
-      eitherOr: true,
-    })
-  );
+  const linkedWorkspaceData: InputItem[] =
+    workspace?.principal?.length > 1
+      ? workspace?.principal?.map((principal) => ({
+          id: principal?.principalWorkspaceId,
+          value: principal?.spaceName,
+          selected: false,
+          eitherOr: true,
+        }))
+      : [
+          {
+            id: workspace?.principal?.[0]?.principalWorkspaceId,
+            value: workspace?.principal?.[0]?.spaceName,
+            selected: true,
+            eitherOr: true,
+          },
+        ];
 
   // Object literals to store repetitive data using the enum values as keys
   const statusOptions = {

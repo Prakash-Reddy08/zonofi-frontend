@@ -14,6 +14,7 @@ interface PriceListMessageProps {
   onProductDetails: (id: string) => void;
   fname: string;
   latestTimeToken: string;
+  isForwarded?: boolean;
 }
 
 export const PriceListMessage: React.FC<PriceListMessageProps> = ({
@@ -23,6 +24,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
   onProductDetails,
   fname,
   latestTimeToken,
+  isForwarded,
 }) => {
   const dataKeys: DataKeys[] = [
     { keyName: 'name', isTitle: true },
@@ -44,6 +46,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
       onItemClick={onProductDetails}
       latestTimeToken={latestTimeToken}
       extraText={Strings.EXTRA_PRODUCT_TEXT}
+      isForwarded={isForwarded}
     />
   );
 };

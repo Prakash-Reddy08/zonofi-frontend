@@ -66,9 +66,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
-  const snapPointsmember = React.useMemo(() => ['44%'], []);
+  const snapPointsmember = React.useMemo(() => ['46%'], []);
   const snapPointsremove = React.useMemo(() => ['32%'], []);
-  const snapPointscustomer = React.useMemo(() => ['38%'], []);
+  const snapPointscustomer = React.useMemo(() => ['40%'], []);
 
   const [customerSelected, setCustomerSelected] = useState<
     ChannelCustomer | undefined
@@ -478,7 +478,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
       <Toast
         position={{
-          top: 40,
+          top: 50,
           bottom: 0,
         }}
       />
