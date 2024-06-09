@@ -135,11 +135,6 @@ export interface PrincipalsModalListDetails {
   type: string;
 }
 
-export interface WorkspaceProfile {
-  url: string | undefined;
-  workspaceId: string;
-}
-
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
@@ -199,9 +194,4 @@ export interface ThreadDetailsModalRef {
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
-}
-
-export interface DateRange {
-  startDate: string;
-  endDate: string;
 }

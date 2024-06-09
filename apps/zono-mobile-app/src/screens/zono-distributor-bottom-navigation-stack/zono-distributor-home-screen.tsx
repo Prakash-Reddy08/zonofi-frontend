@@ -11,7 +11,6 @@ import {
   getFormattedName,
   globalStyles,
   Strings,
-  WorkspaceProfile,
   UpgradeToProCard,
   HomeCarousal,
   CarouselItem,
