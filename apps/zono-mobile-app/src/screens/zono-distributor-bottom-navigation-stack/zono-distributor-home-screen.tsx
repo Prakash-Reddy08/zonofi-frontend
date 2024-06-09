@@ -31,7 +31,6 @@ import {
   CumulativeCampaignDetails,
   useGetAllProductsMutation,
   store,
-  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
@@ -44,12 +43,6 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
-  const [getPrincipalProfile] = useLazyGetDocumentsQuery();
-
-  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [workspacesProfile, setWorkspacesProfile] = React.useState<
-    WorkspaceProfile[]
-  >([]);
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -102,25 +95,6 @@ export const ZonoDistributorHomeScreen: React.FC<
         excludeSummary: true,
       },
     });
-
-    Promise.all(
-      linkedWorkSpaces.map(({ principalWorkspaceId }) =>
-        getPrincipalProfile({
-          sequenceNo: '1',
-          subType: 'passport_photo',
-          entityId: principalWorkspaceId,
-          workspaceId: principalWorkspaceId,
-          documentType: 'customer',
-        })
-      )
-    ).then((allRes) => {
-      const profileResp = allRes.map((res) => ({
-        url: res.data?.[0]?.url,
-        workspaceId: res.originalArgs.workspaceId,
-      }));
-
-      setWorkspacesProfile(profileResp);
-    });
   }, []);
 
   const handleCampaign = (campaign: CumulativeCampaignDetails) => {
@@ -145,7 +119,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
-      linkedWorkspaces?.forEach((currWorkpace) => {
+      linkedWorkSpaces?.forEach((currWorkpace) => {
         const foundCampaign =
           campaignsRes.data?.[currWorkpace.principalWorkspaceId];
         if (foundCampaign) {
@@ -262,11 +236,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                    <NewProductCard
-                      key={index}
-                      product={product}
-                      allWorkspacesProfile={workspacesProfile}
-                    />
+                    <NewProductCard key={index} product={product} />
                   ))}
             </ScrollView>
           </>
