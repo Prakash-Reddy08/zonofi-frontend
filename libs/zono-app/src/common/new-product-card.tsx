@@ -14,18 +14,15 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Tag } from './tag';
 import { camelCase, lowerCase, startCase } from 'lodash';
-import { WorkspaceProfile } from '../types';
 
 const IMAGE_SIZE = 50;
 
 interface Props {
   product: Product;
-  allWorkspacesProfile: WorkspaceProfile[];
 }
 
 export const NewProductCard: React.FC<Props> = ({
-  product,
-  allWorkspacesProfile,
+  product
 }) => {
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
@@ -35,9 +32,6 @@ export const NewProductCard: React.FC<Props> = ({
       principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
 
-  const foundProfile = allWorkspacesProfile.find(
-    (profile) => profile.workspaceId === product?.workspaceId
-  );
 
   const viewDetailsHandler = () => {
     if (foundPrincipal) {
@@ -76,9 +70,9 @@ export const NewProductCard: React.FC<Props> = ({
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {foundProfile?.url && (
+        {foundPrincipal?.profilePic && (
           <Image
-            source={{ uri: foundProfile.url }}
+            source={{ uri: foundPrincipal.profilePic }}
             style={{
               width: IMAGE_SIZE,
               height: IMAGE_SIZE,
@@ -186,8 +180,8 @@ export const NewProductCard: React.FC<Props> = ({
               ]}
             >
               {getFormattedAmount(
-                Math.abs((productVariant?.PTR - productVariant?.price) / 100
-              )) || 0}
+                Math.abs((productVariant?.PTR - productVariant?.price) / 100)
+              ) || 0}
             </Text>
           </View>
         </View>

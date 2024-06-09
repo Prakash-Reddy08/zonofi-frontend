@@ -190,12 +190,13 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
       });
     }
 
-    const sellersWithTypes = linkedWorkSpaces.map((seller) => ({
-      ...seller,
-      type: 'sellers',
-    }));
+    const sellersWithTypes =
+      linkedWorkSpaces?.map((seller) => ({
+        ...seller,
+        type: 'sellers',
+      })) || [];
     data.push({
-      title: `${linkedWorkSpaces.length} ${Strings.CONNECTED_SELLERS}`,
+      title: `${linkedWorkSpaces?.length || 0} ${Strings.CONNECTED_SELLERS}`,
       data: sellersWithTypes,
     });
     setData(data);
