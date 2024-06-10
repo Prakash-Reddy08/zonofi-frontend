@@ -20,139 +20,18 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
+import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
+  dateRange: DateRange;
 }
 
-const topCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#ECFAF4',
-  },
-];
-
-const bottomCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 0,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 0,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 0,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 2,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 2,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 3,
-    color: '#ECFAF4',
-  },
-];
-
-export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
+export const CustomersByOrderValueCard: React.FC<Props> = ({
+  chartType,
+  dateRange,
+}) => {
   const [customerByOrderValue, customerByOrderValueRes] =
     useGetCustomersByOrderValueMutation();
   const workspaceId = getWorkspaceId(store.getState());
@@ -161,31 +40,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     () => allAssignedCustomers.map((customer) => customer.id),
     [allAssignedCustomers]
   );
-
-  const customerId = useAppSelector(getUserData)?.inviteId;
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
 
   const handleViewAll = () => {
     setIsViewAll((prev) => !prev);
@@ -334,14 +188,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
-          datePicker={{
-            onOpenDatePicker,
-            openDateRange,
-            startDate: dateRange.startDate,
-            endDate: dateRange.endDate,
-            onConfirm,
-            onDismiss,
-          }}
         />
         <View style={[globalStyles.flexRow, globalStyles.pV6]}>
           <Text
@@ -367,7 +213,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              Customer{' '}
+              {Strings.CUSTOMER}
             </Text>
             <Text
               style={[
@@ -375,7 +221,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
               ]}
             >
-              Orders{' '}
+              {Strings.ORDERS}
             </Text>
             <Text
               style={[
@@ -383,7 +229,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 { color: colors['lightTheme'].textPrimaryGrey, flex: 0.35 },
               ]}
             >
-              Purchase{' '}
+              {Strings.PURCHASE}
             </Text>
           </View>
           <Divider

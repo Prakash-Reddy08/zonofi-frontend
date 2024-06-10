@@ -1,4 +1,3 @@
-import { ImageType } from '@zonofi/pubnub-common';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
