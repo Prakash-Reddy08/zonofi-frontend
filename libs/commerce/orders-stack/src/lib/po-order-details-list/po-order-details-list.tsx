@@ -318,7 +318,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               BeforeConfirmedOrderStatuses.includes(status)
                 ? {
                     oldPrice: Number(item?.unitPrice) || 0,
-                    newPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.discountedUnitPrice) || 0,
                     quantity: item?.quantity || 0,
                     discount: Number(item?.discount) || 0,
                     lineDetails: item,
@@ -331,7 +331,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               onSave({
                 qty: item?.quantity?.toString() || '0',
                 productVariantId: item?.productVariantId || 0,
-                // orderId: item?.orderId?.toString() || '',
+                orderId: item?.orderId?.toString() || '',
                 // orderLineId: item?.orderLineId,
                 // poFileLineId: item?.poFileLineId,
                 discount,

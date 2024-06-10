@@ -117,10 +117,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           sx={{ backgroundColor: 'white', height: 28 }}
         >
           <MenuItem value="percent">
-            <em>%</em>
+            <em style={{ fontSize: 12 }}>%</em>
           </MenuItem>
           <MenuItem value="direct">
-            <em>₹</em>
+            <em style={{ fontSize: 12 }}>₹</em>
           </MenuItem>
         </Select>
         <input

@@ -260,6 +260,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   activeInput={
                     activeRowInput === index && activeInputType === 'price'
                   }
+                  disabled={discount}
                   activeInputType={'price'}
                   setActiveInputType={setActiveInputType}
                   setActiveRowInput={setActiveRowInput}
@@ -467,6 +468,7 @@ const InputField = ({
   setActiveRowInput,
   setActiveInputType,
   isMappedLine,
+  disabled,
 }: {
   initialVal: number;
   prefix?: string;
@@ -479,6 +481,7 @@ const InputField = ({
   setActiveRowInput: (val: any) => any;
   setActiveInputType: (val: any) => any;
   isMappedLine: number | undefined;
+  disabled?: boolean;
 }) => {
   const [val, setVal] = useState(
     initialVal !== undefined ? initialVal?.toString() : 0
@@ -541,6 +544,7 @@ const InputField = ({
               setVal(e?.target.value);
             }
           }}
+          disabled={disabled}
           onKeyDown={(e) => {
             if (
               (e.shiftKey && e.code === 'Tab') ||
