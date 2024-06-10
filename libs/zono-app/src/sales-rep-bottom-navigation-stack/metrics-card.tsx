@@ -90,9 +90,9 @@ export const MetricsCard: React.FC<Props> = ({ dateRange }) => {
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
+        globalStyles.borderWidth1,
         {
           backgroundColor: colors['lightTheme'].white,
-          borderWidth: 1,
           borderColor: colors['lightTheme'].background,
         },
       ]}

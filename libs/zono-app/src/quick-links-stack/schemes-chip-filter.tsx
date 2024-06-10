@@ -15,47 +15,23 @@ export const SchemeChipsComponent = () => {
   const chips = [
     {
       chipText: 'All',
-      icon: {
-        iconFamily: '',
-        iconName: '',
-        iconColor: '',
-        iconSize: 0,
-        iconStyles: {},
-      },
+      icon: null,
       svg: null,
     },
     {
       chipText: 'Active',
-      icon: {
-        iconFamily: '',
-        iconName: '',
-        iconColor: '',
-        iconSize: 0,
-        iconStyles: {},
-      },
-      svg: SVGS.Active,
+      icon: null,
+      svg: <SVGS.Active />,
     },
     {
       chipText: 'Expiring Soon',
-      icon: {
-        iconFamily: '',
-        iconName: '',
-        iconColor: '',
-        iconSize: 0,
-        iconStyles: {},
-      },
-      svg: SVGS.ExpiringSoon,
+      icon: null,
+      svg: <SVGS.ExpiringSoon />,
     },
     {
       chipText: 'Expired',
-      icon: {
-        iconFamily: '',
-        iconName: '',
-        iconColor: '',
-        iconSize: 0,
-        iconStyles: {},
-      },
-      svg: SVGS.Expired,
+      icon: null,
+      svg: <SVGS.Expired />,
     },
   ];
 

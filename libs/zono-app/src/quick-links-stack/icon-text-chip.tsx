@@ -1,21 +1,11 @@
-import { IconType } from '@rneui/base';
 import { TouchableOpacity, ViewStyle } from 'react-native';
 import { StyleProp } from 'react-native';
 import { View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 
-interface iconProps {
-  iconName: string;
-  iconFamily: IconType;
-  iconColor: string;
-  iconSize: number;
-  iconStyles?: StyleProp<ViewStyle>;
-}
-
 interface IconTextChipProps {
-  icon: iconProps;
+  icon: JSX.Element;
   chipText: string;
   Svg: any;
   chipStyles?: StyleProp<ViewStyle>;
@@ -33,12 +23,6 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
     onChipPress,
   } = props;
 
-  const type = (icon.iconFamily = 'antdesign');
-  const name = icon.iconName;
-  const size = icon.iconSize;
-  const color = icon.iconColor;
-  const iconStyles = icon.iconStyles;
-
   return (
     <TouchableOpacity
       style={[
@@ -46,28 +30,20 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
         globalStyles.p6,
         chipText === 'All' ? globalStyles.pH18 : globalStyles.pH16,
         {
-          borderWidth: 1,
-          borderColor: 'black',
+          borderColor: colors['lightTheme'].black,
           backgroundColor: isSelected
             ? colors['lightTheme'].black
             : 'transparent',
         },
+        globalStyles.borderWidth1,
         globalStyles.borderRd20,
         chipStyles,
       ]}
       onPress={onChipPress}
     >
       <View>
-        {type && name && (
-          <Icon
-            type={type}
-            name={name}
-            size={size}
-            color={color}
-            style={iconStyles}
-          />
-        )}
-        {Svg && <Svg />}
+        {icon && icon}
+        {Svg && Svg}
       </View>
 
       <View style={[chipText !== 'All' && globalStyles.mL4]}>
