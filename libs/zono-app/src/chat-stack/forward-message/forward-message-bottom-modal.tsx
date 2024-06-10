@@ -89,7 +89,6 @@ export const ForwardMessageBottomModal = forwardRef(
 
     useEffect(() => {
       if (customersResponse.isSuccess && customersResponse.data) {
-
         const newCustomers = (customersResponse?.data?.customers || []).filter(
           ({ companyName, name, spaceName }) => {
             return companyName !== null && name !== null && spaceName !== null;
@@ -253,7 +252,7 @@ export const ForwardMessageBottomModal = forwardRef(
             renderNoResults(Strings.SORRY_NO)
           );
         }
-      } else if (!!searchTerm && list[0].data.length === 0) {
+      } else if (!!searchTerm && list[0]?.data?.length === 0) {
         return renderNoResults(Strings.SORRY_NO);
       }
 
