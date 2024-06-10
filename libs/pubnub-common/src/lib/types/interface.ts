@@ -23,5 +23,6 @@ export interface MessageCardData {
     id: string;
     text: string;
     color?: string;
+    condition: boolean;
   }[];
 }
