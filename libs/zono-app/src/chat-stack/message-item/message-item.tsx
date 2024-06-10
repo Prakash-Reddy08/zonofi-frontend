@@ -162,7 +162,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
       <Pressable
         ref={itemRef}
         onLayout={onLayoutChange}
-        // onLongPress={onLongPress}
+        onLongPress={onLongPress}
         onPress={onPressReplyMessage}
         style={[
           globalStyles.flexRow,

@@ -278,8 +278,8 @@ export const ThreadsScreen: React.FC<
           showFeedsModal();
         }}
         onSearchClick={handleSearchModalPress}
-        showSearch={false}
-        showFilter={false}
+        showSearch={true}
+        showFilter={true}
         onFilterClick={showFilter}
       />
 

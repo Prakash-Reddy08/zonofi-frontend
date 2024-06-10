@@ -21,7 +21,7 @@ export const salesApi = Api.injectEndpoints({
       CustomerByOrderValueReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/order-report/customers/by-order-value',
+        url: 'hub/reports/api/v2/order-report/customers/by-order-value',
         method: 'POST',
         body: arg,
       }),
@@ -31,7 +31,7 @@ export const salesApi = Api.injectEndpoints({
       SalesLeaderBoardReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/sales-order-report/leader-board',
+        url: 'hub/reports/api/v2/sales-order-report/leader-board',
         method: 'POST',
         body: arg,
       }),
@@ -41,7 +41,7 @@ export const salesApi = Api.injectEndpoints({
       OrdersPlacedbySalesmanReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/sales-order-report/orders/placed',
+        url: 'hub/reports/api/v2/sales-order-report/orders/placed',
         method: 'POST',
         body: arg,
       }),
@@ -52,7 +52,7 @@ export const salesApi = Api.injectEndpoints({
     >({
       query: (arg) => {
         const payload = {
-          url: 'hub/reports/api/v1/sales-order-report/total-customer-orders',
+          url: 'hub/reports/api/v2/sales-order-report/total-customer-orders',
           method: 'GET',
           params: arg,
         };
@@ -71,7 +71,7 @@ export const salesApi = Api.injectEndpoints({
       SalesInvoicesReportReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/sales-daily-invoice/customers/invoices',
+        url: 'hub/reports/api/v2/sales-daily-invoice/customers/invoices',
         method: 'POST',
         body: arg,
       }),
@@ -81,7 +81,7 @@ export const salesApi = Api.injectEndpoints({
       SalesPaymentsReportReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/sales-daily-payments/customers/payments',
+        url: 'hub/reports/api/v2/sales-daily-payments/customers/payments',
         method: 'POST',
         body: arg,
       }),
