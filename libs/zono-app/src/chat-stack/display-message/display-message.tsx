@@ -69,12 +69,19 @@ export const DisplayMessage: React.FC<Props> = ({
     media,
     rFor,
     sType,
-    text: initialText = '',
+    text: msgText = '',
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
   const msgMedia = media || [];
   const messageType = type === MessageType.ISSUE ? sType : type;
+  const messageUpdated = actions?.['updated'] || {};
+  // const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
+  //   .actionTimetoken as string;
+  const editedText = (
+    Object.entries(messageUpdated).pop() || []
+  ).shift() as string;
+  const initialText = editedText || msgText || '';
 
   // To Do
   const onProductDetails = (id: string) => {
