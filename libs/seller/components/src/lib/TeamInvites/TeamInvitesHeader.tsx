@@ -845,7 +845,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             required={item?.required}
             error={inputItem[item?.name]?.error}
           >
-            {item?.inputType !== 'multiDropdown' && (
+
               <InputLabel
                 id="select-label"
                 style={{
@@ -871,7 +871,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               >
                 {item?.label}
               </InputLabel>
-            )}
 
             {item?.inputType === 'multiDropdown' && (
               <View
