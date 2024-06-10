@@ -67,17 +67,12 @@ export default function DiscountDetailsBelowSKU(
               alignItems: 'center',
               cursor: 'pointer',
               justifyContent: 'flex-start',
+              textTransform: 'none',
             }}
             className="comms-font-size-small"
             onClick={handleOpen}
           >
-            {/* <Image
-              source={{ uri: SHARED_SVGS.WarningIcon }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            /> */}
+            <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 4 }} alt="" />
             Add Discount
           </Button>
         </div>

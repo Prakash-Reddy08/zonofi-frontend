@@ -120,6 +120,8 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
+import PlusIcon from './svgs/plusIcon.svg';
+import DiscountIcon from './svgs/discountIcon.svg';
 
 
 
@@ -290,4 +292,6 @@ export const SHARED_SVGS = {
   ArrowLeft,
   ZotokCircle,
   ZotokLogo,
+  DiscountIcon,
+  PlusIcon,
 };
