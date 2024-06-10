@@ -175,9 +175,11 @@ export const RootNavigator = () => {
 
       // if (initialUrl.includes('channels')) {
       //   Alert.alert(initialUrl);
+      //   // @ts-ignore
+      //   navigationRef?.current?.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK);
       //   navigationRef?.current?.navigate(
       //     // @ts-ignore
-      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
+      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
       //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
       //   );
       // }
