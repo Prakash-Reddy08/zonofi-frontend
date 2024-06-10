@@ -49,11 +49,16 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           (item) => item?.inviteId === channel?.customerId
         )
       ) {
-        setSelctedCustomer(
-          channel?.customers?.find(
-            (item) => item?.inviteId === channel?.customerId
-          )
+        const data = channel?.customers?.find(
+          (item) => item?.inviteId === channel?.customerId
         );
+
+        setSelctedCustomer({
+          name: channel?.channelName,
+          inviteId: channel?.customerId,
+          distributorCode: data?.distributorCode,
+          companyName: channel?.channelName,
+        });
       } else {
         setSelctedCustomer(undefined);
         setSelectedTeamMember({
@@ -73,7 +78,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel]);
+  }, [channel?.channelName]);
 
   const returnDetailsItems = () => {
     switch (selectedTab) {

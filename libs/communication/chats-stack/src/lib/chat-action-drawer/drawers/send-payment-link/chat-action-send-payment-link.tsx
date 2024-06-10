@@ -20,17 +20,7 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 
 interface SendPaymentRequestMessage extends BotMessage {
-  sendPaymentRequest: {
-    amount: number;
-    note?: string;
-    invoice?: {
-      id?: string;
-      docNumber: string;
-      amount: number;
-      inviteId: string;
-      invoiceId?: string;
-    }[];
-  };
+  sendPaymentRequest: any;
   fileUrl: string;
 }
 
@@ -101,13 +91,21 @@ export const ChatActionSendPaymentLink: React.FC<
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
-    const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
+    let sentPaymentRequestPayload = mode.invoices?.map((item) => ({
       amount: item.invoiceAmount,
       inviteId: item.inviteId,
       invoiceId: item.id,
       docNumber: item.docNumber,
       invoiceDate: item.invoiceDate,
     }));
+
+    if (mode.invoices.length === 0) {
+      sentPaymentRequestPayload = {
+        //@ts-ignore
+        amount,
+        inviteId: currentChannel?.customerId,
+      };
+    }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       conversation: { id: currentChannel?.customerId },
@@ -118,6 +116,7 @@ export const ChatActionSendPaymentLink: React.FC<
       //@ts-ignore
       sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
+      //@ts-ignore
       amount,
       note,
     };
