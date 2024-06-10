@@ -42,7 +42,7 @@ export const MessageCard = (
       data: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: order?.orderId ? [{ id: 'viewOrder', text: 'View Order' }] : [],
     },
     submitted: {
       title: '📋Order Estimate',
@@ -74,7 +74,7 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: order?.orderId ? [{ id: 'viewOrder', text: 'View Order' }] : [],
     },
     modified: {
       title: '📋Modified Order Estimate',
@@ -101,7 +101,7 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: order?.orderId ? [{ id: 'viewOrder', text: 'View Order' }] : [],
     },
     approved: {
       title: '✅ Final Order Estimate',
@@ -132,13 +132,7 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons:
-        loggedInUserType !== 'distributor'
-          ? [
-              { id: 'createInvoice', text: 'Upload Invoice' },
-              { id: 'viewOrder', text: 'View Order' },
-            ]
-          : [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: order?.orderId ? [{ id: 'viewOrder', text: 'View Order' }] : [],
     },
     invoice: {
       title: '💵 Invoice Details',
@@ -168,9 +162,11 @@ export const MessageCard = (
         },
       ],
       buttons: [
-        { id: 'viewOrder', text: 'View Order' },
-        { id: 'viewInvoice', text: 'View Invoice' },
-        { id: 'downloadInvoice', text: 'Download Invoice' },
+        ...(order?.orderId ? [{ id: 'viewOrder', text: 'View Order' }] : []),
+        ...(invoice?.invoiceId
+          ? [{ id: 'viewInvoice', text: 'View Invoice' }]
+          : []),
+        // { id: 'downloadInvoice', text: 'Download Invoice' },
       ],
     },
     snt: {
@@ -210,15 +206,15 @@ export const MessageCard = (
         },
       ],
       buttons: [
-        {
-          id: 'confirmPayment',
-          text: 'Confirm Payment Received',
-        },
-        {
-          id: 'rejectPayment',
-          text: 'Payment Not Received',
-          color: '#EA0500',
-        },
+        // {
+        //   id: 'confirmPayment',
+        //   text: 'Confirm Payment Received',
+        // },
+        // {
+        //   id: 'rejectPayment',
+        //   text: 'Payment Not Received',
+        //   color: '#EA0500',
+        // },
       ],
     },
     cnf: {
@@ -298,9 +294,10 @@ export const MessageCard = (
         getFormattedAmount(payment?.amount),
         'Please make the required payment as soon as possible. We appreciate your business with us 😊.',
       ],
-      buttons: payment.invoice
-        ? [{ id: 'reviewInvoice', text: 'Review Invoices' }]
-        : [],
+      buttons: [],
+      //  payment.invoice
+      //   ? [{ id: 'reviewInvoice', text: 'Review Invoices' }]
+      //   : [],
     },
   };
 };
