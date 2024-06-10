@@ -46,12 +46,12 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.plugins.push(
-      new LodashModuleReplacementPlugin({
-        collections: true,
-        paths: true,
-      })
-    );
+    // config.plugins.push(
+    //   new LodashModuleReplacementPlugin({
+    //     collections: true,
+    //     paths: true,
+    //   })
+    // );
 
     config.plugins.push(
       new webpack.IgnorePlugin({
