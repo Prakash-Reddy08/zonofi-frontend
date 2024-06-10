@@ -43,12 +43,12 @@ export interface PoOrderDetailsListProps {
   poFileId: string;
   modeOfOrder?: string;
   onSave: (updatedLine: {
-    orderId: string;
+    // orderId: string;
     qty: string;
     productVariantId: number;
     price?: number;
-    orderLineId?: number;
-    poFileLineId?: string;
+    // orderLineId?: number;
+    // poFileLineId?: string;
     discount?: number;
     discountType?: 'direct' | 'percent';
   }) => any;
@@ -331,9 +331,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               onSave({
                 qty: item?.quantity?.toString() || '0',
                 productVariantId: item?.productVariantId || 0,
-                orderId: item?.orderId?.toString() || '',
-                orderLineId: item?.orderLineId,
-                poFileLineId: item?.poFileLineId,
+                // orderId: item?.orderId?.toString() || '',
+                // orderLineId: item?.orderLineId,
+                // poFileLineId: item?.poFileLineId,
                 discount,
                 discountType,
               });
