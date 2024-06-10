@@ -239,7 +239,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     {
       label: 'GST Number*  ',
       key: 'gstin',
-      validationRules: [valueRequired, validateGSTNumber],
+      validationRules: [valueRequired,],
     },
   ];
 
