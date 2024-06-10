@@ -2,17 +2,21 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ThemeContext,
   OrderStatusTags,
   LoadingSpinner,
   Theme,
+  CustomSvg,
+  SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
 import {
   EditLineData,
   POLines,
+  ColumnConfig,
+  ColumnKey,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -39,12 +43,14 @@ export interface PoOrderDetailsListProps {
   poFileId: string;
   modeOfOrder?: string;
   onSave: (updatedLine: {
-    orderId: string;
+    orderId?: string;
     qty: string;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: POLines) => any;
   isLoading: boolean;
@@ -53,6 +59,7 @@ export interface PoOrderDetailsListProps {
   setReplacingLine: (val: POLines) => any;
   selectedIds: string[];
   setSelectedIds: (ids: string[]) => void;
+  status: string;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -128,6 +135,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   setReplacingLine,
   selectedIds,
   setSelectedIds,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -260,9 +268,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           : index + 1
       )?.toString();
 
+      console.log(item?.status, 'PO ORDER DETAILS LIST STATUS');
+
       return {
         sequence:
-          loggedInUserType === 'distributor' || isEditable
+          loggedInUserType === 'distributor' ||
+          isEditable ||
+          loggedInUserType === 'sales'
             ? sequenceNumber
             : {
                 title: sequenceNumber,
@@ -301,6 +313,31 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            discountDetails={
+              //@ts-ignore
+              BeforeConfirmedOrderStatuses.includes(status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.discountedUnitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariantId || 0,
+                orderId: item?.orderId?.toString() || '',
+                // orderLineId: item?.orderLineId,
+                // poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
+            }}
           />
         ),
         orderNo: {
@@ -438,6 +475,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                     updatedLineData,
                     poFileLineId
                   ) => {
+                    setReplacingLine(item);
                     onSave({
                       qty: updatedLineData?.minOrderQty?.toString() || '0',
                       productVariantId: updatedLineData?.productVariantId || 0,
@@ -465,13 +503,18 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               )}
 
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </div>
             </div>
@@ -513,7 +556,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );

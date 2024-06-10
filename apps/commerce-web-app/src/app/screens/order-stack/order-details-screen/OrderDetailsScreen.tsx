@@ -5,7 +5,6 @@ import {
   OrderStatusEnum,
   ThemeContext,
   highlight,
-  getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   TableSkeleton,
@@ -16,9 +15,11 @@ import {
   SHARED_SVGS,
   MultiToastType,
   MultiToast,
-  ListInputItemOptions,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
+  getSelectedFilterIds,
+  ListInputItemOptions,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -54,6 +55,8 @@ import {
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
   useGetLoggedInUserType,
+  DiscountType,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -91,6 +94,11 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
+}
 
 const getFilteredObj = (line: LineData): EditLineData => ({
   sequence: line?.sequence,
@@ -203,12 +211,16 @@ export const OrderDetailsScreen: React.FC = () => {
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: DiscountType;
   }) => {
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
       quantity: updatedLineData?.qty,
       productVariantId: updatedLineData?.productVariantId,
       orderLineId: updatedLineData?.orderLineId,
+      discount: updatedLineData?.discount,
+      discountType: updatedLineData?.discountType,
     };
     if (updatedLineData?.price) {
       lines = {
@@ -375,22 +387,22 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   const showAcknowledgeBtn =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(
+      orderDetailsSummary?.status as OrderStatusEnum
+    );
 
   const isEditable =
-    ((loggedInUserType === 'cfa' ||
+    (loggedInUserType === 'cfa' ||
       loggedInUserType === 'principal' ||
       loggedInUserType === 'sales') &&
-      isCFAPermittedToCreateOrder &&
-      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    isCFAPermittedToCreateOrder &&
+    BeforeConfirmedOrderStatuses.includes(
+      orderDetailsSummary?.status as OrderStatusEnum
+    );
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -939,7 +951,7 @@ export const OrderDetailsScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.AcceptTick }}
+                source={{ uri: SVGS.AcceptTickPath }}
                 style={{
                   height: 100,
                   width: 100,
@@ -1264,6 +1276,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [editOrderResponse]);
 
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1342,6 +1356,24 @@ export const OrderDetailsScreen: React.FC = () => {
         isCfaView={loggedInUserType === 'cfa'}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
+        handleApplyDiscount={(payload: HandleDiscountPayload) => {
+          editOrder({
+            workspaceId:
+              selectedPrincipalAccount?.principalWorkspaceId || workspaceId,
+            body: {
+              customerId: customerId,
+              lines: [
+                {
+                  productVariantId: filteredData[0]?.productVariant?.id,
+                  quantity: filteredData[0]?.quantity?.toString(),
+                },
+              ],
+              discount: payload.discount,
+              discountType: payload.discountType,
+              orderId: filteredData[0]?.orderId?.toString(),
+            },
+          });
+        }}
       />
       <LinearGradientCard
         cardStyle={{

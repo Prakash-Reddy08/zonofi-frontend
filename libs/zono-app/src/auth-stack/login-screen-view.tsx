@@ -12,7 +12,7 @@ import {
   AuthErrorStateRefObject,
   InputKeyboardType,
 } from '../types';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton } from '../common';
@@ -40,7 +40,6 @@ interface LoginScreenViewProps {
     mfaStatus: boolean
   ) => void;
   errorRef: Ref<AuthErrorStateRefObject>;
-  showErrorModal: () => void;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
@@ -50,7 +49,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   mfaActivationRequired = false,
   onOtpSuccessCustomNavigation,
   errorRef,
-  showErrorModal,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
@@ -61,7 +59,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const internetState: NetInfoState = useNetInfo();
 
   const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
-
   const setLockMessage = (time: number, uom: string, message: string) => {
     setError({
       locked: {
@@ -134,14 +131,18 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         }
       }
     } else if (response.isError && response.error) {
+      const isNetworkError =
+        //@ts-ignore
+        response.error?.error === Strings.NETWORK_ERROR;
+
       setError({
         ...error,
-        //@ts-ignore
-        errorMessage: response.error?.data?.message,
+        errorMessage: isNetworkError
+          ? Strings.CONNECTION_ERROR_OTP_FAILED
+          : //@ts-ignore
+            response.error?.data?.message || response.error?.error,
         disabled: true,
-        showErrorModal: true,
       });
-      showErrorModal();
     }
   }, [response]);
 
@@ -219,47 +220,34 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       ref={scrollViewRef}
       onKeyboardDidShow={handleKeyboardDidShow}
       style={[globalStyles.pH36]}
-      contentContainerStyle={[
-        globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.gap24,
-      ]}
+      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
       keyboardShouldPersistTaps={'handled'}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
-        <SVGS.LogoWithName height={69} width={161} />
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            globalStyles.mT10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.DIGITAL_SUPPLY_CHAIN}
-        </Text>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
+        <SVGS.LogoWithName height={70} width={110} />
       </View>
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB80]}>
         <Text
           style={[
-            globalStyles.poppinBold20,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.ttHovesBold24,
+            globalStyles.mT50,
+            { color: colors['lightTheme'].black },
           ]}
         >
-          {Strings.LOG_IN}
+          {Strings.LETS_GET_STARTED}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
-            globalStyles.mT4,
-            globalStyles.mB24,
-            { color: colors['lightTheme'].grey },
+            globalStyles.ttHovesMedium14,
+            globalStyles.pT10,
+            globalStyles.pB40,
+            {
+              color: colors['lightTheme'].textSecondary,
+              width: ACTUAL_WIDTH * 0.71,
+            },
           ]}
         >
-          {Strings.ACCESS_X_CONNECT.replace(
-            'X',
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? Strings.PHARM_CONNECT
-              : Strings.ZONO_DIGITAL
-          )}
+          {Strings.ENTER_MOBILE_FOR_CODE}
         </Text>
         <AnimatedTextInput
           ref={inputRef}
@@ -288,6 +276,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}
         />
+
         <View style={[globalStyles.pV4]}>
           {!error?.showErrorModal &&
             error.errorMessage &&
@@ -313,48 +302,39 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 >
                   {error.errorMessage}
                 </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setError(errorInitialState);
-                    inputRef.current?.onClear();
-                  }}
-                >
-                  <LinearGradient
-                    colors={Object.values(
-                      colors['lightTheme'].errorButtonGradient
-                    )}
-                    start={{ x: 0, y: 1 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[
-                      globalStyles.alignItemsCenter,
-                      globalStyles.borderRd8,
-                      globalStyles.p6,
-                    ]}
+                {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setError(errorInitialState);
+                      inputRef.current?.onClear();
+                    }}
                   >
-                    <Text
+                    <LinearGradient
+                      colors={Object.values(
+                        colors['lightTheme'].errorButtonGradient
+                      )}
+                      start={{ x: 0, y: 1 }}
+                      end={{ x: 1, y: 1 }}
                       style={[
-                        globalStyles.poppinBold14,
-                        { color: colors['lightTheme'].textTertiary },
+                        globalStyles.alignItemsCenter,
+                        globalStyles.borderRd8,
+                        globalStyles.p6,
                       ]}
                     >
-                      {Strings.DISMISS}
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                      <Text
+                        style={[
+                          globalStyles.poppinBold14,
+                          { color: colors['lightTheme'].textTertiary },
+                        ]}
+                      >
+                        {Strings.DISMISS}
+                      </Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                )}
               </View>
             ))}
         </View>
-        <Text
-          style={[
-            globalStyles.poppinMedium12,
-            globalStyles.pT10,
-            globalStyles.textAlignCenter,
-            globalStyles.mH20,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {Strings.FOUR_DIGIT_CODE}
-        </Text>
       </View>
       <GradientButton
         onPress={onSubmit}
@@ -362,6 +342,11 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         disabled={!isValid || error.disabled}
         isLoading={response?.isLoading}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+        containerStyle={[
+          globalStyles.alignItemsCenter,
+          globalStyles.borderRd10,
+          globalStyles.pV16,
+        ]}
       />
       <PoweredBy />
     </KeyboardAwareScrollView>

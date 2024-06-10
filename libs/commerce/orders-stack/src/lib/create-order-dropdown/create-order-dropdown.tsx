@@ -13,7 +13,6 @@ import {
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
@@ -77,6 +76,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               borderRadius: 4,
               borderStyle: 'solid',
               padding: 8,
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
             <Text
@@ -88,20 +89,20 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               }}
             >
               Create Order&nbsp;&nbsp;
-              <CustomSvg
-                svg={SVGS.SmallDropdown}
-                colors={{
-                  fill: '#2C9AD9',
-                }}
-              />
             </Text>
+            <CustomSvg
+              svg={SVGS.SmallDropdown}
+              width={10}
+              height={8}
+              colors={{
+                fill: '#2C9AD9',
+              }}
+            />
           </View>
         )
       }
       iconStyles={{
-        padding: 10,
-        marginHorizontal: 2,
-        marginVertical: 4,
+        paddingHorizontal: 10,
         fontFamily: theme.fontConfig.bold.fontFamily,
         color: isCfa ? colors.white.color : colors.steelBlue.color,
         cursor: 'pointer',
@@ -134,6 +135,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.SearchLarge}
+                height={16}
+                width={16}
                 colors={{ fill: theme.text.primary }}
               />
               <Text
@@ -154,6 +157,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.UploadIcon}
+                height={16}
+                width={16}
                 colors={{ fill: theme.text.primary }}
               />
               <Text
@@ -198,6 +203,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   listItem: {

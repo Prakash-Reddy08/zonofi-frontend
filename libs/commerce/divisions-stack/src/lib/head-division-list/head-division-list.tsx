@@ -1,15 +1,18 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { HeadDivision, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
+import {
+  HeadDivision,
+  useGetLoggedInUserType,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   CustomSvg,
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity } from 'react-native';

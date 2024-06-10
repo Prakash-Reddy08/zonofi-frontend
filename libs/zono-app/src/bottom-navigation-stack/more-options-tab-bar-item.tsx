@@ -58,20 +58,16 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       </View>
       <Text
         style={[
-          globalStyles.poppinMedium10,
-          !isPharmConnect && {
-            ...fonts.ttHovesDemiBold,
-            fontSize: 12,
-          },
+          globalStyles.ttHovesDemiBold12,
           globalStyles.mT2,
           {
-            color: isFocused
-              ? isPharmConnect
-                ? colors['lightTheme'].primary
-                : colors['lightTheme'].black
-              : isPharmConnect
-              ? colors['lightTheme'].davysGrey
-              : colors['lightTheme'].grey50Opacity,
+            color: !isFocused
+              ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                ? colors['lightTheme'].davysGrey
+                : colors['lightTheme'].tabBar.inActive
+              : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+              ? colors['lightTheme'].primary
+              : colors['lightTheme'].tabBar.active,
           },
         ]}
       >

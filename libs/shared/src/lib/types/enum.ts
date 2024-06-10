@@ -1,9 +1,3 @@
-export enum NotificationTypeEnum {
-  REMINDER = 'REMINDER',
-  TRANSACTION = 'TRANSACTION',
-  CUSTOMERTHREAD = 'CUSTOMERTHREAD',
-}
-
 export enum ThreadTypesEnum {
   Thread = 'TH',
   IssueThread = 'THT',
@@ -273,6 +267,15 @@ export enum RouteType {
   COMMUNICATION = 'C',
 }
 
+export enum SelectedTabEnum {
+  ORDERS = 'ORDERS',
+  INVOICES = 'INVOICES',
+  PAYMENTS = 'PAYMENTS',
+  MEDIA_LINKS_DOCS = 'MEDIA LINKS DOCS',
+  STARED_MESSAGES = 'STARED MESSAGES',
+  DETAILS = 'detais',
+}
+
 export const UploadInvoiceKeyMapper = [
   {
     key: 'Mobile Number',
@@ -489,7 +492,19 @@ export enum OrderStatusEnum {
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
   SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  SUBMITTED_2 = 'Submitted',
 }
+
+export const BeforeConfirmedOrderStatuses = [
+  OrderStatusEnum.CREATED,
+  OrderStatusEnum.SUBMITTED,
+  OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+  OrderStatusEnum.ADDING_ITEMS,
+  OrderStatusEnum.DRAFT,
+  OrderStatusEnum.SUBMITTED_BY_CFA,
+  OrderStatusEnum.SUBMITTED_2,
+];
 
 export enum ReturnStatusEnum {
   APPROVED = 'APPROVED',
@@ -635,16 +650,6 @@ export enum MultiToastType {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',
   ERROR = 'ERROR',
-}
-
-export enum ChannelTypeEnum {
-  APP = 'app',
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  THREAD = 'TH',
-  CUSTOMERTHREAD = 'CTH',
-  ISSUETHREAD = 'ITH',
-  ZOAI = 'zo.ai',
 }
 
 export enum ChatActionType {

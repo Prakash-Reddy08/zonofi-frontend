@@ -11,7 +11,6 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
 } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
@@ -51,6 +50,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
+import { getConfigValue } from '@zonofi/common';
 
 const CELL_COUNT = 4;
 

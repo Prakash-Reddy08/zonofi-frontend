@@ -125,6 +125,7 @@ export const PersonalDetailsScreen: React.FC<
         style={[
           globalStyles.mH16,
           globalStyles.mT20,
+          globalStyles.pB10,
           globalStyles.borderRd8,
           globalStyles.shadowLight,
           { backgroundColor: colors['lightTheme'].white },
@@ -132,7 +133,13 @@ export const PersonalDetailsScreen: React.FC<
       >
         {inputOptions.map((option, index) => (
           <>
-            <View style={[globalStyles.p20, globalStyles.pB10]}>
+            <View
+              style={[
+                globalStyles.p20,
+                globalStyles.pB10,
+                option.label === Strings.EMAIL_ID && globalStyles.pT10,
+              ]}
+            >
               <AnimatedTextInput
                 ref={inputRef}
                 editable={!nonEditableFields?.includes(option.label)}
@@ -158,43 +165,18 @@ export const PersonalDetailsScreen: React.FC<
                 </Text>
               </View>
             )}
-            {option?.label === Strings.MOBILE_NUM && (
-              <View style={[globalStyles.pH20]}>
+            {option?.label === Strings.FULL_NAME && (
+              <View style={[globalStyles.pH20, globalStyles.pL24]}>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
                     { color: colors['lightTheme'].textSecondaryGRey },
                   ]}
                 >
-                  {Strings.NON_EDITABLE.replace('X', Strings.MOBILE)}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].textSecondaryGRey },
-                  ]}
-                >
-                  {Strings.SUPPORT_REACH_QUERIES}
-                </Text>
-              </View>
-            )}
-            {option?.label === Strings.EMAIL_ID && (
-              <View style={[globalStyles.pH20, globalStyles.pB30]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].textSecondaryGRey },
-                  ]}
-                >
-                  {Strings.NON_EDITABLE.replace('X', Strings.EMAIL)}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].textSecondaryGRey },
-                  ]}
-                >
-                  {Strings.SUPPORT_REACH_QUERIES}
+                  {`${Strings.NON_EDITABLE.replace(
+                    'X',
+                    `${Strings.MOBILE} ${Strings.AND} ${Strings.EMAIL}`
+                  )} ${Strings.SUPPORT_REACH_QUERIES}`}
                 </Text>
               </View>
             )}

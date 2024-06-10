@@ -1,5 +1,9 @@
-import { getFilters, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ListInputItemOptions, StringInputItemOptions } from '../types';
+import {
+  getFilters,
+  useAppSelector,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -20,15 +24,21 @@ export const FilterSideViewTextSelectedDot: React.FC<
   };
 
   const stringOptions = filterState['stringInputItem'];
-
   const listInputOptions = filterState['listInputItem'];
+  const searchListInputOptions = filterState['searchListInputItem'];
 
   const isFilterSelected = (
     isFilterType: string,
     filterName: ListInputItemOptions | StringInputItemOptions
   ) => {
     if (isFilterType === 'list') {
-      return mapAndReduceBoolean(filterState.listInputItem?.[filterName]);
+      return (
+        mapAndReduceBoolean(filterState?.listInputItem?.[filterName]) ||
+        mapAndReduceBoolean(
+          filterState?.searchListInputItem?.[filterName as ListInputItemOptions]
+            ?.listInputItem
+        )
+      );
     } else if (isFilterType === 'string') {
       return Boolean(filterState.stringInputItem?.[filterName]);
     }
@@ -44,9 +54,13 @@ export const FilterSideViewTextSelectedDot: React.FC<
       return 1;
     } else if (
       !stringInputItemOptions?.includes(item) &&
-      listInputOptions?.[item]
+      (listInputOptions?.[item] ||
+        searchListInputOptions?.[item as ListInputItemOptions])
     ) {
-      return listInputOptions?.[item]?.filter((i) => i?.selected)?.length;
+      return (
+        listInputOptions?.[item] ||
+        searchListInputOptions?.[item as ListInputItemOptions]?.listInputItem
+      )?.filter((i) => i?.selected)?.length;
     }
   };
 

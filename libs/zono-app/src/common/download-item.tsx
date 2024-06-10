@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   PermissionsAndroid,
@@ -12,13 +12,8 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import _ from 'lodash';
-import { getConfigValue } from '../helpers';
-import Share from 'react-native-share';
-import {
-  getSelectedPrincipalAccount,
-  getUserData,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface DownloadItemProps {
   displayText?: string;
@@ -32,6 +27,10 @@ interface DownloadItemProps {
   apiEndPoint?: string;
   onClose: () => void;
   requestBody?: object;
+  isUrl?: boolean;
+  isShowText?: boolean;
+  iconColor?: string;
+  isSignedUrl?: boolean;
 }
 
 const mimeMap = {
@@ -50,7 +49,11 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   subText = '',
   apiEndPoint = '',
   requestBody,
+  isUrl = false,
   onClose,
+  isShowText = true,
+  iconColor,
+  isSignedUrl = false,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isDownloading, setIsDownloading] = React.useState(false);
@@ -63,12 +66,12 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const onPressViewDocument = async () => {
     await shareFile(
       fileName,
-      `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,
+      isUrl ? apiEndPoint : `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,
       accessToken,
       setLoading,
       true,
       format,
-      false,
+      isSignedUrl,
       requestBody
     );
   };
@@ -158,19 +161,21 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
       <View style={[globalStyles.flexColumn]}>
-        <Text
-          style={[
-            globalStyles.poppinMedium16,
-            {
-              color: disabled
-                ? colors['lightTheme'].textSecondary
-                : colors['lightTheme'].textPrimary,
-              maxWidth: SCREEN_WIDTH * 0.8,
-            },
-          ]}
-        >
-          {displayText || fileName}
-        </Text>
+        {isShowText && (
+          <Text
+            style={[
+              globalStyles.poppinMedium16,
+              {
+                color: disabled
+                  ? colors['lightTheme'].textSecondary
+                  : colors['lightTheme'].textPrimary,
+                maxWidth: SCREEN_WIDTH * 0.8,
+              },
+            ]}
+          >
+            {displayText || fileName}
+          </Text>
+        )}
         {!_.isEmpty(subText) && (
           <Text
             style={[
@@ -193,7 +198,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         {isDownloading ? (
           <ActivityIndicator
             size={'small'}
-            color={colors['lightTheme'].brandiesBlue}
+            color={iconColor || colors['lightTheme'].brandiesBlue}
           />
         ) : (
           <Icon
@@ -203,7 +208,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
             color={
               disabled
                 ? colors['lightTheme'].textSecondary
-                : colors['lightTheme'].brandiesBlue
+                : iconColor || colors['lightTheme'].brandiesBlue
             }
           />
         )}

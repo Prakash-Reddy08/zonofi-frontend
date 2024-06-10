@@ -7,17 +7,15 @@ import {
   updateCalendarInputItem,
   updateStringInputItems,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  colors,
   ArithmeticOperatorInputItem,
   BooleanInputItem,
   ListInputItem,
   StringInputItem,
   CalendarInputItem,
   InputItem,
-} from '@zonofi/shared';
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -69,7 +67,7 @@ export const AppliedSmartFilterView: React.FC = () => {
 
   const handleItemCancellation = (key: string, id?: string | number) => {
     const inputItem = filterInputs.listInputItem
-      ? (filterInputs.listInputItem[key as never] as InputItem[])
+      ? (filterInputs.listInputItem[key as ListInputItemOptions] as InputItem[])
       : [];
     const newValue = inputItem?.map((item) => {
       return {
@@ -116,12 +114,22 @@ export const AppliedSmartFilterView: React.FC = () => {
                     },
                   ]}
                 >
-                  <Text style={[styles.regularText, { color: theme.primary }]}>
+                  <Text
+                    style={[
+                      styles.regularText,
+                      { color: theme.primary, ...theme.fontConfig.regular },
+                    ]}
+                  >
                     {1}
                   </Text>
                 </View>
               )}
-              <Text style={[styles.regularText, { color: theme.text.primary }]}>
+              <Text
+                style={[
+                  styles.regularText,
+                  { color: theme.text.primary, ...theme.fontConfig.regular },
+                ]}
+              >
                 {key}
               </Text>
               <div>
@@ -164,7 +172,12 @@ export const AppliedSmartFilterView: React.FC = () => {
               { width: 'auto' },
             ]}
           >
-            <Text style={[styles.regularText, { color: theme.text.primary }]}>
+            <Text
+              style={[
+                styles.regularText,
+                { color: theme.text.primary, ...theme.fontConfig.regular },
+              ]}
+            >
               {value}
             </Text>
             <div>
@@ -231,7 +244,10 @@ export const AppliedSmartFilterView: React.FC = () => {
                           <Text
                             style={[
                               styles.regularText,
-                              { color: theme.primary },
+                              {
+                                color: theme.primary,
+                                ...theme.fontConfig.regular,
+                              },
                             ]}
                           >
                             {_.size(inputItem.filter((x) => x.selected))}
@@ -240,7 +256,10 @@ export const AppliedSmartFilterView: React.FC = () => {
                         <Text
                           style={[
                             styles.regularText,
-                            { color: theme.text.primary },
+                            {
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                            },
                           ]}
                         >
                           {key}
@@ -305,7 +324,10 @@ export const AppliedSmartFilterView: React.FC = () => {
                           <Text
                             style={[
                               styles.regularText,
-                              { color: theme.text.primary },
+                              {
+                                color: theme.text.primary,
+                                ...theme.fontConfig.regular,
+                              },
                             ]}
                           >
                             {item.value}
@@ -440,7 +462,7 @@ export const AppliedSmartFilterView: React.FC = () => {
           style={[
             styles.regularText,
             {
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              ...theme.fontConfig.bold,
               color: theme.text.primary,
             },
           ]}
@@ -448,9 +470,11 @@ export const AppliedSmartFilterView: React.FC = () => {
           Applied Filters
         </Text>
         {filterInputs &&
-          Object.keys(filterInputs).map((filter) => {
-            return FilterOptions(filterInputs[filter as never]);
-          })}
+          Object.keys(filterInputs)
+            .filter((k) => k !== 'sortField')
+            .map((filter) => {
+              return FilterOptions(filterInputs[filter as never]);
+            })}
         <TouchableOpacity
           onPress={() => dispatch(clearAppliedFilter())}
           style={{ position: 'absolute', right: 20 }}

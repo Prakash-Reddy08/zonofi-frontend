@@ -3,7 +3,7 @@ import {
   getToken,
   store,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 
 export const downloadReturnOrder = async ({
   workspaceId,

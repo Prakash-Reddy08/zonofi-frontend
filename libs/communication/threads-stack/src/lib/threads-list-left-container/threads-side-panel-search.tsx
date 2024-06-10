@@ -1,0 +1,233 @@
+import { FormControl, Input, InputAdornment } from '@mui/material';
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import * as React from 'react';
+import './styles.scss';
+import {
+  ChannelTypeEnum,
+  dispatch,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  updateCurrentChannel,
+  updateThreadTabNavigationValue,
+  useAppSelector,
+  useCreateThreadMutation,
+  useGetLoggedInUserType,
+  useLazySearchThreadsQuery,
+} from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Avatar } from '@zonofi/comms-channels-stack';
+import Icon from 'react-native-easy-icon';
+import {
+  ThreadNewCustomerDrawer,
+  ThreadSearchItemProps,
+  ThreadSearchView,
+} from '../thread-search-view';
+
+export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
+  const { theme } = React.useContext(ThemeContext);
+  const sellerWorkSpaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  ).principalWorkspaceId;
+  const workSpaceId = useAppSelector(getWorkspaceId);
+  const [searchThreads, response] = useLazySearchThreadsQuery();
+  const [createThread, threadResponse] = useCreateThreadMutation();
+  const [openDrawer, setOpenDrawer] = React.useState(false);
+  const [searchText, setSearchText] = React.useState('');
+  const loggedInUser = useGetLoggedInUserType();
+  const inputRef = React.useRef(null);
+  React.useEffect(() => {
+    return () => {
+      setSearchText('');
+    };
+  }, []);
+
+  const onCreateThread = (inviteId: string) => {
+    createThread({ sellerWorkspaceId: workSpaceId, inviteIds: [inviteId] });
+  };
+
+  // calling the search query api
+  React.useEffect(() => {
+    searchText.length >= 2 &&
+      searchThreads({
+        searchKey: searchText,
+        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+      });
+  }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
+
+  // For Add Member UI in the search list
+  const AddMemberObj: ThreadSearchItemProps = {
+    icon: (
+      <Avatar
+        icon={
+          <Icon
+            type={'antdesign'}
+            name={'plus'}
+            size={14}
+            color={colors.steelBlue.color}
+          />
+        }
+      />
+    ),
+    firstDesc: Strings.ADD_CUSTOMER,
+    firstDescColor: colors.steelBlue.color,
+    onClick: () => setOpenDrawer(true),
+  };
+
+  // getting the API response for CUSTOMER THREAD and converting the as per the UI props
+  const customerThread: ThreadSearchItemProps[] =
+    response?.data?.customerThread?.map((thread) => ({
+      icon: (
+        <Avatar size={32} title={thread.channelName || thread.companyName} />
+      ),
+      firstDesc: thread.channelName || thread.companyName || '-',
+      secondDesc: thread.distributorCode,
+      thirdDesc: thread?.phone && '+91 ' + thread?.phone?.substring(3),
+      onClick: () => {
+        if (thread.channelId) {
+          dispatch(updateCurrentChannel(thread.channelId));
+          dispatch(
+            updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
+          );
+          setSearchText('');
+        } else {
+          onCreateThread(thread?.inviteId || '');
+        }
+      },
+    })) || [];
+
+  if (loggedInUser !== 'distributor') {
+    // pushing the AddMemberObj. It will be shown at last of the customer thread
+    customerThread.push(AddMemberObj);
+  }
+
+  // getting the API response for THREADS and converting the as per the UI props.
+  const Threads: ThreadSearchItemProps[] =
+    response?.data?.threads.map((thread) => ({
+      icon: <Avatar size={32} title={thread.channelName} />,
+      firstDesc: thread.channelName || '-',
+      onClick: () => {
+        dispatch(updateCurrentChannel(thread.id));
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
+        setSearchText('');
+      },
+    })) || [];
+
+  // getting the API response for MEMBER THREAD and converting the as per the UI props
+  const MemberThread =
+    response?.data?.members?.map((thread) => ({
+      icon: <Avatar size={32} title={thread?.firstName} />,
+      firstDesc: thread?.firstName || '-',
+      secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
+      onClick: () => onCreateThread(thread.teamMemberId || ''),
+    })) || [];
+
+  const AllThreadDetails =
+    [
+      {
+        title: Strings.CUSTOMERS,
+        Items: customerThread,
+      },
+      {
+        title: Strings.THREADS,
+        Items: Threads,
+      },
+      {
+        title: Strings.MEMBERS,
+        Items: MemberThread,
+      },
+    ].filter((section) => section?.Items?.length > 0) || [];
+
+  React.useEffect(() => {
+    const handleKeyDown = (event) => {
+      // Detect Ctrl+F or Cmd+F
+      if (event.key === 'f' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    // Cleanup event listener on component unmount
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (threadResponse?.isSuccess) {
+      setSearchText('');
+    }
+  }, [threadResponse]);
+
+  return (
+    <FormControl
+      style={{
+        flex: 1,
+        height: 'fit-content',
+      }}
+    >
+      <Input
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setSearchText('');
+            inputRef?.current?.blur();
+          }
+        }}
+        inputRef={inputRef}
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          flex: 1,
+          marginLeft: 16,
+          width: 'auto',
+          background: '#ECF0F4',
+          margin: 10,
+          borderRadius: 20,
+        }}
+        className="comms-font-size-regular"
+        disableUnderline={true}
+        value={searchText}
+        onChange={(e) => {
+          setSearchText(e.target.value);
+        }}
+        sx={{ ...theme.fontConfig.regular, color: '#808285' }}
+        placeholder="Search"
+        startAdornment={
+          <InputAdornment
+            position="end"
+            style={{ marginLeft: 10, marginRight: 10, cursor: 'pointer' }}
+          >
+            <COMMS_SVGS.Search color="#808285" />
+          </InputAdornment>
+        }
+        endAdornment={
+          <InputAdornment
+            onClick={() => {
+              setSearchText('');
+            }}
+            position="end"
+            style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
+          >
+            {searchText?.length !== 0 ? (
+              <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />
+            ) : null}
+          </InputAdornment>
+        }
+        inputProps={{ style: { height: '32px' } }}
+      />
+      {searchText.length >= 2 && (
+        <ThreadSearchView searchViewObj={AllThreadDetails} />
+      )}
+
+      {openDrawer && (
+        <ThreadNewCustomerDrawer
+          isOpen={openDrawer}
+          onClose={() => setOpenDrawer(false)}
+          setSearchText={() => setSearchText('')}
+        />
+      )}
+    </FormControl>
+  );
+};

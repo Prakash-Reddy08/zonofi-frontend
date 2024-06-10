@@ -45,15 +45,17 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   const displayTexts = useMemo(() => {
     if (mfaStatus && !addNewChannel) {
       return {
-        sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT} ${
-          channel === 'mobile' ? 'phone' : 'email'
-        }`,
+        sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT_VIA}`.replace(
+          'X',
+          `${channel === 'mobile' ? 'phone' : 'email'}`
+        ),
         inputValue: maskText(inputValue, channel),
       };
     } else {
       return {
-        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT,
-        inputValue: channel === 'mobile' ? inputValue.slice(3) : inputValue,
+        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT_VIA.replace('X', `${'SMS'}`),
+        inputValue:
+          channel === 'mobile' ? maskText(inputValue, channel) : inputValue,
       };
     }
   }, [mfaStatus, channel]);
@@ -183,11 +185,21 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
 
   return (
     <React.Fragment>
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB60]}>
         <Text
           style={[
-            globalStyles.poppinMedium12,
-            { color: colors['lightTheme'].grey87Opacity },
+            globalStyles.ttHovesBold24,
+            globalStyles.mT50,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.ENTER_CODE}
+        </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium14,
+            globalStyles.mT10,
+            { color: colors['lightTheme'].textSecondary },
           ]}
         >
           {displayTexts.sent_otp_on}
@@ -195,10 +207,10 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         <View style={[globalStyles.flexRow, globalStyles.gap8]}>
           <Text
             style={[
-              globalStyles.poppinRegular24,
               globalStyles.mT4,
               globalStyles.mB24,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
             {channel === 'mobile'
@@ -210,13 +222,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             <Icon
               name="edit-2"
               color={colors['lightTheme'].grey87Opacity}
-              style={[globalStyles.mT8]}
-              size={18}
+              style={[globalStyles.mT6]}
+              size={14}
               onPress={navigateToLoginScreen}
               type="feather"
             />
           )}
-          
         </View>
         <CodeField
           {...props}
@@ -226,7 +237,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             setOtp(numberRegexCheck(code));
           }}
           cellCount={CELL_COUNT}
-          rootStyle={[globalStyles.mT2, globalStyles.pH30]}
+          rootStyle={[globalStyles.mT20]}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           renderCell={({ index, symbol, isFocused }) => (
@@ -251,7 +262,9 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             </Text>
           )}
         />
-        <View style={[globalStyles.pV10]}>
+        <View
+          style={[error?.errorMessage ? globalStyles.pV10 : globalStyles.pT10]}
+        >
           {error?.errorMessage &&
             (error?.locked?.timeLeft ? (
               <OtpLockMessage
@@ -277,12 +290,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               </Text>
             ))}
         </View>
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT24]}>
+        <View style={[globalStyles.flexRowAlCenter]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
-                globalStyles.poppinRegular10,
-                { color: colors['lightTheme'].grey },
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].textSecondary },
               ]}
             >
               {Strings.RESENT_OTP_IN}
@@ -294,8 +307,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                 until={error?.locked?.timeLeft ? 0 : 120}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
-                  globalStyles.poppinRegular12,
-                  { color: colors['lightTheme'].grey },
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].textSecondary },
                 ]}
                 onFinish={() => {
                   if (!error?.disabled && !error?.locked?.timeLeft) {
@@ -310,7 +323,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   globalStyles.poppinRegular12,
                   {
                     color: colors['lightTheme'].grey,
-                    marginTop: -4,
+                    marginTop: 2,
                   },
                 ]}
                 timeToShow={['M', 'S']}
@@ -326,30 +339,19 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
           >
             <Text
               style={[
-                globalStyles.poppinSemiBold12,
+                globalStyles.ttHovesMedium14,
                 {
                   color: error?.resendCode
-                    ? colors['lightTheme'].cashyGreen
+                    ? colors['lightTheme'].textFour
                     : colors['lightTheme'].grey,
                 },
               ]}
             >
               {Strings.RESEND_CODE}
             </Text>
-            <Icon
-              name="reload"
-              color={
-                error?.resendCode
-                  ? colors['lightTheme'].cashyGreen
-                  : colors['lightTheme'].grey
-              }
-              size={18}
-              type="material-community"
-            />
           </TouchableOpacity>
         </View>
       </View>
-
       <VerifyOtpButton
         mfaStatus={mfaStatus}
         authState={authState}
@@ -372,8 +374,8 @@ const maskText = (value: string, type: string) => {
     return maskedValue;
   } else {
     const tempVal = value.slice(3);
-    const maskedPart = '*'.repeat(tempVal.length - 4);
-    const maskedValue = tempVal.slice(0, 3) + maskedPart + tempVal.slice(-1);
+    const maskedPart = 'x'.repeat(tempVal.length - 4);
+    const maskedValue = tempVal.slice(0, 1) + maskedPart + tempVal.slice(-3);
     return maskedValue;
   }
 };

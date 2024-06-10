@@ -8,6 +8,7 @@ export interface CfaUpdateRequest {
   postalCode: string;
   stateCode?: string;
   stateId?: string;
+  isDefault?: boolean;
   workspaceId: string;
   country: string;
   cityId?: string;
@@ -85,6 +86,7 @@ export interface Location {
   PAN: string;
   state: string;
   postalCode: string;
+  isDefault?: boolean;
   numberOfCustomers: number;
   numberOfDivisions: number;
   phone: any;
@@ -230,4 +232,24 @@ export interface CfaFormDetails {
   customers: string;
   gstNumber: string;
   businessPan: string;
+}
+
+export interface MakeCFADefaultResponse {
+
+}
+export interface MakeCFADefaultRequest {
+  workspaceId: string;
+  fulfillmentLocationCode: string;
+  supplierName: string;
+  isActive: boolean;
+  isDefault: boolean;
+  stateId: string;
+  cityId: string;
+  email: string;
+  fulfillmentAddress: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode: string;
+  country: string;
+  phone: string;
 }

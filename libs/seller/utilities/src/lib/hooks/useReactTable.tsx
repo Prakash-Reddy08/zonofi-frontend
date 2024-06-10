@@ -3,8 +3,6 @@ import {
   Tooltip,
   TexWithImage,
   ThemeContext,
-  ColumnConfig,
-  ColumnKey,
   colors,
   AvatarNameStatus,
   CustomerListStatusTag,
@@ -30,9 +28,14 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
-import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserPermissions,
+  useAppSelector,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
@@ -241,8 +244,8 @@ export const useReactTableCell = (
                 paddingLeft: 5,
               }}
             >
-              <Image
-                source={{ uri: checkboxIcon }}
+              <img
+                src={checkboxIcon}
                 style={{
                   height: 15,
                   width: 15,
@@ -257,7 +260,7 @@ export const useReactTableCell = (
             headerExtras(extraElement)}
           {isSortable && (
             <TouchableOpacity onPress={() => handleSort(headerText)}>
-              <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
+              <img style={headerStyles.sortIcon} src={sortIcon} />
             </TouchableOpacity>
           )}
         </Text>
@@ -374,6 +377,7 @@ export const useReactTableCell = (
             companyName={value.companyName}
             profilePic={value.profilePic}
             status={value.status}
+            customStatus={value.customStatus}
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}

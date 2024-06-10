@@ -13,16 +13,15 @@ import {
   LinearGradientCard,
   ThemeContext,
   CFA_COMMERCE_ROUTES_VARIABLES,
-  getSelectedFilterIds,
-  getSelectedFilterValues,
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
   ComingSoon,
-  getConfigValue,
   Environment,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
+  getSelectedFilterIds,
+  getSelectedFilterValues,
+  ListInputItemOptions,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   dispatch,
@@ -58,6 +57,7 @@ import {
   useGetIsUserPermitted,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/common';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables

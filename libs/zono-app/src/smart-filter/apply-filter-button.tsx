@@ -3,6 +3,7 @@ import {
   ListInputItem,
   dispatch,
   getFilters,
+  isInitialSort,
   updateAppliedFilters,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -11,7 +12,6 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import _ from 'lodash';
-import { isInitialSort } from '../helpers';
 import { GradientButton } from '../common';
 
 interface ApplyFilterButtonProps {
@@ -30,19 +30,35 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 
   const selectedListItemCount = React.useMemo(() => {
     const val =
-      Object.values(filterState.listInputItem as ListInputItem)?.reduce?.(
-        (acc, listItems: InputItem[]) => {
-          if (listItems) {
+      Object.values(
+        (filterState.listInputItem as ListInputItem) || {}
+      )?.reduce?.((acc, listItems: InputItem[]) => {
+        if (listItems) {
+          acc +=
+            listItems?.filter?.((listItem: InputItem) => listItem?.selected)
+              .length || 0;
+        }
+        return acc;
+      }, 0) || 0;
+    return val;
+  }, [filterState.listInputItem]);
+
+  const selectedSearchListItemCount = React.useMemo(() => {
+    const val =
+      Object.values(filterState.searchListInputItem || {})?.reduce?.(
+        (acc, x) => {
+          if (x?.listInputItem) {
             acc +=
-              listItems?.filter?.((listItem: InputItem) => listItem?.selected)
-                .length || 0;
+              x?.listInputItem?.filter?.(
+                (listItem: InputItem) => listItem?.selected
+              ).length || 0;
           }
           return acc;
         },
         0
       ) || 0;
     return val;
-  }, [filterState.listInputItem]);
+  }, [filterState.searchListInputItem]);
 
   const stringFilterCount = React.useMemo(
     () =>
@@ -52,6 +68,14 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     [filterState.stringInputItem]
   );
 
+  const booleanFilterCount = React.useMemo(
+    () =>
+      Object.values(filterState.booleanInputItem || {}).filter(
+        (filterValue) => filterValue
+      ).length,
+    [filterState.booleanInputItem]
+  );
+
   const sortCount = React.useMemo(
     () => (hideSort || isInitialSort(initialSortField, sortField) ? 0 : 1),
     [sortField]
@@ -59,14 +83,35 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 
   const isFiltersActive = React.useMemo(() => {
     return (
-      selectedListItemCount + stringFilterCount > 0 ||
-      !_.isEmpty(sortField?.field)
+      selectedListItemCount +
+        selectedSearchListItemCount +
+        stringFilterCount +
+        booleanFilterCount >
+        0 || !_.isEmpty(sortField?.field)
     );
-  }, [selectedListItemCount, stringFilterCount, sortField]);
+  }, [
+    selectedListItemCount,
+    selectedSearchListItemCount,
+    stringFilterCount,
+    booleanFilterCount,
+    sortField?.field,
+  ]);
 
   const filterCount = React.useMemo(() => {
-    return selectedListItemCount + stringFilterCount + sortCount;
-  }, [selectedListItemCount, stringFilterCount, sortCount]);
+    return (
+      selectedListItemCount +
+      selectedSearchListItemCount +
+      stringFilterCount +
+      booleanFilterCount +
+      sortCount
+    );
+  }, [
+    selectedListItemCount,
+    selectedSearchListItemCount,
+    stringFilterCount,
+    booleanFilterCount,
+    sortCount,
+  ]);
 
   const buttonText = React.useMemo(() => {
     let temp = Strings.APPLY_FILTER;

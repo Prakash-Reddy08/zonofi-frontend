@@ -15,6 +15,7 @@ import { FilterSelectionItem } from './filter-selection-item';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];
+  searchListInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   hideSort?: boolean;
   onPressOption: (index: number) => void;
@@ -23,17 +24,25 @@ export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
 > = ({
   listInputItemOptions,
+  searchListInputItemOptions,
   stringInputItemOptions = [],
   hideSort = false,
   onPressOption,
 }) => {
   const filterInputs = getFilters(store.getState());
   const sanitizedListInputOptions = listInputItemOptions?.filter((val) => {
-    return !_.isUndefined(filterInputs.listInputItem[val]);
+    return !_.isUndefined(filterInputs.listInputItem?.[val]);
   });
+  const sanitizedSearchListInputOptions = searchListInputItemOptions?.filter(
+    (val) => {
+      return !_.isUndefined(filterInputs.searchListInputItem?.[val]);
+    }
+  );
+
   const totalFilterOptions = [
-    ...(stringInputItemOptions ?? []),
-    ...(sanitizedListInputOptions ?? []),
+    ...(stringInputItemOptions || []),
+    ...(sanitizedListInputOptions || []),
+    ...(sanitizedSearchListInputOptions || []),
   ];
 
   const [selectedFilter, setSelectedFilter] = React.useState(0);
@@ -80,12 +89,13 @@ export const FilterSelectionSideView: React.FC<
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.mT24,
+          globalStyles.mV16,
           globalStyles.pH18,
+          globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {Strings.FILTERS}
+        {Strings.FILTERS.toUpperCase()}
       </Text>
       <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
     </View>

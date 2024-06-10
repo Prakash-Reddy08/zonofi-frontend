@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
   TableSkeleton,
@@ -21,6 +20,7 @@ import {
   updatePaginationKey,
   getConfigByTableKey,
   closeChatActionDrawer,
+  ChatActionViewVariant,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';

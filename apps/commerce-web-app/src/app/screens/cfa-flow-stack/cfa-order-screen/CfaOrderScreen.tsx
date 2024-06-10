@@ -2,7 +2,6 @@ import {
   CreateOrderDropdown,
   OrderSearchCard,
   OrdersList,
-  PoorderSearchCard,
 } from '@zonofi/commerce-orders-stack';
 import {
   LinearGradientCard,
@@ -10,11 +9,8 @@ import {
   ThemeContext,
   highlight,
   useComponentDidUpdate,
-  getSelectedFilterIds,
   TableSkeleton,
-  getConfigValue,
   Environment,
-  ListInputItemOptions,
   OrderStatusEnum,
   OrderImportSourceEnum,
 } from '@zonofi/shared';
@@ -22,6 +18,8 @@ import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
+  getSelectedFilterIds,
+  ListInputItemOptions,
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -73,7 +71,6 @@ export const CfaOrderScreen: React.FC = () => {
         : new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -95,8 +92,6 @@ export const CfaOrderScreen: React.FC = () => {
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('cfaTrackPO'));
   const ordersColumnConfig = UseTableConfigSelector('Orders');
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
-
-  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);

@@ -1,4 +1,4 @@
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 

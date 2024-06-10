@@ -33,10 +33,9 @@ import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { useFocusEffect } from '@react-navigation/native';
 import { SVGS } from '../assets';
-import Icon from 'react-native-easy-icon';
-import LinearGradient from 'react-native-linear-gradient';
 import { ImportSourceEnum } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemesViewProps {
   navigation: any;
@@ -73,11 +72,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const totalManualSkuCounts = cartData?.reduce(
-    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
-    0
-  );
-
+  const totalManualSkuCounts = cartData?.[0]?.skuCount;
   const totalManualOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
@@ -154,6 +149,15 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     }, [])
   );
 
+  const getSchemeSavings = () => {
+    let schemeSavings = 0;
+    cartData?.[0]?.lines?.map(
+      (i) =>
+        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
+    );
+    return schemeSavings;
+  };
+
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
@@ -177,7 +181,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           }
         )}
         contentContainerStyle={{
-          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingBottom:
+            totalManualSkuCounts > 0
+              ? globalStyles.pB70.paddingBottom
+              : globalStyles.pB20.paddingBottom,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -214,8 +221,9 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           totalSkuCounts={totalManualSkuCounts}
           totalOrderValue={totalManualOrderValue}
           onPress={navigateToCart}
+          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           disabled={totalManualSkuCounts === 0}
-          buttonText={Strings.ADD_TO_CART}
+          buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}

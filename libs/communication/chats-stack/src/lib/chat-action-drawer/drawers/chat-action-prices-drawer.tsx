@@ -9,8 +9,6 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  ChatActionViewVariant,
-  ListInputItemOptions,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -19,6 +17,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
   closeChatActionDrawer,
@@ -32,6 +31,7 @@ import {
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';

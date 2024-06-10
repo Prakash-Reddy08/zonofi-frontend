@@ -6,11 +6,9 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
-import { StyleSheet } from 'react-native';
+import React, { FunctionComponent, SVGProps, useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import './cart-tabs.css';
 
@@ -78,7 +76,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.DTERPLarge,
+          icon: SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -97,13 +95,13 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.BotLarge,
+          icon: SVGS.BotLargeComponent,
           title: 'Email Order',
           total: emailOrders,
           type: OrderImportSourceEnum.EMAIL,
         },
         {
-          icon: SVGS.DTERPLarge,
+          icon: SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -112,7 +110,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
 
   const tabButton = (
     id: OrderImportSourceEnum,
-    icon: string,
+    icon: FunctionComponent<SVGProps<SVGSVGElement>>,
     title: string,
     totalOrders?: number
   ) => {
@@ -166,6 +164,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   badge: {

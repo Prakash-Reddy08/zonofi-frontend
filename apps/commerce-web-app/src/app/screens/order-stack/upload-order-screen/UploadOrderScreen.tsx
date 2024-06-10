@@ -7,16 +7,15 @@ import {
   colors,
   getFileSize,
   Modal,
-  checkIsValidFile,
   SHARED_SVGS,
   ExcelPreview,
 } from '@zonofi/shared';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
-import { SVGS } from '@zonofi/commerce-design-system';
-import IframeComm from 'react-iframe-comm';
+import { checkIsValidFile } from '@zonofi/common';
+
 interface fileData {
   uri: string;
   type: string;

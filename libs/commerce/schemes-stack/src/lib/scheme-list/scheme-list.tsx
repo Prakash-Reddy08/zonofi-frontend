@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
   SchemeTypes,
-  ColumnConfig,
-  ColumnKey,
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
+  ColumnKey,
   Scheme,
   useAppSelector,
   getSearchActive,
@@ -308,7 +309,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     onOpenDrawer,
     checkboxData
   );

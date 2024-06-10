@@ -1,12 +1,10 @@
 import {
-  AppName,
   ListInputItemOptions,
   StringInputItemOptions,
-} from '../types';
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity } from 'react-native';
 import { FilterSideViewTextSelectedDot } from './filter-side-view-text-selected-dot';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface FilterSelectionItemProps {
   onPress: () => void;

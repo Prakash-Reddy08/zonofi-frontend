@@ -17,8 +17,8 @@ interface TabBarItemProps {
 }
 
 const Icons = {
-  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['HomeInActive'],
-  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZotokCircle'],
+  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['ZotokCircle'],
   [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
   [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
@@ -30,19 +30,21 @@ const Icons = {
 const getSvg = (routeName, isFocused) => {
   const inactiveIcons = {
     [ZONOAPPROUTES.HOME_SCREEN]: isFocused
-      ? SVGS['HomeInActive']
-      : SVGS['ZonoGrey'],
+      ? SVGS['ZotokCircle']
+      : SVGS['ZotokCircleDarkGrey'],
     [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: isFocused
-      ? SVGS['HomeInActive']
-      : SVGS['ZonoGrey'],
+      ? SVGS['ZotokCircle']
+      : SVGS['ZotokCircleDarkGrey'],
     [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
-    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: isFocused
+      ? SVGS['ZotokCircle']
+      : SVGS['ZotokCircleDarkGrey'],
     [ZONOAPPROUTES.CUSTOMERS_SCREEN]: isFocused
-      ? SVGS['CustomersBlack']
-      : SVGS['Customers'],
+      ? SVGS['Customers']
+      : SVGS['CustomersBlack'],
     [ZONOAPPROUTES.DAYBOOK_SCREEN]: isFocused
-      ? SVGS['DaybookBlack']
-      : SVGS['Daybook'],
+      ? SVGS['Daybook']
+      : SVGS['DaybookBlack'],
     [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
     [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
     [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
@@ -140,10 +142,10 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
                 color: !isFocused
                   ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
                     ? colors['lightTheme'].davysGrey
-                    : colors['lightTheme'].grey50Opacity
+                    : colors['lightTheme'].tabBar.inActive
                   : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
                   ? colors['lightTheme'].primary
-                  : colors['lightTheme'].black,
+                  : colors['lightTheme'].tabBar.active,
               },
             ]}
           >

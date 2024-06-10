@@ -130,7 +130,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
                 style={[
                   globalStyles.ttHovesMedium14,
                   globalStyles.lineHeight14,
-                  { color: '#091E42' },
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
                 {formattedDateRange}

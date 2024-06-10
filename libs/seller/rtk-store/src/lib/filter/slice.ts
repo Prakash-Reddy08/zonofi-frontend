@@ -2,17 +2,20 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import {
   ArithmeticOperatorInputOptions,
+  BooleanInputItem,
   BooleanInputItemOptions,
   FilterInputs,
   InputItem,
+  ListInputItem,
   ListInputItemOptions,
   Operator,
   RecentSearchTypes,
   SortDirection,
   SortField,
+  StringInputItem,
   StringInputItemOptions,
 } from './model';
-import _ from 'lodash';
+import _, { isEmpty, isUndefined } from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -35,6 +38,7 @@ export interface FiltersState {
     returns: string[];
     ledger: string[];
     invoice: string[];
+    threads: string[];
   };
 }
 
@@ -51,6 +55,7 @@ const initialState: FiltersState = {
     returns: [],
     ledger: [],
     invoice: [],
+    threads: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -70,36 +75,40 @@ export const filtersSlice = createSlice({
     addListInputItems(
       state,
       action: PayloadAction<{
-        inputItems: any[];
+        inputItems: InputItem[];
         key: string;
         parentIdRequired?: boolean;
       }>
     ) {
       const key = action.payload.key as ListInputItemOptions;
-      const data = action.payload.inputItems?.map((x) => {
-        if (action.payload.parentIdRequired) {
-          return {
-            id: x.id,
-            value: x.value,
-            selected: x?.selected ?? false,
-            parentId: x?.parentId,
-            eitherOr: x?.eitherOr ?? false,
-          };
-        } else {
-          return {
-            id: x.id,
-            value: x.value,
-            selected: x?.selected ?? false,
-            eitherOr: x?.eitherOr ?? false,
-          };
-        }
-      });
       if (state.filters) {
         if (state.filters.listInputItem) {
-          state.filters.listInputItem[key] = data;
+          state.filters.listInputItem[key] = action.payload.inputItems;
         } else {
           // @ts-ignore
-          state.filters.listInputItem = { [key]: data };
+          state.filters.listInputItem = { [key]: action.payload.inputItems };
+        }
+      }
+    },
+    addSearchListInputItems(
+      state,
+      action: PayloadAction<{
+        value: {
+          searchTerm: string;
+          listInputItem: InputItem[];
+        };
+        key: string;
+      }>
+    ) {
+      const key = action.payload.key as ListInputItemOptions;
+      if (state.filters) {
+        if (state.filters.searchListInputItem) {
+          state.filters.searchListInputItem[key] = action.payload.value;
+        } else {
+          // @ts-ignore
+          state.filters.searchListInputItem = {
+            [key]: action.payload.value,
+          };
         }
       }
     },
@@ -142,23 +151,20 @@ export const filtersSlice = createSlice({
         ] = newState;
       }
     },
-    updateListSearchInputItem(
+    updateSearchListInputItem(
       state,
       action: PayloadAction<{
-        searchTerm: string;
-        value: InputItem[];
+        value: {
+          searchTerm: string;
+          listInputItem: InputItem[];
+        };
         key: string;
       }>
     ) {
-      if (state.filters.searchInputItem) {
-        const newState = {
-          searchTerm: action?.payload?.searchTerm,
-          listInputItem: {
-            ...state.filters.searchInputItem?.listInputItem,
-            [action.payload.key as ListInputItemOptions]: action.payload.value,
-          },
-        };
-        state.filters.searchInputItem = newState;
+      if (state.filters.searchListInputItem) {
+        state.filters.searchListInputItem[
+          action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
       }
     },
     updateStringInputItems(
@@ -202,21 +208,52 @@ export const filtersSlice = createSlice({
           direction: SortDirection.ASCENDING,
         },
       };
-      state.filters = {
-        sortField: action.payload || {
-          field: '',
-          direction: SortDirection.ASCENDING,
-        },
+      const filters = { ...state.filters };
+      filters.sortField = action.payload || {
+        field: '',
+        direction: SortDirection.ASCENDING,
       };
+      const { listInputItem, stringInputItem, booleanInputItem } = filters;
+      if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
+        const listInput = { ...listInputItem };
+        filters.listInputItem = Object.fromEntries(
+          Object.entries(listInput)?.map(([k, v = []]) => [
+            k,
+            [...v]?.map((item) => ({
+              ...item,
+              selected: item?.id === 'all',
+            })) || [],
+          ]) || []
+        ) as ListInputItem;
+      }
+      if (!isUndefined(stringInputItem) && !isEmpty(stringInputItem)) {
+        const stringInput = { ...stringInputItem };
+        filters.stringInputItem = Object.fromEntries(
+          Object.entries(stringInput)?.map(([k, _v]) => [k, ''])
+        ) as StringInputItem;
+      }
+      if (!isUndefined(booleanInputItem) && !isEmpty(booleanInputItem)) {
+        const booleanInput = { ...booleanInputItem };
+        filters.booleanInputItem = Object.fromEntries(
+          Object.entries(booleanInput)?.map(([k, _v]) => [k, false])
+        ) as BooleanInputItem;
+      }
+      state.filters = filters;
     },
     addBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
     ) {
-      // @ts-ignore
-      state.filters.booleanInputItem[
-        action.payload.key as BooleanInputItemOptions
-      ] = action.payload.value;
+      const key = action.payload.key as BooleanInputItemOptions;
+      const data = action.payload.value;
+      if (state.filters) {
+        if (state.filters.booleanInputItem) {
+          state.filters.booleanInputItem[key] = data;
+        } else {
+          // @ts-ignore
+          state.filters.booleanInputItem = { [key]: data };
+        }
+      }
     },
     updateBooleanInputItem(
       state,
@@ -260,7 +297,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
     ) {
       if (
-        !state.recentSearches[action.payload.typed].includes(
+        !state.recentSearches[action.payload.typed]?.includes(
           action.payload.searchTerm
         )
       ) {
@@ -308,7 +345,8 @@ export const {
   addListInputItems,
   deleteListInputItem,
   updateCalendarInputItem,
-  updateListSearchInputItem,
+  addSearchListInputItems,
+  updateSearchListInputItem,
   updateAppliedFilters,
   addStringInputItems,
   updateStringInputItems,

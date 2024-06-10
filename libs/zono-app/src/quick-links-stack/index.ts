@@ -13,3 +13,8 @@ export * from './invoice-search-modal';
 export * from './invoice-screen-modal-group';
 export * from './ledger-information-details-card';
 export * from './invoice-info-card';
+export * from './category-chip';
+export * from './category-chips-filter';
+export * from './sub-category-chip';
+export * from './icon-text-chip';
+export * from './schemes-chip-filter';

@@ -21,7 +21,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   colors,
   Environment,
-  getConfigValue,
   imageTitle,
   SHARED_SVGS,
   ThemeContext,
@@ -36,6 +35,7 @@ import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 import { sideBar } from '../sidebar/sideBar';
 import _ from 'lodash';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;

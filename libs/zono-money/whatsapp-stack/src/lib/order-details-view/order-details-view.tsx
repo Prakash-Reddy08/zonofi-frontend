@@ -1,4 +1,3 @@
-import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import React, { useState } from 'react';
 import UserDetails from '../user-details/user-details';
 import OrderSummary from './order-summary';
@@ -7,24 +6,25 @@ import OrderDetails from './order-details';
 import { OrderProductsList } from './order-products-list';
 import OrderHistory from './order-history';
 import './order-details.scss';
+import { OrderData } from '@zonofi/zono-money-helpers';
 
 interface OrderDetailsViewProps {
-  orderData: PoOrderDetailsResponse;
+  orderData: OrderData;
 }
 
 export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
   orderData,
 }) => {
-  const [selectedTab, setSelectedTab] = useState('details');
+  const [selectedTab, setSelectedTab] = useState('products');
 
   const tabs: Record<string, JSX.Element> = {
-    details: <OrderDetails orderData={orderData} />,
     products: (
       <OrderProductsList
         poLines={orderData?.lines || []}
         showPrice={orderData?.showPrice}
       />
     ),
+    details: <OrderDetails orderData={orderData} />,
     history: <OrderHistory orderId={orderData?.lines[0]?.orderId || 0} />,
   };
 
@@ -38,7 +38,7 @@ export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
         tabs={Object.keys(tabs)}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
-        status={orderData?.orderState || ''}
+        status={orderData?.status || ''}
       />
       {tabs[selectedTab]}
     </div>

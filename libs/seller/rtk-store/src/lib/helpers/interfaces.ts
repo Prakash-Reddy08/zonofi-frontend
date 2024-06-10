@@ -116,6 +116,8 @@ export interface ChannelMetadata {
   hasLatestPayment: boolean;
   hasPriceListEnquiry: boolean;
   latestWaMessageTimeToken?: string;
+  sellerWorkspaceId?: string;
+  profilePic?: string;
 }
 
 export interface ThreadListItem extends ChannelMetadata {

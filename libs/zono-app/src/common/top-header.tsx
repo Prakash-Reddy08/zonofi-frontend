@@ -19,6 +19,8 @@ import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+import { camelCase, startCase } from 'lodash';
+import { titleTruncate } from '../helpers';
 
 export interface TopHeaderProps {
   // Navigation
@@ -41,6 +43,7 @@ export interface TopHeaderProps {
   onReorderClick?: (() => void) | false;
   onEditClick?: (() => void) | false;
   onCheckIconClick?: (() => void) | false;
+  onClikInfoIcon?: () => void;
   // Display options
   showSearch?: boolean;
   showFilter?: boolean;
@@ -52,6 +55,7 @@ export interface TopHeaderProps {
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
   blurryBackground?: boolean;
+  showInfoIcon?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -69,6 +73,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onDownloadClick,
   onMenuOptionClick,
   onReorderClick,
+  onClikInfoIcon,
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
@@ -79,6 +84,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   containerStyles,
   blurryBackground = true,
+  showInfoIcon = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -87,15 +93,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return typeof subHeaderText === 'string' ? (
       <Text
         style={[
+          globalStyles.ttHovesRegular12,
           {
-            ...fonts.ttHovesRegular,
-            fontSize: 12,
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
+            maxWidth: ACTUAL_WIDTH * 0.4,
           },
         ]}
       >
-        {subHeaderText}
+        {startCase(camelCase(subHeaderText))}
       </Text>
     ) : (
       subHeaderText
@@ -135,15 +141,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <View>
             <Text
               style={[
+                globalStyles.ttHovesDemiBold20,
                 {
-                  ...fonts.ttHovesDemiBold,
-                  fontSize: 20,
                   color: colors['lightTheme'].textPrimary,
-                  maxWidth: ACTUAL_WIDTH * 0.7,
+                  maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}
             >
-              {headerText}
+              {titleTruncate(startCase(camelCase(headerText)), 30)}
             </Text>
             {getSubHeaderText()}
           </View>
@@ -170,6 +175,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 size={26}
                 color={colors['lightTheme'].black}
               />
+            </TouchableOpacity>
+          )}
+          {showInfoIcon && (
+            <TouchableOpacity
+              onPress={() => {
+                onClikInfoIcon();
+              }}
+            >
+              <SVGS.InfoIcon />
             </TouchableOpacity>
           )}
           {onWhatsAppClick && (

@@ -1,13 +1,12 @@
 /* eslint-disable-next-line */
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   OrderStatusEnum,
   OrderStatusTags,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { ReturnOrder } from '@zonofi/seller-rtk-store';
+import { ReturnOrder, ColumnConfig, ColumnKey } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -183,7 +182,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

@@ -1,4 +1,4 @@
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 import React from 'react';
 import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';

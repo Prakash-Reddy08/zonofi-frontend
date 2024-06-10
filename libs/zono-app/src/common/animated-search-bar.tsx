@@ -1,4 +1,9 @@
-import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
+import Animated, {
+  SlideInLeft,
+  SlideInRight,
+  SlideOutLeft,
+  SlideOutRight,
+} from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { Platform } from 'react-native';
 import { SearchBar } from './search-bar';
@@ -15,13 +20,15 @@ import React from 'react';
 import { useSearchDebounce } from '../helpers';
 
 interface AnimatedSearchBarProps {
-  onPress: () => void;
+  onPress?: () => void;
   placeholder: string;
   onChangeText?: (text: string) => void;
   recentSearchType?: RecentSearchTypes;
   shadow?: boolean;
   hideCancel?: boolean;
   showSearchIcon?: boolean;
+  searchBarBackGroundColor?: string;
+  onCrossIconPress?: () => void;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -32,6 +39,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   shadow = true,
   hideCancel = false,
   showSearchIcon = false,
+  searchBarBackGroundColor,
+  onCrossIconPress,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -54,8 +63,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
       ]}
-      entering={SlideInLeft.duration(300)}
-      exiting={SlideOutRight.duration(300)}
+      entering={SlideInRight.duration(300)}
+      exiting={SlideOutLeft.duration(300)}
     >
       <SearchBar
         hideCancel={hideCancel}
@@ -64,11 +73,18 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
-        onCrossIconPress={() => dispatch(updateSearchKey(''))}
+        onCrossIconPress={() => {
+          dispatch(updateSearchKey('')), onCrossIconPress?.();
+        }}
         containerStyle={
           Platform.OS === 'ios'
             ? [globalStyles.p12]
-            : [{ backgroundColor: colors['lightTheme'].background }]
+            : [
+                {
+                  backgroundColor:
+                    searchBarBackGroundColor || colors['lightTheme'].background,
+                },
+              ]
         }
         placeHolderStyle={[
           globalStyles.ttHovesMedium14,

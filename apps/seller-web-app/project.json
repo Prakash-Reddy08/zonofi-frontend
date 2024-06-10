@@ -19,7 +19,8 @@
           "apps/seller-web-app/src/pharm_connect_pod_favicon.ico",
           "apps/seller-web-app/src/pharm_connect_pod_favicon_new.png",
           "apps/seller-web-app/src/assets",
-          "apps/seller-web-app/src/firebase-messaging-sw.js"
+          "apps/seller-web-app/src/firebase-messaging-sw.js",
+          "apps/seller-web-app/src/.well-known"
         ],
         "progress": true
       },
@@ -53,8 +54,6 @@
       "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "watch": true,
-        "liveReload": false,
         "port": 4200
       },
       "configurations": {
@@ -85,10 +84,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200,
-
-        "watch": true,
-        "liveReload": false
+        "port": 4200
       },
       "configurations": {
         "development": {

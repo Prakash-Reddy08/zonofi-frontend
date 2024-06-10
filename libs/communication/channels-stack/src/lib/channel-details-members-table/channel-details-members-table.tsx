@@ -1,13 +1,9 @@
+import { AllInclusiveTable, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import React, { useEffect, useState } from 'react';
 import {
-  AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  SHARED_SVGS,
-  WarningModal,
-} from '@zonofi/shared';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
   upsertChannel,
   dispatch,
   getCurrentChannel,
@@ -97,8 +93,9 @@ export const ChannelDetailsMembersTable: React.FC<
         return customers?.map((item) => {
           return {
             customerName: {
-              companyName: item?.companyName,
+              companyName: item?.name,
               textOverflowLimit: 18,
+              onClick: () => {},
             },
             customerCode: item.distributorCode,
             city: item.cityName || '-',

@@ -27,10 +27,12 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
     return (
       <CfaDivisionListItem
         key={index}
+        index={index}
+        isLastItem={polines?.length - 1}
         activeOrder={true}
         splitId={val.splitBy}
         list={val.subRows}
-        renderListItem={({ item, isLastItem }) => {
+        renderListItem={({ item, isLastItem, index }) => {
           const selectedOrder = {
             id: item?.productVariantId,
             orderId: item?.orderId,
@@ -57,9 +59,11 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
               gstPrice={
                 Number(item?.linePriceWithTax) - Number(item?.linePrice)
               }
+              uploadedProductName={item?.uploadedProductName}
               orderedAmt={Number(item?.proratedLinePriceWithTax)}
               pts={Number(item?.unitPrice)}
               tag={item?.divisionName}
+              index={index}
               promotionId={item?.promotionId}
               promotionPrice={Number(item?.discountedLinePrice)}
               selectedOrder={selectedOrder}

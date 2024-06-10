@@ -14,12 +14,14 @@ export interface Thread {
   channelName: string;
   messageId: string;
   workspaceId: string;
-  customerId: null;
+  companyName: string;
+  customerId?: string | null;
   folderId?: string;
   id: string;
   createdAt: string;
   updatedAt: string;
   isDefault: boolean;
+  channelId?: string;
   channelMembers: ThreadMember[];
 }
 
@@ -41,23 +43,52 @@ export interface ThreadMember {
   isWebNotificationEnabled: boolean;
   customerId?: string;
 }
-export interface ThreadMemberItem {
-  id: string;
-  firstName: string;
-  lastName: string | null;
-  contentType: string | null;
-  mobile: string;
-  city: string | null;
-  email: string | null;
-  userType: string | null;
-  profilePic: string | null;
-  subtitle: string | null;
-  address: string | null;
-}
+
 export interface SearchThreadsResponse {
-  issueThread: any[];
-  groupThread: any[];
   members: ThreadMemberItem[];
+  customerThread?: SearchCustomerItem[];
+  threads: ThreadItem[];
+}
+
+interface SearchCustomerItem {
+  channel_channelSubType: null;
+  inviteId: string;
+  phone: string;
+  channelId: string | null;
+  channelName: string | null;
+  createdAt: string;
+  firstName: null;
+  lastName: null;
+  distributorCode: string;
+  companyName: string;
+  spaceName: string;
+}
+
+interface ThreadItem {
+  id: string;
+  createdAt: string;
+  channelName: string;
+  channelSubType: string;
+  channelMembers: ThreadChannelMember[];
+}
+
+interface ThreadMemberItem {
+  customerId?: string;
+  mobile?: string;
+  firstName?: string;
+  lastName?: string;
+  spaceName?: string;
+  distributorCode?: string;
+  email?: string;
+  companyName: string;
+  customerCompanyName?: string;
+  teamMemberId?: string;
+  id?: string;
+}
+
+interface ThreadChannelMember {
+  id: string;
+  userId: string;
 }
 
 export interface UpdateThreadStateResponse {
@@ -67,4 +98,93 @@ export interface UpdateThreadStateResponse {
   workspaceId: null;
   folderId: null;
   updatedAt: string;
+}
+
+export interface CreateCustomerThreadResonse {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  customerDetails: CustomerDetails;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  customerGroups: CustomerGroups;
+  customerThread: CustomerThread;
+}
+interface CustomerThread {
+  customerId: string;
+  workspaceId: string;
+  channelType: string;
+  channelName: string;
+  enableWhatsappNotification: boolean;
+  folderId: string | null;
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  isDefault: boolean;
+}
+interface CustomerGroups {
+  // Todo
+}
+
+interface CustomerDetails {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: ShippingAddress;
+  distributorChannel: string;
+  CSTNumber: string;
+  telephone: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: string;
+  updatedDate: string;
+  dlExpiry: string;
+  dlNumber: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+  tags: string;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+interface ShippingAddress {
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+interface CreateCustomerThreadBody {
+  phone: string;
+  senderWorkspaceId: string;
+  isActive: boolean;
+  customerDetails: {
+    name: string;
+    companyName: string;
+    distributorCode: string;
+  };
+}
+export interface CreateCustomerThreadRequest {
+  workspaceId: string;
+  body: CreateCustomerThreadBody[];
+}
+
+export interface CreateThread {
+  sellerWorkspaceId: string;
+  inviteIds: string[];
 }

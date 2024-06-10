@@ -1,0 +1,81 @@
+.daily-sales-report-root {
+  display: flex;
+  gap: 20px;
+}
+
+.daily-sales-skeleton-loader {
+  display: flex;
+  flex: 1;
+}
+
+.daily-sales-no-data {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+.chart-legend-root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-sales-chart {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily-sales-chart-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  gap: 12px;
+}
+
+@media screen and (max-width: 1366px) {
+  .daily-sales-chart-preview {
+    img {
+      width: 32px;
+    }
+  }
+  .daily-sales-chart-preview-count {
+    font-size: 16px;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .daily-sales-chart-preview {
+    img {
+      width: 36px;
+    }
+  }
+  .daily-sales-chart-preview-count {
+    font-size: 18px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .daily-sales-chart-preview {
+    img {
+      width: 40px;
+    }
+  }
+  .daily-sales-chart-preview-count {
+    font-size: 21px;
+  }
+}

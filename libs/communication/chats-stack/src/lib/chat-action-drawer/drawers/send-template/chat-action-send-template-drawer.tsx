@@ -380,7 +380,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
   const pubnub = usePubNub();
 
-  const { publishMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage();
 
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();

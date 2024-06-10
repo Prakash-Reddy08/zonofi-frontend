@@ -1,17 +1,34 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  MessageActionKeys,
   displayDateTime,
   groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/pubnub-common';
-import { isEmpty } from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { isEmpty, throttle } from 'lodash';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
+import { Strings } from '../constants';
+import { WelcomeMessage } from './welcome-message';
 
-export const MessageList: React.FC = () => {
+interface MessageListProps {
+  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
+}
+
+export const MessageList: React.FC<MessageListProps> = ({
+  onMessageActionPress,
+}) => {
   const {
     channel,
     fetchHistory,
@@ -25,17 +42,32 @@ export const MessageList: React.FC = () => {
     setUnreadMessages,
     unreadMessages,
     initMessagesLoaded,
+    setInitMessagesLoaded,
     isThread,
     addReaction,
     removeReaction,
+    paginationEnd,
   } = useMessageListCore({ isZoey: false });
 
   const [loadMore, setLoadMore] = useState(false);
+  const flatlistRef =
+    React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
+  const listHeight = React.useRef(0);
+  const currentChannelInitMessagesLoaded = initMessagesLoaded[channel];
 
   async function fetchMoreHistory() {
     await fetchHistory();
     setLoadMore(false);
   }
+
+  const scrollToBottom = useCallback(() => {
+    setScrolledBottom(true);
+    flatlistRef.current.scrollToOffset({ offset: 0 });
+  }, [setScrolledBottom]);
+
+  const onScrollToReplyMessage = React.useCallback((index: number) => {
+    flatlistRef.current?.scrollToIndex({ animated: true, index });
+  }, []);
 
   useEffect(() => {
     if (!loadMore || !initMessagesLoaded[channel]) return;
@@ -82,17 +114,29 @@ export const MessageList: React.FC = () => {
       updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
-  const stickyHeaderIndices = groupedMessages
-    .map((item, index) => {
-      if (typeof item === 'string') {
-        return index;
-      } else {
-        return null;
-      }
-    })
-    .filter((item) => item !== null) as number[];
+  useEffect(() => {
+    if (!scrolledBottom) return;
+    if (prevMessages?.length !== messages.length) scrollToBottom();
+  }, [messages?.length, prevMessages?.length, scrolledBottom]);
 
-  const renderItem = ({ item, index }) => {
+  const handleScrollBottom = throttle(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const scrolledBottom = event.nativeEvent.contentOffset.y < 30;
+      if (scrolledBottom) setUnreadMessages(0);
+      setScrolledBottom(scrolledBottom);
+    },
+    500
+  );
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      event.persist();
+      handleScrollBottom(event);
+    },
+    [handleScrollBottom]
+  );
+
+  const renderItem = ({ item }) => {
     if (typeof item === 'string') {
       // Rendering header
       return (
@@ -121,21 +165,103 @@ export const MessageList: React.FC = () => {
       );
     } else {
       // Render item
-      return <DisplayMessage messageEnvelope={item} index={index} />;
+      return (
+        <DisplayMessage
+          messageEnvelope={item}
+          onScrollToReplyMessage={onScrollToReplyMessage}
+          allMessages={groupedMessages}
+          onMessageActionPress={onMessageActionPress}
+        />
+      );
     }
   };
 
+  const ListEmptyComponent = () =>
+    fetchingMessages ? (
+      <View style={[globalStyles.alCentJcCenter]}>
+        <Text
+          style={[
+            globalStyles.mT16,
+            globalStyles.mB10,
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {Strings.MESSAGE_LOADING}
+        </Text>
+        <ActivityIndicator size="large" color={colors['lightTheme'].darkGrey} />
+      </View>
+    ) : (
+      <WelcomeMessage />
+    );
+
   return (
-    <FlashList
-      data={groupedMessages}
-      renderItem={renderItem}
-      // stickyHeaderIndices={stickyHeaderIndices}
-      getItemType={(item) => {
-        // To achieve better performance, specify the type based on the item
-        return typeof item === 'string' ? 'sectionHeader' : 'row';
-      }}
-      inverted={true}
-      estimatedItemSize={300}
-    />
+    <>
+      {messages.length > 0 && unreadMessages > 0 && (
+        <Pressable style={style.unread} onPress={scrollToBottom}>
+          <Text style={style.unreadText}>
+            {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}
+          </Text>
+        </Pressable>
+      )}
+      <FlashList
+        ref={flatlistRef}
+        data={groupedMessages}
+        renderItem={renderItem}
+        getItemType={(item) => {
+          // To achieve better performance, specify the type based on the item
+          return typeof item === 'string' ? 'sectionHeader' : 'row';
+        }}
+        inverted={fetchingMessages || isEmpty(messages) ? false : true}
+        estimatedItemSize={300}
+        keyExtractor={(_, index) => index.toString()}
+        onEndReached={() => {
+          fetchingMessages && isEmpty(messages)
+            ? setLoadMore(false)
+            : setLoadMore(true);
+        }}
+        ListEmptyComponent={ListEmptyComponent}
+        ListFooterComponent={
+          loadMore ? (
+            <ActivityIndicator
+              size="large"
+              color={colors['lightTheme'].darkGrey}
+            />
+          ) : null
+        }
+        onScroll={handleScroll}
+        onContentSizeChange={(_, contentHeight) => {
+          if (
+            contentHeight <= listHeight.current &&
+            !paginationEnd &&
+            !currentChannelInitMessagesLoaded
+          ) {
+            if (!fetchingMessages) fetchHistory();
+          } else {
+            setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
+          }
+        }}
+        onLayout={(ev) => {
+          listHeight.current = ev.nativeEvent.layout.height;
+        }}
+      />
+    </>
   );
 };
+
+const style = StyleSheet.create({
+  unread: {
+    alignSelf: 'center',
+    backgroundColor: colors['lightTheme'].grey90Opacity,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    position: 'absolute',
+    top: 20,
+    zIndex: 10,
+  },
+  unreadText: {
+    color: colors['lightTheme'].white,
+    fontSize: 13,
+  },
+});

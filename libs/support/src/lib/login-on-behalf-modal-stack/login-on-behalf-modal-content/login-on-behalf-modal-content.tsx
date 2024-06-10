@@ -5,7 +5,6 @@ import {
   colors,
   Environment,
   fontConfig,
-  getConfigValue,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -16,6 +15,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 interface Props {
   onConfirm: () => void;

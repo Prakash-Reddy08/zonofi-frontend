@@ -1,0 +1,201 @@
+import { triggerToast } from '@zonofi/seller-design-system';
+import {
+  ChannelTypeEnum,
+  NotificationTypeEnum,
+  dispatch,
+  getConfigByDrawerKey,
+  getWorkspaceId,
+  updateCurrentChannel,
+  upsertChannel,
+  useAppSelector,
+  useCreateCustomerThreadMutation,
+} from '@zonofi/seller-rtk-store';
+import { useDrawer } from '@zonofi/seller-utilities';
+import { AllInclusiveDrawer, Strings, WarningModal } from '@zonofi/shared';
+import * as React from 'react';
+
+interface ThreadNewCustomerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  setSearchText: () => void;
+}
+
+interface FormDetails {
+  mobile: string;
+  firmName: string;
+  customerName: string;
+  customerCode: string;
+}
+
+export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
+  const { isOpen, onClose, setSearchText } = props;
+  const [createCustomerThread, response] = useCreateCustomerThreadMutation();
+
+  // Initial state for the form details
+  const initialState: FormDetails = React.useMemo(() => {
+    return {
+      mobile: '',
+      firmName: '',
+      customerName: '',
+      customerCode: '',
+    };
+  }, []);
+
+  const [errorModal, setErrorModal] = React.useState<{
+    show: boolean;
+    message: string;
+  }>({
+    show: false,
+    message: '',
+  });
+  const [formEdited, setFormEdited] = React.useState(false);
+  const [newMemberDetails, setNewMemberDetails] =
+    React.useState<FormDetails>(initialState);
+  const workSpaceId = useAppSelector(getWorkspaceId);
+
+  // onChange function for the inputs
+  const onChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    setFormEdited(true);
+    setNewMemberDetails((prevState) => {
+      return { ...prevState, [name]: e.target.value };
+    });
+  };
+
+  // getting the drawerConfig
+  const drawerConfig = useAppSelector(
+    getConfigByDrawerKey('ThreadNewCustomerConfig')
+  );
+
+  const { tabs, inputValidator } = useDrawer({
+    drawerConfig,
+    onChange,
+    formDetails: newMemberDetails,
+  });
+
+  const onFormSubmit = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      // console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
+    createCustomerThread({
+      workspaceId: workSpaceId,
+      body: [
+        {
+          phone: '091' + newMemberDetails.mobile,
+          isActive: true,
+          senderWorkspaceId: workSpaceId,
+          customerDetails: {
+            name: newMemberDetails.customerName,
+            companyName: newMemberDetails.firmName,
+            distributorCode: newMemberDetails.customerCode,
+          },
+        },
+      ],
+    });
+  };
+
+  React.useEffect(() => {
+    if (response?.error) {
+      setErrorModal({
+        show: true,
+        message: (response?.error as any)?.data?.message || '',
+      });
+    }
+
+    if (response.isSuccess) {
+      const data = response?.data?.[0];
+      onClose();
+      triggerToast({
+        title: 'New Customer Added',
+        body: `New customer ${data?.customerDetails?.companyName} has been added to the customer and a new thread has been created.`,
+        orderId: '',
+        inviteId: '',
+        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+        channelId: '',
+        poFileId: '',
+        orderType: '',
+      });
+      const thread = data?.customerThread;
+      const { id: threadId } = thread || {};
+      dispatch(
+        upsertChannel({
+          [threadId]: {
+            ...thread,
+            type: ChannelTypeEnum.CUSTOMERTHREAD,
+            customerId: data?.customerDetails?.inviteId,
+            isActive: true,
+          },
+        })
+      );
+      dispatch(updateCurrentChannel(threadId));
+      setSearchText();
+    }
+  }, [response]);
+
+  return (
+    <>
+      <AllInclusiveDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          onClose();
+          setSearchText();
+        }}
+        type={'new'}
+        isError={false}
+        btnIsLoading={false}
+        btnText={'Add Customer'}
+        isBtnDisabled={
+          newMemberDetails.customerCode === '' ||
+          newMemberDetails.customerName === '' ||
+          newMemberDetails.firmName === '' ||
+          newMemberDetails.mobile === ''
+        }
+        onSubmit={() => onFormSubmit()}
+        tabs={tabs}
+        formEdited={formEdited}
+        setFormEdited={setFormEdited}
+        drawerName={Strings.CUSTOMER}
+        isLoading={response?.isLoading}
+      />
+      <WarningModal
+        open={errorModal.show}
+        onClose={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
+        heading={'Customer Creation Failed!'}
+        content={errorModal.message}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setErrorModal({
+              show: false,
+              message: '',
+            });
+            onClose();
+            setSearchText();
+            setFormEdited(false);
+          },
+        }}
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () =>
+            setErrorModal({
+              show: false,
+              message: '',
+            }),
+        }}
+      />
+    </>
+  );
+};

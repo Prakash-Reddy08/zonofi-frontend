@@ -206,6 +206,7 @@ export interface PaymentMesssage {
     docNumber: string;
     id: string;
     invoiceDate: string;
+    invoiceId?: string;
   }[];
   note?: string;
 }
@@ -227,6 +228,10 @@ export interface InvoiceMessage {
   orderDate: string;
   poFileId: string;
   inviteId: string;
+  orderId: number;
+  invoiceUrl: string;
+  orderType: string;
+  detailsLink: string;
 }
 
 interface ErDetails {

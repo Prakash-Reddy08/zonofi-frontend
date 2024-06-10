@@ -19,6 +19,9 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
+  getSelectedFilterIds,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -34,15 +37,12 @@ import {
   taxOptions,
   uomOptions,
   qtyMultiplierOptions,
-  getSelectedFilterIds,
-  ListInputItemOptions,
-  StringInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { ProductAddDrawer } from '../../../products-stack/src/lib/product-add-drawer/product-add-drawer';
+import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { isArray, isObject } from 'lodash';
 import dayjs from 'dayjs';
 

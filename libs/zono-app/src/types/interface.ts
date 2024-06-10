@@ -1,13 +1,6 @@
 import { SharedValue } from 'react-native-reanimated';
-import {
-  ArithmeticOperatorInputOptions,
-  ListInputItemOptions,
-  Operator,
-  StringInputItemOptions,
-} from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
-  CumulativePrincipal,
   CumulativeProduct,
   InviteDetails,
   POLineData,
@@ -15,62 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
-
-export type ListInputItem = {
-  [key in ListInputItemOptions]: InputItem[];
-};
-export interface ListSearchInputItem {
-  listInputItem: ListInputItem | object;
-  searchTerm: string;
-}
-
-export type StringInputItem = {
-  [key in StringInputItemOptions]: string;
-};
-export type ArithmeticOperatorInputItem = {
-  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
-};
-
-export type BooleanInputItem = {
-  [key: string]: boolean;
-};
-
-export type CalendarInputItem = {
-  [key: string]: string;
-};
-
-export interface InputItem {
-  id: string | number;
-  value: string;
-  selected: boolean;
-  icon?: string;
-  parentId?: string | number;
-  eitherOr?: boolean;
-}
-export interface ArithmeticOperator {
-  operator: Operator;
-  value: number;
-}
-
-export interface FilterInputs {
-  arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
-  booleanInputItem: BooleanInputItem | object;
-  listInputItem?: ListInputItem | object;
-  searchInputItem?: ListSearchInputItem;
-  stringInputItem?: StringInputItem | object;
-  calendarInputItem?: StringInputItem | object;
-}
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -114,6 +51,7 @@ export type NavigationState<T extends Route> = {
   index: number;
   routes: T[];
 };
+
 export type PagerProps = Omit<
   PagerViewProps,
   | 'initialPage'
@@ -197,6 +135,11 @@ export interface PrincipalsModalListDetails {
   type: string;
 }
 
+export interface MoreOptionToolTipItem {
+  icon: JSX.Element;
+  text: string;
+  onPress: () => void;
+}
 export interface Copilot {
   ref?: React.RefObject<NativeMethods>;
   onLayout?: () => void;
@@ -233,4 +176,22 @@ export interface DatePickerState {
   startDate: string;
   endDate: string;
   onOpenDatePicker: () => void;
+}
+
+export interface ConversationModalRef {
+  onDeleteMessage: () => void;
+  onForwardMessage: () => void;
+  onZoomImage: (url: string) => void;
+}
+
+export interface ThreadScreenModalRef {
+  onShowFeedsModal: () => void;
+  onShowFilterModal: () => void;
+}
+
+export interface ThreadDetailsModalRef {
+  customerMemberModal: () => void;
+  addmemberModalModal: () => void;
+  customerMemberModalClose: () => void;
+  addmemberModalModalClose: () => void;
 }

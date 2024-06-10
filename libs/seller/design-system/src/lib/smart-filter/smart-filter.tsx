@@ -20,7 +20,7 @@ import {
   addStringInputItems,
   getFilters,
   updateBooleanInputItem,
-  updateListSearchInputItem,
+  // updateSearchListInputItem,
   updateListInputItem,
   updateStringInputItems,
   updateAppliedFilters,
@@ -32,6 +32,11 @@ import {
   getAppliedFilters,
   useLazyGetAllStatesQuery,
   useLazyCollectionListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  Operator,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -39,19 +44,14 @@ import {
   Environment,
   ThemeContext,
   colors,
-  getConfigValue,
   textInputValidate,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  BooleanInputItemOptions,
-  Operator,
-  ArithmeticOperatorInputOptions,
 } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
 import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
+import { getConfigValue } from '@zonofi/common';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -99,6 +99,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     {
       id: 'upload',
       value: 'Upload Order',
+      selected: false,
+      eitherOr: true,
+    },
+    {
+      id: 'whatsapp',
+      value: 'WhatsApp Order',
       selected: false,
       eitherOr: true,
     },
@@ -674,9 +680,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     return (
       listInputItemOptions?.map((key) => {
         const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
-        const searchInputItem =
-          storeFilterInputs?.searchInputItem?.listInputItem?.[key] || [];
-        const searchTerm = storeFilterInputs?.searchInputItem?.searchTerm;
+        const searchInputItem = [];
+        // storeFilterInputs?.searchInputItem?.listInputItem?.[key] ||[];
+        const searchTerm = '';
+        // storeFilterInputs?.searchInputItem?.searchTerm;
 
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
@@ -684,7 +691,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           contents:
             !_.isEmpty(searchInputItem) || !_.isEmpty(inputitem) ? (
               <>
-                {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
+                {/* {!optionOnlyKeyList.includes(key) && inputitem?.length > 5 && (
                   <SmartFilterSearchBar
                     placeholder={`Search ${key} Name`}
                     defaultValue={
@@ -695,7 +702,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     containerStyles={{ width: '100%' }}
                     setSearchTerm={(value) => {
                       dispatch(
-                        updateListSearchInputItem({
+                        updateSearchListInputItem({
                           searchTerm: value,
                           value: inputitem?.filter((x: { value: string }) =>
                             x?.value
@@ -707,13 +714,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       );
                     }}
                   />
-                )}
+                )} */}
                 <FlatList
-                  data={
-                    searchTerm !== '' && searchInputItem?.length > 0
-                      ? searchInputItem
-                      : inputitem
-                  }
+                  data={inputitem}
                   // horizontal={true}
                   extraData={inputitem}
                   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}

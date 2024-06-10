@@ -3,13 +3,16 @@ import { Avatar as RNPAvatar } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { hash } from '../helpers';
 import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { getNameInitials } from '@zonofi/pubnub-common';
 
 export interface AvatarProps {
   profileUrl?: string;
-  title: string;
+  title?: string;
   styles?: StyleProp<ViewStyle>;
   labelStyles?: StyleProp<TextStyle>;
   size?: number;
+  icon?: string;
+  iconColor?: string;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -18,6 +21,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   styles = { marginHorizontal: 12 },
   size = 40,
   labelStyles,
+  icon,
+  iconColor = colors['lightTheme'].secondaryBlack,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(title, backGrounds.length)];
@@ -28,11 +33,13 @@ export const Avatar: React.FC<AvatarProps> = ({
         uri: profileUrl,
       }}
       size={size}
-      style={[globalStyles.mH12]}
+      style={styles}
     />
+  ) : icon ? (
+    <RNPAvatar.Icon size={size} style={styles} color={iconColor} icon={icon} />
   ) : (
     <RNPAvatar.Text
-      label={title?.slice(0, 2)?.toLocaleUpperCase() || '#'}
+      label={getNameInitials(title || '') || '#'}
       size={size}
       labelStyle={[
         globalStyles.ttHovesMedium16,

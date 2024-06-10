@@ -61,4 +61,8 @@ export const ZONOAPPROUTES = {
   OFFERS_SCREEN: 'OffersScreen',
   REORDER_SUCCESS_SCREEN: 'ReorderSuccessScreen',
   CONVERSATION_SCREEN: 'ConversationScreen',
+  THREAD_DETAILS: 'ThreadDetails',
+  THREAD_SEARCH_SCREEN: 'ThreadSearchScreen',
+  PRINCIPLE_INVITE_SCREEN:'PrincipleInviteScreen',
+  MEDIA_SCREEN: "MediaScreen",
 } as const;

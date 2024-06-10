@@ -6,7 +6,7 @@ import {
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -14,10 +14,14 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect } from '@react-navigation/native';
+import { padStart } from 'lodash';
+import { DateRange } from '../types';
 
-interface Props {}
+interface Props {
+  dateRange: DateRange;
+}
 
-export const MetricsCard: React.FC<Props> = () => {
+export const MetricsCard: React.FC<Props> = ({ dateRange }) => {
   const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
 
   const [fetchAmountCollected, amountCollectedRes] =
@@ -25,31 +29,6 @@ export const MetricsCard: React.FC<Props> = () => {
   const [fetchOrdersPlaced, ordersPlacedRes] =
     useGetOrdersPlacedBySalesManMutation();
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('day').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
-
   const addZeroIfNeeded = (number) => {
     if (number >= 1 && number <= 9) {
       return '0' + number;
@@ -69,8 +48,8 @@ export const MetricsCard: React.FC<Props> = () => {
       fetchOrdersPlaced({
         teamMemberId: customerId,
         sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       });
 
       fetchVisits({
@@ -110,31 +89,28 @@ export const MetricsCard: React.FC<Props> = () => {
         globalStyles.p16,
         globalStyles.gap24,
         globalStyles.borderRd16,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.pB20,
+        globalStyles.borderWidth1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderColor: colors['lightTheme'].background,
+        },
       ]}
     >
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
-        datePicker={{
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate,
-          onOpenDatePicker,
-          openDateRange,
-          onConfirm,
-          onDismiss,
-        }}
+        containerStyles={[globalStyles.pH6, globalStyles.pT3]}
       />
-
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
         {salesMatrics.map((data, index) => (
-          <View key={index} style={globalStyles.gap12}>
+          <View key={index} style={globalStyles.gap4}>
             <Text
               style={[
                 globalStyles.ttHovesDemiBold24,
                 { color: data.textColor },
               ]}
             >
-              {data.value}
+              {padStart(data.value, 2, '0')}
             </Text>
             <View
               style={[

@@ -1,13 +1,16 @@
 import React, { useContext, useState } from 'react';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ReturnOrderLineStatusEnum,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
-import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import {
+  CreateReturnData,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import {
   getReturnRowStyle,
   getReturnType,
@@ -232,7 +235,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate
   );
 

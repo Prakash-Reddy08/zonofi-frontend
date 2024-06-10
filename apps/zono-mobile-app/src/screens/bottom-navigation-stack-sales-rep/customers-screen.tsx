@@ -78,7 +78,7 @@ export const CustomersScreen: React.FC<
   React.useEffect(() => {
     fetch({
       workspaceId: workspaceId,
-      inviteId: inviteId,
+      teamMemberId: inviteId,
     });
   }, [workspaceId, inviteId]);
 
@@ -86,7 +86,7 @@ export const CustomersScreen: React.FC<
     if (refreshing) {
       fetch({
         workspaceId: workspaceId,
-        inviteId: inviteId,
+        teamMemberId: inviteId,
       });
     }
   }, [refreshing]);
@@ -116,22 +116,19 @@ export const CustomersScreen: React.FC<
           globalStyles.flex1,
           globalStyles.mH16,
           globalStyles.borderRd16,
-          // globalStyles.mV16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         <Text
           style={[
             globalStyles.ttHovesMedium14,
-            globalStyles.pV4,
-            globalStyles.pH4,
-            // globalStyles.pL16,
+            globalStyles.pV8,
+            globalStyles.pH16,
             {
               color: colors['lightTheme'].primaryTextBlack,
               backgroundColor: colors['lightTheme'].textSecondaryGRey,
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
-              // maxWidth: ACTUAL_WIDTH * 0.7,
             },
           ]}
         >
@@ -156,7 +153,7 @@ export const CustomersScreen: React.FC<
             data={DATA}
             estimatedItemSize={180}
             contentContainerStyle={{
-              paddingBottom: route?.params?.bottomInsets,
+              paddingBottom: route?.params?.bottomInsets + 30,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (

@@ -6,11 +6,10 @@ import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { SafeAreaView } from 'react-native';
-import { ToastComponent } from '@zonofi/seller-components';
+import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import {
   SharedDataProvider,
-  isWeb,
   ThemeContextProvider,
   loadFacebookSDK,
 } from '@zonofi/shared';
@@ -23,6 +22,7 @@ import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
 import './styles.css';
 import './fonts.css';
+import { isWeb } from '@zonofi/common';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;

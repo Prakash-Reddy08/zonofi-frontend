@@ -5,13 +5,14 @@ import {
   showToast,
   useAppSelector,
   useUpdateRecommendedProductMutation,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   DropDownOptions,
   ErrorVariants,
+  SHARED_SVGS,
   Strings,
   ThemeContext,
 } from '@zonofi/shared';
@@ -363,7 +364,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );

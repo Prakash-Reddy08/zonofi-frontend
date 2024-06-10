@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LoadingSpinner, getConfigValue } from '@zonofi/shared';
+import { LoadingSpinner } from '@zonofi/shared';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import './WAInviteAcceptScreen.css';
 import {
   TrackEventType,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 export const WAInviteAcceptScreen: React.FC<any> = () => {
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();

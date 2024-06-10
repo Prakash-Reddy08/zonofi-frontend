@@ -27,7 +27,6 @@ import {
   ErrorVariants,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -36,6 +35,7 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import { isArray } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -48,6 +48,7 @@ interface customerUpload {
   customerName: string;
   customerCode: string;
   mobileNumber: string;
+  mobileNumber2?: string;
   email: string;
   cfa: string;
   division: string;
@@ -169,6 +170,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     name: '',
     code: '',
     mobile: '',
+    mobile2: '',
     email: '',
     pin: '',
     state: {
@@ -499,6 +501,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   name: item?.customerName,
                   code: item?.customerCode,
                   mobile: item?.mobileNumber,
+                  mobile2: item?.mobileNumber2,
                   email: item?.email,
                   pin: item?.pinCode,
                   state: item?.state,

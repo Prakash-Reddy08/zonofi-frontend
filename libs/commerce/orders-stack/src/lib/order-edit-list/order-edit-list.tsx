@@ -2,20 +2,31 @@ import React, { useContext } from 'react';
 import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
+  BeforeConfirmedOrderStatuses,
   CustomPopUp,
+  CustomSvg,
+  OrderStatusEnum,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  ColumnConfig,
+  ColumnKey,
+  useEditOrderMutation,
+  useAppSelector,
+  getWorkspaceId,
+  getSelectedPrincipalAccount,
+} from '@zonofi/seller-rtk-store';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { TexWithTruncate } from '@zonofi/shared';
 import { TextWithOffer } from '@zonofi/seller-design-system';
 import { getFormattedAmount } from '@zonofi/common';
+import _ from 'lodash';
 
 export interface OrderEditListProps {
   data: EditLineData[];
@@ -50,6 +61,10 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const getTitle = (mainText: string) =>
     mainText?.length > 20 ? (
@@ -104,7 +119,8 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines
       ?.filter((x) => !x.deleted)
-      ?.map((item) => {
+      ?.map((item, index) => {
+        console.log(item?.status, 'ORDER EDIT LIST STATUS');
         return {
           sequence:
             item?.sequence === 0
@@ -128,6 +144,33 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             <TextWithOffer
               text={item?.productTitle?.text}
               promotionId={item?.productTitle?.promotionId ?? 0}
+              discountDetails={
+                item?.status &&
+                //@ts-ignore
+                BeforeConfirmedOrderStatuses.includes(item?.status)
+                  ? {
+                      oldPrice: item?.unitPrice || 0,
+                      newPrice: item?.unitPrice || 0,
+                      quantity: item?.newQty || 0,
+                      discount: item?.discount || 0,
+                      lineDetails: item,
+                    }
+                  : undefined
+              }
+              updateDiscount={({ discountType, discount }) => {
+                const productVariantId = item.productVariantId;
+                const actionType = 'UpdateLine';
+                const updatedLineData: EditLineData = {
+                  ...item,
+                  discount,
+                  discountType,
+                };
+                updateEditableData(
+                  actionType,
+                  productVariantId || 0,
+                  updatedLineData
+                );
+              }}
             />
           ),
           pts: getFormattedAmount(item?.pts),
@@ -160,8 +203,11 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
                   updateEditableData('deleteLine', item?.productVariantId, item)
                 }
               >
-                <Image
-                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                <CustomSvg
+                  svg={SVGS.DeleteIcon}
+                  height={28}
+                  width={28}
+                  colors={{}}
                 />
               </TouchableOpacity>
             </View>
@@ -175,7 +221,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }
   );

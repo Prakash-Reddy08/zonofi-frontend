@@ -6,6 +6,7 @@ import {
   AddChannelMembers,
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
+  SyncWAppGroups,
 } from '@zonofi/comms-channels-stack';
 import {
   dispatch,
@@ -40,6 +41,7 @@ export const ChannelsListScreen: React.FC = () => {
 
   const [isNewChannel, setIsNewChannel] = useState(false);
   const [tabSelection, setTabSelection] = useState('');
+  const [openWAppDrawer, setOpenWAppDrawer] = useState(false);
 
   const openChannelDetails = () => {
     setDetailsDrawerState(true);
@@ -56,6 +58,7 @@ export const ChannelsListScreen: React.FC = () => {
           isNewChannel && setIsNewChannel(true);
         }}
         openDetailsDrawer={() => setDetailsDrawerState(true)}
+        onSyncWhatsAppGroups={() => setOpenWAppDrawer(true)}
       />
       <div style={styles.content}>
         <Conversation
@@ -108,6 +111,7 @@ export const ChannelsListScreen: React.FC = () => {
           modalOpen={inviteChannelData.modalOpen}
         />
       )}
+      <SyncWAppGroups open={openWAppDrawer} setOpen={setOpenWAppDrawer} />
     </div>
   );
 };

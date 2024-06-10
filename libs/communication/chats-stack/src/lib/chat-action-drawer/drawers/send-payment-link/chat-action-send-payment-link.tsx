@@ -20,11 +20,7 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 
 interface SendPaymentRequestMessage extends BotMessage {
-  sendPaymentRequest: {
-    amount: number;
-    note?: string;
-    invoice?: { id: string; docNumber: string }[];
-  };
+  sendPaymentRequest: any;
   fileUrl: string;
 }
 
@@ -55,7 +51,13 @@ export const ChatActionSendPaymentLink: React.FC<
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
-    invoices: { id: string; docNumber: string; invoiceDate: string }[];
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceDate: string;
+      invoiceAmount: number;
+      inviteId: string;
+    }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
   const [selected, setSelected] = useState<ImageSelection>();
@@ -67,6 +69,7 @@ export const ChatActionSendPaymentLink: React.FC<
       docNumber: string;
       invoiceAmount: number;
       invoiceDate: string;
+      inviteId: string;
     }[]
   ) => {
     setMode({
@@ -88,17 +91,35 @@ export const ChatActionSendPaymentLink: React.FC<
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
+    let sentPaymentRequestPayload = mode.invoices?.map((item) => ({
+      amount: item.invoiceAmount,
+      inviteId: item.inviteId,
+      invoiceId: item.id,
+      docNumber: item.docNumber,
+      invoiceDate: item.invoiceDate,
+    }));
+
+    if (mode.invoices.length === 0) {
+      sentPaymentRequestPayload = {
+        amount,
+        inviteId: currentChannel?.customerId,
+      };
+    }
     const data: SendPaymentRequestMessage = {
-      type: MessageType.PAYMENT,
+      type: 'PaymentRequest',
       conversation: { id: currentChannel?.customerId },
       channelId: currentChannel?.id,
       inviteId: currentChannel?.customerId,
       workspaceId: workspaceId,
       text: 'Payment Request',
-      sendPaymentRequest: { amount: amount, note: note },
+      //@ts-ignore
+      sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
+      amount,
+      note,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
+      //@ts-ignore
       data.sendPaymentRequest.invoice = mode.invoices;
     }
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);

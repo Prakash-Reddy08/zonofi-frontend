@@ -1,8 +1,15 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { displayDateTime } from '@zonofi/pubnub-common';
-import { ACTUAL_WIDTH } from '../../constants';
+import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import {
+  MessageEnvelope,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { ForwardMessageView } from '../forward-message';
 
 interface Props {
   isOwn: boolean;
@@ -11,6 +18,8 @@ interface Props {
   fname?: string;
   isEdit: boolean;
   isShowTime?: boolean;
+  replyMessageEnvelope?: MessageEnvelope | undefined;
+  isForwarded?: boolean;
 }
 
 export const TextMessage: React.FC<Props> = ({
@@ -20,9 +29,21 @@ export const TextMessage: React.FC<Props> = ({
   latestTimeToken,
   isEdit,
   isShowTime = true,
+  replyMessageEnvelope,
+  isForwarded,
 }) => {
   const part = isOwn ? 'right' : 'left';
+  const isReplyMessageExist = !isEmpty(replyMessageEnvelope);
+  const replyText = replyMessageEnvelope?.message?.text;
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const isReplyMessageOwn = isOwnMessage(
+    replyMessageEnvelope?.message?.sId,
+    currentChannel
+  );
 
+  const replyMessageTitle = isReplyMessageOwn
+    ? Strings.YOU
+    : replyMessageEnvelope?.message?.user?.fName || '-';
   return (
     <View
       style={[
@@ -34,6 +55,40 @@ export const TextMessage: React.FC<Props> = ({
         },
       ]}
     >
+      {isForwarded && <ForwardMessageView />}
+      {isReplyMessageExist && (
+        <View
+          style={[
+            globalStyles.m2,
+            globalStyles.borderRd4,
+            globalStyles.p4,
+            {
+              borderLeftWidth: 2,
+              borderLeftColor: colors['lightTheme'].lynxBlue,
+              backgroundColor: colors['lightTheme'].grey25Opacity,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              globalStyles.pH16,
+              { color: colors['lightTheme'].secondaryTextBlack },
+            ]}
+          >
+            {replyMessageTitle}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[
+              globalStyles.ttHovesRegular16,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {replyText}
+          </Text>
+        </View>
+      )}
       {!isOwn && fname && (
         <Text
           style={[
@@ -56,8 +111,7 @@ export const TextMessage: React.FC<Props> = ({
         <Text
           style={[
             globalStyles.ttHovesRegular14,
-            globalStyles.alignSelfFlexEnd,
-            globalStyles.mT12,
+            globalStyles.mT4,
             { color: colors['lightTheme'].chat[part].time },
           ]}
         >

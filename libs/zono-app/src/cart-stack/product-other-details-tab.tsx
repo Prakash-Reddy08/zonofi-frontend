@@ -6,6 +6,7 @@ import { HeaderWithSub } from '../bottom-navigation-stack';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { ZinsTooltipContent } from './zins-tooltip-content';
+import moment from 'moment';
 
 interface ProductOtherDetailsTabProps {
   productDetails?: ProductVariants;
@@ -148,7 +149,11 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           />
           <HeaderWithSub
             header={Strings.PROD_EXP}
-            sub={'-'}
+            sub={
+              productDetails?.expiryDate
+                ? moment(productDetails?.expiryDate).format('DD/MM/YYYY')
+                : '-'
+            }
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}
             containerStyle={[globalStyles.flex1]}
@@ -231,3 +236,5 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
     </RNAnimated.ScrollView>
   );
 };
+
+export default ProductOtherDetailsTab;

@@ -52,7 +52,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
   const allRightsReserved = [
     UltimateConfig.APP === AppName.PHARMCONNECT
       ? Strings.PHARM_TECH_PVT_LTD
-      : Strings.ZONO_DIGITAL_PVT_LTD,
+      : Strings.ZOTOK_2023,
     Strings.RIGHTS_RESERVED,
   ].map((text) => (
     <Text
@@ -97,7 +97,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {Strings.ZONO_ABOUT_SECTION_TEXT}
+              {Strings.ZOTOK_ABOUT_SECTION_TEXT}
             </Text>
           )}
         </View>

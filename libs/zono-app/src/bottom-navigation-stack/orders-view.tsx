@@ -4,21 +4,16 @@ import {
   OrderInvoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import {
-  FileTypeEnum,
-  getImportSource,
-  getSelectedFilterIds,
-  usePagination,
-} from '../helpers';
+import { FileTypeEnum, getImportSource, usePagination } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
@@ -143,7 +138,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.headDivisions
+    ListInputItemOptions.headDivision
   );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
@@ -352,6 +347,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           estimatedItemSize={200}
           contentContainerStyle={{
             paddingHorizontal: 12,
+            paddingBottom: globalStyles.pB20.paddingBottom,
             paddingTop: paddingTop,
             backgroundColor: colors['lightTheme'].background,
           }}
@@ -393,6 +389,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingTop: paddingTop,
+            paddingBottom: globalStyles.pB20.paddingBottom,
             backgroundColor: colors['lightTheme'].background,
           }}
           showsVerticalScrollIndicator={false}

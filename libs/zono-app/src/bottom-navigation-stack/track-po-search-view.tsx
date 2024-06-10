@@ -56,6 +56,7 @@ export const TrackPOSearchView: React.FC<TrackPOSearchView> = ({
       recentSearchType={RecentSearchTypes.ORDERS}
       searchedResponseItems={poResponse?.data?.files}
       isLoading={poResponse?.isLoading}
+      recordsFound={poResponse?.data?.files?.length}
       searchListElement={(item: PoFile) => (
         <TrackPOCard
           onPress={navigateToPODetails}

@@ -13,7 +13,7 @@ import {
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { isWeb } from '@zonofi/shared';
+import { isWeb } from '@zonofi/common';
 
 const modalHeight = Dimensions.get('screen').height;
 const width = Dimensions.get('screen').width;

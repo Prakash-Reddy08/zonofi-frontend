@@ -1,6 +1,5 @@
 export enum ListInputItemOptions {
   customers = 'Customers',
-  categories = 'Categories',
   status = 'status',
   routes = 'Routes',
   products = 'products',
@@ -9,30 +8,8 @@ export enum ListInputItemOptions {
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
   cities = 'Cities',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Collections',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
   distributors = 'Distributors',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  invoiceStatus = 'Invoice Status',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers ',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status ',
-  batchNumbers = 'Batch Numbers',
-  batchCategory = 'Return Category',
-  returnType = 'Return Type',
-  returnLineStatus = 'Return Line Status',
-  ledgerTransactionType = 'Transaction Type',
   outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
@@ -48,6 +25,31 @@ export enum ListInputItemOptions {
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
+  activeStatus = 'Status ',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  groups = 'Groups',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
+  collections = 'Category',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level',
+  cfa = 'CFAs',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers ',
+  returnStatus = 'Order Status ',
+  returnType = 'Order Type',
+  importSources = 'Import Sources',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnLineStatus = 'Return Line Status',
+  ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
+  categories = 'Categories',
+  threadTransactionTags = 'Tags',
+  principal = 'Principal',
 }
 
 export enum StringInputItemOptions {
@@ -60,6 +62,7 @@ export enum StringInputItemOptions {
 
 export enum BooleanInputItemOptions {
   PendingPayment = 'Include Pending Payment',
+  UnreadMessages = 'Unread',
 }
 
 export enum ArithmeticOperatorInputOptions {
@@ -78,7 +81,7 @@ export interface FilterInputs {
   arithmeticOperatorInputItem?: ArithmeticOperatorInputItem;
   booleanInputItem?: BooleanInputItem;
   listInputItem?: ListInputItem;
-  searchInputItem?: ListSearchInputItem;
+  searchListInputItem?: SearchListInputItem;
   stringInputItem?: StringInputItem;
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
@@ -87,10 +90,12 @@ export interface FilterInputs {
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
-export interface ListSearchInputItem {
-  listInputItem: ListInputItem;
-  searchTerm: string;
-}
+export type SearchListInputItem = {
+  [key in ListInputItemOptions]: {
+    listInputItem: InputItem[];
+    searchTerm: string;
+  };
+};
 
 export type StringInputItem = {
   [key in StringInputItemOptions]: string;
@@ -100,7 +105,7 @@ export type ArithmeticOperatorInputItem = {
 };
 
 export type BooleanInputItem = {
-  [key: string]: boolean;
+  [key in BooleanInputItemOptions]: boolean;
 };
 
 export type CalendarInputItem = {
@@ -140,4 +145,6 @@ export enum RecentSearchTypes {
   LEDGER = 'ledger',
   Invoice = 'invoice',
   CUTOMERS = 'customers',
+  THREADS = 'threads',
+  FORWARD = 'forward',
 }

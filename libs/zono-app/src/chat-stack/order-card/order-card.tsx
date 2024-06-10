@@ -1,25 +1,30 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
   MessageAction,
   MessageType,
   OrderMessage,
   OrderStatusEnum,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspace,
+  updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import {
-  OrderCardData,
+  MessageCard,
   displayDateTime,
   getOrderCardVariant,
 } from '@zonofi/pubnub-common';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
+import { ForwardMessageView } from '../forward-message';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -29,6 +34,7 @@ interface OrderCardProps {
   actions?: MessageAction;
   isReply?: boolean;
   latestTimeToken: string;
+  isForwarded?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -38,10 +44,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   actions = {},
   isReply = false,
   latestTimeToken,
+  isForwarded,
 }) => {
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-
+  const navigation = useNavigation();
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
     if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
@@ -49,23 +56,49 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return getOrderCardVariant(order?.status || '');
   }, [order, type]);
 
+  const channel = useAppSelector(getCurrentChannel);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
     return workspace.spaceName;
   }, [workspace]);
 
-  const cardData = OrderCardData(data)[variant];
+  const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
     {}
   );
 
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+        spaceName: channelName,
+      })
+    );
+  };
+
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
-      case 'viewOrder':
+      case 'viewOrder': {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: { id: order?.orderId },
+        });
         break;
-      case 'viewInvoice':
+      }
+      case 'viewInvoice': {
+        onUpdateSelectedPrincipal();
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+          params: { id: invoice?.invoiceId },
+        });
         break;
+      }
       case 'createInvoice':
         break;
       case 'downloadInvoice':
@@ -112,11 +145,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.flex1,
             styles.card,
             isOwn && styles.cardIsOwn,
-            globalStyles.gap12,
+            globalStyles.gap4,
           ]}
         >
+          {isForwarded && <ForwardMessageView />}
           {cardData?.image && (
-            <Image source={{ uri: cardData.image }} style={styles.image} />
+            <Image
+              source={{ uri: cardData.image }}
+              style={[styles.image, globalStyles.topBorderR12]}
+            />
           )}
           <View style={[styles.content, globalStyles.gap8]}>
             <Text
@@ -214,8 +251,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
-              globalStyles.alignSelfFlexEnd,
-              globalStyles.mR16,
+              globalStyles.mL16,
               {
                 color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
               },
@@ -225,26 +261,41 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </Text>
           {cardData?.buttons?.length !== 0 && (
             <View style={styles.buttonContainer}>
-              {cardData?.buttons?.map(
-                (
-                  { id, text, color = colors['lightTheme'].aliceBlue },
-                  index
-                ) => {
-                  const isLoading = loadingButton[id];
-                  return (
-                    <Button
-                      key={index}
-                      style={[styles.button, { color }]}
-                      onPress={() => onButtonClick(id)}
-                      disabled={isLoading || Object.keys(actions).includes(id)}
-                      loading={isLoading}
-                      mode="text"
-                    >
-                      {isLoading ? 'Please Wait...' : text}
-                    </Button>
-                  );
-                }
-              )}
+              {cardData?.buttons
+                ?.filter((item) => item.condition)
+                ?.map(
+                  (
+                    { id, text, color = colors['lightTheme'].lynxBlue },
+                    index
+                  ) => {
+                    const isLoading = loadingButton[id];
+                    return (
+                      <TouchableOpacity
+                        key={index}
+                        style={[
+                          styles.button,
+                          globalStyles.pV8,
+                          globalStyles.alignItemsCenter,
+                        ]}
+                        onPress={() => onButtonClick(id)}
+                        disabled={
+                          isLoading || Object.keys(actions).includes(id)
+                        }
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium16,
+                            {
+                              color: color,
+                            },
+                          ]}
+                        >
+                          {isLoading ? 'Please Wait...' : text}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                )}
             </View>
           )}
         </View>
@@ -272,10 +323,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyContainer: {
-    maxWidth: ACTUAL_WIDTH * 0.7,
+    maxWidth: ACTUAL_WIDTH * 0.6,
   },
   replyView: {
     // Add styles for reply view
@@ -299,17 +350,17 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 20,
-    elevation: 3,
+    elevation: 1,
   },
   cardIsOwn: {
-    backgroundColor: '#edf3fd',
+    backgroundColor: colors['lightTheme'].cerulean,
   },
   image: {
     width: '100%',
     aspectRatio: 300 / 144,
   },
   content: {
-    padding: 12,
+    paddingHorizontal: 12,
   },
   headerText: {
     // Add styles for header text
@@ -318,10 +369,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   button: {
-    borderWidth: 0,
-    borderBottomWidth: 1,
+    borderTopWidth: 1,
     borderColor: '#dfe0e0',
-    lineHeight: 1,
   },
   noteContainer: {
     marginTop: 4,

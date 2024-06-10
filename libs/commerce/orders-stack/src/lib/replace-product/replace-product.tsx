@@ -36,6 +36,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetCfaProductsListMutation,
+  useGetLoggedInUserType,
   useManualProductMappingMutation,
   useSuggestedMappingProductsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -109,6 +110,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     useManualProductMappingMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType();
   const roundUpToNearestMOQ = (oldQty: number, newMOQ: number) => {
     newMOQ = Math.max(1, Math.floor(newMOQ));
     oldQty = Math.max(0, Math.floor(oldQty));
@@ -304,23 +306,37 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
   useEffect(() => {
     if (customerId && searchedValue?.length) {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          customerId: customerId,
-          pageNo: 1,
-          pageSize: 20,
-        },
-        body: {
-          searchKey: searchedValue,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCfas: true,
-          customerId: customerId,
-        },
-        dispatchFilter: true,
-      });
+      if (loggedInUserType === 'principal') {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            customerId: customerId,
+            pageNo: 1,
+            pageSize: 20,
+          },
+          body: {
+            searchKey: searchedValue,
+          },
+        });
+      } else {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            customerId: customerId,
+            pageNo: 1,
+            pageSize: 20,
+          },
+          body: {
+            searchKey: searchedValue,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCollections: true,
+            includeCfas: true,
+            customerId: customerId,
+          },
+          dispatchFilter: true,
+        });
+      }
     }
   }, [searchedValue, customerId]);
 

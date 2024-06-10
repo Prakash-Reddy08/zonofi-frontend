@@ -4,7 +4,6 @@ import {
   AppName,
   AppliedFilters,
   InitialSortValues,
-  ListInputItemOptions,
   OrdersScreenHeader,
   OrdersScreenSearchModal,
   OrdersView,
@@ -28,6 +27,7 @@ import {
   useAppSelector,
   getTabsCurrentIndex,
   getSelectedPrincipalAccount,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
@@ -233,7 +233,7 @@ export const OrdersScreen: React.FC<
         ref={bottomSheetModalRef}
         listInputItemOptions={[
           ListInputItemOptions.cfa,
-          ListInputItemOptions.headDivisions,
+          ListInputItemOptions.headDivision,
           ListInputItemOptions.orderStatus,
         ]}
         sortFilters={[
@@ -256,7 +256,7 @@ export const OrdersScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </React.Fragment>

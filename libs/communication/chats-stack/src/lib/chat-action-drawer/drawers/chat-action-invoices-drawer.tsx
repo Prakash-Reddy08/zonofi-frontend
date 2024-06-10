@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionViewVariant,
   LoadingSpinner,
   MessageType,
   SHARED_SVGS,
@@ -10,6 +9,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,
   dispatch,
@@ -179,13 +179,14 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
 
   const messageData = useMemo(() => {
     return selectedOptions.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount } = invoice;
+      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
 
       return {
         id,
         docNumber,
         dueDate,
         invoiceAmount,
+        docs,
       };
     });
   }, [selectedOptions]);

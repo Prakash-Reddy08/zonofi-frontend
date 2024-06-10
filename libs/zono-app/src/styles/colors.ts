@@ -95,6 +95,7 @@ const common = {
   darkGrey: '#626F86',
   red: 'rgba(255, 0, 0, 1)',
   red10Opacity: 'rgba(255, 0, 0, 0.1)',
+  red70Opacity: '#DD360C',
   steelBlueOpacity20: '#4481B433',
   steelBlue: '#4481B4',
   chineseWhite: 'rgba(223, 224, 224, 0.5)',
@@ -144,6 +145,7 @@ const common = {
   limeGreen: '#2ABB7F',
   frenchPassBlue: '#BEEBFC',
   lightPurple: '#8C3CFF',
+  purpleOpacity50: '#E8D8FF',
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
@@ -166,6 +168,23 @@ const common = {
   buttercream: '#FDF7BC',
   cerulean: '#DBE9FF',
   cloudedPearl: '#F1F2F4',
+  breeze: '#B6D4FF',
+  verdelite: '#986600',
+  silverGray: '#F7F8F9',
+  grayishblue: '#DCDFE4',
+  champagne: '#FFF3DC',
+  amber: '#B27800',
+  alabaster: '#F1EFE6',
+  mosh: '#A38E4E',
+  indigo: '#5100C6',
+  paleLime: '#E7FFAF',
+  lightPink: '#FFE0E0',
+  roseWood: '#E27B7B',
+  lavenderBlush: '#F9D8FF',
+  eerieBlack: '#231F20',
+  blueGray: '#F1F2F9',
+  darkerGrey: '#333333',
+  teal: '#589981',
 };
 
 const zonoDigitalColors = {
@@ -195,9 +214,9 @@ const zonoDigitalColors = {
     thirdColor: '#67C3F7',
   },
   secondaryGradient: {
-    primary: '#CC3334',
-    secondary: '#8546DB',
-    tertiary: '#2B9AD9',
+    primary: '#000000',
+    secondary: '#000000',
+    tertiary: '#000000',
   },
   authScreenColors: {
     one: common.white,
@@ -261,8 +280,8 @@ const zonoDigitalColors = {
     selected: common.lynxBlue,
   },
   tabBar: {
-    active: common.black,
-    inActive: common.grey50Opacity,
+    active: common.teal,
+    inActive: common.darkerGrey,
   },
   danger: '#DE350B',
   cart: {
@@ -273,12 +292,14 @@ const zonoDigitalColors = {
   chat: {
     left: {
       headerName: '#986600',
+      headerBg: common.grey50Opacity,
       background: common.cloudedPearl,
       text: common.black,
       time: '#758195',
     },
     right: {
       headerName: '#091E42',
+      headerBg: common.breeze,
       background: '#DBE9FF',
       text: '#091E42',
       time: '#758195',
@@ -390,12 +411,14 @@ const pharmConnectColors = {
   chat: {
     left: {
       headerName: '#986600',
+      headerBg: common.breeze,
       background: common.cloudedPearl,
       text: common.black,
       time: '#758195',
     },
     right: {
       headerName: '#091E42',
+      headerBg: common.grey50Opacity,
       background: '#DBE9FF',
       text: '#091E42',
       time: '#758195',

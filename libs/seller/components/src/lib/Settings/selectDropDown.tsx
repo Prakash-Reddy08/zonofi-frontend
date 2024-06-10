@@ -14,7 +14,6 @@ import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import { isWeb } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   colors,
@@ -25,8 +24,7 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getTag } from '../MyAccount/selectDropDown';
 
-const isWebPlatform = isWeb();
-const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
+const LABEL_FONT_SIZE = 12;
 const TEXT_FONT_SIZE = 15;
 
 interface selectDropDownProps {
@@ -116,7 +114,6 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
 
   const _returnAnimatedTitleStyles = () => {
     selectedValue?.length > 0 && handleFocus();
-    if (isWeb()) {
       return {
         top: position.interpolate({
           inputRange: [0, 1],
@@ -126,16 +123,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
         color: theme.text.primary,
         backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
       };
-    } else {
-      return {
-        top: position.interpolate({
-          inputRange: [0, 1],
-          outputRange: [20, 7],
-        }),
-        fontSize: isFieldActive ? 12 : 14,
-        color: theme.text.primary,
-      };
-    }
+
   };
 
   const onDelete = (val: string) => {
@@ -354,7 +342,7 @@ const styles = EStyleSheet.create({
     left: 3,
     fontSize: `${LABEL_FONT_SIZE}rem`,
     marginLeft: '11rem',
-    marginTop: isWebPlatform ? -53 : -4,
+    marginTop:  -53,
     paddingHorizontal: 3,
   },
   dropDown: {

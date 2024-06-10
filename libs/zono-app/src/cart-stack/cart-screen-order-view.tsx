@@ -1,21 +1,35 @@
-import {
-  RefreshControl,
-  TouchableOpacity,
-  View,
-  Animated as RNAnimated,
-} from 'react-native';
+import { RefreshControl, View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { EmptyStateView } from '../common';
-import React from 'react';
-import Icon from 'react-native-easy-icon';
+import { BottomSheetModalWrapper, EmptyStateView } from '../common';
+import React, { useEffect } from 'react';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
-import { PoFile, getActivePoOrderFiles, store } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  dispatch,
+  getActivePoOrderFiles,
+  getSelectedOrders,
+  updateSelectedPos,
+  updateSelectedOrder,
+  useAppSelector,
+  store,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { AppName, ImportSourceEnum } from '../types';
+import {
+  AppName,
+  CartScreenModalGroupRefObject,
+  ImportSourceEnum,
+} from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import UltimateConfig from 'react-native-ultimate-config';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ViewCart } from '../common/bottom-view-cart-card';
+import { PoDetails } from './po-details-order-view';
+import { PoDetailsBottomSheetHeader } from '../common/po-details-bottom-sheet-header';
+import { CartScreenModalGroup } from '../bottom-navigation-stack';
+import { useNavigation } from '@react-navigation/native';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface CartScreenOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -33,11 +47,29 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   headerTransparentOnScroll,
 }) => {
   const cartData = getActivePoOrderFiles(store.getState());
+
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
+
   const itemsPerPage = 20;
 
+  const navigation = useNavigation();
+
   const [refreshing, setRefreshing] = React.useState(false);
+  const [poFileId, setPoFileId] = React.useState('');
+
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+
+  const snapPoints = React.useMemo(() => ['50%', '90%'], []);
+
+  const selectedUploads = useAppSelector(getSelectedOrders);
+
+  const presentModal = () => {
+    bottomSheetModalRef?.current?.present();
+  };
+
+  const cartScreenModalGroupRef =
+    React.useRef<CartScreenModalGroupRefObject>(null);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -78,67 +110,150 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
     ({ item }) => (
       <CartScreenOrderItemMemo
         onPressNavigation={onPressNavigation}
+        presentModal={presentModal}
+        setPoFileId={(id) => setPoFileId(id)}
         item={item}
       />
     ),
     []
   );
 
+  const onCheckoutPress = () => {
+    dispatch(updateSelectedPos(selectedUploads?.map((i) => i?.id)));
+    cartScreenModalGroupRef?.current?.showCheckOutModal();
+  };
+
+  useEffect(() => {
+    bottomSheetModalRef?.current?.expand();
+  }, []);
+
+  const getTotal = () => {
+    let total = 0;
+    selectedUploads?.map((i) => (total += i?.totalWithTax));
+    return getFormattedAmount(total);
+  };
+
   return (
-    <AnimatedFlashList
-      onScroll={RNAnimated.event(
-        [{ nativeEvent: { contentOffset: { y: headerTransparentOnScroll } } }],
-        { useNativeDriver: true }
-      )}
-      data={data}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={{
-        paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 100,
-      }}
-      ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
-      ListEmptyComponent={() => (
-        <EmptyStateView
-          headerText={Strings.EMPTY_CART.replace(
-            'X',
-            importSource === ImportSourceEnum.UPLOAD
-              ? Strings.UPLOAD_ORDER.toLowerCase()
-              : importSource === ImportSourceEnum.WHATSAPP
-              ? Strings.WHATSAPP_ORDER.toLowerCase()
-              : Strings.EMAIL_ORDER.toLowerCase()
-          )}
-          icon={<SVGS.EmptyCart />}
-          subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
-            'X',
-            importSource
+    <>
+      <AnimatedFlashList
+        onScroll={RNAnimated.event(
+          [
+            {
+              nativeEvent: { contentOffset: { y: headerTransparentOnScroll } },
+            },
+          ],
+          { useNativeDriver: true }
+        )}
+        data={data}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{
+          paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 110,
+          paddingHorizontal: globalStyles.pH6.paddingHorizontal,
+        }}
+        ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+        ListEmptyComponent={() => (
+          <EmptyStateView
+            headerText={Strings.EMPTY_CART.replace(
+              'X',
+              importSource === ImportSourceEnum.UPLOAD
+                ? Strings.UPLOAD_ORDER.toLowerCase()
+                : importSource === ImportSourceEnum.WHATSAPP
+                ? Strings.WHATSAPP_ORDER.toLowerCase()
+                : Strings.EMAIL_ORDER.toLowerCase()
+            )}
+            icon={<SVGS.EmptyCart />}
+            subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
+              'X',
+              importSource
+            )}
+          />
+        )}
+        ListHeaderComponent={() => <View style={[globalStyles.mT20]} />}
+        estimatedItemSize={120}
+        renderItem={renderItem}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+      <BottomSheetModalWrapper
+        ref={bottomSheetModalRef}
+        index={1}
+        onDismiss={() => {
+          bottomSheetModalRef?.current?.close();
+        }}
+        snapPoints={snapPoints}
+        activeOffsetY={[-250, 250]}
+        style={[
+          {
+            backgroundColor: colors['lightTheme'].background,
+          },
+          globalStyles.borderRd20,
+        ]}
+      >
+        <PoDetailsBottomSheetHeader
+          handleCloseModalPress={() => {
+            bottomSheetModalRef?.current?.close();
+          }}
+        />
+        <PoDetails poId={poFileId} />
+      </BottomSheetModalWrapper>
+      <CartScreenModalGroup
+        navigation={navigation}
+        enableOrderDetailsCheckOutModal={false}
+        ref={cartScreenModalGroupRef}
+      />
+      {selectedUploads?.length > 0 && (
+        <ViewCart
+          screen="cart"
+          totalOrderValue={getTotal()}
+          onPress={() => onCheckoutPress()}
+          selectedCount={selectedUploads?.length}
+          disabled={selectedUploads?.length === 0}
+          buttonText={Strings.CHECK_OUT}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
           )}
         />
       )}
-      ListHeaderComponent={() => <View style={[globalStyles.mT20]} />}
-      estimatedItemSize={120}
-      renderItem={renderItem}
-      onEndReached={handleEndReached}
-      onEndReachedThreshold={0.2}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    />
+    </>
   );
 };
 
 interface CartScreenOrderItemProps {
   item: PoFile;
   onPressNavigation: (id: string) => void;
+  presentModal?: () => void;
+  setPoFileId?: (id: string) => void;
 }
 
 const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
   item,
   onPressNavigation,
+  presentModal,
+  setPoFileId,
 }) => {
   const lastItemId = React.useRef(item.id);
 
   if (item.id !== lastItemId.current) {
     lastItemId.current = item.id;
   }
+
+  const selectedUploads = useAppSelector(getSelectedOrders);
+
+  const handleCheck = (checked, item) => {
+    if (!checked) {
+      dispatch(
+        updateSelectedOrder(
+          selectedUploads ? [...selectedUploads, { ...item }] : [{ ...item }]
+        )
+      );
+    } else {
+      const data = selectedUploads?.filter((i) => i?.id !== item?.id);
+      dispatch(updateSelectedOrder(data));
+    }
+  };
 
   return (
     <View
@@ -148,11 +263,15 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         globalStyles.pV16,
         globalStyles.pH12,
         globalStyles.mH12,
-        globalStyles.borderRd16,
+        globalStyles.borderRd12,
         {
           backgroundColor: colors['lightTheme'].secondary,
           borderWidth: 1,
           borderColor: colors['lightTheme'].background,
+        },
+        selectedUploads?.map((i) => i?.id)?.includes(item?.id) && {
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].black,
         },
         globalStyles.shadowLight,
       ]}
@@ -166,8 +285,12 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         status={item?.status}
         freshdeskTicketId={item?.freshdeskTicketId}
         onPress={() => {
-          onPressNavigation(item.id);
+          setPoFileId(item.id);
+          presentModal();
         }}
+        handleCheck={handleCheck}
+        isSelected={selectedUploads?.map((i) => i?.id)?.includes(item?.id)}
+        item={item}
       />
     </View>
   );

@@ -1,29 +1,22 @@
-import React from 'react';
-import {
-  Image,
-  LayoutChangeEvent,
-  ScrollView,
-  StatusBar,
-  Text,
-  View,
-} from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StatusBar, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
-  CumulativeProductDetails,
   FeedsModal,
   NewProductCard,
-  SVGS,
   ZONOAPPROUTES,
   TopHeader,
   colors,
-  fonts,
   getFormattedName,
   globalStyles,
+  Strings,
+  UpgradeToProCard,
+  HomeCarousal,
+  CarouselItem,
 } from '@zonofi/zono-app';
 import {
   EntityType,
-  PoListOrderResponse,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
@@ -35,15 +28,12 @@ import {
   getCampaigns,
   updateCampaigns,
   CumulativeCampaignDetails,
-  Product,
   useGetAllProductsMutation,
   store,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -52,22 +42,18 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
-
-  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [products, setProducts] = React.useState<Product[]>();
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-  const [imageContainerHeight, setImageContainerHeight] =
-    React.useState<number>(IMAGE_DIMENTION);
+
+  const [paginationIndex, setPaginationIndex] = useState(1);
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
   const isShowCampaign = React.useMemo(
     () =>
       campaignsRes.isFetching ||
@@ -79,14 +65,8 @@ export const ZonoDistributorHomeScreen: React.FC<
     () =>
       allProductsRes.isLoading ||
       (allProductsRes.isSuccess && allProductsRes.data?.products?.length > 0),
-    [allProductsRes, products]
+    [allProductsRes]
   );
-
-  const handleImageLayout = (event: LayoutChangeEvent) => {
-    const { height } = event.nativeEvent.layout;
-
-    setImageContainerHeight(height);
-  };
 
   React.useEffect(() => {
     fetchCampaigns({
@@ -98,6 +78,7 @@ export const ZonoDistributorHomeScreen: React.FC<
       params: {
         pageNo: 1,
         pageSize: 20,
+        sellerWorkspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       },
       body: {
         searchKey: '',
@@ -137,7 +118,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
-      linkedWorkspaces?.forEach((currWorkpace) => {
+      linkedWorkSpaces?.forEach((currWorkpace) => {
         const foundCampaign =
           campaignsRes.data?.[currWorkpace.principalWorkspaceId];
         if (foundCampaign) {
@@ -151,6 +132,20 @@ export const ZonoDistributorHomeScreen: React.FC<
       dispatch(updateCampaigns(allCampaigns));
     }
   }, [campaignsRes]);
+
+  const RenderItem = ({ campaign, index }) => {
+    return (
+      <View style={[globalStyles.flex1, globalStyles.mL4per]}>
+        <CarouselItem
+          isLoading={campaignsRes.isError || campaignsRes.isFetching}
+          key={index}
+          index={index}
+          img={{ uri: campaign.imgUrl }}
+          handleCampaign={() => handleCampaign(campaign)}
+        />
+      </View>
+    );
+  };
 
   return (
     <>
@@ -175,84 +170,48 @@ export const ZonoDistributorHomeScreen: React.FC<
             backgroundColor: colors['lightTheme'].background,
           },
         ]}
+        showsVerticalScrollIndicator={false}
       >
         {isShowCampaign && (
-          <View style={{ height: imageContainerHeight + 30 }}>
-            <ScrollView
-              horizontal
-              style={[
-                {
-                  padding: 16,
-                },
-              ]}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, paddingRight: 26 }}
-            >
-              {campaignsRes.isError || campaignsRes.isFetching
-                ? Array(2)
-                    .fill(0)
-                    .map((_, index) => (
-                      <Skeleton
-                        key={index}
-                        width={IMAGE_DIMENTION}
-                        height={imageContainerHeight}
-                        style={[
-                          globalStyles.borderRd16,
-                          {
-                            backgroundColor: colors['lightTheme'].grey25Opacity,
-                          },
-                        ]}
-                        skeletonStyle={{
-                          backgroundColor: colors['lightTheme'].grey50Opacity,
-                        }}
-                      />
-                    ))
-                : campaigns?.map((campaign, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      activeOpacity={1}
-                      onPress={() => {
-                        handleCampaign(campaign);
-                      }}
-                    >
-                      <Image
-                        onLayout={handleImageLayout}
-                        key={index}
-                        source={{ uri: campaign.imgUrl }}
-                        style={[
-                          {
-                            borderRadius: 4,
-                            width: IMAGE_DIMENTION,
-                            aspectRatio: 17 / 14,
-                          },
-                        ]}
-                        resizeMode="contain"
-                      />
-                    </TouchableOpacity>
-                  ))}
-            </ScrollView>
+          <View style={[globalStyles.flex1]}>
+            <HomeCarousal
+              dataItem={
+                campaignsRes.isError || campaignsRes.isFetching
+                  ? Array(2).fill(0)
+                  : campaigns
+              }
+              renderItem={({ item: campaign, index }) => (
+                <RenderItem campaign={campaign} index={index} />
+              )}
+              onSnapToItem={(index) => setPaginationIndex(index)}
+              currentIndex={paginationIndex}
+              requirePagination={
+                !campaignsRes.isError && !campaignsRes.isFetching
+              }
+              paginationStyle={[globalStyles.homePageStyle]}
+            />
           </View>
         )}
+
         {isShowProducts && (
           <>
             <Text
               style={[
                 globalStyles.mH16,
-                !isShowCampaign && globalStyles.mT16,
-                fonts.ttHovesDemiBold,
+                isShowCampaign && globalStyles.mT24,
+                globalStyles.ttHovesBold10,
+                globalStyles.lineHeight18,
+                globalStyles.letterSpaceOneAndtwoTenth,
                 {
-                  color: '#091E42',
-                  lineHeight: 18,
-                  letterSpacing: 1.2,
-                  fontSize: 10,
+                  color: colors['lightTheme'].primaryTextBlack,
                 },
               ]}
             >
-              NEW PRODUCTS LAUNCH
+              {Strings.NEW_PRODUCTS_LAUNCH}
             </Text>
             <ScrollView
               horizontal
-              style={{ padding: 16 }}
+              style={[globalStyles.p16]}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >
@@ -281,89 +240,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             </ScrollView>
           </>
         )}
-        <LinearGradient
-          colors={['#FFE0E0', '#E27B7B']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={[
-            globalStyles.m16,
-            {
-              borderRadius: 16,
-              padding: 2,
-            },
-          ]}
-        >
-          <View
-            style={[
-              globalStyles.p21,
-              globalStyles.pH20,
-              globalStyles.borderRd16,
-              {
-                backgroundColor: '#F9D8FF',
-              },
-            ]}
-          >
-            <View style={{ position: 'absolute', top: 38, left: 200 }}>
-              <SVGS.Crown />
-            </View>
-            <View style={{ position: 'absolute', top: 0, right: 0 }}>
-              <SVGS.Zotok />
-            </View>
-            <View>
-              <Text
-                style={[
-                  fonts.ttHovesDemiBold,
-                  { fontSize: 18, color: '#231F20' },
-                ]}
-              >
-                Upgrade
-              </Text>
-              <View style={[globalStyles.flexRow]}>
-                <Text
-                  style={[
-                    fonts.ttHovesDemiBold,
-                    globalStyles.pV4,
-                    { fontSize: 18, color: '#231F20' },
-                  ]}
-                >
-                  your account to
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.pH7,
-                    globalStyles.pV2,
-                    globalStyles.borderRd8,
-                    globalStyles.textAlignCenter,
-                    globalStyles.mL2,
-                    globalStyles.ttHovesExtraBold20,
-                    {
-                      backgroundColor: '#E7FFAF',
-                      color: '#231F20',
-                    },
-                  ]}
-                >
-                  Pro
-                </Text>
-              </View>
-            </View>
-            <View style={{ paddingTop: 8 }}>
-              {[
-                '+ 25k messages a month',
-                '+ Download files enabled',
-                '+ Payments & campaign management',
-              ].map((text) => (
-                <Text
-                  style={[
-                    fonts.ttHovesMedium,
-                    { fontSize: 12, color: '#231F20', paddingTop: 2 },
-                  ]}
-                >
-                  {text}
-                </Text>
-              ))}
-            </View>
-          </View>
-        </LinearGradient>
+        <UpgradeToProCard />
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}
