@@ -26,131 +26,6 @@ interface Props {
   chartType: 'top' | 'bottom';
 }
 
-const topCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#ECFAF4',
-  },
-];
-
-const bottomCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 0,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 0,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 0,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 2,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 2,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 3,
-    color: '#ECFAF4',
-  },
-];
 
 export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
   const [customerByOrderValue, customerByOrderValueRes] =
@@ -274,7 +149,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           >
             {treeData.map((item, treeIndex) => (
               <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data, index) => (
+                {item.map((data: { purchasedValue: any; }, index: number) => (
                   <View
                     style={[
                       globalStyles.pH16,
