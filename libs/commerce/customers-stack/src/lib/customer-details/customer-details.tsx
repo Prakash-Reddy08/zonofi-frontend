@@ -32,7 +32,16 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               value={`+91 ${customerDetails?.phoneNumber?.substring(3)}`}
             />
           </View>
-          <DetailsItem heading={'Email Id'} value={customerDetails?.emailId} />
+          <View style={styles.row}>
+            <DetailsItem
+              heading={'Phone Number 2'}
+              value={`+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
+            />
+            <DetailsItem
+              heading={'Email Id'}
+              value={customerDetails?.emailId}
+            />
+          </View>
         </View>
       ),
       divider: true,

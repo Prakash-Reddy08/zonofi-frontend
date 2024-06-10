@@ -462,6 +462,7 @@ export interface CustomerSearchListRequest {
   includeWorkspaceMembers?: number;
   divisionIds?: string[];
   cfaIds?: string[];
+  onboardingStatus?: string;
 }
 
 export interface LedgerDate {
@@ -786,6 +787,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   customerCode: string;
   phoneNumber: string;
+  phoneNumber2: string;
   emailId: string;
   gstNumber: string;
   cstNumber: string;

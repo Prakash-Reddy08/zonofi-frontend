@@ -38,6 +38,40 @@ interface address {
   suburb: string;
 }
 
+interface InputField {
+  id: number;
+  name: string;
+  label: string;
+  placeholder: string;
+  disabled: boolean;
+  required: boolean;
+  size : 0.5 | 1;
+  inputType:
+    | 'textInput'
+    | 'numberInput'
+    | 'mobile'
+    | 'dropdown'
+    | 'multiDropdown';
+}
+
+interface TeamMemberInputField extends InputField {
+  onChange?: (val: string) => void;
+}
+
+interface TeamMemberMultiInputField extends InputField {
+  onChange?: (val: string[]) => void;
+}
+
+
+export interface CreateTeamMemberDropDown {
+  firstName: TeamMemberInputField;
+  mobileNumber: TeamMemberInputField;
+  email: TeamMemberInputField;
+  employeeCode: TeamMemberInputField;
+  role: TeamMemberMultiInputField;
+  type: TeamMemberInputField;
+}
+
 export interface TeamMember {
   endDate?: string;
   startDate?: string;

@@ -377,6 +377,7 @@ export const useReactTableCell = (
             companyName={value.companyName}
             profilePic={value.profilePic}
             status={value.status}
+            customStatus={value.customStatus}
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}

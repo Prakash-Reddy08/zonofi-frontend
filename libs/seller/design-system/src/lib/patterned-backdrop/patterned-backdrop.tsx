@@ -41,7 +41,7 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
               src={
                 isPharmConnect
                   ? SHARED_SVGS.brandLogoPoweredBy
-                  : SHARED_SVGS.PoweredByZonoLogo
+                  : SHARED_SVGS.ZotokLogo
               }
               style={{ paddingLeft: 10 }}
             />

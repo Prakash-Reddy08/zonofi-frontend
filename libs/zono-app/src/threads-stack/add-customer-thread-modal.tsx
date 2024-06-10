@@ -119,18 +119,23 @@ export const AddCustomerThreadModal = React.forwardRef(
       }));
     };
 
-    const onPressAddCustomer = () => {
+    const onPressAddCustomer = React.useCallback(() => {
       createCustomerThread({
-        phone: '091' + newCustomerInfo.mobile,
-        isActive: true,
-        senderWorkspaceId: workSpaceId,
-        customerDetails: {
-          name: newCustomerInfo.contactName,
-          companyName: newCustomerInfo.firmName,
-          distributorCode: newCustomerInfo.customerCode,
-        },
+        workspaceId: workSpaceId,
+        body: [
+          {
+            phone: '091' + newCustomerInfo.mobile,
+            isActive: true,
+            senderWorkspaceId: workSpaceId,
+            customerDetails: {
+              name: newCustomerInfo.contactName,
+              companyName: newCustomerInfo.firmName,
+              distributorCode: newCustomerInfo.customerCode,
+            },
+          },
+        ],
       });
-    };
+    }, [newCustomerInfo, workSpaceId]);
 
     const actions = React.useMemo(
       () => [
@@ -153,7 +158,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           isDisabled: createCustomerThreadRes.isLoading || isAnyFieldInValid,
         },
       ],
-      [createCustomerThreadRes, isAnyFieldInValid]
+      [createCustomerThreadRes, isAnyFieldInValid, onPressAddCustomer]
     );
 
     React.useEffect(() => {
@@ -167,7 +172,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           })
         );
         onCloseModal();
-        const threadId = createCustomerThreadRes.data?.customerThread.id;
+        const threadId = createCustomerThreadRes.data?.[0]?.customerThread?.id;
         dispatch(updateCurrentChannel(threadId));
 
         navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
@@ -187,7 +192,15 @@ export const AddCustomerThreadModal = React.forwardRef(
     }, [createCustomerThreadRes]);
 
     return (
-      <BottomSheetModalWrapper ref={ref} snapPoints={snapPoints}>
+      <BottomSheetModalWrapper
+        ref={ref}
+        snapPoints={snapPoints}
+        index={0}
+        hasBlur={false}
+        enablePanDownToClose={false}
+        containerStyle={[globalStyles.blurBackgroundStyle]}
+        onBackAction={() => true}
+      >
         <KeyboardAwareScrollView
           ref={scrollViewRef}
           keyboardShouldPersistTaps={'handled'}

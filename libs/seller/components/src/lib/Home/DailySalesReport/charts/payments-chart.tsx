@@ -1,16 +1,21 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
-import { VictoryAxis, VictoryBar, VictoryChart, VictoryLabel } from 'victory';
+import {
+  VictoryAxis,
+  VictoryBar,
+  VictoryChart,
+  VictoryLabel,
+  VictoryTooltip,
+} from 'victory';
 import {
   getWorkspaceId,
   useAppSelector,
   useDailyPaymentsReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
 import { getChartDateLabel } from './helpers';
-import moment from 'moment';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
+import { SVGS } from '../../../Assets';
 
 export const PaymentsChart: React.FC<{
   startDate: string;
@@ -23,14 +28,6 @@ export const PaymentsChart: React.FC<{
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
-
-  // const maxPayment = isEmpty(fetchDailyPaymentsResponse?.data)
-  //   ? 0
-  //   : Math.max(
-  //       ...(fetchDailyPaymentsResponse?.data?.data?.map((item) =>
-  //         Math.abs(item.paymentsMade)
-  //       ) || [])
-  //     );
 
   const chartData = React.useMemo(
     () =>
@@ -46,7 +43,7 @@ export const PaymentsChart: React.FC<{
           ),
         };
       }) || [],
-    [fetchDailyPaymentsResponse?.data, isAllDatesOfCurrentYear]
+    [fetchDailyPaymentsResponse, isAllDatesOfCurrentYear]
   );
 
   const chartLegendData = [
@@ -81,14 +78,15 @@ export const PaymentsChart: React.FC<{
       ) : (
         <div className="daily-sales-chart">
           <div className="daily-sales-chart-preview">
+            <img src={SVGS.DailyPaymentIcon} />
             <span
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.bold, color: '#00B69B' }}
               className="daily-sales-chart-preview-count"
             >
               {fetchDailyPaymentsResponse?.data?.paymentCount}
             </span>
             <span
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
               className="daily-sales-chart-preview-count"
             >
               Payments
@@ -140,11 +138,23 @@ export const PaymentsChart: React.FC<{
             />
             <VictoryBar
               data={chartData}
-              x="payments_date_range"
+              x="payment_date_range"
               y="paymentCount"
-              barWidth={10}
+              labelComponent={
+                <VictoryTooltip
+                  cornerRadius={4}
+                  pointerLength={0}
+                  flyoutStyle={{
+                    stroke: '#8590A2',
+                    fill: '#fff',
+                  }}
+                  style={{ fontSize: 14 }}
+                />
+              }
+              labels={({ datum }) => `Payments: ${datum?.paymentCount}`}
+              barWidth={12}
               style={{
-                data: { fill: '#8C3CFF' },
+                data: { fill: '#8C3CFF', cursor: 'pointer' },
               }}
               cornerRadius={{
                 top: 6,

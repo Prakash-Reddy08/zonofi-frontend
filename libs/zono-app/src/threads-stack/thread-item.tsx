@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import {
+  ChannelDetails,
   ThreadListItem,
   dispatch,
   getSelectedPrincipalAccount,
@@ -25,7 +26,7 @@ import { displayDateTime } from '@zonofi/pubnub-common';
 import { camelCase, startCase } from 'lodash';
 
 interface ThreadItemProps {
-  data: ThreadListItem;
+  data: ChannelDetails;
 }
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
@@ -76,7 +77,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       <View
         style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.gap4]}
       >
-        <Avatar title={data?.channelName || data?.description} />
+        <Avatar
+          title={data?.channelName || data?.description}
+          profileUrl={data.profilePic}
+        />
         <View>
           <Text
             style={[
@@ -84,10 +88,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {startCase(
-              camelCase(
-                titleTruncate(data?.channelName || data?.description, 20)
-              )
+            {titleTruncate(
+              startCase(
+                camelCase(data?.channelName || data?.description || '')
+              ),
+              20
             )}
           </Text>
           <Text
@@ -104,7 +109,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           >
             {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
           </Text>
-          <View style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}>
+          <View
+            style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
+          >
             {data?.hasLatestOrder && (
               <View
                 style={[

@@ -296,7 +296,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
 
       if (response?.presignedUrl) {
         const presignedUrl = response.presignedUrl;
-        presignedUrls.push(presignedUrl?.split('?')[0]);
+        presignedUrls.push(presignedUrl);
 
         try {
           await UploadToS3(presignedUrl, {
@@ -313,12 +313,55 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     await Promise.all(uploadPromises);
 
     if (presignedUrls?.length !== 0) {
-      updateInvoice({
-        workspaceId: workspaceId,
-        docNumber: invoiceDetails?.invoiceNumber,
-        docs: presignedUrls?.join(','),
-        inviteId: actionDrawer?.customerId,
-      });
+      if (invoiceDetails?.disableAmount) {
+        const itemList: ItemList[] = [];
+        listOptions?.forEach((line) => {
+          if (!isUndefined(line?.editedQty) && line?.editedQty !== 0) {
+            itemList?.push({
+              sku: line?.productVariant?.sku,
+              Qty: line?.editedQty,
+              UnitPrice: Number(line?.unitPrice),
+              lineTotal: Number(line?.editedAmt),
+              lineTotalWithTax: Number(line?.editedAmt),
+              lineDiscount: 0,
+              ptrDiscAmt: Number(line?.discountedUnitPrice),
+              productTitle: line?.productVariant?.translations?.[0]?.name,
+              MRP: Number(line?.unitPrice),
+              PTR: Number(line?.unitPrice),
+              freeQuantity: 0,
+            });
+          }
+        });
+        createInvoice({
+          workspaceId: workspaceId,
+          docs: presignedUrls?.join(','),
+          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceDate: invoiceDetails?.invoiceDate,
+          dueDate: invoiceDetails?.dueDate,
+          docNumber: invoiceDetails?.invoiceNumber,
+          inviteId: actionDrawer?.customerId,
+          description: invoiceDetails?.note,
+          orderIds: [fetchOrderDetailsResponse?.data?.id],
+          itemList: itemList,
+          isVersionTwo: true,
+        });
+      } else {
+        createInvoice({
+          workspaceId: workspaceId,
+          docs: presignedUrls?.join(','),
+          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceDate: invoiceDetails?.invoiceDate,
+          dueDate: invoiceDetails?.dueDate,
+          docNumber: invoiceDetails?.invoiceNumber,
+          inviteId: actionDrawer?.customerId,
+          description: invoiceDetails?.note,
+          orderIds: [
+            ...(invoiceDetails?.orderNumbers?.map((order) => {
+              return order?.orderId;
+            }) || []),
+          ],
+        });
+      }
     }
     if (errorOccured) {
       dispatch(

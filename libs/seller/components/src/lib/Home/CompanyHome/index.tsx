@@ -1,14 +1,8 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { StyleSheet, Text, View, Animated } from 'react-native';
+import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
-import {
-  DistributorReturnsChart,
-  OTIFChart,
-  SalesReportChart,
-  TopSellingItems,
-} from '../../Dashboards';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import {
   getLinkedWorkspaces,
@@ -26,141 +20,6 @@ import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDat
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
 
-const mockDataProducts = [
-  {
-    skuCode: 'ELH45JRBGX',
-    productTitle: 'Azithromycin',
-    saleAmount: '₹ 134.53 Lakh',
-    change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'RR0AQAJTG5',
-    productTitle: 'Cefotaxime',
-    saleAmount: '₹ 130.83 Lakh',
-    change: {
-      percent: '1.0%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'WK1614FT52',
-    productTitle: 'Cetirizine',
-    saleAmount: '₹ 128.38 Lakh',
-    change: {
-      percent: '1.8%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'N12D76VE38',
-    productTitle: 'Diethylcarbamazine',
-    saleAmount: '₹ 98.38 Lakh',
-    change: {
-      percent: '1.5%',
-      increase: false,
-    },
-  },
-  {
-    skuCode: 'ERRONGRO80',
-    productTitle: 'Paracetamol',
-    saleAmount: '₹ 64.94 Lakh',
-    change: {
-      percent: '2.1%',
-      increase: true,
-    },
-  },
-];
-const mockDataSchemes = [
-  {
-    skuCode: 'D0E8A7',
-    productTitle: 'Summer sale',
-    saleAmount: '₹ 134.53 Lakh',
-    change: {
-      percent: '132%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'UEFKQP',
-    productTitle: 'July Month Sale',
-    saleAmount: '₹ 130.83 Lakh',
-    change: {
-      percent: '212%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'YNL6AV',
-    productTitle: 'Any product 5% off',
-    saleAmount: '₹ 128.38 Lakh',
-    change: {
-      percent: '98%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'TOF8LP',
-    productTitle: 'Diethylcarbamazine',
-    saleAmount: '₹ 98.38 Lakh',
-    change: {
-      percent: '139%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: 'KZIAWW',
-    productTitle: 'Paracetamol',
-    saleAmount: '₹ 64.94 Lakh',
-    change: {
-      percent: '148%',
-      increase: true,
-    },
-  },
-];
-
-const productcolumnConfig = {
-  skuCode: {
-    name: 'SKU',
-    headerColor: '#616976',
-    headerFontSize: 12,
-    isHyperlink: true,
-  },
-  productTitle: {
-    name: 'Product Title',
-    headerFontSize: 12,
-    headerColor: '#616976',
-  },
-  saleAmount: {
-    name: 'Sale Amount',
-    alignment: 'flex-end',
-    headerFontSize: 12,
-    headerColor: '#616976',
-  },
-};
-
-const schemeColumnConfig = {
-  skuCode: {
-    name: 'Scheme Code',
-    headerFontSize: 12,
-    headerColor: '#616976',
-    isHyperlink: true,
-  },
-  productTitle: {
-    headerColor: '#616976',
-    headerFontSize: 12,
-    name: 'Scheme Name',
-  },
-  saleAmount: {
-    name: 'Sale Amount',
-    alignment: 'flex-end',
-    headerFontSize: 12,
-    headerColor: '#616976',
-  },
-};
-
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
@@ -172,17 +31,10 @@ export const CompanyHome: React.FC = () => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
-    ? workspaceData?.spaceName
-    : linkedWorkspace?.spaceName;
 
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(
-      moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD')
-    ),
-    endDate: new Date(
-      moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD')
-    ),
+    startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
     key: 'selection',
   });
 

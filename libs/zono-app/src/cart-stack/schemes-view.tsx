@@ -181,7 +181,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           }
         )}
         contentContainerStyle={{
-          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingBottom:
+            totalManualSkuCounts > 0
+              ? globalStyles.pB70.paddingBottom
+              : globalStyles.pB20.paddingBottom,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -220,7 +223,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           onPress={navigateToCart}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           disabled={totalManualSkuCounts === 0}
-          buttonText={Strings.ADD_TO_CART}
+          buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}

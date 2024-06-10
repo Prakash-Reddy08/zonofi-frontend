@@ -53,7 +53,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     if (!_.isUndefined(onChangeText)) {
       onChangeText(text);
     }
-  }, 400);
+  }, 500);
 
   return (
     <>
@@ -113,7 +113,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       </View>
       {!hideCancel && (
         <TouchableOpacity
-          style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mR4]}
+          style={[
+            globalStyles.flexRowAlCenterJcCenter,
+            globalStyles.pV12,
+            globalStyles.pR4,
+          ]}
           onPress={onCancel}
         >
           <Text

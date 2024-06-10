@@ -2,8 +2,10 @@ import React, { useContext } from 'react';
 import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
+  BeforeConfirmedOrderStatuses,
   CustomPopUp,
   CustomSvg,
+  OrderStatusEnum,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -118,6 +120,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
     return orderLines
       ?.filter((x) => !x.deleted)
       ?.map((item, index) => {
+        console.log(item?.status, 'ORDER EDIT LIST STATUS');
         return {
           sequence:
             item?.sequence === 0
@@ -141,13 +144,19 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             <TextWithOffer
               text={item?.productTitle?.text}
               promotionId={item?.productTitle?.promotionId ?? 0}
-              discountDetails={{
-                oldPrice: item?.unitPrice || 0,
-                newPrice: item?.unitPrice || 0,
-                quantity: item?.newQty || 0,
-                discount: item?.discount || 0,
-                lineDetails: item,
-              }}
+              discountDetails={
+                item?.status &&
+                //@ts-ignore
+                BeforeConfirmedOrderStatuses.includes(item?.status)
+                  ? {
+                      oldPrice: item?.unitPrice || 0,
+                      newPrice: item?.unitPrice || 0,
+                      quantity: item?.newQty || 0,
+                      discount: item?.discount || 0,
+                      lineDetails: item,
+                    }
+                  : undefined
+              }
               updateDiscount={({ discountType, discount }) => {
                 const productVariantId = item.productVariantId;
                 const actionType = 'UpdateLine';

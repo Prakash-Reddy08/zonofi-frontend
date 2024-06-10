@@ -12,7 +12,7 @@ interface MemberBottomSheetModalProps {
     content: ReactNode;
 }
 
-const MemberBottomSheetModal = forwardRef(
+export const MemberBottomSheetModal = forwardRef(
     (props: MemberBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
         const { snapPoints, onBackdropPress, content } = props
         const insets = useSafeAreaInsets();
@@ -36,6 +36,3 @@ const MemberBottomSheetModal = forwardRef(
             </BottomSheetModalWrapper>
         )
     })
-
-
-export default MemberBottomSheetModal

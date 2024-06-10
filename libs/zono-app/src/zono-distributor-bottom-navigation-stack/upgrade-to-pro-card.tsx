@@ -13,7 +13,12 @@ export const UpgradeToProCard: React.FC<Props> = () => {
       colors={[colors['lightTheme'].lightPink, colors['lightTheme'].roseWood]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
-      style={[globalStyles.m16, globalStyles.borderRd16, globalStyles.p2]}
+      style={[
+        globalStyles.m16,
+        globalStyles.mT20,
+        globalStyles.borderRd16,
+        globalStyles.p2,
+      ]}
     >
       <View
         style={[

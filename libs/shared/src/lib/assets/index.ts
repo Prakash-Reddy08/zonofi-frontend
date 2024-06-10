@@ -118,6 +118,12 @@ import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
+import ZotokLogo from './svgs/ZoTok_Logo.svg';
+import ZotokCircle from './svgs/ZotokCircle.svg';
+import PlusIcon from './svgs/plusIcon.svg';
+import DiscountIcon from './svgs/discountIcon.svg';
+
+
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -283,5 +289,9 @@ export const SHARED_SVGS = {
   AddMember,
   Info,
   ArrowRight,
-  ArrowLeft
+  ArrowLeft,
+  ZotokCircle,
+  ZotokLogo,
+  DiscountIcon,
+  PlusIcon,
 };

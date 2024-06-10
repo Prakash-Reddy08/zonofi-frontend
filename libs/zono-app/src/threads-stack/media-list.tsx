@@ -1,4 +1,3 @@
-import { ImageType } from '@zonofi/pubnub-common';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -20,9 +19,14 @@ import Icon from 'react-native-easy-icon';
 interface MediaListProps {
   media: SignedUrlResponse[];
   isLoading: boolean;
+  onZoomImage: (url: string) => void;
 }
 
-export const MediaList: React.FC<MediaListProps> = ({ media, isLoading }) => {
+export const MediaList: React.FC<MediaListProps> = ({
+  media,
+  isLoading,
+  onZoomImage,
+}) => {
   return (
     <FlatList
       data={media}
@@ -32,7 +36,11 @@ export const MediaList: React.FC<MediaListProps> = ({ media, isLoading }) => {
       style={[globalStyles.gap2]}
       renderItem={({ item }) => {
         return (
-          <TouchableOpacity onPress={() => {}}>
+          <TouchableOpacity
+            onPress={() => {
+              if (item.file) onZoomImage(item.file);
+            }}
+          >
             <Image
               source={{ uri: item.file }}
               style={[

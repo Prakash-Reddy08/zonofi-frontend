@@ -8,6 +8,8 @@ import {
   Theme,
   CustomSvg,
   SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -50,7 +52,7 @@ export interface OrderDetailsListProps {
   setData: (value: LineData[]) => void;
   poFileId: string;
   onSave: (updatedLine: {
-    orderId: string;
+    orderId?: string;
     qty: string;
     productVariantId: number;
     price?: number;
@@ -366,7 +368,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
-
+      console.log(
+        response,
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.DRAFT,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ].includes(response?.data?.status),
+        'ORDER DETAILS LIST STATUS'
+      );
       return {
         sequence: {
           title:
@@ -396,13 +407,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
-            discountDetails={{
-              oldPrice: Number(item?.unitPrice) || 0,
-              newPrice: Number(item?.unitPrice) || 0,
-              quantity: item?.quantity || 0,
-              discount: Number(item?.discount) || 0,
-              lineDetails: item,
-            }}
+            discountDetails={
+              BeforeConfirmedOrderStatuses.includes(response?.data?.status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.discountedUnitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
             updateDiscount={({ discountType, discount }) => {
               setReplacingLine(item);
 
@@ -410,8 +425,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 qty: item?.quantity?.toString() || '0',
                 productVariantId: item?.productVariant?.id || 0,
                 orderId: item?.orderId?.toString() || '',
-                orderLineId: item?.id,
-                poFileLineId: item?.poFileLineId,
+                // orderLineId: item?.id,
+                // poFileLineId: item?.poFileLineId,
                 discount,
                 discountType,
               });

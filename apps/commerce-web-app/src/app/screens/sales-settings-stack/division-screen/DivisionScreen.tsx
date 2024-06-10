@@ -43,6 +43,7 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -400,6 +401,10 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [location]);
 
+   const isUserPermittedToCreateDivisions = useGetIsUserPermitted([
+     'division_write',
+   ]);
+
   return (
     <>
       <LinearGradientCard
@@ -449,7 +454,9 @@ export const DivisionScreen: React.FC = () => {
             }}
             iconViewColor={theme.table.linearGradient.primary}
             extraJSXElements={
-              isZonoDigital && loggedInUserType === 'principal'
+              isZonoDigital &&
+              loggedInUserType !== 'distributor' &&
+              isUserPermittedToCreateDivisions
                 ? selectedTab === 0
                   ? [
                       <CreateDropdown

@@ -118,7 +118,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   }, []);
 
   return (
-    <View
+    <TouchableOpacity
+      onPress={() => onSelectPrincipal(item)}
       style={[
         globalStyles.borderRd16,
         globalStyles.pH16,
@@ -336,6 +337,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };

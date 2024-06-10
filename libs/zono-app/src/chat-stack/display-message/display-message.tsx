@@ -50,7 +50,7 @@ export const DisplayMessage: React.FC<Props> = ({
 
   const initialType = message.type;
 
-  const getModifiedMessage = React.useCallback( (): MessagePayload => {
+  const getModifiedMessage = React.useCallback((): MessagePayload => {
     let modifiedMessage = message;
     if (initialType === 'forward') {
       while (modifiedMessage?.data?.message) {
@@ -69,12 +69,19 @@ export const DisplayMessage: React.FC<Props> = ({
     media,
     rFor,
     sType,
-    text: initialText = '',
+    text: msgText = '',
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
   const msgMedia = media || [];
   const messageType = type === MessageType.ISSUE ? sType : type;
+  const messageUpdated = actions?.['updated'] || {};
+  // const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
+  //   .actionTimetoken as string;
+  const editedText = (
+    Object.entries(messageUpdated).pop() || []
+  ).shift() as string;
+  const initialText = editedText || msgText || '';
 
   // To Do
   const onProductDetails = (id: string) => {
@@ -101,6 +108,9 @@ export const DisplayMessage: React.FC<Props> = ({
     }
   };
 
+  const onZoomImage = (url: string) => {
+    onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
+  };
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
@@ -141,6 +151,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         replyMessageEnvelope={replyForMessage}
         isEdit={false}
+        isForwarded={initialType === 'forward'}
       />
     ),
     nonEditableText: (
@@ -151,6 +162,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         replyMessageEnvelope={replyForMessage}
         isEdit={false}
+        isForwarded={initialType === 'forward'}
       />
     ),
     actionText: (
@@ -161,6 +173,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isEdit={false}
         replyMessageEnvelope={replyForMessage}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (
@@ -183,6 +196,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         onProductDetails={onProductDetails}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.SCHEME_LIST]: (
@@ -193,6 +207,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         onProductDetails={onProductDetails}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.REQUIREMENT]: (
@@ -202,6 +217,7 @@ export const DisplayMessage: React.FC<Props> = ({
         type={MessageType.REQUIREMENT}
         isReply={isReply}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.ORDER]: (
@@ -210,6 +226,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         isReply={isReply}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.PAYMENT]: (
@@ -220,6 +237,8 @@ export const DisplayMessage: React.FC<Props> = ({
         messageId={message._id}
         messageTimetoken={messageTimetoken}
         actions={actions}
+        isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
     [MessageType.INVOICE]: (
@@ -228,6 +247,7 @@ export const DisplayMessage: React.FC<Props> = ({
         type={MessageType.INVOICE}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.MEDIA]: (
@@ -237,6 +257,8 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
     nonEditableMedia: (
@@ -246,6 +268,8 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
         fname={fname}
+        isForwarded={initialType === 'forward'}
+        onZoomImage={onZoomImage}
       />
     ),
 
@@ -255,6 +279,7 @@ export const DisplayMessage: React.FC<Props> = ({
         isOwn={isOwn}
         fname={fname}
         latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
       />
     ),
     [MessageType.WHATSAPP_TEMPLATE]: (

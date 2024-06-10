@@ -23,6 +23,9 @@ export const globalStyles = StyleSheet.create({
   flex80Percent: {
     flex: 0.8,
   },
+  flex85Percent: {
+    flex: 0.85,
+  },
   flex90Percent: {
     flex: 0.9,
   },
@@ -303,7 +306,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 28,
   },
   mL4per: {
-    marginLeft: '4%',
+    marginLeft: '3.5%',
   },
   mR2: {
     marginRight: 2,
@@ -396,6 +399,7 @@ export const globalStyles = StyleSheet.create({
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
+  mT0: { marginTop: 0 },
   mT2: { marginTop: 2 },
   mT8: {
     marginTop: 8,
@@ -522,6 +526,9 @@ export const globalStyles = StyleSheet.create({
   pL20: {
     paddingLeft: 20,
   },
+  pL24: {
+    paddingLeft: 24,
+  },
   paddingHo25: {
     paddingHorizontal: 25,
   },
@@ -639,6 +646,9 @@ export const globalStyles = StyleSheet.create({
   pV3: {
     paddingVertical: 3,
   },
+  pT1: {
+    paddingTop: 1,
+  },
   pT2: {
     paddingTop: 2,
   },
@@ -713,6 +723,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB50: {
     paddingBottom: 50,
+  },
+  pB70: {
+    paddingBottom: 70,
   },
   pB100: {
     paddingBottom: 100,
@@ -1424,7 +1437,7 @@ export const globalStyles = StyleSheet.create({
     bottom: 0,
   },
   removeThreadButton: {
-    width: 174,
+    width: 170,
     height: 50,
     borderRadius: 16,
     alignItems: 'center',
@@ -1454,10 +1467,11 @@ export const globalStyles = StyleSheet.create({
   },
   homePageStyle: {
     position: 'absolute',
-    top: 180,
+    // top: 220,
+    top:'90%',
     flexDirection: 'row',
     justifyContent: 'center',
     width: '100%',
   },
-  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
+  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.65)' },
 });

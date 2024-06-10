@@ -1,27 +1,27 @@
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import {
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   AppliedFilters,
-  ActionsHeader,
+  DateRangeButton,
   LedgerScreenModalGroup,
-  ScreenHeaderModalGroupRefObject,
   LedgerSummary,
   LedgerView,
+  MoreOptionTootlip,
+  SVGS,
+  ScreenHeaderModalGroupRefObject,
   Strings,
   Toast,
-  colors,
-  globalStyles,
-  ComingSoonPlaceholder,
-  AppName,
   TopHeader,
-  SVGS,
-  DateRangeButton,
-  MoreOptionTootlip,
+  colors,
+  globalStyles
 } from '@zonofi/zono-app';
-import React, { useState } from 'react';
 import moment from 'moment';
+import React, { useState } from 'react';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import UltimateConfig from 'react-native-ultimate-config';
+import { QuickLinksStackNavProps } from '../../navigation';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -33,6 +33,8 @@ export const LedgerScreen: React.FC<
   const showDownloadModal = () => ref?.current?.showDownloadModal();
 
   const [menuOptions, setMenuOptions] = useState(false);
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const [transactionsRange, setTransactionRange] = useState('Last 1 Month');
 
@@ -77,14 +79,15 @@ export const LedgerScreen: React.FC<
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].background },
+        globalStyles.mB12,
       ]}
     >
       <TopHeader
         headerText={Strings.LEDGER}
-        subHeaderText={`${transactionsRange} Transactions`}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
+        subHeaderText={selectedPrincipalAccount?.spaceName}
         showMenuOptions
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}

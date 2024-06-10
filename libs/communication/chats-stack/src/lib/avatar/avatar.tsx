@@ -1,12 +1,9 @@
-import {
-  COMMS_SVGS,
-  getNameInitials,
-  getPredefinedColor,
-} from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import React, { useContext } from 'react';
 import './avatar.scss';
 import { Emoji } from 'emoji-picker-react';
 import { SHARED_SVGS, ThemeContext, colors, hash } from '@zonofi/shared';
+import { getNameInitials } from '@zonofi/pubnub-common';
 
 interface AvatarProps {
   id: string;

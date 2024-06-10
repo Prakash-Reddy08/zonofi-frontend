@@ -44,7 +44,7 @@ export const HomeCarousal: React.FC<HomeCarousalProps> = ({
   const baseOptions = {
     vertical: false,
     width: ACTUAL_WIDTH * 0.85,
-    height: ACTUAL_WIDTH / 2,
+    height: ACTUAL_WIDTH / 1.5,
   } as const;
 
   return (
@@ -92,14 +92,14 @@ const defaultStyles = StyleSheet.create({
     width: '100%',
   },
   dot: {
-    width: 8,
-    height: 8,
+    width: 9,
+    height: 9,
     borderRadius: 20,
     marginHorizontal: 5,
     backgroundColor: 'gray',
   },
   activeDot: {
-    width: 16,
+    width: 9,
     backgroundColor: 'white',
   },
 });
