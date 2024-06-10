@@ -27,9 +27,10 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ForwardItem, ForwardThreadList } from './forward-thread-list';
-import { ModalWrapper } from '../../common';
-import { View, Text, ActivityIndicator } from 'react-native';
+import {  ModalWrapper, SearchEmptyView } from '../../common';
+import {  ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
+import { isEmpty } from 'lodash';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -77,7 +78,7 @@ export const ForwardMessageBottomModal = forwardRef(
         }
         debounceTimeoutRef.current = setTimeout(() => {
           fetchCustomers({ workspaceId, searchKey: searchTerm });
-        }, 300); // Debouncing time of 400ms
+        }, 300); // Debouncing time of 300ms
 
         return () => {
           if (debounceTimeoutRef.current) {
@@ -219,41 +220,26 @@ export const ForwardMessageBottomModal = forwardRef(
       }
     };
 
-    const renderNoResults = (message: string) => (
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.alignItemsCenter,
-          globalStyles.pT120,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold18,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {message}
-        </Text>
-      </View>
-    );
-
     const renderContent = () => {
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
-        if (!!searchTerm && searchCustomerList.length === 0) {
-          return customersResponse.isLoading ? (
+        if (!!searchTerm && customersResponse.isLoading) {
+          return (
             <ActivityIndicator
               size={'large'}
               color={colors['lightTheme'].secondaryTextBlack}
               style={[globalStyles.mT20]}
             />
-          ) : (
-            renderNoResults(Strings.SORRY_NO)
           );
         }
-      } else if (!!searchTerm && list[0]?.data?.length === 0) {
-        return renderNoResults(Strings.SORRY_NO);
+        else if (
+          !!searchTerm &&
+          customersResponse.isSuccess &&
+          isEmpty(customersResponse?.data?.customers)
+        ) {
+          return <SearchEmptyView />;
+        }
+      } else if (!!searchTerm && list[0].data.length === 0) {
+        return <SearchEmptyView />;
       }
 
       return (

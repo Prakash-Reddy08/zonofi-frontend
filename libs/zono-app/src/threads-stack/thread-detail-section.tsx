@@ -39,7 +39,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
         </Text>
       )}
       {ItemFun()}
-      {!props?.showAll && props?.items.length > 5 && (
+      {!props?.showAll && props?.items.length > 6 && (
         <>
           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           <TouchableOpacity onPress={props?.onShowAllToggle}>
