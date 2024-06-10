@@ -303,7 +303,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 28,
   },
   mL4per: {
-    marginLeft: '4%',
+    marginLeft: '3.5%',
   },
   mR2: {
     marginRight: 2,
@@ -1460,7 +1460,8 @@ export const globalStyles = StyleSheet.create({
   },
   homePageStyle: {
     position: 'absolute',
-    top: 180,
+    // top: 220,
+    top:'90%',
     flexDirection: 'row',
     justifyContent: 'center',
     width: '100%',
