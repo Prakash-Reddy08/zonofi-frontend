@@ -178,7 +178,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         globalStyles.p16,
         globalStyles.gap24,
         globalStyles.borderRd16,
-        { backgroundColor: colors['lightTheme'].white },
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
       ]}
     >
       <View>
@@ -218,7 +220,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.57 },
               ]}
             >
               {Strings.ORDERS}
@@ -226,7 +228,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.35 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.33 },
               ]}
             >
               {Strings.PURCHASE}

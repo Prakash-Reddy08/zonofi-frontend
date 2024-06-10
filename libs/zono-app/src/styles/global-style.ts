@@ -23,6 +23,9 @@ export const globalStyles = StyleSheet.create({
   flex80Percent: {
     flex: 0.8,
   },
+  flex85Percent: {
+    flex: 0.85,
+  },
   flex90Percent: {
     flex: 0.9,
   },
@@ -396,6 +399,7 @@ export const globalStyles = StyleSheet.create({
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
+  mT0: { marginTop: 0 },
   mT2: { marginTop: 2 },
   mT8: {
     marginTop: 8,
@@ -521,6 +525,9 @@ export const globalStyles = StyleSheet.create({
   },
   pL20: {
     paddingLeft: 20,
+  },
+  pL24: {
+    paddingLeft: 24,
   },
   paddingHo25: {
     paddingHorizontal: 25,

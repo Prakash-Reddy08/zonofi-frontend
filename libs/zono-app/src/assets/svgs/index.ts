@@ -207,6 +207,9 @@ import MakeAsAdmin from './make_as_admin.svg';
 import RemoveThread from './remove_thread.svg';
 import SmallInfoIcon from './view_info_small.svg';
 import RemoveAsAdmin from './remove_as_admin.svg';
+import Active from './Active.svg';
+import ExpiringSoon from './ExpiringSoon.svg';
+import Expired from './Expired.svg';
 import LeaveThread from './leave-thread.svg';
 import Pencil from './pencil.svg';
 import TextFile from './file-type/text_file.svg';
@@ -419,6 +422,9 @@ export const SVGS = {
   RemoveAsAdmin: RemoveAsAdmin,
   LeaveThread: LeaveThread,
   ForwardGray: ForwardGray,
+  Active: Active,
+  ExpiringSoon: ExpiringSoon,
+  Expired: Expired,
   Pencil: Pencil,
   TextFile: TextFile,
   PdfFile: PdfFile,
