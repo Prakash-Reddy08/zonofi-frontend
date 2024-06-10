@@ -2,6 +2,10 @@ import {
   CustomerInviteResponse,
   InvPayment,
   Invoice,
+  getSelectedPrincipal,
+  getWorkspace,
+  useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { LoadingSpinner, ThemeContext, DetailsItem } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
@@ -12,7 +16,6 @@ import _ from 'lodash';
 import { currencyFormat } from '@zonofi/common';
 export interface InvoiceDetailsSummaryProps {
   invoiceDetails: Invoice;
-  paymentData: CustomerInviteResponse;
   isLoading: boolean;
 }
 
@@ -30,11 +33,13 @@ interface SummaryItem {
 
 export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
   invoiceDetails,
-  paymentData,
   isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const workspace = useAppSelector(getWorkspace);
+  const selectedSeller = useAppSelector(getSelectedPrincipal);
+  const loggedInUserType = useGetLoggedInUserType();
   const [openModal, setOpenModal] = useState(false);
   const [modal, setModal] = useState(false);
   const ref = useRef(null) as any;
@@ -362,24 +367,13 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'invoiceRaisedBy',
       header: 'Invoice Raised By',
-      value: paymentData?.seller?.name,
+      value:
+        (loggedInUserType === 'distributor'
+          ? selectedSeller?.spaceName
+          : workspace?.spaceName
+        )?.slice(0, 25) || '',
       bold: true,
       size: 1.5,
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >{`Phone No: +${paymentData?.seller?.phone?.slice(
-          1,
-          3
-        )} ${paymentData?.seller?.phone?.slice(
-          3,
-          paymentData?.seller?.phone?.length
-        )}`}</Text>
-      ),
     },
     {
       id: 'lrNumber',

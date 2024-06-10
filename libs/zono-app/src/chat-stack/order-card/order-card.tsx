@@ -261,37 +261,41 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </Text>
           {cardData?.buttons?.length !== 0 && (
             <View style={styles.buttonContainer}>
-              {cardData?.buttons?.map(
-                (
-                  { id, text, color = colors['lightTheme'].lynxBlue },
-                  index
-                ) => {
-                  const isLoading = loadingButton[id];
-                  return (
-                    <TouchableOpacity
-                      key={index}
-                      style={[
-                        styles.button,
-                        globalStyles.pV8,
-                        globalStyles.alignItemsCenter,
-                      ]}
-                      onPress={() => onButtonClick(id)}
-                      disabled={isLoading || Object.keys(actions).includes(id)}
-                    >
-                      <Text
+              {cardData?.buttons
+                ?.filter((item) => item.condition)
+                ?.map(
+                  (
+                    { id, text, color = colors['lightTheme'].lynxBlue },
+                    index
+                  ) => {
+                    const isLoading = loadingButton[id];
+                    return (
+                      <TouchableOpacity
+                        key={index}
                         style={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: color,
-                          },
+                          styles.button,
+                          globalStyles.pV8,
+                          globalStyles.alignItemsCenter,
                         ]}
+                        onPress={() => onButtonClick(id)}
+                        disabled={
+                          isLoading || Object.keys(actions).includes(id)
+                        }
                       >
-                        {isLoading ? 'Please Wait...' : text}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                }
-              )}
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium16,
+                            {
+                              color: color,
+                            },
+                          ]}
+                        >
+                          {isLoading ? 'Please Wait...' : text}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                )}
             </View>
           )}
         </View>
