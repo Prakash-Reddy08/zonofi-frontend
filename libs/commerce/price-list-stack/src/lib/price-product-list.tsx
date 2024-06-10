@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -12,12 +12,44 @@ import {
   getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
+  useLazyProductPriceListQuery,
+  getCfaCustomerIds,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
-import Icon from 'react-native-easy-icon';
+import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
+
+interface ColumnData {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  status: string;
+  categories: string;
+  id: number;
+  sellingPrice: string;
+  marginPrice: string;
+}
+interface InputSet {
+  id: string;
+  pts: string;
+  ptr: string;
+  isModified: boolean;
+}
 
 export const PriceProductList = () => {
+  const [columnData, setColumnData] = useState<ColumnData[]>([]);
+  const [allInputData, setAllInputData] = useState<InputSet[]>([
+    {
+      id: '',
+      pts: '',
+      ptr: '',
+      isModified: false,
+    },
+  ]);
+  const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+  const [modifiedData, setModifiedData] = useState<any>([]);
   const currentTheme = useContext(ThemeContext);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [modified, setModified] = useState(false);
@@ -25,7 +57,53 @@ export const PriceProductList = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
+  const [productPriceListReq, productPriceListRes] =
+    useLazyProductPriceListQuery();
+  const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
+  const { cfaIds, customerIds } = getCfaAndCustomerId;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columns = useReactTableCell(columnConfig);
+
+  useEffect(() => {
+    if (cfaIds.length !== 0 || customerIds.length !== 0) {
+      productPriceListReq({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        cfaIds: cfaIds,
+        customerIds: customerIds,
+      });
+    }
+  }, [cfaIds, customerIds, productPriceListReq, selectedPrincipal.sellerId]);
+
+  useEffect(() => {
+    if (productPriceListRes.isSuccess) {
+      const inputData: InputSet[] = [];
+      const data = productPriceListRes.data?.products
+        ?.flatMap((x) => x.productVariants)
+        .map((pvItems, index) => {
+          inputData.push({
+            id: index.toString(),
+            pts: '',
+            ptr: '',
+            isModified: false,
+          });
+          return {
+            sNo: index + 1,
+            skuCode: pvItems.sku,
+            productTitle: pvItems.name || '-',
+            status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
+            categories:
+              pvItems.categories?.map((category) => category.categoryName)[0] ||
+              '-',
+            id: pvItems.productVariantId,
+            sellingPrice: pvItems.MRP.toString() || '',
+            marginPrice: pvItems.PTR?.toString() || '',
+          };
+        });
+      setColumnData(data);
+      setAllInputData(inputData);
+    }
+  }, [productPriceListRes]);
+
   const RupeeSymbol = () => (
     <div
       style={{
@@ -65,18 +143,6 @@ export const PriceProductList = () => {
     </div>
   );
 
-  const mockData = [
-    {
-      sNo: 1,
-      skuCode: '310747610684344653',
-      productTitle: 'BB Royal Cumin/Jeera/Jeerige - Whole, 50 G',
-      status: 'ACTIVE',
-      categories: 'MASALAS & SPICES',
-      sellingPrice: 90,
-      marginPrice: 20,
-    },
-  ];
-
   const getColor = (status: string) => {
     if (status === 'EXPIRED') {
       return {
@@ -98,14 +164,37 @@ export const PriceProductList = () => {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
-  const getRowData = () => {
-    return mockData.map((item, index) => ({
+  const handleInputChange = (
+    index: number,
+    field: 'pts' | 'ptr',
+    value: string,
+    productItem: ColumnData
+  ) => {
+    const newData = [...allInputData];
+    newData[index][field] = value;
+    newData[index].isModified = true;
+    setAllInputData(newData);
+
+    const data = allInputData
+      .filter((item) => item.isModified)
+      .map((item) => ({ ...item, ...productItem }));
+    console.log('🚀 ~ PriceProductList ~ data:', data);
+    setModifiedData(data);
+    // productVariantId: id,
+    // pts: parseInt(item.pts),
+    // ptr: parseInt(item.ptr),
+  };
+
+  const getRowData = useCallback(() => {
+    return columnData.map((item: ColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       skuCode: {
         title: item.skuCode,
         isHyperLink: true,
-        navigate: () => console.log('Item index', index),
+        navigate: () => {
+          onOpenDrawer(item.id);
+        },
       },
       status: (
         <TexitWithBgColor
@@ -123,28 +212,54 @@ export const PriceProductList = () => {
       ),
       sellingPrice: (
         <InputText
+          key={index}
           name={'sellingPrice'}
-          onChange={() => {}}
+          placeholder={item.marginPrice}
+          error={
+            allInputData[item.sNo - 1]?.ptr !== '' &&
+            allInputData[item.sNo - 1]?.pts === ''
+          }
+          onChange={(e) => {
+            e.preventDefault();
+            handleInputChange(item.sNo - 1, 'pts', e.target.value, item);
+          }}
+          value={allInputData[item.sNo - 1]?.pts}
           startAdornment={<RupeeSymbol />}
-          textDirection="rtl"
         />
       ),
       marginPrice: (
         <InputText
           name={'marginPrice'}
-          onChange={() => {}}
+          error={
+            allInputData[item.sNo - 1]?.pts !== '' &&
+            allInputData[item.sNo - 1]?.ptr === ''
+          }
+          placeholder={item.marginPrice}
+          onChange={(e) =>
+            handleInputChange(item.sNo - 1, 'ptr', e.target.value, item)
+          }
+          value={allInputData[item.sNo - 1]?.ptr}
           startAdornment={<RupeeSymbol />}
-          textDirection="rtl"
         />
       ),
     }));
+  }, [allInputData, columnData, handleInputChange]);
+
+  const onOpenDrawer = (id: number) => {
+    setIsOpenDeatilsDrawer(true);
+    setSelectedId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpenDeatilsDrawer(false);
+    setSelectedId(0);
   };
 
   return (
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'other']}
+        right={['search', 'other']}
         heading={{ text: 'Price List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -155,19 +270,12 @@ export const PriceProductList = () => {
             ListInputItemOptions.categories,
           ],
         }}
-        columnsFilter={{
-          columns: [{ name: 'Customer', key: '1' }, { name: 'CFA' }],
-          setColumns: (val) => {
-            console.log('Val', val);
-          },
-        }}
         search={{
           handleKeyEnter: () => {},
           // renderSearchCard: renderSearchCard,
           // searchData: SearchResponse?.data?.cfas,
           placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
           showSearchCard: showSearchCard,
-          // isLoading: {false},
         }}
         extraJSXElements={[<SwitchButton />]}
       />
@@ -175,6 +283,11 @@ export const PriceProductList = () => {
         columns={columns}
         data={getRowData()}
         wrapperClassName={'fixActionColumn'}
+      />
+      <ProductDetailsDrawer
+        open={isOpenDeatilsDrawer}
+        closeDrawer={onCloseDrawer}
+        selectedId={selectedId}
       />
     </div>
   );

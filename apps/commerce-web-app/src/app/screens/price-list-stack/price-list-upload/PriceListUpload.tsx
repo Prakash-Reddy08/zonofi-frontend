@@ -26,6 +26,7 @@ export const PriceListUpload = () => {
         })
       );
     }
+
     if (page === 3) {
       dispatch(
         updateMultipleColumnsState({
@@ -41,7 +42,7 @@ export const PriceListUpload = () => {
     }
   }, [page]);
 
-  // Sweith condition for the which page is to be shown
+  // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
       case 1:

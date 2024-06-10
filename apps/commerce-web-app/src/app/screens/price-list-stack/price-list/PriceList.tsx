@@ -4,15 +4,17 @@ import {
   ListInputItemOptions,
   dispatch,
   getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
   updateColumnToggleState,
   useAppSelector,
+  useLazyPriceListFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PriceListTable } from '@zonofi/commerce-price-list-stack';
 import { useNavigate } from 'react-router-dom';
@@ -23,8 +25,23 @@ export const PriceList: React.FC = () => {
   const navigate = useNavigate(); // navigation
   const [showSearchCard, setShowSearchCard] = useState(true);
 
+  const [columnOptions, setColumnOption] = useState([
+    { name: 'Customer', key: 'customer', isVisible: false },
+    { name: 'Cfa', key: 'cfa', isVisible: false },
+  ]);
+
   // price list config
   const columnConfig = useAppSelector(getConfigByTableKey('priceListConfig'));
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
+
+  useEffect(() => {
+    pirceListFilterReq({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.sellerId,
+    });
+  }, []);
 
   // const navigateFunctions = useAppSelector(getNavigateFunctions);
   // const goToUploadCfa = () => {
@@ -60,6 +77,14 @@ export const PriceList: React.FC = () => {
         </div>
       </div>
     );
+  };
+
+  const onChangeColumn = (val) => {
+    const temp = columnOptions;
+    temp.map(
+      (item) => item.key === val.key && (item.isVisible = !item.isVisible)
+    );
+    setColumnOption(temp);
   };
 
   return (
@@ -98,19 +123,21 @@ export const PriceList: React.FC = () => {
           }}
           filter={{
             listInputItemOptions: [
-              ListInputItemOptions.cfaStatus,
-              ListInputItemOptions.states,
-              ListInputItemOptions.cfaCustomers,
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.customers,
+              ListInputItemOptions.criteria,
             ],
           }}
           columnsFilter={{
-            columns: [{ name: 'Customer', key: 'customer' }, { name: 'Cfa', key:'cfa' }],
+            columns: columnOptions || [],
             setColumns: (val) => {
-              console.log("🚀 ~ val:", val)
-              dispatch(updateColumnToggleState({
-                key:'priceListConfig',
-                toggleColumn: val.key
-              }));
+              onChangeColumn(val);
+              dispatch(
+                updateColumnToggleState({
+                  key: 'priceListConfig',
+                  toggleColumn: val.key,
+                })
+              );
             },
           }}
           search={{

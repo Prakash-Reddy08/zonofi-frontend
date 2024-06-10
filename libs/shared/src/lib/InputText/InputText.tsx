@@ -3,7 +3,13 @@ import {
   TextField,
   TextFieldVariants,
 } from '@mui/material';
-import React, { CSSProperties, InputHTMLAttributes } from 'react';
+import React, {
+  CSSProperties,
+  InputHTMLAttributes,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 export interface InputTextProps {
   /**
@@ -92,6 +98,14 @@ export interface InputTextProps {
    * Example: Custom buttons or additional inputs.
    */
   children?: React.JSX.Element;
+  /**
+   * Key for the input text feild.
+   */
+  key?: number | string;
+  /**
+   * Ref for the input feild
+   */
+  ref?: any;
 }
 
 export const InputText = (props: InputTextProps) => {
@@ -114,18 +128,33 @@ export const InputText = (props: InputTextProps) => {
     error = false,
     textFeildStyleProps,
     inputFieldProps,
+    key,
+    ref
   } = props;
+
+  const [val, setVal] = useState('');
+
+  useEffect(() => {
+    setVal(value);
+  }, [value]);
+  const onInputChange = (e: any) => {
+    onChange(e);
+  };
+
   return (
     <TextField
       label={label}
-      value={value}
+      value={val}
+      key={key}
+      ref={ref}
       defaultValue={defaultValue}
       name={name}
       error={error}
       helperText={helperText}
       placeholder={placeholder}
       variant={varient}
-      onChange={(e) => onChange(e)}
+      onChange={(e) => setVal(e.target.value)}
+      onBlur={(e) => onInputChange(e)}
       required={required}
       style={{ width: '100%', height: '44px', ...textFeildStyleProps }}
       FormHelperTextProps={helperTextProps}

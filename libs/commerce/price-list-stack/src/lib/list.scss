@@ -46,6 +46,7 @@
 
 .from-header {
   height: 100vh;
+  overflow: auto;
   border-radius: 4px;
   padding: 24px 20px 24px 20px;
   background-color: #FFFFFF;
@@ -143,4 +144,11 @@
   flex-direction: column;
   gap: 6px;
   width: 100%;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: fit-content;
 }

@@ -29,7 +29,7 @@ export const BottomView = (props: BottomViewProps) => {
         100 Products based on criteria
       </span>
       <div className="right-side">
-        {page === 2 && (
+        {/* {page === 2 && (
           <div style={{ position: 'relative' }}>
             <div
               className="upload-btn"
@@ -129,7 +129,7 @@ export const BottomView = (props: BottomViewProps) => {
               </div>
             )}
           </div>
-        )}
+        )} */}
         <Button
           onPress={() => onContinue()}
           plainColor="#33A7E8"

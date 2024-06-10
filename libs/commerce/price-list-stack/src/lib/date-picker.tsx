@@ -4,6 +4,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
+import dayjs from 'dayjs';
 
 interface DatePickerProps {
   /**
@@ -15,7 +16,7 @@ interface DatePickerProps {
    */
   isRequired?: boolean;
   /**
-   * Provide the placeholder text. (by default 'DD/MM/YYYY' wil be shown).
+   * Provide the placeholder text for the date picker.
    */
   placeholder?: string;
   /**
@@ -25,7 +26,20 @@ interface DatePickerProps {
   /**
    * Provide value for the date picker.
    */
-  value?: string;
+  value: string;
+  /**
+   * Proivde true to make date picker disable. By default false value is given.
+   */
+  disabled?: boolean;
+  /**
+   * Provide this value to disable the past. By default false value is given
+   */
+  disablePast?: boolean;
+  /**
+   * Indicates whether the date picker field has an error. If true, the date picker field will be displayed in an error state.
+   * By defalut false value is given
+   */
+  error?: boolean;
 }
 
 const DatePickers = (props: DatePickerProps) => {
@@ -33,8 +47,11 @@ const DatePickers = (props: DatePickerProps) => {
     label,
     isRequired = false,
     onChange,
-    placeholder = 'DD/MM/YYYY',
+    placeholder,
     value,
+    disabled = false,
+    disablePast = false,
+    error = false,
   } = props;
   const [open, setOpen] = useState(false);
   const CalenderIcon = (
@@ -61,17 +78,21 @@ const DatePickers = (props: DatePickerProps) => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <DatePicker
-        label={label + `${isRequired ? '*' : ''}`}
+        label={label}
         format="DD/MM/YYYY"
+        disablePast={disablePast}
         open={open}
         onClose={() => setOpen(false)}
         onChange={(value) => onChange(value)}
+        value={dayjs(value)}
         slotProps={{
           textField: {
             onClick: () => {
               setOpen(true);
             },
             placeholder: placeholder,
+            disabled: disabled,
+            required: isRequired,
             InputLabelProps: {
               style: {
                 ...theme.fontConfig.regular,
@@ -84,6 +105,7 @@ const DatePickers = (props: DatePickerProps) => {
                   color: `${open ? '#091E42' : '#BFC0C2'}`,
                   opacity: 1,
                   fontSize: '14px',
+                  display: 'block !important'
                 },
               },
               style: {
@@ -97,8 +119,13 @@ const DatePickers = (props: DatePickerProps) => {
             InputProps: {
               startAdornment: CalenderIcon,
               endAdornment: DonwIcon,
-              required: isRequired,
-              sx: { height: '44px', width: '319px', paddingLeft: '10px' },
+              placeholder:placeholder,
+              error: error,
+              sx: {
+                height: '44px',
+                width: '319px',
+                paddingLeft: '10px',
+              },
             },
           },
         }}

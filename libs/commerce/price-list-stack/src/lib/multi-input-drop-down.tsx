@@ -24,7 +24,10 @@ interface MultiInputDropDwonProps {
    * Value for dorp down
    */
   value: any;
-  setValue: (val: any) => void;
+  /**
+   * Callback function to be called on selcet of item from drop down list.
+   */
+  onSelectValue: (val: any) => void;
   /**
    * Placeholder text for the drop down
    */
@@ -52,7 +55,7 @@ const closeIcon = (
 );
 
 export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
-  const { title, options, placeholder, required, value, setValue } = props;
+  const { title, options, placeholder, required, value, onSelectValue } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -83,9 +86,11 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         clearIcon={null}
         onChange={(event, newValue) => {
           if (newValue.find((option) => option.all))
-            return setValue(value.length === options.length ? [] : options);
+            return onSelectValue(
+              value.length === options.length ? [] : options
+            );
 
-          setValue(newValue);
+          onSelectValue(newValue);
         }}
         getOptionLabel={(option: any) => option.name}
         filterOptions={(options: any, params: any) => {

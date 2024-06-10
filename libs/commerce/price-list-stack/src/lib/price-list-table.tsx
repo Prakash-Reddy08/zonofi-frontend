@@ -1,5 +1,15 @@
 import React, { useContext, useEffect } from 'react';
-import { ColumnKey, ColumnConfig, useLazyPriceListQuery, useAppSelector, getPrincipalWorkspaceDetails } from '@zonofi/seller-rtk-store';
+import {
+  ColumnKey,
+  ColumnConfig,
+  useLazyPriceListQuery,
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+  getAppliedFilters,
+  CriteriaEnum,
+  getSelectedFilterIds,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -22,63 +32,18 @@ export function PriceListTable(props: PriceListStackProps) {
   const [priceListReq, PriceListResonse] = useLazyPriceListQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  useEffect(()=>{
-    priceListReq({sellerWorkSpaceId:selectedPrincipal.sellerId})
-  },[priceListReq, selectedPrincipal.sellerId]);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  useEffect(()=>{
 
-  },[PriceListResonse])
-
-  console.log("🚀 ~ PriceListTable ~ PriceListResonse:", PriceListResonse)
-
-  // const data = [
-  //   {
-  //     code: 'PRJ001',
-  //     name: 'Website Redesign',
-  //     createdOn: '2024-01-15',
-  //     type: 'Development',
-  //     Criteria: 'Complete redesign of the company website',
-  //     status: 'ACTIVE',
-  //     noOfProducts: 5,
-  //   },
-  //   {
-  //     code: 'MK002',
-  //     name: 'Marketing Campaign Q3',
-  //     createdOn: '2024-02-10',
-  //     type: 'Marketing',
-  //     Criteria: 'CFA-Customer',
-  //     status: 'DRAFT',
-  //     noOfProducts: 8,
-  //   },
-  //   {
-  //     code: 'HR003',
-  //     name: 'Employee Onboarding',
-  //     createdOn: '2024-03-05',
-  //     type: 'Human Resources',
-  //     Criteria: 'Streamline the onboarding process for new hires',
-  //     status: 'EXPIRED',
-  //     noOfProducts: 2,
-  //   },
-  //   {
-  //     code: 'FN004',
-  //     name: 'Budget Review',
-  //     createdOn: '2024-01-25',
-  //     type: 'Finance',
-  //     Criteria: 'CFA-Customer',
-  //     status: 'Schedule',
-  //     noOfProducts: 1,
-  //   },
-  //   {
-  //     code: 'IT005',
-  //     name: 'Server Upgrade',
-  //     createdOn: '2024-04-12',
-  //     type: 'IT',
-  //     Criteria: 'Upgrade servers to improve performance',
-  //     status: 'ACTIVE',
-  //     noOfProducts: 3,
-  //   },
-  // ];
+  useEffect(() => {
+    priceListReq({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+      criteria: getSelectedIds(ListInputItemOptions.criteria),
+      customerIds: [],
+    });
+  }, [priceListReq, selectedPrincipal.sellerId, appliedFilters]);
 
   const EditAction = () => (
     <div
