@@ -34,7 +34,7 @@ export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
     useEffect(() => {
       setTimeout(() => {
         setLoading(false);
-      }, 2000);
+      }, 1000);
     }, []);
 
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {

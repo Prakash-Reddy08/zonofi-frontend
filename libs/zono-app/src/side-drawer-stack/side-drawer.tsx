@@ -78,18 +78,18 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
-    {
-      name: Strings.MY_TEAM,
-      icon: <SVGS.TeamDarkBlue />,
-      onPress: () => {},
-    },
+    // {
+    //   name: Strings.MY_TEAM,
+    //   icon: <SVGS.TeamDarkBlue />,
+    //   onPress: () => {},
+    // },
   ];
   const bottomItem = [
-    {
-      name: Strings.CONFIG_SETTINGS,
-      icon: <SVGS.SettingsGrey />,
-      onPress: () => {},
-    },
+    // {
+    //   name: Strings.CONFIG_SETTINGS,
+    //   icon: <SVGS.SettingsGrey />,
+    //   onPress: () => {},
+    // },
     {
       name: Strings.NOTIFICATION_SETTINGS,
       icon: <SVGS.BellGrey />,
@@ -136,7 +136,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       documentType: 'customer',
     });
   }, []);
-  
+
   return (
     <DrawerContentScrollView
       scrollEnabled={false}

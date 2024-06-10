@@ -128,7 +128,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           >
             {treeData.map((item, treeIndex) => (
               <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data, index) => (
+                {item.map((data: { purchasedValue: any }, index: number) => (
                   <View
                     style={[
                       globalStyles.pH16,
