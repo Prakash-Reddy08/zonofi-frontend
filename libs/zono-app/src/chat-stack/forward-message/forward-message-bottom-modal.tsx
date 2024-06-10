@@ -27,8 +27,8 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ForwardItem, ForwardThreadList } from './forward-thread-list';
-import {  ModalWrapper, SearchEmptyView } from '../../common';
-import {  ActivityIndicator } from 'react-native';
+import { ModalWrapper, SearchEmptyView } from '../../common';
+import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
 
@@ -230,15 +230,14 @@ export const ForwardMessageBottomModal = forwardRef(
               style={[globalStyles.mT20]}
             />
           );
-        }
-        else if (
+        } else if (
           !!searchTerm &&
           customersResponse.isSuccess &&
           isEmpty(customersResponse?.data?.customers)
         ) {
           return <SearchEmptyView />;
         }
-      } else if (!!searchTerm && list[0].data.length === 0) {
+      } else if (!!searchTerm && list[0]?.data?.length === 0) {
         return <SearchEmptyView />;
       }
 
