@@ -101,6 +101,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
     if (mode.invoices.length === 0) {
       sentPaymentRequestPayload = {
+        //@ts-ignore
         amount,
         inviteId: currentChannel?.customerId,
       };
@@ -115,6 +116,7 @@ export const ChatActionSendPaymentLink: React.FC<
       //@ts-ignore
       sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
+      //@ts-ignore
       amount,
       note,
     };
