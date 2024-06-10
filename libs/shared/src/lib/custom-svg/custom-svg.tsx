@@ -13,35 +13,37 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
   height,
   width,
 }) => {
+  if (!ZONOSVG) {
+    return null;
+  }
+
   const svgRef = useRef<SVGSVGElement>(null);
 
-  useEffect(() => {
-    const svgElement = svgRef.current;
-    if (svgElement) {
-      var box = svgElement.getAttribute('viewBox')!;
-      const viewBox = box.split(/\s+|,/);
-      const viewBoxWidth = viewBox[2];
-      const viewBoxHeight = viewBox[3];
-      if (width === undefined) {
-        svgElement.setAttribute('width', viewBoxWidth);
-      }
-      if (height === undefined) {
-        svgElement.setAttribute('height', viewBoxHeight);
-      }
+  const svgToRender = <ZONOSVG ref={svgRef} width={width} height={height} />;
+
+  const svgElement = svgRef.current;
+  if (svgElement) {
+    var box = svgElement.getAttribute('viewBox')!;
+    const viewBox = box.split(/\s+|,/);
+    const viewBoxWidth = viewBox[2];
+    const viewBoxHeight = viewBox[3];
+    if (width === undefined) {
+      svgElement.setAttribute('width', viewBoxWidth);
     }
-    if (svgElement && colors?.fill) {
-      const pathElements = svgElement.querySelectorAll('path');
-      if (!pathElements || pathElements?.length === 0) return;
+    if (height === undefined) {
+      svgElement.setAttribute('height', viewBoxHeight);
+    }
+  }
+  if (svgElement && colors?.fill) {
+    const pathElements = svgElement.querySelectorAll('path');
+    if (pathElements) {
       pathElements?.forEach((pathElement) => {
         if (colors?.fill) {
           pathElement.setAttribute('fill', colors?.fill);
         }
       });
     }
-  }, [colors?.fill]);
-
-  if (!ZONOSVG) {
-    return null;
   }
-  return <ZONOSVG ref={svgRef} width={width} height={height} />;
+
+  return svgToRender;
 };

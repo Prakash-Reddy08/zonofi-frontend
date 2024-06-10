@@ -81,13 +81,13 @@ export const OrdersChart: React.FC<{
           <div className="daily-sales-chart-preview">
             <img src={SVGS.DailyCartIcon} />
             <span
-              style={{ ...theme.fontConfig.semiBold, color: '#3D42DF' }}
+              style={{ ...theme.fontConfig.bold, color: '#3D42DF' }}
               className="daily-sales-chart-preview-count"
             >
               {fetchDailyOrdersResponse?.data?.orderCount}
             </span>
             <span
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
               className="daily-sales-chart-preview-count"
             >
               Orders

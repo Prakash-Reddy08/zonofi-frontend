@@ -79,13 +79,13 @@ export const InvoicesChart: React.FC<{
           <div className="daily-sales-chart-preview">
             <img src={SVGS.DailyInvoiceIcon} />
             <span
-              style={{ ...theme.fontConfig.semiBold, color: '#FF0000' }}
+              style={{ ...theme.fontConfig.bold, color: '#FF0000' }}
               className="daily-sales-chart-preview-count"
             >
               {fetchDailyInvoicesResponse?.data?.invoiceCount}
             </span>
             <span
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
               className="daily-sales-chart-preview-count"
             >
               Invoices

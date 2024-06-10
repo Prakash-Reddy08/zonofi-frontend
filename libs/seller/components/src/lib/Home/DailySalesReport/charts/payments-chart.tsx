@@ -80,13 +80,13 @@ export const PaymentsChart: React.FC<{
           <div className="daily-sales-chart-preview">
             <img src={SVGS.DailyPaymentIcon} />
             <span
-              style={{ ...theme.fontConfig.semiBold, color: '#00B69B' }}
+              style={{ ...theme.fontConfig.bold, color: '#00B69B' }}
               className="daily-sales-chart-preview-count"
             >
               {fetchDailyPaymentsResponse?.data?.paymentCount}
             </span>
             <span
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
               className="daily-sales-chart-preview-count"
             >
               Payments
