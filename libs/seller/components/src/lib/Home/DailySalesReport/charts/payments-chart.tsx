@@ -15,6 +15,7 @@ import {
 import { getChartDateLabel } from './helpers';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
+import { SVGS } from '../../../Assets';
 
 export const PaymentsChart: React.FC<{
   startDate: string;
@@ -77,14 +78,15 @@ export const PaymentsChart: React.FC<{
       ) : (
         <div className="daily-sales-chart">
           <div className="daily-sales-chart-preview">
+            <img src={SVGS.DailyPaymentIcon} />
             <span
-              style={{ ...theme.fontConfig.semiBold }}
+              style={{ ...theme.fontConfig.bold, color: '#00B69B' }}
               className="daily-sales-chart-preview-count"
             >
               {fetchDailyPaymentsResponse?.data?.paymentCount}
             </span>
             <span
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
               className="daily-sales-chart-preview-count"
             >
               Payments

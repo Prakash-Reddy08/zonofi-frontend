@@ -179,6 +179,10 @@ import ReportIcon2 from './pngs/report-icon-2.png';
 import ReportIcon3 from './pngs/report-icon-3.png';
 import ReportIcon4 from './pngs/report-icon-4.png';
 
+import DailyInvoiceIcon from './svgs/invoice.svg';
+import DailyPaymentIcon from './svgs/payment.svg';
+import DailyCartIcon from './svgs/cart.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -363,4 +367,7 @@ export const SVGS = {
   DiscountComponent,
   Hierarchy: Hierarchy,
   CheckboxskyBlue: CheckboxskyBlue,
+  DailyCartIcon,
+  DailyInvoiceIcon,
+  DailyPaymentIcon,
 };
