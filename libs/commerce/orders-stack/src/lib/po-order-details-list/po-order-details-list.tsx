@@ -43,12 +43,12 @@ export interface PoOrderDetailsListProps {
   poFileId: string;
   modeOfOrder?: string;
   onSave: (updatedLine: {
-    // orderId: string;
+    orderId?: string;
     qty: string;
     productVariantId: number;
     price?: number;
-    // orderLineId?: number;
-    // poFileLineId?: string;
+    orderLineId?: number;
+    poFileLineId?: string;
     discount?: number;
     discountType?: 'direct' | 'percent';
   }) => any;
