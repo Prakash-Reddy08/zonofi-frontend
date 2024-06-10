@@ -79,15 +79,6 @@ export const InvoiceDetailsScreen: React.FC<
             ]}
           >
             <InvoiceInfoCard item={invoiceDetailsRes.data} />
-            <HeaderWithSub
-              containerStyle={[
-                globalStyles.pH16,
-                globalStyles.pB16,
-                globalStyles.mTMinus30,
-              ]}
-              header={Strings.CO_NUMBER}
-              sub={invoiceDetailsRes.data?.docNumber}
-            />
             {isAccordionOpen && (
               <>
                 <Divider style={[globalStyles.divider]} />
