@@ -29,6 +29,7 @@ import { PoDetails } from './po-details-order-view';
 import { PoDetailsBottomSheetHeader } from '../common/po-details-bottom-sheet-header';
 import { CartScreenModalGroup } from '../bottom-navigation-stack';
 import { useNavigation } from '@react-navigation/native';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface CartScreenOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -129,7 +130,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   const getTotal = () => {
     let total = 0;
     selectedUploads?.map((i) => (total += i?.totalWithTax));
-    return total;
+    return getFormattedAmount(total);
   };
 
   return (

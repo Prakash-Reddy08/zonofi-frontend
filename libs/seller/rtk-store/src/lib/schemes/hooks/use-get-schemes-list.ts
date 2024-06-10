@@ -9,6 +9,7 @@ import {
 } from '../../filter';
 import moment from 'moment';
 import { getSelectedPrincipalAccount } from '../../user-preference';
+import { getSelectedFilterChip } from '../slice';
 
 interface useGetSchemesListProps {
   fetchSchemes: (
@@ -28,6 +29,7 @@ export const useGetSchemesList = ({
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedFilterChip = useAppSelector(getSelectedFilterChip);
   const selectedSortField = appliedFilters?.sortField;
   const pageSize = 20;
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
@@ -113,7 +115,11 @@ export const useGetSchemesList = ({
     )[0];
 
     const filterResult = {
-      status: selectedStatus,
+      status: selectedStatus
+        ? selectedStatus
+        : selectedFilterChip === 'All'
+        ? ''
+        : selectedFilterChip?.toUpperCase().replace(' ', '_'),
       promotionType: selectedSchemeType,
     };
 
@@ -152,7 +158,7 @@ export const useGetSchemesList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters]);
+  }, [appliedFilters, selectedFilterChip]);
 
   useEffect(() => {
     if (searchKey === '') {
@@ -160,7 +166,13 @@ export const useGetSchemesList = ({
     } else {
       getSearchedSchemes(searchKey);
     }
-  }, [pageNo, selectedSortField, searchKey, appliedFilters]);
+  }, [
+    pageNo,
+    selectedSortField,
+    searchKey,
+    appliedFilters,
+    selectedFilterChip,
+  ]);
 
   useEffect(() => {
     if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {

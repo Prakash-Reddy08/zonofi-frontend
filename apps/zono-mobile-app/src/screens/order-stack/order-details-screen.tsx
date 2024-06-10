@@ -209,7 +209,12 @@ export const OrderDetailsScreen: React.FC<
         </View>
 
         {response?.data?.lines?.map((item, index) => (
-          <View style={[globalStyles.pH12]}>
+          <View
+            style={[
+              globalStyles.pH12,
+              index === response?.data?.lines?.length - 1 && globalStyles.pB12,
+            ]}
+          >
             <OrderedProductsListItem
               navigateToProduct={() =>
                 item?.productVariant?.id &&

@@ -44,7 +44,7 @@ export const HomeCarousal: React.FC<HomeCarousalProps> = ({
   const baseOptions = {
     vertical: false,
     width: ACTUAL_WIDTH * 0.85,
-    height: ACTUAL_WIDTH / 2,
+    height: ACTUAL_WIDTH / 1.5,
   } as const;
 
   return (

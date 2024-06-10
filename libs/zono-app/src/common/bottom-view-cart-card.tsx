@@ -6,7 +6,7 @@ import Icon from 'react-native-easy-icon';
 
 interface CartProps {
   totalSkuCounts?: number;
-  totalOrderValue?: number;
+  totalOrderValue?: number | string;
   schemeSavings?: string;
   selectedCount?: number;
   gradientColors?: any;
@@ -111,7 +111,7 @@ export const ViewCart: React.FC<CartProps> = ({
                   globalStyles.ttHovesDemiBold16,
                 ]}
               >
-                {`₹${totalOrderValue}`}
+                {`${totalOrderValue}`}
               </Text>
               <Text
                 style={[

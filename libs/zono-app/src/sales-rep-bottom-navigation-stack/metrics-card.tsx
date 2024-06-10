@@ -90,14 +90,17 @@ export const MetricsCard: React.FC<Props> = ({ dateRange }) => {
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.borderWidth1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderColor: colors['lightTheme'].background,
+        },
       ]}
     >
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
         containerStyles={[globalStyles.pH6, globalStyles.pT3]}
       />
-
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
         {salesMatrics.map((data, index) => (
           <View key={index} style={globalStyles.gap4}>

@@ -86,7 +86,9 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const navigateToOrders = () => {
-      navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.ORDERS_SCREEN,
+      });
       hideCongratulationsCartModal();
     };
 
