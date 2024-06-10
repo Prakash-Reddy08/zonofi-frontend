@@ -1,5 +1,4 @@
 import {
-  ChannelMemberRole,
   dispatch,
   getAllChannels,
   getAllFolders,
@@ -38,20 +37,7 @@ import {
 } from '@zonofi/shared';
 import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-
-interface Item {
-  isFolder: boolean;
-  id: string;
-  name: string;
-  iconId?: string;
-  child?: Item[];
-  isRoot: boolean;
-  parentId?: string;
-  unReadMessagesCount?: number;
-  role?: ChannelMemberRole;
-  colorCode?: string;
-  shadeVariation?: string;
-}
+import { ChannelListItem } from '@zonofi/comms-helpers';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -65,8 +51,8 @@ interface PopupItem {
   onListItemMoveLeave?: () => void;
 }
 
-interface ChannelItemProps {
-  listItem: Item;
+export interface ChannelItemProps {
+  listItem: ChannelListItem;
   selectedFolderData: SelectedFolderType;
   rightClickPopoverOpen: boolean;
   selectedChannelData: SelectedChannelType;
@@ -85,6 +71,8 @@ interface ChannelItemProps {
   setSelectedMoveFolderId: (val: string) => void;
   setMoveFolderModalOpen: (val: boolean) => void;
   setMoveChannelModalOpen: (val: boolean) => void;
+  isWhatsapp?: boolean;
+  onWhatsappSync?: () => void;
 }
 
 export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
@@ -108,7 +96,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     setSelectedMoveFolderId,
     setMoveFolderModalOpen,
     setMoveChannelModalOpen,
+    isWhatsapp = false,
+    onWhatsappSync,
   } = props;
+  console.log(listItem, isWhatsapp, 'CHANNELITEM');
   const { theme } = React.useContext(ThemeContext);
 
   const currentChannelId = useAppSelector(getCurrentChannelId);
@@ -634,11 +625,14 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       <ListItemButton
         key={listItem.id}
         onClick={() => {
-          isChannel && onChannelPress(listItem.id);
-          setCollapseOpenState({
-            ...collapseOpenState,
-            [listItem.id]: !isFolderOpen,
-          });
+          if (isChannel && isWhatsapp && onWhatsappSync) onWhatsappSync();
+          else {
+            isChannel && onChannelPress(listItem.id);
+            setCollapseOpenState({
+              ...collapseOpenState,
+              [listItem.id]: !isFolderOpen,
+            });
+          }
         }}
         sx={itemStyle}
         onContextMenu={(e) => {
@@ -688,19 +682,19 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
               type="antdesign"
             />
           )}
-
-          {listItem?.isFolder && !isParentFolder ? (
-            <Icon name="folder" size={20} color={shadeColor} type="ionicon" />
-          ) : isParentFolder ? (
-            <Icon
-              name="megaphone"
-              size={20}
-              color={listItem.colorCode ? listItem.colorCode : '#5995C7'}
-              type="foundation"
-            />
-          ) : (
-            <Emoji unified={listItem.iconId || 'U+1F310'} size={16} />
-          )}
+          {listItem.icon ||
+            (listItem?.isFolder && !isParentFolder ? (
+              <Icon name="folder" size={20} color={shadeColor} type="ionicon" />
+            ) : isParentFolder ? (
+              <Icon
+                name="megaphone"
+                size={20}
+                color={listItem.colorCode ? listItem.colorCode : '#5995C7'}
+                type="foundation"
+              />
+            ) : (
+              <Emoji unified={listItem.iconId || 'U+1F310'} size={16} />
+            ))}
         </ListItemIcon>
         <ListItemText
           disableTypography={true}
@@ -715,7 +709,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   ...listItemTextStyleForChildFolder,
                   ...theme.fontConfig.semiBold,
                 }
-              : { ...listItemTextStyle, ...theme.fontConfig.regular }
+              : {
+                  ...listItemTextStyle,
+                  ...theme.fontConfig.regular,
+                }
           }
           className="comms-font-size-regular"
           primary={
@@ -766,8 +763,9 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   style={{ marginRight: 4 }}
                 />
               )}
-            {(currentChannelId === listItem.id ||
-              (listItem.isFolder && true)) &&
+            {!isWhatsapp &&
+              (currentChannelId === listItem.id ||
+                (listItem.isFolder && true)) &&
               (listItem.role === 'ADMIN' ||
                 (listItem.isFolder && isUserPermittedToCreateChannel)) && (
                 <Icon
@@ -822,18 +820,26 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           unmountOnExit
           sx={{ marginLeft: '16px' }}
         >
-          {' '}
           {childExists &&
             listItem?.child?.map((lci) => {
-              return <ChannelItem {...props} listItem={lci} key={lci.id} />;
+              return (
+                <ChannelItem
+                  {...props}
+                  listItem={lci}
+                  key={lci.id}
+                  isWhatsapp={lci.id.toLowerCase().includes('whatsapp')}
+                />
+              );
             })}
         </Collapse>
       )}
-      {isParentFolder &&
+      {!isWhatsapp &&
+        isParentFolder &&
         listItem.isFolder &&
         selectedFolderData.id === listItem.id &&
         PopoverRightClickForFolder()}
-      {!isParentFolder &&
+      {!isWhatsapp &&
+        !isParentFolder &&
         listItem.isFolder &&
         selectedFolderData.id === listItem.id &&
         PopoverRightClickForSubFolder()}
@@ -848,7 +854,6 @@ const listItemTextStyle: React.CSSProperties = {
   marginTop: 4,
   display: 'flex',
   alignItems: 'center',
-
   color: '#1D1D22',
 };
 

@@ -1,11 +1,8 @@
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+import { getQueryParams } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
-import {
-  OnGuestUserAuthenticated,
-  onSuccess,
-  useLazyGetCustomerInviteDetailsQuery,
-} from '@zonofi/zono-money-store';
+import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';
 import axios from 'axios';
 import React, { useEffect } from 'react';
 import {
@@ -23,15 +20,12 @@ export const InviteLoadingScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
   const token = searchParams.get('token');
-  const orderId = searchParams.get('poFileId');
+  const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
-
-  const [fetchInviteDetails, inviteDetailsResponse] =
-    useLazyGetCustomerInviteDetailsQuery();
 
   useEffect(() => {
     console.log('1st console log');

@@ -1,17 +1,20 @@
 import BottomSheet, {
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints
+  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
   getBottomTabBarHeight,
-  useAppSelector
+  getUserData,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { BlurBackground } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { Divider } from 'react-native-paper';
+import { InviteUserType } from '../types';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -42,35 +45,61 @@ export const MoreOptionBottomSheetModal = forwardRef(
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
     }, [backdrop]);
 
-    const MoreOptionsConfig = {
-      INVOICES: {
-        icon: SVGS.Invoices,
-        label: Strings.INVOICES,
-        onPress: () =>
+    const userData = useAppSelector(getUserData);
+    const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+    const moreOptions = [
+      {
+        key: ['sales'],
+        name: Strings.VIEW_PENDING_INVOICES,
+        icon: <SVGS.PlaceOrderLight />,
+        onPress: () => {
+          onBackDropClick();
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_SCREEN,
-          }),
-      },
-      MYACCOUNT: {
-        icon: SVGS.MyAccount,
-        label: Strings.MY_ACC,
-        onPress: () => {
-          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-            screen: ZONOAPPROUTES.ACCOUNT_SCREEN,
+            params: {
+              isPending: true,
+            },
           });
         },
       },
-      HELP: {
-        icon: SVGS.Help,
-        label: Strings.HELP,
+      {
+        key: ['distributor'],
+        name: Strings.VIEW_OFFERS_PROMOTIONS,
+        icon: <SVGS.OfferLight />,
         onPress: () => {
-          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-            screen: ZONOAPPROUTES.HELP_SCREEN,
-          });
+          onBackDropClick();
+          navigation.navigate(
+            ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+            {
+              screen: ZONOAPPROUTES.OFFERS_SCREEN,
+              params: {
+                isPending: true,
+              },
+            }
+          );
         },
       },
-    };
+      {
+        key: ['distributor'],
+        name: Strings.PLACE_ORDER,
+        icon: <SVGS.PlaceOrderLight />,
+        onPress: () => {
+          onBackDropClick();
+          navigation.navigate(
+            ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+            {
+              screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN,
+            }
+          );
+        },
+      },
+    ];
 
+    const filteredMoreOptions = moreOptions.filter((item) =>
+      isSalesRoleEnabled
+        ? item.key.includes('sales')
+        : item.key.includes('distributor')
+    );
     return (
       <BottomSheet
         ref={ref}
@@ -84,48 +113,54 @@ export const MoreOptionBottomSheetModal = forwardRef(
         backdropComponent={Blur}
         onClose={onBackDropClick}
         enablePanDownToClose
+        handleIndicatorStyle={{ width: 0 }}
+        backgroundStyle={{ backgroundColor: 'transparent' }}
       >
-        <BottomSheetView onLayout={handleContentLayout}>
-          <View style={[globalStyles.pB40, globalStyles.pT16]}>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                globalStyles.alignSelfCenter,
-                globalStyles.pB20,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.MORE_OPTIONS}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
-              {Object.values(MoreOptionsConfig).map((val) => (
-                <TouchableOpacity
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[{ marginBottom: 100, alignItems: 'center' }]}
+        >
+          <View
+            style={[
+              [
+                globalStyles.flex1,
+                globalStyles.flexColAlFlexStartJcCenter,
+                globalStyles.borderRd10,
+                globalStyles.mB30,
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                  width: ACTUAL_WIDTH * 0.7,
+                },
+              ],
+            ]}
+          >
+            {filteredMoreOptions.map((item, index) => (
+              <View key={index}>
+                <Pressable
                   style={[
-                    globalStyles.alignItemsCenter,
-                    globalStyles.justifyContentCenter,
+                    globalStyles.p18,
+                    globalStyles.flexRowAlCenterJcFlexStart,
                   ]}
-                  onPress={async () => {
-                    // @ts-ignore
-                    await ref?.current?.close();
-                    onBackDropClick();
-                    val.onPress();
-                  }}
+                  onPress={item.onPress}
                 >
-                  {<val.icon height={40} width={40} />}
-                  <Text
-                    style={[
-                      globalStyles.poppinMedium12,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                  >
-                    {val.label}
+                  {item.icon}
+                  <Text style={[styles.text, globalStyles.ttHovesMedium16]}>
+                    {item.name}
                   </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+                </Pressable>
+                <Divider style={globalStyles.divider} />
+              </View>
+            ))}
           </View>
         </BottomSheetView>
       </BottomSheet>
     );
   }
 );
+
+const styles = StyleSheet.create({
+  text: {
+    color: colors['lightTheme'].primaryTextBlack,
+    marginLeft: 10,
+  },
+});

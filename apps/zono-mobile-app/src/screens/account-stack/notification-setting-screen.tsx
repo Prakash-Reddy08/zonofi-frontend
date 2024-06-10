@@ -11,6 +11,7 @@ import {
 import React from 'react';
 import {
   NotificationPreferences,
+  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useLazyGetNotificationsQuery,
@@ -25,7 +26,7 @@ const NotificationSettingView: React.FC<
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const workspace = useAppSelector(getWorkspace);
   const onUpdateNotification = (notification: NotificationPreferences) => {
     updateNotifications({
       workspaceId,
@@ -84,6 +85,7 @@ const NotificationSettingView: React.FC<
               notificationsResponse.data?.NotificationPreferences ?? []
             }
             onUpdateNotification={onUpdateNotification}
+            isSeller={workspace.isSeller}
           />
         ))
       )}

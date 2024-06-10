@@ -256,7 +256,7 @@ export const OrdersScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </React.Fragment>

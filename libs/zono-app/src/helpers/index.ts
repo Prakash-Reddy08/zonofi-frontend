@@ -1,6 +1,5 @@
 export * from './format-strings';
 export * from './getCurrentFinancialYearDates';
-export * from './filter-functions';
 export * from './get-import-source';
 export * from './title-truncate';
 export * from './hash';
@@ -28,7 +27,7 @@ export * from './upload-to-s3';
 export * from './permissions';
 export * from './navigation-service';
 export * from './notifcation-services';
-export * from './get-config-value';
 export * from './get-formatted-date';
 export * from './date-helpers';
 export * from './get-document-type';
+export * from './check-object-data';

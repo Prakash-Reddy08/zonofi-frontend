@@ -1,0 +1,44 @@
+.revenue-metrics-root {
+  display: flex;
+  gap: 20px;
+
+  width: fit-content;
+}
+
+.revenue-metric-section-1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+
+  img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media screen and (max-width: 1366px) {
+  .revenue-metric-heading {
+    font-size: 16px !important;
+  }
+  .revenue-metric-sub-heading {
+    font-size: 9px !important;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .revenue-metric-heading {
+    font-size: 18px !important;
+  }
+  .revenue-metric-sub-heading {
+    font-size: 11px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .revenue-metric-heading {
+    font-size: 20px !important;
+  }
+  .revenue-metric-sub-heading {
+    font-size: 13px !important;
+  }
+}

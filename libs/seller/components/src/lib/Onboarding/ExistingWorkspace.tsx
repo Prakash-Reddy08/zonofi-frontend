@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import axios from 'axios';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 
 const API_ENDPOINT = getConfigValue('API_ENDPOINT');
 const height = Dimensions.get('window').height;

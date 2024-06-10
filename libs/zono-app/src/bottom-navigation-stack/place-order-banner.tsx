@@ -15,12 +15,12 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   useListOrdersMutation,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName, InviteUserType } from '../types';
 import moment from 'moment';
-import { getSelectedFilterIds } from '../helpers';
 import { useFocusEffect } from '@react-navigation/native';
 
 interface PlaceOrderBannerProps {

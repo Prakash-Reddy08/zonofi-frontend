@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DateRange } from '../types';
-import { getSelectedFilterIds, usePagination } from '../helpers';
+import { usePagination } from '../helpers';
 import {
   Invoice,
   getAppliedFilters,
@@ -10,6 +10,7 @@ import {
   useAppSelector,
   useGetInvoicesMutation,
   ListInputItemOptions,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';
@@ -107,7 +108,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
         config.paginatedLoading && <ActivityIndicator size={'large'} />
       }
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={globalStyles.pH12}
+      contentContainerStyle={{ ...globalStyles.pH12, ...globalStyles.pB20 }}
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}

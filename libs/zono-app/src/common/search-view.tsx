@@ -1,7 +1,4 @@
-import Animated, {
-  SlideInRight,
-  SlideOutLeft,
-} from 'react-native-reanimated';
+import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
@@ -94,7 +91,7 @@ export const SearchView = <T,>({
                 {Strings.X_RECORDS_FOUND.replace(
                   'X',
                   recordsFound?.toString()
-                ).replace('Y', recentSearchType.toLowerCase())}
+                ).replace('Y', recentSearchType.toUpperCase())}
               </Text>
               <Text
                 onPress={() => dispatch(updateSearchKey(''))}

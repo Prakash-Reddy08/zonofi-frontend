@@ -3,8 +3,11 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import {
+  ListInputItem,
+  StringInputItem,
   dispatch,
   getAppliedFilters,
+  isInitialSort,
   updateAppliedFilters,
   updateInitialSortField,
   updateListInputItem,
@@ -19,8 +22,7 @@ import {
   SortField,
   SortFilters,
 } from '../constants';
-import { AppName, ListInputItem, StringInputItem } from '../types';
-import { isInitialSort } from '../helpers';
+import { AppName } from '../types';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import UltimateConfig from 'react-native-ultimate-config';
 
@@ -118,6 +120,16 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
           listFilter={appliedFilters?.listInputItem as ListInputItem}
           openFilters={openFilters}
         />
+        <ListFilterChip
+          listFilter={
+            Object.fromEntries(
+              Object.entries(appliedFilters?.searchListInputItem || {}).map(
+                ([key, { listInputItem }]) => [key, listInputItem]
+              )
+            ) as ListInputItem
+          }
+          openFilters={openFilters}
+        />
       </ScrollView>
     </View>
   );
@@ -188,7 +200,7 @@ const ListFilterChip = (props: {
 
   if (listFilter) {
     const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
-      v?.some((s) => s.selected)
+      v?.some((s) => s.selected && s?.id !== 'all')
     );
 
     if (listFilterValues.length) {

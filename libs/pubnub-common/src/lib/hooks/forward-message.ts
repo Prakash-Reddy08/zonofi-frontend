@@ -21,8 +21,8 @@ const updateMessage = (
   channel?: string
 ) => {
   const env = { ...envelope };
-  const { message } = envelope;
-  if (message.media?.length) {
+  const { message } = envelope || {};
+  if (message?.media?.length) {
     const updatedMedia: Media[] = (env.message.media || [])?.map((x) => ({
       ...x,
       path: undefined,
@@ -49,9 +49,9 @@ const updateMessage = (
     data: env,
   } as MessagePayload;
   if (isUndefined(channel)) {
-    msg.template = message.template;
-    if (message.type === MessageType.FORWARD) {
-      msg.data = message.data;
+    msg.template = message?.template;
+    if (message?.type === MessageType.FORWARD) {
+      msg.data = message?.data;
     }
   }
   return msg;
@@ -63,11 +63,11 @@ export const useForwardMessage = (
   onClose: () => void,
   text?: string
 ) => {
-  const { channel } = envelope;
+  const { channel } = envelope || {};
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[channel];
   const user = getUserData(store.getState());
 
-  const { type: channelType } = currentChannel;
+  const { type: channelType } = currentChannel || {};
   const { publishMessage } = usePublishMessage();
   const message = updateMessage(envelope, user, text);
 

@@ -4,7 +4,7 @@ import {
   getToken,
   onMessage,
 } from 'firebase/messaging';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 

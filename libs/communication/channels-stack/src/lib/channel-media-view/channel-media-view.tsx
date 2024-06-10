@@ -35,6 +35,7 @@ export const ChannelMediaView: React.FC = () => {
         return [];
     }
   }, [response, selectedTab]);
+  
 
   const renderItem = useCallback(
     (media: SignedUrlResponse, index?: number) => {

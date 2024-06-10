@@ -11,6 +11,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { isOwnMessage } from '@zonofi/pubnub-common';
+import { startCase } from 'lodash';
 
 interface ReplyMessageViewProps {
   message: MessagePayload;
@@ -26,7 +27,7 @@ export const ReplyMessageView: React.FC<ReplyMessageViewProps> = ({
   const onCancelReplyMessage = () => {
     dispatch(updateReplyingToMessage());
   };
-  
+
   const isOwn = isOwnMessage(message.sId, currentChannel);
   const title = isOwn ? Strings.YOU : fName || '-';
   return (
@@ -61,7 +62,7 @@ export const ReplyMessageView: React.FC<ReplyMessageViewProps> = ({
             { color: colors['lightTheme'].darkGrey },
           ]}
         >
-          {textMessage || ''}
+          {textMessage || startCase(message?.type) || ''}
         </Text>
       </View>
       <TouchableOpacity onPress={onCancelReplyMessage}>

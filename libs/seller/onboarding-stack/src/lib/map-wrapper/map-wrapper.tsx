@@ -11,7 +11,6 @@ import {
   Button,
   colors,
   fontConfig,
-  getConfigValue,
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
@@ -21,6 +20,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
+import { getConfigValue } from '@zonofi/common';
 
 export interface MapWrapperProps {
   navigate: (id: string) => void;

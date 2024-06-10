@@ -185,7 +185,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 fromPODetails={true}
               />
             )}
-            {item?.skuCode?.length > 0 && (
+            {item?.skuCode?.length > 1 && (
               <TouchableOpacity
                 onPress={() =>
                   updateEditableData(

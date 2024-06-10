@@ -14,10 +14,11 @@ import React from 'react';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { colors, globalStyles } from '../styles';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../common';
 import Icon from 'react-native-easy-icon';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface CartPoDetailsCheckoutButtonProps {
   onPress: () => void;
@@ -52,7 +53,7 @@ export const CartPoDetailsCheckoutButton: React.FC<
           position: 'absolute',
           bottom: 0,
           width: ACTUAL_WIDTH,
-          height: ACTUAL_HEIGHT * 0.125,
+          height: ACTUAL_HEIGHT * 0.135,
         },
         globalStyles.alignSelfCenter,
         globalStyles.p12,
@@ -69,7 +70,7 @@ export const CartPoDetailsCheckoutButton: React.FC<
             position: 'absolute',
             bottom: 0,
             width: ACTUAL_WIDTH,
-            height: ACTUAL_HEIGHT * 0.11,
+            height: ACTUAL_HEIGHT * 0.12,
           },
           globalStyles.alignSelfCenter,
           globalStyles.p12,
@@ -91,7 +92,7 @@ export const CartPoDetailsCheckoutButton: React.FC<
               globalStyles.ttHovesDemiBold10,
               { color: colors['lightTheme'].black },
             ]}
-          >{`₹${total}  ·  `}</Text>
+          >{`${total ? getFormattedAmount(Number(total)) : '₹0'}  ·  `}</Text>
           <Text
             style={[
               { color: colors['lightTheme'].textFour },

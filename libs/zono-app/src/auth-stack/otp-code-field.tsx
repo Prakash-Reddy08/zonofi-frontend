@@ -53,8 +53,9 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       };
     } else {
       return {
-        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT,
-        inputValue: channel === 'mobile' ? inputValue.slice(3) : inputValue,
+        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT_VIA.replace('X', `${'SMS'}`),
+        inputValue:
+          channel === 'mobile' ? maskText(inputValue, channel) : inputValue,
       };
     }
   }, [mfaStatus, channel]);
@@ -322,7 +323,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   globalStyles.poppinRegular12,
                   {
                     color: colors['lightTheme'].grey,
-                    marginTop: -4,
+                    marginTop: 2,
                   },
                 ]}
                 timeToShow={['M', 'S']}
@@ -373,8 +374,8 @@ const maskText = (value: string, type: string) => {
     return maskedValue;
   } else {
     const tempVal = value.slice(3);
-    const maskedPart = '*'.repeat(tempVal.length - 4);
-    const maskedValue = tempVal.slice(0, 3) + maskedPart + tempVal.slice(-1);
+    const maskedPart = 'x'.repeat(tempVal.length - 4);
+    const maskedValue = tempVal.slice(0, 1) + maskedPart + tempVal.slice(-3);
     return maskedValue;
   }
 };

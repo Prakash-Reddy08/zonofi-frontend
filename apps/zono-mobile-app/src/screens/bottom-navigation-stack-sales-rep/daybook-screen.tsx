@@ -43,7 +43,7 @@ export const DayBookScreen: React.FC<
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
   });
 
   const [openDateRange, setOpenDateRange] = React.useState(false);
@@ -221,7 +221,7 @@ export const DayBookScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="save"
+        saveLabel="apply"
         label="Select Range"
       />
     </View>

@@ -4,7 +4,6 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { getSelectedFilterIds } from '../helpers';
 import { currencyFormat, getFormattedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
@@ -13,6 +12,7 @@ import {
   useAppSelector,
   getAppliedFilters,
   ListInputItemOptions,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';
@@ -66,9 +66,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subText={getFormattedString(summaryData?.creditLimit)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
-        containerStyles={{
-          minWidth: ACTUAL_WIDTH * 0.5,
-        }}
       />
       <IconInfoBox
         Icon={<SVGS.OpeningBalance />}
@@ -76,9 +73,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subText={getFormattedString(summaryData?.openingBalance)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
-        containerStyles={{
-          minWidth: ACTUAL_WIDTH * 0.5,
-        }}
       />
       <IconInfoBox
         Icon={<SVGS.TotalCredit />}
@@ -86,9 +80,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subText={getFormattedAmount(summaryData?.totalCredit)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
-        containerStyles={{
-          minWidth: ACTUAL_WIDTH * 0.5,
-        }}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
@@ -96,9 +87,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subText={getFormattedAmount(summaryData?.totalDebit)}
         subTextColor={colors['lightTheme'].cashyGreen}
         isLoading={summaryResponse?.isLoading}
-        containerStyles={{
-          minWidth: ACTUAL_WIDTH * 0.5,
-        }}
       />
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
@@ -110,9 +98,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subText={getFormattedString(summaryData?.outStandingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={summaryResponse?.isLoading}
-        containerStyles={{
-          minWidth: ACTUAL_WIDTH * 0.5,
-        }}
       />
     </ScrollView>
   );

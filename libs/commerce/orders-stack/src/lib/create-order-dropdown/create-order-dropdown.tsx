@@ -13,7 +13,6 @@ import {
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
@@ -204,6 +203,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   listItem: {

@@ -166,7 +166,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         onPress={onPressReplyMessage}
         style={[
           globalStyles.flexRow,
-          globalStyles.mV4,
+          globalStyles.mV8,
           globalStyles.mH12,
           globalStyles.gap4,
           showToolTip && globalStyles.shadowGrey90Effect,
@@ -191,7 +191,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               },
             ]}
           >
-            <Avatar title={fName} size={34} styles={[{ marginLeft: 0 }]} />
+            <Avatar
+              title={fName}
+              size={30}
+              styles={[{ marginLeft: 0 }]}
+              labelStyles={[globalStyles.ttHovesMedium12]}
+            />
           </View>
         )}
         {children}

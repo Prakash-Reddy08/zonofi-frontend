@@ -33,13 +33,14 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { getConfigValue } from '@zonofi/common';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -365,6 +366,8 @@ export const CfaScreen: React.FC = () => {
     cfaDetailsAPI(selectedCFAId);
   };
 
+    const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -412,7 +415,11 @@ export const CfaScreen: React.FC = () => {
             showSearchCard: showSearchCard,
             isLoading: SearchResponse?.isLoading,
           }}
-          extraJSXElements={isZonoDigital ? [<CreateCFADropdown />] : []}
+          extraJSXElements={
+            isZonoDigital && isUserPermittedToCreateCFAs
+              ? [<CreateCFADropdown />]
+              : []
+          }
         />
         <AppliedSmartFilterView />
       </View>
@@ -451,13 +458,15 @@ export const CfaScreen: React.FC = () => {
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-      <CfaAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getCfas={getData}
-        cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
-        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
-      />
+      {isOpenDrawer.open && (
+        <CfaAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getCfas={getData}
+          cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
+          getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
+        />
+      )}
     </LinearGradientCard>
   );
 };

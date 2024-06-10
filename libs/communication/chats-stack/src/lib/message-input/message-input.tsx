@@ -146,11 +146,18 @@ export const MessageInput: FC<MessageInputProps> = (
           alignItems: 'center',
         }}
       >
-        <MessageOptionsMenu handleFileChange={handleFileChange} />
+        <MessageOptionsMenu
+          handleFileChange={handleFileChange}
+          disabled={disabled}
+        />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <TextInput
             className="msg-input__textarea comms-font-size-regular"
-            placeholder="Type message..."
+            placeholder={
+              disabled
+                ? 'You can send only template messages'
+                : 'Type message...'
+            }
             onInputChange={handleInputChange}
             onEnterPress={sendMessage}
             initialText={text}

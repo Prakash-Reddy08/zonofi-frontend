@@ -10,6 +10,7 @@ import _ from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
 import { displayDateTime } from '@zonofi/pubnub-common';
+import { ForwardMessageView } from '../forward-message';
 
 export interface DataKeys {
   keyName: string;
@@ -28,6 +29,7 @@ interface ListMessageWrapperProps<T> {
   fname?: string;
   latestTimeToken: string;
   extraText?: string;
+  isForwarded?: boolean;
 }
 
 export const ListMessageWrapper = <T,>({
@@ -41,6 +43,7 @@ export const ListMessageWrapper = <T,>({
   fname,
   latestTimeToken,
   extraText,
+  isForwarded,
 }: ListMessageWrapperProps<T>) => {
   const displayData = Object.fromEntries(
     data.map((item) => [
@@ -66,15 +69,22 @@ export const ListMessageWrapper = <T,>({
         {
           paddingHorizontal: 0,
           paddingTop: 0,
-          width: ACTUAL_WIDTH * 0.8,
+          width: ACTUAL_WIDTH * 0.6,
         },
       ]}
     >
+      {isForwarded && (
+        <View style={[globalStyles.mL10, globalStyles.mT10]}>
+          <ForwardMessageView />
+        </View>
+      )}
       {!isOwn && fname && (
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
             globalStyles.borderRdTop16,
+            globalStyles.mL12,
+            globalStyles.mT8,
             { color: colors['lightTheme'].chat[part].headerName },
           ]}
         >
@@ -85,7 +95,8 @@ export const ListMessageWrapper = <T,>({
         style={[
           globalStyles.pH16,
           globalStyles.pV8,
-          isOwn && globalStyles.borderRdTop16,
+
+          globalStyles.borderRdTop16,
           { backgroundColor: colors['lightTheme'].chat[part].headerBg },
         ]}
       >
@@ -119,20 +130,19 @@ export const ListMessageWrapper = <T,>({
               {item[1].map(({ value, isTitle }, i) => (
                 <Text key={i}>
                   {isTitle ? (
-                    <TouchableOpacity onPress={() => onItemClick?.(item[0])}>
-                      <Text
-                        style={[
-                          styles.listItemTitle,
-                          globalStyles.ttHovesRegular16,
-                          globalStyles.lineHeight20,
-                          {
-                            letterSpacing: 0.16,
-                          },
-                        ]}
-                      >
-                        {value}
-                      </Text>
-                    </TouchableOpacity>
+                    <Text
+                      onPress={() => onItemClick?.(item[0])}
+                      style={[
+                        styles.listItemTitle,
+                        globalStyles.ttHovesRegular16,
+                        globalStyles.lineHeight20,
+                        {
+                          letterSpacing: 0.16,
+                        },
+                      ]}
+                    >
+                      {value}
+                    </Text>
                   ) : (
                     <Text
                       style={[
@@ -183,8 +193,7 @@ export const ListMessageWrapper = <T,>({
       <Text
         style={[
           globalStyles.ttHovesRegular14,
-          globalStyles.alignSelfFlexEnd,
-          globalStyles.mR16,
+          globalStyles.mL16,
           { color: colors['lightTheme'].chat[part].time },
         ]}
       >

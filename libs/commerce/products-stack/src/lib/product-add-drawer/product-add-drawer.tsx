@@ -421,6 +421,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       body: createBody,
     });
+   
     setProductDetails(detailsInitialState)
     setCategoriesList([])
   };
@@ -1113,7 +1114,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 };
               }
 
-              checkIsSelected(allCategories[each.id]);
+              each?.id && checkIsSelected(allCategories[each?.id]);
             }
           });
         }

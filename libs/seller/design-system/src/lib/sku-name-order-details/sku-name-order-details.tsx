@@ -19,6 +19,7 @@ import {
   OrderLine,
   POLines,
 } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {
@@ -59,7 +60,7 @@ export interface SkuNameOrderDetailsProps {
   promotionName: string;
   updateDiscount: (data: DiscountPayloadData) => void;
   isEdit: boolean;
-  discountDetails: DiscountDetails;
+  discountDetails: DiscountDetails | undefined;
 }
 
 export interface DiscountDetails {
@@ -87,6 +88,11 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   discountDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
+
+  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+    'order_write',
+    'sales_order_write',
+  ]);
 
   const { theme } = currentTheme;
   const productName = () => {
@@ -258,10 +264,12 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
 
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
-      <DiscountDetailsBelowSKU
-        handleApplyDiscount={handleApplyDiscount}
-        discountDetails={discountDetails}
-      />
+      {discountDetails && isUserAllowedToEditDiscount && (
+        <DiscountDetailsBelowSKU
+          handleApplyDiscount={handleApplyDiscount}
+          discountDetails={discountDetails}
+        />
+      )}
     </div>
   );
 };

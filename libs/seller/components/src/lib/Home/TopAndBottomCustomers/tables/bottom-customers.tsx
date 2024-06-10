@@ -1,61 +1,54 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   ColumnConfig,
-  ColumnKey,
-  CustomerByOrderValueRes,
   SortDirection,
-  getAllAssignedCustomers,
   getWorkspaceId,
   useAppSelector,
-  useGetCustomersByOrderValueMutation,
+  useBottomCustomersByOrderValueMutation,
+  CustomersByOrderValueResponse,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
 
-export const BottomCustomers: React.FC = () => {
+export const BottomCustomers: React.FC<{
+  startDate: string;
+  endDate: string;
+}> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
 
   const [customerByOrderValue, customerByOrderValueResponse] =
-    useGetCustomersByOrderValueMutation();
+    useBottomCustomersByOrderValueMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
-
-  const allAssignedCustomersIds = useMemo(
-    () => allAssignedCustomers.map((customer) => customer?.id),
-    [allAssignedCustomers]
-  );
-
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
       name: 'Customer',
+      isComponent: true,
     },
-    orders: {
-      name: 'Orders',
-    },
-    purchase: {
-      name: 'Purchase',
+    ordersValue: {
+      name: 'Order Value',
     },
   };
 
-  const getRowCellDataMap = (data: CustomerByOrderValueRes) => {
+  const getRowCellDataMap = (data: CustomersByOrderValueResponse[]) => {
     return data?.map((item) => {
       return {
-        customerName: item?.customerName,
-        orders: item?.ordersPlaced,
-        purchase: getCalculatedAmount(
-          String(Number(item?.purchasedValue) / 100)
+        customerName: (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ ...theme.fontConfig.regular }}>
+              {item?.customerName}
+            </span>
+            <span style={{ ...theme.fontConfig.regular, fontSize: 12 }}>
+              {item?.companyName}
+            </span>
+          </div>
+        ),
+        ordersValue: getCalculatedAmount(
+          String(Number(item?.totalValue) / 100)
         ),
       };
     });
@@ -65,15 +58,14 @@ export const BottomCustomers: React.FC = () => {
 
   useEffect(() => {
     customerByOrderValue({
-      customerIds: allAssignedCustomersIds,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format().toString(),
-      endDate: moment(dateRange.endDate).format().toString(),
-      sortBy: 'purchaseValue',
+      startDate: startDate,
+      endDate: endDate,
       sortDirection: SortDirection.ASCENDING,
-      limit: 10,
+      pageNo: 1,
+      pageSize: 10,
     });
-  }, [dateRange, allAssignedCustomersIds]);
+  }, [startDate, endDate]);
 
   return (
     <HomeCard title="Bottom Order Value Customers">

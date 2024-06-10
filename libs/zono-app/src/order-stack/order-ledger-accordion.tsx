@@ -36,26 +36,12 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
   const [more, setMore] = React.useState(true);
   const height = useSharedValue(0);
 
-  const importSource = getImportSource(source, FileTypeEnum.ORDER);
-
   return (
     <>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <OrderLedgerDetails legderData={legderData} />
       </AccordionT>
       <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mT10]}>
-        <View style={[globalStyles.flexRowAlCenter]}>
-          {UltimateConfig.APP === AppName.PHARMCONNECT && (
-            <Tag
-              backgroundColor={importSource.backgroundColor}
-              textColor={importSource.color}
-              text={importSource.text}
-              font={globalStyles.sfProMedium14}
-              containerStyle={[globalStyles.borderRd3]}
-            />
-          )}
-          <View style={[globalStyles.mL4]} />
-        </View>
         <AccordionTouchable
           animatedRef={animatedRef}
           height={height}

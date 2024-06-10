@@ -23,8 +23,9 @@ import {
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
-import { getSelectedFilterIds, usePagination, getDocType } from '../helpers';
+import { usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
@@ -172,6 +173,20 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
     }
   };
 
+  const filterApplied = React.useMemo(
+    () =>
+      appliedFilters?.listInputItem?.['Transaction Type']?.filter(
+        (i) => i?.selected
+      )?.length > 0,
+    [appliedFilters?.listInputItem]
+  );
+
+  useEffect(() => {
+    appliedFilters?.listInputItem?.['Transaction Type']?.filter(
+      (i) => i?.selected
+    )?.length > 0 && setSelectedInvoiceType({ key: 'All', value: 'all' });
+  }, [appliedFilters?.listInputItem]);
+
   return ledgerList?.length === 0 && config.loading ? (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <ActivityIndicator size={'large'} />
@@ -191,6 +206,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
           {invoiceTypes?.map((i) => (
             <View>
               <TouchableOpacity
+                disabled={filterApplied}
                 onPress={() => setSelectedInvoiceType(i)}
                 style={[
                   globalStyles.borderRd20,
@@ -208,6 +224,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
                       selectedType?.value === i?.value
                         ? colors['lightTheme'].black
                         : colors['lightTheme'].transparent,
+                    opacity: filterApplied ? 0.5 : 1,
                   },
                 ]}
               >

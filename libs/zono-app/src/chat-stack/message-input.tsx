@@ -4,6 +4,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Text,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +13,7 @@ import { useMessageInputCore } from '@zonofi/pubnub-common';
 import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ReplyMessageView } from './reply-message-view';
 import { isEmpty } from 'lodash';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -56,17 +58,37 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return hidden ? (
-    <View />
+    <View
+      style={[
+        globalStyles.pV20,
+        globalStyles.pH26,
+        globalStyles.mT5,
+        isReplyMessageExist && globalStyles.pT2,
+        globalStyles.shadowEffect,
+        globalStyles.flexRowAlCenterJcCenter,
+        {
+          backgroundColor: colors['lightTheme'].background,
+        },
+      ]}
+    >
+      <SVGS.SmallInfoIcon />
+      <Text style={[globalStyles.ttHovesMedium15]}>
+        {Strings.CLOSED_THREAD}
+      </Text>
+    </View>
   ) : (
     <View
       style={[
         globalStyles.pB16,
         globalStyles.pT16,
+        globalStyles.mT5,
         isReplyMessageExist && globalStyles.pT2,
         globalStyles.borderRdTop16,
         globalStyles.shadowEffect,
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor: disabled
+            ? colors['lightTheme'].background
+            : colors['lightTheme'].white,
         },
       ]}
     >
@@ -89,27 +111,32 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             globalStyles.pH16,
             globalStyles.borderRd8,
             {
-              backgroundColor: colors['lightTheme'].background,
+              backgroundColor: colors['lightTheme'].cloudedPearl,
             },
           ]}
         >
           <TextInput
-            placeholder="Type your message..."
+            placeholder={
+              disabled ? Strings.SEND_TEMPLATE_ONLY : Strings.TYPE_MSG
+            }
+            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
             style={[
               globalStyles.flex1,
+              globalStyles.ttHovesMedium16,
+              globalStyles.textAlignVerticalTop,
               {
-                backgroundColor: colors['lightTheme'].background,
+                backgroundColor: colors['lightTheme'].cloudedPearl,
+                maxHeight: ACTUAL_HEIGHT * 0.4,
+                color: colors['lightTheme'].primaryTextBlack,
               },
             ]}
             onChangeText={handleInputChange}
             value={text}
-            onKeyPress={(e) => {
-              if (e.nativeEvent.key === 'Enter') {
-                sendMessage();
-              }
-            }}
             keyboardType="default"
             returnKeyType="done"
+            multiline={true}
+            scrollEnabled={true}
+            editable={!disabled}
           />
           <TouchableOpacity
             disabled={loader || inputDisabled}

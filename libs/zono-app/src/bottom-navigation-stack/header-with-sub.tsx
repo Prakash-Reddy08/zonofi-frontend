@@ -57,11 +57,11 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
     >
       <Text
         style={[
-          headerFontStyle,
           {
             color: headerColor,
             textAlign: 'right',
           },
+          headerFontStyle,
         ]}
       >
         {header}

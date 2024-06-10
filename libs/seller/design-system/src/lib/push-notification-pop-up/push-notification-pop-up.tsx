@@ -1,25 +1,20 @@
 import React, { useContext } from 'react';
-import { Pressable } from 'react-native';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import {
   ALL_ROUTES,
-  Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  NotificationTypeEnum,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import 'react-toastify/dist/ReactToastify.css';
 import {
-  EntityEnum,
   getSelectedPrincipalAccount,
   useAppSelector,
   store,
   useGetLoggedInUserType,
-  dispatch,
-  updateCurrentChannel,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
 import { Z_SVGS } from '../assets';
@@ -55,7 +50,7 @@ export const triggerToast = ({
 }: triggerToastProps) => {
   const currentChannelId = store.getState().commsData.currentChannelId;
 
-  if (currentChannelId === channelId) {
+  if (currentChannelId && currentChannelId === channelId) {
     return;
   }
 
@@ -77,6 +72,8 @@ export const triggerToast = ({
           ? 'customer_thread'
           : notificationType === NotificationTypeEnum.REMINDER
           ? 'reminder'
+          : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
+          ? 'wapp_groups_synced'
           : 'transaction',
     }
   );
@@ -152,6 +149,8 @@ export const ToastContent: React.FC<any> = ({
           <img src={Z_SVGS.NotificationThreadIcon} />
         ) : notificationType === NotificationTypeEnum.REMINDER ? (
           <img src={Z_SVGS.NotificationZoeyIcon} />
+        ) : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED ? (
+          <img src={Z_SVGS.NotificationWAppSyncedIcon} />
         ) : (
           <img src={Z_SVGS.NotificationTransactionIcon} />
         )}

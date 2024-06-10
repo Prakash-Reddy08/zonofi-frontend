@@ -10,9 +10,7 @@ import {
   fontConfig,
   mobileNumberValidate,
   valueRequired,
-  SUPPORT_USER_ROUTES,
   SHARED_SVGS,
-  getConfigValue,
   Environment,
   ThemeContext,
 } from '@zonofi/shared';
@@ -25,6 +23,7 @@ import {
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -221,7 +220,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
-            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            src={
+              isPharmConnect ? SHARED_SVGS.brandLogo : SHARED_SVGS.ZotokCircle
+            }
             // @ts-ignore
             style={{ ...styles.svg, width: isPharmConnect ? '15vw' : '8vw' }}
             alt="logo"

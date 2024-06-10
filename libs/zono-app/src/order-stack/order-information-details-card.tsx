@@ -74,7 +74,12 @@ export const OrderInformationDetailsCard: React.FC<
             </View>
           </View>
           <View>
-            <Text style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
               {summary?.refOrderNumber || Strings.NOT_AVAILABLE}
             </Text>
             <Text
@@ -111,39 +116,7 @@ export const OrderInformationDetailsCard: React.FC<
             </View>
           </View>
         </View>
-
         <View>
-          {/* <HeaderWithSub
-            header={Strings.PO_NUMBER}
-            sub={!_.isEmpty(poFile) && poFile?.poNumber ? poFile.poNumber : '-'}
-            subFontStyle={globalStyles.poppinMedium16}
-          />
-          {poFile?.importSource !== ImportSourceEnum.MANUAL && (
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
-              onPress={() => {
-                navigation.navigate(ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN, {
-                  id: poFile?.id,
-                });
-              }}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {Strings.VIEW_PO_DETAILS}
-                <Icon
-                  name="right"
-                  type="antdesign"
-                  size={10}
-                  style={[globalStyles.mL2]}
-                  color={colors['lightTheme'].brandiesBlue}
-                />
-              </Text>
-            </TouchableOpacity>
-          )} */}
           <Tag
             backgroundColor={getOrderStyle(summary?.status).backgroundColor}
             textColor={getOrderStyle(summary?.status).text}

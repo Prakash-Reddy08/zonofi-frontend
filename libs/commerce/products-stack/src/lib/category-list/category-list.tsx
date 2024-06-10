@@ -13,10 +13,10 @@ import {
   updateListInputItem,
   updateAppliedFilters,
   ListInputItemOptions,
-  CategoryFilterItem,
-  addListInputItems,
   ColumnConfig,
   ColumnKey,
+  CategoryFilterItem,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -38,9 +38,7 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
-import {
-  CategoryObj,
-} from '../product-category-map/product-category-map';
+import { CategoryObj } from '../product-category-map/product-category-map';
 
 /* eslint-disable-next-line */
 
@@ -123,7 +121,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       })
     );
   }, []);
-
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
@@ -499,7 +496,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                           });
                         } else {
                           if (
-                            item?.item?.productCount &&
+                            item?.productCount &&
                             item?.productCount > 0
                           ) {
                             setToastMsg({
@@ -546,7 +543,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       </Hoverable>
     );
   };
-
 
   const loggedInUserType = useGetLoggedInUserType();
 

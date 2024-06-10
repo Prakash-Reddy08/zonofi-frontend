@@ -28,6 +28,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
+import { padStart } from 'lodash';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -43,12 +44,10 @@ export const InvoiceDetailsScreen: React.FC<
   };
   React.useEffect(() => {
     const invoiceId = route.params.id;
-    if (invoiceId) {
-      fetchInvoiceDetails({
-        inviteId: invoiceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
-      });
-    }
+    fetchInvoiceDetails({
+      inviteId: invoiceId,
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+    });
   }, [route.params.id, selectedPrincipal, workspaceId, fetchInvoiceDetails]);
 
   const invoicedProducts = React.useMemo(
@@ -63,95 +62,96 @@ export const InvoiceDetailsScreen: React.FC<
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
       />
-      {invoiceDetailsRes.isLoading ? (
-        <ActivityIndicator />
-      ) : (
-        <View
-          style={[
-            globalStyles.borderRd16,
-            globalStyles.m16,
-
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <InvoiceInfoCard item={invoiceDetailsRes.data} />
-          <HeaderWithSub
-            containerStyle={[
-              globalStyles.pH16,
-              globalStyles.pB16,
-              globalStyles.mTMinus30,
-            ]}
-            header={Strings.CO_NUMBER}
-            sub={invoiceDetailsRes.data?.docNumber}
-          />
-          {isAccordionOpen && (
-            <>
-              <Divider style={[globalStyles.divider]} />
-              <LRDetailsCard item={invoiceDetailsRes.data} />
-            </>
-          )}
-          <Divider style={[globalStyles.divider]} />
-          <TouchableOpacity
+      <ScrollView>
+        {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
+          <ActivityIndicator size={'large'} />
+        ) : (
+          <View
             style={[
-              globalStyles.flexRowAlCenterJcCenter,
-              globalStyles.gap8,
-              globalStyles.pH16,
-              globalStyles.pV16,
+              globalStyles.borderRd16,
+              globalStyles.m16,
+
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
             ]}
-            onPress={toggleAccordion}
           >
+            <InvoiceInfoCard item={invoiceDetailsRes.data} />
+            {isAccordionOpen && (
+              <>
+                <Divider style={[globalStyles.divider]} />
+                <LRDetailsCard item={invoiceDetailsRes.data} />
+              </>
+            )}
+            <Divider style={[globalStyles.divider]} />
+            <TouchableOpacity
+              style={[
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.gap8,
+                globalStyles.pH16,
+                globalStyles.pV16,
+              ]}
+              onPress={toggleAccordion}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+              </Text>
+              <Icon
+                name={isAccordionOpen ? 'up' : 'down'}
+                type="antdesign"
+                color={colors['lightTheme'].brandiesBlue}
+                size={16}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
+        <View style={[globalStyles.pH16]}>
+          {invoicedProducts.length > 0 && (
             <Text
               style={[
-                globalStyles.ttHovesDemiBold14,
-                { color: colors['lightTheme'].brandiesBlue },
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.pV12,
+                globalStyles.ttHovesDemiBold10,
+                { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
-              {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+              {Strings.X_PRODUCTS_INVOICED.replace(
+                'X',
+                String(
+                  invoiceDetailsRes.data?.lines.length !== 0
+                    ? padStart(
+                        invoiceDetailsRes.data?.lines?.length?.toString(),
+                        2,
+                        '0'
+                      )
+                    : 0
+                )
+              )}
             </Text>
-            <Icon
-              name={isAccordionOpen ? 'up' : 'down'}
-              type="antdesign"
-              color={colors['lightTheme'].brandiesBlue}
-              size={16}
+          )}
+          {invoicedProducts.map((item, index) => (
+            <OrderedProductsListItem
+              code={item.sku}
+              gstPercent={0}
+              index={index}
+              gstPrice={Number(item?.CGSTAmount)}
+              orderedAmt={Number(item?.lineTotalWithTax)}
+              invoicedAmt={Number(item?.lineTotalWithTax)}
+              name={item?.productTitle || '-'}
+              pts={Number(item.PTS)}
+              qty={item.orderedQuantity}
+              invoicedItems={item?.invoicedQuantity}
+              lineTax={String(item?.taxApplied)}
+              discountedLinePrice={String(item?.ptrDiscAmt || '0')}
+              linePrice={String(item?.listPrice)}
             />
-          </TouchableOpacity>
+          ))}
         </View>
-      )}
-      <ScrollView style={[globalStyles.pH16]}>
-        {invoicedProducts.length > 0 && (
-          <Text
-            style={[
-              globalStyles.letterSpaceOneAndtwoTenth,
-              globalStyles.pV12,
-              globalStyles.ttHovesDemiBold10,
-              { color: colors['lightTheme'].primaryTextBlack },
-            ]}
-          >
-            {Strings.X_PRODUCTS_INVOICED.replace(
-              'X',
-              String(invoiceDetailsRes.data?.lines.length || 0)
-            )}
-          </Text>
-        )}
-        {invoicedProducts.map((item, index) => (
-          <OrderedProductsListItem
-            code={item.sku}
-            gstPercent={0}
-            index={index}
-            gstPrice={Number(item?.CGSTAmount)}
-            orderedAmt={Number(item?.lineTotalWithTax)}
-            invoicedAmt={Number(item?.lineTotalWithTax)}
-            name={item?.productTitle || '-'}
-            pts={Number(item.PTS)}
-            qty={item.orderedQuantity}
-            invoicedItems={item?.invoicedQuantity}
-            lineTax={String(item?.taxApplied)}
-            discountedLinePrice={String(item?.ptrDiscAmt || '0')}
-            linePrice={String(item?.listPrice)}
-          />
-        ))}
       </ScrollView>
     </View>
   );

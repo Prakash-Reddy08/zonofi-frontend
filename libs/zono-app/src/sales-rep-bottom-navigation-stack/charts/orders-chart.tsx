@@ -130,23 +130,20 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   return (
     <View
       style={[
-        styles.container,
+        globalStyles.flex1,
+        globalStyles.mT18,
+        globalStyles.flexColAlCenterJcCenter,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.width100,
-          globalStyles.mV12,
-        ]}
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.width100]}
       >
         {headingData.map((data, index) => (
           <View key={index}>
             <Text
               style={[
                 globalStyles.ttHovesDemiBold24,
-                globalStyles.lineHeight24,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
@@ -171,7 +168,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ) : (
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
-          width={ACTUAL_WIDTH * 0.9}
+          width={ACTUAL_WIDTH * 0.92}
           height={ACTUAL_HEIGHT * 0.35}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
@@ -182,7 +179,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               axis: { stroke: colors['lightTheme'].background },
               tickLabels: {
                 ...globalStyles.ttHovesMedium12,
-                fill: styles.labels.color,
+                fill: colors['lightTheme'].textPrimaryGrey,
                 // angle: 45,
               },
             }}
@@ -197,7 +194,6 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               />
             }
           />
-
           <VictoryAxis
             dependentAxis
             tickFormat={(t) => `${t}`}
@@ -209,7 +205,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               axis: { stroke: 'transparent' },
               ticks: { stroke: 'transparent' },
               tickLabels: {
-                fill: styles.labels.color,
+                fill: colors['lightTheme'].textPrimaryGrey,
                 ...globalStyles.ttHovesMedium12,
               },
             }}
@@ -247,14 +243,3 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  labels: {
-    color: '#8590A2',
-  },
-});

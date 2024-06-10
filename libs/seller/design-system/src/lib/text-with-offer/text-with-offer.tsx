@@ -20,7 +20,7 @@ export interface TextWithOfferProps {
   promotionId: number;
   textOverflowLimit?: number;
   updateDiscount?: (data: DiscountPayloadData) => void;
-  discountDetails?: DiscountDetails;
+  discountDetails?: DiscountDetails | undefined;
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
@@ -40,6 +40,8 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
         discount: data.discount,
       });
   };
+
+  console.log(discountDetails, 'DISCOUNT DETAILS IN TEXT WITH OFFER');
 
   return (
     <View

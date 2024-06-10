@@ -6,7 +6,6 @@ import {
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
-  getConfigValue,
   Environment,
   CustomSvg,
   CustomPopUp,
@@ -59,10 +58,14 @@ import {
   ProductCategoryMap,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -134,14 +137,12 @@ export const ProductsScreen: React.FC = () => {
     location.state?.selectedTab ?? 0
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const [categoryActionType, setCategoryActionType] = useState('');
+  const [categoryActionType, setCategoryActionType] = useState<string>('');
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
-
-  // console.log('filterInputs', filterInputs,'------', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -370,7 +371,6 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    setSelectedIds([]);
     setSelectedRows([]);
   }, [pageNo]);
 
@@ -879,6 +879,10 @@ export const ProductsScreen: React.FC = () => {
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
+  
+  const isUserPermittedToCreateProducts = useGetIsUserPermitted([
+    'product_write',
+  ]);
 
   return (
     <>
@@ -962,7 +966,9 @@ export const ProductsScreen: React.FC = () => {
               }}
               iconViewColor={theme.table.linearGradient.primary}
               extraJSXElements={
-                isZonoDigital && userType === 'principal'
+                isZonoDigital &&
+                userType !== 'distributor' &&
+                isUserPermittedToCreateProducts
                   ? [createProductDropdown()]
                   : []
               }
@@ -977,6 +983,7 @@ export const ProductsScreen: React.FC = () => {
             zIndex: -1,
             flex: 1,
           }}
+          maxHeight={selectedIds?.length > 0 ? '81%' : '100%'}
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
@@ -1002,6 +1009,7 @@ export const ProductsScreen: React.FC = () => {
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
+                categoryActionType={categoryActionType}
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
                 onClickDisableEnable={onClickDisableEnable}

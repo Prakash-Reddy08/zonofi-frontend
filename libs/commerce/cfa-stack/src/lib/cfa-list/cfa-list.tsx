@@ -4,6 +4,9 @@ import {
   UpdateProps,
   ColumnConfig,
   ColumnKey,
+  useCreateCfaMutation,
+  useAppSelector,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -40,6 +43,8 @@ export const CfaList: React.FC<CfaListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [makeCFADefault, makeCFADefaultResponse] = useCreateCfaMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const CfaEditAction: React.FC<{ data: Location }> = ({ data }) => (
     <div
@@ -105,6 +110,52 @@ export const CfaList: React.FC<CfaListProps> = ({
               </TouchableOpacity>
             )}
           </Hoverable>
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  paddingLeft: 8,
+                  paddingVertical: 6,
+                  paddingRight: 12,
+                }}
+                onPress={() => {
+                  const updatedCfa = {
+                    id: data?.id,
+                    supplierName: data?.supplierName ?? '',
+                    fulfillmentLocationCode:
+                      data?.fulfillmentLocationCode ?? '',
+                    fulfillmentAddress: data?.fulfillmentAddress ?? '',
+                    GSTNumber: data?.GSTNumber ?? '',
+                    businessPan: data?.PAN ?? '',
+                    isDefault: data?.isDefault ? false : true,
+                    postalCode: data?.postalCode ?? '',
+                    stateCode: data?.state ?? '',
+                    country: 'IN',
+                    workspaceId: workspaceId ?? '',
+                    cityName: data?.city ?? '',
+                    phone: data?.phone ?? '',
+                  };
+                  makeCFADefault({
+                    workspaceId: workspaceId,
+                    body: updatedCfa,
+                  });
+                }}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  {data?.isDefault ? 'Remove as default' : 'Make as default'}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
         </View>
       </Popup>
     </div>
@@ -114,6 +165,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     return locations?.map((data: Location) => ({
       cfaName: {
         companyName: data.supplierName,
+        customStatus: data?.isDefault ? 'default' : undefined,
         isHyperLink: true,
         onClick: () => {
           onOpenDrawer({

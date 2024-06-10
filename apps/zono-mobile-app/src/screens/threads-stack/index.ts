@@ -2,3 +2,4 @@ export * from './threads-screen';
 export * from './conversation-screen';
 export * from './thread-details-screen';
 export * from './thread-search-screen';
+export * from './media-screen';

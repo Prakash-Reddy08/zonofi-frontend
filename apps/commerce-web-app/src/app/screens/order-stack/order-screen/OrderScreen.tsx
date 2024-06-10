@@ -37,7 +37,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import {
@@ -67,7 +66,6 @@ export const OrderScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions

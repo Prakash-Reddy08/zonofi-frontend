@@ -19,14 +19,8 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
   const filterInputs = getFilters(store.getState());
 
   const listInputItem = filterInputs.listInputItem as ListInputItem;
-  const searchInputItem = filterInputs.searchInputItem
-    ?.listInputItem as ListInputItem;
 
-  const dataToRender =
-    filterInputs.searchInputItem?.searchTerm !== '' &&
-    searchInputItem?.[listInputKey]?.length > 0
-      ? searchInputItem?.[listInputKey]
-      : listInputItem?.[listInputKey];
+  const dataToRender = listInputItem?.[listInputKey];
 
   const renderItem = React.useCallback(
     ({ item, index }) => {
@@ -52,7 +46,7 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.mT24,
+          globalStyles.mV16,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].textPrimary },
         ]}

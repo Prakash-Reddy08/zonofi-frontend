@@ -1,4 +1,10 @@
-import { StatusBar, Text, View, Animated as RNAnimated } from 'react-native';
+import {
+  StatusBar,
+  Text,
+  View,
+  Animated as RNAnimated,
+  ActivityIndicator,
+} from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -7,19 +13,20 @@ import {
   Strings,
   Toast,
   colors,
-  getSelectedFilterIds,
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
   ZONOAPPROUTES,
   TopHeader,
-  MoreOptionsPopup,
+  MoreOptionTootlip,
+  SVGS,
 } from '@zonofi/zono-app';
 import React, { useCallback } from 'react';
-import _ from 'lodash';
+import _, { padStart } from 'lodash';
 import {
   clearAppliedFilter,
   dispatch,
+  getSelectedFilterIds,
   getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -88,6 +95,24 @@ export const OrderDetailsScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
+  const moreOptionActionItems = [
+    {
+      text: Strings.ORDER_STATUS,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        handlePresentModalPress();
+      },
+      icon: <SVGS.OrderStatus />,
+    },
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        showInvoiceDownloadModal();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+  ];
 
   React.useEffect(() => {
     const selectedScheme = getSelectedFilterIds(
@@ -170,25 +195,39 @@ export const OrderDetailsScreen: React.FC<
         )}
         contentContainerStyle={{ paddingTop: headerHeight + 30 }}
       >
-        <OrderInformationDetailsCard
-          summary={response?.data}
-          navigation={navigation}
-        />
-        <View style={[globalStyles.mV16, globalStyles.mB2, globalStyles.pH16]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold10,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >{`${response?.data?.lines?.length ?? 0} ${
-            response?.data?.lines?.length < 2
-              ? Strings.PRODUCTS_ORDERED.replace('S', '')
-              : Strings.PRODUCTS_ORDERED
-          }`}</Text>
-        </View>
-
+        {response?.isLoading || response?.isUninitialized ? (
+          <ActivityIndicator size={'large'} />
+        ) : (
+          <OrderInformationDetailsCard
+            summary={response?.data}
+            navigation={navigation}
+          />
+        )}
+        {response?.data?.lines?.length && (
+          <View
+            style={[globalStyles.mV16, globalStyles.mB2, globalStyles.pH16]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >{`${
+              padStart(response?.data?.lines?.length?.toString(), 2, '0') ?? 0
+            } ${
+              response?.data?.lines?.length < 2
+                ? Strings.PRODUCTS_ORDERED.replace('S', '')
+                : Strings.PRODUCTS_ORDERED
+            }`}</Text>
+          </View>
+        )}
         {response?.data?.lines?.map((item, index) => (
-          <View style={[globalStyles.pH12]}>
+          <View
+            style={[
+              globalStyles.pH12,
+              index === response?.data?.lines?.length - 1 && globalStyles.pB12,
+            ]}
+          >
             <OrderedProductsListItem
               navigateToProduct={() =>
                 item?.productVariant?.id &&
@@ -241,21 +280,6 @@ export const OrderDetailsScreen: React.FC<
           }}
         />
       </View>
-      {moreOptionsOpen && (
-        <MoreOptionsPopup
-          screen="orderDetails"
-          onOrderStatusClick={handlePresentModalPress}
-          onDownloadClick={showInvoiceDownloadModal}
-          backDropStyles={{ backgroundColor: 'transparent' }}
-          handleClickBackdrop={() => setMoreOptionsOpen(!moreOptionsOpen)}
-          containerStyles={{
-            alignSelf: 'flex-end',
-            top: 60,
-            width: SCREEN_WIDTH * 0.5,
-            right: SCREEN_WIDTH * 0.03,
-          }}
-        />
-      )}
       <OrderDetailsModalGroup
         ref={orderDetailsModalGroupRef}
         variant="order"
@@ -292,6 +316,13 @@ export const OrderDetailsScreen: React.FC<
             linePrice={item?.linePrice}
           />
         )}
+      />
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
       <Toast />
     </React.Fragment>

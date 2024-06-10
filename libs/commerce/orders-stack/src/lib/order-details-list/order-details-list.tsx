@@ -3,12 +3,13 @@ import {
   AllInclusiveTable,
   colors,
   ThemeContext,
-  getConfigValue,
   Environment,
   LoadingSpinner,
   Theme,
   CustomSvg,
   SHARED_SVGS,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -51,16 +52,18 @@ export interface OrderDetailsListProps {
   setData: (value: LineData[]) => void;
   poFileId: string;
   onSave: (updatedLine: {
-    orderId: string;
+    orderId?: string;
     qty: string;
     productVariantId: number;
     price?: number;
     orderLineId?: number;
     poFileLineId?: string;
+    discount?: number;
+    discountType?: 'direct' | 'percent';
   }) => any;
   onDelete: (selectedLine: LineData) => any;
   isLoading: boolean;
-  editingLineId: string;
+  editingLineId: number;
   replacingLine: LineData;
   setReplacingLine: (val: LineData) => any;
 }
@@ -135,7 +138,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     'price'
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
     active: false,
@@ -366,7 +368,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
-
+      console.log(
+        response,
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.DRAFT,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ].includes(response?.data?.status),
+        'ORDER DETAILS LIST STATUS'
+      );
       return {
         sequence: {
           title:
@@ -396,6 +407,30 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         productTitle: (
           <TextWithOffer
+            discountDetails={
+              BeforeConfirmedOrderStatuses.includes(response?.data?.status)
+                ? {
+                    oldPrice: Number(item?.unitPrice) || 0,
+                    newPrice: Number(item?.discountedUnitPrice) || 0,
+                    quantity: item?.quantity || 0,
+                    discount: Number(item?.discount) || 0,
+                    lineDetails: item,
+                  }
+                : undefined
+            }
+            updateDiscount={({ discountType, discount }) => {
+              setReplacingLine(item);
+
+              onSave({
+                qty: item?.quantity?.toString() || '0',
+                productVariantId: item?.productVariant?.id || 0,
+                orderId: item?.orderId?.toString() || '',
+                // orderLineId: item?.id,
+                // poFileLineId: item?.poFileLineId,
+                discount,
+                discountType,
+              });
+            }}
             text={item?.productVariant?.translations[0]?.name ?? '-'}
             promotionId={
               item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -419,11 +454,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   productVariantId: item?.productVariant?.id,
                   price: val,
                   orderId: item?.orderId?.toString() || '',
-                  poFileLineId: item?.poFileLineId,
                 });
               }}
               key={index}
-              disabled={isLoading && editingLineId === item?.poFileLineId}
+              disabled={isLoading && editingLineId === item?.productVariant?.id}
               itemIndex={index}
               activeInput={activeRow === index && activeInputType === 'price'}
               activeInputType={'price'}
@@ -485,11 +519,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   qty: val?.toString(),
                   productVariantId: item?.productVariant?.id,
                   orderId: item?.orderId?.toString() || '',
-                  poFileLineId: item?.poFileLineId,
                 });
               }}
               key={index}
-              disabled={isLoading && editingLineId === item?.poFileLineId}
+              disabled={isLoading && editingLineId === item?.productVariant?.id}
               itemIndex={index}
               activeInput={
                 activeRow === index && activeInputType === 'quantity'
@@ -522,7 +555,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         actions:
-          isLoading && editingLineId === item?.poFileLineId ? (
+          isLoading && editingLineId === item?.productVariant?.id ? (
             <div style={{ paddingTop: 2 }}>
               <LoadingSpinner size={'small'} />
             </div>
@@ -535,45 +568,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 maxHeight: 30,
               }}
             >
-              {/* {renderConstance()}
-            {renderSuccess()} */}
-              {item?.poFileLineId && (
-                <ReplaceProduct
-                  currentLineData={orderLine}
-                  parentListData={getFilteredList(data)}
-                  poFileId={poFileId}
-                  updateEditableData={(
-                    actionType,
-                    productVariantId,
-                    updatedLineData,
-                    poFileLineId
-                  ) => {
-                    // onSave({
-                    //   qty: updatedLineData?.minOrderQty?.toString() || '0',
-                    //   productVariantId: updatedLineData?.productVariantId || 0,
-                    //   orderId: item?.orderId?.toString() || '',
-                    //   orderLineId: item?.id,
-                    //   poFileLineId: item?.poFileLineId,
-                    // });
-                  }}
-                  isMapped={
-                    item?.productVariant?.sku
-                      ? item?.productVariant?.sku?.length > 0
-                      : false
-                  }
-                  fromPODetails={true}
-                  openDropdown={
-                    replacingLine?.poFileLineId === item?.poFileLineId &&
-                    openReplaceDropdown
-                  }
-                  onCloseDropdown={() => setOpenReplaceDropdown(false)}
-                />
-              )}
-
               <div
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: orderItems.length === 1 ? 'not-allowed' : 'pointer',
+                }}
                 onClick={() => {
-                  onDelete(item);
+                  orderItems.length !== 1 && onDelete(item);
                 }}
               >
                 <CustomSvg
@@ -739,7 +739,8 @@ const InputField = ({
           display: 'flex',
           borderRadius: 4,
           borderWidth: 1,
-          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderColor:
+            activeInput && !disabled ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
           maxWidth: 80,

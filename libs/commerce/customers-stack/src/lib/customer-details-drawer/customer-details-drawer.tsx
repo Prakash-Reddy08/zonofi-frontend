@@ -12,12 +12,11 @@ import {
   ThemeContext,
   DrawerTab,
   TabNavigator,
-  getConfigValue,
   Environment,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Text, Modal } from 'react-native';
+import { View, Text, Modal } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
@@ -123,6 +122,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       setCustomerDetails({
         customerCode: data?.distributorCode,
         phoneNumber: data?.invite?.phone,
+        phoneNumber2: data?.invite?.phone2,
         telephone: data?.telephone,
         emailId: data?.email,
         gstNumber: data?.gstin,
@@ -293,6 +293,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   text: {

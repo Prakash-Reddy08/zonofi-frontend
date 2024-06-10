@@ -18,11 +18,11 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  getConfigValue,
   textInputValidate,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
+import { getConfigValue } from '@zonofi/common';
 
 interface RolesAndAccessProps {
   roleIds: string[];

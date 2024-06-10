@@ -2,6 +2,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  BeforeConfirmedOrderStatuses,
   LoadingSpinner,
   SHARED_SVGS,
   Theme,
@@ -13,7 +14,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import { useGetLoggedInUserType, ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  ColumnConfig,
+  OrderStatusEnum,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewOrderTableProps {
@@ -32,6 +37,7 @@ interface ViewOrderTableProps {
   setActiveRowInput: (val: number) => void;
   setActiveInputType: (val: 'price' | 'quantity') => void;
   keyboardHandler: (itemIndex: number, jumpToFooter: boolean, e: any) => any;
+  status: string;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -50,6 +56,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   setActiveRowInput,
   setActiveInputType,
   keyboardHandler,
+  status,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -106,6 +113,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   );
   //   setEditLineId(-1);
   // };
+  //@ts-ignore
+  console.log(
+    //@ts-ignore
+    BeforeConfirmedOrderStatuses.includes(status),
+    status,
+    'VIEW ORDER TABLE STATUS',
+    BeforeConfirmedOrderStatuses
+  );
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     const hasMoreThanOneItem = data.length > 1;
@@ -148,13 +163,18 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
-              discountDetails={{
-                oldPrice: item?.newPrice,
-                discount: item?.discount,
-                newPrice: item?.newPrice,
-                quantity: item?.quantity,
-                lineDetails: item,
-              }}
+              discountDetails={
+                //@ts-ignore
+                BeforeConfirmedOrderStatuses.includes(status)
+                  ? {
+                      oldPrice: item?.newPrice,
+                      discount: item?.discount,
+                      newPrice: item?.newPrice,
+                      quantity: item?.quantity,
+                      lineDetails: item,
+                    }
+                  : undefined
+              }
               promotionName={item?.promotionNames?.[0]}
               updateDiscount={({ discountType, discount }) => {
                 setEditLineId(
@@ -240,6 +260,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   activeInput={
                     activeRowInput === index && activeInputType === 'price'
                   }
+                  disabled={discount}
                   activeInputType={'price'}
                   setActiveInputType={setActiveInputType}
                   setActiveRowInput={setActiveRowInput}
@@ -447,6 +468,7 @@ const InputField = ({
   setActiveRowInput,
   setActiveInputType,
   isMappedLine,
+  disabled,
 }: {
   initialVal: number;
   prefix?: string;
@@ -459,6 +481,7 @@ const InputField = ({
   setActiveRowInput: (val: any) => any;
   setActiveInputType: (val: any) => any;
   isMappedLine: number | undefined;
+  disabled?: boolean;
 }) => {
   const [val, setVal] = useState(
     initialVal !== undefined ? initialVal?.toString() : 0
@@ -521,6 +544,7 @@ const InputField = ({
               setVal(e?.target.value);
             }
           }}
+          disabled={disabled}
           onKeyDown={(e) => {
             if (
               (e.shiftKey && e.code === 'Tab') ||

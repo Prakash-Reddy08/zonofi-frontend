@@ -5,13 +5,16 @@ import {
   SearchThreadsResponse,
   Thread,
   UpdateThreadStateResponse,
+  CreateCustomerThreadResonse,
+  CreateCustomerThreadRequest,
+  CreateThread,
 } from './model';
 import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   upsertChannel,
+  ChannelTypeEnum,
 } from '../channel';
-import { ChannelTypeEnum } from '../helpers';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -100,6 +103,53 @@ export const threadApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
+    createCustomerThread: builder.mutation<
+      CreateCustomerThreadResonse[],
+      CreateCustomerThreadRequest
+    >({
+      query(arg) {
+        return {
+          url: `customers/${arg.workspaceId}?doCreateCustomerThread=true`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
+    createThread: builder.mutation<Thread, CreateThread>({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/groupThread`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data: thread } = response;
+            const { id, channelName, channelType, customerId } = thread;
+            const type =
+              channelType === 'C'
+                ? ChannelTypeEnum.CUSTOMERTHREAD
+                : ChannelTypeEnum.GROUPTHREAD;
+            dispatch(
+              upsertChannel({
+                [id]: {
+                  ...thread,
+                  isActive: true,
+                  type,
+                  latestMessage: channelName,
+                  latestMessageTimeToken: Date.now() + '0000',
+                  customerId: customerId || undefined,
+                },
+              })
+            );
+            dispatch(updateThreadTabNavigationValue(type));
+            dispatch(updateCurrentChannel(id));
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
   }),
 });
 
@@ -107,4 +157,6 @@ export const {
   useCreateIssueThreadMutation,
   useLazySearchThreadsQuery,
   useUpdateThreadStateMutation,
+  useCreateCustomerThreadMutation,
+  useCreateThreadMutation,
 } = threadApi;

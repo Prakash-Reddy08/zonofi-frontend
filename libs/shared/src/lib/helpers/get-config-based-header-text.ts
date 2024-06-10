@@ -1,5 +1,5 @@
 import { Environment } from '../types';
-import { getConfigValue } from './get-config';
+import { getConfigValue } from '@zonofi/common';
 
 export const getConfigBasedHeaderText = (text: string) => {
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;

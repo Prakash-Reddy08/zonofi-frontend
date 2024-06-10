@@ -7,6 +7,7 @@ export interface CustomerFormDetails {
   name: string;
   code: string;
   mobile: string;
+  mobile2: string;
   email: string;
   pin: string;
   state: {
@@ -461,6 +462,7 @@ export interface CustomerSearchListRequest {
   includeWorkspaceMembers?: number;
   divisionIds?: string[];
   cfaIds?: string[];
+  onboardingStatus?: string;
 }
 
 export interface LedgerDate {
@@ -742,6 +744,7 @@ export interface CustomerSearchDivision {
 export interface Invite {
   id: string;
   phone: string;
+  phone2: string;
   inviteType: string;
   userType: string;
   senderUserId: string;
@@ -784,6 +787,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   customerCode: string;
   phoneNumber: string;
+  phoneNumber2: string;
   emailId: string;
   gstNumber: string;
   cstNumber: string;

@@ -49,7 +49,8 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
           <Text
             style={[
               globalStyles.ttHovesDemiBold10,
-              globalStyles.mT24,
+              globalStyles.mV16,
+              index !== 0 && globalStyles.mT24,
               globalStyles.letterSpaceOneAndtwoTenth,
               { color: colors['lightTheme'].textPrimary },
             ]}
@@ -63,6 +64,7 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
               onPressRadioButton(SortDirection.ASCENDING, filter);
             }}
             text={filter?.ascText}
+            containerStyles={[globalStyles.mT0]}
           />
           <RadioButtonItem
             key={SortDirection.DESCENDING}

@@ -5,7 +5,6 @@ import {
   HoverablePopUp,
   Strings,
   ThemeContext,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import {
@@ -18,6 +17,7 @@ import {
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
+import { getConfigValue } from '@zonofi/common';
 
 interface Props {
   showBorder?: boolean;
