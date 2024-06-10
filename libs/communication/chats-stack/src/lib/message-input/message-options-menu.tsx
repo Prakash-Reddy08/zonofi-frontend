@@ -74,7 +74,9 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     sendSchemes: {
       text: 'Send Schemes',
       image: <COMMS_SVGS.MsgScheme className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
+      onPress: () => {
+        // openActionDrawer(ChatActionType.SEND_SCHEMES)
+      },
     },
     sendInvoices: {
       text: 'Send Invoices',
@@ -84,7 +86,9 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     sendLedger: {
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
+      onPress: () => {
+        // openActionDrawer(ChatActionType.SEND_LEDGER)
+      },
     },
     sendPaymentRequest: {
       text: 'Send Payment Request',
@@ -127,6 +131,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     onClickOption();
   };
 
+
   return (
     <Popup
       open={iconClass?.length !== 0}
@@ -147,21 +152,44 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       closeOnDocumentClick={true}
     >
       <div className="options-menu" style={{ marginBottom: 8 }}>
-        {OPTIONS.map(({ image, onPress, text }, index) => (
-          <div
-            className="item"
-            onClick={() => closePopUpAndContinue(onPress)}
-            key={index}
-          >
-            {image}
-            <span
-              className="text comms-font-size-regular"
-              style={theme.fontConfig.regular}
+        {OPTIONS.map(({ image, onPress, text }, index) => {
+          const isOptionDisabled = ['Send Schemes', 'Send Ledger'].includes(
+            text
+          );
+
+          return (
+            <div
+              className="item"
+              onClick={() => closePopUpAndContinue(onPress)}
+              key={index}
+              style={
+                isOptionDisabled
+                  ? { cursor: 'not-allowed' }
+                  : {
+                      cursor: 'pointer',
+                    }
+              }
             >
-              {text}
-            </span>
-          </div>
-        ))}
+              {image}
+              <span
+                className={
+                  isOptionDisabled ? '' : 'text comms-font-size-regular'
+                }
+                style={
+                  ['Send Schemes', 'Send Ledger'].includes(text)
+                    ? {
+                        ...theme.fontConfig.regular,
+                        color: 'gray',
+                        fontSize: 14,
+                      }
+                    : { ...theme.fontConfig.regular }
+                }
+              >
+                {text}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </Popup>
   );
