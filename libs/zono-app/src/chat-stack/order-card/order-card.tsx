@@ -6,7 +6,11 @@ import {
   MessageType,
   OrderMessage,
   OrderStatusEnum,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspace,
+  updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -52,6 +56,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return getOrderCardVariant(order?.status || '');
   }, [order, type]);
 
+  const channel = useAppSelector(getCurrentChannel);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
@@ -63,9 +70,21 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     {}
   );
 
+  const onUpdateSelectedPrincipal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: customerId,
+        principalWorkspaceId: sId,
+        spaceName: channelName,
+      })
+    );
+  };
+
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'viewOrder': {
+        onUpdateSelectedPrincipal();
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: { id: order?.orderId },
@@ -73,6 +92,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         break;
       }
       case 'viewInvoice': {
+        onUpdateSelectedPrincipal();
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
           params: { id: invoice?.invoiceId },

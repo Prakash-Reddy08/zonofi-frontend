@@ -16,40 +16,18 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { camelCase, startCase } from 'lodash';
+import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-interface Props {}
+interface Props {
+  dateRange: DateRange;
+}
 
-export const SalesLeaderBoard: React.FC<Props> = () => {
+export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
-
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
 
   React.useEffect(() => {
     fetchSalesLeaderBoard({
@@ -74,17 +52,6 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
       >
         <SalesChartHeader
           headerText={Strings.SALES_LEADERBOARD}
-          isHideDatePicker={
-            salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading
-          }
-          datePicker={{
-            startDate: dateRange.startDate,
-            endDate: dateRange.endDate,
-            onOpenDatePicker,
-            openDateRange,
-            onConfirm,
-            onDismiss,
-          }}
           containerStyles={[globalStyles.pH6]}
         />
         <View

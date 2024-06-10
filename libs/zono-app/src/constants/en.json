@@ -210,6 +210,7 @@
   "X_SKUS": "X SKU’s",
   "ORDER_X": "Order: X",
   "STATUS_X": "Status: X",
+  "PURCHASE": "Purchase",
   "PURCHASE_ORDER_DETAILS": "Purchase Order Details",
   "SEARCH_SKU_PROD_TITLE": "Search by SKU and product title",
   "STATUS_HIST": "Status History",
@@ -602,8 +603,8 @@
   "ACCOUNT": "Account",
   "MY_TEAM": "My Team",
   "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement",
-  "ZONO_T_N_C_LINK": "https://www.zonoapp.com/terms-of-use.html",
-  "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
+  "ZONO_T_N_C_LINK": "https://www.zotok.ai/termsandconditions",
+  "ZONO_PRIV_N_POL_LINK": "https://www.zotok.ai/termsandconditions",
   "COMMING_SOON": "Coming Soon",
   "CHECKIN": "Check In",
   "YOU_SURE_CHECK_IN_X": "Are you sure want to check in at X",
@@ -739,5 +740,8 @@
   "NO_IMAGE_FOUND": "No Image Found",
   "NO_DOC_FOUND": "No Document Found",
   "NETWORK_ERROR": "TypeError: Network request failed",
-  "SORRY_NO": "Sorry, No results found"
+  "SORRY_NO": "Sorry, No results found",
+  "MEMBERS2": "Members",
+  "CHECKED_IN": "Checked In",
+  "COMPLETED_CHECKIN_TXT": "You have completed the check in at"
 }

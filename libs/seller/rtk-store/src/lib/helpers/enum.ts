@@ -2,6 +2,9 @@ export enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
   TRANSACTION = 'TRANSACTION',
   CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+  TEXT = 'TEXT',
+
+  WAPPGROUPSYNCED = 'WAPPGROUPSYNCED',
 }
 
 export enum FCButtonVariants {

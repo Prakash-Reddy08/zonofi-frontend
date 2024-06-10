@@ -3,6 +3,7 @@ import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
+  DateRange,
   FeedsModal,
   MetricsCard,
   SalesLeaderBoard,
@@ -23,10 +24,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
+import { DatePickerModal } from 'react-native-paper-dates';
+import moment from 'moment';
+import { en, registerTranslation } from 'react-native-paper-dates';
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
 > = ({ navigation, route }) => {
+  registerTranslation('en', en);
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
@@ -37,6 +41,28 @@ export const SalesRepHomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const [openDateRange, setOpenDateRange] = React.useState(false);
+  const [dateRange, setDateRange] = React.useState<DateRange>({
+    startDate: moment().subtract(7, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
+
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onOpenDatePicker = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, [setOpenDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
 
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const snapPoints = React.useMemo(() => ['60%'], []);
@@ -79,6 +105,8 @@ export const SalesRepHomeScreen: React.FC<
         onNavigateToFeeds={() => {
           handlePresentModalPress();
         }}
+        onCalendarClick={onOpenDatePicker}
+        showCalender={true}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -93,11 +121,19 @@ export const SalesRepHomeScreen: React.FC<
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
       >
-        <MetricsCard />
-        <SalesLeaderBoard />
-        <AllCustomersChartCard />
-        <CustomersByOrderValueCard key="top" chartType={'top'} />
-        <CustomersByOrderValueCard key="bottom" chartType={'bottom'} />
+        <MetricsCard dateRange={dateRange} />
+        <SalesLeaderBoard dateRange={dateRange} />
+        <AllCustomersChartCard dateRange={dateRange} />
+        <CustomersByOrderValueCard
+          key="top"
+          chartType={'top'}
+          dateRange={dateRange}
+        />
+        <CustomersByOrderValueCard
+          key="bottom"
+          chartType={'bottom'}
+          dateRange={dateRange}
+        />
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}
@@ -109,6 +145,17 @@ export const SalesRepHomeScreen: React.FC<
         snapPoints={snapPoints}
         workspaceName={getFormattedName(workspace?.spaceName || '')}
         onOkayPress={onOkayPress}
+      />
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        startDate={moment(dateRange.startDate).toDate()}
+        endDate={moment(dateRange.endDate).toDate()}
+        onConfirm={onConfirm}
+        saveLabel="apply"
+        label="Select Range"
       />
     </View>
   );

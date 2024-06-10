@@ -27,9 +27,10 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ForwardItem, ForwardThreadList } from './forward-thread-list';
-import { ModalWrapper } from '../../common';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { ModalWrapper, SearchEmptyView } from '../../common';
+import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
+import { isEmpty } from 'lodash';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -71,19 +72,21 @@ export const ForwardMessageBottomModal = forwardRef(
     }, [customerPageNo]);
 
     useEffect(() => {
-      if (debounceTimeoutRef.current) {
-        clearTimeout(debounceTimeoutRef.current);
-      }
-      debounceTimeoutRef.current = setTimeout(() => {
-        fetchCustomers({ workspaceId, searchKey: searchTerm });
-      }, 300); // Debouncing time of 400ms
-
-      return () => {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
         if (debounceTimeoutRef.current) {
           clearTimeout(debounceTimeoutRef.current);
         }
-      };
-    }, [searchTerm]);
+        debounceTimeoutRef.current = setTimeout(() => {
+          fetchCustomers({ workspaceId, searchKey: searchTerm });
+        }, 300); // Debouncing time of 300ms
+
+        return () => {
+          if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+          }
+        };
+      }
+    }, [searchTerm, channelType]);
 
     useEffect(() => {
       if (customersResponse.isSuccess && customersResponse.data) {
@@ -107,8 +110,8 @@ export const ForwardMessageBottomModal = forwardRef(
     }, [customersResponse]);
 
     const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
-      const customerData = searchTerm ? searchCustomerList : fullCustomerList;
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        const customerData = searchTerm ? searchCustomerList : fullCustomerList;
         return [
           {
             title: Strings.CUSTOMERS,
@@ -135,11 +138,18 @@ export const ForwardMessageBottomModal = forwardRef(
             id: id,
             name: channelName || '-',
           }));
-        return threads.length > 5
+
+        const filteredThreads = searchTerm
+          ? threads.filter(({ name }) =>
+              name.toLowerCase().includes(searchTerm.toLowerCase())
+            )
+          : threads;
+
+        return filteredThreads.length > 5
           ? [
               {
                 title: Strings.RECENT_THREADS,
-                data: threads.slice(0, 5).map((th, index) => ({
+                data: filteredThreads.slice(0, 5).map((th, index) => ({
                   ...th,
                   isFirst: index === 0,
                   isLast: index === 4,
@@ -147,20 +157,20 @@ export const ForwardMessageBottomModal = forwardRef(
               },
               {
                 title: Strings.OTHERS,
-                data: threads.slice(5).map((th, index) => ({
+                data: filteredThreads.slice(5).map((th, index) => ({
                   ...th,
                   isFirst: index === 0,
-                  isLast: index === threads.length - 6,
+                  isLast: index === filteredThreads.length - 6,
                 })),
               },
             ]
           : [
               {
                 title: Strings.THREADS,
-                data: threads.map((th, index) => ({
+                data: filteredThreads.map((th, index) => ({
                   ...th,
                   isFirst: index === 0,
-                  isLast: index === threads.length - 1,
+                  isLast: index === filteredThreads.length - 1,
                 })),
               },
             ];
@@ -210,6 +220,38 @@ export const ForwardMessageBottomModal = forwardRef(
       }
     };
 
+    const renderContent = () => {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        if (!!searchTerm && customersResponse.isLoading) {
+          return (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].secondaryTextBlack}
+              style={[globalStyles.mT20]}
+            />
+          );
+        } else if (
+          !!searchTerm &&
+          customersResponse.isSuccess &&
+          isEmpty(customersResponse?.data?.customers)
+        ) {
+          return <SearchEmptyView />;
+        }
+      } else if (!!searchTerm && list[0]?.data?.length === 0) {
+        return <SearchEmptyView />;
+      }
+
+      return (
+        <ForwardThreadList
+          selectedIds={selectedIds}
+          onItemPress={onItemPress}
+          showSpace={list.length - 1}
+          list={list}
+          onListEnd={handleListEnd}
+        />
+      );
+    };
+
     return (
       <ModalWrapper
         ref={ref}
@@ -227,43 +269,7 @@ export const ForwardMessageBottomModal = forwardRef(
           setSearchCustomerList([]);
         }}
         onBackdropPress={closeModal}
-        content={
-          !!searchTerm && searchCustomerList.length === 0 ? (
-            customersResponse.isLoading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].secondaryTextBlack}
-                style={[globalStyles.mT20]}
-              />
-            ) : (
-              <View
-                style={[
-                  globalStyles.flex1,
-                  globalStyles.alignItemsCenter,
-                  globalStyles.pT120,
-                  { backgroundColor: colors['lightTheme'].cloudedPearl },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold18,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {Strings.SORRY_NO}
-                </Text>
-              </View>
-            )
-          ) : (
-            <ForwardThreadList
-              selectedIds={selectedIds}
-              onItemPress={onItemPress}
-              showSpace={list.length - 1}
-              list={list}
-              onListEnd={handleListEnd}
-            />
-          )
-        }
+        content={renderContent()}
         onActionPress={onForwardMessage}
       />
     );

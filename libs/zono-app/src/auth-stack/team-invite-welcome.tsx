@@ -1,11 +1,11 @@
-import { TouchableOpacity, View, Text, Image } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetModalWrapper } from '../common';
-import { PNGS } from '../assets';
+import { SVGS } from '../assets';
 
 interface TeamInviteWelcomeModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -55,10 +55,7 @@ export const TeamInviteWelcomeModal = forwardRef(
                 {userName}
               </Text>
             </View>
-            <Image
-              style={[globalStyles.welcomeInviteImage]}
-              source={PNGS.TeamWelcome}
-            />
+            <SVGS.TeamWelcome />
             <Text
               style={[
                 globalStyles.ttHovesMedium17,

@@ -106,7 +106,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
-  >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
+  >(channel?.customers?.find((item) => item?.inviteId === channel?.customerId));
 
   const threadTypes = [
     ChannelTypeEnum.THREAD,
@@ -219,7 +219,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const customerObj = channel?.customers
     ? createContactDetailObj(
-        channel.customers,
+        channel?.customers,
         'companyName',
         'companyName',
         'name',
@@ -230,7 +230,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const teamMemberObj = channel?.teamMembers
     ? createContactDetailObj(
-        channel.teamMembers,
+        channel?.teamMembers,
         'employeeName',
         'employeeName',
         'role',
@@ -526,8 +526,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
                   Strings.DOT_SEPERATOR_M +
                   ' '
                 : ''
-            }${channel?.customers.length + channel?.teamMembers.length} ${
-              Strings.MEMBER
+            }${channel?.customers?.length + channel?.teamMembers?.length} ${
+              Strings.MEMBERS2
             }`}
           </Text>
         </View>

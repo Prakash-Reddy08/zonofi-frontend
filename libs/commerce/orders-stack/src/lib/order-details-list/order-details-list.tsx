@@ -52,7 +52,7 @@ export interface OrderDetailsListProps {
   setData: (value: LineData[]) => void;
   poFileId: string;
   onSave: (updatedLine: {
-    orderId: string;
+    orderId?: string;
     qty: string;
     productVariantId: number;
     price?: number;
@@ -424,9 +424,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               onSave({
                 qty: item?.quantity?.toString() || '0',
                 productVariantId: item?.productVariant?.id || 0,
-                orderId: item?.orderId?.toString() || '',
-                orderLineId: item?.id,
-                poFileLineId: item?.poFileLineId,
+                // orderId: item?.orderId?.toString() || '',
+                // orderLineId: item?.id,
+                // poFileLineId: item?.poFileLineId,
                 discount,
                 discountType,
               });

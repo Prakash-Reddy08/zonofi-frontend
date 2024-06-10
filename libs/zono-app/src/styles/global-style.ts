@@ -1472,5 +1472,5 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
+  blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.65)' },
 });

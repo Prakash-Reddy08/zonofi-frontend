@@ -218,6 +218,7 @@ import UnknownFile from './file-type/unknown_file.svg';
 import XlsFile from './file-type/xls_file.svg';
 import ZotokCircle from './ZotokCircle.svg';
 import ZotokCircleDarkGrey from './ZotokCircleDarkGrey.svg';
+import TeamWelcome from './teamWelcome.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -431,4 +432,5 @@ export const SVGS = {
   XlsFile: XlsFile,
   ZotokCircle: ZotokCircle,
   ZotokCircleDarkGrey: ZotokCircleDarkGrey,
+  TeamWelcome: TeamWelcome,
 };

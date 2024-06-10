@@ -162,7 +162,6 @@ export const AddCustomerThreadModal = React.forwardRef(
     );
 
     React.useEffect(() => {
-
       if (createCustomerThreadRes.isSuccess && createCustomerThreadRes.data) {
         dispatch(
           showToast({
@@ -193,7 +192,15 @@ export const AddCustomerThreadModal = React.forwardRef(
     }, [createCustomerThreadRes]);
 
     return (
-      <BottomSheetModalWrapper ref={ref} snapPoints={snapPoints}>
+      <BottomSheetModalWrapper
+        ref={ref}
+        snapPoints={snapPoints}
+        index={0}
+        hasBlur={false}
+        enablePanDownToClose={false}
+        containerStyle={[globalStyles.blurBackgroundStyle]}
+        onBackAction={() => true}
+      >
         <KeyboardAwareScrollView
           ref={scrollViewRef}
           keyboardShouldPersistTaps={'handled'}

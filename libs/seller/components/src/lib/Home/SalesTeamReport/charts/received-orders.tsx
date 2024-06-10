@@ -6,21 +6,17 @@ import {
   VictoryChart,
   VictoryGroup,
   VictoryLabel,
-  VictoryLegend,
   VictoryTooltip,
 } from 'victory';
 import {
   getUserData,
   useAppSelector,
-  useDailyOrdersReportMutation,
   useReceivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { getChartDateLabel } from './helpers';
-import { isEmpty } from 'lodash';
-import { ChartSkeleton, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const ReceivedOrdersChart: React.FC<{
   startDate: string;
@@ -72,7 +68,7 @@ export const ReceivedOrdersChart: React.FC<{
       startDate: startDate,
       endDate: endDate,
       sellerWorkspaceId: sellerWorkspaceId,
-      viewField: 'value',
+      viewField: 'count',
     });
   }, [startDate, endDate]);
 
@@ -117,7 +113,10 @@ export const ReceivedOrdersChart: React.FC<{
           />
           <VictoryAxis
             dependentAxis
-            tickFormat={(t) => `${getCalculatedAmount(t)}`}
+            tickFormat={(t: number) =>
+              // `${getCalculatedAmount((t / 100).toString())}`
+              t
+            }
             style={{
               grid: {
                 stroke: '#F4F5F7',
@@ -135,7 +134,7 @@ export const ReceivedOrdersChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="order_date_range"
-              y="cfaOrderValue"
+              y="cfaOrderCount"
               labelComponent={
                 <VictoryTooltip
                   cornerRadius={4}
@@ -148,7 +147,8 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `CFA: ${getFormattedAmount(datum?.cfaOrderValue)}`
+                // `CFA: ${getFormattedAmount(Number(datum?.cfaOrderValue) / 100)}`
+                `CFA: ${datum?.cfaOrderCount}`
               }
               barWidth={12}
               style={{
@@ -161,7 +161,7 @@ export const ReceivedOrdersChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="order_date_range"
-              y="customerOrderValue"
+              y="customerOrderCount"
               labelComponent={
                 <VictoryTooltip
                   cornerRadius={4}
@@ -174,7 +174,10 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `Customer: ${getFormattedAmount(datum?.customerOrderValue)}`
+                // `Customer: ${getFormattedAmount(
+                //   Number(datum?.customerOrderValue) / 100
+                // )}`
+                `Customer: ${datum?.customerOrderCount}`
               }
               barWidth={12}
               style={{
@@ -187,7 +190,7 @@ export const ReceivedOrdersChart: React.FC<{
             <VictoryBar
               data={chartData}
               x="order_date_range"
-              y="salesmenOrdersValue"
+              y="salesmenOrdersCount"
               labelComponent={
                 <VictoryTooltip
                   cornerRadius={4}
@@ -200,7 +203,10 @@ export const ReceivedOrdersChart: React.FC<{
                 />
               }
               labels={({ datum }) =>
-                `Salesmen: ${getFormattedAmount(datum?.salesmenOrdersValue)}`
+                // `Salesmen: ${getFormattedAmount(
+                //   Number(datum?.salesmenOrdersCount) / 100
+                // )}`
+                `Salesmen: ${datum?.salesmenOrdersCount}`
               }
               barWidth={12}
               style={{

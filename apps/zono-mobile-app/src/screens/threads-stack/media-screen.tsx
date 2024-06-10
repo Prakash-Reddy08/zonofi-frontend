@@ -4,6 +4,7 @@ import {
   DownloadItem,
   EmptyStateView,
   ImageZoomModal,
+  MediaList,
   SVGS,
   Strings,
   ThreadDetailItemProps,
@@ -22,7 +23,6 @@ import { StyleSheet } from 'react-native';
 import React from 'react';
 import { camelCase, startCase } from 'lodash';
 import { ImageType } from '@zonofi/pubnub-common';
-import { MediaList } from './media-list';
 import Icon from 'react-native-easy-icon';
 
 const getDocType = (type: string) => {
