@@ -1,4 +1,10 @@
-import { StatusBar, Text, View, Animated as RNAnimated } from 'react-native';
+import {
+  StatusBar,
+  Text,
+  View,
+  Animated as RNAnimated,
+  ActivityIndicator,
+} from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -189,25 +195,32 @@ export const OrderDetailsScreen: React.FC<
         )}
         contentContainerStyle={{ paddingTop: headerHeight + 30 }}
       >
-        <OrderInformationDetailsCard
-          summary={response?.data}
-          navigation={navigation}
-        />
-        <View style={[globalStyles.mV16, globalStyles.mB2, globalStyles.pH16]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold10,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >{`${
-            padStart(response?.data?.lines?.length?.toString(), 2, '0') ?? 0
-          } ${
-            response?.data?.lines?.length < 2
-              ? Strings.PRODUCTS_ORDERED.replace('S', '')
-              : Strings.PRODUCTS_ORDERED
-          }`}</Text>
-        </View>
-
+        {response?.isLoading || response?.isUninitialized ? (
+          <ActivityIndicator size={'large'} />
+        ) : (
+          <OrderInformationDetailsCard
+            summary={response?.data}
+            navigation={navigation}
+          />
+        )}
+        {response?.data?.lines?.length && (
+          <View
+            style={[globalStyles.mV16, globalStyles.mB2, globalStyles.pH16]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >{`${
+              padStart(response?.data?.lines?.length?.toString(), 2, '0') ?? 0
+            } ${
+              response?.data?.lines?.length < 2
+                ? Strings.PRODUCTS_ORDERED.replace('S', '')
+                : Strings.PRODUCTS_ORDERED
+            }`}</Text>
+          </View>
+        )}
         {response?.data?.lines?.map((item, index) => (
           <View
             style={[
