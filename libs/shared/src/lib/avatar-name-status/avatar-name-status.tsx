@@ -6,6 +6,7 @@ import { titleTruncate } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { View, Text, TouchableOpacity } from 'react-native';
+import _ from 'lodash';
 export interface AvatarNameStatusProps {
   companyName: string;
   profilePic: string;
@@ -16,6 +17,7 @@ export interface AvatarNameStatusProps {
   isHyperLink?: boolean;
   swapIcon?: boolean;
   rootStyle?: React.CSSProperties;
+  customStatus?: string;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {
@@ -216,6 +218,31 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           </div>
         )}
       </div>
+      {!_.isUndefined(props?.customStatus) && (
+        <div
+          style={{
+            backgroundColor: '#E4D9FF',
+            borderRadius: 4,
+            height: 18,
+            width: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 4,
+            marginTop: 3,
+          }}
+        >
+          <p
+            style={{
+              color: '#4600FF',
+              ...theme.fontConfig.regular,
+              fontSize: 12,
+            }}
+          >
+            {props.customStatus}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

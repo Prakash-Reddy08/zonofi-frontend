@@ -831,29 +831,29 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = [
-    {
-      icon: SHARED_SVGS.Order,
-      name: 'Order',
-      action: () => {
-        setSelectedTab(SelectedTabEnum.ORDERS);
-      },
-    },
-    {
-      icon: SHARED_SVGS.Invoice,
-      name: 'Invoices',
-      action: () => {
-        setSelectedTab(SelectedTabEnum.INVOICES);
-      },
-    },
-    {
-      icon: SHARED_SVGS.Payment,
-      name: 'Payments',
-      action: () => {
-        setSelectedTab(SelectedTabEnum.PAYMENTS);
-      },
-    },
-  ];
+  const topListItems = []
+    // {
+    //   icon: SHARED_SVGS.Order,
+    //   name: 'Order',
+    //   action: () => {
+    //     setSelectedTab(SelectedTabEnum.ORDERS);
+    //   },
+    // },
+    // {
+    //   icon: SHARED_SVGS.Invoice,
+    //   name: 'Invoices',
+    //   action: () => {
+    //     setSelectedTab(SelectedTabEnum.INVOICES);
+    //   },
+    // },
+    // {
+    //   icon: SHARED_SVGS.Payment,
+    //   name: 'Payments',
+    //   action: () => {
+    //     setSelectedTab(SelectedTabEnum.PAYMENTS);
+    //   },
+    // },
+  // ];
 
   const bottomListItems = [
     {
@@ -863,13 +863,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS);
       },
     },
-    {
-      icon: SHARED_SVGS.Star,
-      name: 'Stared Messages',
-      action: () => {
-        setSelectedTab(SelectedTabEnum.STARED_MESSAGES);
-      },
-    },
+    // {
+    //   icon: SHARED_SVGS.Star,
+    //   name: 'Stared Messages',
+    //   action: () => {
+    //     setSelectedTab(SelectedTabEnum.STARED_MESSAGES);
+    //   },
+    // },
   ];
 
   return (
