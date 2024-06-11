@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { createUUID } from '@zonofi/seller-utilities';
+import { CircularProgress } from '@mui/material';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -60,7 +61,11 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
     return (
       <Button
         variant={'plain'}
-        text={'Create Order'}
+        text={
+          postBotMessageAPIResponse?.isLoading ? 'Creating...' : 'Create Order'
+        }
+        isLoading={postBotMessageAPIResponse?.isLoading}
+        disabled={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
           const formData = new FormData();
 
