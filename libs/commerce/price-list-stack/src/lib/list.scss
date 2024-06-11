@@ -2,6 +2,7 @@
   border-radius: 4px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 14px 16px;
   background-color: #FFFFFF;
 }
@@ -26,9 +27,7 @@
 
 .center {
   display: flex;
-  flex: 1;
   align-items: center;
-  justify-content: center;
 }
 
 .criteria {
@@ -79,9 +78,11 @@
 
 .right-side {
   height: 56px;
+  width: 100%;
   display: flex;
   gap: 24px;
   align-items: center;
+  justify-content: end;
 }
 
 .upload-btn {

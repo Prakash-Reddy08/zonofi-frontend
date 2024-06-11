@@ -6,6 +6,7 @@ import Icon from 'react-native-easy-icon';
 interface BottomViewProps {
   onContinue: () => void;
   page: number;
+  bottomData: number;
   onUpload?: () => void;
 }
 
@@ -13,21 +14,24 @@ interface BottomViewProps {
  * Bottom view of the price list module
  */
 export const BottomView = (props: BottomViewProps) => {
-  const { onContinue, page, onUpload } = props;
+  const { onContinue, page, onUpload, bottomData } = props;
   const [showUploadFile, setShowUploadFile] = useState(false);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   return (
     <div className="footer">
-      <span
-        style={{
-          ...theme.fontConfig.semiBold,
-          color: '#414854',
-          fontSize: '14px',
-        }}
-      >
-        100 Products based on criteria
-      </span>
+      {page > 1 && (
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: '#414854',
+            fontSize: '14px',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {bottomData} Products based on criteria
+        </span>
+      )}
       <div className="right-side">
         {/* {page === 2 && (
           <div style={{ position: 'relative' }}>
@@ -141,6 +145,7 @@ export const BottomView = (props: BottomViewProps) => {
             justifyContent: 'center',
             borderRadius: 6,
             alignItems: 'center',
+            right: 0
           }}
           textStyle={{
             ...theme.fontConfig.regular,

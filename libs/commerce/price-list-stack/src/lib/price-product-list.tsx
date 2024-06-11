@@ -37,7 +37,13 @@ interface InputSet {
   isModified: boolean;
 }
 
-export const PriceProductList = () => {
+interface PriceProductListProps {
+  setAllProductNumber?: (val: number) => void;
+}
+
+export const PriceProductList = (props: PriceProductListProps) => {
+  const {setAllProductNumber} = props;
+  const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [allInputData, setAllInputData] = useState<InputSet[]>([
     {
@@ -81,7 +87,7 @@ export const PriceProductList = () => {
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           inputData.push({
-            id: index.toString(),
+            id: pvItems.productVariantId.toString(),
             pts: '',
             ptr: '',
             isModified: false,
@@ -100,7 +106,9 @@ export const PriceProductList = () => {
           };
         });
       setColumnData(data);
+      setTemp(data);
       setAllInputData(inputData);
+      setAllProductNumber && setAllProductNumber(productPriceListRes.data?.endRecord || 0);
     }
   }, [productPriceListRes]);
 
@@ -129,6 +137,7 @@ export const PriceProductList = () => {
         isEnable={modified}
         onChange={() => {
           setModified(!modified);
+          setTemp(modified ? columnData : modifiedData);
         }}
       />
       <span
@@ -164,29 +173,23 @@ export const PriceProductList = () => {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
-  const handleInputChange = (
-    index: number,
-    field: 'pts' | 'ptr',
-    value: string,
-    productItem: ColumnData
-  ) => {
-    const newData = [...allInputData];
-    newData[index][field] = value;
-    newData[index].isModified = true;
-    setAllInputData(newData);
-
-    const data = allInputData
-      .filter((item) => item.isModified)
-      .map((item) => ({ ...item, ...productItem }));
-    console.log('🚀 ~ PriceProductList ~ data:', data);
-    setModifiedData(data);
-    // productVariantId: id,
-    // pts: parseInt(item.pts),
-    // ptr: parseInt(item.ptr),
-  };
+  const handleInputChange = useCallback(
+    (
+      index: number,
+      field: 'pts' | 'ptr',
+      value: string,
+      productItem: ColumnData
+    ) => {
+      const newData = [...allInputData];
+      newData[index][field] = value;
+      newData[index].isModified = true;
+      setAllInputData(newData);
+    },
+    [allInputData]
+  );
 
   const getRowData = useCallback(() => {
-    return columnData.map((item: ColumnData, index) => ({
+    return temp.map((item: ColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       skuCode: {
@@ -243,7 +246,7 @@ export const PriceProductList = () => {
         />
       ),
     }));
-  }, [allInputData, columnData, handleInputChange]);
+  }, [allInputData, columnData, handleInputChange, temp]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);

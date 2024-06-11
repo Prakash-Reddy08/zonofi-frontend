@@ -79,7 +79,7 @@ const DatePickers = (props: DatePickerProps) => {
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <DatePicker
         label={label}
-        format="DD/MM/YYYY"
+        format="DD-MM-YYYY"
         disablePast={disablePast}
         open={open}
         onClose={() => setOpen(false)}

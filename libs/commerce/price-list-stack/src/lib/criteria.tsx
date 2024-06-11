@@ -50,7 +50,7 @@ const Criteria = () => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          {Strings.CRITERIA}
+          {Strings.CUSTOMERS}
         </span>
         <div className="head-subHead">
           <span

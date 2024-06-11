@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  PriceListFrom,
+  PriceListForm,
   PriceListUploadHeader,
   BottomView,
   PriceProductList,
@@ -11,6 +11,7 @@ import { dispatch, updateMultipleColumnsState } from '@zonofi/seller-rtk-store';
 
 export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
+  const [totalProduct, setTotalProduct] = useState(0);
 
   useEffect(() => {
     if (page === 2) {
@@ -46,9 +47,13 @@ export const PriceListUpload = () => {
   const getPage = () => {
     switch (page) {
       case 1:
-        return <PriceListFrom />;
+        return <PriceListForm />;
       case 2:
-        return <PriceProductList />;
+        return (
+          <PriceProductList
+            setAllProductNumber={(val) => setTotalProduct(val)}
+          />
+        );
       case 3:
         return <PriceListDetails />;
       default:
@@ -66,6 +71,7 @@ export const PriceListUpload = () => {
       <BottomView
         page={page}
         onContinue={() => page < 3 && setPage((prev) => prev + 1)}
+        bottomData={totalProduct}
       />
     </div>
   );

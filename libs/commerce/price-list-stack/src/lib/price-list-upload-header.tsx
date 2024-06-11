@@ -101,6 +101,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
           </div>
         </div>
       </div>
+      <div style={{width:'164px'}}></div>
     </div>
   );
 };

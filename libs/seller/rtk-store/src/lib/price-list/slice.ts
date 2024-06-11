@@ -56,6 +56,8 @@ export const priceListSlice = createSlice({
       state.formData.name = action.payload.name;
       state.formData.code = action.payload.code;
       state.formData.type = action.payload.type;
+      state.formData.startDate = action.payload.startDate;
+      state.formData.endDate = action.payload.endDate;
       state.formData.criteria = action.payload.criteria;
     },
     addPriceListItems(state, action: PayloadAction<PriceListItem[]>) {

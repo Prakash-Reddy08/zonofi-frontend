@@ -3,6 +3,7 @@ import './list.scss';
 import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
 import MultiInputDropDwon from './multi-input-drop-down';
 import DatePickers from './date-picker';
+import dayjs from 'dayjs';
 import {
   CriteriaEnum,
   dispatch,
@@ -19,6 +20,8 @@ import { Radio } from '@mui/material';
 interface FormDetails {
   name: string;
   code: string;
+  startDate: string;
+  endDate: string;
 }
 interface Option {
   name: string;
@@ -27,9 +30,9 @@ interface Option {
 
 const MaxInputName = 40;
 
-export const PriceListFrom = () => {
+export const PriceListForm = () => {
   const initialState: FormDetails = useMemo(() => {
-    return { name: '', code: '' };
+    return { name: '', code: '', startDate: '', endDate: '' };
   }, []);
   const [details, setDetails] = useState<FormDetails>(initialState);
   const [countName, setCountName] = useState(0);
@@ -39,8 +42,6 @@ export const PriceListFrom = () => {
   const [customerValue, setCustomerValue] = useState<Option[]>([]);
 
   //Date Configration
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
   const [dateSelcted, setDateSelected] = useState('activateToday');
 
   // DropDown options for CFA and Customer
@@ -144,21 +145,28 @@ export const PriceListFrom = () => {
   }, [cfaValue, customerValue]);
 
   useEffect(() => {
-    return () => {
-      dispatch(
-        updatePriceListFormData({
-          name: details.name,
-          code: details.code,
-          criteria: CriteriaEnum.CFA,
-          type: 'manual',
-          startDate: startDate || localDate,
-          endDate: endDate,
-        })
-      );
-    };
+    dispatch(
+      updatePriceListFormData({
+        name: details.name,
+        code: details.code,
+        criteria: CriteriaEnum.CFA,
+        type: 'manual',
+        startDate: details.startDate,
+        endDate: details.endDate,
+      })
+    );
   }, [details]);
 
-  const localDate = new Date().toLocaleDateString().toString();
+  const onDateChange = (name: string, val: string) => {
+    setDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: val,
+      };
+    });
+
+    console.log('Details', details);
+  };
 
   return (
     <div className="from-header">
@@ -292,12 +300,11 @@ export const PriceListFrom = () => {
           </div>
           <DatePickers
             label={'End Date'}
-            isRequired={true}
             disablePast={true}
-            value={endDate || localDate}
+            value={dayjs(details.endDate).format('DD-MM-YYYY')}
             disabled={dateSelcted !== 'activateToday'}
             onChange={(val) => {
-              setEndDate(moment(val).format('DD/MM/YYYY').toString());
+              onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
             }}
           />
         </div>
@@ -329,22 +336,22 @@ export const PriceListFrom = () => {
           <div style={{ display: 'flex', gap: '16px' }}>
             <DatePickers
               label={'Start Date'}
-              value={startDate}
+              value={dayjs(details.startDate).format('DD-MM-YYYY')}
               disablePast={true}
               placeholder="Select date"
               disabled={dateSelcted !== 'activateEndStart'}
               onChange={(val) =>
-                setStartDate(moment(val).format('DD/MM/YYYY').toString())
+                onDateChange('startDate', dayjs(val).format('DD-MM-YYYY'))
               }
             />
             <DatePickers
               label={'End Date'}
-              value={endDate}
+              value={dayjs(details.endDate).format('DD-MM-YYYY')}
               disablePast={true}
               disabled={dateSelcted !== 'activateEndStart'}
               placeholder="Select date"
               onChange={(val) => {
-                setEndDate(moment(val).format('DD/MM/YYYY').toString());
+                onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
               }}
             />
           </div>
@@ -354,4 +361,4 @@ export const PriceListFrom = () => {
   );
 };
 
-export default PriceListFrom;
+export default PriceListForm;

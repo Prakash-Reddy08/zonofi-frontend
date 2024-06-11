@@ -87,6 +87,17 @@ export const PriceList: React.FC = () => {
     setColumnOption(temp);
   };
 
+  useEffect(() => {
+    const customerColumn = columnConfig['customer'];
+    const cfaColumn = columnConfig['cfa'];
+
+    const temp = columnOptions;
+    temp[0].isVisible = customerColumn.isVisible;
+    temp[1].isVisible = cfaColumn.isVisible;
+
+    setColumnOption(temp);
+  }, []);
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
