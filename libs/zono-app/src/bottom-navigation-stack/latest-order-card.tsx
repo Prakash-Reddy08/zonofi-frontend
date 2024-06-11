@@ -26,7 +26,7 @@ import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -274,7 +274,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   : globalStyles.poppinMedium16
               }
               header={Strings.ORDER_AMOUNT}
-              sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+              sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
               alignContents="flex-start"
               isAmount={true}
             />
