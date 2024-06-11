@@ -11,11 +11,11 @@ import {
   updateIsInvite,
   useAppSelector,
   useLazyGetInviteGSTDetailsQuery,
-  useLazyGetInviteByTokenQuery,
   useSendOTPMutation,
   useAcceptPrincipalInviteMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
+  useLazyGetInviteByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
@@ -38,7 +38,7 @@ export type screens =
 
 export const OnboardingScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const token = searchParams.getAll('token')[0];
+  const inviteId = searchParams.getAll('inviteId')[0];
   const navigate = useNavigate();
 
   const [inviteDetails, setInviteDetails] = useState<CustomerInviteResponse>();
@@ -53,7 +53,7 @@ export const OnboardingScreen: React.FC = () => {
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
   const [sendOtpEmailLogin, sendOtpEmailLoginResponse] = useSendOTPMutation();
   const [fetchInviteDetails, inviteDetailsResponse] =
-    useLazyGetInviteByTokenQuery();
+  useLazyGetInviteByIdQuery();
   const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
     useLazyGetInviteGSTDetailsQuery();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
@@ -178,16 +178,16 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!isUndefined(token)) {
+    if (!isUndefined(inviteId)) {
       if (isAuthenticated) {
         dispatch(logOut());
       }
-      fetchInviteDetails(token);
-      dispatch(updateIsInvite(!isEmpty(token)));
+      fetchInviteDetails({inviteId});
+      dispatch(updateIsInvite(!isEmpty(inviteId)));
     } else {
       navigate('/login');
     }
-  }, [token, isAuthenticated]);
+  }, [inviteId, isAuthenticated]);
 
   useEffect(() => {
     if (!inviteDetailsResponse?.isLoading && inviteDetailsResponse?.data) {
