@@ -173,6 +173,7 @@ import OKeyIcon from './pngs/O.png';
 import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
+import {ReactComponent as PriceListIcon} from './svgs/price_list_icon.svg'
 
 import ReportIcon1 from './pngs/report-icon-1.png';
 import ReportIcon2 from './pngs/report-icon-2.png';
@@ -229,6 +230,7 @@ export const PNGS = {
 };
 
 export const SVGS = {
+  PriceListIcon: PriceListIcon,
   ArrowNavigate: ArrowNavigate,
   BackArrowLT: BackArrowLT,
   BackArrowDT: BackArrowDT,

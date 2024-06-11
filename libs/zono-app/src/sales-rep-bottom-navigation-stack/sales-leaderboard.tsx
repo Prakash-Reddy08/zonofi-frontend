@@ -59,7 +59,8 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
             salesLeaderBoardRes.data?.leaderboard?.length < 3
               ? globalStyles.flexRowAlCenterJcCenter
               : globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.gap36,
+            globalStyles.gap24,
+            globalStyles.pH26,
           ]}
         >
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (

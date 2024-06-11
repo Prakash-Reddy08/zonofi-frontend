@@ -1,0 +1,179 @@
+import {
+  FormHelperTextProps,
+  TextField,
+  TextFieldVariants,
+} from '@mui/material';
+import React, {
+  CSSProperties,
+  InputHTMLAttributes,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+
+export interface InputTextProps {
+  /**
+   * The label text displayed above the input field.
+   */
+  label?: string;
+  /**
+   * The current value of the input field.
+   * This should be controlled by the parent component.
+   */
+  value?: string;
+  /**
+   * Indicates whether the input field is required. If true, the field must be filled out before form submission. (By default value is false)
+   */
+  required?: boolean;
+  /**
+   * The variant/style of the input field. Possible values could include "outlined", "filled", "standard"
+   */
+  varient?: TextFieldVariants;
+  /**
+   * The default value of the input field.
+   * This value is used when the component is first rendered.
+   */
+  defaultValue?: string;
+  /**
+   * The name attribute of the input field. This is used to identify the input field.
+   */
+  name: string;
+  /**
+   * The placeholder text displayed inside the input field when it is empty.
+   */
+  placeholder?: string;
+  /**
+   * Indicates whether the input should be rendered as a select dropdown.
+   * If true, the component will render as a select element instead of an input.
+   */
+  isSelect?: boolean;
+  /**
+   * The helper text displayed below the input field.
+   * This can be used to provide additional information to the user.
+   */
+  helperText?: string;
+  /**
+   * An element to display at the start of the input field.
+   */
+  startAdornment?: React.JSX.Element;
+  /**
+   * An element to display at the end of the input field.
+   * Example: An icon or text.
+   */
+  endAdornment?: React.JSX.Element;
+  /**
+   * Indicates whether the input field has an error.
+   * If true, the input field will be displayed in an error state.
+   */
+  error?: boolean;
+  /**
+   * The text direction of the input field content.
+   * Possible values could be "ltr" (left-to-right) or "rtl" (right-to-left).
+   * By default left-to-right
+   */
+  textDirection?: 'ltr' | 'rtl';
+  /**
+   * Function to handle changes to the input field.
+   * This function is called with the event whenever the input value changes.
+   */
+  onChange: (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+  ) => void;
+  /**
+   * Props to customize the appearance and behavior of the helper text.
+   * Example: `{ color: 'primary' }`
+   */
+  helperTextProps?: FormHelperTextProps;
+  /**
+   * Props to customize the appearance of the Text field.
+   * By default width:100% and height= 44px is given`
+   */
+  textFeildStyleProps?: CSSProperties;
+  /**
+   * Additional HTML attributes to be spread onto the input element.
+   */
+  inputFieldProps?: InputHTMLAttributes<HTMLInputElement>;
+  /**
+   * Any additional elements or components to be rendered within this component.
+   * Example: Custom buttons or additional inputs.
+   */
+  children?: React.JSX.Element;
+  /**
+   * Key for the input text feild.
+   */
+  key?: number | string;
+  /**
+   * Ref for the input feild
+   */
+  ref?: any;
+}
+
+export const InputText = (props: InputTextProps) => {
+  const {
+    label,
+    value,
+    startAdornment,
+    name,
+    endAdornment,
+    placeholder,
+    onChange,
+    required = false,
+    varient = 'outlined',
+    defaultValue,
+    helperText = '',
+    helperTextProps,
+    children,
+    isSelect = false,
+    textDirection,
+    error = false,
+    textFeildStyleProps,
+    inputFieldProps,
+    key,
+    ref
+  } = props;
+
+  const [val, setVal] = useState('');
+
+  useEffect(() => {
+    setVal(value);
+  }, [value]);
+  const onInputChange = (e: any) => {
+    onChange(e);
+  };
+
+  return (
+    <TextField
+      label={label}
+      value={val}
+      key={key}
+      ref={ref}
+      defaultValue={defaultValue}
+      name={name}
+      error={error}
+      helperText={helperText}
+      placeholder={placeholder}
+      variant={varient}
+      onChange={(e) => setVal(e.target.value)}
+      onBlur={(e) => onInputChange(e)}
+      required={required}
+      style={{ width: '100%', height: '44px', ...textFeildStyleProps }}
+      FormHelperTextProps={helperTextProps}
+      InputLabelProps={{ style: { fontSize: '12px' } }}
+      InputProps={{
+        style: { height: '44px', paddingLeft: 0 },
+        startAdornment: startAdornment && startAdornment,
+        endAdornment: endAdornment && endAdornment,
+      }}
+      inputProps={{
+        style: { height: '20px', padding: '12px' },
+        dir: textDirection,
+        ...inputFieldProps,
+      }}
+      select={isSelect}
+    >
+      {children}
+    </TextField>
+  );
+};
+
+export default InputText;
