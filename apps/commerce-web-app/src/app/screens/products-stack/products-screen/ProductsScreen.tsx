@@ -39,6 +39,9 @@ import {
   getWorkspaceId,
   useGetLoggedInUserType,
   getFilters,
+  updateSearchKeyList,
+  updateSearchKey,
+  updateSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -879,10 +882,20 @@ export const ProductsScreen: React.FC = () => {
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
-  
+
   const isUserPermittedToCreateProducts = useGetIsUserPermitted([
     'product_write',
   ]);
+
+  // on component unmount
+  useEffect(() => {
+    return () => {
+      dispatch(updateSearchKeyList([]));
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchActiveScreen(''));
+    };
+  }, [selectedTab]);
 
   return (
     <>
