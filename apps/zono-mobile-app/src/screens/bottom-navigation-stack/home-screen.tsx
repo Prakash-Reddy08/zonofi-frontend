@@ -200,7 +200,7 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
-  const SubHeader = (
+  const SubHeader = selectedPrincipalAccount?.customerCode && (
     <View style={[globalStyles.flexRow]}>
       <Text
         style={[
@@ -243,7 +243,11 @@ export const HomeScreen: React.FC<
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
+        subHeaderText={
+          isSalesRoleEnabled
+            ? selectedAssignedCustomer?.physicalAddress?.address1
+            : SubHeader
+        }
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
@@ -258,16 +262,13 @@ export const HomeScreen: React.FC<
         }
       />
       <ScrollView>
-        <LinearGradient
-          colors={Object.values(
-            colors['lightTheme'].homeScreen.backgroundGradient
-          )}
+        <View
+          style={[{ backgroundColor: colors['lightTheme'].blueGray }]}
           onLayout={() => {
             if (!guidedTourComplete) {
               goToNth(2);
             }
           }}
-          locations={[0, 0.4]}
         >
           {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
@@ -447,7 +448,7 @@ export const HomeScreen: React.FC<
             type={CheckinModalType.HOME_SCREEN}
             ref={checkinBottomSheetModalRef}
           />
-        </LinearGradient>
+        </View>
       </ScrollView>
     </View>
   );

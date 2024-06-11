@@ -4,6 +4,20 @@ import {
   OtifDetailsRequest,
   OtifReceviedOrdersDetailResponse,
   OtifOrderFulfilmentDetailResponse,
+  DailyOrdersReportRequest,
+  DailyInvoicesReportRequest,
+  DailyPaymentsReportRequest,
+  DailyOrdersReportResponse,
+  DailyPaymentsReportResponse,
+  DailyInvoicesReportResponse,
+  CustomersByOrderValueResponse,
+  CustomersByOrderValueRequest,
+  ProductsByQuantitySoldRequest,
+  ProductsByQuantitySoldResponse,
+  ReceivedOrdersReportRequest,
+  RevenueReportRequest,
+  RevenueReportResponse,
+  ReceivedOrdersReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -13,7 +27,7 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
-        const {workspaceId, ...otherParams} = arg
+        const { workspaceId, ...otherParams } = arg;
         return {
           url: `dna-report/on-time-in-full/absolute-orders/${workspaceId}`,
           method: 'POST',
@@ -26,7 +40,7 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
-        const {workspaceId, ...otherParams} = arg
+        const { workspaceId, ...otherParams } = arg;
         return {
           url: `on-time-in-full/received-orders/${workspaceId}`,
           method: 'POST',
@@ -39,11 +53,120 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
-        const {workspaceId, ...otherParams} = arg
+        const { workspaceId, ...otherParams } = arg;
         return {
           url: `on-time-in-full/order-fulfilment/${workspaceId}`,
           method: 'POST',
           body: otherParams,
+        };
+      },
+    }),
+
+    revenueReport: builder.mutation<
+      RevenueReportResponse,
+      RevenueReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/revenue-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    receivedOrdersReport: builder.mutation<
+      ReceivedOrdersReportResponse[],
+      ReceivedOrdersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/received-orders',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    dailyOrdersReport: builder.mutation<
+      DailyOrdersReportResponse,
+      DailyOrdersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/orders-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    dailyPaymentsReport: builder.mutation<
+      DailyPaymentsReportResponse,
+      DailyPaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/daily-payments-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    dailyInvoicesReport: builder.mutation<
+      DailyInvoicesReportResponse,
+      DailyInvoicesReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/daily-invoice-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    topCustomersByOrderValue: builder.mutation<
+      CustomersByOrderValueResponse[],
+      CustomersByOrderValueRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    bottomCustomersByOrderValue: builder.mutation<
+      CustomersByOrderValueResponse[],
+      CustomersByOrderValueRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/customer-performance-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    topProductsByQuantitySold: builder.mutation<
+      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    bottomProductsByQuantitySold: builder.mutation<
+      ProductsByQuantitySoldResponse[],
+      ProductsByQuantitySoldRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/product-performance-report',
+          method: 'POST',
+          body: arg,
         };
       },
     }),
@@ -54,4 +177,13 @@ export const {
   useGenerateOtifAbsoluteOrdersReportMutation,
   useGenerateOtifRecivedOrdersReportMutation,
   useGenerateOtifOrderFulfilmentReportMutation,
+  useRevenueReportMutation,
+  useReceivedOrdersReportMutation,
+  useDailyOrdersReportMutation,
+  useDailyPaymentsReportMutation,
+  useDailyInvoicesReportMutation,
+  useTopCustomersByOrderValueMutation,
+  useBottomCustomersByOrderValueMutation,
+  useTopProductsByQuantitySoldMutation,
+  useBottomProductsByQuantitySoldMutation,
 } = reportsApi;

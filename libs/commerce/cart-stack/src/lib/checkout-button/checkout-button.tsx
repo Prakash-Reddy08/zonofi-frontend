@@ -1,4 +1,5 @@
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
+import { getConfigValue } from '@zonofi/common';
 import {
   getPrincipalWorkspaceDetails,
   useCheckoutOrdersMutation,
@@ -18,7 +19,6 @@ import {
   Strings,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';

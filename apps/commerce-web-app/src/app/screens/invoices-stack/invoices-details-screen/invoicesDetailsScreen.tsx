@@ -12,7 +12,6 @@ import {
   useAppSelector,
   getConfigByTableKey,
   useLazyGetInvoiceDetailsQuery,
-  useLazyGetCustomerInviteDetailsQuery,
   dispatch,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
@@ -32,8 +31,6 @@ export interface InvoiceDetailsProps {}
 export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('invoiceDetails'));
   const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
-  const [getInviteDetails, inviteResponse] =
-    useLazyGetCustomerInviteDetailsQuery();
   const [sortBy, setSortBy] = useState('invoiceDate');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -54,7 +51,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       workspaceId: selectedPrincipal.sellerId,
       inviteId: invoiceId,
     });
-    getInviteDetails({ inviteId });
   };
 
   const additionalColumns = Object.keys(columnConfig)
@@ -113,8 +109,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       />
       <InvoiceDetailsSummary
         invoiceDetails={response?.data}
-        paymentData={inviteResponse?.data}
-        isLoading={response?.isLoading || inviteResponse?.isLoading}
+        isLoading={response?.isLoading}
       />
       <LinearGradientCard
         cardStyle={{

@@ -2,6 +2,9 @@ export enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
   TRANSACTION = 'TRANSACTION',
   CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+  TEXT = 'TEXT',
+
+  WAPPGROUPSYNCED = 'WAPPGROUPSYNCED',
 }
 
 export enum FCButtonVariants {
@@ -577,16 +580,6 @@ export enum MultiToastType {
   ERROR = 'ERROR',
 }
 
-export enum ChannelTypeEnum {
-  APP = 'app',
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  THREAD = 'TH',
-  CUSTOMERTHREAD = 'CTH',
-  ISSUETHREAD = 'ITH',
-  ZOAI = 'zo.ai',
-}
-
 export enum ChatActionType {
   SEND_PRICES = 'Send Prices',
   SEND_SCHEMES = 'Send Schemes',
@@ -668,3 +661,14 @@ export type LoggedInUserType =
   | 'support'
   | 'super-admin'
   | 'sales';
+
+export enum WhatsAppSyncCustomerStatus {
+  NEW_USER = 'NOT_AVAILABLE',
+  NOT_IN_GROUP = 'AVAILABLE',
+  ALREADY_IN_GROUP = 'CHANNEL_MEMBER',
+}
+
+export enum WhatsAppSyncCustomerType {
+  TEAM = 'team',
+  CUSTOMER = 'customer',
+}

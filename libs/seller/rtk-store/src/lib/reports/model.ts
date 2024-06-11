@@ -15,7 +15,6 @@ export interface OtifAbsoluteOrdersDetailData {
   otif_absolute_orders_details: OtifAbsoluteOrdersDetail[];
 }
 
-
 export interface OtifRecivedOrdersDetail {
   order_date: string;
   order_week: number;
@@ -26,7 +25,7 @@ export interface OtifRecivedOrdersDetail {
 }
 
 export interface OtifReceivedOrdersDetailData {
-  groupby_flag: string
+  groupby_flag: string;
   otif_received_orders_details: OtifRecivedOrdersDetail[];
 }
 
@@ -68,11 +67,143 @@ interface OtifOrderFulfilmentDetail {
 }
 
 interface OtifOrderFulfilmentDetailData {
-  otif_order_fulfilment_details: OtifOrderFulfilmentDetail[]
+  otif_order_fulfilment_details: OtifOrderFulfilmentDetail[];
 }
 
 export interface OtifOrderFulfilmentDetailResponse {
   status: boolean;
   message: string;
   data: OtifOrderFulfilmentDetailData;
+}
+
+export interface DailyOrdersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface DailyOrdersReportResponse {
+  orderCount: number;
+  data: DailyOrdersReportData[];
+  percentageIncrease: number;
+}
+
+export interface DailyOrdersReportData {
+  order_date_range: string;
+  orderTotalValue: number;
+}
+
+export interface DailyPaymentsReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface DailyPaymentsReportResponse {
+  paymentCount: number;
+  data: DailyPaymentsReportData[];
+  percentageIncrease: any;
+}
+
+export interface DailyPaymentsReportData {
+  payment_date_range: string;
+  paymentCount: number;
+}
+
+export interface DailyInvoicesReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface DailyInvoicesReportResponse {
+  invoiceCount: number;
+  data: DailyInvoicesReportData[];
+  percentageIncrease: any;
+}
+
+export interface DailyInvoicesReportData {
+  invoice_date_range: string;
+  invoiceCount: number;
+}
+
+export interface CustomersByOrderValueRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sortDirection: string;
+}
+
+export interface CustomersByOrderValueResponse {
+  customerName: string;
+  totalValue: string;
+  companyName: string;
+}
+
+export interface ProductsByQuantitySoldRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  sortDirection: string;
+}
+
+export interface ProductsByQuantitySoldResponse {
+  sku: string;
+  asp: string;
+  sellerworkspaceid: string;
+  productname: string;
+  maximumprice: string;
+  minimumprice: string;
+  quantity: string;
+}
+
+export interface ReceivedOrdersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  viewField: string;
+}
+
+export interface ReceivedOrdersReportResponse {
+  order_date_range: string;
+  cfaOrderValue: number;
+  customerOrderValue: number;
+  salesmenOrdersValue: number;
+}
+
+export interface RevenueReportRequest {
+  sellerWorkspaceId: string;
+  revenueDate: string;
+}
+
+export interface RevenueReportResponse {
+  revenueFY: RevenueFy;
+  revenueCurrentMonth: RevenueCurrentMonth;
+  aovFY: AovFy;
+  aovCurrentMonth: AovCurrentMonth;
+  financialYear: string;
+}
+
+export interface RevenueFy {
+  totalValue: string;
+  percentIncrease: number;
+}
+
+export interface RevenueCurrentMonth {
+  totalValue: string;
+  percentIncrease: string;
+}
+
+export interface AovFy {
+  avgTotalValue: number;
+  percentIncrease: number;
+}
+
+export interface AovCurrentMonth {
+  avgOrderValue: string;
+  percentIncrease: number;
 }

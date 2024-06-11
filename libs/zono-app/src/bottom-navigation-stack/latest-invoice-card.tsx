@@ -51,6 +51,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
     <ThreeVerticalSectionsCard
       showShadow={true}
       isShowDefaultContainerStyle={false}
+      containerStyles={[globalStyles.borderRd16]}
       firstSection={
         <>
           <View
@@ -102,14 +103,21 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.mT12,
-              globalStyles.pH12,
+              globalStyles.pH18,
+              globalStyles.pV8,
+              globalStyles.pB18,
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <SVGS.LatestInvoice />
+              <View style={[globalStyles.mT4]}>
+                <SVGS.LatestInvoice />
+              </View>
               <View>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
                 >
                   {invoiceItem?.docNumber
                     ? invoiceItem?.docNumber
@@ -135,6 +143,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 globalStyles.pH8,
                 globalStyles.pV2,
                 globalStyles.borderRd4,
+                globalStyles.mB4,
                 {
                   color: invoiceStyle.text,
                   backgroundColor: invoiceItem?.status
@@ -162,8 +171,8 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH12,
-              globalStyles.pV12,
+              globalStyles.pH20,
+              globalStyles.pV18,
             ]}
           >
             <HeaderWithSub
@@ -212,12 +221,13 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                   : globalStyles.poppinMedium16
               }
               header={Strings.ORDER_NUMBER}
+              subContainerStyle={[globalStyles.flexWrap, { maxWidth: 90 }]}
               sub={
                 invoiceItem?.refOrderNumber?.length
                   ? invoiceItem?.refOrderNumber[0]
                   : '-'
               }
-              alignContents="flex-end"
+              alignContents="flex-start"
               isAmount={true}
             />
           </View>

@@ -9,7 +9,6 @@ import {
   SHARED_SVGS,
   TogglePopUp,
   Strings,
-  getConfigValue,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, Text, View } from 'react-native';
@@ -1061,6 +1060,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 export default ProductMappingList;
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   filters: {

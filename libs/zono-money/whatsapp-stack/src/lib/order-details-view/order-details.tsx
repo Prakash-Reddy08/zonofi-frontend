@@ -1,13 +1,13 @@
 import { Theme, ThemeContext, colors } from '@zonofi/shared';
-import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import './order-details.scss';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderData } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsProps {
-  orderData: PoOrderDetailsResponse;
+  orderData: OrderData;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
@@ -26,7 +26,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
               Order Number
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {orderData?.refOrderNumber || '-'}
+              {orderData?.orderNumber || '-'}
             </div>
           </div>
           <div className="item">
@@ -34,7 +34,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
               Created On
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {moment(orderData?.uploadedDate).format('D MMM YYYY, hh:mm A')}
+              {moment(orderData?.createdDate).format('D MMM YYYY, hh:mm A')}
             </div>
           </div>
         </div>

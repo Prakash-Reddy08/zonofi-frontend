@@ -1,6 +1,8 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  ChannelCustomer,
+  ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
   POLineData,
@@ -135,11 +137,6 @@ export interface PrincipalsModalListDetails {
   type: string;
 }
 
-export interface WorkspaceProfile {
-  url: string | undefined;
-  workspaceId: string;
-}
-
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
@@ -186,9 +183,27 @@ export interface DatePickerState {
 export interface ConversationModalRef {
   onDeleteMessage: () => void;
   onForwardMessage: () => void;
+  onZoomImage: (url: string) => void;
 }
 
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+}
+
+export interface ThreadDetailsModalRef {
+  customerMemberModal: () => void;
+  addmemberModalModal: () => void;
+  customerMemberModalClose: () => void;
+  addmemberModalModalClose: () => void;
+}
+
+export interface RouteDataType {
+  channelId: string;
+  sellerWorkspaceId: string;
+  channelRole: string;
+  userId: string;
+  workSpaceId: string;
+  customerSelected?: ChannelCustomer;
+  memberSelected?: ChannelTeamMember;
 }

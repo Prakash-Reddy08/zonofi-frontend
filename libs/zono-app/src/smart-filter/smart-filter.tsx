@@ -14,11 +14,13 @@ import { BottomSheetModalWrapper } from '../common';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
+  searchListInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   sortFilters?: SortFilter[];
   initialSortField?: SortField;
+  onSearch?: (searchKey: string) => void;
 }
 
 export const RNSmartFilter = forwardRef(
@@ -28,11 +30,13 @@ export const RNSmartFilter = forwardRef(
   ) => {
     const {
       listInputItemOptions,
+      searchListInputItemOptions,
       booleanInputItemOptions,
       stringInputItemOptions,
       arithmeticInputItemOptions,
       sortFilters = [],
       initialSortField = InitialSortValues.defaultInitialSort,
+      onSearch,
     } = props;
 
     const hideSort = sortFilters?.length === 0;
@@ -50,6 +54,7 @@ export const RNSmartFilter = forwardRef(
       useCallback(() => {
         initalizeAllFilterOptions(
           listInputItemOptions,
+          searchListInputItemOptions,
           stringInputItemOptions,
           arithmeticInputItemOptions,
           booleanInputItemOptions,
@@ -69,10 +74,12 @@ export const RNSmartFilter = forwardRef(
           handleCloseModalPress={handleCloseModalPress}
           hideSort={hideSort}
           listInputItemOptions={listInputItemOptions}
+          searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           booleanInputItemOptions={booleanInputItemOptions}
           sortFilters={sortFilters}
           initialSortField={initialSortField}
+          onSearch={onSearch}
         />
       </BottomSheetModalWrapper>
     );

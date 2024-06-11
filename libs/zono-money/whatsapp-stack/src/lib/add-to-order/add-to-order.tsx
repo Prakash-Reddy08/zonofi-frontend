@@ -1,6 +1,5 @@
 import { ThemeContext } from '@zonofi/shared';
 import {
-  EditedPOLine,
   ProductVariant,
   getCustomerInvite,
   useEditOrderMutation,
@@ -8,14 +7,14 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import './add-to-order.scss';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { OrderDataLine, useAppSelector } from '@zonofi/zono-money-helpers';
 
 export interface AddToOrderProps {
   product?: ProductVariant;
-  orderline: EditedPOLine;
+  orderline: OrderDataLine;
   orderId?: number;
   allowUpdate?: boolean;
-  updateLine?: (line: EditedPOLine) => void;
+  updateLine?: (line: OrderDataLine) => void;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -31,7 +30,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const [moqError, setMoqError] = useState(false);
 
   const productMOQ = useMemo(
-    () => orderline?.MOQ || product?.minOrderQty || 1,
+    () => orderline?.moq || product?.minOrderQty || 1,
     [orderline, product]
   );
 
@@ -56,7 +55,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         .then((res) => {
           if (res.orderLines) {
             const line = res.orderLines?.find(
-              (x) => x.productVariantId === orderline.productVariantId
+              (x) => x.productVariant?.id === orderline.productVariantId
             );
             const qty = line?.quantity || orderline.quantity || 0;
             orderline.newQty = qty;

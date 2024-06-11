@@ -1,14 +1,12 @@
 import {
   Button,
   CustomPopUp,
-  CustomSvg,
   Environment,
   LinearGradientCard,
   TableSkeleton,
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
@@ -18,7 +16,6 @@ import {
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
-  getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   updatePaginationKey,
@@ -37,17 +34,15 @@ import {
   CategoryItem,
   CategorySearchCard,
 } from '@zonofi/commerce-products-stack';
-
 import { StyleSheet, Text, View } from 'react-native';
-
 import {
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 export interface CategoryProps {
   setSelectedTab: React.Dispatch<number>;
@@ -127,6 +122,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
+
+    useEffect(() => {
+      if (toastMsg) {
+        setTimeout(() => {
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        },5000)
+      }
+    },[toastMsg])    
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 

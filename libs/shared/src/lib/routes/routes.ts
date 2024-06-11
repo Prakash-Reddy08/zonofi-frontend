@@ -50,6 +50,7 @@ export type permissions =
   | 'channel_read'
   | 'hierarchy_dimensions_read'
   | 'product_write'
+  | 'customer_write'
   | 'collection_write'
   | 'settings_read'
   | 'country_read'
@@ -529,6 +530,9 @@ export const PERMISSIONS_LIST = {
   },
   PAYMENTS: {
     permissions: ['payments_read'],
+  },
+  PRICE_LIST: {
+   permission: [],
   }
   // PRINCIPAL SETTINGS CASES
 };

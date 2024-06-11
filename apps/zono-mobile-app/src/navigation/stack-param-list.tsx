@@ -1,6 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -74,6 +75,7 @@ export type AuthStackParamList = {
     channel: 'mobile' | 'email';
     existingContact: string;
   };
+  PrincipleInviteScreen: undefined;
 };
 
 /**
@@ -628,9 +630,13 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  */
 export type ThreadsStackParamList = {
   ConversationScreen: undefined;
+  MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
+  };
+  MmemberViewInfoScreen: {
+    data: RouteDataType;
   };
 };
 

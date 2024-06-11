@@ -23,6 +23,8 @@ export const toastSlice = createSlice({
     },
     hideToast(state) {
       state.canDisplay = false;
+      state.message = '';
+      state.responseStatus = '';
     },
   },
 });

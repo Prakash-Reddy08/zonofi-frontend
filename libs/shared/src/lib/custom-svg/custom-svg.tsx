@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 export interface CustomSVGProps {
   svg: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
@@ -15,7 +15,7 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svgElement = svgRef.current;
     if (svgElement) {
       var box = svgElement.getAttribute('viewBox')!;
@@ -30,15 +30,14 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
       }
     }
     if (svgElement && colors?.fill) {
-      const pathElements = svgElement.querySelectorAll('path');
-      if (!pathElements || pathElements?.length === 0) return;
-      pathElements?.forEach((pathElement) => {
-        if (colors?.fill) {
-          pathElement.setAttribute('fill', colors?.fill);
-        }
+      const svgElements = svgElement.querySelectorAll(
+        'path, circle, rect, polygon'
+      );
+      svgElements.forEach((element) => {
+        if (colors?.fill) element.setAttribute('fill', colors?.fill);
       });
     }
-  }, [colors?.fill]);
+  }, [colors, width, height]);
 
   if (!ZONOSVG) {
     return null;

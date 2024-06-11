@@ -18,10 +18,13 @@ import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
+import { DateRange } from '../types';
 
-interface Props {}
+interface Props {
+  dateRange: DateRange;
+}
 
-export const AllCustomersChartCard: React.FC<Props> = () => {
+export const AllCustomersChartCard: React.FC<Props> = ({ dateRange }) => {
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
   const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
@@ -30,36 +33,12 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     useGetSalesPaymentsReportMutation();
   const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
     useAppSelector(getUserData);
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'first', title: Strings.ORDERS },
     { key: 'second', title: Strings.PAYMENTS },
     { key: 'third', title: Strings.INVOICES },
   ]);
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
 
   const FirstRoute = React.useCallback(
     () => (
@@ -123,20 +102,12 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.gap16,
+        globalStyles.pH20,
+        globalStyles.pT18,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <SalesChartHeader
-        headerText={Strings.ALL_CUSTOMERS}
-        datePicker={{
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate,
-          onOpenDatePicker,
-          openDateRange,
-          onConfirm,
-          onDismiss,
-        }}
-      />
+      <SalesChartHeader headerText={Strings.ALL_CUSTOMER} />
 
       <TabView
         renderTabBar={(props) => <TabBar {...props} />}

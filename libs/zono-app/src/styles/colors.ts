@@ -181,7 +181,12 @@ const common = {
   lightPink: '#FFE0E0',
   roseWood: '#E27B7B',
   lavenderBlush: '#F9D8FF',
-  eerieBlack: '#231F20'
+  eerieBlack: '#231F20',
+  blueGray: '#F1F2F9',
+  darkerGrey: '#333333',
+  teal: '#589981',
+  green10: '#DEF8ED',
+  red10: '#FDE0D9',
 };
 
 const zonoDigitalColors = {
@@ -277,8 +282,8 @@ const zonoDigitalColors = {
     selected: common.lynxBlue,
   },
   tabBar: {
-    active: common.black,
-    inActive: common.grey50Opacity,
+    active: common.teal,
+    inActive: common.darkerGrey,
   },
   danger: '#DE350B',
   cart: {

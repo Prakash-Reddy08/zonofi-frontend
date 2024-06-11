@@ -91,6 +91,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
       onScroll={RNAnimated.event(
@@ -129,6 +130,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
       renderItem={({ item }) => <VisitListItem item={item} />}
@@ -197,7 +199,11 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
             ]}
           >
             {item?.workspaceInfo?.address
-              ? startCase(camelCase(item?.workspaceInfo?.address))
+              ? startCase(
+                  camelCase(
+                    `${item?.workspaceInfo?.address.city}, ${item?.workspaceInfo?.address?.postcode}, ${item?.workspaceInfo?.address?.state}, ${item?.workspaceInfo?.address?.country}`
+                  )
+                )
               : '-'}
           </Text>
         </View>

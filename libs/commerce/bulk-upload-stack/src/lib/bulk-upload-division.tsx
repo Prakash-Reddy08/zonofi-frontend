@@ -30,14 +30,14 @@ import {
   ErrorVariants,
   ThemeContext,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
-import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { isObject } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface SortBy {
   sortBy: string;

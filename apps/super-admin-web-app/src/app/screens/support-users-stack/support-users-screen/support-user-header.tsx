@@ -1,6 +1,5 @@
 import {
   Button,
-  CustomPopUp,
   DropDownOptions,
   InputField,
   SelectDropDown,
@@ -22,12 +21,10 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from 'react-native-paper';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
-  useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   getWorkspaceId,
   useAppSelector,
@@ -37,7 +34,6 @@ import {
   useLazyGetCustomersQuery,
   useLazyGetUserSupportListQuery,
   useLazyGetAllCfaLocationsQuery,
-  useGetAllCfaLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -45,14 +41,12 @@ import { ToastObj } from './supportUsersList';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';
 import MuiModal from '@mui/material/Modal';
-import { DateValidationError } from '@mui/x-date-pickers/models';
-import moment from 'moment';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import Popup from 'reactjs-popup';
 import { Popper } from '@mui/material';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -121,6 +115,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const appUrl = getConfigValue('LOGIN');
 
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
@@ -425,14 +420,10 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             marginTop: 2,
           }}
         >
-          Share the below credentials with your team member to access the
-          PharmConnect.
+          Share the below credentials with your team member to access the Zono
+          Digital.
         </Text>
-        {renderContent(
-          'Login URL',
-          'https://app-qa.beta.pharmconnect.com',
-          true
-        )}
+        {renderContent('Login URL', appUrl, true)}
         {renderContent(
           'Mobile Number (Login Id)',
           userCreatedResponse?.data?.user?.mobile?.slice(3),

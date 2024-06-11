@@ -7,13 +7,13 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Emoji } from 'emoji-picker-react';
 import {
   MultiToastType,
   actionToastContent,
-  ChannelTypeEnum,
   ThemeContext,
 } from '@zonofi/shared';
 

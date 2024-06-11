@@ -4,8 +4,8 @@ import {
   ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
-  store,
   updateCurrentChannel,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -14,7 +14,6 @@ import {
   MessageList,
   ZONOAPPROUTES,
   TopHeader,
-  WarningModal,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -22,15 +21,21 @@ import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
+type MessageActionsPressProps = Partial<
+  Record<MessageActionKeys, () => void>
+> & {
+  zoom: (url: string) => void;
+};
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
 
-  const onMessageActionPress: Partial<Record<MessageActionKeys, () => void>> = {
+  const onMessageActionPress: MessageActionsPressProps = {
     delete: () => ref?.current?.onDeleteMessage(),
-    forward: () => ref?.current?.onForwardMessage()
+    forward: () => ref?.current?.onForwardMessage(),
+    zoom: (url: string) => ref?.current?.onZoomImage(url),
   };
 
-  const channel = getCurrentChannel(store.getState());
+  const channel = useAppSelector(getCurrentChannel);
   const {
     channelName,
     customers = [],
@@ -38,15 +43,14 @@ export const ConversationScreen: React.FC = () => {
     id: channelId,
     type,
     isActive,
-  } = channel;
+  } = channel || {};
   const subHeaderText = `${customers.length + teamMembers.length} Members`;
   const navigation = useNavigation();
   const onGoBack = () => {
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };
-
-  const isClosedThread = type.includes('TH') && !isActive;
+  const isClosedThread = type?.includes('THT') && !isActive;
 
   const canType = useMemo(
     () =>
@@ -63,9 +67,7 @@ export const ConversationScreen: React.FC = () => {
       <View
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         <TopHeader
@@ -78,10 +80,12 @@ export const ConversationScreen: React.FC = () => {
           }
         />
 
-        <View style={[globalStyles.flex1, globalStyles.topBorderR12]}>
+        <View style={[globalStyles.flex1]}>
           <MessageList onMessageActionPress={onMessageActionPress} />
         </View>
-        <MessageInput hidden={!canType} />
+        <View style={[globalStyles.topBorderR12]}>
+          <MessageInput hidden={!canType} />
+        </View>
       </View>
       <ConversationModalGroup ref={ref} />
     </>

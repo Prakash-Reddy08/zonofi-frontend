@@ -6,6 +6,7 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   getIsInvite,
   store,
@@ -16,7 +17,7 @@ import {
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '../helpers/get-config-value';
+import { getConfigValue } from '@zonofi/common';
 
 interface RefreshTokenResponse {
   refreshToken: string;

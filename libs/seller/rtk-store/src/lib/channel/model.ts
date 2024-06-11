@@ -8,16 +8,19 @@ export interface AddChannelMemberRequest {
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?: string;
+  numOfMember?: number;
 }
 
 export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
+  employeeName?: string;
 }
 
 export interface CreateChannelRequest {
@@ -51,6 +54,7 @@ export interface Channel {
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
   role: ChannelMemberRole;
+  channelSubType?: string;
 }
 
 export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
@@ -129,18 +133,19 @@ export interface ChannelDetails {
   channelName: string;
   linkedWorkspaceId: string;
   accessType: string;
-  profilePic: null;
+  profilePic?: string | null;
   updatedBy: null;
   emojiId: string;
   description: string;
-  ownerId: null;
+  ownerId?: string | null;
   isDefault?: boolean;
   appId: string;
   channelType: string;
   channelSubType?: string;
-  customerId: null;
+  customerId?: string;
+  channelRole?: string;
   workspaceId: string;
-  folderId: string;
+  folderId?: string | null;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
@@ -155,6 +160,7 @@ export interface ChannelDetails {
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
+  unreadCount?: number;
 }
 
 export interface ChannelCustomer {
@@ -164,6 +170,7 @@ export interface ChannelCustomer {
   companyName?: string;
   stateName?: string;
   cityName?: null;
+  phone?: string;
 }
 
 export interface ChannelTeamMember {
@@ -175,8 +182,9 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
+  phone?: string;
 }
 
 export interface MoveChannelRequest {
@@ -197,6 +205,7 @@ export interface LeaveChannelRequest {
 }
 
 export interface DeleteChannelV2Request {
+  type?: string;
   workspaceId: string;
   channelId: string;
   inviteId: string;
@@ -247,4 +256,76 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
+}
+
+export interface PreviewWhatsAppSyncRequest {
+  sellerWorkspaceId: string;
+}
+export interface PreviewWhatsAppSyncResponse {
+  groups: PreviewWhatsAppSyncGroup[];
+}
+
+export interface PreviewWhatsAppSyncGroup {
+  name: string;
+  isNew: boolean;
+  customers: {
+    name: string;
+    mobileNumber: string;
+  }[];
+}
+
+export interface PreviewWhatsAppSyncCustomer {
+  title: string;
+  mobileNumber: string;
+  status: string;
+  type?: string;
+  subTitle?: string;
+}
+
+export interface CheckWhatsAppSyncStatusRequest {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members?: PreviewWhatsAppSyncMember[];
+  sellerPhoneNumber?: string;
+  sellerName?: string;
+}
+export interface CheckWhatsAppSyncStatusResponse {
+  groupName: string;
+  sellerWorkspaceId: string;
+  members: CheckWhatsAppSyncStatusResponseMember[];
+}
+
+export interface CheckWhatsAppSyncStatusResponseMember {
+  mobile: string;
+  status: string;
+  type?: string;
+  companyName?: string;
+  employeeName?: string;
+  name?: string;
+}
+
+export interface PreviewWhatsAppSyncMember {
+  mobile: string;
+  name: string;
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'THC',
+  ISSUETHREAD = 'THT',
+  GROUPTHREAD = 'THG',
+  ZOAI = 'zo.ai',
+}
+
+export enum RemoveThreadAction {
+  MAKEADMIN = 'MakeAdmin',
+  ADMIN = 'admin',
+  CUSTOMERADMIN = 'customeradmin',
+  MAIN = 'main',
+  CUSTOMER = 'customer',
+  TeamMEMBER = 'teamMember',
+  MEMBER = 'member',
 }

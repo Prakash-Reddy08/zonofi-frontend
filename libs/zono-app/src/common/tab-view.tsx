@@ -55,6 +55,7 @@ interface TabViewProps {
     aboveTabBarComponent?: () => React.ReactNode;
     appliedFilterComponent?: () => React.ReactNode;
     categoryComponent?: () => React.ReactNode;
+    SchemeFilterComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
@@ -170,6 +171,10 @@ export const TabView: React.FC<TabViewProps> = ({
     tabBarConfig?.categoryComponent?.()
   );
 
+  const SchemeFilterComponent = React.memo(() =>
+    tabBarConfig?.SchemeFilterComponent?.()
+  );
+
   const goBack = () => {
     navigation?.canGoBack() && navigation?.goBack();
   };
@@ -223,6 +228,7 @@ export const TabView: React.FC<TabViewProps> = ({
         onPageScrollStateChanged={handlePageStateScrollChanged}
         onPageSelected={(e) => {
           tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
+          activeTabHandle(e.nativeEvent.position);
         }}
         style={[globalStyles.flex1]}
         ref={pagerRef}
@@ -298,8 +304,13 @@ export const TabView: React.FC<TabViewProps> = ({
           />
           <View style={[globalStyles.pH10]}>
             <AppliedFilterComponent />
-            {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN &&
-              activeTab === 0 && <CategoryFilterComponent />}
+            {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
+              activeTab === 0 ? (
+                <CategoryFilterComponent />
+              ) : (
+                <SchemeFilterComponent />
+              )
+            ) : null}
             <BelowTabBarComponent />
           </View>
         </View>

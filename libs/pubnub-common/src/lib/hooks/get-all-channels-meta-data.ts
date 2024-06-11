@@ -20,7 +20,7 @@ export const useGetAllChannelsMetaData = (
         ? `custom.sid == "${workspaceId}"`
         : workspaceId.map((wId) => `custom.sid == "${wId}"`).join(' || ')
       : '';
-    const filterType = `channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
+    const filterType = `channel.custom.type == "groupthread" || channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
 
     const filter =
       filterId && filterType
@@ -58,6 +58,8 @@ export const useGetAllChannelsMetaData = (
                 const type =
                   channelCustom['title'] === 'zo.ai'
                     ? ChannelTypeEnum.ZOAI
+                    : channelCustom['type'] === 'groupthread'
+                    ? ChannelTypeEnum.GROUPTHREAD
                     : channelCustom['type'] === 'issuethread'
                     ? ChannelTypeEnum.ISSUETHREAD
                     : channelCustom['type'] === 'customerthread'
@@ -67,6 +69,7 @@ export const useGetAllChannelsMetaData = (
                   id: item.channel.id,
                   channelName: (channelCustom['title'] ||
                     channelCustom['description']) as string,
+                  description: channelCustom['description'] as string,
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
                   hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,

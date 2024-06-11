@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleProp, Text, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedRadioButton } from './animated-radio-button';
 
@@ -7,11 +7,13 @@ interface RadioButtonItemProps {
   text: string;
   onPress: () => void;
   isSelected: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
   text,
   onPress,
   isSelected,
+  containerStyles,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
   const [lastPressTime, setLastPressTime] = useState(0);
@@ -36,7 +38,7 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
 
   return (
     <Pressable
-      style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mT20, containerStyles]}
       onPress={handlePress}
     >
       <AnimatedRadioButton

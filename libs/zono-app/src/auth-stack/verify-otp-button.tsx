@@ -9,6 +9,7 @@ import {
   getUserData,
   store,
   updateUser,
+  useAcceptPrincipalInviteMutation,
   useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
@@ -50,11 +51,10 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
-  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
-    useLazyGetPrincipalInviteQuery();
+  const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
-
+  const [acceptPrincipalInvite] = useAcceptPrincipalInviteMutation();
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -195,6 +195,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
             onVerifyOtpSuccessCustomNavigation();
           } else {
+            fetchPrincipalInvite();
             dispatch(authenticate());
           }
         }
@@ -212,7 +213,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               })
             );
           } else {
-            fetchPrincipalInvite();
+            fetchPrincipalInvite().then(({ data: response }) => {
+              if (!_.isEmpty(response)) {
+                navigation.navigate(ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN);
+              }
+            });
           }
         });
       }
@@ -228,12 +233,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   }, [acceptTeamInviteResponse]);
 
   return (
-    <GradientButton
-      onPress={onSubmit}
-      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
-      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
-      disabled={error?.disabled}
-      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-    />
+    <>
+      <GradientButton
+        onPress={onSubmit}
+        text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
+        isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
+        disabled={error?.disabled}
+        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+      />
+    </>
   );
 };

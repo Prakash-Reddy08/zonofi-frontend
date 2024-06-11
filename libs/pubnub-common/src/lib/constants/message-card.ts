@@ -6,9 +6,9 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { isString, min } from 'lodash';
+import { isString, isUndefined, min } from 'lodash';
 import { ImageUrl } from './image-url';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isWeb } from '@zonofi/common';
 import moment from 'moment';
 import { MessageCardData } from '../types';
 
@@ -42,7 +42,13 @@ export const MessageCard = (
       data: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: [
+        {
+          id: 'viewOrder',
+          text: 'View Order',
+          condition: !isUndefined(order?.orderId || order?.poFileId),
+        },
+      ],
     },
     submitted: {
       title: '📋Order Estimate',
@@ -74,7 +80,13 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: [
+        {
+          id: 'viewOrder',
+          text: 'View Order',
+          condition: !isUndefined(order?.orderId || order?.poFileId),
+        },
+      ],
     },
     modified: {
       title: '📋Modified Order Estimate',
@@ -101,7 +113,13 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons: [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: [
+        {
+          id: 'viewOrder',
+          text: 'View Order',
+          condition: !isUndefined(order?.orderId || order?.poFileId),
+        },
+      ],
     },
     approved: {
       title: '✅ Final Order Estimate',
@@ -132,13 +150,18 @@ export const MessageCard = (
           value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
-      buttons:
-        loggedInUserType !== 'distributor'
-          ? [
-              { id: 'createInvoice', text: 'Upload Invoice' },
-              { id: 'viewOrder', text: 'View Order' },
-            ]
-          : [{ id: 'viewOrder', text: 'View Order' }],
+      buttons: [
+        {
+          id: 'createInvoice',
+          text: 'Upload Invoice',
+          condition: isWeb() && loggedInUserType !== 'distributor',
+        },
+        {
+          id: 'viewOrder',
+          text: 'View Order',
+          condition: !isUndefined(order?.orderId || order?.poFileId),
+        },
+      ],
     },
     invoice: {
       title: '💵 Invoice Details',
@@ -168,9 +191,18 @@ export const MessageCard = (
         },
       ],
       buttons: [
-        { id: 'viewOrder', text: 'View Order' },
-        { id: 'viewInvoice', text: 'View Invoice' },
-        { id: 'downloadInvoice', text: 'Download Invoice' },
+        {
+          id: 'viewOrder',
+          text: 'View Order',
+          condition: !isUndefined(invoice?.orderId || invoice?.poFileId),
+        },
+
+        {
+          id: 'viewInvoice',
+          text: 'View Invoice',
+          condition: !isUndefined(invoice?.invoiceId),
+        },
+        { id: 'downloadInvoice', text: 'Download Invoice', condition: isWeb() },
       ],
     },
     snt: {
@@ -213,11 +245,13 @@ export const MessageCard = (
         {
           id: 'confirmPayment',
           text: 'Confirm Payment Received',
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
         {
           id: 'rejectPayment',
           text: 'Payment Not Received',
           color: '#EA0500',
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
       ],
     },
@@ -298,9 +332,13 @@ export const MessageCard = (
         getFormattedAmount(payment?.amount),
         'Please make the required payment as soon as possible. We appreciate your business with us 😊.',
       ],
-      buttons: payment.invoice
-        ? [{ id: 'reviewInvoice', text: 'Review Invoices' }]
-        : [],
+      buttons: [
+        {
+          id: 'reviewInvoice',
+          text: 'Review Invoices',
+          condition: isWeb() && payment.invoice?.length !== 0,
+        },
+      ],
     },
   };
 };

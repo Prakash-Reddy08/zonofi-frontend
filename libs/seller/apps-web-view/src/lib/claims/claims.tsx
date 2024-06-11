@@ -2,7 +2,7 @@ import { getToken, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
-import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -10,6 +10,7 @@ import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 interface ClaimsProps {
@@ -41,7 +42,6 @@ export const Claims: React.FC<ClaimsProps> = ({
 }) => {
   const token = useAppSelector(getToken);
   const isFocused = useIsFocused();
-  const apiEndPoint = getConfigValue('API_ENDPOINT');
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
   // const appsEndPoint = 'http://localhost:3000/apps/';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);

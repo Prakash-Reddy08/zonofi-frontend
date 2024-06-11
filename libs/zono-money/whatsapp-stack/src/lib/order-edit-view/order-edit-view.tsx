@@ -1,8 +1,5 @@
 import {
   EditOrderRequest,
-  EditedPOLine,
-  POLine,
-  PoOrderDetailsResponse,
   ProductVariant,
   UpdatedLine,
   getCustomerInvite,
@@ -11,29 +8,22 @@ import {
 import React from 'react';
 import UserDetails from '../user-details/user-details';
 import { ActionButton, SearchBar } from '../common';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderDataLine,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import './order-edit.scss';
 import { ProductCard } from './product-card';
 import { AddProductsModal } from './add-products-modal';
 import _ from 'lodash';
 
 interface OrderEditViewProps {
-  orderData: PoOrderDetailsResponse;
+  orderData: OrderData;
   getOrder: () => void;
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
 }
-
-const mapDataForEdit = (orderlines: POLine[]): EditedPOLine[] => {
-  return orderlines.map((line) => ({
-    ...line,
-    deleted: false,
-    isEdited: false,
-    newQty: line.quantity || 0,
-    productVariantId:
-      line?.productVariant?.productVariantId || line?.productVariantId,
-  }));
-};
 
 export const OrderEditView: React.FC<OrderEditViewProps> = ({
   orderData,
@@ -42,7 +32,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   setIsEdit,
 }) => {
   const [searchKey, setSearchKey] = React.useState('');
-  const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
+  const [editableData, setEditableData] = React.useState<OrderDataLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
   const [poFileLineId, setPoFileLineId] = React.useState('');
 
@@ -51,7 +41,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   React.useEffect(() => {
-    setEditableData(mapDataForEdit(orderData?.lines ?? []));
+    setEditableData(orderData?.lines || []);
   }, [orderData?.lines, isEdit]);
 
   const filteredOrderLines = React.useMemo(
@@ -59,10 +49,10 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
       searchKey
         ? editableData?.filter(
             (line) =>
-              line?.productVariant?.translations?.[0]?.name
+              line?.title
                 ?.toLocaleLowerCase()
                 ?.includes(searchKey.toLocaleLowerCase()) ||
-              line?.productVariant?.sku
+              line?.skuCode
                 ?.toLocaleLowerCase()
                 ?.includes(searchKey.toLocaleLowerCase())
           )
@@ -95,7 +85,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         lines: updatedLines,
       };
       if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
-        payload.poFileId = orderData.pofileId;
+        payload.poFileId = orderData.poFileId;
       if (!updatedLines.every((x) => _.isUndefined(x.productVariantId)))
         payload.orderId = orderData.lines
           .find((x) => x.orderId)
@@ -131,7 +121,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     }
   };
 
-  const updateLine = (line: EditedPOLine, isReplace?: boolean) => {
+  const updateLine = (line: OrderDataLine, isReplace?: boolean) => {
     line.isEdited = true;
     const index = editableData.findIndex((x) =>
       isReplace

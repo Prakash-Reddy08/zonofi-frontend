@@ -5,6 +5,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import {
   EntityType,
+  Event,
   dispatch,
   updateHomePageLastRefreshedDateTime,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +27,28 @@ export const FeedsModal = forwardRef(
       useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
     const activeOffsetY = [-300, 300];
+    const sectionListData: (string | Event)[] = React.useMemo(() => {
+      const feedObj: Record<string, Event[]> = {};
+      notifications.forEach((item) => {
+        if (feedObj[moment(item.date).format('DD MMMM YYYY')]) {
+          feedObj[moment(item.date).format('DD MMMM YYYY')].push(item);
+        } else {
+          feedObj[moment(item.date).format('DD MMMM YYYY')] = [item];
+        }
+      });
+      const results = Object.entries(feedObj).reduce((acc, [key, val]) => {
+        acc.push(key);
+        acc.push(...val);
+        return acc;
+      }, []);
+
+      return results;
+    }, [notifications]);
+
+    const dateIndices = sectionListData
+      .map((item, index) => (typeof item === 'string' ? index : -1))
+      .filter((item) => item !== -1);
+
     return (
       <BottomSheetModalWrapper
         index={1}
@@ -43,6 +66,11 @@ export const FeedsModal = forwardRef(
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.mB12,
               globalStyles.pH12,
+              globalStyles.borderSolidBottomWidth1,
+              {
+                borderBottomWidth: 0.2,
+                borderBottomColor: colors['lightTheme'].grey25Opacity,
+              },
             ]}
           >
             <Text
@@ -86,14 +114,36 @@ export const FeedsModal = forwardRef(
 
           <FlashList
             estimatedItemSize={400}
-            data={notifications}
-            renderItem={({ item }) => (
-              <FeedsListItem item={item} key={item.id} />
-            )}
-            ItemSeparatorComponent={() => <View style={[globalStyles.mT21]} />}
+            data={sectionListData}
+            renderItem={({ item }) => {
+              if (typeof item === 'string') {
+                return (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mH16,
+                      globalStyles.alignSelfFlexStart,
+                      globalStyles.pH10,
+                      globalStyles.borderRd12,
+                      {
+                        color: colors['lightTheme'].grey,
+                        backgroundColor: colors['lightTheme'].white,
+                      },
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                );
+              }
+
+              return <FeedsListItem item={item} key={item.id} />;
+            }}
+            ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+            keyExtractor={(_, index) => `${index}`}
             onEndReached={onFetchNewData}
             onEndReachedThreshold={0.6}
             extraData={notifications}
+            stickyHeaderIndices={dateIndices}
           />
         </BottomSheetView>
       </BottomSheetModalWrapper>

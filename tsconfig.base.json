@@ -62,6 +62,9 @@
         "libs/communication/channels-stack/src/index.ts"
       ],
       "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
+      "@zonofi/comms-threads-stack": [
+        "libs/communication/threads-stack/src/index.ts"
+      ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
@@ -168,7 +171,8 @@
       ],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+      "@zonofi/commerce-price-list-stack": ["libs/commerce/price-list-stack/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -20,139 +20,18 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
+import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
+  dateRange: DateRange;
 }
 
-const topCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 1057,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1057,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1057,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 1057,
-    color: '#ECFAF4',
-  },
-];
-
-const bottomCustomersData = [
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#08150F',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 0,
-    color: '#1D3D2B',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 0,
-    color: '#32664A',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 0,
-    color: '#489067',
-  },
-  {
-    name: 'Vijay Sharan',
-    purchaseValue: getCalculatedAmount('656000'),
-    orders: 0,
-    color: '#5DB884',
-  },
-  {
-    name: 'Abhay Khanna',
-    purchaseValue: getCalculatedAmount('594000'),
-    orders: 1,
-    color: '#71D29D',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 1,
-    color: '#8BDBB2',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 2,
-    color: '#A9E6C8',
-  },
-  {
-    name: 'Bablu Mehta',
-    purchaseValue: getCalculatedAmount('576000'),
-    orders: 2,
-    color: '#CBF0DE',
-  },
-  {
-    name: 'Dinesh Goyal',
-    purchaseValue: getCalculatedAmount('238000'),
-    orders: 3,
-    color: '#ECFAF4',
-  },
-];
-
-export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
+export const CustomersByOrderValueCard: React.FC<Props> = ({
+  chartType,
+  dateRange,
+}) => {
   const [customerByOrderValue, customerByOrderValueRes] =
     useGetCustomersByOrderValueMutation();
   const workspaceId = getWorkspaceId(store.getState());
@@ -161,31 +40,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     () => allAssignedCustomers.map((customer) => customer.id),
     [allAssignedCustomers]
   );
-
-  const customerId = useAppSelector(getUserData)?.inviteId;
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
 
   const handleViewAll = () => {
     setIsViewAll((prev) => !prev);
@@ -274,7 +128,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           >
             {treeData.map((item, treeIndex) => (
               <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data, index) => (
+                {item.map((data: { purchasedValue: any }, index: number) => (
                   <View
                     style={[
                       globalStyles.pH16,
@@ -321,32 +175,27 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
   return (
     <View
       style={[
-        globalStyles.p16,
-        globalStyles.gap24,
+        globalStyles.p20,
         globalStyles.borderRd16,
-        { backgroundColor: colors['lightTheme'].white },
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
       ]}
     >
-      <View>
+      <View style={[globalStyles.pB10]}>
         <SalesChartHeader
           headerText={
             chartType === 'top'
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
-          datePicker={{
-            onOpenDatePicker,
-            openDateRange,
-            startDate: dateRange.startDate,
-            endDate: dateRange.endDate,
-            onConfirm,
-            onDismiss,
-          }}
         />
         <View style={[globalStyles.flexRow, globalStyles.pV6]}>
-          <Text>{`${moment(dateRange.startDate).format(
-            'MMM DD, YYYY'
-          )} - ${moment(dateRange.endDate).format('MMM DD, YYYY')}`}</Text>
+          <Text
+            style={[{ color: colors['lightTheme'].textPrimaryGrey }]}
+          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
+            dateRange.endDate
+          ).format('MMM DD, YYYY')}`}</Text>
         </View>
       </View>
       {chartType === 'top' &&
@@ -356,7 +205,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             customerByOrderValueRes.data?.length > 0 &&
             getTreeChart()))}
       <View>
-        <View>
+        <View
+          style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
+        >
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
@@ -365,23 +216,23 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
-              Customer{' '}
+              {Strings.CUSTOMER}
             </Text>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.57 },
               ]}
             >
-              Orders{' '}
+              {Strings.ORDERS}
             </Text>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.36 },
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.33 },
               ]}
             >
-              Purchase{' '}
+              {Strings.PURCHASE}
             </Text>
           </View>
           <Divider
@@ -498,10 +349,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
               globalStyles.pV2,
               globalStyles.bottomBorderR16,
               globalStyles.alignItemsCenter,
+              globalStyles.mT12,
             ]}
           >
             <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+              style={[globalStyles.flexRowAlCenter]}
               onPress={handleViewAll}
             >
               <Text

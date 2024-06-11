@@ -18,7 +18,7 @@ export const LoginOnBehalfModal: React.FC<any> = ({
 }: Props) => {
   return (
     <Modal
-      open={modalOpen}
+      open={modalOpen || false}
       modalContent={
         <LoginOnBehalfContent
           selectedUserData={selectedUserData}

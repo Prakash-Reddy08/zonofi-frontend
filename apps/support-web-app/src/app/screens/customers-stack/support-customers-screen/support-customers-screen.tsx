@@ -12,8 +12,10 @@ import {
   WorkspaceRoleEntry,
   dispatch,
   getConfigByTableKey,
+  getUserData,
   updateUser,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
@@ -73,27 +75,43 @@ const Customers: React.FC = () => {
   };
 
   const navigate = useNavigate();
+  const userData = useAppSelector(getUserData);
+  const loggedInUserType = useGetLoggedInUserType();
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
-      getUserPermissions();
-      setTimeout(() => {
-        fetchWorkspaces().then((workspaceResponse) => {
-          const userData: CreateUserResponse = {
-            id: '',
-            mobile: '',
-            firstName: selectedUserData.workspace.spaceName,
-            workspaceRoles: [selectedUserData.workspaceRole.slug],
-            role: '',
-            ...workspaceResponse.data?.[0]?.user,
-          };
-          dispatch(updateUser(userData));
-          navigate(ALL_ROUTES.HOME_PAGE.path);
-          window.location.reload();
-        });
-      }, 290);
+        setTimeout(() => {
+          getUserPermissions()
+            .unwrap()
+            .then((response) => {
+              fetchWorkspaces().then((workspaceResponse) => {
+                const userData: CreateUserResponse = {
+                  id: '',
+                  mobile: '',
+                  firstName: selectedUserData.workspace.spaceName,
+                  workspaceRoles: [selectedUserData.workspaceRole.slug],
+                  workspaceId: workspaceResponse.data?.[0]?.id,
+                  role: '',
+                  ...workspaceResponse.data?.[0]?.user,
+                };
+                dispatch(updateUser(userData));
+              });
+            });
+        }, 400);
     }
   }, [onLoginOnBehalfResponse]);
+
+  useEffect(() => {
+    console.log(loggedInUserType, userData);
+    if (
+      ['cfa', 'sales', 'principal', 'distributor'].includes(loggedInUserType)
+    ) {
+      setTimeout(() => {
+        navigate('/admin/home');
+        // window.location.reload();
+      }, 2000);
+    }
+  }, [loggedInUserType]);
 
   const onConfirm = () => {
     onLoginOnBehalf({ workspaceId: selectedUserData.workspace.id });

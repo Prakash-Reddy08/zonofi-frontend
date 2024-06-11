@@ -7,9 +7,12 @@ import {
   MessageList,
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import { ChannelTypeEnum } from '@zonofi/shared';
 import _ from 'lodash';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  useAppSelector,
+  ChannelTypeEnum,
+} from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   openDetailsDrawer: () => void;

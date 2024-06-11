@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.68",
+  "version": "0.0.69",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -73,7 +73,7 @@
     "build-commerce-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx build commerce-web-app --configuration=production",
     "build-support-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx build support-web-app --configuration=production",
     "build-super-admin-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx build super-admin-web-app --configuration=production",
-    "build-comms-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx build comms-web-app --configuration=production",
+    "build-comms-web-app-zono-digital:prod": "npx env-cmd -f .env.seller.zono-digital.prod nx build comms-web-app ---configuration=production",
     "_comment12": "==========================================> ZONO DIGITAL PROD PUBLISH COMMANDS ",
     "publish-seller-web-app-zono-digital:prod": "nx run seller-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod seller zono-digital",
     "publish-commerce-web-app-zono-digital:prod": "nx run commerce-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod commerce zono-digital",
@@ -214,6 +214,7 @@
     "react-bootstrap": "^2.6.0",
     "react-color": "^2.19.3",
     "react-contenteditable": "^3.3.7",
+    "react-countdown": "^2.3.5",
     "react-date-range": "^1.4.0",
     "react-datepicker": "^4.8.0",
     "react-dom": "^18.3.0",
@@ -226,6 +227,7 @@
     "react-json-csv": "^2.0.0",
     "react-konva": "^18.2.10",
     "react-konva-utils": "^1.0.6",
+    "react-loader-spinner": "^6.1.6",
     "react-localization": "^1.0.19",
     "react-modern-drawer": "^1.1.2",
     "react-native": "0.72.6",

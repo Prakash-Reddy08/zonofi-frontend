@@ -52,6 +52,16 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   containerStyles = [],
   isShowCustomerName = false,
 }) => {
+  const svgTopPadding = isLatest ? [globalStyles.mT4] : [];
+
+  const svgPadding = isLatest
+    ? [globalStyles.pH18, globalStyles.pV8, globalStyles.pB18]
+    : [globalStyles.pH18, globalStyles.pB14];
+
+  const lastSection = isLatest
+    ? [globalStyles.pH20, globalStyles.pV18]
+    : [globalStyles.pH20, globalStyles.pV2, globalStyles.pT16];
+
   const importSource =
     orderItem?.userType === Strings.UPC_SALES
       ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
@@ -134,20 +144,21 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mT12,
-              globalStyles.pH12,
+              globalStyles.mT6,
+              !isLatest && globalStyles.mB4,
+              svgPadding,
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <View style={[globalStyles.flexColumn]}>
-                <View>
+              <View style={[globalStyles.flexColumn, svgTopPadding]}>
+                <View style={[isLatest ? globalStyles.pT1 : globalStyles.pT4]}>
                   <SVGS.LatestOrder />
                 </View>
                 <View
                   style={[
                     {
                       position: 'absolute',
-                      bottom: 8,
+                      bottom: 0,
                       right: 0,
                       backgroundColor: colors['lightTheme'].white,
                       width: 18,
@@ -160,45 +171,52 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   {getOrderSvg(importSource?.text)}
                 </View>
               </View>
-              <View>
+              <View style={[globalStyles.flex1]}>
                 <Text
-                  style={[globalStyles.ttHovesMedium16, { color: colors['lightTheme'].primaryTextBlack }]}
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
                 >
                   {orderItem?.orderMetaData?.refOrderNumber ||
                     Strings.NOT_AVAILABLE}
                 </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    globalStyles.lineHeight24,
-                    { color: colors['lightTheme'].textSecondary },
-                  ]}
-                >
-                  {isShowCustomerName
-                    ? startCase(camelCase(orderItem?.customerName || ''))
-                    : importSource.text}
-                </Text>
+                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      globalStyles.lineHeight24,
+                      { color: colors['lightTheme'].textSecondary },
+                    ]}
+                  >
+                    {isShowCustomerName
+                      ? startCase(camelCase(orderItem?.customerName || ''))
+                      : importSource.text}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.pH8,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      globalStyles.flexWrap,
+                      globalStyles.ttHovesMedium12,
+                      {
+                        maxWidth: SCREEN_WIDTH * 0.3,
+                        color: orderStyle.text,
+                        backgroundColor: !isEmpty(orderItem?.status)
+                          ? orderStyle.backgroundColor
+                          : 'tranparent',
+                        position: 'absolute',
+                        right: 0,
+                        bottom: 13,
+                      },
+                    ]}
+                  >
+                    {getOrderStatus(orderItem?.status)}
+                  </Text>
+                </View>
               </View>
             </View>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mT2,
-                globalStyles.pH8,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
-                globalStyles.flexWrap,
-                {
-                  maxWidth: SCREEN_WIDTH * 0.3,
-                  color: orderStyle.text,
-                  backgroundColor: !isEmpty(orderItem?.status)
-                    ? orderStyle.backgroundColor
-                    : 'tranparent',
-                },
-              ]}
-            >
-              {getOrderStatus(orderItem?.status)}
-            </Text>
           </View>
         </>
       }
@@ -211,13 +229,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               marginHorizontal: 16,
             }}
           />
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH12,
-              globalStyles.pV12,
-            ]}
-          >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
             <HeaderWithSub
               headerFontStyle={
                 isZonoDigital

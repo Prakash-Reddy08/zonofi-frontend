@@ -105,7 +105,7 @@ export const cfaApi = Api.injectEndpoints({
               key: ListInputItemOptions.cfa,
             })
           );
-        });
+        }).catch((error)=> console.log(error));
       },
     }),
     getLocationDetailsById: builder.query<

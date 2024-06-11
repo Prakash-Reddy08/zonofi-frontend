@@ -1,97 +1,277 @@
-import { BottomSheetModal, } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef, useCallback, useState } from "react";
-import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import { Strings } from "../../constants";
-import { MessageEnvelope } from "@zonofi/seller-rtk-store";
-import ForwardThreadList, { ForwardItem } from "./forward-thread-list";
-import ModalWrapper from "../../common/modal-wrapper";
-
-const initialThreads: ForwardItem[] = [
-    { key: 0, entity: 'Ganesh Enterprises', selected: false, type: 'threads', isFirst: true, isLast: false },
-    { key: 1, entity: 'Daxia Healthcare Pvt Ltd', selected: false, type: 'threads', isFirst: false, isLast: false },
-    { key: 2, entity: 'Umang Santapur Pvt Ltd', selected: false, type: 'threads', isFirst: false, isLast: false },
-    { key: 3, entity: 'Yaditasri Traders', selected: false, type: 'threads', isFirst: false, isLast: false },
-    { key: 4, entity: 'Yaditasri Traders', selected: false, type: 'threads', isFirst: false, isLast: false },
-    { key: 5, entity: 'Yaditasri Traders', selected: false, type: 'threads', isFirst: false, isLast: true }
-]
-
-const initialOthers: ForwardItem[] = [
-    { key: 0, entity: 'Atmaja Ambi Groups', selected: false, type: 'others', isFirst: true, isLast: false },
-    { key: 1, entity: 'Bharadvaj & Sons', selected: false, type: 'others', isFirst: false, isLast: false },
-    { key: 2, entity: 'Yamini Pvt Ltd', selected: false, type: 'others', isFirst: false, isLast: false },
-    { key: 3, entity: 'Yaditasri Traders', selected: false, type: 'others', isFirst: false, isLast: false },
-    { key: 4, entity: 'Yaditasri Traders', selected: false, type: 'others', isFirst: false, isLast: false },
-    { key: 5, entity: 'Yaditasri Traders', selected: false, type: 'others', isFirst: false, isLast: true }
-]
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import React, {
+  Ref,
+  forwardRef,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { Strings } from '../../constants';
+import {
+  MessageEnvelope,
+  RecentSearchTypes,
+  dispatch,
+  getSearchKey,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
+import { useForwardMessage } from '@zonofi/pubnub-common';
+import {
+  ChannelTypeEnum,
+  CustomerData,
+  getAllThreads,
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListSearchQuery,
+} from '@zonofi/seller-rtk-store';
+import { ForwardItem, ForwardThreadList } from './forward-thread-list';
+import { ModalWrapper, SearchEmptyView } from '../../common';
+import { ActivityIndicator } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import { isEmpty } from 'lodash';
 
 interface ForwardMessageBottomModalProps {
-    ref: React.ForwardedRef<BottomSheetModalMethods>;
-    forwardMessage: MessageEnvelope
-    closeModal: () => void;
+  ref: React.ForwardedRef<BottomSheetModalMethods>;
+  envelope: MessageEnvelope;
+  closeModal: () => void;
 }
 
-const ForwardMessageBottomModal = forwardRef(
-    (props: ForwardMessageBottomModalProps, ref: Ref<BottomSheetModal>) => {
-        const { forwardMessage, closeModal } = props
+export const ForwardMessageBottomModal = forwardRef(
+  (props: ForwardMessageBottomModalProps, ref: Ref<BottomSheetModal>) => {
+    const { envelope, closeModal } = props;
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-        const [threads, setThreads] = useState<ForwardItem[]>(initialThreads);
-        const [others, setOthers] = useState<ForwardItem[]>(initialOthers);
+    const { onForwardMessage } = useForwardMessage(
+      envelope,
+      selectedIds,
+      closeModal
+    );
+    const searchTerm = useAppSelector(getSearchKey);
 
-        const handleSelectAll = useCallback(() => {
-            const allSelected = threads.every(thread => thread.selected) && others.every(other => other.selected);
-            const updatedThreads = threads.map(thread => ({ ...thread, selected: !allSelected }));
-            const updatedOthers = others.map(other => ({ ...other, selected: !allSelected }));
-            setThreads(updatedThreads);
-            setOthers(updatedOthers);
-        }, [threads, others]);
+    const [fullCustomerList, setFullCustomerList] = useState<CustomerData[]>(
+      []
+    );
+    const [searchCustomerList, setSearchCustomerList] = useState<
+      CustomerData[]
+    >([]);
 
-        const handleUpdateData = (updatedSections: { title: string; data: ForwardItem[] }[], type: string) => {
-            updatedSections.forEach(section => {
-                if (section.data.some(item => item.type === type)) {
-                    if (type === 'threads') {
-                        setThreads(section.data);
-                    } else if (type === 'others') {
-                        setOthers(section.data);
-                    }
-                }
-            });
+    const [customerPageNo, setCustomerPageNo] = useState(1);
+    const currentChannel = useAppSelector(getCurrentChannel);
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const [fetchCustomers, customersResponse] =
+      useLazyGetCustomerListSearchQuery();
+    const { type: channelType } = currentChannel || {};
+    const threadList = Object.values(useAppSelector(getAllThreads));
+    const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const [selectedThreads, setSelectedThreads] = useState('');
+
+    useEffect(() => {
+      fetchCustomers({ workspaceId, pageNo: customerPageNo, pageSize: 20 });
+    }, [customerPageNo]);
+
+    useEffect(() => {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        if (debounceTimeoutRef.current) {
+          clearTimeout(debounceTimeoutRef.current);
+        }
+        debounceTimeoutRef.current = setTimeout(() => {
+          fetchCustomers({ workspaceId, searchKey: searchTerm });
+        }, 300); // Debouncing time of 300ms
+
+        return () => {
+          if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+          }
         };
+      }
+    }, [searchTerm, channelType]);
 
-        const selectedThreads = [...threads, ...others]
-            .filter(item => item.selected)
-            .map(item => item.entity)
-            .join(', ');
-
-        const sectionData = [
-            { title: Strings.RECENT_THREADS, data: threads },
-            { title: Strings.OTHERS, data: others }
-        ];
-
-        return (
-            <ModalWrapper
-                ref={ref}
-                title={Strings.FORWARD_TO}
-                leftText={Strings.CLOSE}
-                rightText={Strings.SELECT_ALL}
-                onLeftPress={() => {
-                    setThreads(initialThreads)
-                    setOthers(initialOthers)
-                    closeModal()
-                }}
-                selectedThreads={selectedThreads.length > 0 ? selectedThreads : ""}
-                onSearchChangeText={() => { }}
-                onBackdropPress={() => closeModal()}
-                onRightPress={handleSelectAll}
-                content={
-                    <ForwardThreadList
-                        data={sectionData}
-                        updateData={handleUpdateData}
-                        showSpace={sectionData.length - 1}
-                    />
-                }
-            />
+    useEffect(() => {
+      if (customersResponse.isSuccess && customersResponse.data) {
+        const newCustomers = (customersResponse?.data?.customers || []).filter(
+          ({ companyName, name, spaceName }) => {
+            return companyName !== null && name !== null && spaceName !== null;
+          }
         );
-    }
-);
 
-export default ForwardMessageBottomModal
+        if (searchTerm) {
+          setSearchCustomerList(newCustomers);
+        } else {
+          setFullCustomerList((prevCustomerList) => [
+            ...prevCustomerList,
+            ...newCustomers.filter(
+              ({ id }) => !prevCustomerList.some((c) => c.id === id)
+            ),
+          ]);
+        }
+      }
+    }, [customersResponse]);
+
+    const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        const customerData = searchTerm ? searchCustomerList : fullCustomerList;
+        return [
+          {
+            title: Strings.CUSTOMERS,
+            data: customerData?.map(
+              ({ id, companyName, name, spaceName }, index) => ({
+                id: id,
+                name: companyName || name || spaceName || '-',
+                isFirst: index === 0,
+                isLast: index === customerData.length - 1,
+              })
+            ),
+          },
+        ];
+      } else if (channelType?.includes('TH')) {
+        const threads = threadList
+          ?.filter(
+            ({ channelType, sellerWorkspaceId, type }) =>
+              !(
+                channelType === ChannelTypeEnum.CUSTOMERTHREAD ||
+                type === ChannelTypeEnum.CUSTOMERTHREAD
+              ) && currentChannel?.sellerWorkspaceId === sellerWorkspaceId
+          )
+          ?.map(({ id, channelName }) => ({
+            id: id,
+            name: channelName || '-',
+          }));
+
+        const filteredThreads = searchTerm
+          ? threads.filter(({ name }) =>
+              name.toLowerCase().includes(searchTerm.toLowerCase())
+            )
+          : threads;
+
+        return filteredThreads.length > 5
+          ? [
+              {
+                title: Strings.RECENT_THREADS,
+                data: filteredThreads.slice(0, 5).map((th, index) => ({
+                  ...th,
+                  isFirst: index === 0,
+                  isLast: index === 4,
+                })),
+              },
+              {
+                title: Strings.OTHERS,
+                data: filteredThreads.slice(5).map((th, index) => ({
+                  ...th,
+                  isFirst: index === 0,
+                  isLast: index === filteredThreads.length - 6,
+                })),
+              },
+            ]
+          : [
+              {
+                title: Strings.THREADS,
+                data: filteredThreads.map((th, index) => ({
+                  ...th,
+                  isFirst: index === 0,
+                  isLast: index === filteredThreads.length - 1,
+                })),
+              },
+            ];
+      }
+      return [];
+    }, [
+      channelType,
+      currentChannel?.sellerWorkspaceId,
+      fullCustomerList,
+      searchCustomerList,
+      threadList,
+    ]);
+
+    const onItemPress = (id: string, name: string) => {
+      // Check if the ID is already selected
+      const isSelected = selectedIds.includes(id);
+
+      // Update selectedIds
+      if (isSelected) {
+        setSelectedIds(selectedIds.filter((x) => x !== id));
+      } else {
+        setSelectedIds([...selectedIds, id]);
+      }
+
+      // Update selectedThreads
+      setSelectedThreads((prevThreads) => {
+        let updatedThreads = prevThreads ? prevThreads.split(', ') : [];
+        if (isSelected) {
+          updatedThreads = updatedThreads.filter(
+            (threadName) => threadName !== name
+          );
+        } else {
+          if (!updatedThreads.includes(name)) {
+            updatedThreads.push(name);
+          }
+        }
+        return updatedThreads.join(', ');
+      });
+    };
+
+    const handleListEnd = () => {
+      if (
+        customersResponse.data.endRecord !== customersResponse.data.totalCount
+      ) {
+        if (channelType === ChannelTypeEnum.CUSTOMERTHREAD)
+          setCustomerPageNo((prev) => prev + 1);
+      }
+    };
+
+    const renderContent = () => {
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        if (!!searchTerm && customersResponse.isLoading) {
+          return (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].secondaryTextBlack}
+              style={[globalStyles.mT20]}
+            />
+          );
+        } else if (
+          !!searchTerm &&
+          customersResponse.isSuccess &&
+          isEmpty(customersResponse?.data?.customers)
+        ) {
+          return <SearchEmptyView />;
+        }
+      } else if (!!searchTerm && list[0]?.data?.length === 0) {
+        return <SearchEmptyView />;
+      }
+
+      return (
+        <ForwardThreadList
+          selectedIds={selectedIds}
+          onItemPress={onItemPress}
+          showSpace={list.length - 1}
+          list={list}
+          onListEnd={handleListEnd}
+        />
+      );
+    };
+
+    return (
+      <ModalWrapper
+        ref={ref}
+        title={Strings.FORWARD_TO}
+        leftText={Strings.CLOSE}
+        onLeftPress={() => {
+          setSelectedIds([]);
+          setSelectedThreads('');
+          closeModal();
+        }}
+        selectedThreads={selectedThreads}
+        recentSearchTypes={RecentSearchTypes.THREADS}
+        onCrossIconPress={() => {
+          dispatch(updateSearchKey(''));
+          setSearchCustomerList([]);
+        }}
+        onBackdropPress={closeModal}
+        content={renderContent()}
+        onActionPress={onForwardMessage}
+      />
+    );
+  }
+);

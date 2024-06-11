@@ -34,7 +34,7 @@ import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getConfigValue, shareFile } from '@zonofi/shared';
+import { shareFile } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useDispatch } from 'react-redux';
 import { ErrorVariants, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
@@ -106,7 +106,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
     }
   }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
 
-  const baseUrl = getConfigValue('API_ENDPOINT');
   useEffect(() => {
     setEndDate(getInitialEndDate);
     setStartDate(getInitialStartDate);

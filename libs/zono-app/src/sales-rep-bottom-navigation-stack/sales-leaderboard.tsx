@@ -16,63 +16,18 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { camelCase, startCase } from 'lodash';
+import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-interface Props {}
+interface Props {
+  dateRange: DateRange;
+}
 
-const mockSalesboardData = [
-  {
-    name: 'Vijay Sharan',
-    value: getCalculatedAmount('656000'),
-    position: 1,
-  },
-  {
-    name: 'Abhay Khanna',
-    value: getCalculatedAmount('594000'),
-    position: 2,
-  },
-  {
-    name: 'Bablu Mehta',
-    value: getCalculatedAmount('576000'),
-    position: 3,
-  },
-  {
-    name: 'Dinesh Goyal',
-    value: getCalculatedAmount('238000'),
-    position: 12,
-  },
-];
-
-export const SalesLeaderBoard: React.FC<Props> = () => {
+export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
-
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().startOf('week').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onOpenDatePicker = React.useCallback(() => {
-    setOpenDateRange(true);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
 
   React.useEffect(() => {
     fetchSalesLeaderBoard({
@@ -97,24 +52,15 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
       >
         <SalesChartHeader
           headerText={Strings.SALES_LEADERBOARD}
-          isHideDatePicker={
-            salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading
-          }
-          datePicker={{
-            startDate: dateRange.startDate,
-            endDate: dateRange.endDate,
-            onOpenDatePicker,
-            openDateRange,
-            onConfirm,
-            onDismiss,
-          }}
+          containerStyles={[globalStyles.pH6]}
         />
         <View
           style={[
             salesLeaderBoardRes.data?.leaderboard?.length < 3
               ? globalStyles.flexRowAlCenterJcCenter
               : globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.gap36,
+            globalStyles.gap24,
+            globalStyles.pH26,
           ]}
         >
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
@@ -171,8 +117,8 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH16,
-            globalStyles.pV12,
+            globalStyles.pH20,
+            globalStyles.pV16,
             globalStyles.bottomBorderR16,
             { backgroundColor: '#00445D' },
           ]}

@@ -7,9 +7,9 @@ import {
   Strings,
   colors,
   fontConfig,
-  getConfigValue,
 } from '@zonofi/shared';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { getConfigValue } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface PatternedBackdropProps {
@@ -41,7 +41,7 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
               src={
                 isPharmConnect
                   ? SHARED_SVGS.brandLogoPoweredBy
-                  : SHARED_SVGS.PoweredByZonoLogo
+                  : SHARED_SVGS.ZotokLogo
               }
               style={{ paddingLeft: 10 }}
             />

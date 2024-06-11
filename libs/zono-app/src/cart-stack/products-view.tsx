@@ -13,6 +13,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getCategoriesList,
   getSelectedPrincipalAccount,
   getUserData,
   store,
@@ -32,6 +33,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductsViewProps {
   navigation: any;
@@ -71,6 +73,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
 
+  const CategoryList = useAppSelector(getCategoriesList);
+
   const totalManualSkuCounts = cartData?.[0]?.skuCount;
 
   const totalManualOrderValue = cartData?.reduce(
@@ -97,33 +101,44 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     });
   };
 
+  const getSchemeSavings = () => {
+    let schemeSavings = 0;
+    cartData?.[0]?.lines?.map(
+      (i) =>
+        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
+    );
+    return schemeSavings;
+  };
+
   useEffect(() => {
-    const tree =
-      !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
-      FetchProductsResponse?.data?.categoryTree?.length > 0
-        ? [...FetchProductsResponse.data.categoryTree]
-        : [];
+    if (CategoryList?.length === 0) {
+      const tree =
+        !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
+        FetchProductsResponse?.data?.categoryTree?.length > 0
+          ? [...FetchProductsResponse.data.categoryTree]
+          : [];
 
-    let allCategories = [
-      {
-        id: '',
-        name: 'All',
-        categoryCode: '',
-        children: [],
-      },
-    ];
+      let allCategories = [
+        {
+          id: '',
+          name: 'All',
+          categoryCode: '',
+          children: [],
+        },
+      ];
 
-    tree?.map((i) => {
-      if (i?.children?.length > 0) {
-        i?.children?.map((i) => allCategories.push(i));
+      tree?.map((i) => {
+        if (i?.children?.length > 0) {
+          i?.children?.map((i) => allCategories.push(i));
+        }
+      });
+
+      if (allCategories?.length === 1) {
+        allCategories = [];
       }
-    });
 
-    if (allCategories?.length === 1) {
-      allCategories = [];
+      dispatch(updateCategoriesChipList(allCategories));
     }
-
-    dispatch(updateCategoriesChipList(allCategories));
   }, [FetchProductsResponse]);
 
   const getCartList = () => {
@@ -232,7 +247,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         contentContainerStyle={{
           paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
-          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingBottom:
+            totalManualSkuCounts > 0
+              ? globalStyles.pB70.paddingBottom
+              : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
@@ -257,9 +275,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
           totalOrderValue={totalManualOrderValue}
+          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}
-          buttonText={Strings.ADD_TO_CART}
+          buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}

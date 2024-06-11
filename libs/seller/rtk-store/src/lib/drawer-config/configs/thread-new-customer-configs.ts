@@ -42,6 +42,17 @@ export const ThreadNewCustomerConfig: Record<ThreadCustomerKey,DrawerConfigValue
               },
             ],
           },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'customerCode',
+                label: 'Customer Code',
+                required: true,
+                placeholder: 'Enter Customer Code',
+              },
+            ],
+          },
         ],
       },
     ],

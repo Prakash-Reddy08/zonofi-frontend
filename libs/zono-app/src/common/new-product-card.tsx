@@ -14,18 +14,15 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Tag } from './tag';
 import { camelCase, lowerCase, startCase } from 'lodash';
-import { WorkspaceProfile } from '../types';
 
 const IMAGE_SIZE = 50;
 
 interface Props {
   product: Product;
-  allWorkspacesProfile: WorkspaceProfile[];
 }
 
 export const NewProductCard: React.FC<Props> = ({
-  product,
-  allWorkspacesProfile,
+  product
 }) => {
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
@@ -34,9 +31,7 @@ export const NewProductCard: React.FC<Props> = ({
     (principalWorkspace) =>
       principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
-  const foundProfile = allWorkspacesProfile.find(
-    (profile) => profile.workspaceId === product?.workspaceId
-  );
+
 
   const viewDetailsHandler = () => {
     if (foundPrincipal) {
@@ -75,9 +70,9 @@ export const NewProductCard: React.FC<Props> = ({
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {foundProfile?.url && (
+        {foundPrincipal?.profilePic && (
           <Image
-            source={{ uri: foundProfile.url }}
+            source={{ uri: foundPrincipal.profilePic }}
             style={{
               width: IMAGE_SIZE,
               height: IMAGE_SIZE,
@@ -92,7 +87,7 @@ export const NewProductCard: React.FC<Props> = ({
           textColor={colors['lightTheme'].textPrimary}
           containerStyle={[
             globalStyles.mT12,
-            globalStyles.alignSelfFlexEnd,
+            globalStyles.alignSelfFlexStart,
             globalStyles.borderRd2,
           ]}
           font={[
@@ -102,15 +97,18 @@ export const NewProductCard: React.FC<Props> = ({
           ]}
         />
       </View>
-      <View style={[globalStyles.gap10]}>
+      <View style={[globalStyles.gap10, globalStyles.pT10]}>
         {foundPrincipal?.spaceName && (
           <Text
             style={[
               globalStyles.ttHovesDemiBold12,
-              { color: colors['lightTheme'].textPrimaryGrey },
+              {
+                color: colors['lightTheme'].textPrimaryGrey,
+                maxWidth: ACTUAL_WIDTH * 0.4,
+              },
             ]}
           >
-            {foundPrincipal.spaceName}
+            {startCase(camelCase(foundPrincipal?.spaceName || ''))}
           </Text>
         )}
         <Text
@@ -129,6 +127,7 @@ export const NewProductCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
+              globalStyles.mB2,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -181,7 +180,7 @@ export const NewProductCard: React.FC<Props> = ({
               ]}
             >
               {getFormattedAmount(
-                (productVariant?.PTR - productVariant?.price) / 100
+                Math.abs((productVariant?.PTR - productVariant?.price) / 100)
               ) || 0}
             </Text>
           </View>
@@ -192,6 +191,7 @@ export const NewProductCard: React.FC<Props> = ({
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.borderRd16,
           globalStyles.alignSelfFlexStart,
+          globalStyles.mB8,
           {
             backgroundColor: colors['lightTheme'].black,
             alignContent: 'flex-end',
