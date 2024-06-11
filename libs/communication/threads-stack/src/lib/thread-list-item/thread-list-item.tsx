@@ -568,9 +568,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     type: string,
     actionType: string
   ) => {
-    if (type === 'remove') {
-      setSelectedTeamMemberName(teamMember?.employeeName ?? '');
-    }
+  
     return (
       <div className="thread-list-item-container">
         <div className="thread-list-item">
@@ -611,6 +609,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   if (actionType === 'self') {
                     leaveFromThread();
                   } else {
+                    if (type === 'remove') {
+                      setSelectedTeamMemberName(teamMember?.employeeName ?? '');
+                    }
                     onRemoveMember(teamMember?.inviteId);
                   }
                 },
