@@ -50,6 +50,7 @@ const closeIcon = (
     name={'close'}
     size={16}
     color="#626F86"
+    //@ts-ignore
     style={{ cursor: 'pointer' }}
   />
 );

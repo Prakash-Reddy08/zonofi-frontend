@@ -60,7 +60,7 @@ export const PriceList: React.FC = () => {
               type={'entypo'}
               name={'circle-with-plus'}
               size={14}
-              style={{ marginTop: '2px' }}
+              style={{ marginTop: 2 }}
               color="#33A7E8"
             />
             <span
