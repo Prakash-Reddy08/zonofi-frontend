@@ -31,7 +31,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             type={'entypo'}
             name={'chevron-thin-left'}
             size={16}
-            style={{ marginTop: '2px' }}
+            style={{ marginTop: 2 }}
           />
         </div>
         <span
@@ -51,7 +51,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             name={'numeric-1-circle'}
             size={20}
             color={page > 1 ? '#2ABB7F' : '#091E42'}
-            style={{ marginTop: '2px' }}
+            style={{ marginTop: 2 }}
           />
           <div
             style={{
@@ -70,7 +70,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             name={'numeric-2-circle'}
             size={20}
             color={page > 2 ? '#2ABB7F' : '#091E42'}
-            style={{ marginTop: '2px' }}
+            style={{ marginTop: 2 }}
           />
           <div
             style={{
@@ -88,7 +88,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             type={'material-community'}
             name={'numeric-3-circle'}
             size={20}
-            style={{ marginTop: '2px' }}
+            style={{ marginTop: 2 }}
           />
           <div
             style={{
@@ -101,7 +101,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
           </div>
         </div>
       </div>
-      <div style={{width:'164px'}}></div>
+      <div style={{ width: '164px' }}></div>
     </div>
   );
 };
