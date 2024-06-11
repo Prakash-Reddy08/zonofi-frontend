@@ -51,12 +51,12 @@ module.exports = composePlugins(
       })
     );
 
-    config.plugins.push(
-      new LodashModuleReplacementPlugin({
-        collections: true,
-        paths: true,
-      })
-    );
+    // config.plugins.push(
+    //   new LodashModuleReplacementPlugin({
+    //     collections: true,
+    //     paths: true,
+    //   })
+    // );
 
     config.plugins.push(
       new webpack.IgnorePlugin({
@@ -87,16 +87,16 @@ module.exports = composePlugins(
 
     config.optimization.minimize = true;
 
-    config.optimization.minimizer = [
-      new TerserPlugin({
-        terserOptions: {
-          compress: {
-            drop_console: true,
-            // minify: true,
-          },
-        },
-      }),
-    ];
+    // config.optimization.minimizer = [
+    //   new TerserPlugin({
+    //     terserOptions: {
+    //       compress: {
+    //         drop_console: true,
+    //         // minify: true,
+    //       },
+    //     },
+    //   }),
+    // ];
 
     config.module.rules.push(
       {

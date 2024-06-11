@@ -175,15 +175,14 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p16,
-        globalStyles.gap24,
+        globalStyles.p20,
         globalStyles.borderRd16,
         {
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
     >
-      <View>
+      <View style={[globalStyles.pB10]}>
         <SalesChartHeader
           headerText={
             chartType === 'top'
@@ -206,7 +205,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             customerByOrderValueRes.data?.length > 0 &&
             getTreeChart()))}
       <View>
-        <View>
+        <View
+          style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
+        >
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
@@ -348,10 +349,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               globalStyles.pV2,
               globalStyles.bottomBorderR16,
               globalStyles.alignItemsCenter,
+              globalStyles.mT12,
             ]}
           >
             <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+              style={[globalStyles.flexRowAlCenter]}
               onPress={handleViewAll}
             >
               <Text

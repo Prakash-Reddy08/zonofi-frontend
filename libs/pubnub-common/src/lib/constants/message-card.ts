@@ -336,7 +336,7 @@ export const MessageCard = (
         {
           id: 'reviewInvoice',
           text: 'Review Invoices',
-          condition: payment.invoice?.length !== 0,
+          condition: isWeb() && payment.invoice?.length !== 0,
         },
       ],
     },

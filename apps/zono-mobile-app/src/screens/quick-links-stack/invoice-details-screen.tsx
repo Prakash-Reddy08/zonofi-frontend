@@ -44,12 +44,10 @@ export const InvoiceDetailsScreen: React.FC<
   };
   React.useEffect(() => {
     const invoiceId = route.params.id;
-    if (invoiceId) {
-      fetchInvoiceDetails({
-        inviteId: invoiceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
-      });
-    }
+    fetchInvoiceDetails({
+      inviteId: invoiceId,
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+    });
   }, [route.params.id, selectedPrincipal, workspaceId, fetchInvoiceDetails]);
 
   const invoicedProducts = React.useMemo(
@@ -65,8 +63,8 @@ export const InvoiceDetailsScreen: React.FC<
         onGoBack={() => navigation.goBack()}
       />
       <ScrollView>
-        {invoiceDetailsRes.isLoading ? (
-          <ActivityIndicator />
+        {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
+          <ActivityIndicator size={'large'} />
         ) : (
           <View
             style={[
@@ -79,15 +77,6 @@ export const InvoiceDetailsScreen: React.FC<
             ]}
           >
             <InvoiceInfoCard item={invoiceDetailsRes.data} />
-            <HeaderWithSub
-              containerStyle={[
-                globalStyles.pH16,
-                globalStyles.pB16,
-                globalStyles.mTMinus30,
-              ]}
-              header={Strings.CO_NUMBER}
-              sub={invoiceDetailsRes.data?.docNumber}
-            />
             {isAccordionOpen && (
               <>
                 <Divider style={[globalStyles.divider]} />

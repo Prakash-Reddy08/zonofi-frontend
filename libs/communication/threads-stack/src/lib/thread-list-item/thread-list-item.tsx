@@ -114,6 +114,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
     TeamMember[]
   >([]);
+  const [selectedTeamMemberName, setSelectedTeamMemberName] = useState('');
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const isTeamMemberThread =
@@ -229,7 +230,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: 'Member Deleted Successfully.',
+        msg: `${selectedTeamMemberName} removed from the ${channel?.channelName} Successfully.`,
         title: ToastType.SUCCESS,
       });
     } else if (deleteTeamMemberRes?.isError) {
@@ -567,6 +568,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     type: string,
     actionType: string
   ) => {
+  
     return (
       <div className="thread-list-item-container">
         <div className="thread-list-item">
@@ -607,6 +609,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   if (actionType === 'self') {
                     leaveFromThread();
                   } else {
+                    if (type === 'remove') {
+                      setSelectedTeamMemberName(teamMember?.employeeName ?? '');
+                    }
                     onRemoveMember(teamMember?.inviteId);
                   }
                 },
@@ -768,6 +773,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   <div
                     className="action-Item"
                     onClick={() => {
+                      setSelectedTeamMemberName(member?.name);
                       action.action(member?.id, role);
                       setPopup({
                         open: false,
@@ -831,28 +837,28 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = []
-    // {
-    //   icon: SHARED_SVGS.Order,
-    //   name: 'Order',
-    //   action: () => {
-    //     setSelectedTab(SelectedTabEnum.ORDERS);
-    //   },
-    // },
-    // {
-    //   icon: SHARED_SVGS.Invoice,
-    //   name: 'Invoices',
-    //   action: () => {
-    //     setSelectedTab(SelectedTabEnum.INVOICES);
-    //   },
-    // },
-    // {
-    //   icon: SHARED_SVGS.Payment,
-    //   name: 'Payments',
-    //   action: () => {
-    //     setSelectedTab(SelectedTabEnum.PAYMENTS);
-    //   },
-    // },
+  const topListItems = [];
+  // {
+  //   icon: SHARED_SVGS.Order,
+  //   name: 'Order',
+  //   action: () => {
+  //     setSelectedTab(SelectedTabEnum.ORDERS);
+  //   },
+  // },
+  // {
+  //   icon: SHARED_SVGS.Invoice,
+  //   name: 'Invoices',
+  //   action: () => {
+  //     setSelectedTab(SelectedTabEnum.INVOICES);
+  //   },
+  // },
+  // {
+  //   icon: SHARED_SVGS.Payment,
+  //   name: 'Payments',
+  //   action: () => {
+  //     setSelectedTab(SelectedTabEnum.PAYMENTS);
+  //   },
+  // },
   // ];
 
   const bottomListItems = [

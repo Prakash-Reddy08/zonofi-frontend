@@ -15,9 +15,10 @@ import {
   dispatch,
   getWorkspaceId,
   showToast,
+  store,
   updateCurrentChannel,
-  useAppSelector,
   useCreateCustomerThreadMutation,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { mobileNumberValidate, valueRequired } from '../helpers';
 import { ActivityIndicator } from 'react-native';
@@ -34,7 +35,8 @@ export const AddCustomerThreadModal = React.forwardRef(
     const inputRef = React.useRef<AnimatedTextInputRef>();
     const [createCustomerThread, createCustomerThreadRes] =
       useCreateCustomerThreadMutation();
-    const workSpaceId = useAppSelector(getWorkspaceId);
+    const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+    const workspaceId = getWorkspaceId(store.getState());
     const [newCustomerInfo, setNewCustomerInfo] = React.useState({
       firmName: '',
       contactName: '',
@@ -121,12 +123,12 @@ export const AddCustomerThreadModal = React.forwardRef(
 
     const onPressAddCustomer = React.useCallback(() => {
       createCustomerThread({
-        workspaceId: workSpaceId,
+        workspaceId: workspaceId,
         body: [
           {
             phone: '091' + newCustomerInfo.mobile,
             isActive: true,
-            senderWorkspaceId: workSpaceId,
+            senderWorkspaceId: workspaceId,
             customerDetails: {
               name: newCustomerInfo.contactName,
               companyName: newCustomerInfo.firmName,
@@ -135,7 +137,7 @@ export const AddCustomerThreadModal = React.forwardRef(
           },
         ],
       });
-    }, [newCustomerInfo, workSpaceId]);
+    }, [newCustomerInfo, workspaceId]);
 
     const actions = React.useMemo(
       () => [
@@ -174,8 +176,15 @@ export const AddCustomerThreadModal = React.forwardRef(
         onCloseModal();
         const threadId = createCustomerThreadRes.data?.[0]?.customerThread?.id;
         dispatch(updateCurrentChannel(threadId));
-
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        getChannelDetails({
+          channelId: threadId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+        }).then(() => {
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          });
+        });
       }
 
       if (createCustomerThreadRes.isError) {

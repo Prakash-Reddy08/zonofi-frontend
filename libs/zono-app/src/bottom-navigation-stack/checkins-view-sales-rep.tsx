@@ -199,7 +199,11 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
             ]}
           >
             {item?.workspaceInfo?.address
-              ? startCase(camelCase(item?.workspaceInfo?.address))
+              ? startCase(
+                  camelCase(
+                    `${item?.workspaceInfo?.address.city}, ${item?.workspaceInfo?.address?.postcode}, ${item?.workspaceInfo?.address?.state}, ${item?.workspaceInfo?.address?.country}`
+                  )
+                )
               : '-'}
           </Text>
         </View>
