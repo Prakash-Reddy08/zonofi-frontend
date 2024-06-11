@@ -880,6 +880,10 @@ export const globalStyles = StyleSheet.create({
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
   },
+  bottomBorderR10: {
+    borderBottomRightRadius: 10,
+    borderBottomLeftRadius: 10,
+  },
   bottomBorderR12: {
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
@@ -1286,6 +1290,9 @@ export const globalStyles = StyleSheet.create({
   posTopMin20: {
     top: -20,
   },
+  width49: {
+    width: '49%',
+  },
   width100: {
     width: '100%',
   },
@@ -1468,7 +1475,7 @@ export const globalStyles = StyleSheet.create({
   homePageStyle: {
     position: 'absolute',
     // top: 220,
-    top:'90%',
+    top: '90%',
     flexDirection: 'row',
     justifyContent: 'center',
     width: '100%',

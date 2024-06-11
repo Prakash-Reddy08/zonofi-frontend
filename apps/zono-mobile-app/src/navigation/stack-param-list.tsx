@@ -1,6 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { RouteDataType } from '../screens';
 
 /**
  * @description
@@ -633,6 +634,9 @@ export type ThreadsStackParamList = {
   ThreadDetails: undefined;
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
+  };
+  MmemberViewInfoScreen: {
+    data: RouteDataType;
   };
 };
 
