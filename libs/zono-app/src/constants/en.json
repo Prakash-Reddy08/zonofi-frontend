@@ -743,5 +743,6 @@
   "SORRY_NO": "Sorry, No results found",
   "MEMBERS2": "Members",
   "CHECKED_IN": "Checked In",
-  "COMPLETED_CHECKIN_TXT": "You have completed the check in at"
+  "COMPLETED_CHECKIN_TXT": "You have completed the check in at",
+  "ADD_DISCOUNT": "+ Add Discount"
 }
