@@ -20,9 +20,10 @@ import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
+  isRefetch: boolean;
 }
 
-export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
+export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
@@ -39,6 +40,19 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
       pageSize: 3,
     });
   }, [dateRange]);
+
+  React.useEffect(() => {
+    if (isRefetch) {
+      fetchSalesLeaderBoard({
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+        teamMemberId: customerId,
+        sellerWorkspaceId,
+        pageNo: 1,
+        pageSize: 3,
+      });
+    }
+  }, [isRefetch]);
 
   return (
     <View>
