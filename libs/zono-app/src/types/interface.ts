@@ -1,6 +1,8 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  ChannelCustomer,
+  ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
   POLineData,
@@ -194,4 +196,14 @@ export interface ThreadDetailsModalRef {
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
+}
+
+export interface RouteDataType {
+  channelId: string;
+  sellerWorkspaceId: string;
+  channelRole: string;
+  userId: string;
+  workSpaceId: string;
+  customerSelected?: ChannelCustomer;
+  memberSelected?: ChannelTeamMember;
 }
