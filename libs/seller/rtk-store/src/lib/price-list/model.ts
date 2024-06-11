@@ -1,5 +1,3 @@
-import { CriteriaEnum } from './slice';
-
 export type PriceListResponse = PriceListItem[];
 
 export interface PriceListItem {
@@ -31,9 +29,9 @@ interface Customer {
 export interface PriceListRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
-  cfaIds?: string[],
-  customerIds?: string[],
-  criteria?: string[],
+  cfaIds?: string[];
+  customerIds?: string[];
+  criteria?: string[];
 }
 
 export interface FormRequest {
@@ -87,4 +85,10 @@ interface Division {
   headDivisionId: string;
   headDivisionCode: string;
   headDivisionName: string;
+}
+
+export enum CriteriaEnum {
+  CFA_CUSTOMER = 'CFA-customer',
+  CFA = 'CFA',
+  CUSTOMER = 'customer',
 }

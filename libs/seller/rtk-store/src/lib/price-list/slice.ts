@@ -1,14 +1,8 @@
 import { createSlice, createSelector, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { PriceCondition, PriceListItem } from './model';
+import { CriteriaEnum, PriceCondition, PriceListItem } from './model';
 
 export const PRICE_LIST_KEY = 'priceListData';
-
-export enum CriteriaEnum {
-  CFA_CUSTOMER = 'CFA-customer',
-  CFA = 'CFA',
-  CUSTOMER = 'customer',
-}
 
 export interface PriceListForm {
   name: string;
@@ -86,4 +80,9 @@ export const {
 export const getCfaCustomerIds = createSelector(
   getPriceListState,
   (state) => state?.cfaCustomerId
+);
+
+export const getPriceListFormData = createSelector(
+  getPriceListState,
+  (state) => state?.formData
 );

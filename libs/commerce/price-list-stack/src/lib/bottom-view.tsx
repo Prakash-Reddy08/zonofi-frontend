@@ -1,23 +1,44 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import {
+  getCfaCustomerIds,
+  getPriceListFormData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
   onContinue: () => void;
   page: number;
   bottomData: number;
-  onUpload?: () => void;
 }
 
 /**
  * Bottom view of the price list module
  */
 export const BottomView = (props: BottomViewProps) => {
-  const { onContinue, page, onUpload, bottomData } = props;
+  const { onContinue, page, bottomData } = props;
+  const [disableButton, setDisableButton] = useState(false);
   const [showUploadFile, setShowUploadFile] = useState(false);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
+  const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
+  const { cfaIds } = cfaAndCustomerIds;
+  const formData = useAppSelector(getPriceListFormData);
+  const { code, name } = formData;
+
+  useEffect(() => {
+    if (page === 1) {
+      const disable = !(
+        code &&
+        name &&
+        cfaIds.length !== 0
+      );
+      setDisableButton(disable);
+    }
+  }, [cfaIds, code, name, page]);
+
   return (
     <div className="footer">
       {page > 1 && (
@@ -26,7 +47,7 @@ export const BottomView = (props: BottomViewProps) => {
             ...theme.fontConfig.semiBold,
             color: '#414854',
             fontSize: '14px',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
           }}
         >
           {bottomData} Products based on criteria
@@ -136,16 +157,17 @@ export const BottomView = (props: BottomViewProps) => {
         )} */}
         <Button
           onPress={() => onContinue()}
-          plainColor="#33A7E8"
+          plainColor={disableButton ? '#E6E6E6' : "#33A7E8"}
           variant={'plain'}
           text={'Continue'}
+          disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{
             height: 40,
             justifyContent: 'center',
             borderRadius: 6,
             alignItems: 'center',
-            right: 0
+            right: 0,
           }}
           textStyle={{
             ...theme.fontConfig.regular,
