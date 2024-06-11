@@ -9,6 +9,7 @@ export enum ListInputItemOptions {
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
   cities = 'Cities',
+  criteria = "Criteria",
   distributors = 'Distributors',
   outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
