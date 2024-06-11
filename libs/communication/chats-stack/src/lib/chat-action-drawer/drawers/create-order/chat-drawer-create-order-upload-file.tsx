@@ -304,7 +304,10 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     return (
       <Button
         variant={'plain'}
-        text={'Create Order'}
+        text={
+          postBotMessageAPIResponse?.isLoading ? 'Creating...' : 'Create Order'
+        }
+        isLoading={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
           const formData = new FormData();
           formData.append('file', uploadedFileDetails);
