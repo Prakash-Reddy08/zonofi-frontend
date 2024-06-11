@@ -245,13 +245,13 @@ export const MessageCard = (
         {
           id: 'confirmPayment',
           text: 'Confirm Payment Received',
-          condition: isWeb(),
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
         {
           id: 'rejectPayment',
           text: 'Payment Not Received',
           color: '#EA0500',
-          condition: isWeb(),
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
       ],
     },
