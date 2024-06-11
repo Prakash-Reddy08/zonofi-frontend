@@ -1,12 +1,11 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 import {
-  ChannelCustomer,
-  ChannelTeamMember,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AdminType,
   ChannelInfo,
+  RouteDataType,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -26,16 +25,6 @@ import {
   Linking,
   ActivityIndicator,
 } from 'react-native';
-
-export interface RouteDataType {
-  channelId: string;
-  sellerWorkspaceId: string;
-  channelRole: string;
-  userId: string;
-  workSpaceId: string;
-  customerSelected?: ChannelCustomer;
-  memberSelected?: ChannelTeamMember;
-}
 
 interface MmemberViewInfoScreenProps {
   navigation: NavigationProp<any>;

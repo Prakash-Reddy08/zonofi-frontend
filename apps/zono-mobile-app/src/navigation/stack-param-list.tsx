@@ -1,7 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import { RouteDataType } from '../screens';
+import { RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
