@@ -123,6 +123,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
 
+    useEffect(() => {
+      if (toastMsg) {
+        setTimeout(() => {
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        },5000)
+      }
+    },[toastMsg])    
+
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
   const categoryFileds: CreateCategoryDropDown = {

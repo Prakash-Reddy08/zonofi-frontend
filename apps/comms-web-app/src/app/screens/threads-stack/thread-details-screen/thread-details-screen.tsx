@@ -42,6 +42,15 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
 
+
+  useEffect(() => {
+    if (toastMsg) {
+      setTimeout(() => {
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+      },5000)
+    }
+  },[toastMsg])  
+
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
       if (
@@ -52,7 +61,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         const data = channel?.customers?.find(
           (item) => item?.inviteId === channel?.customerId
         );
-
         setSelctedCustomer({
           name: channel?.channelName,
           inviteId: channel?.customerId,
@@ -78,7 +86,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel?.channelName]);
+  }, [channel]); 
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
