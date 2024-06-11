@@ -54,7 +54,7 @@ interface ListItem {
 }
 export interface ListItemsDropDown {
   listItems: ListItem[];
-  selectedId: string;
+  selectedIds: string[];
   setSelectedId: (id: string) => void;
 }
 export interface CustomHeaderProps {

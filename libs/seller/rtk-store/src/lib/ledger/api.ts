@@ -28,15 +28,24 @@ export const ledgerApi = Api.injectEndpoints({
       CustomerLedgerRequest
     >({
       query(CustomerLedgerRequest: CustomerLedgerRequest) {
+        const { divisionIds, ...params } = CustomerLedgerRequest;
+        let divisionIds_ = '';
+        divisionIds?.forEach((x, index)=> {
+          if (index === divisionIds?.length  - 1) {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}`
+          } else {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}&`
+          }
+        })
         return {
-          url: `invoiceservice/partyAccountBook/list`,
+          url: `invoiceservice/partyAccountBook/list?${divisionIds_}`,
           method: 'GET',
-          params: CustomerLedgerRequest,
+          params: params,
         };
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<
-    CustomerDivisionCreditLimitResponse,
+      CustomerDivisionCreditLimitResponse,
       CustomerDivisionCreditLimitRequest
     >({
       query(
@@ -47,7 +56,7 @@ export const ledgerApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
           method: 'POST',
-          body: otherParams
+          body: otherParams,
         };
       },
     }),

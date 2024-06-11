@@ -31,7 +31,7 @@ export interface CustomerLedgerRequest {
   searchKey?: string;
   sortBy?: string;
   sortDirection?: string;
-  divisionId?: string;
+  divisionIds?: string[];
 }
 
 export interface CustomerDivisionCreditLimitRequest {

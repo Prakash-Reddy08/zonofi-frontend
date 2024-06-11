@@ -192,7 +192,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                             styles['dropDownListStyle'],
                             {
                               backgroundColor:
-                                item?.id === listItemsData?.selectedId
+                                listItemsData?.selectedIds?.includes(item?.id)
                                   ? theme.enableEdit
                                     ? theme.input.label
                                     : '#4481B41A'
@@ -209,7 +209,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                               {
                                 fontFamily: theme.fontConfig.regular.fontFamily,
                                 color:
-                                  item?.id === listItemsData?.selectedId
+                                listItemsData?.selectedIds?.includes(item?.id)
                                     ? theme.enableEdit
                                       ? '#fff'
                                       : '#4481B4'

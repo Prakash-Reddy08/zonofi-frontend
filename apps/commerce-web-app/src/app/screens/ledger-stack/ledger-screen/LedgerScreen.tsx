@@ -49,7 +49,7 @@ import {
   updateListSearchInputItem,
   updateAppliedFilters,
   updateListInputItem,
-  updateCalendarInputItem
+  updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -108,7 +108,7 @@ export const LedgerScreen: React.FC = () => {
     Map<string, string>
   >(new Map());
   const [divisions, setDivisions] = useState<ListItem[]>([]);
-  const [selectedDivisionId, setSelectedDivisionId] = useState<string>('all');
+  const [selectedDivisionIds, setSelectedDivisionIds] = useState<string[]>(['all']);
   const [selectedDivisionName, setSelectedDivisionName] = useState<string>();
   const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
@@ -155,7 +155,6 @@ export const LedgerScreen: React.FC = () => {
   const outstandingData = getOutstandingList(response.data?.partyAccountBook);
 
   const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
-
 
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
@@ -318,24 +317,23 @@ export const LedgerScreen: React.FC = () => {
     [connectedPOD]
   );
 
-
   useEffect(() => {
     if (!_.isEmpty(location.state?.dateSelectionRange)) {
       setTimeout(() => {
         dispatch(
           updateCalendarInputItem({
-            key: `${moment(location.state?.dateSelectionRange?.startDate).format(
-              'DD MMMM YYYY'
-            )} - ${moment(location.state?.dateSelectionRange?.endDate).format(
-              'DD MMMM YYYY'
-            )}`,
+            key: `${moment(
+              location.state?.dateSelectionRange?.startDate
+            ).format('DD MMMM YYYY')} - ${moment(
+              location.state?.dateSelectionRange?.endDate
+            ).format('DD MMMM YYYY')}`,
             value: 'Applied Date',
           })
         );
         dispatch(updateAppliedFilters());
       }, 1000);
     }
-  },[])
+  }, []);
 
   const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
@@ -491,8 +489,7 @@ export const LedgerScreen: React.FC = () => {
 
   if (
     showCreditLimit &&
-    selectedDivisionId !== '' &&
-    selectedDivisionId !== 'all'
+    !selectedDivisionIds?.includes('all')
   ) {
     cards = [
       {
@@ -573,17 +570,17 @@ export const LedgerScreen: React.FC = () => {
     };
 
     let payloadData =
-      showCreditLimit && selectedDivisionId !== 'all'
+      showCreditLimit && !selectedDivisionIds?.includes('all')
         ? {
             ...payload,
-            divisionId: selectedDivisionId ?? '',
+            divisionIds: selectedDivisionIds ?? '',
           }
         : payload;
     let payloadSummaryData =
-      showCreditLimit && selectedDivisionId !== 'all'
+      showCreditLimit &&  !selectedDivisionIds?.includes('all')
         ? {
             ...summaryPayload,
-            divisionId: selectedDivisionId ?? '',
+            divisionIds: selectedDivisionIds ?? '',
           }
         : summaryPayload;
 
@@ -600,8 +597,9 @@ export const LedgerScreen: React.FC = () => {
     } else {
       const fetchFunc =
         searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
-
+      //@ts-ignore
       fetchFunc(payloadData);
+       //@ts-ignore
       fetchSummary(payloadSummaryData);
     }
   };
@@ -669,7 +667,7 @@ export const LedgerScreen: React.FC = () => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     searchKey,
-    selectedDivisionId,
+    selectedDivisionIds,
     selectedTab,
   ]);
 
@@ -696,7 +694,10 @@ export const LedgerScreen: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters) && _.isEmpty(location.state?.dateSelectionRange)) {
+    if (
+      _.isEmpty(selectedDateFilters) &&
+      _.isEmpty(location.state?.dateSelectionRange)
+    ) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -730,6 +731,7 @@ export const LedgerScreen: React.FC = () => {
     }
     return newLedgerConfig;
   };
+
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
@@ -824,11 +826,28 @@ export const LedgerScreen: React.FC = () => {
                   ],
                 }}
                 listItemsDropDownData={{
-                  selectedId: selectedDivisionId,
+                  selectedIds: selectedDivisionIds,
                   setSelectedId: (id: string) => {
-                    setSelectedDivisionId(id);
+                    if (id === 'all') {
+                      setSelectedDivisionIds(['all']);
+                    } else {
+                      if (selectedDivisionIds?.includes(id)) {
+                        setSelectedDivisionIds(
+                          selectedDivisionIds?.filter(
+                            (x) => x !== id && x !== 'all'
+                          )
+                        );
+                      } else {
+                        setSelectedDivisionIds(
+                          [...selectedDivisionIds, id]?.filter(
+                            (x) => x !== 'all'
+                          )
+                        );
+                      }
+                    }
+
                     setSelectedDivisionName(
-                      divisions?.find((x) => x?.id === id).name
+                      divisions?.find((x: { id: string }) => x?.id === id).name
                     );
                   },
                   listItems: divisions,
@@ -846,7 +865,7 @@ export const LedgerScreen: React.FC = () => {
                   showSearchCard: showSearchCard,
                   handleKeyEnter: handleKeyEnter,
                   isLoading: searchResponse?.isLoading,
-                  placeholderText: 'Search by Document Number',
+                  placeholderText: 'Search by Document Number, Reference Number, Billing Doc No, Clearing Doc No',
                   onCancelSearch: () => {
                     setPageNo(1);
                   },
@@ -873,7 +892,7 @@ export const LedgerScreen: React.FC = () => {
                 ]}
                 columnsFilter={{
                   columns: additionalColumns,
-                  setColumns: (val) => {
+                  setColumns: (val: { key: any }) => {
                     dispatch(
                       updateColumnToggleState({
                         key: columnKey,

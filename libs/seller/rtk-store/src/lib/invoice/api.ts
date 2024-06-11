@@ -82,10 +82,19 @@ export const invoiceApi = Api.injectEndpoints({
       CustomerInvoicesRequest
     >({
       query(CustomerInvoicesRequest: CustomerInvoicesRequest) {
+        const { divisionIds, ...params } = CustomerInvoicesRequest;
+        let divisionIds_ = '';
+        divisionIds?.forEach((x, index)=> {
+          if (index === divisionIds?.length  - 1) {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}`
+          } else {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}&`
+          }
+        })
         return {
-          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          url: `invoiceservice/partyAccountBook/balanceBySeller?${divisionIds_ }`,
           method: 'GET',
-          params: CustomerInvoicesRequest,
+          params: params,
         };
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
