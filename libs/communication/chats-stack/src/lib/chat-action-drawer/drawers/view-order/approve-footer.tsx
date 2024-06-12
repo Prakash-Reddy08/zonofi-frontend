@@ -8,6 +8,7 @@ import {
   updateActionToastData,
   useAppSelector,
   useEditOrderMutation,
+  useGetLoggedInUserType,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -187,11 +188,11 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
-    'order_write',
-    'sales_order_write',
-  ]);
+  const isUserAllowedToEditDiscount =
+    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    loggedInUserType !== 'distributor';
 
   return (
     <footer>

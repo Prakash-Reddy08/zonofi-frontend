@@ -219,6 +219,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             orderLevelDiscountData={{
               orderValue: Number(summary?.total),
               enableDiscount: () => {
+                if (loggedInUserType === 'distributor') {
+                  return false;
+                }
                 if (
                   summary?.status &&
                   [
