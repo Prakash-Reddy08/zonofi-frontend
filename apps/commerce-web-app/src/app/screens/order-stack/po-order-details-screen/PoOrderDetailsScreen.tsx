@@ -131,6 +131,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [editDiscount, editDiscountResponse] = useEditOrderMutation();
+
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
@@ -825,6 +827,60 @@ export const PoOrderDetailsScreen: React.FC = () => {
     });
 
   useEffect(() => {
+    if (editDiscountResponse?.isSuccess) {
+      const updatedLine = editDiscountResponse?.data?.order?.lines?.[0];
+      const updatedLine2 = editDiscountResponse?.data?.orderLines?.[0];
+      // Update case
+
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      setShowWarningModal(false);
+      setEditingLineId(undefined);
+      setReplacingLine(undefined);
+      setDeletingLine(undefined);
+
+      setSummaryData({
+        totalWithTax: editDiscountResponse?.data?.order?.totalWithTax,
+        tax: editDiscountResponse?.data?.order?.taxAmount?.toString(),
+        skuCount: editDiscountResponse?.data?.order?.skucount?.toString(),
+        importSource: response?.data?.importSource,
+        orderedBy: response?.data?.orderedBy,
+        userType: editDiscountResponse?.data?.order?.userType,
+        discount: editDiscountResponse?.data?.order?.discount?.toString(),
+        invoiceSummary: {
+          totalAmount: '0',
+          discount: '0',
+          taxAmount: '0',
+          totalQty: '0',
+        },
+        uploadedDate: response?.data?.uploadedDate,
+        orderStatus: response?.data?.orderState,
+      });
+    }
+    if (editDiscountResponse?.isError) {
+      if (!_.isEmpty(editDiscountResponse?.data?.errors?.[0])) {
+        dispatch(
+          showToast({
+            message: editDiscountResponse?.data?.errors?.[0],
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+    }
+  }, [editDiscountResponse]);
+
+  useEffect(() => {
     if (editOrderResponse?.isSuccess) {
       const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
       const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
@@ -1220,7 +1276,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             : undefined
         }
         handleApplyDiscount={(payload: HandleDiscountPayload) => {
-          editOrder({
+          editDiscount({
             workspaceId:
               selectedPrincipalAccount?.principalWorkspaceId || workspaceId,
             body: {
