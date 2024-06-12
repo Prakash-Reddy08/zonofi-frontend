@@ -13,6 +13,7 @@ import {
   TermsAndConditionsLayout as TermsAndPoliciesLayout,
   OnboardingScreen,
   WAInviteAcceptScreen,
+  PrincipalInviteScreen,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -65,6 +66,11 @@ const onboardingRoutes = [
   {
     value: '/team-member-accept-invite',
     element: TeamMemberAcceptInviteScreen,
+    permissions: [],
+  },
+  {
+    value: '/principal-invite',
+    element: PrincipalInviteScreen,
     permissions: [],
   },
   {

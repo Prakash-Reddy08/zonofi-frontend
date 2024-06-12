@@ -249,6 +249,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.MEDIA]: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}
@@ -262,6 +263,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     nonEditableMedia: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}
