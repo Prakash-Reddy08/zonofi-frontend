@@ -23,7 +23,6 @@ import {
 import Icon from 'react-native-easy-icon';
 // import CountDown from 'react-native-countdown-component';
 import _ from 'lodash';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import Countdown from 'react-countdown';
 import {
   authenticate,
@@ -46,9 +45,10 @@ import {
   useLazyGetUserPermissionsQuery,
   useLazyGetAllAssignedCustomersQuery,
   useGetLoggedInUserType,
+  useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common';
@@ -60,7 +60,7 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
-  navigateToGetStarted?: () => void;
+  navigateToPrincipalInvite: () => void;
 }
 
 const CELL_COUNT = 4;
@@ -72,7 +72,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
-  navigateToGetStarted,
+  navigateToPrincipalInvite,
 }) => {
   const { theme } = useContext(ThemeContext);
   const location = useLocation();
@@ -100,6 +100,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -304,8 +305,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               navigateToTeamInviteAccept &&
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
-              // navigateToGetStarted && navigateToGetStarted();
-              navigateToFirmDetails();
+              fetchPrincipalInvite()
+                .unwrap()
+                .then((response) => {
+                  if (response && !_.isEmpty(response)) {
+                    navigateToPrincipalInvite();
+                  } else {
+                    navigateToFirmDetails();
+                  }
+                });
             }
           })
           .catch((e) => {

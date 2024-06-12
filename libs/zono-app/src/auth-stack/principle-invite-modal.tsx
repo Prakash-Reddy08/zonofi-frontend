@@ -14,6 +14,7 @@ import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
+import { PrincipalInvite } from '@zonofi/seller-rtk-store';
 
 interface PrincipleInviteModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
@@ -23,7 +24,7 @@ interface PrincipleInviteModalProps {
   value: string;
   onConnectNow: () => void;
   isLoading: boolean;
-  data: any;
+  data: PrincipalInvite;
 }
 
 export const PrincipleInviteModal = forwardRef(
@@ -144,11 +145,11 @@ export const PrincipleInviteModal = forwardRef(
                 ]}
               >
                 <SVGS.HorizontalLogo height={30} width={88} />
-                {data?.customerDetails?.profile_pic && (
+                {data?.senderWorkspace?.profilePic && (
                   <>
                     <View style={[globalStyles.verticalLoader]} />
                     <Image
-                      source={data?.customerDetails?.profile_pic}
+                      source={data?.senderWorkspace?.profilePic}
                       style={{ width: 88, height: 36 }}
                     />
                   </>
