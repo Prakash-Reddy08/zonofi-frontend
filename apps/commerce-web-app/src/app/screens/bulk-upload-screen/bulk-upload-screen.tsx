@@ -60,7 +60,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
         goBackText={`Bulk ${screen} Upload`}
         redirectToMapping={false}
       />
-      <View style={{ marginHorizontal: 10 }}>
+      <View style={{ marginHorizontal: 10, marginBottom: 10, flex: 1 }}>
         {convertedData?.length === 0 ? (
           <View
             // @ts-ignore

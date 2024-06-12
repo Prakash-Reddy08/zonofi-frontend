@@ -25,6 +25,7 @@ import { hash } from '../helpers';
 import { DropDownOptions } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Tag from '../tag/tag';
+import { TextField } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {
@@ -407,7 +408,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             />
           </View>
         ) : (
-          <RNPTextInput
+          <TextField
             disabled={disabled}
             label={
               <Text
@@ -421,18 +422,18 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 ? selectedItems[0].mainText
                 : ''
             }
-            mode={'outlined'}
-            theme={{
-              colors: {
-                primary: colors.indigo.opacity50,
-                accent: colors.indigo.opacity50,
-                text: colors.eerieBlack.teritiary,
-                placeholder: colors.eerieBlack.teritiary,
-                background: colors.transparent.color,
-                disabled: colors.indigo.opacity20,
+            variant={'outlined'}
+            style={{ ...textStyle, width: width, height: inputHeight }}
+            inputProps={{
+              style: {
+                ...textStyle,
               },
             }}
-            style={[textStyle, { width: width, height: inputHeight }]}
+            sx={{
+              ...textStyle,
+              width: width,
+              height: inputHeight,
+            }}
             right={!disabled ? dropdownArrow() : undefined}
             left={
               !_.isUndefined(selectedItems) &&
@@ -444,8 +445,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             outlineColor={
               disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
             }
-            underlineColor={colors.transparent.color}
-            editable={false}
           />
         )}
       </TouchableOpacity>
