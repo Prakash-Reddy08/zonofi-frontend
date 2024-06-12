@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { isString, isUndefined, min } from 'lodash';
+import { isString, isUndefined, max } from 'lodash';
 import { ImageUrl } from './image-url';
 import { getFormattedAmount, isWeb } from '@zonofi/common';
 import moment from 'moment';
@@ -314,7 +314,7 @@ export const MessageCard = (
               {
                 key: '🗓️ Invoice Date: ',
                 value: moment(
-                  min(
+                  max(
                     payment.invoice?.map(
                       ({ invoiceDate }) => new Date(invoiceDate)
                     )
