@@ -1,0 +1,238 @@
+import { NavigationProp, RouteProp } from '@react-navigation/native';
+import {
+  useRemoveChannelMemberMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  AdminType,
+  ChannelInfo,
+  RouteDataType,
+  SVGS,
+  Strings,
+  ThreadDetailSection,
+  TopHeader,
+  ZONOAPPROUTES,
+  colors,
+  generateTransactionDetails,
+  globalStyles,
+  hasValue,
+} from '@zonofi/zono-app';
+import { useEffect } from 'react';
+import {
+  ScrollView,
+  TouchableOpacity,
+  View,
+  Text,
+  Linking,
+  ActivityIndicator,
+} from 'react-native';
+
+interface MmemberViewInfoScreenProps {
+  navigation: NavigationProp<any>;
+  route: RouteProp<{ data: RouteDataType }, 'data'>;
+}
+
+export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
+  navigation,
+  route,
+}) => {
+  const {
+    channelId,
+    sellerWorkspaceId,
+    userId,
+    workSpaceId,
+    customerSelected,
+    memberSelected,
+    channelRole,
+  } = route.params?.data;
+
+  const [removeChannelMember, removeChannelMemberResponse] =
+    useRemoveChannelMemberMutation();
+
+  const onGoBack = () => {
+    navigation.canGoBack && navigation.goBack();
+  };
+
+  const channelName = hasValue(memberSelected)
+    ? memberSelected?.employeeName
+    : customerSelected?.companyName;
+  const profilePic = hasValue(memberSelected)
+    ? memberSelected?.profilePic
+    : customerSelected?.profilePic;
+  const role = hasValue(memberSelected) ? memberSelected?.role : channelRole;
+  const inviteId = hasValue(memberSelected)
+    ? memberSelected?.inviteId
+    : customerSelected?.inviteId;
+  const phone = hasValue(memberSelected)
+    ? memberSelected?.phone
+    : customerSelected?.phone;
+
+  // ----- Order and invoice fucntionality -----
+  const onOrderPress = () => {};
+
+  const onInvoicePress = () => {};
+
+  const TransactionDetailsObj = generateTransactionDetails({
+    onOrderPress,
+    onInvoicePress,
+  });
+
+  const MediaDetailObj = [
+    {
+      leftIcon: <SVGS.MediaThread />,
+      descText: Strings.MEDIA_LINKS_DOCS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.MEDIA_SCREEN);
+      },
+    },
+  ];
+
+  const openDailPaid = () => {
+    Linking.openURL(`tel:${phone?.slice(3) || ''}`);
+  };
+
+  const onMessagePress = () => {};
+
+  const onRemoveFromThread = () => {
+    const payload = {
+      channelId: channelId,
+      workspaceId: workSpaceId,
+      userId: userId,
+      memberIds: hasValue(memberSelected) ? [memberSelected?.inviteId] : [],
+      customerIds: hasValue(customerSelected)
+        ? [customerSelected?.inviteId]
+        : [],
+      inviteId: inviteId,
+      employeeName: hasValue(customerSelected)
+        ? customerSelected?.companyName
+        : memberSelected?.employeeName,
+      sellerWorkspaceId: sellerWorkspaceId || workSpaceId,
+    };
+    removeChannelMember(payload);
+  };
+
+  useEffect(() => {
+    if (removeChannelMemberResponse.isSuccess) {
+      onGoBack();
+    }
+  }, [removeChannelMemberResponse.isSuccess]);
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.mB12,
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
+      ]}
+    >
+      <TopHeader headerText={Strings.MEMBER_INFO} onGoBack={onGoBack} />
+      <ScrollView
+        style={[globalStyles.mH12]}
+        showsVerticalScrollIndicator={false}
+      >
+        <ChannelInfo
+          channelName={channelName}
+          profilePic={profilePic}
+          teamMember={!!role}
+          role={role}
+        />
+        <View
+          style={[
+            !!phone
+              ? globalStyles.flexRowAlCenterJcSpaceBetn
+              : globalStyles.flexRowAlCenterJcCenter,
+          ]}
+        >
+          {!!phone && (
+            <TouchableOpacity
+              style={[
+                globalStyles.width49,
+                globalStyles.pV18,
+                globalStyles.borderRd16,
+                globalStyles.alignItemsCenter,
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                },
+              ]}
+              onPress={openDailPaid}
+            >
+              <SVGS.PhoneBlue />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {Strings.CALL}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={[
+              globalStyles.width49,
+              globalStyles.pV18,
+              globalStyles.borderRd16,
+              globalStyles.alignItemsCenter,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+            onPress={onMessagePress}
+          >
+            <SVGS.ThreadBlue />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {Strings.MESSAGE}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* <ThreadDetailSection items={TransactionDetailsObj} /> */}
+        <ThreadDetailSection items={MediaDetailObj} />
+        {role !== AdminType.ADMIN && role !== AdminType.CUSTOMERADMIN && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.width100,
+              globalStyles.pV18,
+              globalStyles.mT14,
+              globalStyles.borderRd16,
+              globalStyles.pL12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+            onPress={onRemoveFromThread}
+          >
+            {removeChannelMemberResponse.isLoading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].red70Opacity}
+              />
+            ) : (
+              <>
+                <SVGS.RemoveThread />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mL8,
+                    {
+                      color: colors['lightTheme'].red70Opacity,
+                    },
+                  ]}
+                >
+                  {Strings.REMOVE_THREAD}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
+      </ScrollView>
+    </View>
+  );
+};

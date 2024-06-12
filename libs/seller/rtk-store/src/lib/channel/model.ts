@@ -170,6 +170,7 @@ export interface ChannelCustomer {
   companyName?: string;
   stateName?: string;
   cityName?: null;
+  phone?: string;
 }
 
 export interface ChannelTeamMember {
@@ -183,6 +184,7 @@ export interface ChannelTeamMember {
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
+  phone?: string;
 }
 
 export interface MoveChannelRequest {

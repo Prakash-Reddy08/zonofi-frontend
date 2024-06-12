@@ -1,6 +1,7 @@
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
+import { AdminType } from '../types';
 
 interface ContactDetail {
   leftIcon: React.ReactNode;
@@ -28,7 +29,7 @@ export const generateContactDetails = ({
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
-  if (channelRole === 'ADMIN' || channelRole === 'CUSTOMERADMIN') {
+  if (channelRole === AdminType.ADMIN || channelRole === AdminType.CUSTOMERADMIN) {
     contactDetails = [
       {
         leftIcon: (

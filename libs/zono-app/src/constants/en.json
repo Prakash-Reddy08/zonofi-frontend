@@ -15,6 +15,7 @@
   "INVITE_MEMBERS_VIA_LINK": "Invite members via link",
   "CLICK_TO_COPY_THE_LINK": "Click to copy the link",
   "LEAVE_THREAD": "Leave Thread",
+  "LEAVE": "Leave",
   "DELETE_THREAD": "Delete Thread",
   "ARCHIVE_THREAD": "Archive Thread",
   "UNARCHIVE_THREAD": "Unarchive Thread",
@@ -744,5 +745,9 @@
   "MEMBERS2": "Members",
   "CHECKED_IN": "Checked In",
   "COMPLETED_CHECKIN_TXT": "You have completed the check in at",
-  "ADD_DISCOUNT": "+ Add Discount"
+  "ADD_DISCOUNT": "+ Add Discount",
+  "MEMBER_INFO": "Member Info",
+  "TEAM_MEMBER": "Team Member",
+  "CALL": "Call",
+  "LEAVE_THREAD_WARNING":"You can’t leave the thread, since you are the thread admin."
 }

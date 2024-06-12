@@ -22,9 +22,13 @@ import { DateRange } from '../types';
 
 interface Props {
   dateRange: DateRange;
+  isRefetch: boolean;
 }
 
-export const AllCustomersChartCard: React.FC<Props> = ({ dateRange }) => {
+export const AllCustomersChartCard: React.FC<Props> = ({
+  dateRange,
+  isRefetch,
+}) => {
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
   const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
@@ -83,7 +87,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({ dateRange }) => {
     third: ThirdRoute,
   });
 
-  React.useEffect(() => {
+  const getData = () => {
     const payload = {
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
@@ -94,7 +98,15 @@ export const AllCustomersChartCard: React.FC<Props> = ({ dateRange }) => {
     fetchSalesOrderReport(payload);
     fetchSalesInvoicesReport(payload);
     fetchPaymentsOrderReport(payload);
+  };
+  
+  React.useEffect(() => {
+    getData();
   }, [dateRange]);
+
+  React.useEffect(() => {
+    getData();
+  }, [isRefetch]);
 
   return (
     <View

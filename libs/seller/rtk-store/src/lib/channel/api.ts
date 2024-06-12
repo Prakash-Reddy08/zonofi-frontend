@@ -97,6 +97,13 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+          dispatch(
             showToast({
               message: `${request?.employeeName} is removed from the thread.`,
               type: ErrorVariants.SUCCESS,

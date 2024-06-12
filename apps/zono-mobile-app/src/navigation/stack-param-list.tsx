@@ -4,6 +4,7 @@ import {
   OrderImportSourceEnum,
   RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
+import { RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -641,6 +642,9 @@ export type ThreadsStackParamList = {
     orderId: number;
     importSource: OrderImportSourceEnum;
     poFileId: string;
+  };
+  MmemberViewInfoScreen: {
+    data: RouteDataType;
   };
 };
 
