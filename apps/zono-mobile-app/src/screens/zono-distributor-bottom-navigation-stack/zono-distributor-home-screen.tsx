@@ -14,6 +14,8 @@ import {
   UpgradeToProCard,
   HomeCarousal,
   CarouselItem,
+  storeDataInAsyncStorage,
+  AsyncStorageKeys,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -69,10 +71,15 @@ export const ZonoDistributorHomeScreen: React.FC<
   );
 
   React.useEffect(() => {
+    // hide intro screen
+    storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+
+    // fetch camgaigns banner
     fetchCampaigns({
       workspaceId,
     });
 
+    // newly launch products
     fetchAllProducts({
       workspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       params: {

@@ -2,6 +2,7 @@ import { ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
+  AsyncStorageKeys,
   CustomersByOrderValueCard,
   DateRange,
   FeedsModal,
@@ -12,6 +13,7 @@ import {
   colors,
   getFormattedName,
   globalStyles,
+  storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import {
@@ -90,6 +92,11 @@ export const SalesRepHomeScreen: React.FC<
       teamInviteWecomeRef.current?.present();
     }
   }, [userData]);
+
+  useEffect(() => {
+    // hide intro screen
+    storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+  }, []);
   
   return (
     <View
