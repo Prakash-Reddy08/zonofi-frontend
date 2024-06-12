@@ -21,9 +21,7 @@ interface CreateBottomThreadOptionsParams {
   memberSelected: any;
   customerSelected: any;
   isLoading: boolean;
-  setSnapPoints: (snapPoints: string[]) => void;
   setModalNum: (modalNum: number) => void;
-  snapPoints: string[];
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
 }
@@ -33,9 +31,7 @@ export const createBottomThreadOptions = ({
   channelRole,
   memberSelected,
   isLoading,
-  setSnapPoints,
   setModalNum,
-  snapPoints,
   ChangeMemberRole,
   handleViewInfo,
 }: CreateBottomThreadOptionsParams): BottomThreadOption[] => {
@@ -84,7 +80,6 @@ export const createBottomThreadOptions = ({
       <SVGS.RemoveThread />,
       Strings.REMOVE_THREAD,
       () => {
-        setSnapPoints(snapPoints);
         setModalNum(2);
       },
       colors['lightTheme'].red70Opacity,

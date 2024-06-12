@@ -6,7 +6,11 @@ import {
   useWindowDimensions,
   ActivityIndicator,
 } from 'react-native';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -52,11 +56,18 @@ export const ModalWrapper = forwardRef(
       recentSearchTypes,
     } = props;
     const { width } = useWindowDimensions();
-    const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
+
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const BottomSelectedMessage = () => {
       return (
@@ -108,7 +119,10 @@ export const ModalWrapper = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        enableDynamicSizing={true}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
@@ -116,7 +130,10 @@ export const ModalWrapper = forwardRef(
         enablePanDownToClose={false}
         containerStyle={[globalStyles.blurBackgroundStyle]}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[globalStyles.flex1]}
+        >
           <View style={[globalStyles.pH20]}>
             <View
               style={[

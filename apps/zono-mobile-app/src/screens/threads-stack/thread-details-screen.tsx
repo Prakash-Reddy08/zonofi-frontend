@@ -71,10 +71,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
-  const snapPointsmember = React.useMemo(() => ['46%'], []);
-  const snapPointsremove = React.useMemo(() => ['32%'], []);
-  const snapPointscustomer = React.useMemo(() => ['40%'], []);
-
   const [customerSelected, setCustomerSelected] = useState<
     ChannelCustomer | undefined
   >();
@@ -89,7 +85,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     setMemberSelected({} as ChannelTeamMember);
   }, []);
 
-  const [snapPoints, setSnapPoints] = useState<string[]>([]);
+  // const [snapPoints, setSnapPoints] = useState<string[]>([]);
   const [modalNum, setModalNum] = useState<number>(0);
   const [channelRole, setChannelRole] = useState<string>('');
   const [leaveType, setleaveType] = useState<string>('');
@@ -208,14 +204,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   ) => {
     setModalNum(1);
     if (typeOf === RemoveThreadAction.CUSTOMER) {
-      setSnapPoints(
-        type === ChannelTypeEnum.CUSTOMERTHREAD
-          ? snapPointsremove
-          : snapPointsmember
-      );
       setCustomerSelected(item as ChannelCustomer);
     } else if (typeOf === RemoveThreadAction.TeamMEMBER) {
-      setSnapPoints(snapPointsmember);
       setMemberSelected(item as ChannelTeamMember);
     }
     ref.current?.customerMemberModal();
@@ -314,7 +304,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const onLeavePress = () => {
     setModalNum(2);
     setleaveType('main');
-    setSnapPoints(snapPointsremove);
     ref.current?.customerMemberModal();
   };
   const onArchiveThread = () => {
@@ -420,9 +409,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     memberSelected,
     customerSelected,
     isLoading,
-    setSnapPoints,
     setModalNum,
-    snapPoints: snapPointsremove,
     ChangeMemberRole,
     handleViewInfo,
   });
@@ -449,7 +436,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
     //leaving thread
     else if (!(hasValue(customerSelected) || hasValue(memberSelected))) {
-      if (channelRole === AdminType.ADMIN || channelRole === AdminType.CUSTOMERADMIN) {
+      if (
+        channelRole === AdminType.ADMIN ||
+        channelRole === AdminType.CUSTOMERADMIN
+      ) {
         dispatch(
           showToast({
             message: `${Strings.LEAVE_THREAD_WARNING}`,
@@ -546,9 +536,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           ref={ref}
           memberSelected={memberSelected}
           customerSelected={customerSelected}
-          snapPointscustomer={snapPointscustomer}
-          snapPointsremove={snapPointsremove}
-          snapPoints={snapPoints}
           resetSelectedData={resetSelectedData}
           onRightPress={onRightPress}
           initialSelectedIds={initialSelectedIds}

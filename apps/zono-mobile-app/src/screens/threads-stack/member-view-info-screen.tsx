@@ -1,7 +1,5 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import {
-  useRemoveChannelMemberMutation,
-} from '@zonofi/seller-rtk-store';
+import { useRemoveChannelMemberMutation } from '@zonofi/seller-rtk-store';
 import {
   AdminType,
   ChannelInfo,
@@ -144,6 +142,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         >
           {!!phone && (
             <TouchableOpacity
+              activeOpacity={0.7}
               style={[
                 globalStyles.width49,
                 globalStyles.pV18,
@@ -168,6 +167,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           )}
 
           <TouchableOpacity
+            activeOpacity={0.7}
             style={[
               globalStyles.width49,
               globalStyles.pV18,
