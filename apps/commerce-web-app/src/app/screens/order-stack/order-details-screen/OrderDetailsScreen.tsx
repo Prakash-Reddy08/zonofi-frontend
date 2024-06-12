@@ -462,13 +462,16 @@ export const OrderDetailsScreen: React.FC = () => {
     columnConfigKey = 'customerOrderDetailsView';
   }
 
-  const columnConfig = useAppSelector(getConfigByTableKey(columnConfigKey));
+  let columnConfig = useAppSelector(getConfigByTableKey(columnConfigKey));
 
   if (!isUserPermittedToCreateOrder) {
-    columnConfig.skuCode = {
-      name: 'SKU Code',
-      field: 'checkboxNavigate',
-      isCheckboxField: false,
+    columnConfig = {
+      ...columnConfig,
+      skuCode: {
+        name: 'SKU Code',
+        field: 'checkboxNavigate',
+        isCheckboxField: false,
+      },
     };
   }
 
@@ -508,10 +511,6 @@ export const OrderDetailsScreen: React.FC = () => {
           state: location.state,
         }
       );
-    } else if (loggedInUserType === 'principal') {
-      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
-        state: location.state,
-      });
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
     }
