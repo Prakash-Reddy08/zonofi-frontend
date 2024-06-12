@@ -14,22 +14,28 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../whatsapp-flow.scss';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 export const ViewInvoiceScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
+  const { height } = Dimensions.get('window');
+
   const [fetch, response] = useLazyGetInvoiceDetailsQuery();
   const [fetchMedia, mediaResponse] = useLazyGetDocumentsQuery();
   const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller } = inviteDetails;
+  const { seller, inviteId } = inviteDetails;
   const [invoiceData, setInvoiceData] = useState<Invoice>();
   const [invoiceMedia, setInvoiceMedia] = useState<
     { url: string; name: string; type: string }[]
   >([]);
 
   useEffect(() => {
-    fetch({ invoiceId, workspaceId: seller?.workspaceId });
+    fetch({
+      invoiceId,
+      workspaceId: seller?.workspaceId,
+      customerId: inviteId,
+    });
     fetchMedia({
       workspaceId: seller?.workspaceId,
       documentType: 'invoice',
@@ -57,7 +63,7 @@ export const ViewInvoiceScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      <div className="container" style={{ height: '100%' }}>
+      <div className="container" style={{ height }}>
         <UserDetails variant="invoice" />
         <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
         {invoiceData?.lines?.length !== 0 && (
