@@ -403,6 +403,7 @@ export interface PaymentIdRequest {
   includeSettlement: boolean;
   workspaceId: string;
   sellerWorkspaceId?: string;
+  divisionIds?: string[];
 }
 
 export interface PaymentSummaryDetailsRequest {

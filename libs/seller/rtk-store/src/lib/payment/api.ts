@@ -104,10 +104,19 @@ export const paymentApi = Api.injectEndpoints({
       PaymentIdRequest
     >({
       query(PaymentIdRequest: PaymentIdRequest) {
+        const { divisionIds, ...params } = PaymentIdRequest;
+        let divisionIds_ = '';
+        divisionIds?.forEach((x, index)=> {
+          if (index === divisionIds?.length  - 1) {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}`
+          } else {
+            divisionIds_ = divisionIds_ + `divisionIds[]=${x}&`
+          }
+        })
         return {
-          url: `invoiceservice/payments/find`,
+          url: `invoiceservice/payments/find?${divisionIds_}`,
           method: 'GET',
-          params: PaymentIdRequest,
+          params: params,
         };
       },
     }),

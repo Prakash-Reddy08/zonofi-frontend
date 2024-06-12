@@ -163,6 +163,7 @@ export const LedgerScreen: React.FC = () => {
         pageSize,
         pageNo,
         dateSelectionRange,
+        divisions
       },
     });
   };
@@ -573,14 +574,14 @@ export const LedgerScreen: React.FC = () => {
       showCreditLimit && !selectedDivisionIds?.includes('all')
         ? {
             ...payload,
-            divisionIds: selectedDivisionIds ?? '',
+            divisionIds: selectedDivisionIds ?? [],
           }
         : payload;
     let payloadSummaryData =
       showCreditLimit &&  !selectedDivisionIds?.includes('all')
         ? {
             ...summaryPayload,
-            divisionIds: selectedDivisionIds ?? '',
+            divisionIds: selectedDivisionIds ?? [],
           }
         : summaryPayload;
 
@@ -597,9 +598,7 @@ export const LedgerScreen: React.FC = () => {
     } else {
       const fetchFunc =
         searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
-      //@ts-ignore
       fetchFunc(payloadData);
-       //@ts-ignore
       fetchSummary(payloadSummaryData);
     }
   };

@@ -26,10 +26,12 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
+import { SwitchTabs } from '@zonofi/seller-design-system';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
+  const [selectedTab, setSelectedTab] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
@@ -39,23 +41,38 @@ export const PaymentDetailsScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const [selectedDivisionName, setSelectedDivisionName] = useState<string>();
+  const [selectedDivisionIds, setSelectedDivisionIds] = useState<string[]>([
+    'all',
+  ]);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const [filteredTransactionData, setFilteredTransactionData] = useState<
     PaymentInvoiceMap[]
   >([]);
+
   const columnConfig = useAppSelector(
     getConfigByTableKey('paymentTransaction')
   );
   const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
-    fetch({
-      paymentId: paymentId,
-      includeSettlement: true,
-      workspaceId: selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-    });
-  }, []);
+
+  const payload = {
+    paymentId: paymentId,
+    includeSettlement: true,
+    workspaceId:
+      selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
+    sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+  }
+    const payloadData =
+     !selectedDivisionIds?.includes('all')
+        ? {
+            ...payload,
+            divisionIds: selectedDivisionIds ?? [],
+          }
+        : payload;
+    fetch(payloadData);
+  }, [selectedDivisionIds]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
@@ -110,18 +127,66 @@ export const PaymentDetailsScreen: React.FC = () => {
           }}
           totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
         />
+
         <PaymentDetailsSummary paymentDetails={response?.data} />
       </View>
+      <View
+        style={{
+          height: 50,
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: theme.menu.background,
+          maxWidth: '110vw',
+          paddingVertical: 5,
+          marginTop: 10,
+          marginHorizontal: 10,
+          paddingHorizontal: 10
+        }}
+      >
+        <SwitchTabs
+          tabs={[selectedDivisionName ? selectedDivisionName : 'All Divisions']}
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+          dropDownTabs={[
+            selectedDivisionName ? selectedDivisionName : 'All Divisions',
+          ]}
+          listItemsData={{
+            selectedIds: selectedDivisionIds,
+            setSelectedId: (id: string) => {
+              if (id === 'all') {
+                setSelectedDivisionIds(['all']);
+              } else {
+                if (selectedDivisionIds?.includes(id)) {
+                  setSelectedDivisionIds(
+                    selectedDivisionIds?.filter((x) => x !== id && x !== 'all')
+                  );
+                } else {
+                  setSelectedDivisionIds(
+                    [...selectedDivisionIds, id]?.filter((x) => x !== 'all')
+                  );
+                }
+              }
 
+              setSelectedDivisionName(
+                location.state?.divisions?.find(
+                  (x: { id: string }) => x?.id === id
+                ).name
+              );
+            },
+            listItems: location.state?.divisions,
+          }}
+        />
+      </View>
       <LinearGradientCard
         cardStyle={{
           flex: 1,
           justifyContent: 'space-between',
-          width: '99%',
+          // width: '99%',
           height: '98%',
           borderRadius: 10,
           marginHorizontal: 10,
-          marginTop: checkSales ? 20 : 10,
         }}
       >
         {response?.isLoading ? (
