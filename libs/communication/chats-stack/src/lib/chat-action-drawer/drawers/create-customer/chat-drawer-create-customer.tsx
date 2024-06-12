@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Drawer, SelectChangeEvent, Tab, Tabs } from '@mui/material';
 import {
-  ChatActionType,
   MessageType,
   SHARED_SVGS,
   TabNavigator,
@@ -12,6 +11,7 @@ import {
 import { Avatar } from '../../../avatar';
 
 import {
+  ChatActionType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,

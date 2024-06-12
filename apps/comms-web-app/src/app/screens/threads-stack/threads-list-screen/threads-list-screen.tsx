@@ -1,10 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import {
-  ChatActionType,
-  MultiToast,
-  MultiToastType,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MultiToast, MultiToastType, ThemeContext } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -15,6 +10,7 @@ import {
   updateActionToastDataVisibility,
   getChatActionDrawer,
   updateCurrentChannel,
+  ChatActionType,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
@@ -70,7 +66,7 @@ export const ThreadsListScreen: React.FC = () => {
         <Conversation openDetailsDrawer={openChannelDetails} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
-      
+
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''

@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useEffect } from 'react';
 import './order-card.scss';
 import {
+  ChatActionType,
   InvoiceMessage,
   MessageAction,
   OrderImportSourceEnum,
@@ -13,12 +14,7 @@ import {
   useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  MessageType,
-  OrderStatusEnum,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MessageType, OrderStatusEnum, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
