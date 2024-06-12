@@ -211,3 +211,48 @@ export interface SignedUrlRequest {
   destination: string;
   path: string;
 }
+
+export interface CreatePrincipalWorkspaceResponse {
+  id: string;
+  spaceName: string;
+  code: string;
+  location: number[];
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  defaultCurrencyCode: string;
+  isoCountryCode: string;
+  businessDetails: PrincipalBusinessDetails;
+  channels: PrincipalChannel[];
+  mobile: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PrincipalBusinessDetails {
+  id: string;
+  companyName: string;
+  companyEmail: string;
+  gstin: string;
+  legalName: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+  isSandBox: boolean;
+  isAutoInvoiceComm: boolean;
+}
+
+export interface PrincipalChannel {
+  id: string;
+  channelName: string;
+  accessType: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: string;
+  workspaceId: string;
+  isDefault: boolean;
+  channelType: string;
+}
