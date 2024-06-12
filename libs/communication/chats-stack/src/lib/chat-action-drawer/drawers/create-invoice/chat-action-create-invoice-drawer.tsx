@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  ChatActionType,
   ErrorVariants,
   FileUploadOutput,
   Strings,
@@ -26,6 +25,7 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
+  ChatActionType,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { Avatar } from '../../../avatar';
@@ -447,7 +447,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   }, [createInvoiceResponse]);
 
   useEffect(() => {
-    if (actionDrawer?.entityId && actionDrawer?.customerId) {
+    if (
+      actionDrawer?.entityId &&
+      actionDrawer?.customerId &&
+      actionDrawer?.type === ChatActionType.CREATE_INVOICE
+    ) {
       fetchOrderDetails({
         orderId: Number(actionDrawer?.entityId),
         workspaceId: workspaceId,
@@ -562,7 +566,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
               </div>
             ) : null}
             <div>
-              {fetchOrderDetailsResponse?.isLoading ? (
+              {actionDrawer?.type === ChatActionType.CREATE_INVOICE_ACTION ? (
+                <span
+                  className="comms-font-size-medium sub-heading-truncate"
+                  style={theme.fontConfig.semiBold}
+                >
+                  Upload Invoice
+                </span>
+              ) : fetchOrderDetailsResponse?.isLoading ? (
                 <Skeleton
                   animation="wave"
                   variant="text"

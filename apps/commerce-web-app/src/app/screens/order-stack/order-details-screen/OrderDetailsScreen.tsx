@@ -703,7 +703,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (submitResponse.isSuccess) {
       dispatch(
         showToast({
-          message: `Order ${response?.data?.refOrderNumber?.toString()} accepted successfully...`,
+          message: `Order ${response?.data?.refOrderNumber?.toString()} accepted successfully!`,
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
