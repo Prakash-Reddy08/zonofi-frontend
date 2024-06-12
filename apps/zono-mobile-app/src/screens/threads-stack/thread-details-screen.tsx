@@ -22,7 +22,7 @@ import {
   AdminType,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
@@ -45,6 +45,8 @@ import {
   useUpdateThreadStateMutation,
   hideToast,
   showToast,
+  useLazyGetCommonThreadsQuery,
+  allCommonTheads,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -239,20 +241,22 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     fetchChannelMembers({
       workspaceId: workSpaceId,
       includePendingInvites: false,
-    }).then(({ data }) => {
-      if (!isEmpty(data)) {
-        const dataIds = new Set(data.map(({ id }) => id));
-        const matchingInviteIds = [];
-        channel?.teamMembers.forEach(({ inviteId }) => {
-          if (dataIds.has(inviteId)) {
-            matchingInviteIds.push(inviteId);
-          }
-        });
+    })
+      .unwrap()
+      .then((data) => {
         setloading(false);
-        setMemberList(data);
-        setInitialSelectedIds(matchingInviteIds);
-      }
-    });
+        if (!isEmpty(data)) {
+          const dataIds = new Set(data.map(({ id }) => id));
+          const matchingInviteIds = [];
+          channel?.teamMembers.forEach(({ inviteId }) => {
+            if (dataIds.has(inviteId)) {
+              matchingInviteIds.push(inviteId);
+            }
+          });
+          setMemberList(data);
+          setInitialSelectedIds(matchingInviteIds);
+        }
+      });
   };
 
   const onAddMembers = () => {
@@ -266,7 +270,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     onAddMembers,
     customerObj,
     teamMemberObj,
-    showAll,
   });
 
   // ----- Order and invoice fucntionality -----
@@ -384,31 +387,51 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRole(updatedPayload);
   };
 
-  const handleViewInfo = () => {
-    ref.current?.customerMemberModalClose();
-    ref.current?.addmemberModalModalClose();
+  const [getCommonThreadsApi] = useLazyGetCommonThreadsQuery();
 
-    navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
-      data: {
-        channelId,
-        sellerWorkspaceId: sId,
-        userId: userId,
-        workSpaceId: workSpaceId,
-        channelRole: channelRole,
-        customerSelected: customerSelected,
-        memberSelected: memberSelected,
-      },
-    });
-    resetSelectedData();
+  const handleViewInfo = () => {
+    setloading(true);
+
+    getCommonThreadsApi({
+      customerInviteId: hasValue(customerSelected)
+        ? null
+        : customerSelected?.inviteId,
+      sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      userInviteId: inviteId,
+      teamMemberInviteId: hasValue(memberSelected)
+        ? memberSelected?.inviteId
+        : null,
+    })
+      .unwrap()
+      .then((data) => {
+        ref.current?.customerMemberModalClose();
+        ref.current?.addmemberModalModalClose();
+        dispatch(allCommonTheads(data));
+        navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
+          data: {
+            channelId,
+            sellerWorkspaceId: sId,
+            userId: userId,
+            workSpaceId: workSpaceId,
+            channelRole: channelRole,
+            customerSelected: customerSelected,
+            memberSelected: memberSelected,
+          },
+        });
+        setloading(false);
+        resetSelectedData();
+      });
   };
 
   const isLoading = changeMemberCustomerRoleResponse.isLoading;
+  const infoLoader = loading;
   const bottomOptions = createBottomThreadOptions({
     type,
     channelRole,
     memberSelected,
     customerSelected,
     isLoading,
+    infoLoader,
     setModalNum,
     ChangeMemberRole,
     handleViewInfo,
@@ -519,11 +542,14 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           <ThreadDetailSection items={TransactionDetailsObj} />
         )}
         <ThreadDetailSection items={MediaDetailObj} />
-        <ThreadDetailSection
-          items={ContactDetails}
-          showAll={showAll}
-          onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
-        />
+        {!isEmpty(ContactDetails) && (
+          <ThreadDetailSection
+            items={ContactDetails}
+            showAll={showAll}
+            onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+          />
+        )}
+
         {isSalesRoleEnabled ? (
           <ThreadDetailSection items={LeaveThreadItemObj} />
         ) : (

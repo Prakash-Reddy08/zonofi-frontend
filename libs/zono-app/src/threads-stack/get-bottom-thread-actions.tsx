@@ -21,6 +21,7 @@ interface CreateBottomThreadOptionsParams {
   memberSelected: any;
   customerSelected: any;
   isLoading: boolean;
+  infoLoader:boolean,
   setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
@@ -31,6 +32,7 @@ export const createBottomThreadOptions = ({
   channelRole,
   memberSelected,
   isLoading,
+  infoLoader,
   setModalNum,
   ChangeMemberRole,
   handleViewInfo,
@@ -62,7 +64,8 @@ export const createBottomThreadOptions = ({
     Strings.VIEW_INFO,
     handleViewInfo,
     colors['lightTheme'].secondaryBlack,
-    false
+    false,
+    infoLoader
   );
 
   const isRoleAdmin =

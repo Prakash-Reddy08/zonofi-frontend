@@ -7,6 +7,7 @@ import {
   ChannelDetails,
   WhatsappTemplateData,
   ChannelTypeEnum,
+  CommonThreadsResponse,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -76,6 +77,7 @@ export interface CommsState {
   logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
+  commonThreads: CommonThreadsResponse;
 }
 
 export const initialCommsState: CommsState = {
@@ -129,6 +131,9 @@ export const initialCommsState: CommsState = {
   logInTracked: false,
   isSessionStarted: false,
   zoai: {},
+  commonThreads: {
+    channels: [],
+  },
 };
 
 export const commsSlice = createSlice({
@@ -376,6 +381,9 @@ export const commsSlice = createSlice({
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.logInTracked = action.payload;
     },
+    allCommonTheads(state, action: PayloadAction<CommonThreadsResponse>) {
+      state.commonThreads = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -466,6 +474,7 @@ export const {
   updateLogInTracked,
   updateIsSessionStarted,
   removeThread,
+  allCommonTheads
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -600,4 +609,9 @@ export const getIsSessionStarted = createSelector(
 export const getZoeyChannel = createSelector(
   getCommsSliceState,
   (state) => Object.keys(state.zoai)?.[0]
+);
+
+export const getCommonThreads = createSelector(
+  getCommsSliceState,
+  (state) => state.commonThreads
 );

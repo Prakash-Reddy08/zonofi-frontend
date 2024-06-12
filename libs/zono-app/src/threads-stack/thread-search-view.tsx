@@ -2,16 +2,12 @@ import React from 'react';
 import { Avatar, SearchView } from '../common';
 import {
   RecentSearchTypes,
-  dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateCurrentChannel,
-  updateUnreadMessageCount,
   useAppSelector,
   useCreateThreadMutation,
   useGetLoggedInUserType,
-  useLazyGetChannelDetailsQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -23,6 +19,7 @@ import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
+import { useFetchChannelDetails } from '../helpers';
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
@@ -37,8 +34,9 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  // const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
+  const { fetchChannelDetails } = useFetchChannelDetails();
   const userType = useGetLoggedInUserType();
   const onCreateThread = (inviteId: string) => {
     createThread({ sellerWorkspaceId: workspaceId, inviteIds: [inviteId] });
@@ -57,18 +55,14 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     searchThreadsRes.data?.customerThread.length || 0;
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   // router function to navigate to the conversation screen
   const routeToConversationScreen = (id: string) => {
-    dispatch(updateCurrentChannel(id));
-    dispatch(updateUnreadMessageCount({ [id]: { count: 0 } }));
-    getChannelDetails({
-      channelId: id,
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
-
-    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    fetchChannelDetails(id, workspaceId, sellerWorkspaceId, () =>
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN)
+    );
   };
 
   const addCustomer = {

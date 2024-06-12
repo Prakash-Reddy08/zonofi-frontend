@@ -1,7 +1,12 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
-import { useRemoveChannelMemberMutation } from '@zonofi/seller-rtk-store';
+import {
+  getCommonThreads,
+  useAppSelector,
+  useRemoveChannelMemberMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   AdminType,
+  Avatar,
   ChannelInfo,
   RouteDataType,
   SVGS,
@@ -13,8 +18,10 @@ import {
   generateTransactionDetails,
   globalStyles,
   hasValue,
+  useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import { useEffect } from 'react';
+import { isEmpty } from 'lodash';
+import { useEffect, useState } from 'react';
 import {
   ScrollView,
   TouchableOpacity,
@@ -43,12 +50,19 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     channelRole,
   } = route.params?.data;
 
+  const [showAll, setShowAll] = useState(false);
+  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+
   const [removeChannelMember, removeChannelMemberResponse] =
     useRemoveChannelMemberMutation();
+  const commonThreads = useAppSelector(getCommonThreads);
+  const { channels } = commonThreads;
 
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
   };
+
+  const { loading, fetchChannelDetails } = useFetchChannelDetails();
 
   const channelName = hasValue(memberSelected)
     ? memberSelected?.employeeName
@@ -63,6 +77,31 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
   const phone = hasValue(memberSelected)
     ? memberSelected?.phone
     : customerSelected?.phone;
+
+  const myComonThreads = channels?.map((channel) => ({
+    leftIcon: (
+      <Avatar
+        size={42}
+        title={channel?.name}
+        styles={{ marginHorizontal: 0 }}
+      />
+    ),
+    descText: channel?.name || 'NA',
+    subDescText: '',
+    onPress: () => {
+      onThreadPress(channel);
+    },
+    showRightIcon: true,
+    isloading: loading && loadingUserId === channel.id,
+  }));
+
+  const onThreadPress = ({ id }) => {
+    setLoadingUserId(id);
+    const sellerWorkspaceID = sellerWorkspaceId || workSpaceId;
+    fetchChannelDetails(id, workSpaceId, sellerWorkspaceID, () => {
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    });
+  };
 
   // ----- Order and invoice fucntionality -----
   const onOrderPress = () => {};
@@ -145,7 +184,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               activeOpacity={0.7}
               style={[
                 globalStyles.width49,
-                globalStyles.pV18,
+                globalStyles.pV16,
                 globalStyles.borderRd16,
                 globalStyles.alignItemsCenter,
                 {
@@ -169,8 +208,8 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           <TouchableOpacity
             activeOpacity={0.7}
             style={[
-              globalStyles.width49,
-              globalStyles.pV18,
+              !!phone ? globalStyles.width49 : globalStyles.width100,
+              globalStyles.pV16,
               globalStyles.borderRd16,
               globalStyles.alignItemsCenter,
               {
@@ -193,6 +232,13 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
 
         {/* <ThreadDetailSection items={TransactionDetailsObj} /> */}
         <ThreadDetailSection items={MediaDetailObj} />
+        {!isEmpty(myComonThreads) && (
+          <ThreadDetailSection
+            items={myComonThreads}
+            showAll={showAll}
+            onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+          />
+        )}
         {role !== AdminType.ADMIN && role !== AdminType.CUSTOMERADMIN && (
           <TouchableOpacity
             activeOpacity={0.7}
