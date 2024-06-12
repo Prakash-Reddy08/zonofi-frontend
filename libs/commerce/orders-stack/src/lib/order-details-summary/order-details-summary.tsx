@@ -24,7 +24,7 @@ export interface OrderDetailsSummaryProps {
   showCreditLimit?: boolean;
   creditLimit?: string;
   handleApplyDiscount?: (data: HandleDiscountPayload) => void;
-  orderValue: number;
+  orderValue?: number;
 }
 
 interface SummaryItem {
