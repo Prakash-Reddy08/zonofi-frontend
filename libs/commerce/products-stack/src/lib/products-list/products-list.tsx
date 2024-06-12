@@ -930,13 +930,22 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     });
   };
 
+  const getCheckBoxIcon = () => {
+    if(selectedIds?.length > 0) {
+      if(selectedIds?.length === data?.length) {
+        return SVGS.Checked;
+      }
+    }
+    return SVGS.DefaultCheck;
+  }
+
   const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
-        ? selectedIds?.length === data?.length
-          ? SVGS.Checked
-          : SVGS.Neutral
-        : SVGS.DefaultCheck,
+    checkboxIcon: getCheckBoxIcon() ,
+      // selectedIds?.length > 0
+      //   ? selectedIds?.length === data?.length
+      //     ? SVGS.Checked
+      //     : SVGS.Neutral
+      //   : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (editOrder) {
         const temp = data
