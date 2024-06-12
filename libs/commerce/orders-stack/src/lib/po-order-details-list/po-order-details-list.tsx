@@ -268,6 +268,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           : index + 1
       )?.toString();
 
+      const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
+
       console.log(item?.status, 'PO ORDER DETAILS LIST STATUS');
 
       return {
@@ -403,29 +405,51 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           item?.productVariantId === null ? (
             <span>-</span>
           ) : isEditable ? (
-            <InputField
-              prefix="₹ "
-              theme={theme}
-              initialVal={Number(item?.discountedUnitPrice) || 0}
-              onChange={(index, val) => {
-                onSave({
-                  qty: item?.quantity?.toString() || '0',
-                  productVariantId: item?.productVariantId || 0,
-                  price: val,
-                  orderId: item?.orderId?.toString() || '',
-                  orderLineId: item?.orderLineId,
-                  poFileLineId: item?.poFileLineId,
-                });
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-              key={index}
-              disabled={isLoading && editingLineId === item?.poFileLineId}
-              itemIndex={index}
-              activeInput={activeRow === index && activeInputType === 'price'}
-              activeInputType={'price'}
-              setActiveInputType={setActiveInputType}
-              setActiveRow={setActiveRow}
-              keyboardHandler={keyboardHandler}
-            />
+            >
+              <InputField
+                prefix="₹ "
+                theme={theme}
+                initialVal={Number(item?.discountedUnitPrice) || 0}
+                onChange={(index, val) => {
+                  onSave({
+                    qty: item?.quantity?.toString() || '0',
+                    productVariantId: item?.productVariantId || 0,
+                    price: val,
+                    orderId: item?.orderId?.toString() || '',
+                    orderLineId: item?.orderLineId,
+                    poFileLineId: item?.poFileLineId,
+                  });
+                }}
+                key={index}
+                disabled={isLoading && editingLineId === item?.poFileLineId}
+                itemIndex={index}
+                activeInput={activeRow === index && activeInputType === 'price'}
+                activeInputType={'price'}
+                setActiveInputType={setActiveInputType}
+                setActiveRow={setActiveRow}
+                keyboardHandler={keyboardHandler}
+              />
+              <span
+                style={{
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 2,
+                  visibility: isLineDiscountApplied ? 'visible' : 'hidden',
+                }}
+              >
+                {getFormattedAmount(Number(item?.unitPrice) || 0)}
+              </span>
+            </div>
           ) : (
             <span
               style={{
