@@ -24,10 +24,28 @@ export interface IDiscountPopupProps {
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
-  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
+  const [discountInputValue, setDiscountInputVaue] = React.useState<
+    number | undefined
+  >(0);
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
+
+  React.useEffect(() => {
+    if (props.discountDetails.lineDiscount?.discount) {
+      if (props.discountDetails.lineDiscount?.discountType === 'percent') {
+        setDiscountType('percent');
+        setDiscountInputVaue(
+          Number(props.discountDetails?.lineDiscount?.discount)
+        );
+      } else {
+        setDiscountType('direct');
+        setDiscountInputVaue(
+          Number(props.discountDetails?.lineDiscount?.discount) / 100
+        );
+      }
+    }
+  }, [props.discountDetails]);
 
   const header = () => (
     <div
@@ -204,8 +222,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>Discount</div>{' '}
         <div>
           {discountType === 'percent'
-            ? `${discountInputValue} %`
-            : `₹ ${discountedPricePerQuantity.toFixed(2)}`}{' '}
+            ? `${discountInputValue || 0} %`
+            : `₹ ${discountedPricePerQuantity.toFixed(2) || 0}`}{' '}
         </div>{' '}
       </div>
       <Divider

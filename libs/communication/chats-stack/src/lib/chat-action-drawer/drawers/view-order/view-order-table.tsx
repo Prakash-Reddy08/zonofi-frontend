@@ -172,7 +172,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                       discount: item?.discount,
                       newPrice: item?.newPrice,
                       quantity: item?.quantity,
-                      lineDetails: item,
                       lineDiscount: item?.lineDiscount,
                     }
                   : undefined

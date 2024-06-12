@@ -69,7 +69,6 @@ export interface DiscountDetails {
   newPrice: number;
   quantity: number;
   discount: number | undefined;
-  lineDetails: OrderDataLine | EditLineData | LineData | POLines;
   lineDiscount?: LineDiscount;
 }
 

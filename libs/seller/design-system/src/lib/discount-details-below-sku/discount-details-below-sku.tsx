@@ -51,14 +51,9 @@ export default function DiscountDetailsBelowSKU(
   };
 
   const discountRender = () => {
+    console.log(discountDetails, 'DISCOUNT DETAILS');
     let isDiscountApplied = false;
-    console.log(discountDetails.lineDetails, 'LINE DETAILS');
-    if (
-      //@ts-ignore
-      discountDetails?.lineDetails?.discountedPrice !==
-      //@ts-ignore
-      discountDetails.lineDetails.price
-    ) {
+    if (Number(discountDetails?.lineDiscount?.discount) > 0) {
       isDiscountApplied = true;
     }
     if (!isDiscountApplied)
