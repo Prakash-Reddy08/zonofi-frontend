@@ -24,35 +24,32 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   return (
-    <ImageBackground
-      // @ts-ignore
-      source={
-        isPharmConnect ? Z_SVGS.PharmarackLogo : SHARED_SVGS.ZonoDigitalBgLogo
-      }
-      style={styles.background}
-      resizeMode={isPharmConnect ? 'repeat' : 'contain'}
-    >
-      <View style={styles.outerContainer}>
-        {children}
-        {showFooter && (
-          <View style={styles.container}>
-            <Text style={styles.text}>{Strings.POWERED_BY}</Text>
-            <img
-              src={
-                isPharmConnect
-                  ? SHARED_SVGS.brandLogoPoweredBy
-                  : SHARED_SVGS.ZotokLogo
-              }
-              style={{ paddingLeft: 10 }}
-            />
-            {/* <img
-              src={Z_SVGS.PharmarackHorizontal}
-              style={{ paddingLeft: 10 }}
-            /> */}
-          </View>
-        )}
-      </View>
-    </ImageBackground>
+    // <ImageBackground
+    //   // @ts-ignore
+    //   source={
+    //     isPharmConnect ? Z_SVGS.PharmarackLogo : SHARED_SVGS.ZonoDigitalBgLogo
+    //   }
+    //   style={styles.background}
+    //   resizeMode={isPharmConnect ? 'repeat' : 'contain'}
+    // >
+    <View style={styles.outerContainer}>
+      {children}
+      {/* {showFooter && (
+        <View style={styles.container}>
+          <Text style={styles.text}>{Strings.POWERED_BY}</Text>
+          <img
+            src={
+              isPharmConnect
+                ? SHARED_SVGS.brandLogoPoweredBy
+                : SHARED_SVGS.ZotokLogo
+            }
+            style={{ paddingLeft: 10 }}
+          />
+          
+        </View>
+      )} */}
+    </View>
+    // </ImageBackground>
   );
 };
 
@@ -68,7 +65,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: hp(5),
+    // marginVertical: hp(5),
+    backgroundColor: '#589981',
   },
   container: {
     flexDirection: 'row',

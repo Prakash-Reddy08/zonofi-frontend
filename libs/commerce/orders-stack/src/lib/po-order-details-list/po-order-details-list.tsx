@@ -315,13 +315,15 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             }
             discountDetails={
               //@ts-ignore
+              item?.productVariantId &&
+              //@ts-ignore
               BeforeConfirmedOrderStatuses.includes(status)
                 ? {
                     oldPrice: Number(item?.unitPrice) || 0,
                     newPrice: Number(item?.discountedUnitPrice) || 0,
                     quantity: item?.quantity || 0,
                     discount: Number(item?.discount) || 0,
-                    lineDetails: item,
+                    lineDiscount: item?.lineDiscount,
                   }
                 : undefined
             }
