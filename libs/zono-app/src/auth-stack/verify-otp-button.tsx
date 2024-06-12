@@ -54,7 +54,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
-  const [acceptPrincipalInvite] = useAcceptPrincipalInviteMutation();
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
