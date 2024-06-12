@@ -24,6 +24,7 @@ export interface OrderDetailsSummaryProps {
   showCreditLimit?: boolean;
   creditLimit?: string;
   handleApplyDiscount?: (data: HandleDiscountPayload) => void;
+  orderValue: number;
 }
 
 interface SummaryItem {
@@ -216,6 +217,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
             orderLevelDiscountData={{
+              orderValue: Number(summary?.total),
               enableDiscount: () => {
                 if (
                   summary?.status &&

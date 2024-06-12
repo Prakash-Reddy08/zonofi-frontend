@@ -194,6 +194,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             underline={item.underline}
             textColor={item.color}
             orderLevelDiscountData={{
+              orderValue: Number(summary?.totalWithTax),
+
               enableDiscount: () => {
                 if (
                   summary?.orderStatus &&

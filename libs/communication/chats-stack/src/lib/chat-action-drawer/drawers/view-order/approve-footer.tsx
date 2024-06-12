@@ -198,6 +198,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
       {discountPopupOpen && (
         <OrderLevelDiscount
           openDiscountPopup={discountPopupOpen}
+          orderValue={orderSummaryDetails?.netOrderValue}
           handleClose={handleClose}
           handleApplyDiscount={(payload) => {
             console.log(lineData, 'LINE DATA');

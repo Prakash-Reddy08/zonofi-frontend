@@ -175,6 +175,18 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
   );
   const discountedPricePerQuantity =
     (discountInputValue || 0) / props.discountDetails.quantity;
+  const inlineTotal = () => {
+    return discountType === 'percent'
+      ? (props.discountDetails?.oldPrice -
+          (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice) *
+          props.discountDetails?.quantity
+      : parseFloat(
+          (
+            parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
+            parseFloat(discountedPricePerQuantity.toFixed(2))
+          )?.toFixed(2)
+        ) * props.discountDetails?.quantity;
+  };
   const renderBody = () => (
     <div
       style={{
@@ -296,21 +308,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Inline Total</div>{' '}
-        <div>
-          {discountType === 'percent'
-            ? (props.discountDetails?.oldPrice -
-                (discountInputValue || 0) *
-                  0.01 *
-                  props.discountDetails?.oldPrice) *
-              props.discountDetails?.quantity
-            : parseFloat(
-                (
-                  parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
-                  parseFloat(discountedPricePerQuantity.toFixed(2))
-                )?.toFixed(2)
-              ) * props.discountDetails?.quantity}
-        </div>{' '}
+        <div>Inline Total</div> <div>{inlineTotal()}</div>{' '}
       </div>
     </div>
   );
@@ -324,13 +322,14 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
     >
       <Button
         style={{
-          background: '#0067FF',
+          background: inlineTotal() < 0 ? 'grey' : '#0067FF',
           ...theme.fontConfig.semiBold,
           fontSize: 14,
           color: 'white',
           cursor: 'pointer',
           textTransform: 'none',
         }}
+        disabled={inlineTotal() < 0}
         onClick={() =>
           props.handleApplyDiscount({
             discount: discountInputValue || 0,
