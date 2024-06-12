@@ -109,7 +109,6 @@ export const ModalWrapper = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        enableDynamicSizing={true}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}

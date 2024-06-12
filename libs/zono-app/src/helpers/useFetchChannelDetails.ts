@@ -1,5 +1,4 @@
 import { isEmpty } from 'lodash';
-import { useState } from 'react';
 import {
   dispatch,
   updateCurrentChannel,
@@ -8,7 +7,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const useFetchChannelDetails = () => {
-  const [loading, setLoading] = useState(false);
   const [getChannelDetails, getChannelDetailsResponse] =
     useLazyGetChannelDetailsQuery();
 
@@ -18,7 +16,6 @@ export const useFetchChannelDetails = () => {
     sellerWorkspaceId: string,
     navigationFunction: () => void
   ) => {
-    setLoading(true);
     try {
       dispatch(updateCurrentChannel(channelId));
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
@@ -36,12 +33,10 @@ export const useFetchChannelDetails = () => {
     } catch (error) {
       console.error('Error fetching channel details:', error);
     } finally {
-      setLoading(false);
     }
   };
 
   return {
-    loading,
     getChannelDetailsResponse,
     fetchChannelDetails,
   };

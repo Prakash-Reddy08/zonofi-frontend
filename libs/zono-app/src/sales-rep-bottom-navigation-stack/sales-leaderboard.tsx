@@ -80,7 +80,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.84}
+              width={ACTUAL_WIDTH * 0.7}
               visible={false}
               shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
             />
@@ -92,7 +92,10 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                   <Avatar
                     title={data.name}
                     size={60}
-                    styles={[{ borderWidth: 2, borderColor: '#FFD25F' }]}
+                    styles={[
+                      globalStyles.borderWidth2,
+                      { borderColor: colors['lightTheme'].dandelion },
+                    ]}
                     labelStyles={[
                       globalStyles.ttHovesDemiBold18,
                       { color: colors['lightTheme'].cocoaBrown },

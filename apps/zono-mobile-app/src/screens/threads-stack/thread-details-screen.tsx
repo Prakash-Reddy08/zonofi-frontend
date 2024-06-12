@@ -403,10 +403,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         : null,
     })
       .unwrap()
-      .then((data) => {
+      .then(({ channels }) => {
         ref.current?.customerMemberModalClose();
         ref.current?.addmemberModalModalClose();
-        dispatch(allCommonTheads(data));
+        dispatch(allCommonTheads(channels));
         navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
           data: {
             channelId,

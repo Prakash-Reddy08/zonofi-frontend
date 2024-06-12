@@ -7,7 +7,7 @@ import {
   ChannelDetails,
   WhatsappTemplateData,
   ChannelTypeEnum,
-  CommonThreadsResponse,
+  ChannelThread,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -84,8 +84,8 @@ export interface CommsState {
   logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
-  commonThreads: CommonThreadsResponse;
-  recentThreadSearchList :RecentThreadSearcList[];
+  commonThreads: ChannelThread[];
+  recentThreadSearchList: RecentThreadSearcList[];
 }
 
 export const initialCommsState: CommsState = {
@@ -139,18 +139,19 @@ export const initialCommsState: CommsState = {
   logInTracked: false,
   isSessionStarted: false,
   zoai: {},
-  commonThreads: {
-    channels: [],
-  },
-  recentThreadSearchList:[]
+  commonThreads: [],
+  recentThreadSearchList: [],
 };
 
 export const commsSlice = createSlice({
   name: COMMUNICATION_FEATURE_KEY,
   initialState: initialCommsState,
   reducers: {
-    addRecentThreadSearchList(state, action: PayloadAction<RecentThreadSearcList[]>) {
-      state.recentThreadSearchList = action.payload
+    addRecentThreadSearchList(
+      state,
+      action: PayloadAction<RecentThreadSearcList[]>
+    ) {
+      state.recentThreadSearchList = action.payload;
     },
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
@@ -393,7 +394,7 @@ export const commsSlice = createSlice({
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.logInTracked = action.payload;
     },
-    allCommonTheads(state, action: PayloadAction<CommonThreadsResponse>) {
+    allCommonTheads(state, action: PayloadAction<ChannelThread[]>) {
       state.commonThreads = action.payload;
     },
   },
@@ -487,7 +488,7 @@ export const {
   updateLogInTracked,
   updateIsSessionStarted,
   removeThread,
-  allCommonTheads
+  allCommonTheads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -500,8 +501,8 @@ export const getCurrentChannelId = createSelector(
 
 export const getAllRecentThreadSearchList = createSelector(
   getCommsSliceState,
-  (state)=> state.recentThreadSearchList
-)
+  (state) => state.recentThreadSearchList
+);
 
 export const getAllChannels = createSelector(
   getCommsSliceState,

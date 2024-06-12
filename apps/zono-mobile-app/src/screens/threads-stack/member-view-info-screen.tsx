@@ -52,17 +52,16 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
-
+  const [loader, setLoader] = useState(false);
   const [removeChannelMember, removeChannelMemberResponse] =
     useRemoveChannelMemberMutation();
   const commonThreads = useAppSelector(getCommonThreads);
-  const { channels } = commonThreads;
 
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
-  const { loading, fetchChannelDetails } = useFetchChannelDetails();
+  const { fetchChannelDetails } = useFetchChannelDetails();
 
   const channelName = hasValue(memberSelected)
     ? memberSelected?.employeeName
@@ -78,7 +77,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     ? memberSelected?.phone
     : customerSelected?.phone;
 
-  const myComonThreads = channels?.map((channel) => ({
+  const myComonThreads = commonThreads?.map((channel) => ({
     leftIcon: (
       <Avatar
         size={42}
@@ -92,13 +91,15 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
       onThreadPress(channel);
     },
     showRightIcon: true,
-    isloading: loading && loadingUserId === channel.id,
+    isloading: loader && loadingUserId === channel.id,
   }));
 
   const onThreadPress = ({ id }) => {
     setLoadingUserId(id);
+    setLoader(true);
     const sellerWorkspaceID = sellerWorkspaceId || workSpaceId;
     fetchChannelDetails(id, workSpaceId, sellerWorkspaceID, () => {
+      setLoader(false);
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     });
   };
