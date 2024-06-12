@@ -181,7 +181,11 @@ export const ThreadDetailsModalGroup = forwardRef(
             resetSelectedData();
             customerMemberRef.current?.close();
           }}
-          rightButtonText={Strings.REMOVE}
+          rightButtonText={
+            leaveType === RemoveThreadAction.MAIN
+              ? Strings.LEAVE
+              : Strings.REMOVE
+          }
           onRightButtonPress={removeFromThreadPress}
           content={<LeaveRemoveThread />}
         />

@@ -12,11 +12,14 @@ import {
   InviteUserType,
   createBottomThreadOptions,
   getLeaveThreadActions,
-  Toast,
   generateContactDetails,
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
+  ThreadToast,
+  ChannelInfo,
+  ErrorVariants,
+  AdminType,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView } from 'react-native';
@@ -40,6 +43,8 @@ import {
   useLeaveChannelMutation,
   useRemoveChannelMemberMutation,
   useUpdateThreadStateMutation,
+  hideToast,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -165,7 +170,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       removeChannelMemberResponse.isSuccess ||
       changeMemberCustomerRoleResponse.isSuccess
     ) {
-      fetchChannelDetails();
       ref.current?.customerMemberModalClose();
       resetSelectedData();
     }
@@ -391,6 +395,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRole(updatedPayload);
   };
 
+  const handleViewInfo = () => {
+    ref.current?.customerMemberModalClose();
+    ref.current?.addmemberModalModalClose();
+
+    navigation.navigate(ZONOAPPROUTES.MEMBER_INFO_SCREEN, {
+      data: {
+        channelId,
+        sellerWorkspaceId: sId,
+        userId: userId,
+        workSpaceId: workSpaceId,
+        channelRole: channelRole,
+        customerSelected: customerSelected,
+        memberSelected: memberSelected,
+      },
+    });
+    resetSelectedData();
+  };
+
   const isLoading = changeMemberCustomerRoleResponse.isLoading;
   const bottomOptions = createBottomThreadOptions({
     type,
@@ -402,6 +424,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     setModalNum,
     snapPoints: snapPointsremove,
     ChangeMemberRole,
+    handleViewInfo,
   });
 
   // ----- Remove member/admin/customer(options in modal) from thread apis functionality -----
@@ -426,13 +449,25 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
     //leaving thread
     else if (!(hasValue(customerSelected) || hasValue(memberSelected))) {
-      const payload = {
-        workspaceId: workSpaceId,
-        channelId: channelId,
-        sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
-        inviteId: inviteId,
-      };
-      leaveChannel(payload);
+      if (channelRole === AdminType.ADMIN || channelRole === AdminType.CUSTOMERADMIN) {
+        dispatch(
+          showToast({
+            message: `${Strings.LEAVE_THREAD_WARNING}`,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        ref.current?.customerMemberModalClose();
+      } else {
+        const payload = {
+          workspaceId: workSpaceId,
+          channelId: channelId,
+          sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+          inviteId: inviteId,
+        };
+        leaveChannel(payload);
+      }
     }
   };
 
@@ -476,61 +511,20 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       ]}
     >
       <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
-      <Toast
-        position={{
-          top: 50,
-          bottom: 0,
-        }}
-      />
+      <ThreadToast onCrossPress={() => dispatch(hideToast())} />
+
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <View
-          style={[
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.mB20,
-            globalStyles.mT10,
-          ]}
-        >
-          <Avatar
-            size={100}
-            title={channel?.channelName}
-            labelStyles={[globalStyles.ttHovesDemiBold34]}
-            profileUrl={channel?.profilePic}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold20,
-              globalStyles.mT12,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-              },
-            ]}
-          >
-            {channel?.channelName}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.mT8,
-              {
-                color: colors['lightTheme'].darkGrey,
-              },
-            ]}
-          >
-            {`${
-              selectedCustomer?.distributorCode
-                ? selectedCustomer?.distributorCode +
-                  ' ' +
-                  Strings.DOT_SEPERATOR_M +
-                  ' '
-                : ''
-            }${channel?.customers?.length + channel?.teamMembers?.length} ${
-              Strings.MEMBERS2
-            }`}
-          </Text>
-        </View>
+        <ChannelInfo
+          channelName={channel?.channelName}
+          profilePic={channel?.profilePic}
+          membersCount={
+            channel?.customers?.length + channel?.teamMembers?.length
+          }
+          distributorCode={selectedCustomer?.distributorCode}
+        />
         {type === ChannelTypeEnum.CUSTOMERTHREAD && (
           <ThreadDetailSection items={TransactionDetailsObj} />
         )}

@@ -23,10 +23,12 @@ export const MemberBottomSheetModal = forwardRef(
                 ref={ref}
                 snapPoints={snapPoints}
                 topInset={statusBarHeight}
+                hasBlur={false}
                 enablePanDownToClose={false}
                 onBackdropPress={onBackdropPress}
                 handleStyle={[globalStyles.borderRdTop16, { backgroundColor: colors['lightTheme'].cloudedPearl }]}
                 handleIndicatorStyle={{ width: 0 }}
+                containerStyle={[globalStyles.blurBackgroundStyle]}
             >
                 <BottomSheetView style={[globalStyles.flex1]}>
                     <View style={[globalStyles.flex1, globalStyles.pH20, { backgroundColor: colors['lightTheme'].cloudedPearl }]}>
