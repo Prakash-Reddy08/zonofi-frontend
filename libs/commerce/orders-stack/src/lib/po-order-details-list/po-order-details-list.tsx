@@ -315,6 +315,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             }
             discountDetails={
               //@ts-ignore
+              item?.productVariantId &&
+              //@ts-ignore
               BeforeConfirmedOrderStatuses.includes(status)
                 ? {
                     oldPrice: Number(item?.unitPrice) || 0,

@@ -408,7 +408,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         productTitle: (
           <TextWithOffer
             discountDetails={
-              BeforeConfirmedOrderStatuses.includes(response?.data?.status)
+              BeforeConfirmedOrderStatuses.includes(response?.data?.status) &&
+              item?.productVariant?.id
                 ? {
                     oldPrice: Number(item?.unitPrice) || 0,
                     newPrice: Number(item?.discountedUnitPrice) || 0,
