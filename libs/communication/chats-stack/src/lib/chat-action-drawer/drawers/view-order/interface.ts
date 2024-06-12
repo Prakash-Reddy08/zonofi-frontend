@@ -1,3 +1,5 @@
+import { LineDiscount } from '@zonofi/shared';
+
 export interface OrderData {
   skuCount: string;
   discount: number;
@@ -44,6 +46,7 @@ export interface OrderDataLine {
   promotionIds: string[];
   discountType?: DiscountType;
   discount?: number;
+  lineDiscount?: LineDiscount;
 }
 
 export type DiscountType = 'percent' | 'direct';

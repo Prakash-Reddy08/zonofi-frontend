@@ -42,6 +42,14 @@ export default function DiscountDetailsBelowSKU(
     'sales_order_write',
   ]);
 
+  const discountValue = () => {
+    if (discountDetails?.lineDiscount?.discountType === 'percent') {
+      return `${discountDetails?.lineDiscount?.discount} %`;
+    } else {
+      return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+    }
+  };
+
   const discountRender = () => {
     let isDiscountApplied = false;
     console.log(discountDetails.lineDetails, 'LINE DETAILS');
@@ -99,7 +107,10 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 4 }}>Inline Discount applied</span>
+        <span style={{ marginLeft: 4 }}>
+          {' '}
+          {discountValue()} Inline Discount applied
+        </span>
         <span
           style={{
             marginLeft: 6,
