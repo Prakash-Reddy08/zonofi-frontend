@@ -11,6 +11,7 @@ import {
   Text,
   ScrollView,
   TextInput,
+  Image,
 } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { ListItemsDropDown } from '../custom-header/custom-header';
@@ -45,7 +46,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
   const [filteredListData, setFilteredListData] = useState(
     listItemsData?.listItems ?? []
   );
-  const [select, setSelect] = useState(0)
+  const [select, setSelect] = useState(0);
 
   React.useEffect(() => {
     const filteredData = !_.isEmpty(searchText)
@@ -76,14 +77,12 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                     marginRight: 10,
                     justifyContent: 'space-between',
                     borderTopLeftRadius: select === 42 ? 4 : 0,
-                    borderBottomLeftRadius: select === 42 ?  4 : 0,
+                    borderBottomLeftRadius: select === 42 ? 4 : 0,
                     borderTopRightRadius: select === 42 ? 4 : 0,
                     borderBottomRightRadius: select === 42 ? 4 : 0,
                     borderWidth: 1,
                     borderColor:
-                    select === 42 
-                        ? theme.selectedTab.color
-                        : '#DFE0E0',
+                      select === 42 ? theme.selectedTab.color : '#DFE0E0',
                     alignItems: 'center',
                     paddingHorizontal: 8,
                     flexDirection: 'row',
@@ -92,18 +91,14 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                 >
                   <View
                     style={{
-                      borderColor:
-                      select 
-                          ? theme.selectedTab.color
-                          : '#DFE0E040',
+                      borderColor: select
+                        ? theme.selectedTab.color
+                        : '#DFE0E040',
                     }}
                   >
                     <Text
                       style={{
-                        color:
-                        select 
-                            ? theme.selectedTab.color
-                            : '#808285',
+                        color: select ? theme.selectedTab.color : '#808285',
                         ...theme.fontConfig.bold,
                       }}
                     >
@@ -188,34 +183,35 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                       return (
                         <TouchableOpacity
                           key={index}
-                          style={[
-                            styles['dropDownListStyle'],
-                            {
-                              backgroundColor:
-                                listItemsData?.selectedIds?.includes(item?.id)
-                                  ? theme.enableEdit
-                                    ? theme.input.label
-                                    : '#4481B41A'
-                                  : 'transparent',
-                            },
-                          ]}
+                          style={[styles['dropDownListStyle']]}
                           onPress={() => {
                             listItemsData?.setSelectedId(item?.id);
                           }}
                         >
+                          <Image
+                            source={{
+                              uri: listItemsData?.selectedIds?.includes(
+                                item?.id
+                              )
+                                ? Z_SVGS.Checked
+                                : Z_SVGS.DefaultCheck,
+                            }}
+                            style={{ marginRight: 5, height: 15, width: 15 }}
+                          />
                           <Text
                             style={[
                               styles['textStyle'],
                               {
                                 fontFamily: theme.fontConfig.regular.fontFamily,
-                                color:
-                                listItemsData?.selectedIds?.includes(item?.id)
-                                    ? theme.enableEdit
-                                      ? '#fff'
-                                      : '#4481B4'
-                                    : theme.enableEdit
-                                    ? theme.input.label
-                                    : '#1D1D22',
+                                color: listItemsData?.selectedIds?.includes(
+                                  item?.id
+                                )
+                                  ? theme.enableEdit
+                                    ? '#fff'
+                                    : '#4481B4'
+                                  : theme.enableEdit
+                                  ? theme.input.label
+                                  : '#1D1D22',
                               },
                             ]}
                           >

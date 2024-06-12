@@ -63,7 +63,12 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
     {
       id: 'referenceNumber',
       header: 'Reference Number',
-      value: paymentDetails?.instrumentNumber ?? '-',
+      value: (
+        <TexWithTruncate
+          title={paymentDetails?.instrumentNumber ?? '-'}
+          truncateValue={20}
+        />
+      ),
       size: 1,
     },
     {

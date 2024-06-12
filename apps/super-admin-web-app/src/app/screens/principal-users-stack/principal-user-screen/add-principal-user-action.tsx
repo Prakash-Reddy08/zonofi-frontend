@@ -417,7 +417,13 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       <Popup
         ref={popupRef}
         trigger={
-          <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
+          <button
+            style={styles.buttonStyles}
+            onClick={(e) => () => {
+              setShowInviteDetails(false);
+              handleClick(e);
+            }}
+          >
             <text
               style={{
                 color: '#fff',
