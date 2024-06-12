@@ -1,4 +1,4 @@
-import { LineDiscount } from '@zonofi/shared';
+import { LineDiscount } from '@zonofi/seller-rtk-store';
 
 export interface OrderData {
   skuCount: string;
