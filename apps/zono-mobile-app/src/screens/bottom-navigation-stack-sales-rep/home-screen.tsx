@@ -27,6 +27,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { en, registerTranslation } from 'react-native-paper-dates';
+import { RefreshControl } from 'react-native';
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
 > = ({ navigation, route }) => {
@@ -34,6 +35,7 @@ export const SalesRepHomeScreen: React.FC<
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
+  const [refreshing, setRefreshing] = React.useState(false);
   const firmNameWithLabel = `Sales Rep · ${getFormattedName(
     workspace?.spaceName || ''
   )}`;
@@ -66,12 +68,12 @@ export const SalesRepHomeScreen: React.FC<
 
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const snapPoints = React.useMemo(() => ['60%'], []);
-
-  useEffect(() => {
-    if (userData?.newUser) {
-      teamInviteWecomeRef.current?.present();
-    }
-  }, [userData]);
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const onOkayPress = () => {
     dispatch(
@@ -83,6 +85,12 @@ export const SalesRepHomeScreen: React.FC<
     teamInviteWecomeRef.current?.close();
   };
 
+  useEffect(() => {
+    if (userData?.newUser) {
+      teamInviteWecomeRef.current?.present();
+    }
+  }, [userData]);
+  
   return (
     <View
       style={[
@@ -120,19 +128,25 @@ export const SalesRepHomeScreen: React.FC<
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
-        <MetricsCard dateRange={dateRange} />
-        <SalesLeaderBoard dateRange={dateRange} />
-        <AllCustomersChartCard dateRange={dateRange} />
+        <MetricsCard dateRange={dateRange} isRefetch={refreshing} />
+        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
         <CustomersByOrderValueCard
           key="top"
           chartType={'top'}
           dateRange={dateRange}
+          isRefetch={refreshing}
         />
+
         <CustomersByOrderValueCard
           key="bottom"
           chartType={'bottom'}
           dateRange={dateRange}
+          isRefetch={refreshing}
         />
       </ScrollView>
       <FeedsModal
