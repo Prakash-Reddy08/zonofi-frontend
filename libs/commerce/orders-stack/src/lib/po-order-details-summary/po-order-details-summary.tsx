@@ -1,7 +1,11 @@
 import React, { useContext, useMemo } from 'react';
 import { ThemeContext, DetailsItem, OrderStatusEnum } from '@zonofi/shared';
 import { Text, View } from 'react-native';
-import { DiscountType, PoDetailsSummaryData } from '@zonofi/seller-rtk-store';
+import {
+  DiscountType,
+  PoDetailsSummaryData,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isFinite } from 'lodash';
 import { DetailsSummaryWrapper, OrderTypeTag } from '@zonofi/commerce-common';
@@ -161,6 +165,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
   ];
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;
     return _.isString(item.value) ? (
@@ -194,7 +200,12 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             underline={item.underline}
             textColor={item.color}
             orderLevelDiscountData={{
+              orderValue: Number(summary?.totalWithTax),
+
               enableDiscount: () => {
+                if (loggedInUserType === 'distributor') {
+                  return false;
+                }
                 if (
                   summary?.orderStatus &&
                   [
