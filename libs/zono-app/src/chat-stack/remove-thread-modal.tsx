@@ -94,6 +94,7 @@ export const RemoveThreadBottomSheet: React.FC<
           )}
         </TouchableOpacity>
       </View>
+      <View style={[globalStyles.pB20]} />
     </View>
   );
 };

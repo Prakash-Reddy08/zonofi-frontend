@@ -69,7 +69,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
-  console.log('uploadedFiles: ', uploadedFiles);
   const getOrders = () => {
     fetchOrders({
       params: {

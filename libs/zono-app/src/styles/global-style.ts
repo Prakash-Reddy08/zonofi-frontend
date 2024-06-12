@@ -813,6 +813,9 @@ export const globalStyles = StyleSheet.create({
   borderWidth1: {
     borderWidth: 1,
   },
+  borderWidth2: {
+    borderWidth: 2,
+  },
   borderRd0: {
     borderRadius: 0,
   },

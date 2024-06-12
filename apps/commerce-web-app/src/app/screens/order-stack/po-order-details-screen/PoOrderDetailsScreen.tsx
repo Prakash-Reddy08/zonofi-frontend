@@ -88,8 +88,6 @@ interface HandleDiscountPayload {
   discountType: DiscountType;
 }
 
-
-
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -294,10 +292,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
           state: location.state,
         }
       );
-    } else if (loggedInUserType === 'cfa' || loggedInUserType === 'principal') {
-      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
-        state: location.state,
-      });
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
     }
   };
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);

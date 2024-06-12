@@ -16,6 +16,7 @@ import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
+import { width } from '@mui/system';
 
 interface SendPaymentRequestItem {
   amount: number;
@@ -135,7 +136,7 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   return (
     <ZoeyPageContainer>
-      <div className="zoey-pending-invoices">
+      <div className="zoey-pending-invoices" style={{width:"100%",}}>
         <div className="zoey-pending-invoices-header">
           <div
             className="zoey-pending-invoices-header-action"

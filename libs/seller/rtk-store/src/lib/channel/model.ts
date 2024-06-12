@@ -329,3 +329,19 @@ export enum RemoveThreadAction {
   TeamMEMBER = 'teamMember',
   MEMBER = 'member',
 }
+
+export interface ChannelThread {
+  id: string;
+  name: string;
+}
+
+export interface CommonThreadsResponse {
+  channels: ChannelThread[];
+}
+
+export interface CommonThreadsRequest {
+  customerInviteId?: string;
+  sellerWorkspaceId: string;
+  userInviteId: string;
+  teamMemberInviteId?: string;
+}

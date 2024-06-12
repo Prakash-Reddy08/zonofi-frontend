@@ -24,6 +24,8 @@ import {
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
   CheckWhatsAppSyncStatusResponse,
+  CommonThreadsRequest,
+  CommonThreadsResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
@@ -488,6 +490,19 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
+
+    getCommonThreads: builder.query<
+      CommonThreadsResponse,
+      CommonThreadsRequest
+    >({
+      query(payload) {
+        return {
+          url: `hub/communication-v2/api/threads/commonThreads`,
+          method: 'GET',
+          params: { ...payload, random: Math.random() },
+        };
+      },
+    }),
   }),
 });
 
@@ -515,4 +530,5 @@ export const {
   useLazyPreviewWhatsAppSyncQuery,
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
+  useLazyGetCommonThreadsQuery,
 } = communicationApi;

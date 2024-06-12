@@ -13,11 +13,15 @@ export interface ThreadSectionProps {
 
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const ItemFun = () => {
-    return props?.items.map((item, index) => {
+    const itemsToShow = props?.showAll
+      ? props?.items
+      : props?.items.slice(0, 5);
+
+    return itemsToShow.map((item, index) => {
       return (
         <>
           <ThreadDetailItem {...item} />
-          {index !== props?.items.length - 1 && (
+          {index !== itemsToShow.length - 1 && (
             <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           )}
         </>
@@ -39,7 +43,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
         </Text>
       )}
       {ItemFun()}
-      {!props?.showAll && props?.items.length > 6 && (
+      {!props?.showAll && props?.items.length > 5 && (
         <>
           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
           <TouchableOpacity onPress={props?.onShowAllToggle}>
