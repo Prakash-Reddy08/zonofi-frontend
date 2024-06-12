@@ -80,16 +80,6 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <PatternedBackdrop showFooter={true}>
-      {/* {isInvite ? (
-        <OnboardingForm
-          navigateToOtpScreen={navigateToOtpScreen}
-          mobileLogin={location?.state?.isMobile}
-        />
-      ) : (
-        <div className={animationClass}>
-          <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
-        </div>
-      )} */}
       <div className={animationClass}>
         <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
       </div>
