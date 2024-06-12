@@ -325,7 +325,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                   color: '#1D1D1D',
                   fontWeight: '800',
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  fontSize: 12,
+                  fontSize: 14,
                 },
                 '& .MuiInputBase-root': {
                   height: 50,
@@ -337,7 +337,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                   },
                   borderRadius: '5px',
                   borderWidth: '3px',
-                  fontSize: 15,
+                  fontSize: 14,
                 },
               }}
             />
