@@ -8,6 +8,7 @@ import {
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Image } from 'react-native';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;
@@ -37,10 +38,10 @@ export default function DiscountDetailsBelowSKU(
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
-  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
-    'order_write',
-    'sales_order_write',
-  ]);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isUserAllowedToEditDiscount =
+    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    loggedInUserType !== 'distributor';
 
   const discountValue = () => {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {

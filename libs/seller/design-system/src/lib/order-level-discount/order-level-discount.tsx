@@ -56,6 +56,7 @@ export interface IOrderLevelDiscountProps {
   handleClose: () => void;
   anchorEl: HTMLButtonElement | null;
   id?: string;
+  orderValue: number;
 }
 
 export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
@@ -176,7 +177,8 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
     >
       <Button
         style={{
-          background: '#0067FF',
+          background:
+            discountInputValue > props?.orderValue ? 'grey' : '#0067FF',
           ...theme.fontConfig.semiBold,
           fontSize: 14,
           height: 28,
@@ -185,6 +187,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           textTransform: 'none',
           marginLeft: 6,
         }}
+        disabled={discountInputValue > props?.orderValue}
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
             //  const updatedLine = data?.find((line, i) => {

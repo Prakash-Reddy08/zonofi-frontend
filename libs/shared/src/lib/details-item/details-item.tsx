@@ -21,6 +21,7 @@ interface HandleDiscountPayload {
 interface OrderLevelDiscountData {
   handleApplyDiscount: (payload: HandleDiscountPayload) => void;
   enableDiscount: () => boolean;
+  orderValue: number;
 }
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
@@ -154,6 +155,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                 }}
                 anchorEl={anchorEl}
                 id={id}
+                orderValue={orderLevelDiscountData?.orderValue}
               />
             )}
             <TogglePopUp heading={heading} value={fullAmount} />
