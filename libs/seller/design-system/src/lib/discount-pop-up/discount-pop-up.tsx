@@ -26,7 +26,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
   const [discountInputValue, setDiscountInputVaue] = React.useState<
     number | undefined
-  >(0);
+  >(undefined);
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
@@ -174,7 +174,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
     </div>
   );
   const discountedPricePerQuantity =
-    discountInputValue / props.discountDetails.quantity;
+    (discountInputValue || 0) / props.discountDetails.quantity;
   const renderBody = () => (
     <div
       style={{
@@ -253,7 +253,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>
           {discountType === 'percent'
             ? props.discountDetails?.oldPrice -
-              discountInputValue * 0.01 * props.discountDetails?.oldPrice
+              (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice
             : (
                 parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
                 parseFloat(discountedPricePerQuantity.toFixed(2))
@@ -300,7 +300,9 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>
           {discountType === 'percent'
             ? (props.discountDetails?.oldPrice -
-                discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
+                (discountInputValue || 0) *
+                  0.01 *
+                  props.discountDetails?.oldPrice) *
               props.discountDetails?.quantity
             : parseFloat(
                 (
@@ -331,7 +333,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
         onClick={() =>
           props.handleApplyDiscount({
-            discount: discountInputValue,
+            discount: discountInputValue || 0,
             discountType: discountType,
           })
         }

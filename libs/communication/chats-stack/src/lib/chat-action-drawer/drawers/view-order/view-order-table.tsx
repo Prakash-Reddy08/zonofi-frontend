@@ -168,7 +168,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 BeforeConfirmedOrderStatuses.includes(status) &&
                 item?.productVariantId
                   ? {
-                      oldPrice: item?.newPrice,
+                      oldPrice: item?.price,
                       discount: item?.discount,
                       newPrice: item?.newPrice,
                       quantity: item?.quantity,
