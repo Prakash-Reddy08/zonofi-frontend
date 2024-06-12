@@ -34,9 +34,13 @@ export const OtpScreen: React.FC = () => {
     });
   };
 
-  const navigateToGetStarted = () => {
-    navigateWithAnimation('/get-started');
+  const navigateToPrincipalInvite = () => {
+    navigateWithAnimation('/principal-invite');
   };
+
+  // const navigateToGetStarted = () => {
+  //   navigateWithAnimation('/get-started');
+  // };
 
   // useEffect(() => {
   //   if (sessionStorage.getItem('pageVisited')) {
@@ -57,7 +61,7 @@ export const OtpScreen: React.FC = () => {
           navigateToLogin={navigateToLogin}
           navigateToAddMobile={navigateToAddMobile}
           navigateToTeamInviteAccept={navigateToTeamInviteAccept}
-          navigateToGetStarted={navigateToGetStarted}
+          navigateToPrincipalInvite={navigateToPrincipalInvite}
         />
       </div>
     </PatternedBackdrop>

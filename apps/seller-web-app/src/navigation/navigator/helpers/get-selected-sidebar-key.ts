@@ -21,7 +21,7 @@ export const useGetSelectedSidebarKey = () => {
   if (splitLocation[2] === 'principal') {
     return 'principals';
   }
-  if (loggedInUser === 'principal' || loggedInUser === 'cfa') {
+  if (loggedInUser === 'principal' || loggedInUser === 'cfa' || loggedInUser === 'sales') {
     if (
       ['orders', 'returns', 'ledgers', 'payments'].includes(splitLocation[2])
     ) {

@@ -84,8 +84,8 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   };
 
   const customerSearch: ThreadDetailItemProps[] = React.useMemo(
-    () => [
-      ...(searchThreadsRes.data?.customerThread?.map((thread) => ({
+    () =>
+      searchThreadsRes.data?.customerThread?.map((thread) => ({
         leftIcon: (
           <Avatar
             size={42}
@@ -101,10 +101,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           thread.channelId
             ? routeToConversationScreen(thread.channelId)
             : onCreateThread(thread.inviteId),
-      })) || []),
-
-      ...(userType !== 'distributor' ? [addCustomer] : []),
-    ],
+      })) || [],
     [searchThreadsRes.data]
   );
 

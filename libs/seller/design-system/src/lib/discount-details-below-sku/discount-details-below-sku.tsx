@@ -42,15 +42,18 @@ export default function DiscountDetailsBelowSKU(
     'sales_order_write',
   ]);
 
+  const discountValue = () => {
+    if (discountDetails?.lineDiscount?.discountType === 'percent') {
+      return `${discountDetails?.lineDiscount?.discount} %`;
+    } else {
+      return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+    }
+  };
+
   const discountRender = () => {
+    console.log(discountDetails, 'DISCOUNT DETAILS');
     let isDiscountApplied = false;
-    console.log(discountDetails.lineDetails, 'LINE DETAILS');
-    if (
-      //@ts-ignore
-      discountDetails?.lineDetails?.discountedPrice !==
-      //@ts-ignore
-      discountDetails.lineDetails.price
-    ) {
+    if (Number(discountDetails?.lineDiscount?.discount) > 0) {
       isDiscountApplied = true;
     }
     if (!isDiscountApplied)
@@ -99,7 +102,10 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 4 }}>Inline Discount applied</span>
+        <span style={{ marginLeft: 4 }}>
+          {' '}
+          {discountValue()} Inline Discount applied
+        </span>
         <span
           style={{
             marginLeft: 6,
