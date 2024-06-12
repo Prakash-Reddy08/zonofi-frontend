@@ -6,6 +6,8 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface MediaMessageProps {
   text?: string;
+  mediaUrl?: string;
+
   media: Media[];
   scrollToBottom?: () => void;
   className: string;
@@ -18,6 +20,7 @@ interface MediaMessageProps {
 
 const MediaMessage: React.FC<MediaMessageProps> = ({
   text = '',
+  mediaUrl,
   media = [],
   scrollToBottom,
   className,
@@ -36,31 +39,56 @@ const MediaMessage: React.FC<MediaMessageProps> = ({
     [isEdit]
   );
 
+  const imageFileTypes = [
+    'svg',
+    'gif',
+    'jpeg',
+    'jpg',
+    'png',
+    'webp',
+    'bmp',
+    'whatsapp-image',
+    'sendPaymentRequestQR',
+  ];
+
   return (
     <>
       <div className="media-wrapper">
-        {media.map((file) =>
-          file.cntType.startsWith('image') ? (
-            <RenderImageMessage
-              key={file._id}
-              file={file}
-              scrollToBottom={scrollToBottom}
-              allowActions={allowActions}
-              isEdit={isEdit}
-              onRemoveMedia={onRemoveMedia}
-              onClick={handleClick}
-              className={media.length === 1 ? 'single' : 'multiple'}
-            />
-          ) : (
-            <RenderFileMessage
-              key={file._id}
-              file={file}
-              scrollToBottom={scrollToBottom}
-              allowActions={allowActions}
-              isEdit={isEdit}
-              onRemoveMedia={onRemoveMedia}
-              onClick={handleClick}
-            />
+        {mediaUrl ? (
+          <RenderImageMessage
+            key={''}
+            file={{ cntType: '', cUrl: mediaUrl, name: '' }}
+            scrollToBottom={scrollToBottom}
+            allowActions={false}
+            isEdit={false}
+            onClick={handleClick}
+            className={'single'}
+          />
+        ) : (
+          media.map((file) =>
+            imageFileTypes?.includes(file.cntType) ||
+            file.cntType.startsWith('image') ? (
+              <RenderImageMessage
+                key={file._id}
+                file={file}
+                scrollToBottom={scrollToBottom}
+                allowActions={allowActions}
+                isEdit={isEdit}
+                onRemoveMedia={onRemoveMedia}
+                onClick={handleClick}
+                className={media.length === 1 ? 'single' : 'multiple'}
+              />
+            ) : (
+              <RenderFileMessage
+                key={file._id}
+                file={file}
+                scrollToBottom={scrollToBottom}
+                allowActions={allowActions}
+                isEdit={isEdit}
+                onRemoveMedia={onRemoveMedia}
+                onClick={handleClick}
+              />
+            )
           )
         )}
       </div>
