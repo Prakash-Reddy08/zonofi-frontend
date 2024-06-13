@@ -6,7 +6,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   OrderDetailsView,
   OrderEditView,
@@ -30,7 +30,9 @@ import { isEmpty } from 'lodash';
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const { orderId } = params;
+  const disableSendOrder = searchParams.get('disableSendOrder');
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [isEdit, setIsEdit] = useState(false);
@@ -145,7 +147,7 @@ export const OrderDetailsScreen: React.FC = () => {
       ) : (
         <OrderDetailsView orderData={data} />
       )}
-      {data?.status === OrderStatusEnum.ADDING_ITEMS && (
+      {!disableSendOrder && (
         <Button
           variant={'plain'}
           text={'Send Order'}
