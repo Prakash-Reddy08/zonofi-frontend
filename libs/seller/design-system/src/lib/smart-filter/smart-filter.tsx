@@ -108,22 +108,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       selected: false,
       eitherOr: true,
     },
-    ...(isPharmConnect
-      ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
-      : []),
+    {
+      id: 'e-mail',
+      value: 'Email Order',
+      selected: false,
+      eitherOr: true,
+    },
+    {
+      id: 'dt-erp',
+      value: 'DT-ERP Order',
+      selected: false,
+      eitherOr: true,
+    },
   ];
 
   useEffect(() => {
@@ -662,6 +658,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       );
     });
   };
+  console.log(storeFilterInputs, 'storeFilterInputs')
 
   const getListInputItem = () => {
     return (
@@ -669,8 +666,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         const inputitem = storeFilterInputs?.listInputItem?.[key] || [];
         const searchInputItem =
           storeFilterInputs?.searchInputItem?.listInputItem?.[key] || [];
-        const searchTerm = storeFilterInputs?.searchInputItem?.searchTerm;
-
+        const searchTerm = storeFilterInputs?.searchInputItem?.searchTerm;   
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
           type: 'listinput',
@@ -1004,7 +1000,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 },
               ]}
               onPress={() => {
-                dispatch(updateAppliedFilters());
+                dispatch(
+                  updateAppliedFilters()
+                );
                 ref?.current?.close();
               }}
             />

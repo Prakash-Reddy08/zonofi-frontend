@@ -139,7 +139,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {getContent('New product added,')}{' '}
             {`${data?.sku ?? '-'} | ${data?.productName ?? '-'} | ${
-              data?.updatedFields.quantity ?? '-'
+              data?.updatedFields.quantity + ' Qty' ?? '-'
             }`}
           </Text>
           {getTime(data?.time, data?.updatedBy)}

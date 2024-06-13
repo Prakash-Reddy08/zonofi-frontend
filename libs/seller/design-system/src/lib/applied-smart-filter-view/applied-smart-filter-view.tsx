@@ -7,6 +7,8 @@ import {
   updateCalendarInputItem,
   updateStringInputItems,
   useAppSelector,
+  getFilters,
+  updateListInputItems
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -32,6 +34,8 @@ interface DropDown {
 export const AppliedSmartFilterView: React.FC = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
+  const storeFilterInputs = useAppSelector(getFilters);
+
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
   const getSelectedListItemFilters = () => {
@@ -47,6 +51,26 @@ export const AppliedSmartFilterView: React.FC = () => {
       ?.filter((x) => x?.length > 0);
     return selectedValues;
   };
+
+  React.useEffect(() => {
+    Object.keys(filterInputs)?.forEach((key) => {
+      if (
+        Object.keys(storeFilterInputs)?.includes(key) &&
+        key === 'listInputItem'
+      ) {
+        if (!_.isUndefined(filterInputs[key])) {
+         setTimeout(() => {
+          dispatch(
+            updateListInputItems({
+              value: filterInputs[key],
+            })
+          );
+         },500)
+        
+        }
+      }
+    });
+  }, [filterInputs]);
 
   const handleItemsCancellation = (key: string, value: string) => {
     if (value === 'Applied Date') {

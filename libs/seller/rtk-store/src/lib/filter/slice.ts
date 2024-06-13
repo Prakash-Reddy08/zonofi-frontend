@@ -99,10 +99,23 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{ value: InputItem[]; key: string }>
     ) {
       if (state.filters.listInputItem) {
-        state.filters.listInputItem[
-          action.payload.key as ListInputItemOptions
-        ] = action.payload.value;
+        state.filters = {
+          ...state.filters,
+          listInputItem: {
+            ...state.filters.listInputItem,
+            [action.payload.key]: action.payload.value,
+          },
+        };
       }
+    },
+    updateListInputItems(
+      state,
+      action: PayloadAction<{ value: any; }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        listInputItem: action.payload.value
+      };
     },
     deleteListInputItem(state, action: PayloadAction<{ key: string }>) {
       const newState: any = _.omit(
@@ -413,6 +426,7 @@ export const {
   updateSearchKeyList,
   addSearchKeyToList,
   updateSearchActiveScreen,
+  updateListInputItems
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
