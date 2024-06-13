@@ -8,6 +8,7 @@ import {
   useLazyGetWorkspaceQuery,
   getIsAuthenticated,
   useLazyGetUserPermissionsQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -44,10 +45,15 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
   const [submit, setSubmit] = useState(false);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const navigate = useNavigate();
+  const user = useAppSelector(getUserData);
 
   const onAccept = () => {
     if (inviteId) {
-      acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+      acceptInvite({
+        inviteId: inviteId,
+        workspaceId: workspaceId,
+        phoneNumber: user?.mobile,
+      });
     } else {
       setSubmit(true);
     }
