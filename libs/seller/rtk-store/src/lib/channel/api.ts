@@ -107,7 +107,7 @@ export const communicationApi = Api.injectEndpoints({
           );
           dispatch(
             showToast({
-              message: `${request?.employeeName} is removed from the thread.`,
+              message: `User is removed from the thread.`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
