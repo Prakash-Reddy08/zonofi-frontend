@@ -49,7 +49,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
       },5000)
     }
-  },[toastMsg])  
+  },[channel])  
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
