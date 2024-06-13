@@ -444,7 +444,6 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             }
           },
         },
-        cfaLocation: foundWorkSpaceRoleEntry?.workspace?.location ?? '',
         expiryDate: foundWorkSpaceRoleEntry?.endDate
           ? moment(foundWorkSpaceRoleEntry?.endDate).format('DD/MM/YYYY')
           : '',
