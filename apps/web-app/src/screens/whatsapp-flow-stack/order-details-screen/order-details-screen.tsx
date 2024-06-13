@@ -16,6 +16,7 @@ import {
   useCheckoutOrdersMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -43,6 +44,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
 
   const isPoFile = isNaN(Number(orderId));
 
@@ -102,15 +104,19 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onConfirm = () => {
     if (data?.poFileId)
-      checkout({
-        customerId: inviteId,
+      // checkout({
+      //   customerId: inviteId,
+      //   sellerWorkspaceId: seller?.workspaceId,
+      //   poFileIds: [data?.poFileId],
+      // });
+      notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [data?.poFileId],
+        poFileId: data?.poFileId,
       });
   };
 
   useEffect(() => {
-    if (checkoutResponse?.isSuccess && checkoutResponse?.data?.orders?.length) {
+    if (notifyToBuyerResponse?.isSuccess) {
       getOrder();
     }
   }, [checkoutResponse]);
