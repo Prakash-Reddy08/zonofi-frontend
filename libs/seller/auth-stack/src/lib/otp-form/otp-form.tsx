@@ -99,7 +99,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
-  const [getTeamInvites] = useLazyGetTeamInviteQuery();
+  const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
@@ -293,32 +293,41 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [sendOTPResponse]);
 
+  const getPrincipalInvites = () => {
+    fetchPrincipalInvite()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToPrincipalInvite();
+        } else {
+          navigateToFirmDetails();
+        }
+      })
+      .catch(() => navigateToFirmDetails());
+  };
+
+  const getInvites = () => {
+    fetchTeamInvites()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToTeamInviteAccept &&
+            navigateToTeamInviteAccept(response?.[0]);
+        } else {
+          getPrincipalInvites();
+        }
+      })
+      .catch(() => {
+        getPrincipalInvites();
+      });
+  };
+
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
       } else {
-        getTeamInvites()
-          .unwrap()
-          .then((response) => {
-            if (response && !_.isEmpty(response)) {
-              navigateToTeamInviteAccept &&
-                navigateToTeamInviteAccept(response?.[0]);
-            } else {
-              fetchPrincipalInvite()
-                .unwrap()
-                .then((response) => {
-                  if (response && !_.isEmpty(response)) {
-                    navigateToPrincipalInvite();
-                  } else {
-                    navigateToFirmDetails();
-                  }
-                });
-            }
-          })
-          .catch((e) => {
-            navigateToFirmDetails();
-          });
+        getInvites();
       }
     }
   }, [workspacesResponse]);

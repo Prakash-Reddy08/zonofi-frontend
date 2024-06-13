@@ -313,13 +313,7 @@ export const MessageCard = (
               },
               {
                 key: '🗓️ Invoice Date: ',
-                value: moment(
-                  max(
-                    payment.invoice?.map(
-                      ({ invoiceDate }) => new Date(invoiceDate)
-                    )
-                  )
-                ).format('Do MMM YYYY'),
+                value: payment?.invoice ? payment?.invoice[0]?.invoiceDate : '',
               },
               {
                 key: '💲 Amount Pending: ',

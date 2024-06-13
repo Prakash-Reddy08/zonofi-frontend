@@ -39,8 +39,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
 
-  console.log('order: ', order);
-
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
     if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)

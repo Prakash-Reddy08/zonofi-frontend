@@ -229,8 +229,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const viewConfig = { ...rest };
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
 
-  console.log('columnConfig: ', columnConfig);
-
   const tabData: Record<string, JSX.Element> = {
     products: (
       <ViewOrderTable

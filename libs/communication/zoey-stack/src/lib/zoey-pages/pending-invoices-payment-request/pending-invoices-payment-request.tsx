@@ -17,6 +17,7 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
 import { width } from '@mui/system';
+import moment from 'moment';
 
 interface SendPaymentRequestItem {
   amount: number;
@@ -118,6 +119,18 @@ export const ChatActionSendPaymentRequest: React.FC<
       invoiceDate: item.invoiceDate,
     }));
 
+    const sortedPaymentRequestPayload = sentPaymentRequestPayload
+      .sort((a, b) => {
+        const dateA = moment(a.invoiceDate);
+        const dateB = moment(b.invoiceDate);
+        //@ts-ignore
+        return dateB - dateA;
+      })
+      .map((item) => ({
+        ...item,
+        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+      }));
+
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       conversation: { id: selectedCustomers[0] ?? '' },
@@ -125,7 +138,7 @@ export const ChatActionSendPaymentRequest: React.FC<
       inviteId: selectedCustomers[0] ?? '',
       workspaceId: workspaceId,
       text: 'Payment Request',
-      sendPaymentRequest: sentPaymentRequestPayload,
+      sendPaymentRequest: sortedPaymentRequestPayload,
       fileUrl: url,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
@@ -136,7 +149,7 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   return (
     <ZoeyPageContainer>
-      <div className="zoey-pending-invoices" style={{width:"100%",}}>
+      <div className="zoey-pending-invoices" style={{ width: '100%' }}>
         <div className="zoey-pending-invoices-header">
           <div
             className="zoey-pending-invoices-header-action"

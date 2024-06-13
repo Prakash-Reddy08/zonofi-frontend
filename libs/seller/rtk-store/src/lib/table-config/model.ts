@@ -1034,7 +1034,6 @@ export type SupportCustomersColumnKey =
 export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
-  | 'cfaLocation'
   | 'expiryDate'
   | 'action';
 export type CommsCustomersColumnKey =
