@@ -91,7 +91,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     orderNumbers: [],
     invoiceNumber: '',
     invoiceAmount: '',
-    invoiceDate: '',
+    invoiceDate: new Date()?.toISOString(),
     dueDate: '',
     disableAmount: false,
     note: '',
@@ -102,7 +102,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     useLazyGetInvoiceParsedDataQuery();
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
-  const [updateInvoice, updateInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
@@ -264,9 +263,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
+      const ignoreKeys =
+        actionDrawer?.type === ChatActionType.CREATE_INVOICE
+          ? ['note', 'presignedUrls']
+          : ['note', 'presignedUrls', 'dueDate', 'orderNumbers'];
       if (
-        key !== 'note' &&
-        key !== 'presignedUrls' &&
+        !ignoreKeys?.includes(key) &&
         (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
       ) {
         isValid = false;
@@ -443,7 +445,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   };
 
   const isLoading = useMemo(() => {
-    return createInvoiceResponse?.isLoading || updateInvoiceResponse?.isLoading;
+    return createInvoiceResponse?.isLoading;
   }, [createInvoiceResponse]);
 
   useEffect(() => {
@@ -473,18 +475,18 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       fetchOrderDetailsResponse?.data
     ) {
       setListOptions(fetchOrderDetailsResponse?.data?.lines);
+      setInvoiceDetails({
+        ...invoiceDetails,
+        orderNumbers: [
+          {
+            refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
+            orderId: fetchOrderDetailsResponse?.data?.id,
+            orderDate: fetchOrderDetailsResponse?.data?.documentDate,
+            orderValue: fetchOrderDetailsResponse?.data?.totalWithTax,
+          },
+        ],
+      });
     }
-    setInvoiceDetails({
-      ...invoiceDetails,
-      orderNumbers: [
-        {
-          refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
-          orderId: fetchOrderDetailsResponse?.data?.id,
-          orderDate: fetchOrderDetailsResponse?.data?.documentDate,
-          orderValue: fetchOrderDetailsResponse?.data?.totalWithTax,
-        },
-      ],
-    });
   }, [fetchOrderDetailsResponse]);
 
   useEffect(() => {
