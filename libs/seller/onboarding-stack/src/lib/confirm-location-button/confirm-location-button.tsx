@@ -44,7 +44,11 @@ export const ConfirmLocationButton: React.FC<ConfirmLocationButtonProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       if (!_.isEmpty(invite)) {
-        acceptInvite({ inviteId: invite[0].id, workspaceId: response.data.id });
+        acceptInvite({
+          inviteId: invite[0].id,
+          workspaceId: response.data.id,
+          phoneNumber: invite[0]?.phone,
+        });
       } else {
         navigate();
       }
