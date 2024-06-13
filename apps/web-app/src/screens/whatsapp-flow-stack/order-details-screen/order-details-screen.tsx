@@ -33,7 +33,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const { orderId } = params;
-  const disableSendOrder = searchParams.get('disableSendOrder');
+  const disableSendOrder = searchParams.get('disableSendOrder') === 'true';
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [isEdit, setIsEdit] = useState(false);
