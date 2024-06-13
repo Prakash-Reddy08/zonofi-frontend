@@ -14,7 +14,8 @@ export const useFetchChannelDetails = () => {
     channelId: string,
     workspaceId: string,
     sellerWorkspaceId: string,
-    navigationFunction: () => void
+    navigationFunction: () => void,
+    onErrorFunction?: () => void
   ) => {
     try {
       dispatch(updateCurrentChannel(channelId));
@@ -29,10 +30,12 @@ export const useFetchChannelDetails = () => {
           if (!isEmpty(data)) {
             navigationFunction();
           }
+        })
+        .catch((error) => {
+          onErrorFunction();
         });
     } catch (error) {
-      console.error('Error fetching channel details:', error);
-    } finally {
+      onErrorFunction();
     }
   };
 

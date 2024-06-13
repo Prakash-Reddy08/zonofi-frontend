@@ -9,6 +9,7 @@ import {
   ACTUAL_WIDTH,
   AnimatedPulse,
   Avatar,
+  MessageCounter,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -41,6 +42,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     setIsloading(true);
     await fetchChannelDetails(data.id, workspaceId, sellerWorkspaceId, () => {
       setIsloading(false);
+      //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
       });
@@ -191,21 +193,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
         </Text>
         {data?.unreadCount > 0 && (
-          <Text
-            style={[
-              globalStyles.alignSelfFlexEnd,
-              globalStyles.ttHovesDemiBold12,
-              globalStyles.pV2,
-              globalStyles.pH4,
-              globalStyles.borderRd100,
-              {
-                color: colors['lightTheme'].white,
-                backgroundColor: colors['lightTheme'].cherryRed,
-              },
-            ]}
-          >
-            {data.unreadCount}
-          </Text>
+          <MessageCounter
+            number={data?.unreadCount}
+            containerStyle={globalStyles.alignSelfFlexEnd}
+          />
         )}
       </View>
     </Pressable>
