@@ -4,6 +4,7 @@ import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
   getCfaCustomerIds,
+  getModifiedList,
   getPriceListFormData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -19,7 +20,7 @@ interface BottomViewProps {
  */
 export const BottomView = (props: BottomViewProps) => {
   const { onContinue, page, bottomData } = props;
-  const [disableButton, setDisableButton] = useState(false);
+  const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
@@ -27,17 +28,32 @@ export const BottomView = (props: BottomViewProps) => {
   const { cfaIds } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
   const { code, name } = formData;
+  const modifiedList = useAppSelector(getModifiedList);
 
   useEffect(() => {
     if (page === 1) {
-      const disable = !(
-        code &&
-        name &&
-        cfaIds.length !== 0
-      );
+      const disable = !(code && name && cfaIds.length !== 0);
       setDisableButton(disable);
     }
   }, [cfaIds, code, name, page]);
+
+  useEffect(() => {
+    if (page === 2) {
+      const isModified = modifiedList.some((item) => item.isModified);
+
+      if (!isModified) {
+        setDisableButton(true);
+        return;
+      }
+
+      const disable = modifiedList.some((item) => {
+        // Check if either ptr or pts is missing or empty
+        return !(item.ptr && item.pts);
+      });
+
+      setDisableButton(disable);
+    }
+  }, [modifiedList, page]);
 
   return (
     <div className="footer">
@@ -157,9 +173,9 @@ export const BottomView = (props: BottomViewProps) => {
         )} */}
         <Button
           onPress={() => onContinue()}
-          plainColor={disableButton ? '#E6E6E6' : "#33A7E8"}
+          plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={'Continue'}
+          text={page === 3 ? "Create Rule" : 'Continue'}
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

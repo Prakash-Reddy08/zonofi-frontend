@@ -1,9 +1,17 @@
 import React, { useContext } from 'react';
 import './list.scss';
 import { Strings, ThemeContext, colors } from '@zonofi/shared';
-const Details = () => {
+interface DetailsProps {
+  name:string;
+  code: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+const Details = (props:DetailsProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const { name, code, endDate, startDate } = props;
   return (
     <div className="details-section">
       <div className="detail-con">
@@ -34,7 +42,7 @@ const Details = () => {
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
-              CFA and Customers HYD
+              {name}
             </span>
           </div>
           <div className="head-subHead">
@@ -54,7 +62,7 @@ const Details = () => {
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
-              ADT3847832232342
+              {code}
             </span>
           </div>
         </div>
@@ -87,7 +95,7 @@ const Details = () => {
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
-              12/05/2024
+              {startDate ? startDate : '-'}
             </span>
           </div>
           <div className="head-subHead">
@@ -107,7 +115,7 @@ const Details = () => {
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
-              12/05/2024
+              {endDate ? endDate : '-'}
             </span>
           </div>
         </div>

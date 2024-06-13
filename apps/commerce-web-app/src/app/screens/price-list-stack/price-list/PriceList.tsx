@@ -1,13 +1,22 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import '../price-list.scss';
 import {
   ListInputItemOptions,
   dispatch,
+  getAppliedFilters,
   getConfigByTableKey,
+  getPaginationKey,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getSelectedFilterIds,
   updateColumnToggleState,
+  updatePaginationKey,
   useAppSelector,
   useLazyPriceListFiltersQuery,
+  usePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -35,11 +44,39 @@ export const PriceList: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
+  const [priceListReq, PriceListResonse] = usePriceListMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const searchKey = useAppSelector(getSearchKey);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+  useEffect(() => {
+    priceListReq({
+      priceListRequest: {
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
+        searchKey: searchKey,
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        criteria: getSelectedIds(ListInputItemOptions.criteria),
+        customerIds: getSelectedIds(ListInputItemOptions.customers),
+      },
+    });
+  }, [priceListReq, selectedPrincipal.sellerId, appliedFilters, searchKey]);
 
   useEffect(() => {
     pirceListFilterReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      workspaceId: selectedPrincipal.sellerId,
+      priceListFilterReq: {
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
+        cfaIds: [],
+        customerIds: [],
+        criteria: [],
+        pageNo: 0,
+        pageSize: 0,
+        sortBy: 'createdDate',
+        sortDirection: 'ASC', // "DESC"
+      },
     });
   }, []);
 
@@ -47,6 +84,12 @@ export const PriceList: React.FC = () => {
   // const goToUploadCfa = () => {
   //   return navigateFunctions.navigateToUploadCfa();
   // };
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const CreatePriceList = () => {
     return (
@@ -123,14 +166,16 @@ export const PriceList: React.FC = () => {
           ]}
           heading={{ text: 'Price List' }}
           pagination={{
-            startRecord: 0, //response?.data?.startRecord ?? 0,
-            endRecord: 0, //response?.data?.endRecord ?? 0,
-            totalRecords: 0, //response.data?.totalRecords ?? 0,
-            setPageNo: () => {},
-            pageNo: 1,
-            lastPage: 0, //Math.ceil(response?.data?.totalRecords / pageDetails),
-            setPageSize: () => {}, //onSelectPage,
-            pageSize: 10, //pageDetails,
+            startRecord: PriceListResonse?.data?.startRecord ?? 0,
+            endRecord: PriceListResonse?.data?.endRecord ?? 0,
+            totalRecords: PriceListResonse.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              PriceListResonse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
           }}
           filter={{
             listInputItemOptions: [
@@ -155,16 +200,18 @@ export const PriceList: React.FC = () => {
             handleKeyEnter: () => {},
             // renderSearchCard: renderSearchCard,
             // searchData: SearchResponse?.data?.cfas,
-            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            placeholderText: 'Search by Name, Code',
             showSearchCard: showSearchCard,
             // isLoading: {false},
           }}
           extraJSXElements={[<CreatePriceList />]}
         />
       </div>
-      <div style={{ zIndex: -1 }}>
-        <PriceListTable columnConFig={columnConfig} />
-      </div>
+      <AppliedSmartFilterView />
+      <PriceListTable
+        priceListData={PriceListResonse?.data?.Pricing}
+        columnConFig={columnConfig}
+      />
     </LinearGradientCard>
   );
 };

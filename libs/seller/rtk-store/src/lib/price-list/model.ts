@@ -1,16 +1,25 @@
-export type PriceListResponse = PriceListItem[];
-
+export type PriceListResponse = PriceListItem;
 export interface PriceListItem {
-  code: string;
-  name: string;
-  createdOn: string;
-  Type: string;
-  Criteria: string;
-  status: string;
-  noOfProducts: number;
-  filterBy: FilterBy;
+  Pricing: Pricing[]
+  startRecord: number
+  endRecord: number
+  totalRecords: number
 }
 
+export interface Pricing {
+  code: string
+  name: string
+  createdOn: string
+  type: string
+  criteria: string
+  status: string
+  noOfProducts: number
+  filterBy: FilterBy
+  cfa: Cfa[]
+  customers: Customer[]
+}
+
+export interface FilterBy {}
 export interface FilterBy {
   cfa: Cfa[];
   customers: Customer[];
@@ -29,6 +38,7 @@ interface Customer {
 export interface PriceListRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
+  searchKey?: string;
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
@@ -57,6 +67,13 @@ export interface PriceCondition {
 }
 
 export interface PriceListFilterRequest {
+  cfaIds: string[];
+  customerIds: string[];
+  criteria: string[];
+  pageNo: number;
+  pageSize: number;
+  sortBy: string;
+  sortDirection: string;
   sellerWorkspaceId: string;
   workspaceId: string;
 }
@@ -91,4 +108,27 @@ export enum CriteriaEnum {
   CFA_CUSTOMER = 'CFA-customer',
   CFA = 'CFA',
   CUSTOMER = 'customer',
+}
+
+export interface CreatePriceListBody {
+  name: string
+  code: string
+  type: string
+  criteria: string
+  sellerWorkspaceId?: string;
+  priceListItems: UpdatedVlaue[]
+  priceConditions: PriceConditions
+}
+
+export interface UpdatedVlaue {
+  productVariantId: number
+  pts: number
+  ptr: number
+}
+
+export interface PriceConditions {
+  cfaIds: string[]
+  customerIds: string[]
+  startDate: string
+  endDate: string
 }

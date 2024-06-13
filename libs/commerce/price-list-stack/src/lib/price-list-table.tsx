@@ -1,15 +1,5 @@
-import React, { useContext, useEffect } from 'react';
-import {
-  ColumnKey,
-  ColumnConfig,
-  useLazyPriceListQuery,
-  useAppSelector,
-  getPrincipalWorkspaceDetails,
-  getAppliedFilters,
-  CriteriaEnum,
-  getSelectedFilterIds,
-  ListInputItemOptions,
-} from '@zonofi/seller-rtk-store';
+import React, { useContext } from 'react';
+import { ColumnKey, ColumnConfig, Pricing } from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -21,29 +11,15 @@ import IconWithText from './icon-with-text';
 import moment from 'moment';
 
 export interface PriceListStackProps {
+  priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
 export function PriceListTable(props: PriceListStackProps) {
-  const { columnConFig } = props;
+  const { columnConFig, priceListData } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
-  const [priceListReq, PriceListResonse] = useLazyPriceListQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
-
-  useEffect(() => {
-    priceListReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-      criteria: getSelectedIds(ListInputItemOptions.criteria),
-      customerIds: [],
-    });
-  }, [priceListReq, selectedPrincipal.sellerId, appliedFilters]);
 
   const EditAction = () => (
     <div
@@ -145,7 +121,7 @@ export function PriceListTable(props: PriceListStackProps) {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const getRowData = () => {
-    return PriceListResonse?.data?.map((item, index) => ({
+    return priceListData?.map((item, index) => ({
       name: {
         title: item.name,
         isHyperLink: true,
@@ -155,28 +131,34 @@ export function PriceListTable(props: PriceListStackProps) {
         <IconWithText
           title={item.code}
           iconProps={{
-            text: item.Criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-            textColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
+            text: item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
+            textColor: item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
             size: 14,
             iconName:
-              item.Criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
+              item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
             iconType: 'antdesign',
-            iconColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+            iconColor: item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
           }}
         />
       ),
-      type: item.Type,
+      type: item.type,
       status: (
         <TexitWithBgColor
           text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
+          bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+          fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
         />
       ),
       numProducts: item.noOfProducts,
       createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
-      criteria: item.Criteria,
+      criteria: item.criteria,
       options: <EditAction />,
+      cfa: `${item?.cfa[0]?.cfaName || '-'} ${
+        item?.cfa?.length > 1 ? `+${item?.cfa?.length - 1}` : ''
+      }`,
+      customer: `${item?.customers[0]?.name || '-'} ${
+        item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
+      } `,
     }));
   };
 
