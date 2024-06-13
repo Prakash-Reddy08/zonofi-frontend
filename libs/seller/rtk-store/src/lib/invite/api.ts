@@ -55,13 +55,16 @@ export const inviteApi = Api.injectEndpoints({
     }),
     acceptPrincipalInvite: builder.mutation<
       AcceptInviteResponse,
-      { inviteId: string; workspaceId: string }
+      { inviteId: string; workspaceId: string; phoneNumber: string }
     >({
       query(params) {
         return {
           url: `accept/principalinvite/${params.inviteId}`,
           method: 'PUT',
-          body: { invitedWorkspaceId: params.workspaceId },
+          body: {
+            invitedWorkspaceId: params.workspaceId,
+            phoneNumber: params.phoneNumber,
+          },
         };
       },
     }),
