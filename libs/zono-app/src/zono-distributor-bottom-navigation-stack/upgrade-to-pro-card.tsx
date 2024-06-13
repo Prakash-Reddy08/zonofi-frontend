@@ -14,9 +14,10 @@ export const UpgradeToProCard: React.FC<Props> = () => {
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={[
-        globalStyles.m16,
-        globalStyles.mT20,
+        globalStyles.mH16,
+        globalStyles.mT18,
         globalStyles.borderRd16,
+        globalStyles.mB24,
         globalStyles.p2,
       ]}
     >

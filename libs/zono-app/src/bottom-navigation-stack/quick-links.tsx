@@ -37,6 +37,20 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
     },
     {
+      name: Strings.ORDERS,
+      iconName: 'LatestOrder',
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.ORDERS_SCREEN,
+        });
+      },
+      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
+      textStyle:
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? undefined
+          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+    },
+    {
       name: Strings.LEDGER,
       iconName: 'LedgerIcon',
       onPress: () => {
@@ -58,17 +72,6 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           screen: ZONOAPPROUTES.INVOICE_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
-    },
-    {
-      name: Strings.PAYMENTS,
-      iconName: 'PaymentIcon',
-
-      onPress: () => {},
       alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
       textStyle:
         UltimateConfig.APP === AppName.PHARMCONNECT
@@ -120,7 +123,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             </CopilotStep>
           ) : (
             <IconTextBox
-              Icon={<SVG />}
+              Icon={<SVG width={74} height={64} />}
               text={val.name}
               comingSoon={isComingSoon}
               onPress={val.onPress}

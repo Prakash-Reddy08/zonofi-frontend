@@ -186,10 +186,7 @@ export const ProductsScreen: React.FC<
       ? [
           { key: 'first', title: Strings.PRODUCTS },
           { key: 'second', title: Strings.SCHEMES },
-          {
-            key: 'third',
-            title: Strings.RECOMMEND,
-          },
+          { key: 'third', title: Strings.RECOMMEND },
         ]
       : [
           { key: 'first', title: Strings.PRODUCTS },

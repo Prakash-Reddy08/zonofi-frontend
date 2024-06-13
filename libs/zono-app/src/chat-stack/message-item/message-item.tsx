@@ -175,22 +175,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             borderRadius: 16,
           },
           isOwn
-            ? {
-                justifyContent: 'flex-end',
-              }
-            : {
-                justifyContent: 'flex-start',
-              },
+            ? { justifyContent: 'flex-end' }
+            : { justifyContent: 'flex-start' },
         ]}
       >
         {!isOwn && fName && (
-          <View
-            style={[
-              {
-                justifyContent: 'flex-end',
-              },
-            ]}
-          >
+          <View style={[{ justifyContent: 'flex-end' }]}>
             <Avatar
               title={fName}
               size={30}

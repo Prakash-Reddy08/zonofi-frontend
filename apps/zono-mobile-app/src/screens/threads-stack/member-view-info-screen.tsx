@@ -98,10 +98,20 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     setLoadingUserId(id);
     setLoader(true);
     const sellerWorkspaceID = sellerWorkspaceId || workSpaceId;
-    fetchChannelDetails(id, workSpaceId, sellerWorkspaceID, () => {
-      setLoader(false);
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-    });
+    fetchChannelDetails(
+      id,
+      workSpaceId,
+      sellerWorkspaceID,
+      () => {
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setLoadingUserId('');
+        setLoader(false);
+      },
+      () => {
+        setLoadingUserId('');
+        setLoader(false);
+      }
+    );
   };
 
   // ----- Order and invoice fucntionality -----
