@@ -164,20 +164,23 @@ export interface ChannelDetails {
   unreadCount?: number;
 }
 
-export interface ChannelCustomerTeam {
+export interface CustomerTeam {
+  createdDate: string;
+  employeeName: string | null;
   id: string;
-  phone: string;
   inviteType: string;
-  senderUserId: string;
   invitedUserId: string;
-  senderWorkspaceId: string;
   invitedWorkspaceId: string;
-  status: string;
-  userType: string | null;
-  phone2: string | null;
   isActive: number;
   isArchive: number;
-  employeeName: string | null;
+  phone: string;
+  phone2: string | null;
+  role: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  updatedDate: string;
+  userType: string | null;
 }
 
 export interface ChannelCustomer {
@@ -188,8 +191,8 @@ export interface ChannelCustomer {
   stateName?: string;
   cityName?: null;
   phone?: string;
-  team?: ChannelCustomerTeam[];
   employeeName?: string;
+  team?: CustomerTeam[];
 }
 
 export interface ChannelTeamMember {
@@ -201,7 +204,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
   phone?: string;
   companyName?: string;
