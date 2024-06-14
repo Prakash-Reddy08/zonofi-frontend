@@ -10,7 +10,7 @@ import {
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { OrderDataLine } from '../../types';
-import { AddToOrder } from './add-order';
+import { AddToOrder } from './add-to-order';
 
 interface Props {
   data: OrderDataLine;

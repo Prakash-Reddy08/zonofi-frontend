@@ -4,12 +4,15 @@ import { colors, globalStyles } from '../../styles';
 import { GradientButton } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { InputKeyboardType } from '@zonofi/seller-rtk-store';
+import { InputKeyboardType, ProductVariants } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../constants';
 
 interface Props {
   data: OrderDataLine;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
+  onAddNewProduct: (product: ProductVariants) => void;
+  product?: ProductVariants;
   isLoading?: boolean;
 }
 const INPUT_WIDTH = 50;
@@ -17,12 +20,15 @@ export const AddToOrder: React.FC<Props> = ({
   data,
   onSave,
   onDelete,
+  onAddNewProduct,
+  product,
   isLoading,
 }) => {
   const [isEdit, setIsEdit] = React.useState(false);
-  const [quantity, setQuantity] = React.useState(data.quantity);
+  const [quantity, setQuantity] = React.useState(data?.quantity);
 
   const productMOQ = React.useMemo(() => data?.moq || 1, [data]);
+
   const updateQuantity = () => {
     if (quantity) {
       onSave({ ...data, newQty: quantity });
@@ -33,19 +39,20 @@ export const AddToOrder: React.FC<Props> = ({
   };
 
   const onIncrease = () => {
-    onSave({ ...data, newQty: data.quantity + 1 });
+    onSave({ ...data, newQty: data.quantity + productMOQ });
   };
 
   const onDecrease = () => {
-    if (data.quantity - 1 >= productMOQ) {
-      onSave({ ...data, newQty: data.quantity - 1 });
+    console.log('decrease => ', data);
+    if (data.quantity - productMOQ >= productMOQ) {
+      onSave({ ...data, newQty: data.quantity - productMOQ });
     }
   };
 
   React.useEffect(() => {
     setQuantity(data.quantity);
   }, [data.quantity]);
-  return (
+  return data?.quantity ? (
     <View
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -60,7 +67,7 @@ export const AddToOrder: React.FC<Props> = ({
     >
       <QuantityButton
         type={'minus'}
-        isMoq={quantity <= data.moq}
+        isMoq={quantity <= productMOQ}
         isLoading={isLoading}
         onPress={onDecrease}
       />
@@ -97,6 +104,30 @@ export const AddToOrder: React.FC<Props> = ({
         onPress={onIncrease}
       />
     </View>
+  ) : (
+    <GradientButton
+      onPress={() => {
+        product && onAddNewProduct(product);
+      }}
+      text={Strings.PLUS_ADD}
+      containerStyle={[
+        globalStyles.pH12,
+        globalStyles.alignItemsCenter,
+        {
+          borderWidth: 1.5,
+          borderBottomWidth: 3,
+          borderRadius: 50,
+          borderColor: 'black',
+        },
+      ]}
+      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+      textStyle={[
+        globalStyles.poppinSemiBold14,
+        globalStyles.textAlignCenter,
+        globalStyles.mT2,
+        { color: colors['lightTheme'].black },
+      ]}
+    />
   );
 };
 

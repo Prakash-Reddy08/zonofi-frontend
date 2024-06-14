@@ -1,8 +1,10 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ErrorVariants,
   OrderImportSourceEnum,
   OrderStatusEnum,
+  ProductVariants,
   dispatch,
   getSelectedPrincipalAccount,
   showToast,
@@ -13,10 +15,10 @@ import {
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  AddProductToOrderModal,
   OrderData,
   OrderDataLine,
   OrderDetailSummaryCard,
-  ProductCard,
   ProductEditCard,
   Strings,
   Toast,
@@ -35,10 +37,15 @@ import { ThreadsStackNavProps } from '../../navigation';
 export const OrderDetailsEditScreen: React.FC<
   ThreadsStackNavProps<'OrderDetailsEditScreen'>
 > = ({ navigation, route }) => {
+  // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
 
+  // ref
+  const addProductToOrderModalRef = React.useRef<BottomSheetModal>();
+
+  // data
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const data: OrderData = React.useMemo(() => {
@@ -83,6 +90,14 @@ export const OrderDetailsEditScreen: React.FC<
     isCFAPermittedToCreateOrder,
   ]);
 
+  const isLoading = React.useMemo(() => {
+    return orderResponse.isLoading || poFileResponse.isLoading;
+  }, [orderResponse, poFileResponse]);
+
+  // actions
+  const onOpenAddProductToOrderModal = () => {
+    addProductToOrderModalRef.current?.present?.();
+  };
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       fetchOrder({
@@ -138,6 +153,23 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
 
+  const onAddNewProduct = (selectedProduct: ProductVariants) => {
+    let body: any = {
+      customerId: selectedPrincipal.inviteId,
+      lines: [
+        {
+          quantity: selectedProduct?.minOrderQty,
+          productVariantId: selectedProduct?.productVariantId,
+          unitPrice: selectedProduct?.price,
+        },
+      ],
+      orderId: route.params?.orderId,
+    };
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: body,
+    });
+  };
   const onDelete = (item: OrderDataLine) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -198,6 +230,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
 
+  // side effects
   React.useEffect(() => {
     if (data?.lines?.length) {
       setEditLines(data.lines);
@@ -227,6 +260,7 @@ export const OrderDetailsEditScreen: React.FC<
       );
 
       const updatedLine = formattedEditResponse?.lines?.[0];
+
       const foundUpdatedLineIndex = editLines.findIndex(
         (line) =>
           line.poFileLineId === updatedLine?.poFileLineId ||
@@ -234,12 +268,15 @@ export const OrderDetailsEditScreen: React.FC<
       );
       if (updatedLine && editOrderResponse?.data?.order?.lines?.length >= 1) {
         if (foundUpdatedLineIndex > -1) {
-          // update case
+          // case update: existing line
           const updatedEditLines = [...editLines];
-          updatedEditLines[foundUpdatedLineIndex] = updatedLine;
+          updatedEditLines[foundUpdatedLineIndex] = {
+            ...updatedLine,
+            moq: updatedEditLines[foundUpdatedLineIndex].moq,
+          };
           setEditLines(updatedEditLines);
         } else {
-          // add new case
+          //case add: new line
           setEditLines((prev) => [...prev, updatedLine]);
         }
       } else {
@@ -276,11 +313,6 @@ export const OrderDetailsEditScreen: React.FC<
     }
   }, [editOrderResponse]);
 
-  const isLoading = React.useMemo(() => {
-    return false;
-    // orderResponse.isLoading || poFileResponse.isLoading,
-  }, [orderResponse, poFileResponse]);
-
   return (
     <View
       style={[
@@ -292,14 +324,11 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
+        onAddIconClick={onOpenAddProductToOrderModal}
+        showAddIcon={allowEdit}
       />
       <KeyboardAwareScrollView>
-        {isLoading ? (
-          <ActivityIndicator size={'large'} />
-        ) : (
-          <OrderDetailSummaryCard data={orderDetailsSummary} />
-        )}
-
+        <OrderDetailSummaryCard data={orderDetailsSummary} />
         <Text
           style={[
             globalStyles.pH12,
@@ -331,11 +360,14 @@ export const OrderDetailsEditScreen: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
-      <Toast
-        position={{
-          top: 120,
-        }}
+      <AddProductToOrderModal
+        ref={addProductToOrderModalRef}
+        orderLines={editLines}
+        onAddNewProduct={onAddNewProduct}
+        onDelete={onDelete}
+        onSave={onSaveChanges}
       />
+      <Toast position={{ top: 120 }} />
     </View>
   );
 };

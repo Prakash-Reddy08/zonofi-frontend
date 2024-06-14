@@ -285,3 +285,8 @@ export enum AdminType {
   CUSTOMERADMIN = 'CUSTOMERADMIN',
   ADMIN = 'ADMIN',
 }
+
+export enum ProductCardType {
+  ORDER = 'Order',
+  PRODUCT = 'Product',
+}
