@@ -71,4 +71,5 @@ export interface NavigateFunctions {
   navigateToUploadHeadDivisions: () => void;
   navigateToUploadSchemes: () => void;
   navigateToUploadCfa: () => void;
+  navigateToUploadLedgers: () => void;
 }

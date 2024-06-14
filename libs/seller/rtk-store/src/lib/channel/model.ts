@@ -126,6 +126,17 @@ export interface GetChannelNameRequest {
   sellerWorkspaceId: string;
 }
 
+export interface CompanyTeamMember {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role: string;
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;

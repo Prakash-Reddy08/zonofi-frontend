@@ -26,7 +26,6 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
-  const disableSendOrder = searchParams.get('disableSendOrder');
 
   useEffect(() => {
     console.log('1st console log');
@@ -62,10 +61,7 @@ export const InviteLoadingScreen: React.FC = () => {
           const responseData = response.data;
           dispatch(onSuccess(responseData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-          else if (orderId)
-            navigate(
-              `${WEBROUTES.ORDER}/${orderId}?disableSendOrder=${disableSendOrder}`
-            );
+          else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
           else if (docNumbers.length > 0)
             navigate(
               `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
