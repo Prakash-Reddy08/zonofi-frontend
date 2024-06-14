@@ -206,16 +206,15 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-    clearAppliedFilter(state, action: PayloadAction<undefined | ClearFilter>) {
-      const { defaultSortfield, resetAllFilters } = action.payload || {};
+    clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
-        sortField: defaultSortfield || {
+        sortField: action.payload || {
           field: '',
           direction: SortDirection.ASCENDING,
         },
       };
       const filters = { ...state.filters };
-      filters.sortField = defaultSortfield || {
+      filters.sortField = action.payload || {
         field: '',
         direction: SortDirection.ASCENDING,
       };
