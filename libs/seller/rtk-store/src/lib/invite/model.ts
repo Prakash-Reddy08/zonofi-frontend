@@ -245,3 +245,9 @@ export interface MergeWorkspacesByGSTRequest {
   inviteId: string;
   email: string;
 }
+
+export interface AcceptInviteRequest {
+  inviteId: string; 
+  workspaceId: string; 
+  phoneNumber?: string
+}
