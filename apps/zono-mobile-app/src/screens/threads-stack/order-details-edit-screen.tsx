@@ -56,7 +56,7 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDetailsSummary, setOrderDetailsSummary] =
     React.useState<OrderData>(data);
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
-    'sales_order_write',
+    'order_write',
   ]);
   const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
     'sales_order_write',
@@ -64,7 +64,7 @@ export const OrderDetailsEditScreen: React.FC<
 
   const allowEdit = React.useMemo(() => {
     if (
-      ['sales', 'distributor'].includes(loggedInUser) &&
+      ['distributor', 'sales'].includes(loggedInUser) &&
       data?.status === OrderStatusEnum.ADDING_ITEMS
     ) {
       return isCustomerPermittedToCreateOrder;

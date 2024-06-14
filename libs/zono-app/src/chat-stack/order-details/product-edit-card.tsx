@@ -86,10 +86,10 @@ export const ProductEditCard: React.FC<Props> = ({
               </Text>
               {Boolean(data.uploadedProductName) && (
                 <Text
-                  style={
-                    (globalStyles.ttHovesRegular12,
-                    { color: colors['lightTheme'].textSecondary })
-                  }
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
                 >
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
@@ -167,7 +167,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {`₹${data.newPrice || ''}`}
+                  {`₹${data.newPrice || '0'}`}
                 </Text>
               )}
             </View>
