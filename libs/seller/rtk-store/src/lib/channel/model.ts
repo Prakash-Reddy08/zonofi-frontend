@@ -229,6 +229,7 @@ export interface CompanyTeamMembers {
   fulfillmentLocationId: string;
   inviteId: string;
   stateName: string;
+  role?: string;
 }
 
 export interface MoveChannelRequest {

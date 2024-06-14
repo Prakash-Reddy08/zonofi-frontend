@@ -966,7 +966,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <div className="thread-list-item-container">
           <div className="thread-list-item">{createTeamMemberPopup()}</div>
           <div className="hr-line" />
-          <div className="thread-list-item">
+          {/* <div className="thread-list-item">
             <div
               style={{
                 cursor: 'pointer',
@@ -1008,8 +1008,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 </div>
               </div>
             </div>
-          </div>
-          <div className="hr-line" />
+          </div> */}
+          {/* <div className="hr-line" /> */}
           {/* {loggedInUser === 'principal' &&
             getMemberItem({
               name: userData?.firstName ?? '',
