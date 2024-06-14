@@ -32,7 +32,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const { orderId } = params;
-  const disableSendOrder = searchParams.get('disableSendOrder') === 'true';
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [isEdit, setIsEdit] = useState(false);
@@ -147,7 +146,7 @@ export const OrderDetailsScreen: React.FC = () => {
       ) : (
         <OrderDetailsView orderData={data} />
       )}
-      {!disableSendOrder && (
+      {data?.status === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
           text={'Send Order'}
