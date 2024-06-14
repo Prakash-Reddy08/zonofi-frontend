@@ -328,9 +328,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         dispatch(authenticate());
         if (
           fromURL &&
+          fromURL !== '/' &&
           verifyUserResponse.data &&
           !['support', 'admin'].includes(verifyUserResponse.data.role)
         ) {
+          console.log('here');
           navigateFunction(fromURL);
         } else {
           console.log('number: ', value);
