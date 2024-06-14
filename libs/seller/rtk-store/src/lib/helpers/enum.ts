@@ -591,6 +591,7 @@ export enum ChatActionType {
   CREATE_INVOICE = 'Upload Invoice',
   CREATE_INVOICE_ACTION = 'Upload Invoice Action',
   VIEW_ORDER = 'View Order',
+  DETAILS = 'Details',
   DOWNLOAD_INVOICE = 'Download Invoice',
   VIEW_INVOICE = 'View Invoice',
   PAYMENT_RECEIVED = 'Payment Received',

@@ -43,8 +43,8 @@ export const ChannelsListScreen: React.FC = () => {
   const [tabSelection, setTabSelection] = useState('');
   const [openWAppDrawer, setOpenWAppDrawer] = useState(false);
 
-  const openChannelDetails = () => {
-    setDetailsDrawerState(true);
+  const openChannelDetails = (val: boolean) => {
+    setDetailsDrawerState(val);
   };
 
   const actionToastData = useAppSelector(getActionToastData);
@@ -62,7 +62,7 @@ export const ChannelsListScreen: React.FC = () => {
       />
       <div style={styles.content}>
         <Conversation
-          openDetailsDrawer={openChannelDetails}
+          setDetailsDrawer={openChannelDetails}
           addCustomerModal={() => setOpenModal(true)}
         />
       </div>

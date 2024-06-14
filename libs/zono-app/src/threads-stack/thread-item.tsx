@@ -40,13 +40,19 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
 
   const onPress = useCallback(async () => {
     setIsloading(true);
-    await fetchChannelDetails(data.id, workspaceId, sellerWorkspaceId, () => {
-      setIsloading(false);
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    });
+    await fetchChannelDetails(
+      data.id,
+      workspaceId,
+      sellerWorkspaceId,
+      () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+        setIsloading(false);
+      },
+      () => setIsloading(false)
+    );
   }, [
     data.id,
     fetchChannelDetails,

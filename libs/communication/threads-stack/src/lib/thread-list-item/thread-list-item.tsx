@@ -1054,8 +1054,58 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 },
               })}
               <div className="hr-line" />
+              {customer?.team?.map((team) => (
+                <>
+                  {getMemberItem({
+                    name: team.employeeName ?? '',
+                    userType: team?.role
+                      ? team?.role?.toLocaleLowerCase()
+                      : 'member',
+                    role: `Team Member • ${team.role}`,
+                    roleType: team.role,
+                    cursor: 'pointer',
+                    self: false,
+                    id: team?.id,
+                    nameCode: team.employeeName ?? 'NA',
+                    onClick: () => {
+                      const member = {
+                        inviteId: team?.id,
+                        employeeName: team?.employeeName ?? '',
+                        isActive: team?.isActive === 1 ? true : false,
+                        role: team?.role ?? 'MEMBER',
+                      };
+                      setSelectedCustomer(undefined);
+                      setSelectedTeamMember(member);
+                    },
+                  })}
+                  <div className="hr-line" />
+                </>
+              ))}
             </>
           ))}
+
+          {channel?.companyTeamMembers?.map((member) => (
+            <>
+              {getMemberItem({
+                name: member?.employeeName ?? '',
+                userType: member?.role
+                  ? member?.role?.toLocaleLowerCase()
+                  : 'member',
+                role: `Team Member • ${member?.role}`,
+                roleType: member?.role ?? '',
+                self: false,
+                id: member?.inviteId,
+                cursor: 'pointer',
+                nameCode: member?.employeeName ?? 'NA',
+                onClick: () => {
+                  setSelectedTeamMember(member);
+                  setSelectedCustomer(undefined);
+                },
+              })}
+              <div className="hr-line" />
+            </>
+          ))}
+
           {channel?.teamMembers?.map((member) => (
             <>
               {getMemberItem({

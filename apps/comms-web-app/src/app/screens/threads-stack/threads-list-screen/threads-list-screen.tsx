@@ -11,6 +11,7 @@ import {
   getChatActionDrawer,
   updateCurrentChannel,
   ChatActionType,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
@@ -26,8 +27,18 @@ export const ThreadsListScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const openChannelDetails = () => {
-    setDetailsDrawerState(true);
+  const setDetailsDrawer = (val: boolean) => {
+    setDetailsDrawerState(val);
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.DETAILS,
+        suggestions: [],
+        entityId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
@@ -61,7 +72,7 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <Conversation openDetailsDrawer={openChannelDetails} />
+        <Conversation setDetailsDrawer={setDetailsDrawer} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
 
@@ -72,7 +83,7 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      {detailsDrawerState && (
+      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}
 

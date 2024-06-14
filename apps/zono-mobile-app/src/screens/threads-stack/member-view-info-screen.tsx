@@ -48,7 +48,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     customerSelected,
     memberSelected,
     channelRole,
-  } = route.params?.data;
+  } = route.params?.data; 
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
@@ -65,11 +65,17 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
 
   const channelName = hasValue(memberSelected)
     ? memberSelected?.employeeName
-    : customerSelected?.companyName;
+    : customerSelected?.name || customerSelected?.employeeName || 'NA';
   const profilePic = hasValue(memberSelected)
     ? memberSelected?.profilePic
     : customerSelected?.profilePic;
-  const role = hasValue(memberSelected) ? memberSelected?.role : channelRole;
+  const role = hasValue(memberSelected)
+    ? memberSelected?.role
+    : hasValue(customerSelected) && 'userType' in customerSelected
+    ? customerSelected?.userType === ''
+      ? 'NA'
+      : customerSelected?.userType
+    : channelRole;
   const inviteId = hasValue(memberSelected)
     ? memberSelected?.inviteId
     : customerSelected?.inviteId;
@@ -250,45 +256,51 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
             onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
           />
         )}
-        {role !== AdminType.ADMIN && role !== AdminType.CUSTOMERADMIN && (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.width100,
-              globalStyles.pV18,
-              globalStyles.mT14,
-              globalStyles.borderRd16,
-              globalStyles.pL12,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-            onPress={onRemoveFromThread}
-          >
-            {removeChannelMemberResponse.isLoading ? (
-              <ActivityIndicator
-                size={'small'}
-                color={colors['lightTheme'].red70Opacity}
-              />
-            ) : (
-              <>
-                <SVGS.RemoveThread />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.mL8,
-                    {
-                      color: colors['lightTheme'].red70Opacity,
-                    },
-                  ]}
-                >
-                  {Strings.REMOVE_THREAD}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        )}
+
+        {!hasValue(customerSelected) &&
+          (!hasValue(memberSelected) ||
+            (hasValue(memberSelected) &&
+              'role' in memberSelected &&
+              role !== AdminType.ADMIN &&
+              role !== AdminType.CUSTOMERADMIN)) && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.width100,
+                globalStyles.pV18,
+                globalStyles.mT14,
+                globalStyles.borderRd16,
+                globalStyles.pL12,
+                {
+                  backgroundColor: colors['lightTheme'].white,
+                },
+              ]}
+              onPress={onRemoveFromThread}
+            >
+              {removeChannelMemberResponse.isLoading ? (
+                <ActivityIndicator
+                  size={'small'}
+                  color={colors['lightTheme'].red70Opacity}
+                />
+              ) : (
+                <>
+                  <SVGS.RemoveThread />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      globalStyles.mL8,
+                      {
+                        color: colors['lightTheme'].red70Opacity,
+                      },
+                    ]}
+                  >
+                    {Strings.REMOVE_THREAD}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          )}
       </ScrollView>
     </View>
   );

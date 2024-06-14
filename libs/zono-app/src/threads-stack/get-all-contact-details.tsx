@@ -16,14 +16,18 @@ interface GenerateContactDetailsProps {
   channelRole: string;
   onAddMembers: () => void;
   customerObj: ContactDetail[];
+  customerTeamObj: ContactDetail[];
   teamMemberObj: ContactDetail[];
+  companyTeamMembersObj: ContactDetail[];
 }
 
 export const generateContactDetails = ({
   channelRole,
   onAddMembers,
   customerObj,
+  customerTeamObj,
   teamMemberObj,
+  companyTeamMembersObj,
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
@@ -66,10 +70,17 @@ export const generateContactDetails = ({
       //   onPress: onInviteMembers,
       // },
       ...customerObj,
+      ...customerTeamObj,
       ...teamMemberObj,
+      ...companyTeamMembersObj,
     ];
   } else {
-    contactDetails = [...customerObj, ...teamMemberObj];
+    contactDetails = [
+      ...customerObj,
+      ...customerTeamObj,
+      ...teamMemberObj,
+      ...companyTeamMembersObj,
+    ];
   }
 
   return contactDetails;
