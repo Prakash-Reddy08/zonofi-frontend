@@ -1,0 +1,134 @@
+export type PriceListResponse = PriceListItem;
+export interface PriceListItem {
+  Pricing: Pricing[]
+  startRecord: number
+  endRecord: number
+  totalRecords: number
+}
+
+export interface Pricing {
+  code: string
+  name: string
+  createdOn: string
+  type: string
+  criteria: string
+  status: string
+  noOfProducts: number
+  filterBy: FilterBy
+  cfa: Cfa[]
+  customers: Customer[]
+}
+
+export interface FilterBy {}
+export interface FilterBy {
+  cfa: Cfa[];
+  customers: Customer[];
+}
+
+interface Cfa {
+  id: string;
+  cfaName: string;
+}
+
+interface Customer {
+  id: string;
+  name?: string;
+}
+
+export interface PriceListRequest {
+  sellerWorkspaceId: string;
+  workspaceId?: string;
+  searchKey?: string;
+  cfaIds?: string[];
+  customerIds?: string[];
+  criteria?: string[];
+}
+
+export interface FormRequest {
+  name: string;
+  code: string;
+  type: string;
+  criteria: string;
+  priceListItems: PriceListItem[];
+  priceConditions: PriceCondition[];
+}
+
+export interface PriceListItem {
+  productVariantId: number;
+  pts: number;
+  ptr: number;
+}
+
+export interface PriceCondition {
+  cfaId: string;
+  customerId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface PriceListFilterRequest {
+  cfaIds: string[];
+  customerIds: string[];
+  criteria: string[];
+  pageNo: number;
+  pageSize: number;
+  sortBy: string;
+  sortDirection: string;
+  sellerWorkspaceId: string;
+  workspaceId: string;
+}
+
+export interface PriceListFilterResponse {
+  criteria: CriteriaEnum[];
+  customers: Customer[];
+  cfa: CfaItem[];
+}
+
+interface CfaItem {
+  id: string;
+  isDeault: boolean;
+  cfaDivisionCode: string;
+  cfaCode: string;
+  state: string;
+  name: string;
+  divisions: Division[];
+}
+
+interface Division {
+  id: string;
+  isDefault: boolean;
+  code: string;
+  name: string;
+  headDivisionId: string;
+  headDivisionCode: string;
+  headDivisionName: string;
+}
+
+export enum CriteriaEnum {
+  CFA_CUSTOMER = 'CFA-customer',
+  CFA = 'CFA',
+  CUSTOMER = 'customer',
+}
+
+export interface CreatePriceListBody {
+  name: string
+  code: string
+  type: string
+  criteria: string
+  sellerWorkspaceId?: string;
+  priceListItems: UpdatedVlaue[]
+  priceConditions: PriceConditions
+}
+
+export interface UpdatedVlaue {
+  productVariantId: number
+  pts: number
+  ptr: number
+}
+
+export interface PriceConditions {
+  cfaIds: string[]
+  customerIds: string[]
+  startDate: string
+  endDate: string
+}

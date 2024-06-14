@@ -40,7 +40,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           />
         </div>
       }
-      on={['hover']}
+      on={['hover', 'click']}
+      position={['bottom center', 'top center']}
       closeOnDocumentClick
       contentStyle={styles.popupContent}
     >
@@ -131,7 +132,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               Number(orderline.total ?? 0)
             )}`}</div>
           )}
-          {orderline?.quantity &&
+          {orderline?.quantity !== 0 &&
             getTaxInfoPopup(
               orderline?.taxCategory ?? '',
               getFormattedAmount(orderline?.tax || 0)

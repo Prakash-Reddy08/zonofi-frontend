@@ -3,6 +3,7 @@ import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   EmptyStateView,
   InviteUserType,
+  MessageCounter,
   SVGS,
   SectionList,
   Strings,
@@ -48,6 +49,7 @@ export const ThreadsScreen: React.FC<
   const pubnub = usePubNub();
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
+  //@ts-ignore
   const pagerViewRef = React.useRef<PagerView>();
   const showFeedsModal = React.useCallback(() => {
     ref.current?.onShowFeedsModal();
@@ -80,6 +82,7 @@ export const ThreadsScreen: React.FC<
   };
 
   const handleSearchModalPress = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
@@ -135,17 +138,21 @@ export const ThreadsScreen: React.FC<
         ];
       const transactionTagFilter = appliedFilters?.listInputItem?.[
         ListInputItemOptions.threadTransactionTags
-      ].find((f) => f.selected).id;
+      ].find((f) => f?.selected)?.id;
+
       const principals =
         getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
         [];
+
       const selectedCustomers = appliedFilters?.searchListInputItem?.[
         ListInputItemOptions.customers
-      ]?.listInputItem?.filter((x) => x.selected);
+      ]?.listInputItem?.filter((x) => x?.selected);
+
       const customers = selectedCustomers?.map((x) => x.id);
       const customersNames = selectedCustomers?.map((x) =>
         x?.value?.toLowerCase()
       );
+
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
       const tag =
         transactionTagFilter === 'order'
@@ -235,16 +242,16 @@ export const ThreadsScreen: React.FC<
   const tabBarData = useMemo(
     () => [
       {
-        headerText: Strings.CHANNELS,
-        unreadCount: 0,
-      },
-      {
         headerText: Strings.CUSTOMERS,
         unreadCount: customerThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
-        headerText: Strings.THREADS,
+        headerText: Strings.GROUPS,
         unreadCount: otherThreads?.map((x) => x.unreadCount > 0).length,
+      },
+      {
+        headerText: Strings.CHANNELS,
+        unreadCount: 0,
       },
     ],
     [customerThreads, otherThreads]
@@ -299,8 +306,10 @@ export const ThreadsScreen: React.FC<
             }}
             useNext={false}
           >
+            <ThreadsList key={'1'} threads={customerThreads} />
+            <ThreadsList key={'2'} threads={otherThreads} />
             <View
-              key="1"
+              key="3"
               style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
             >
               <Text
@@ -312,8 +321,6 @@ export const ThreadsScreen: React.FC<
                 {Strings.EMPTY_CHANNELS_TEXT}
               </Text>
             </View>
-            <ThreadsList key={'2'} threads={customerThreads} />
-            <ThreadsList key={'3'} threads={otherThreads} />
           </PagerView>
         </>
       )}
@@ -403,22 +410,7 @@ const TabView: React.FC<TabViewProps> = ({
           >
             {headerText}
           </Text>
-          {unreadCount > 0 && (
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                globalStyles.borderRd100,
-                globalStyles.pV2,
-                globalStyles.pH4,
-                {
-                  color: colors['lightTheme'].white,
-                  backgroundColor: colors['lightTheme'].cherryRed,
-                },
-              ]}
-            >
-              {unreadCount}
-            </Text>
-          )}
+          {unreadCount > 0 && <MessageCounter number={unreadCount} />}
         </View>
       ))}
     </View>

@@ -20,9 +20,10 @@ import { DateRange } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
+  isRefetch: boolean;
 }
 
-export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
+export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
@@ -39,6 +40,19 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
       pageSize: 3,
     });
   }, [dateRange]);
+
+  React.useEffect(() => {
+    if (isRefetch) {
+      fetchSalesLeaderBoard({
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+        teamMemberId: customerId,
+        sellerWorkspaceId,
+        pageNo: 1,
+        pageSize: 3,
+      });
+    }
+  }, [isRefetch]);
 
   return (
     <View>
@@ -59,13 +73,14 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
             salesLeaderBoardRes.data?.leaderboard?.length < 3
               ? globalStyles.flexRowAlCenterJcCenter
               : globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.gap36,
+            globalStyles.gap24,
+            globalStyles.pH26,
           ]}
         >
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.84}
+              width={ACTUAL_WIDTH * 0.7}
               visible={false}
               shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
             />
@@ -77,7 +92,10 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
                   <Avatar
                     title={data.name}
                     size={60}
-                    styles={[{ borderWidth: 2, borderColor: '#FFD25F' }]}
+                    styles={[
+                      globalStyles.borderWidth2,
+                      { borderColor: colors['lightTheme'].dandelion },
+                    ]}
                     labelStyles={[
                       globalStyles.ttHovesDemiBold18,
                       { color: colors['lightTheme'].cocoaBrown },

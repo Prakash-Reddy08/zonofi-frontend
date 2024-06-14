@@ -19,11 +19,11 @@ import {
   getZoeyChannel,
   MessagePayload,
   getChatActionDrawer,
+  ChatActionType,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
-  ChatActionType,
   LoadingSpinner,
   MessageType,
   OrderStatusEnum,

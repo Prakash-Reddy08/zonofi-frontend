@@ -280,3 +280,8 @@ export enum AccountDetailsStatus {
   UPDATE_SUCCESS = 'User details updated successfully',
   UPDATE_FAILED = 'User details update failed',
 }
+
+export enum AdminType {
+  CUSTOMERADMIN = 'CUSTOMERADMIN',
+  ADMIN = 'ADMIN',
+}

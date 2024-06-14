@@ -9,6 +9,7 @@ import {
   SignedUrlRequest,
   SignedUrlResponse,
   Principal,
+  CreatePrincipalWorkspaceResponse,
 } from './model';
 import { addWorkspace } from './slice';
 import { updateUserProfile } from '../auth/slice';
@@ -148,7 +149,7 @@ export const workspaceApi = Api.injectEndpoints({
       },
     }),
     createPrincipalWorkspace: builder.mutation<
-      any,
+      CreatePrincipalWorkspaceResponse,
       CreatePrincipalWorkspaceRequest
     >({
       query(arg) {

@@ -34,18 +34,13 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         background: theme.primary,
         border: '1px solid #C9CCD680',
         borderRadius: 4,
-        padding: 24,
-        marginTop: 20,
-        marginLeft: 18,
+        padding: 15,
       }}
     >
-         <div
+      <div
         style={{
-          ...theme.fontConfig.medium,
+          ...theme.fontConfig.semiBold,
           color: colors.black.opacity80,
-          fontFamily: theme.fontConfig.medium.fontFamily,
-          fontSize: 14,
-          paddingTop: 24,
         }}
       >
         Clent Id:
@@ -62,11 +57,9 @@ export const ClientModal: React.FC<ClientModalProps> = ({
       </div>
       <div
         style={{
-          ...theme.fontConfig.medium,
+          ...theme.fontConfig.semiBold,
           color: colors.black.opacity80,
-          fontFamily: theme.fontConfig.medium.fontFamily,
-          fontSize: 14,
-          paddingTop: 24,
+          paddingTop: 20,
         }}
       >
         Client Secret Id:
@@ -94,9 +87,12 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         >
           {clientSecret}
         </span>
-        <span
+        <img
+          src={SHARED_SVGS.CopyIcon}
+          alt=""
           style={{ cursor: 'pointer' }}
           onClick={() => {
+            navigator.clipboard.writeText(clientSecret);
             const actionToastContentData = actionToastContent({
               actionPerformed: 'copied',
               entity: 'link',
@@ -110,9 +106,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
               })
             );
           }}
-        >
-          <img src={SHARED_SVGS.CopyIcon} alt="" />
-        </span>
+        />
       </div>
       {actionToastData.visibility && (
         <MultiToast

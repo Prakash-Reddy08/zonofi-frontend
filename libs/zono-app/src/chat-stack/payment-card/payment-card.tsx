@@ -21,7 +21,14 @@ import {
   WarningModalData,
   displayDateTime,
 } from '@zonofi/pubnub-common';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
@@ -175,7 +182,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <TouchableOpacity activeOpacity={1} onPress={onImageZoomHander}>
+      <Pressable onPress={onImageZoomHander} pointerEvents="box-none">
         <Image
           source={{ uri: cardData?.image }}
           style={[
@@ -186,7 +193,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             },
           ]}
         />
-      </TouchableOpacity>
+      </Pressable>
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[

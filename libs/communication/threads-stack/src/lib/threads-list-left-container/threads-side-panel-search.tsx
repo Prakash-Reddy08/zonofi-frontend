@@ -4,7 +4,10 @@ import * as React from 'react';
 import './styles.scss';
 import {
   ChannelTypeEnum,
+  RecentThreadSearcList,
+  addRecentThreadSearchList,
   dispatch,
+  getAllRecentThreadSearchList,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
@@ -32,7 +35,11 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const [searchThreads, response] = useLazySearchThreadsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
   const [openDrawer, setOpenDrawer] = React.useState(false);
+  const [showSearchBar, setShowSearchBar] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
+  const [searchData, setSearchData] = React.useState<RecentThreadSearcList[]>(
+    []
+  );
   const loggedInUser = useGetLoggedInUserType();
   const inputRef = React.useRef(null);
   React.useEffect(() => {
@@ -73,6 +80,36 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     onClick: () => setOpenDrawer(true),
   };
 
+  const getSearchList = (
+    channelId: string,
+    firstDesc: string,
+    isCustomerThread?: boolean,
+    secondDesc?: string,
+    thirdDesc?: string,
+  ) => {
+    const exists = searchData.some((data) => data.channelId === channelId);
+
+    if (!exists) {
+      const tempData = [...searchData];
+      tempData.push({
+        channelId: channelId,
+        firstDesc: firstDesc,
+        secondDesc: secondDesc,
+        thirdDesc: thirdDesc,
+      });
+      setSearchData(tempData);
+      if(isCustomerThread){
+        dispatch(
+          updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
+        );
+      } else {
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
+      }
+      dispatch(addRecentThreadSearchList(tempData));
+      setSearchText('');
+    }
+  };
+
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThread?.map((thread) => ({
@@ -84,6 +121,13 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       thirdDesc: thread?.phone && '+91 ' + thread?.phone?.substring(3),
       onClick: () => {
         if (thread.channelId) {
+          getSearchList(
+            thread.channelId,
+            thread.channelName || thread.companyName || '-',
+            true,
+            thread.distributorCode,
+            thread?.phone && '+91 ' + thread?.phone?.substring(3),
+          );
           dispatch(updateCurrentChannel(thread.channelId));
           dispatch(
             updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
@@ -106,6 +150,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       icon: <Avatar size={32} title={thread.channelName} />,
       firstDesc: thread.channelName || '-',
       onClick: () => {
+        getSearchList(thread.id, thread.channelName || '-',false);
         dispatch(updateCurrentChannel(thread.id));
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
         setSearchText('');
@@ -121,8 +166,27 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       onClick: () => onCreateThread(thread.teamMemberId || ''),
     })) || [];
 
+  // getting the reacent search data
+  const recentThreadSearch = useAppSelector(getAllRecentThreadSearchList);
+
+  const recentSearchListData = recentThreadSearch.map((data) => ({
+    icon: <Avatar size={32} title={data.firstDesc} />,
+    firstDesc: data.firstDesc,
+    secondDesc: data.secondDesc,
+    thirdDesc: data.thirdDesc,
+    onClick: () => {
+      dispatch(updateCurrentChannel(data.channelId));
+      dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD));
+      setSearchText('');
+    },
+  }));
+
   const AllThreadDetails =
     [
+      {
+        title: 'Recent Search',
+        Items: recentSearchListData,
+      },
       {
         title: Strings.CUSTOMERS,
         Items: customerThread,
@@ -215,9 +279,11 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
             ) : null}
           </InputAdornment>
         }
+        onFocus={() => setShowSearchBar(true)}
+        onBlur={()=> setShowSearchBar(false)}
         inputProps={{ style: { height: '32px' } }}
       />
-      {searchText.length >= 2 && (
+      {searchText && (
         <ThreadSearchView searchViewObj={AllThreadDetails} />
       )}
 

@@ -66,7 +66,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
     useGetAllInvoiceMutation();
-  const [response, setResponse] = useState({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -105,12 +104,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   };
 
   useEffect(() => {
-    if (fetchAllInvoicesAPIResponse.isSuccess) {
-      setResponse(fetchAllInvoicesAPIResponse);
-    }
-  }, [fetchAllInvoicesAPIResponse]);
-
-  useEffect(() => {
     if (searchKey?.length === 0) {
       fetchAllInvoicesAPI({
         endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
@@ -141,15 +134,18 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 
   const checkboxData = {
     checkboxIcon:
-      selectedInvoices.length === 0
-        ? COMMS_SVGS.CheckboxUncheckedSVG
-        : //@ts-ignore
-        selectedInvoices.length === response.data?.totalInvoices
-        ? COMMS_SVGS.CheckboxCheckedSVG
-        : COMMS_SVGS.CheckboxNeutralSVG,
+      selectedInvoices.length > 0
+        ? selectedInvoices.length ===
+          fetchAllInvoicesAPIResponse?.data?.invoices?.length
+          ? COMMS_SVGS.CheckboxCheckedSVG
+          : COMMS_SVGS.CheckboxNeutralSVG
+        : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
-      if (selectedInvoices.length === 0) {
-        // setSelectedInvoices(response.data?.invoices);
+      if (
+        selectedInvoices.length === 0 &&
+        fetchAllInvoicesAPIResponse?.data?.invoices
+      ) {
+        setSelectedInvoices(fetchAllInvoicesAPIResponse?.data?.invoices);
       } else {
         setSelectedInvoices([]);
       }
@@ -321,7 +317,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   return fetchAllInvoicesAPIResponse?.isLoading ? (
     <TableSkeleton columnCount={5} />
   ) : //@ts-ignore
-  response?.data?.invoices?.length === 0 ? (
+  fetchAllInvoicesAPIResponse?.data?.invoices?.length === 0 ? (
     <span
       className="comms-font-size-medium"
       style={{ ...theme.fontConfig.regular, padding: 16 }}
@@ -333,7 +329,11 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       <AllInclusiveTable
         columns={columns}
         //@ts-ignore
-        data={getRowCellDataMap(response?.data?.invoices || []) || []}
+        data={
+          getRowCellDataMap(
+            fetchAllInvoicesAPIResponse?.data?.invoices || []
+          ) || []
+        }
         tableContainerStyles={{
           height: selectedInvoices.length === 0 ? '100%' : '90%',
         }}

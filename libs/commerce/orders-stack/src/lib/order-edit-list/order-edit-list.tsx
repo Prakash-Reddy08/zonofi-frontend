@@ -153,7 +153,6 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
                       newPrice: item?.unitPrice || 0,
                       quantity: item?.newQty || 0,
                       discount: item?.discount || 0,
-                      lineDetails: item,
                     }
                   : undefined
               }

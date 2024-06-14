@@ -112,6 +112,7 @@ import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
 import DeleteIcon from './svgs/deleteicon.svg';
+import { ReactComponent as DeleteIconComponent } from './svgs/deleteicon.svg';
 import DeleteIcon_ from './svgs/deleteicon1.svg';
 import WalletIcon from './svgs/walletIcon.svg';
 import NetBankingIcon from './svgs/netBankingIcon.svg';
@@ -285,6 +286,7 @@ export const Z_SVGS = {
   Offer: Offer,
   Document: Document,
   DeleteIcon: DeleteIcon,
+  DeleteIconComponent,
   PencilIcon: PencilIcon,
 
   WalletIcon: WalletIcon,

@@ -96,6 +96,10 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(CFA_COMMERCE_APP_ROUTES.SCHEMES_BULK_FILE_UPLOAD);
     },
 
+    navigateToUploadLedgers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD);
+    },
+
     navigateToUploadCfa: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD);
     },

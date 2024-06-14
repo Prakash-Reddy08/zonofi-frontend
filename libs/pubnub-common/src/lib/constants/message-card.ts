@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { isString, isUndefined, min } from 'lodash';
+import { isString, isUndefined, max } from 'lodash';
 import { ImageUrl } from './image-url';
 import { getFormattedAmount, isWeb } from '@zonofi/common';
 import moment from 'moment';
@@ -245,13 +245,13 @@ export const MessageCard = (
         {
           id: 'confirmPayment',
           text: 'Confirm Payment Received',
-          condition: isWeb(),
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
         {
           id: 'rejectPayment',
           text: 'Payment Not Received',
           color: '#EA0500',
-          condition: isWeb(),
+          condition: isWeb() && loggedInUserType !== 'distributor',
         },
       ],
     },
@@ -313,13 +313,7 @@ export const MessageCard = (
               },
               {
                 key: '🗓️ Invoice Date: ',
-                value: moment(
-                  min(
-                    payment.invoice?.map(
-                      ({ invoiceDate }) => new Date(invoiceDate)
-                    )
-                  )
-                ).format('Do MMM YYYY'),
+                value: payment?.invoice ? payment?.invoice[0]?.invoiceDate : '',
               },
               {
                 key: '💲 Amount Pending: ',
@@ -336,7 +330,7 @@ export const MessageCard = (
         {
           id: 'reviewInvoice',
           text: 'Review Invoices',
-          condition: payment.invoice?.length !== 0,
+          condition: isWeb() && payment.invoice?.length !== 0,
         },
       ],
     },

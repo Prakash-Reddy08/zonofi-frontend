@@ -9,7 +9,12 @@ export interface VisitResponse {
   visitedDateTime?: string;
   workspaceInfo?: {
     spaceName: string | null;
-    address: string | null;
+    address?: {
+      city: string;
+      state: string;
+      country: string;
+      postcode: string;
+    };
   };
 }
 

@@ -91,6 +91,45 @@ export const BulkImports: React.FC = () => {
             headDivisionCode: i?.code ?? '',
           };
         });
+      case 'LEDGER_DETAILS':
+        return data?.map((item) => {
+          return {
+            customerCode: item?.customerCode ? item?.customerCode : '',
+            customerFirmName: item?.customerFirmName
+              ? item?.customerFirmName
+              : '',
+            transactionType: item?.transactionType ? item?.transactionType : '',
+            docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+              ? item?.docNumberAmountClearedList?.[0]?.docNumber
+              : '',
+            transactionAmount: item?.transactionAmount
+              ? item?.transactionAmount
+              : '',
+            narration: item?.narration ? item?.narration : '',
+            transactionReferenceCode: item?.transactionReferenceCode
+              ? item?.transactionReferenceCode
+              : '',
+            invoiceReferenceNumber: item?.invoiceReferenceNumber
+              ? item?.invoiceReferenceNumber
+              : '',
+            clearingDocNumber: item?.clearingDocNumber
+              ? item?.clearingDocNumber
+              : '',
+            clearingDate: item?.clearingDate
+              ? moment(item?.clearingDate).format('YYYY-MM-DD')
+              : '',
+            chequeReferenceNumber: item?.chequeReferenceNumber
+              ? item?.chequeReferenceNumber
+              : '',
+            amountCleared: item?.docNumberAmountClearedList?.[0]?.amountCleared
+              ? item?.docNumberAmountClearedList?.[0]?.amountCleared
+              : '',
+            dueDate: item?.dueDate
+              ? moment(item?.dueDate).format('YYYY-MM-DD')
+              : '',
+            rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+          };
+        });
       case 'PRODUCT_MASTER':
         return data?.map((i) => {
           return {
@@ -223,7 +262,11 @@ export const BulkImports: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      let data = fileDataResponse?.data?.records ?? [];
+      let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+        ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+        : fileDataResponse?.data?.records
+        ? fileDataResponse?.data?.records
+        : [];
       if (fileDataResponse?.data?.records[0]?.customerDetails) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
@@ -263,7 +306,6 @@ export const BulkImports: React.FC = () => {
 
       const csvArray = newArr?.map(function (el) {
         const val = Object.assign({}, el);
-
         Object.keys(val).map(function (key) {
           if (key?.toLowerCase() !== 'workspaceid') {
             // eslint-disable-next-line no-self-assign
@@ -513,6 +555,30 @@ export const BulkImports: React.FC = () => {
                       ]}
                     >
                       Head Division Masters
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() =>
+                    navigate(CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD)
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Ledger Masters
                     </Text>
                   </View>
                 </Pressable>

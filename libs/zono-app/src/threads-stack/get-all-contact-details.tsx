@@ -1,6 +1,7 @@
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
+import { AdminType } from '../types';
 
 interface ContactDetail {
   leftIcon: React.ReactNode;
@@ -15,20 +16,25 @@ interface GenerateContactDetailsProps {
   channelRole: string;
   onAddMembers: () => void;
   customerObj: ContactDetail[];
+  customerTeamObj: ContactDetail[];
   teamMemberObj: ContactDetail[];
-  showAll?: boolean;
+  companyTeamMembersObj: ContactDetail[];
 }
 
 export const generateContactDetails = ({
   channelRole,
   onAddMembers,
   customerObj,
+  customerTeamObj,
   teamMemberObj,
-  showAll = false,
+  companyTeamMembersObj,
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
-  if (channelRole === 'ADMIN' || channelRole === 'CUSTOMERADMIN') {
+  if (
+    channelRole === AdminType.ADMIN ||
+    channelRole === AdminType.CUSTOMERADMIN
+  ) {
     contactDetails = [
       {
         leftIcon: (
@@ -64,12 +70,16 @@ export const generateContactDetails = ({
       //   onPress: onInviteMembers,
       // },
       ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
+      ...customerTeamObj,
+      ...teamMemberObj,
+      ...companyTeamMembersObj,
     ];
   } else {
     contactDetails = [
       ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
+      ...customerTeamObj,
+      ...teamMemberObj,
+      ...companyTeamMembersObj,
     ];
   }
 

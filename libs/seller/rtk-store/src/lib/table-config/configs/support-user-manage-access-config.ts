@@ -12,9 +12,6 @@ export const supportUserManageAccessConfig: Record<
     name: 'Role',
     field: 'NavigateLink',
   },
-  cfaLocation: {
-    name: 'CFA Location',
-  },
   expiryDate: {
     name: 'Expiry Date',
   },

@@ -8,10 +8,11 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
-import { DiscountType } from '@zonofi/seller-rtk-store';
+// import { DiscountType } from '@zonofi/seller-rtk-store';
 import { OrderLevelDiscount2 } from './order-level-discount-2';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+// import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
+type DiscountType = 'percent' | 'direct';
 interface HandleDiscountPayload {
   discount: number;
   discountType: DiscountType;
@@ -20,6 +21,7 @@ interface HandleDiscountPayload {
 interface OrderLevelDiscountData {
   handleApplyDiscount: (payload: HandleDiscountPayload) => void;
   enableDiscount: () => boolean;
+  orderValue: number;
 }
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
@@ -80,10 +82,10 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
-  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
-    'order_write',
-    'sales_order_write',
-  ]);
+  // const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+  //   'order_write',
+  //   'sales_order_write',
+  // ]);
   return (
     <>
       <View
@@ -127,7 +129,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             </Text>
             {heading?.includes('Scheme') &&
               orderLevelDiscountData?.enableDiscount() &&
-              isUserAllowedToEditDiscount && (
+              true && (
                 <button
                   style={{
                     color: '#0067FF',
@@ -153,6 +155,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                 }}
                 anchorEl={anchorEl}
                 id={id}
+                orderValue={orderLevelDiscountData?.orderValue}
               />
             )}
             <TogglePopUp heading={heading} value={fullAmount} />

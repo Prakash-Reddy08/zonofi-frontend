@@ -522,6 +522,11 @@ export interface OrderData {
   userType?: string;
 }
 
+export interface LineDiscount {
+  discount: string;
+  discountType: DiscountType;
+}
+
 export interface LineData {
   createdAt: string;
   updatedAt: string;
@@ -584,6 +589,7 @@ export interface LineData {
   name?: string;
   discount?: number;
   discountType?: 'direct' | 'percent';
+  lineDiscount?: LineDiscount;
 }
 
 export interface invoiceLineSummary {
@@ -1287,6 +1293,7 @@ export interface POLines {
   uploadedProductName?: string;
   moqError?: boolean;
   updatedQty?: number;
+  lineDiscount?: LineDiscount;
 }
 
 export interface ManualProductMappingRequest {

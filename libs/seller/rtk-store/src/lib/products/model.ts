@@ -271,6 +271,7 @@ export interface ProductsTaxCategory {
 }
 
 export interface ProductsRequestBody {
+  sellerWorkspaceId?: string;
   includeFacets?: boolean;
   searchKey?: string;
   includeDivisions?: boolean;
@@ -291,6 +292,7 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   cfaIds?: string[];
+  customerIds?: string[];
   schemeType?: string[];
 }
 

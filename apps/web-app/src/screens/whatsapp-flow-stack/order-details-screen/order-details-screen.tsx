@@ -6,7 +6,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   OrderDetailsView,
   OrderEditView,
@@ -16,6 +16,7 @@ import {
   useCheckoutOrdersMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -30,6 +31,7 @@ import { isEmpty } from 'lodash';
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -41,6 +43,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
 
   const isPoFile = isNaN(Number(orderId));
 
@@ -100,15 +103,19 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onConfirm = () => {
     if (data?.poFileId)
-      checkout({
-        customerId: inviteId,
+      // checkout({
+      //   customerId: inviteId,
+      //   sellerWorkspaceId: seller?.workspaceId,
+      //   poFileIds: [data?.poFileId],
+      // });
+      notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [data?.poFileId],
+        poFileId: data?.poFileId,
       });
   };
 
   useEffect(() => {
-    if (checkoutResponse?.isSuccess && checkoutResponse?.data?.orders?.length) {
+    if (notifyToBuyerResponse?.isSuccess) {
       getOrder();
     }
   }, [checkoutResponse]);
