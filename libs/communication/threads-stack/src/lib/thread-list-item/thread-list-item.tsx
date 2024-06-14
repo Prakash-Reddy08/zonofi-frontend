@@ -1084,6 +1084,28 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             </>
           ))}
 
+          {channel?.companyTeamMembers?.map((member) => (
+            <>
+              {getMemberItem({
+                name: member?.employeeName ?? '',
+                userType: member?.role
+                  ? member?.role?.toLocaleLowerCase()
+                  : 'member',
+                role: `Team Member • ${member?.role}`,
+                roleType: member?.role ?? '',
+                self: false,
+                id: member?.inviteId,
+                cursor: 'pointer',
+                nameCode: member?.employeeName ?? 'NA',
+                onClick: () => {
+                  setSelectedTeamMember(member);
+                  setSelectedCustomer(undefined);
+                },
+              })}
+              <div className="hr-line" />
+            </>
+          ))}
+
           {channel?.teamMembers?.map((member) => (
             <>
               {getMemberItem({
