@@ -1,10 +1,9 @@
-import { View, Text } from 'react-native';
-import { colors, globalStyles } from '../../styles';
+import { Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { HeaderWithSub } from '../../bottom-navigation-stack';
+import { SVGS } from '../../assets';
+import { Tag } from '../../common';
+import { getOrderSvg } from '../../common/orderSvg';
 import { Strings } from '../../constants';
-import moment from 'moment';
-import _ from 'lodash';
 import {
   FileTypeEnum,
   getImportSource,
@@ -12,11 +11,8 @@ import {
   getOrderStyle,
   titleTruncate,
 } from '../../helpers';
-import { getFormattedAmount } from '@zonofi/common';
-import { Tag } from '../../common';
-import { SVGS } from '../../assets';
-import { getOrderSvg } from '../../common/orderSvg';
-import { OrderLedgerAccordion } from '../../order-stack';
+import { OrderLedgerDetails } from '../../order-stack';
+import { colors, globalStyles } from '../../styles';
 import { OrderData } from '../../types';
 
 interface OrderDetailSummaryCardProps {
@@ -41,9 +37,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <View style={[globalStyles.flexColumn]}>
-            <View>
-              <SVGS.LatestOrder />
-            </View>
+            <SVGS.LatestOrder />
             <View
               style={[
                 {
@@ -99,7 +93,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             </View>
           </View>
         </View>
-        <View>
+        {data?.status && (
           <Tag
             backgroundColor={getOrderStyle(data?.status).backgroundColor}
             textColor={getOrderStyle(data?.status).text}
@@ -107,54 +101,10 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             font={globalStyles.ttHovesMedium14}
             containerStyle={[globalStyles.borderRd3]}
           />
-        </View>
-      </View>
-      <Divider
-        style={[globalStyles.divider, globalStyles.mT20, globalStyles.mB20]}
-      />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <View style={[globalStyles.flexColumnAlFlexStart]}>
-          <HeaderWithSub
-            header={Strings.ORDERED_DATE}
-            sub={
-              data?.createdDate
-                ? moment(data?.createdDate).format('MMMM D, YYYY')
-                : '-'
-            }
-            subFontStyle={globalStyles.ttHovesMedium14}
-          />
-          <HeaderWithSub
-            header={Strings.INVOICE_NUMBER}
-            sub={data?.invoiceNumber || '-'}
-            subFontStyle={globalStyles.ttHovesMedium14}
-            containerStyle={[globalStyles.mT20]}
-          />
-        </View>
-        <View style={[globalStyles.flexColumnAlFlexStart]}>
-          <HeaderWithSub
-            header={Strings.SKU_COUNT}
-            sub={data?.skuCount?.toString() || '-'}
-            subFontStyle={globalStyles.ttHovesMedium14}
-          />
-          <HeaderWithSub
-            header={Strings.INV_AMT_LABEL}
-            sub={getFormattedAmount(Number(data?.invoiceValue))}
-            subFontStyle={globalStyles.ttHovesMedium14}
-            containerStyle={[globalStyles.mT20]}
-            isAmount={true}
-          />
-        </View>
-        <View style={[{ alignSelf: 'flex-start' }]}>
-          <HeaderWithSub
-            header={Strings.NET_AMOUNT}
-            sub={getFormattedAmount(Number(data?.totalWithTax))}
-            subFontStyle={globalStyles.ttHovesMedium14}
-            isAmount={true}
-          />
-        </View>
+        )}
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mT20]} />
-      <OrderLedgerAccordion
+      <OrderLedgerDetails
         legderData={{
           totalOrderValue: Number(data?.total) + Number(data?.discount),
           schemeSavings: Number(data?.discount),
@@ -162,8 +112,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
           netOrderValue: Number(data?.totalWithTax),
           tax: Number(data?.tax),
         }}
-        source={data?.importSource}
-        status={data?.status}
+        isShowDivider={false}
       />
     </View>
   );

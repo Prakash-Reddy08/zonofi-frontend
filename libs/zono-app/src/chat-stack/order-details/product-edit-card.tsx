@@ -1,39 +1,59 @@
 import {
-  getSelectedPrincipalAccount,
-  useAppSelector,
-  useLazyGetSchemeQuery,
+  useGetLoggedInUserType
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { camelCase, startCase } from 'lodash';
+import React from 'react';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../../bottom-navigation-stack';
-import { PromotionTag } from '../../cart-stack';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { OrderDataLine } from '../../types';
-import { camelCase, isEmpty, startCase } from 'lodash';
+import { AddToOrder } from './add-order';
 
 interface Props {
   data: OrderDataLine;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: OrderDataLine) => void;
 }
 
-export const ProductEditCard: React.FC<Props> = ({ data }) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
-  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
+export const ProductEditCard: React.FC<Props> = ({
+  data,
+  onSave,
+  onDelete,
+}) => {
+  const [price, setPrice] = React.useState(data.price.toString());
+  const [isEdit, setIsEdit] = React.useState(false);
+  const loggedInUser = useGetLoggedInUserType();
+  //for price and discount
+  const isEdittingAllowed =
+    !['sales', 'distributor'].includes(loggedInUser) && data.productVariantId;
 
-  useEffect(() => {
-    if (data.promotionIds && !isEmpty(data.promotionIds)) {
-      fetchScheme({
-        principalWorkspaceId: sellerWorkspaceId,
-        id: Number(data.promotionIds[0]),
-      });
-    }
-  }, [data.promotionIds, sellerWorkspaceId]);
+  const onChangePrice = (price: string) => {
+    setPrice(price);
+  };
 
-  const backgroundColors = ['#FEE2BE', '#C8FAF9', '#F9D5FE', '#FDF7BC'];
+  const onUpdatePrice = () => {
+    onSave(
+      {
+        ...data,
+        newPrice: Number(price),
+      },
+      true
+    );
+    setIsEdit(false);
+  };
+
+  const onFocus = () => {
+    setIsEdit(true);
+  };
+
+  React.useEffect(() => {
+    setPrice(String(data.newPrice));
+  }, [data]);
 
   return (
     <View
@@ -46,92 +66,140 @@ export const ProductEditCard: React.FC<Props> = ({ data }) => {
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <View style={[globalStyles.pH12]}>
-        <ThreeVerticalSectionsCard
-          border={true}
-          isShowDefaultContainerStyle={false}
-          firstSection={
+      <ThreeVerticalSectionsCard
+        border={true}
+        isShowDefaultContainerStyle={false}
+        firstSection={
+          <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-                <Text
-                  style={[
-                    globalStyles.textSecondaryGreyHmedium14,
-                    { fontSize: 12 },
-                  ]}
-                >
-                  {Strings.SKU_X.replace('X', '')}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].textPrimaryGrey },
-                    ]}
-                  >
-                    {data.skuCode}
-                  </Text>
-                </Text>
-                {data.uploadedProductName && (
-                  <View
-                    style={[
-                      globalStyles.pH4,
-                      globalStyles.pV1,
-                      globalStyles.borderRd4,
-                      globalStyles.mL4,
-                      {
-                        backgroundColor:
-                          backgroundColors[1 % backgroundColors?.length],
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium10,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      {data.uploadedProductName}
-                    </Text>
-                  </View>
-                )}
-                <PromotionTag
-                  promotionType={schemeResponse?.data?.promotionType}
-                  baseQty={Number(schemeResponse?.data?.minimumQty)}
-                  freeQty={Number(schemeResponse?.data?.qtyY)}
-                  discount={Number(schemeResponse?.data?.discountPercentage)}
-                  containerStyle={[globalStyles.mL4]}
-                />
-              </View>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
-                  { color: colors['lightTheme'].primaryTextBlack },
+                  {
+                    color: data.productVariantId
+                      ? colors['lightTheme'].primaryTextBlack
+                      : colors['lightTheme'].danger,
+                  },
                 ]}
               >
-                {startCase(camelCase(data.uploadedProductName))}
+                {data.productVariantId
+                  ? startCase(camelCase(data.title))
+                  : 'Unmapped'}
               </Text>
+              {Boolean(data.uploadedProductName) && (
+                <Text
+                  style={
+                    (globalStyles.ttHovesRegular12,
+                    { color: colors['lightTheme'].textSecondary })
+                  }
+                >
+                  {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
+                </Text>
+              )}
             </View>
-          }
-          secondSection={
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mT4,
-              ]}
+            <TouchableOpacity
+              onPress={() => {
+                onDelete(data);
+              }}
             >
-              <HeaderWithSub
-                header={Strings.TOTAL_AMNT.slice(0, -1)}
-                sub={data.total.toString()}
+              <Icon
+                name="close"
+                type="antdesign"
+                size={24}
+                color={colors['lightTheme'].textPrimaryGrey}
               />
-              <HeaderWithSub
-                header={Strings.PTS}
-                sub={data.price?.toString()}
-              />
-              <HeaderWithSub
-                header={Strings.QTY}
-                sub={data.newQty?.toString()}
-              />
+            </TouchableOpacity>
+          </View>
+        }
+        secondSection={
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT4,
+              globalStyles.gap8,
+            ]}
+          >
+            <HeaderWithSub
+              containerStyle={[
+                globalStyles.flex1,
+                globalStyles.alignSelfFlexStart,
+                globalStyles.gap4,
+              ]}
+              header={Strings.TOTAL_AMNT.slice(0, -2)}
+              sub={`₹${data.total}`}
+            />
+            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.PTR}
+              </Text>
+              {isEdittingAllowed ? (
+                <TextInput
+                  style={[
+                    globalStyles.flex1,
+                    globalStyles.borderWidth1,
+                    globalStyles.borderRd8,
+                    globalStyles.pR2,
+                    globalStyles.pH8,
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      paddingVertical: 0,
+                      borderColor: colors['lightTheme'].textSecondary,
+                      color: colors['lightTheme'].textPrimary,
+                    },
+                  ]}
+                  value={`₹${isEdit ? price : data.newPrice}`}
+                  onChangeText={(text) => {
+                    if (!isNaN(Number(text.slice(1))))
+                      onChangePrice(text.slice(1));
+                  }}
+                  keyboardType="numeric"
+                  textAlign="left"
+                  onBlur={onUpdatePrice}
+                  onFocus={onFocus}
+                />
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {`₹${data.newPrice || ''}`}
+                </Text>
+              )}
             </View>
-          }
-          thirdSection={
+            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.QTY}
+              </Text>
+              {data.productVariantId ? (
+                <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {`₹0`}
+                </Text>
+              )}
+            </View>
+          </View>
+        }
+        thirdSection={
+          !['sales', 'distributor'].includes(loggedInUser) &&
+          data.productVariantId && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity>
                 <Text
@@ -148,9 +216,9 @@ export const ProductEditCard: React.FC<Props> = ({ data }) => {
                 </Text>
               </TouchableOpacity>
             </View>
-          }
-        />
-      </View>
+          )
+        }
+      />
     </View>
   );
 };
