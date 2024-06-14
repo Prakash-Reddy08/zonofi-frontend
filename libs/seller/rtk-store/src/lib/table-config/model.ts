@@ -27,7 +27,32 @@ export type ColumnKey =
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
   | ChatActionSendPricesEditColumnKey
-  | ZoeyPendingInvoiceColumnKey;
+  | ZoeyPendingInvoiceColumnKey
+  | PriceListColumnKey
+  | PriceProductListColumnKey;
+
+export type PriceListColumnKey =
+  | 'name'
+  | 'code'
+  | 'type'
+  | 'status'
+  | 'criteria'
+  | 'createdOn'
+  | 'options'
+  | 'numProducts'
+  | 'cfa'
+  | 'customer';
+
+export type PriceProductListColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'status'
+  | 'categories'
+  | 'sellingPrice'
+  | 'marginPrice'
+  | 'newBuyingPrice'
+  | 'newSellingPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -501,6 +526,23 @@ export type BulkCfaCoulmnkey =
   | 'city'
   | 'actions';
 
+export type BulkLedgerCoulmnkey =
+  | 'customerCode'
+  | 'customerFirmName'
+  | 'transactionType'
+  | 'docNumber'
+  | 'transactionAmount'
+  | 'narration'
+  | 'transactionReferenceCode'
+  | 'invoiceReferenceNumber'
+  | 'clearingDocNumber'
+  | 'clearingDate'
+  | 'chequeReferenceNumber'
+  | 'amountCleared'
+  | 'dueDate'
+  | 'erpOrderNumber'
+  | 'actions';
+
 export type BulkDivisionColumnkey =
   | 'divisionName'
   | 'divisionCode'
@@ -893,6 +935,8 @@ export type InvoiceDetailsColumnKey =
   | 'ptr';
 
 export type TableKey =
+  | 'priceProductListConfig'
+  | 'priceListConfig'
   | 'cfaTrackPO'
   | 'customerTrackPO'
   | 'principalOrders'
@@ -954,6 +998,7 @@ export type TableKey =
   | 'headDivisions'
   | 'listCfaConfig'
   | 'bulkCfaUpload'
+  | 'bulkLedgerUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
@@ -1007,7 +1052,6 @@ export type SupportCustomersColumnKey =
 export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
-  | 'cfaLocation'
   | 'expiryDate'
   | 'action';
 export type CommsCustomersColumnKey =

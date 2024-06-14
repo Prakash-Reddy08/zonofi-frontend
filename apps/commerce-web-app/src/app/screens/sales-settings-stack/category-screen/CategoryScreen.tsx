@@ -123,6 +123,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
 
+  useEffect(() => {
+    if (toastMsg) {
+      setTimeout(() => {
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        },5000)
+    }
+    },[toastMsg])
+
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
   const categoryFileds: CreateCategoryDropDown = {
@@ -630,6 +638,15 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     }
   }, [location]);
 
+  const isListEmpty = () => {
+    if( _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
+    ){
+      return categoriesList.length === 0
+    } else {
+      return categorySearchEnterList.length === 0
+    }
+  }
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -692,7 +709,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>
-        ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
+        ) :  isListEmpty() ? (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No Categories Available.'}
+            subHeader={''}
+            minHeight="83vh"
+          />
+        ) : (
           <CategoryList
             data={
               _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
@@ -710,13 +734,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             extendedIds={extendedIds}
             setSelectedTab={setSelectedTab}
             categoryFilters={categoryFilters}
-          />
-        ) : (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'No Categories Available.'}
-            subHeader={''}
-            minHeight="83vh"
           />
         )}
         <Toast

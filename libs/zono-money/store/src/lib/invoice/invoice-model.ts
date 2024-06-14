@@ -468,6 +468,7 @@ export type InvoiceRootState = ReturnType<typeof store.getState>;
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
+  customerId: string;
 }
 
 export interface InvoiceList {

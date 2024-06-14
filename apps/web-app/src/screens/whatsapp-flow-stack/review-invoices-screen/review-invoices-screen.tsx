@@ -13,10 +13,12 @@ import {
   useGetAllInvoiceMutation,
 } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
+import { Dimensions } from 'react-native';
 
 export const ReviewInvoicesScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const docNumbers = searchParams.getAll('docNumbers');
+  const { height } = Dimensions.get('window');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -46,7 +48,7 @@ export const ReviewInvoicesScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      <div className="container" style={{ height: '100%' }}>
+      <div className="container" style={{ height }}>
         <UserDetails variant="invoice" />
         <ReviewInvoiceSummary invoices={invoiceList || []} />
         <InvoiceList invoices={invoiceList || []} />

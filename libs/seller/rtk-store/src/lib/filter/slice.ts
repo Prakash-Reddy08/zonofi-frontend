@@ -19,6 +19,11 @@ import _, { isEmpty, isUndefined } from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
+interface ClearFilter {
+  defaultSortfield?: SortField;
+  resetAllFilters?: boolean;
+}
+
 export interface FiltersState {
   filters: FilterInputs;
   appliedFilters: FilterInputs;
@@ -221,7 +226,8 @@ export const filtersSlice = createSlice({
             k,
             [...v]?.map((item) => ({
               ...item,
-              selected: item?.id === 'all',
+              // selected: resetAllFilters && item?.id === 'all',
+              selected: false,
             })) || [],
           ]) || []
         ) as ListInputItem;

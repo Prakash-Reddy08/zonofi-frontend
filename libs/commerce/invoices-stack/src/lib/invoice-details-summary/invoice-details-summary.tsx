@@ -2,13 +2,15 @@ import {
   CustomerInviteResponse,
   InvPayment,
   Invoice,
+  dispatch,
   getSelectedPrincipal,
   getWorkspace,
+  updateSpaceName,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { LoadingSpinner, ThemeContext, DetailsItem } from '@zonofi/shared';
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
@@ -301,6 +303,18 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     </View>
   );
 
+  const invoiceRaised = useMemo(() => {
+    let name =
+      (loggedInUserType === 'distributor'
+        ? selectedSeller?.spaceName
+        : workspace?.spaceName) || '';
+
+    if (name?.length > 25) {
+      name = name?.slice(0, 25) + '...';
+    }
+    return name;
+  }, []);
+
   const upperSection: SummaryItem[] = [
     {
       id: 'invoiceAmount',
@@ -367,11 +381,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'invoiceRaisedBy',
       header: 'Invoice Raised By',
-      value:
-        (loggedInUserType === 'distributor'
-          ? selectedSeller?.spaceName
-          : workspace?.spaceName
-        )?.slice(0, 25) || '',
+      value: invoiceRaised,
       bold: true,
       size: 1.5,
     },

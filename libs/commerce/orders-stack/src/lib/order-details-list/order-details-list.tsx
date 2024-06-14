@@ -355,11 +355,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     return orderItems.map((item, index) => {
-      let discount = false;
-      const discountedPrice = Number(item?.discountedUnitPrice);
-      if (Number(item?.unitPrice) !== discountedPrice) {
-        discount = true;
-      }
+
 
       const orderLine: EditLineData = {
         ...getFilteredObj(item),
@@ -378,6 +374,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ].includes(response?.data?.status),
         'ORDER DETAILS LIST STATUS'
       );
+
+      const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
+
+      console.log(
+        isLineDiscountApplied,
+        'isLineDiscountApplied',
+        item?.lineDiscount,
+        Number(item?.lineDiscount?.discount)
+      );
+
       return {
         sequence: {
           title:
@@ -408,13 +414,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         productTitle: (
           <TextWithOffer
             discountDetails={
-              BeforeConfirmedOrderStatuses.includes(response?.data?.status)
+              BeforeConfirmedOrderStatuses.includes(response?.data?.status) &&
+              item?.productVariant?.id
                 ? {
                     oldPrice: Number(item?.unitPrice) || 0,
                     newPrice: Number(item?.discountedUnitPrice) || 0,
                     quantity: item?.quantity || 0,
                     discount: Number(item?.discount) || 0,
-                    lineDetails: item,
+                    lineDiscount: item?.lineDiscount,
                   }
                 : undefined
             }
@@ -444,27 +451,52 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           item?.productVariant?.id === null ? (
             <span>-</span>
           ) : isEditable ? (
-            <InputField
-              prefix="₹ "
-              theme={theme}
-              initialVal={Number(item?.discountedUnitPrice) || 0}
-              onChange={(index, val) => {
-                onSave({
-                  qty: item?.quantity?.toString(),
-                  productVariantId: item?.productVariant?.id,
-                  price: val,
-                  orderId: item?.orderId?.toString() || '',
-                });
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-              key={index}
-              disabled={isLoading && editingLineId === item?.productVariant?.id}
-              itemIndex={index}
-              activeInput={activeRow === index && activeInputType === 'price'}
-              activeInputType={'price'}
-              setActiveInputType={setActiveInputType}
-              setActiveRow={setActiveRow}
-              keyboardHandler={keyboardHandler}
-            />
+            >
+              <InputField
+                prefix="₹ "
+                theme={theme}
+                initialVal={Number(item?.discountedUnitPrice) || 0}
+                onChange={(index, val) => {
+                  onSave({
+                    qty: item?.quantity?.toString(),
+                    productVariantId: item?.productVariant?.id,
+                    price: val,
+                    orderId: item?.orderId?.toString() || '',
+                  });
+                }}
+                key={index}
+                disabled={
+                  (isLoading && editingLineId === item?.productVariant?.id) ||
+                  isLineDiscountApplied
+                }
+                itemIndex={index}
+                activeInput={activeRow === index && activeInputType === 'price'}
+                activeInputType={'price'}
+                setActiveInputType={setActiveInputType}
+                setActiveRow={setActiveRow}
+                keyboardHandler={keyboardHandler}
+              />
+              <span
+                style={{
+                  textDecorationLine: 'line-through',
+                  opacity: 0.7,
+                  ...theme.fontConfig.regular,
+                  color: '#808285',
+                  fontSize: 12,
+                  marginTop: 2,
+                  visibility: isLineDiscountApplied ? 'visible' : 'hidden',
+                }}
+              >
+                {getFormattedAmount(Number(item?.unitPrice) || 0)}
+              </span>
+            </div>
           ) : (
             <span
               style={{

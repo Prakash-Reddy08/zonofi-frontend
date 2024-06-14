@@ -14,6 +14,7 @@ import {
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ChatActionType,
   CreateOrderResponse,
   getChatActionDrawer,
   getWorkspaceId,
@@ -69,7 +70,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
-  console.log('uploadedFiles: ', uploadedFiles);
   const getOrders = () => {
     fetchOrders({
       params: {
@@ -344,7 +344,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 sx: { borderRadius: '10px' },
               }}
               onChange={(e) => onSearch(e?.target?.value)}
-              required={true}
+              required={
+                actionDrawer?.type === ChatActionType.CREATE_INVOICE || false
+              }
             />
           )}
           renderOption={(props, option: OrderNumbers) => {
@@ -517,7 +519,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
             slotProps={{
               textField: {
-                required: true,
+                required:
+                  actionDrawer?.type === ChatActionType.CREATE_INVOICE || false,
                 error: errorInput === 'dueDate' || false,
                 helperText: errorInput === 'dueDate' ? 'Required field' : null,
               },

@@ -10,7 +10,7 @@ import { Environment, SHARED_SVGS, colors } from '@zonofi/shared';
 import './primary-sidebar.css';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
-
+ 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
   rightSidebarTourRefs: DtTourSidebarRightRefs;

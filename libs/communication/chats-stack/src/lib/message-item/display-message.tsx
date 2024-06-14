@@ -18,14 +18,9 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   ChannelTypeEnum,
-} from '@zonofi/seller-rtk-store';
-import {
-  AppId,
   ChatActionType,
-  MessageType,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { AppId, MessageType, ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
@@ -249,6 +244,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.MEDIA]: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}
@@ -262,6 +258,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     nonEditableMedia: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}

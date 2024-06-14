@@ -20,12 +20,18 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import {
   colors,
+  CustomSvg,
   Environment,
   imageTitle,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { MutableRefObject, useContext } from 'react';
+import React, {
+  FunctionComponent,
+  MutableRefObject,
+  SVGProps,
+  useContext,
+} from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -313,7 +319,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     const renderSideBarButton = (
       path: string,
       name: string,
-      icon: string,
+      icon: FunctionComponent<SVGProps<SVGSVGElement>>,
       sideHighlightPathKey?: string
     ) => {
       return (
@@ -340,29 +346,19 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
               },
             ]}
           >
-            <View>
-              <Image
-                source={{ uri: icon }}
-                style={{
-                  alignSelf: 'center',
-                  padding: 3,
-                  height: 24,
-                  width: 24,
-                }}
-              />
-              <Text
-                style={[
-                  {
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                  },
+            <CustomSvg svg={icon} colors={{}} width={24} height={24} />
+            <Text
+              style={[
+                {
+                  color: theme.opacity.primary,
+                  textAlign: 'center',
+                },
 
-                  { fontSize: 10, ...theme.fontConfig.bold },
-                ]}
-              >
-                {name}
-              </Text>
-            </View>
+                { fontSize: 10, ...theme.fontConfig.bold },
+              ]}
+            >
+              {name}
+            </Text>
           </View>
           {currentPath.includes(path) && (
             <View

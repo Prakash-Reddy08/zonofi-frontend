@@ -7,7 +7,6 @@ import {
   ChannelCustomer,
   ChannelDetails,
   ChannelTeamMember,
-  ChannelTypeEnum,
   RemoveThreadAction,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
@@ -25,10 +24,6 @@ import { ThreadDetailSection } from './thread-detail-section';
 interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
   customerSelected: ChannelCustomer | undefined;
-  type?: ChannelTypeEnum;
-  snapPointscustomer: string[];
-  snapPointsremove: string[];
-  snapPoints: string[];
   onRightPress: () => void;
   initialSelectedIds: Array<string>;
   selectedIds: Array<string>;
@@ -52,10 +47,6 @@ export const ThreadDetailsModalGroup = forwardRef(
     const {
       memberSelected,
       customerSelected,
-      type,
-      snapPointscustomer,
-      snapPointsremove,
-      snapPoints,
       onRightPress,
       initialSelectedIds,
       selectedIds,
@@ -121,6 +112,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           </View>
           <ThreadDetailSection items={mainOption} />
           <ThreadDetailSection items={bottomOptions} />
+          <View style={[globalStyles.pB20]} />
         </View>
       );
     };
@@ -181,7 +173,11 @@ export const ThreadDetailsModalGroup = forwardRef(
             resetSelectedData();
             customerMemberRef.current?.close();
           }}
-          rightButtonText={Strings.REMOVE}
+          rightButtonText={
+            leaveType === RemoveThreadAction.MAIN
+              ? Strings.LEAVE
+              : Strings.REMOVE
+          }
           onRightButtonPress={removeFromThreadPress}
           content={<LeaveRemoveThread />}
         />
@@ -218,18 +214,6 @@ export const ThreadDetailsModalGroup = forwardRef(
       <>
         <MemberBottomSheetModal
           ref={customerMemberRef}
-          snapPoints={
-            channel?.channelRole === 'ADMIN' ||
-            channel?.channelRole === 'CUSTOMERADMIN'
-              ? memberSelected?.role === 'ADMIN' ||
-                memberSelected?.role === 'CUSTOMERADMIN'
-                ? snapPointscustomer
-                : type === ChannelTypeEnum.ISSUETHREAD ||
-                  type === ChannelTypeEnum.GROUPTHREAD
-                ? snapPointsremove
-                : snapPoints
-              : snapPointsremove
-          }
           onBackdropPress={onBackdropPress}
           content={
             modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />

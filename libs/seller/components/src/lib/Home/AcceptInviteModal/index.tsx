@@ -78,6 +78,7 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
       acceptPrincipalInvite({
         inviteId: selectedInvite?.id,
         workspaceId: workspaceId,
+        phoneNumber: selectedInvite?.phone,
       });
     }
   };

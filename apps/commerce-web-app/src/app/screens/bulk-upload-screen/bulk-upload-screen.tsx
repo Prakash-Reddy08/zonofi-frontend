@@ -8,6 +8,7 @@ import {
   BulkUploadCustomer,
   BulkUploadDivision,
   BulkUploadHeader,
+  BulkUploadLedger,
   BulkUploadProduct,
   BulkUploadView,
 } from '@zonofi/commerce-bulk-upload-stack';
@@ -34,6 +35,8 @@ export const BulkUploadScreen: React.FC<any> = () => {
     ? 'Schemes'
     : location?.pathname?.includes('cfa')
     ? 'Cfas'
+    : location?.pathname?.includes('ledger')
+    ? 'Ledger'
     : '';
 
   const goBack = () => {
@@ -50,6 +53,8 @@ export const BulkUploadScreen: React.FC<any> = () => {
       navigate(CFA_COMMERCE_APP_ROUTES.CFA_LIST);
     } else if (screen === 'Customers') {
       navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    } else if (screen === 'Ledger') {
+      navigate(CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST);
     }
   };
 
@@ -60,7 +65,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
         goBackText={`Bulk ${screen} Upload`}
         redirectToMapping={false}
       />
-      <View style={{ marginHorizontal: 10 }}>
+      <View style={{ marginHorizontal: 10, marginBottom: 10, flex: 1 }}>
         {convertedData?.length === 0 ? (
           <View
             // @ts-ignore
@@ -99,6 +104,12 @@ export const BulkUploadScreen: React.FC<any> = () => {
           />
         ) : screen === 'Customers' ? (
           <BulkUploadCustomer
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
+        ) : screen === 'Ledger' ? (
+          <BulkUploadLedger
             convertedData={convertedData}
             fileName={fileName}
             screen={screen}

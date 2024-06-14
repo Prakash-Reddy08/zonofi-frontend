@@ -1,7 +1,20 @@
 import React, { useContext } from 'react';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  MultiToast,
+  ThemeContext,
+  actionToastContent,
+  colors,
+} from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  MultiToastType,
+  dispatch,
+  getActionToastData,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface ClipBoardLine {
   header: string;
@@ -10,9 +23,22 @@ interface ClipBoardLine {
 
 export const ClipBoardLine: React.FC<ClipBoardLine> = ({ header, text }) => {
   const { theme } = useContext(ThemeContext);
+  const actionToastData = useAppSelector(getActionToastData);
 
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
+    const actionToastContentData = actionToastContent({
+      actionPerformed: 'copied',
+      entity: 'link',
+    });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: actionToastContentData.title,
+        description: actionToastContentData.description,
+        type: MultiToastType.SUCCESS,
+      })
+    );
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', marginTop: 13 }}>
@@ -46,6 +72,20 @@ export const ClipBoardLine: React.FC<ClipBoardLine> = ({ header, text }) => {
           <img src={Z_SVGS.Copy} style={{ width: 13, height: 16 }} alt="copy" />
         </div>
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };

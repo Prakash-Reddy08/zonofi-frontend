@@ -34,7 +34,13 @@ export const ChannelInviteAcceptModal = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
 
-  const inviteId = selectedPrincipal.inviteId ?? userData.inviteId;
+  const inviteId = React.useMemo(() => {
+    return (
+      (loggedInUser === 'distributor'
+        ? selectedPrincipal?.inviteId
+        : userData?.inviteId) || ''
+    );
+  }, [selectedPrincipal, userData, loggedInUser]);
 
   const inviteChannelData = useAppSelector(getInviteChannelData);
   const sellerWorkspaceId =
@@ -69,10 +75,11 @@ export const ChannelInviteAcceptModal = (
       inviteId: inviteId || '',
     });
   }, []);
+
   const handleAccept = () => {
     const { channelId } = inviteChannelData;
     let payload: AcceptChannelInviteRequest = {
-      inviteId: inviteId || '',
+      inviteId: inviteId,
       workspaceId,
       channelId,
       sellerWorkspaceId: sellerWorkspaceId,
