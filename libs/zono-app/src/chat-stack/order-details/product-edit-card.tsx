@@ -1,6 +1,4 @@
-import {
-  useGetLoggedInUserType
-} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -29,7 +27,7 @@ export const ProductEditCard: React.FC<Props> = ({
   const [isEdit, setIsEdit] = React.useState(false);
   const loggedInUser = useGetLoggedInUserType();
   //for price and discount
-  const isEdittingAllowed =
+  const isEditingAllowed =
     !['sales', 'distributor'].includes(loggedInUser) && data.productVariantId;
 
   const onChangePrice = (price: string) => {
@@ -137,7 +135,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.PTR}
               </Text>
-              {isEdittingAllowed ? (
+              {isEditingAllowed ? (
                 <TextInput
                   style={[
                     globalStyles.flex1,
@@ -198,8 +196,7 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
-          !['sales', 'distributor'].includes(loggedInUser) &&
-          data.productVariantId && (
+          isEditingAllowed && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity>
                 <Text
