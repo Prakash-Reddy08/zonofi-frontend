@@ -163,6 +163,26 @@ export interface ChannelDetails {
   unreadCount?: number;
 }
 
+
+export interface CustomerTeam {
+  createdDate: string;
+  employeeName: string;
+  id: string;
+  inviteType: string;
+  invitedUserId: string;
+  invitedWorkspaceId: string;
+  isActive: number;
+  isArchive: number;
+  phone: string;
+  phone2: null;
+  role: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  updatedDate: string;
+  userType: string;
+}
+
 export interface ChannelCustomer {
   name?: string;
   inviteId: string;
@@ -171,6 +191,7 @@ export interface ChannelCustomer {
   stateName?: string;
   cityName?: null;
   phone?: string;
+  team?: CustomerTeam[];
 }
 
 export interface ChannelTeamMember {
@@ -182,7 +203,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
   phone?: string;
 }
@@ -328,4 +349,20 @@ export enum RemoveThreadAction {
   CUSTOMER = 'customer',
   TeamMEMBER = 'teamMember',
   MEMBER = 'member',
+}
+
+export interface ChannelThread {
+  id: string;
+  name: string;
+}
+
+export interface CommonThreadsResponse {
+  channels: ChannelThread[];
+}
+
+export interface CommonThreadsRequest {
+  customerInviteId?: string;
+  sellerWorkspaceId: string;
+  userInviteId: string;
+  teamMemberInviteId?: string;
 }

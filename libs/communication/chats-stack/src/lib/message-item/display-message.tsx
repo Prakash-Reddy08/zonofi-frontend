@@ -18,14 +18,9 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   ChannelTypeEnum,
-} from '@zonofi/seller-rtk-store';
-import {
-  AppId,
   ChatActionType,
-  MessageType,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { AppId, MessageType, ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';

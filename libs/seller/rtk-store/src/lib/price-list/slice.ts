@@ -13,14 +13,31 @@ export interface PriceListForm {
   endDate: string;
 }
 
+interface ModifiedList {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  status: string;
+  categories: string;
+  id: number;
+  sellingPrice: string;
+  isModified: boolean;
+  marginPrice: string;
+  pts?: string;
+  ptr?: string;
+}
+
 export interface PriceListCfaCustomerId {
   cfaIds: string[];
   customerIds: string[];
+  cfaName: string[];
+  customerName: string[];
 }
 
 export interface PriceListState {
   formData: PriceListForm;
   cfaCustomerId: PriceListCfaCustomerId;
+  modifiedList: ModifiedList[];
   priceListItems: PriceListItem[];
   priceConditions: PriceCondition[];
 }
@@ -39,7 +56,10 @@ export const initialPriceListState: PriceListState = {
   cfaCustomerId: {
     cfaIds: [],
     customerIds: [],
+    cfaName: [],
+    customerName: []
   },
+  modifiedList: [],
 };
 
 export const priceListSlice = createSlice({
@@ -57,12 +77,17 @@ export const priceListSlice = createSlice({
     addPriceListItems(state, action: PayloadAction<PriceListItem[]>) {
       state.priceListItems = action.payload;
     },
+    addModifiedList(state, action: PayloadAction<[]>) {
+      state.modifiedList = action.payload;
+    },
     updatePriceListConditions(state, action: PayloadAction<PriceCondition[]>) {
       state.priceConditions = action.payload;
     },
     addCfaCustomerId(state, action: PayloadAction<PriceListCfaCustomerId>) {
       state.cfaCustomerId.cfaIds = action.payload.cfaIds;
       state.cfaCustomerId.customerIds = action.payload.customerIds;
+      state.cfaCustomerId.cfaName = action.payload.cfaName;
+      state.cfaCustomerId.customerName = action.payload.customerName;
     },
   },
 });
@@ -75,6 +100,7 @@ export const {
   updatePriceListConditions,
   addPriceListItems,
   addCfaCustomerId,
+  addModifiedList,
 } = priceListSlice.actions;
 
 export const getCfaCustomerIds = createSelector(
@@ -85,4 +111,9 @@ export const getCfaCustomerIds = createSelector(
 export const getPriceListFormData = createSelector(
   getPriceListState,
   (state) => state?.formData
+);
+
+export const getModifiedList = createSelector(
+  getPriceListState,
+  (state) => state.modifiedList
 );

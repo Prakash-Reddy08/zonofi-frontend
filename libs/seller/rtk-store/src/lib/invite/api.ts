@@ -12,6 +12,7 @@ import {
   CustomerInviteRequest,
   InvitePrincipalDetails,
   MergeWorkspacesByGSTRequest,
+  AcceptInviteRequest,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -55,13 +56,16 @@ export const inviteApi = Api.injectEndpoints({
     }),
     acceptPrincipalInvite: builder.mutation<
       AcceptInviteResponse,
-      { inviteId: string; workspaceId: string }
+      AcceptInviteRequest
     >({
       query(params) {
         return {
           url: `accept/principalinvite/${params.inviteId}`,
           method: 'PUT',
-          body: { invitedWorkspaceId: params.workspaceId },
+          body: {
+            invitedWorkspaceId: params.workspaceId,
+            phoneNumber: params.phoneNumber,
+          },
         };
       },
     }),

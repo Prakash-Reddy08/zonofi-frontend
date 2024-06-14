@@ -17,7 +17,6 @@ interface GenerateContactDetailsProps {
   onAddMembers: () => void;
   customerObj: ContactDetail[];
   teamMemberObj: ContactDetail[];
-  showAll?: boolean;
 }
 
 export const generateContactDetails = ({
@@ -25,11 +24,13 @@ export const generateContactDetails = ({
   onAddMembers,
   customerObj,
   teamMemberObj,
-  showAll = false,
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
-  if (channelRole === AdminType.ADMIN || channelRole === AdminType.CUSTOMERADMIN) {
+  if (
+    channelRole === AdminType.ADMIN ||
+    channelRole === AdminType.CUSTOMERADMIN
+  ) {
     contactDetails = [
       {
         leftIcon: (
@@ -65,13 +66,10 @@ export const generateContactDetails = ({
       //   onPress: onInviteMembers,
       // },
       ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
+      ...teamMemberObj,
     ];
   } else {
-    contactDetails = [
-      ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
-    ];
+    contactDetails = [...customerObj, ...teamMemberObj];
   }
 
   return contactDetails;

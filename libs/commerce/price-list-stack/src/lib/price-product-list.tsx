@@ -4,6 +4,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   InputText,
+  SHARED_SVGS,
   Switch,
   ThemeContext,
 } from '@zonofi/shared';
@@ -12,13 +13,20 @@ import {
   getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
-  useLazyProductPriceListQuery,
+  useProductPriceListMutation,
   getCfaCustomerIds,
   getPrincipalWorkspaceDetails,
+  dispatch,
+  addModifiedList,
+  getModifiedList,
+  getSelectedFilterIds,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
+import { getFormattedAmount } from '@zonofi/common';
+import { useLocation } from 'react-router-dom';
 
 interface ColumnData {
   sNo: number;
@@ -29,6 +37,8 @@ interface ColumnData {
   id: number;
   sellingPrice: string;
   marginPrice: string;
+  pts?: string;
+  ptr?: string;
 }
 interface InputSet {
   id: string;
@@ -39,10 +49,11 @@ interface InputSet {
 
 interface PriceProductListProps {
   setAllProductNumber?: (val: number) => void;
+  page?: number;
 }
 
 export const PriceProductList = (props: PriceProductListProps) => {
-  const {setAllProductNumber} = props;
+  const { setAllProductNumber, page } = props;
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [allInputData, setAllInputData] = useState<InputSet[]>([
@@ -59,26 +70,81 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const currentTheme = useContext(ThemeContext);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [modified, setModified] = useState(false);
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
+  const location = useLocation();
+  const [sortBy, setSortBy] = useState(
+    location?.state?.importSource === 'manual' ? 'pts' : ''
+  );
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
   const [productPriceListReq, productPriceListRes] =
-    useLazyProductPriceListQuery();
+    useProductPriceListMutation();
   const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
   const { cfaIds, customerIds } = getCfaAndCustomerId;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columns = useReactTableCell(columnConfig);
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    () => {}
+  );
+  const modifiedColumns = useAppSelector(getModifiedList);
 
   useEffect(() => {
-    if (cfaIds.length !== 0 || customerIds.length !== 0) {
-      productPriceListReq({
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        cfaIds: cfaIds,
-        customerIds: customerIds,
-      });
+    if (page === 3) {
+      console.log(modifiedColumns, 'modifiedColumns');
+      setTemp(modifiedColumns);
+
+      let tempData = [...modifiedColumns];
+      if (sortBy === 'newBuyingPrice') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => Number(a?.pts) - Number(b?.pts));
+        } else {
+          tempData = tempData?.sort((a, b) => Number(b?.pts) - Number(a?.pts));
+        }
+      }
+
+      if (sortBy === 'newSellingPrice') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => Number(a?.ptr) - Number(b?.ptr));
+        } else {
+          tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
+        }
+      }
+
+      setTemp(tempData);
     }
-  }, [cfaIds, customerIds, productPriceListReq, selectedPrincipal.sellerId]);
+  }, [modifiedColumns, page, sortBy, sortDirection]);
+
+  useEffect(() => {
+    if (page === 2) {
+      if (cfaIds.length !== 0 || customerIds.length !== 0) {
+        productPriceListReq({
+          productPriceList: {
+            sellerWorkspaceId: selectedPrincipal.sellerId,
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            customerIds: customerIds,
+            includeDivisions: true,
+            includeCfas: true,
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          },
+        });
+      }
+    }
+  }, [
+    cfaIds,
+    customerIds,
+    productPriceListReq,
+    selectedPrincipal.sellerId,
+    appliedFilters,
+    page,
+  ]);
 
   useEffect(() => {
     if (productPriceListRes.isSuccess) {
@@ -108,7 +174,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
       setColumnData(data);
       setTemp(data);
       setAllInputData(inputData);
-      setAllProductNumber && setAllProductNumber(productPriceListRes.data?.endRecord || 0);
+      setAllProductNumber &&
+        setAllProductNumber(productPriceListRes.data?.endRecord || 0);
     }
   }, [productPriceListRes]);
 
@@ -182,16 +249,49 @@ export const PriceProductList = (props: PriceProductListProps) => {
     ) => {
       const newData = [...allInputData];
       newData[index][field] = value;
-      newData[index].isModified = true;
+
+      if (newData[index].pts === '' && newData[index].ptr === '') {
+        newData[index].isModified = false;
+      } else {
+        newData[index].isModified = true;
+      }
+
       setAllInputData(newData);
+
+      const tempArr =
+        newData
+          .filter(
+            (item) => item.isModified && item.id === productItem.id.toString()
+          )
+          .map((item) => ({ ...item, ...productItem }))[0] || null;
+
+      const modifiedArr = [...modifiedData];
+      const exists = modifiedArr.findIndex(
+        (data) => data?.id === productItem.id
+      );
+
+      if (exists !== -1) {
+        if (tempArr) {
+          modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
+        } else {
+          modifiedArr.splice(exists, 1);
+        }
+      } else if (tempArr) {
+        modifiedArr.push(tempArr);
+      }
+
+      setModifiedData(modifiedArr);
+      console.log('🚀 ~ PriceProductList ~ modifiedArr:', modifiedArr);
     },
-    [allInputData]
+    [allInputData, modifiedData, setAllInputData, setModifiedData]
   );
 
   const getRowData = useCallback(() => {
     return temp.map((item: ColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
+      newBuyingPrice: getFormattedAmount(Number(item.pts)),
+      newSellingPrice: getFormattedAmount(Number(item.ptr)),
       skuCode: {
         title: item.skuCode,
         isHyperLink: true,
@@ -258,11 +358,17 @@ export const PriceProductList = (props: PriceProductListProps) => {
     setSelectedId(0);
   };
 
+  useEffect(() => {
+    if (page === 2) {
+      dispatch(addModifiedList(modifiedData));
+    }
+  }, [modifiedData, page]);
+
   return (
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'other']}
+        right={['search', 'filter', 'other']}
         heading={{ text: 'Price List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -280,7 +386,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
           showSearchCard: showSearchCard,
         }}
-        extraJSXElements={[<SwitchButton />]}
+        extraJSXElements={page === 2 ? [<SwitchButton />] : []}
       />
       <AllInclusiveTable
         columns={columns}

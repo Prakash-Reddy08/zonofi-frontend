@@ -63,6 +63,7 @@ export const PrincipalInviteScreen: React.FC = () => {
         acceptPrincipalInvite({
           inviteId: customerDetails?.id,
           workspaceId: res?.id,
+          phoneNumber: user?.mobile,
         });
         dispatch(
           updateUser({

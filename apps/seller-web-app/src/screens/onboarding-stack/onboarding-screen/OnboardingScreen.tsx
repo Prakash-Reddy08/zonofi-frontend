@@ -76,6 +76,7 @@ export const OnboardingScreen: React.FC = () => {
         inviteId: inviteDetails?.inviteId,
         workspaceId:
           getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+        phoneNumber: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
       });
     } else {
       getWorkspaceByGST({
