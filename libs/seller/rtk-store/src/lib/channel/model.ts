@@ -185,6 +185,18 @@ export interface ChannelTeamMember {
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
   userId?: string;
   phone?: string;
+  companyName?: string;
+}
+
+export interface CompanyTeamMembers {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role?: string;
 }
 
 export interface MoveChannelRequest {
