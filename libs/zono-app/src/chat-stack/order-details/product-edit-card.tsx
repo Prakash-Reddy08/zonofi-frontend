@@ -16,19 +16,23 @@ interface Props {
   data: OrderDataLine;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
+  isEditable: boolean;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
   data,
   onSave,
   onDelete,
+  isEditable,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const loggedInUser = useGetLoggedInUserType();
   //for price and discount
   const isEditingAllowed =
-    !['sales', 'distributor'].includes(loggedInUser) && data.productVariantId;
+    isEditable &&
+    !['sales', 'distributor'].includes(loggedInUser) &&
+    data.productVariantId;
 
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -95,18 +99,20 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <TouchableOpacity
-              onPress={() => {
-                onDelete(data);
-              }}
-            >
-              <Icon
-                name="close"
-                type="antdesign"
-                size={24}
-                color={colors['lightTheme'].textPrimaryGrey}
-              />
-            </TouchableOpacity>
+            {isEditable && (
+              <TouchableOpacity
+                onPress={() => {
+                  onDelete(data);
+                }}
+              >
+                <Icon
+                  name="close"
+                  type="antdesign"
+                  size={24}
+                  color={colors['lightTheme'].textPrimaryGrey}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         }
         secondSection={
@@ -180,7 +186,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.QTY}
               </Text>
-              {data.productVariantId ? (
+              {isEditable && data.productVariantId ? (
                 <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
               ) : (
                 <Text
@@ -189,7 +195,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {`₹0`}
+                  {data.quantity || '0'}
                 </Text>
               )}
             </View>

@@ -315,29 +315,20 @@ export const OrderDetailsEditScreen: React.FC<
         </Text>
 
         <View style={[globalStyles.flex1]}>
-          {allowEdit ? (
-            <FlashList
-              data={isLoading ? [] : editLines}
-              renderItem={({ item }) => {
-                return (
-                  <ProductEditCard
-                    data={item}
-                    onSave={onSaveChanges}
-                    onDelete={onDelete}
-                  />
-                );
-              }}
-              ItemSeparatorComponent={() => <View style={globalStyles.mT12} />}
-            />
-          ) : (
-            <FlashList
-              data={data?.lines || []}
-              renderItem={({ item }) => {
-                return <ProductCard data={item} />;
-              }}
-              ItemSeparatorComponent={() => <View style={globalStyles.mT12} />}
-            />
-          )}
+          <FlashList
+            data={isLoading ? [] : editLines}
+            renderItem={({ item }) => {
+              return (
+                <ProductEditCard
+                  data={item}
+                  onSave={onSaveChanges}
+                  onDelete={onDelete}
+                  isEditable={allowEdit}
+                />
+              );
+            }}
+            ItemSeparatorComponent={() => <View style={globalStyles.mT12} />}
+          />
         </View>
       </KeyboardAwareScrollView>
       <Toast
