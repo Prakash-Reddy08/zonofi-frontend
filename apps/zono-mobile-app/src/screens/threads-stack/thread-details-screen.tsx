@@ -64,6 +64,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ownerId,
     customerId,
     channelName,
+    customers = [],
+    teamMembers = [],
+    companyTeamMembers = [],
   } = channel || {};
   const workSpaceId = useAppSelector(getWorkspaceId);
 
@@ -109,7 +112,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
-  >(channel?.customers?.find((item) => item?.inviteId === channel?.customerId));
+  >(customers?.find((item) => item?.inviteId === channel?.customerId));
 
   const threadTypes = [
     ChannelTypeEnum.THREAD,
@@ -122,8 +125,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const showArchive = isThread && userId === ownerId;
 
   useEffect(() => {
-    if (!isEmpty(channel?.customers)) {
-      const foundCustomer = channel?.customers?.find(
+    if (!isEmpty(customers)) {
+      const foundCustomer = customers?.find(
         (item) => item?.inviteId === channel?.customerId
       );
       if (foundCustomer) {
@@ -194,6 +197,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   //On leveing thread navigation
   const navigateToThreadScreen = () => {
     ref.current?.customerMemberModalClose();
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
       screen: ZONOAPPROUTES.THREAD_SCREEN,
     });
@@ -213,23 +217,53 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ref.current?.customerMemberModal();
   };
 
-  const customerObj = channel?.customers
+  const customerObj = !isEmpty(customers)
     ? createContactDetailObj(
-        channel?.customers,
-        'companyName',
-        'companyName',
+        customers,
         'name',
+        'name',
+        'companyName',
         handlePress,
         'customer'
       )
     : [];
 
-  const teamMemberObj = channel?.teamMembers
+  const customerTeamObj = !isEmpty(customers)
+    ? customers.flatMap((customer) => {
+        const teamWithCompanyName = customer?.team
+          ? customer.team.map((teamMember) => ({
+              ...teamMember,
+              companyName: customer.companyName,
+            }))
+          : [];
+        return createContactDetailObj(
+          teamWithCompanyName,
+          'employeeName',
+          'employeeName',
+          'companyName',
+          handlePress,
+          'customer'
+        );
+      })
+    : [];
+
+  const teamMemberObj = !isEmpty(teamMembers)
     ? createContactDetailObj(
-        channel?.teamMembers,
+        teamMembers,
         'employeeName',
         'employeeName',
         'role',
+        handlePress,
+        'teamMember'
+      )
+    : [];
+
+  const companyTeamMembersObj = !isEmpty(companyTeamMembers)
+    ? createContactDetailObj(
+        companyTeamMembers,
+        'employeeName',
+        'employeeName',
+        'companyName',
         handlePress,
         'teamMember'
       )
@@ -248,7 +282,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         if (!isEmpty(data)) {
           const dataIds = new Set(data.map(({ id }) => id));
           const matchingInviteIds = [];
-          channel?.teamMembers.forEach(({ inviteId }) => {
+          teamMembers.forEach(({ inviteId }) => {
             if (dataIds.has(inviteId)) {
               matchingInviteIds.push(inviteId);
             }
@@ -269,12 +303,15 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     channelRole,
     onAddMembers,
     customerObj,
+    customerTeamObj,
     teamMemberObj,
+    companyTeamMembersObj,
   });
 
   // ----- Order and invoice fucntionality -----
   const onOrderPress = () => {
     onUpdateSelectedPrincipal();
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
@@ -282,6 +319,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const onInvoicePress = () => {
     onUpdateSelectedPrincipal();
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.INVOICE_SCREEN,
     });
@@ -334,18 +372,18 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           size={42}
           title={
             hasValue(customerSelected)
-              ? customerSelected?.companyName || ''
+              ? customerSelected?.name || customerSelected?.employeeName || ''
               : memberSelected?.employeeName || ''
           }
           styles={{ marginHorizontal: 0 }}
         />
       ),
       descText: hasValue(customerSelected)
-        ? customerSelected?.companyName || 'NA'
+        ? customerSelected?.name || customerSelected?.employeeName || 'NA'
         : memberSelected?.employeeName || 'NA',
       subDescText: hasValue(customerSelected)
-        ? customerSelected?.name || 'NA'
-        : memberSelected?.role || Strings.MEMBER,
+        ? customerSelected?.companyName || 'NA'
+        : memberSelected?.role || memberSelected?.companyName || Strings.MEMBER,
       onPress: () => {},
       showRightIcon: false,
     },
@@ -515,6 +553,14 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const ref = React.useRef<ThreadDetailsModalRef>(null);
 
+  const allTeamMembers = customers?.flatMap((customer) => customer?.team);
+
+  const subHeaderText =
+    customers.length +
+    allTeamMembers.length +
+    teamMembers.length +
+    companyTeamMembers.length;
+
   return (
     <View
       style={[
@@ -533,9 +579,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         <ChannelInfo
           channelName={channel?.channelName}
           profilePic={channel?.profilePic}
-          membersCount={
-            channel?.customers?.length + channel?.teamMembers?.length
-          }
+          membersCount={subHeaderText}
           distributorCode={selectedCustomer?.distributorCode}
         />
         {type === ChannelTypeEnum.CUSTOMERTHREAD && (

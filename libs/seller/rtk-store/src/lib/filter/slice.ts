@@ -19,6 +19,11 @@ import _, { isEmpty, isUndefined } from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
+interface ClearFilter {
+  defaultSortfield?: SortField;
+  resetAllFilters?: boolean;
+}
+
 export interface FiltersState {
   filters: FilterInputs;
   appliedFilters: FilterInputs;
@@ -201,15 +206,16 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-    clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
+    clearAppliedFilter(state, action: PayloadAction<undefined | ClearFilter>) {
+      const { defaultSortfield, resetAllFilters } = action.payload || {};
       state.appliedFilters = {
-        sortField: action.payload || {
+        sortField: defaultSortfield || {
           field: '',
           direction: SortDirection.ASCENDING,
         },
       };
       const filters = { ...state.filters };
-      filters.sortField = action.payload || {
+      filters.sortField = defaultSortfield || {
         field: '',
         direction: SortDirection.ASCENDING,
       };
@@ -221,7 +227,8 @@ export const filtersSlice = createSlice({
             k,
             [...v]?.map((item) => ({
               ...item,
-              selected: item?.id === 'all',
+              // selected: resetAllFilters && item?.id === 'all',
+              selected: false,
             })) || [],
           ]) || []
         ) as ListInputItem;
