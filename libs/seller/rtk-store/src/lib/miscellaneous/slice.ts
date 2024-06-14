@@ -50,6 +50,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     navigateToUploadHeadDivisions: () => {},
     navigateToUploadSchemes: () => {},
     navigateToUploadCfa: () => {},
+    navigateToUploadLedgers: () => {},
   },
   runTour: false,
   activeKeyboardHandler: null,
