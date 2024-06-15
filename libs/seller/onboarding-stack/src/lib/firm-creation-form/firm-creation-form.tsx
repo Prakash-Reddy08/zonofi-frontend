@@ -222,7 +222,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         disabled={
           !editable
             ? false
-            : firmData.companyName?.length > 2 &&
+            : !(firmData.companyName?.length > 2 &&
               !_.isUndefined(firmData.address?.state) &&
               firmData.address?.state?.length > 1 &&
               !_.isUndefined(firmData.address?.country) &&
@@ -230,7 +230,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
               !_.isUndefined(firmData.address?.postcode) &&
               firmData.address?.postcode?.length > 5 &&
               !_.isUndefined(firmData.address?.city) &&
-              firmData.address?.city?.length > 1
+              firmData.address?.city?.length > 1)
         }
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
