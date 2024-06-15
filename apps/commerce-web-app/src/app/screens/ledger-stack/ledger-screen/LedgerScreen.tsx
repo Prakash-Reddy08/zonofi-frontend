@@ -239,12 +239,42 @@ export const LedgerScreen: React.FC = () => {
   useEffect(() => {
     const ledgerListData =
       selectedTab === 1
-        ? getOutstandingList(response.data?.partyAccountBook)
-        : response.data?.partyAccountBook;
+       ? getOutstandingList(response.data?.partyAccountBook)
+       : response.data?.partyAccountBook;
 
     const sortedData = [
       ...((ledgerListData || ledgerTransactionResponse?.data?.records) ?? []),
     ];
+    
+
+    const getKey = (sortKey: string) => {
+      switch (sortKey) {
+        case 'date':
+          return 'transactionDate'
+        case 'credited':
+          return 'creditAmount'
+        case 'debited':
+          return 'balance'
+        case 'documentNumber':
+          return 'docNumber'
+        case 'division':
+          return 'divisionName'
+         case 'documentType':
+          return 'transactionType'
+         case 'referenceNumber':
+          return 'chequeNumber'
+         case 'clearingDate':
+          return 'clearingDate'
+         case 'clearingDoc':
+          return 'clearingDocNum'
+         case 'invoiceReference':
+           return 'invoiceRefNum'
+        default:
+          return ''
+      }
+    }
+
+
     const sortFunctions = {
       date: (a, b) =>
         new Date(b?.transactionDate)?.getTime() -
@@ -279,13 +309,22 @@ export const LedgerScreen: React.FC = () => {
         }),
     };
     if (sortBy) {
-      sortedData.sort(sortFunctions[sortBy]);
-      if (sortDirection === 'DESC') {
-        sortedData.reverse();
+      const sortedList = sortedData?.map((x) => x[getKey(sortBy)])
+      const allValuesSame = (arr) => sortedList.every(v => v === arr[0]);
+      console.log('allValuesSame', allValuesSame(sortedList), sortedList )
+      if (!allValuesSame(sortedList)){
+        sortedData.sort(sortFunctions[sortBy]);
+        if (sortDirection === 'DESC') {
+          sortedData.reverse();
+        }
       }
     }
     setFilteredLedgerData(sortedData);
-  }, [sortBy, sortDirection]);
+  }, [
+    sortBy,
+    sortDirection,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   const additionalColumns = Object.keys(ledgerColumnConfig)
     .filter((key) => ledgerColumnConfig[key].isAdditional)
