@@ -16,6 +16,7 @@ import {
   useLazyGetWorkspaceQuery,
   authenticate,
   useLazyGetInviteByIdQuery,
+  updateCustomerInviteDetails,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
@@ -53,7 +54,7 @@ export const OnboardingScreen: React.FC = () => {
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
   const [sendOtpEmailLogin, sendOtpEmailLoginResponse] = useSendOTPMutation();
   const [fetchInviteDetails, inviteDetailsResponse] =
-  useLazyGetInviteByIdQuery();
+    useLazyGetInviteByIdQuery();
   const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
     useLazyGetInviteGSTDetailsQuery();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
@@ -66,11 +67,11 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      
+
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
     } else {
       getWorkspaceByGST({
@@ -104,13 +105,12 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      
+
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
-
     } else if (inviteDetails?.buyer?.email?.length > 0) {
       // Email exists
       sendOtpEmail({
@@ -139,9 +139,7 @@ export const OnboardingScreen: React.FC = () => {
       // Verify existing mobile
       setLoadingMessage('Sending OTP to existing mobile number');
       setScreen('loading');
-      setLoginMobileNumber(
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
-      );
+      setLoginMobileNumber(getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone);
       sendOtpMobileLogin({
         authChannel: 'mobile',
         mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
@@ -167,7 +165,7 @@ export const OnboardingScreen: React.FC = () => {
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
     }
   };
@@ -182,7 +180,7 @@ export const OnboardingScreen: React.FC = () => {
       if (isAuthenticated) {
         dispatch(logOut());
       }
-      fetchInviteDetails({inviteId});
+      fetchInviteDetails({ inviteId });
       dispatch(updateIsInvite(!isEmpty(inviteId)));
     } else {
       navigate('/login');
@@ -192,8 +190,9 @@ export const OnboardingScreen: React.FC = () => {
   useEffect(() => {
     if (!inviteDetailsResponse?.isLoading && inviteDetailsResponse?.data) {
       setInviteDetails(inviteDetailsResponse?.data);
+      dispatch(updateCustomerInviteDetails(inviteDetailsResponse?.data));
     } else if (inviteDetailsResponse?.isError) {
-      dispatch(updateIsInvite(false));
+      dispatch(updateIsInvite(false)); 
       setScreen('error');
       setErrorMessage('Invite link expired!');
     }

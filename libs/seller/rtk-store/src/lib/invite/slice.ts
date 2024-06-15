@@ -70,7 +70,7 @@ export const inviteSlice = createSlice({
 
 export const inviteReducer = inviteSlice.reducer;
 
-export const { updateTeamInvites } = inviteSlice.actions;
+export const { updateTeamInvites, updateCustomerInviteDetails } = inviteSlice.actions;
 
 export const getInviteSliceState = (rootState: RootState): InviteState =>
   rootState[INVITE_FEATURE_KEY];
