@@ -306,6 +306,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
       updateSelectedCustomerDetails({
         id: '',
         name: '',
+        senderWorkspaceId: '',
       })
     );
   }, []);

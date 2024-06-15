@@ -116,6 +116,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         updateSelectedCustomerDetails({
           id: '',
           name: '',
+          senderWorkspaceId: '',
         })
       );
       navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST);

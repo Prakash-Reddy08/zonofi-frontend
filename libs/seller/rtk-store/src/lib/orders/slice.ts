@@ -35,6 +35,7 @@ interface OrderData {
   selectedCustomer: {
     id: string;
     name: string;
+    senderWorkspaceId: string;
   };
   defaultSelectOrderItems: boolean;
   cartSummary: cartSummary;
@@ -61,6 +62,7 @@ export const initialOrderState: OrderData = {
   selectedCustomer: {
     id: '',
     name: '',
+    senderWorkspaceId: '',
   },
   defaultSelectOrderItems: false,
   cartSummary: {
@@ -110,7 +112,11 @@ export const ordersSlice = createSlice({
     },
     updateSelectedCustomerDetails(
       state,
-      action: PayloadAction<{ id: string; name: string }>
+      action: PayloadAction<{
+        id: string;
+        name: string;
+        senderWorkspaceId: string;
+      }>
     ) {
       state.selectedCustomer = action.payload;
     },
@@ -345,18 +351,23 @@ export const ordersSlice = createSlice({
             promotionId: eventData?.promotionId,
             unitPrice: eventData?.orderLine?.unitPrice,
             discountedUnitPrice: eventData?.orderLine?.discountedUnitPrice,
-            linePriceWithTax: eventData?.orderLine?.linePriceWithTax?.toString(),
+            linePriceWithTax:
+              eventData?.orderLine?.linePriceWithTax?.toString(),
             linePrice: eventData?.orderLine?.linePrice?.toString(),
-            proratedLinePriceWithTax: eventData?.orderLine?.proratedLinePriceWithTax?.toString(),
-            proratedLinePrice: eventData?.orderLine?.proratedLinePrice?.toString(),
-            discountedLinePrice: eventData?.orderLine?.discountedLinePrice?.toString(),
-            discountedLinePriceWithTax: eventData?.orderLine?.discountedLinePriceWithTax?.toString(),
+            proratedLinePriceWithTax:
+              eventData?.orderLine?.proratedLinePriceWithTax?.toString(),
+            proratedLinePrice:
+              eventData?.orderLine?.proratedLinePrice?.toString(),
+            discountedLinePrice:
+              eventData?.orderLine?.discountedLinePrice?.toString(),
+            discountedLinePriceWithTax:
+              eventData?.orderLine?.discountedLinePriceWithTax?.toString(),
             CFAId: eventData?.orderLine?.CFAId,
             CFA: eventData?.orderLine?.CFA,
             orderId: eventData?.orderLine?.orderId,
             product: {
               name: '',
-              dtProductName:  eventData?.distributorProductName,
+              dtProductName: eventData?.distributorProductName,
               description: eventData?.distributorProductName,
               sku: eventData?.principalErpSku,
               MOQ: eventData?.moq,

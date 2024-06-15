@@ -114,7 +114,9 @@ export const OrdersCart: React.FC = () => {
     const customerId = getCustomerId();
     if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
-        workspaceId: selectedPrincipal.principalWorkspaceId || '',
+        workspaceId:
+          selectedPrincipal.principalWorkspaceId ||
+          selectedCustomer?.senderWorkspaceId,
         body: createFetchBody(customerId),
       });
     }
@@ -162,7 +164,6 @@ export const OrdersCart: React.FC = () => {
       poFile: PoFile,
       pofileLines: POLineData[]
     ) => {
-      console.log('line47', line);
       const renderFindProduct = () => (
         <FindAndMapProduct
           mappingData={{

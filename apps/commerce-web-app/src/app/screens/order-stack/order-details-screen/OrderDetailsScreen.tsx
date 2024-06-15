@@ -1110,6 +1110,7 @@ export const OrderDetailsScreen: React.FC = () => {
         updateSelectedCustomerDetails({
           id: response?.data?.customerId,
           name: response?.data?.distributorName,
+          senderWorkspaceId: '',
         })
       );
     }

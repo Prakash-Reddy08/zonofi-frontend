@@ -264,6 +264,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         updateSelectedCustomerDetails({
           id: '',
           name: '',
+          senderWorkspaceId: '',
         })
       );
     }
@@ -374,6 +375,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         updateSelectedCustomerDetails({
           id: '',
           name: '',
+          senderWorkspaceId: '',
         })
       );
       if (updateResponse?.data?.returnOrder?.status === 'APPROVED') {
@@ -719,6 +721,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateSelectedCustomerDetails({
         id: '',
         name: '',
+        senderWorkspaceId: '',
       })
     );
     if (

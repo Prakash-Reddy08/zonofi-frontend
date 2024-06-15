@@ -447,6 +447,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   updateSelectedCustomerDetails({
                     id: item.id,
                     name: item.name ?? '',
+                    senderWorkspaceId: item?.senderWorkspaceId,
                   })
                 );
                 dispatch(openCartModal());
@@ -496,6 +497,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 updateSelectedCustomerDetails({
                   id: item.id,
                   name: item.name ?? '',
+                  senderWorkspaceId: item?.senderWorkspaceId,
                 })
               );
               navigateFunctions.navigateToCustomersManualOrder();
@@ -514,6 +516,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 updateSelectedCustomerDetails({
                   id: item.id,
                   name: item.name ?? '',
+                  senderWorkspaceId: item?.senderWorkspaceId,
                 })
               );
               navigateFunctions.navigateToCustomersUploadOrder();
@@ -532,6 +535,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 updateSelectedCustomerDetails({
                   id: item.id,
                   name: item.name ?? '',
+                  senderWorkspaceId: item?.senderWorkspaceId,
                 })
               );
               setCreateReturnType && setCreateReturnType('manual');
@@ -551,6 +555,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 updateSelectedCustomerDetails({
                   id: item.id,
                   name: item.name ?? '',
+                  senderWorkspaceId: item?.senderWorkspaceId,
                 })
               );
               setCreateReturnType && setCreateReturnType('upload');
@@ -587,6 +592,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               updateSelectedCustomerDetails({
                 id: item.id,
                 name: item.name ?? '',
+                senderWorkspaceId: item?.senderWorkspaceId,
               })
             );
             if (isLedgerFlow) {
