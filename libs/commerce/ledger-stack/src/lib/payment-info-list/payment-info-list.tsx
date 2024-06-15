@@ -54,7 +54,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
         divisionName:
           item?.divisionName || item?.invoice?.divisionName ? (
             <TexWithTruncate
-              title={item?.divisionName || item?.invoice?.divisionName}
+              title={item?.divisionName || item?.invoice?.divisionName || ''}
               truncateValue={15}
             />
           ) : (

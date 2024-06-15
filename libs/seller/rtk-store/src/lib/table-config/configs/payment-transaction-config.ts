@@ -6,6 +6,7 @@ export const paymentTransactionConfig: Record<
 > = {
   billingDocumentNumber: {
     name: 'Billing Doc No',
+    sortField: 'billingDocNo',
     headerExtra: {
       type: 'info',
       details: 'Invoice/Debit Note',
@@ -13,7 +14,8 @@ export const paymentTransactionConfig: Record<
     },
   },
   divisionName: {
-   name: 'Division'
+   name: 'Division',
+   sortField: 'division',
   },
   invoiceDate: {
     name: 'Date',

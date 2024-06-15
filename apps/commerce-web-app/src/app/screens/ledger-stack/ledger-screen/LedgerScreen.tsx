@@ -108,7 +108,9 @@ export const LedgerScreen: React.FC = () => {
     Map<string, string>
   >(new Map());
   const [divisions, setDivisions] = useState<ListItem[]>([]);
-  const [selectedDivisionIds, setSelectedDivisionIds] = useState<string[]>(['all']);
+  const [selectedDivisionIds, setSelectedDivisionIds] = useState<string[]>([
+    'all',
+  ]);
   const [selectedDivisionName, setSelectedDivisionName] = useState<string>();
   const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
@@ -163,7 +165,7 @@ export const LedgerScreen: React.FC = () => {
         pageSize,
         pageNo,
         dateSelectionRange,
-        divisions
+        divisions,
       },
     });
   };
@@ -250,6 +252,31 @@ export const LedgerScreen: React.FC = () => {
       credited: (a, b) => b?.creditAmount - a?.creditAmount,
       debited: (a, b) => b?.debitAmount - a?.debitAmount,
       balance: (a, b) => b?.balance - a?.balance,
+      documentNumber: (a, b) =>
+        a?.docNumber?.localeCompare(b?.docNumber, undefined, { numeric: true }),
+      division: (a, b) =>
+        b?.divisionName?.localeCompare(a?.divisionName, undefined, {
+          numeric: false,
+        }),
+      documentType: (a, b) =>
+        b?.transactionType?.localeCompare(a?.transactionType, undefined, {
+          numeric: false,
+        }),
+      referenceNumber: (a, b) =>
+        b?.chequeNumber?.localeCompare(a?.chequeNumber, undefined, {
+          numeric: true,
+        }),
+      clearingDate: (a, b) =>
+        new Date(b?.clearingDate)?.getTime() -
+        new Date(a?.clearingDate)?.getTime(),
+      clearingDoc: (a, b) =>
+        b?.clearingDocNum?.localeCompare(a?.clearingDocNum, undefined, {
+          numeric: true,
+        }),
+      invoiceReference: (a, b) =>
+        b?.invoiceRefNum?.localeCompare(a?.invoiceRefNum, undefined, {
+          numeric: true,
+        }),
     };
     if (sortBy) {
       sortedData.sort(sortFunctions[sortBy]);
@@ -488,10 +515,7 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (
-    showCreditLimit &&
-    !selectedDivisionIds?.includes('all')
-  ) {
+  if (showCreditLimit && !selectedDivisionIds?.includes('all')) {
     cards = [
       {
         heading: 'Credit Limit',
@@ -578,7 +602,7 @@ export const LedgerScreen: React.FC = () => {
           }
         : payload;
     let payloadSummaryData =
-      showCreditLimit &&  !selectedDivisionIds?.includes('all')
+      showCreditLimit && !selectedDivisionIds?.includes('all')
         ? {
             ...summaryPayload,
             divisionIds: selectedDivisionIds ?? [],
@@ -731,7 +755,6 @@ export const LedgerScreen: React.FC = () => {
     return newLedgerConfig;
   };
 
-
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
       {isProdEnv ? (
@@ -864,7 +887,8 @@ export const LedgerScreen: React.FC = () => {
                   showSearchCard: showSearchCard,
                   handleKeyEnter: handleKeyEnter,
                   isLoading: searchResponse?.isLoading,
-                  placeholderText: 'Search by Document Number, Reference Number, Billing Doc No, Clearing Doc No',
+                  placeholderText:
+                    'Search by Document Number, Reference Number, Billing Doc No, Clearing Doc No',
                   onCancelSearch: () => {
                     setPageNo(1);
                   },

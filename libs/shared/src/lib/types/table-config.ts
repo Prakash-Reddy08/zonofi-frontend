@@ -789,6 +789,8 @@ export type LedgerColumnKey =
   | 'debited'
   | 'balance'
   | 'referenceNumber'
+  | 'clearingDocNumber'
+  | 'invoiceReference'
   | 'clearingDate'
   | 'action';
 

@@ -92,6 +92,8 @@ export interface PartyAccountBook {
   divisionName?: string;
   chequeNumber?: string;
   clearingDate?: string;
+  clearingDocNum?: string;
+  invoiceRefNum?: string;
 }
 
 export interface Ledger {

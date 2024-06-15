@@ -56,21 +56,19 @@ export const PaymentDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
-
-  const payload = {
-    paymentId: paymentId,
-    includeSettlement: true,
-    workspaceId:
-      selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
-    sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-  }
-    const payloadData =
-     !selectedDivisionIds?.includes('all')
-        ? {
-            ...payload,
-            divisionIds: selectedDivisionIds ?? [],
-          }
-        : payload;
+    const payload = {
+      paymentId: paymentId,
+      includeSettlement: true,
+      workspaceId:
+        selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+    };
+    const payloadData = !selectedDivisionIds?.includes('all')
+      ? {
+          ...payload,
+          divisionIds: selectedDivisionIds ?? [],
+        }
+      : payload;
     fetch(payloadData);
   }, [selectedDivisionIds]);
 
@@ -102,6 +100,22 @@ export const PaymentDetailsScreen: React.FC = () => {
         const pendingB = b.invoice?.invoiceAmount - b.invoice?.paidAmount;
         return pendingB - pendingA;
       },
+      billingDocNo: (a, b) =>
+        b?.invoice?.docNumber?.localeCompare(
+          a?.invoice?.docNumber,
+          undefined,
+          {
+            numeric: true,
+          }
+        ),
+      division: (a, b) =>
+        b?.divisionName?.localeCompare(
+          a?.divisionName,
+          undefined,
+          {
+            numeric: false,
+          }
+        ),
     };
 
     if (sortBy) {
@@ -142,7 +156,7 @@ export const PaymentDetailsScreen: React.FC = () => {
           paddingVertical: 5,
           marginTop: 10,
           marginHorizontal: 10,
-          paddingHorizontal: 10
+          paddingHorizontal: 10,
         }}
       >
         <SwitchTabs
