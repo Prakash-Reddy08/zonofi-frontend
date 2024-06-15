@@ -457,6 +457,7 @@ export const CfaOrderScreen: React.FC = () => {
     getFilters();
   }, [
     selectedTab,
+    location,
     selectedPrincipal.sellerId,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);

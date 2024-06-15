@@ -658,7 +658,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       );
     });
   };
-  console.log(storeFilterInputs, 'storeFilterInputs')
 
   const getListInputItem = () => {
     return (

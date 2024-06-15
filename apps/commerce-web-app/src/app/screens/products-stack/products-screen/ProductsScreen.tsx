@@ -332,6 +332,7 @@ export const ProductsScreen: React.FC = () => {
     sortDirection,
     selectedTab,
     searchKey,
+    location
   ]);
 
   useEffect(() => {

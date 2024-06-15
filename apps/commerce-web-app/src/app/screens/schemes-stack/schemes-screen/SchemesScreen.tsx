@@ -48,6 +48,7 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import { useLocation } from 'react-router-dom';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -73,7 +74,7 @@ export const SchemesScreen: React.FC = () => {
   const [schemesData, setSchemesData] = useState([]);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const userType = useGetLoggedInUserType();
-
+  const location = useLocation();
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
@@ -241,6 +242,7 @@ export const SchemesScreen: React.FC = () => {
       editIcon,
       tokenValue,
       searchTerm,
+      location
     ] // dependencies
   );
 

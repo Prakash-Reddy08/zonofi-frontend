@@ -334,6 +334,7 @@ export const OrderScreen: React.FC = () => {
     }
   }, [
     selectedTab,
+    location,
     selectedPrincipal.sellerId,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);

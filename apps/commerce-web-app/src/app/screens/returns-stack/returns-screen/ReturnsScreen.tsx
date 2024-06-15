@@ -397,6 +397,7 @@ export const ReturnsScreen: React.FC = () => {
     sortDirection,
     selectedTab,
     pageNo,
+    location,
     pageSize,
     Object.keys(appliedFilters)?.length && appliedFilters,
     searchTerm,
