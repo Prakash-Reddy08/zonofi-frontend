@@ -159,8 +159,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
-    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;;
+      CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -340,8 +340,7 @@ export const OrderDetailsScreen: React.FC = () => {
       field: 'checkboxNavigate',
       isCheckboxField: false,
     };
-  } 
-
+  }
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -514,6 +513,7 @@ export const OrderDetailsScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
+    location,
   ]);
 
   useEffect(() => {
@@ -547,7 +547,12 @@ export const OrderDetailsScreen: React.FC = () => {
         key: ListInputItemOptions.divisions,
       })
     );
-  }, [isEdit, editableData]);
+  }, [
+    isEdit,
+    editableData,
+    location,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   const onSubmitOrder = () => {
     submitOrder({
@@ -1394,7 +1399,7 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     return temp;
   }, [response, response?.data]);
-
+  console.log('listInputItems', listInputItems);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
