@@ -112,8 +112,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             {getFormattedAmount(ledger.balance)}
           </Text>
         ),
-        clearingDocNumber: ledger?.clearingDocNum,
-        invoiceReference: ledger?.invoiceRefNum,
+        clearingDocNumber: ledger?.clearingDocNum ?? '-',
+        invoiceReference: ledger?.invoiceRefNum ?? '=',
         action:
           (ledger.paymentId || ledger?.transactionType === 'CN') &&
           ledger?.transactionType !== 'DN' ? (
