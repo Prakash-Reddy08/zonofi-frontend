@@ -40,12 +40,12 @@ export const SearchView = <T,>({
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
 
-  const renderItem = React.useCallback(({ item, index }) => {
+  const renderItem = ({ item, index }) => {
     if (typeof item === 'string' && isSearchListHeaderPresent) {
       return searchListHeader(item, index);
     }
     return searchListElement(item, index);
-  }, []);
+  };
   return (
     <Animated.View
       entering={SlideInRight.duration(300)}

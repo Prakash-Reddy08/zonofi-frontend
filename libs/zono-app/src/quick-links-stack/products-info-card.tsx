@@ -8,19 +8,30 @@ import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { AddToCartVariant } from '../types';
+import { AddToCartVariant, OrderDataLine, ProductCardType } from '../types';
 import _ from 'lodash';
 import Divider from '../common/divider';
+import { AddToOrder } from '../chat-stack';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;
   index?: number;
+  type?: ProductCardType;
+  orderLine?: OrderDataLine;
+  onSave?: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete?: (item: OrderDataLine) => void;
+  onAddNewProduct?: (item: ProductVariants) => void;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onPress,
   index,
+  type = ProductCardType.PRODUCT,
+  orderLine,
+  onSave,
+  onDelete,
+  onAddNewProduct,
 }) => {
   return (
     <ThreeVerticalSectionsCard
@@ -156,7 +167,18 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 {getFormattedAmount((item.price ?? 0) / 100)}
               </Text>
             </View>
-            <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
+            {type === ProductCardType.PRODUCT && (
+              <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
+            )}
+            {type === ProductCardType.ORDER && (
+              <AddToOrder
+                data={orderLine}
+                product={item}
+                onSave={onSave}
+                onDelete={onDelete}
+                onAddNewProduct={onAddNewProduct}
+              />
+            )}
           </View>
         </>
       }
