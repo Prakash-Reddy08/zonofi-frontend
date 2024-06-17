@@ -15,10 +15,12 @@ import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
+  dispatch,
   getIsAuthenticated,
   getUserData,
   getWorkspace,
   store,
+  updateMemberInvite,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -92,10 +94,6 @@ export const MainAppNavigator = () => {
 export const SalesAppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
-      {/* <RootStack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_STACK}
-        component={PrincipalStack}
-      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
         component={SideDrawerStack}
@@ -162,31 +160,49 @@ export const RootNavigator = () => {
   }, [userId]);
 
   // const { onMessagingInitialNotification } = useNotificationServices();
+  function extractIdsFromUrl(url: string) {
+    let queryString = url.split('?')[1];
+    if (!queryString) {
+      return null;
+    }
+
+    let queryParams = {};
+    queryString.split('&').forEach((param) => {
+      let [key, value] = param.split('=');
+      queryParams[key] = decodeURIComponent(value);
+    });
+
+    let channelId = queryParams['channelId'];
+    let principalWorkspaceId = queryParams['principalWorkspaceId'];
+
+    // Return an object containing extracted ids
+    return {
+      channelId: channelId,
+      principalWorkspaceId: principalWorkspaceId,
+    };
+  }
 
   useEffect(() => {
-    // Get the deep link used to open the app
     const getUrl = async () => {
-      const initialUrl = await Linking.getInitialURL();
-      // Alert.alert('url: ', initialUrl);
+      try {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl && initialUrl.includes('channels')) {
+          console.log('initialUrl:-=-=->', initialUrl);
 
-      // if (initialUrl === null) {
-      //   return;
-      // }
+          let ids = extractIdsFromUrl(initialUrl);
+          console.log('ids:-=-=->', ids);
 
-      // if (initialUrl.includes('channels')) {
-      //   Alert.alert(initialUrl);
-      //   // @ts-ignore
-      //   navigationRef?.current?.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK);
-      //   navigationRef?.current?.navigate(
-      //     // @ts-ignore
-      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-      //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
-      //   );
-      // }
+          // Dispatch your action or handle the ids here
+          dispatch(updateMemberInvite(ids));
+        }
+      } catch (error) {
+        console.error('Error retrieving initial URL:-=-=->', error);
+      }
     };
 
     getUrl();
-  });
+  }, []);
+
   return (
     <NavigationContainer
       ref={navigationRef}
