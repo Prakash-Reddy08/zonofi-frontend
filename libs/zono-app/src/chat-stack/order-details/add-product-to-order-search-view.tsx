@@ -79,6 +79,11 @@ export const AddProductToOrderSearchView: React.FC<
     searchKey: searchKey,
   });
 
+  const searchedResponseItems = React.useMemo(() => {
+    return [...productsData];
+  }, [productsData, orderLines]);
+
+
   const renderItem = (item: ProductVariants) => {
     const foundOrderLine = orderLines.find(
       (line) => line?.productVariantId === item?.productVariantId
@@ -102,7 +107,7 @@ export const AddProductToOrderSearchView: React.FC<
   return (
     <SearchView<ProductVariants>
       recentSearchType={RecentSearchTypes.PRODUCTS}
-      searchedResponseItems={productsData}
+      searchedResponseItems={searchedResponseItems}
       isLoading={FetchProductsResponse?.isLoading}
       recordsFound={totalProducts}
       searchListElement={renderItem}

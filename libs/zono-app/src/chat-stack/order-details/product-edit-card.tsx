@@ -65,9 +65,9 @@ export const ProductEditCard: React.FC<Props> = ({
       style={[
         globalStyles.borderRd8,
         globalStyles.mH12,
-        globalStyles.pV12,
+        globalStyles.pV4,
         globalStyles.pH12,
-        globalStyles.mV6,
+        globalStyles.mV4,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >

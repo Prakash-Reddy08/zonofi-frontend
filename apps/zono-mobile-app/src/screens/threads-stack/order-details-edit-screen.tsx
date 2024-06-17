@@ -436,7 +436,6 @@ export const OrderDetailsEditScreen: React.FC<
                 />
               );
             }}
-            ItemSeparatorComponent={() => <View style={globalStyles.mT12} />}
           />
         </View>
       </KeyboardAwareScrollView>

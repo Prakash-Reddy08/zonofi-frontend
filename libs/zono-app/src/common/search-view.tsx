@@ -41,6 +41,7 @@ export const SearchView = <T,>({
   const recentSearches = useAppSelector(getRecentSearches);
 
   const renderItem = ({ item, index }) => {
+    console.log('item =>> ', item);
     if (typeof item === 'string' && isSearchListHeaderPresent) {
       return searchListHeader(item, index);
     }
