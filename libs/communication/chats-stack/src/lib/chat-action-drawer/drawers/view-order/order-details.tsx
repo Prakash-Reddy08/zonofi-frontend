@@ -236,11 +236,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         data={filteredData || []}
         setData={setFilteredData}
         onReplace={(val: string, poFileLineId: string) => {
-          setSearchKey(val);
+          // setSearchKey(val);
           setSearchActive(true);
           searchInputRef?.current?.focus();
           setSelectedPoLineId(poFileLineId);
-          onSearchHandler(val);
+          // onSearchHandler(val);
         }}
         onSave={onSave}
         editLineId={editLineId}
@@ -289,6 +289,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   }, [allowEdit, data, searchKey]);
 
   const tabs = isPO ? ['products', 'orderData'] : ['products'];
+  
 
   useEffect(() => {
     if (fetchProductsResponse?.isSuccess) {
@@ -369,7 +370,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             <div className="search_bar">
               <COMMS_SVGS.Search className="icon" />
               {selectedPoLineId ? (
-                <div className="search-replace-text-container">
+                <div className="search-replace-text-container" style={{width: 73}}>
                   <span
                     className="search-replace-text"
                     style={theme.fontConfig.regular}

@@ -430,6 +430,12 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
+      )}
+      {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD].map((path) => ({
           path,
           element: permissionWrapper([], BulkUploadScreen),
@@ -451,10 +457,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper(
-            [],
-            PriceListUpload
-          ),
+          element: permissionWrapper([], PriceListUpload),
         }))
       )}
       {useRoutes(

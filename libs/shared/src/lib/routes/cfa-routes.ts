@@ -47,7 +47,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   HEAD_DIVISIONS_BULK_FILE_UPLOAD: '/admin/head/divisions/bulk/upload',
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
   CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
-
+  LEDGER_BULK_FILE_UPLOAD: '/admin/ledger/bulk/upload',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {

@@ -29,31 +29,23 @@ import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import moment from 'moment';
 
 export const UploadedBulkFileView: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
-  const [updateNotifications] = useUpdateNotificationsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const userType = useGetLoggedInUserType();
 
   const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
-  const [endRecord, setEndRecord] = useState(0);
+
   const [pageSize, setPageSize] = useState(20);
 
   const [searchParams] = useSearchParams();
   const id = searchParams.get('id');
   const entity = searchParams.get('entity');
   const fileName = searchParams.get('fileName');
-  const status = searchParams.get('status');
 
   const [formattedData, setFormattedData] = useState([]);
 
@@ -84,6 +76,8 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkProductUpload';
       case 'CUSTOMER_MASTER':
         return 'bulkCustomerUpload';
+      case 'LEDGER_DETAILS':
+        return 'bulkLedgerUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -116,6 +110,45 @@ export const UploadedBulkFileView: React.FC = () => {
           return {
             headDivisionName: i?.name ?? '',
             headDivisionCode: i?.code ?? '',
+          };
+        });
+      case 'LEDGER_DETAILS':
+        return data?.map((item) => {
+          return {
+            customerCode: item?.customerCode ? item?.customerCode : '',
+            customerFirmName: item?.customerFirmName
+              ? item?.customerFirmName
+              : '',
+            transactionType: item?.transactionType ? item?.transactionType : '',
+            docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+              ? item?.docNumberAmountClearedList?.[0]?.docNumber
+              : '',
+            transactionAmount: item?.transactionAmount
+              ? item?.transactionAmount
+              : '',
+            narration: item?.narration ? item?.narration : '',
+            transactionReferenceCode: item?.transactionReferenceCode
+              ? item?.transactionReferenceCode
+              : '',
+            invoiceReferenceNumber: item?.invoiceReferenceNumber
+              ? item?.invoiceReferenceNumber
+              : '',
+            clearingDocNumber: item?.clearingDocNumber
+              ? item?.clearingDocNumber
+              : '',
+            clearingDate: item?.clearingDate
+              ? moment(item?.clearingDate).format('YYYY-MM-DD')
+              : '',
+            chequeReferenceNumber: item?.chequeReferenceNumber
+              ? item?.chequeReferenceNumber
+              : '',
+            amountCleared: item?.docNumberAmountClearedList?.[0]?.amountCleared
+              ? item?.docNumberAmountClearedList?.[0]?.amountCleared
+              : '',
+            dueDate: item?.dueDate
+              ? moment(item?.dueDate).format('YYYY-MM-DD')
+              : '',
+            rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
           };
         });
       case 'PRODUCT_MASTER':
@@ -250,7 +283,11 @@ export const UploadedBulkFileView: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      let data = fileDataResponse?.data?.records ?? [];
+      let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+        ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+        : fileDataResponse?.data?.records
+        ? fileDataResponse?.data?.records
+        : [];
       if (fileDataResponse?.data?.records[0]?.customerDetails) {
         data = fileDataResponse?.data?.records?.map((i) => {
           const newObj = {
@@ -498,7 +535,6 @@ export const UploadedBulkFileView: React.FC = () => {
         quantity: item?.productVariants?.[0]?.quantity,
         packSize: item?.productVariants?.[0]?.packSize,
         quantityMultiplier: item?.productVariants?.[0]?.qtyMultiplier,
-
         currentStock: item?.productVariants?.[0]?.stock,
         cfaInventory: item?.productVariants?.[0]?.cfaInventory ?? '-',
         sales: item?.productVariants?.[0]?.sales,
@@ -521,7 +557,7 @@ export const UploadedBulkFileView: React.FC = () => {
         headDivisioncode: item?.code,
         firmName: item?.companyName,
         customerName: item?.name,
-        customerCode: item?.distributorCode,
+        customerCode: item?.distributorCode | item?.customerCode,
         gstNumber: item?.gstin,
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
@@ -542,6 +578,37 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
         cfaCodes: cfaCodes,
+        customerFirmName: item?.customerFirmName ? item?.customerFirmName : '',
+        transactionType: item?.transactionType ? item?.transactionType : '',
+        docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+          ? item?.docNumberAmountClearedList?.[0]?.docNumber
+          : '',
+        transactionAmount: item?.transactionAmount
+          ? item?.transactionAmount
+          : '',
+        narration: item?.narration ? item?.narration : '',
+        transactionReferenceCode: item?.transactionReferenceCode
+          ? item?.transactionReferenceCode
+          : '',
+        invoiceReferenceNumber: item?.invoiceReferenceNumber
+          ? item?.invoiceReferenceNumber
+          : '',
+        clearingDocNumber: item?.clearingDocNumber
+          ? item?.clearingDocNumber
+          : '',
+        clearingDate: item?.clearingDate
+          ? moment(item?.clearingDate).format('YYYY-MM-DD')
+          : '',
+        chequeReferenceNumber: item?.chequeReferenceNumber
+          ? item?.chequeReferenceNumber
+          : '',
+        amountCleared: item?.docNumberAmountClearedList?.[0]?.amountCleared
+          ? item?.docNumberAmountClearedList?.[0]?.amountCleared
+          : '',
+        dueDate: item?.dueDate
+          ? moment(item?.dueDate).format('YYYY-MM-DD')
+          : '',
+        rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
         reason:
           item?.status === 'FAILED' ? (
             <View

@@ -28,7 +28,6 @@ import {
   CommonThreadsResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
-import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -45,14 +44,6 @@ export const communicationApi = Api.injectEndpoints({
               ...request,
               random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
-            })
-          );
-          dispatch(
-            showToast({
-              message: `${request.numOfMember} members added to thread`,
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
             })
           );
         });
@@ -74,19 +65,6 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.members && request?.members.length > 0) {
-            dispatch(
-              showToast({
-                message:
-                  request?.members[0]?.role === 'admin'
-                    ? `${request?.employeeName} is admin now.`
-                    : `${request?.employeeName} is removed as admin.`,
-                type: ErrorVariants.SUCCESS,
-                canDisplay: true,
-                responseStatus: 'Success',
-              })
-            );
-          }
         });
       },
     }),
@@ -103,14 +81,6 @@ export const communicationApi = Api.injectEndpoints({
               ...request,
               random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
-            })
-          );
-          dispatch(
-            showToast({
-              message: `User is removed from the thread.`,
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
             })
           );
         });

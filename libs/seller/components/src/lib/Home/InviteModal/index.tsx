@@ -1,7 +1,9 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import {
+  getUserData,
   getWorkspaceId,
+  store,
   useAcceptPrincipalInviteMutation,
   useAcceptTeamInviteMutation,
   useAppSelector,
@@ -30,7 +32,7 @@ const InviteModal: React.FC<InviteModalProps> = ({
   const [fetchReceivedTeamInvites] = useLazyGetTeamInviteQuery();
   const [acceptTeamInvite] = useAcceptTeamInviteMutation();
   const [acceptPrincipalTeamInvite] = useAcceptPrincipalInviteMutation();
-
+  const user = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const onAcceptInvite = async () => {
@@ -41,6 +43,7 @@ const InviteModal: React.FC<InviteModalProps> = ({
           : await acceptPrincipalTeamInvite({
               inviteId: inviteId,
               workspaceId: workspaceId,
+              phoneNumber: user?.mobile,
             }).unwrap();
 
       if (response.success) {

@@ -34,9 +34,11 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
         (filterState.listInputItem as ListInputItem) || {}
       )?.reduce?.((acc, listItems: InputItem[]) => {
         if (listItems) {
-          acc +=
-            listItems?.filter?.((listItem: InputItem) => listItem?.selected)
+          const selectedCount =
+            listItems?.filter((listItem: InputItem) => listItem?.selected)
               .length || 0;
+
+          acc += selectedCount;
         }
         return acc;
       }, 0) || 0;

@@ -527,6 +527,23 @@ export type BulkCfaCoulmnkey =
   | 'city'
   | 'actions';
 
+export type BulkLedgerCoulmnkey =
+  | 'customerCode'
+  | 'customerFirmName'
+  | 'transactionType'
+  | 'docNumber'
+  | 'transactionAmount'
+  | 'narration'
+  | 'transactionReferenceCode'
+  | 'invoiceReferenceNumber'
+  | 'clearingDocNumber'
+  | 'clearingDate'
+  | 'chequeReferenceNumber'
+  | 'amountCleared'
+  | 'dueDate'
+  | 'erpOrderNumber'
+  | 'actions';
+
 export type BulkDivisionColumnkey =
   | 'divisionName'
   | 'divisionCode'
@@ -982,6 +999,7 @@ export type TableKey =
   | 'headDivisions'
   | 'listCfaConfig'
   | 'bulkCfaUpload'
+  | 'bulkLedgerUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'

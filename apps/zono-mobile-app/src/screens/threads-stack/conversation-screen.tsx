@@ -40,11 +40,21 @@ export const ConversationScreen: React.FC = () => {
     channelName,
     customers = [],
     teamMembers = [],
+    companyTeamMembers = [],
     id: channelId,
     type,
     isActive,
   } = channel || {};
-  const subHeaderText = `${customers.length + teamMembers.length} Members`;
+
+  const allTeamMembers = customers?.flatMap((customer) => customer?.team);
+
+  const subHeaderText = `${
+    customers.length +
+    allTeamMembers.length +
+    teamMembers.length +
+    companyTeamMembers.length
+  } Members`;
+
   const navigation = useNavigation();
   const onGoBack = () => {
     dispatch(updateCurrentChannel(''));
@@ -76,6 +86,7 @@ export const ConversationScreen: React.FC = () => {
           onGoBack={onGoBack}
           showInfoIcon={true}
           onClikInfoIcon={() =>
+            //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
           }
         />

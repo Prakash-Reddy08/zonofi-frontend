@@ -13,3 +13,4 @@ export * from './thread-details-modal-group';
 export * from './member-bottom-modal';
 export * from './media-list';
 export * from './channel-info'
+export * from './show-message-counter'

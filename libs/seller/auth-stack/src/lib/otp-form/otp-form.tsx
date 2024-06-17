@@ -326,33 +326,40 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
+        if (
+          fromURL &&
+          fromURL !== '/' &&
+          verifyUserResponse.data &&
+          !['support', 'admin'].includes(verifyUserResponse.data.role)
+        ) {
+          console.log('here');
+          navigateFunction(fromURL);
+        } else {
+          console.log('number: ', value);
+          if (TourEnabledLogins.includes(value)) {
+            console.log('run tour');
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
+              state: { runTour: true },
+            });
+          } else {
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path);
+          }
+        }
       } else {
         getInvites();
       }
     }
   }, [workspacesResponse]);
 
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      verifyUserResponse.data &&
-      !['support', 'admin'].includes(verifyUserResponse.data.role)
-    ) {
-      if (fromURL) {
-        navigateFunction(fromURL);
-      } else {
-        console.log('number: ', value);
-        if (TourEnabledLogins.includes(value)) {
-          console.log('run tour');
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
-            state: { runTour: true },
-          });
-        } else {
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
-        }
-      }
-    }
-  }, [isAuthenticated, verifyUserResponse]);
+  // useEffect(() => {
+  //   if (
+  //     isAuthenticated &&
+  //     verifyUserResponse.data &&
+  //     !['support', 'admin'].includes(verifyUserResponse.data.role)
+  //   ) {
+
+  //   }
+  // }, [isAuthenticated, verifyUserResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
@@ -445,7 +452,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const renderer = ({ hours, minutes, seconds, completed }) => {
     if (completed || locked || resendCodeEnabled) {
       // Render a complete state
-      return <>0:0</>;
+      return <>00:00</>;
     } else {
       // Render a countdown
       return (

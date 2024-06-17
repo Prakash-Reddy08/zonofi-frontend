@@ -187,6 +187,7 @@ export const NewProductCard: React.FC<Props> = ({
         </View>
       </View>
       <TouchableOpacity
+        activeOpacity={0.7}
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.borderRd16,

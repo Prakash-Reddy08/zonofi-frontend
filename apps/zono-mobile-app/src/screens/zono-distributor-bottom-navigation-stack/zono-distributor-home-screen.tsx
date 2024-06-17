@@ -173,7 +173,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
       >
         {isShowCampaign && (
-          <View style={[globalStyles.flex1]}>
+          <View style={[globalStyles.flex1, globalStyles.mT14]}>
             <HomeCarousal
               dataItem={
                 campaignsRes.isError || campaignsRes.isFetching
@@ -202,6 +202,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                 globalStyles.ttHovesBold10,
                 globalStyles.lineHeight18,
                 globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mB14,
                 {
                   color: colors['lightTheme'].primaryTextBlack,
                 },
@@ -211,7 +212,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             </Text>
             <ScrollView
               horizontal
-              style={[globalStyles.p16]}
+              style={[globalStyles.pH16]}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >
