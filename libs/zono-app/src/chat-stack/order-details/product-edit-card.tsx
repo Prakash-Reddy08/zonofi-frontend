@@ -12,6 +12,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderDataLine } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { SVGS } from '../../assets';
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface Props {
   data: OrderDataLine;
@@ -103,6 +104,9 @@ export const ProductEditCard: React.FC<Props> = ({
                   </TouchableOpacity>
                 )}
               </View>
+              {data.productVariantId && data?.lineDiscount?.discount && (
+                <DiscountDetails data={data} />
+              )}
               {Boolean(data.uploadedProductName) && (
                 <Text
                   style={[
@@ -238,5 +242,40 @@ export const ProductEditCard: React.FC<Props> = ({
         }
       />
     </View>
+  );
+};
+
+interface DiscountDetailsProps {
+  data: OrderDataLine;
+}
+
+const DiscountDetails: React.FC<DiscountDetailsProps> = ({ data }) => {
+  const isPercentDiscount = data.lineDiscount.discountType === 'percent';
+  return (
+    <Text
+      style={[
+        globalStyles.ttHovesMedium14,
+        { color: colors['lightTheme'].limeGreen },
+      ]}
+    >
+      <Text>{`${!isPercentDiscount ? '₹' : ''} ${
+        Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
+      }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+      {isPercentDiscount && (
+        <Text>
+          <Text style={{ color: colors['lightTheme'].textSecondary }}>
+            {' worth '}
+          </Text>
+          <Text>
+            {getCalculatedAmount(
+              String(
+                ((data.price * data.newQty) / 100) *
+                  Number(data.lineDiscount.discount)
+              )
+            )}
+          </Text>
+        </Text>
+      )}
+    </Text>
   );
 };

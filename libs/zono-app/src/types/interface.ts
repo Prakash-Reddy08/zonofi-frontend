@@ -5,6 +5,7 @@ import {
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  LineDiscount,
   POLineData,
   Principal,
 } from '@zonofi/seller-rtk-store';
@@ -244,6 +245,7 @@ export interface OrderDataLine {
   promotionIds: string[];
   discountType?: DiscountType;
   discount?: number;
+  lineDiscount?: LineDiscount;
 }
 
 export type DiscountType = 'percent' | 'direct';
