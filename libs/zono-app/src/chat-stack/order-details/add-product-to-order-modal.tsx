@@ -44,14 +44,12 @@ export const AddProductToOrderModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
         snapPoints={snapPoints}
-        enablePanDownToClose={false}
-        handleComponent={null}
-        topInset={statusBarHeight}
-        activeOffsetY={[-300, 300]}
+        index={0}
         hasBlur={false}
-        containerStyle={globalStyles.blurBackgroundStyle}
+        topInset={statusBarHeight}
+        enablePanDownToClose={false}
+        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <View
           style={[
