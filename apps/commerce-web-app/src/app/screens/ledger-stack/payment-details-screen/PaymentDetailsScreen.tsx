@@ -142,14 +142,15 @@ export const PaymentDetailsScreen: React.FC = () => {
             const val = x?.invoice?.invoiceAmount - x?.invoice?.paidAmount;
             return val;
           } else {
-            return x[keys[0]][keys[1]];
+            return x[keys[0]][keys[1]] ?? '';
           }
         } else {
-          return x[keys[0]];
+          return x[keys[0]] ?? '';
         }
       });
 
       const allValuesSame = (arr) => sortedList.every((v) => v === arr[0]);
+      console.log('sorted List', sortedList, allValuesSame(sortedList))
       if (!allValuesSame(sortedList)) {
         sortedData.sort(sortFunctions[sortBy]);
         if (sortDirection === 'DESC') {

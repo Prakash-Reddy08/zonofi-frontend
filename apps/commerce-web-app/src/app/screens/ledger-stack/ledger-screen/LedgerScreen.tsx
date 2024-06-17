@@ -311,7 +311,7 @@ export const LedgerScreen: React.FC = () => {
         }),
     };
     if (sortBy) {
-      const sortedList = sortedData?.map((x) => x[getKey(sortBy)])
+      const sortedList = sortedData?.map((x) => x[getKey(sortBy)] ?? '')
       const allValuesSame = (arr) => sortedList.every(v => v === arr[0]);
       if (!allValuesSame(sortedList)){
         sortedData.sort(sortFunctions[sortBy]);
