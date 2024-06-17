@@ -92,6 +92,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               { color: colors['lightTheme'].black },
             ]}
             onChangeText={onChangeTextHandler}
+            autoFocus={true}
           />
           {crossIcon && value && (
             <TouchableOpacity

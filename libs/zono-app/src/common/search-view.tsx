@@ -113,6 +113,7 @@ export const SearchView = <T,>({
             renderItem={({ item, index }) => (
               <RecentSearchItem item={item} index={index} />
             )}
+            keyboardShouldPersistTaps={'handled'}
             style={{ overflow: 'visible' }}
             contentContainerStyle={{ paddingHorizontal: 12 }}
           />
@@ -134,6 +135,7 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
+            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={<SearchEmptyView />}
             style={{ overflow: 'visible' }}
             contentContainerStyle={{ paddingHorizontal: 12 }}
