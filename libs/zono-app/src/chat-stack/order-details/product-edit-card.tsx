@@ -92,7 +92,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     ? startCase(camelCase(data.title))
                     : 'Unmapped'}
                 </Text>
-                {!data.productVariantId && (
+                {!data.productVariantId && isEditable && (
                   <TouchableOpacity
                     style={globalStyles.mT4}
                     onPress={() => {

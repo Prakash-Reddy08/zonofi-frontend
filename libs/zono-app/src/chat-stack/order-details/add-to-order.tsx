@@ -11,7 +11,7 @@ interface Props {
   data: OrderDataLine;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
-  onAddNewProduct: (product: ProductVariants) => void;
+  onAddNewProduct?: (product: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
   product?: ProductVariants;
   isLoading?: boolean;
@@ -115,7 +115,7 @@ export const AddToOrder: React.FC<Props> = ({
           if (isRemap) {
             onRemapProduct?.(product);
           } else {
-            onAddNewProduct(product);
+            onAddNewProduct?.(product);
           }
         }
       }}
