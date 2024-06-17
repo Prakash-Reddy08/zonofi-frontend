@@ -11,8 +11,9 @@ import {
   useAppSelector,
   useCreateWorkspaceMutation,
   useLazyGetWorkspaceQuery,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { Button, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
@@ -27,6 +28,10 @@ export const PrincipalInviteScreen: React.FC = () => {
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+
+  const [getUserPermissions, getUserPermissionsResponse] =
+    useLazyGetUserPermissionsQuery();
+
   const user = useAppSelector(getUserData);
 
   useEffect(() => {
@@ -77,8 +82,10 @@ export const PrincipalInviteScreen: React.FC = () => {
   useEffect(() => {
     if (acceptPrincipalInviteResponse?.isSuccess) {
       if (acceptPrincipalInviteResponse?.data?.success) {
-        fetchWorkspaces().then(() => {
-          dispatch(authenticate());
+        getUserPermissions()?.then((res) => {
+          fetchWorkspaces().then(() => {
+            dispatch(authenticate());
+          });
         });
       }
     }
@@ -115,7 +122,7 @@ export const PrincipalInviteScreen: React.FC = () => {
         <View style={styles.logos}>
           <Image
             source={{
-              uri: Z_SVGS.ZonoLogo,
+              uri: SHARED_SVGS.ZotokCircle,
             }}
             style={{
               borderColor: colors.chineseWhite.opacity40,

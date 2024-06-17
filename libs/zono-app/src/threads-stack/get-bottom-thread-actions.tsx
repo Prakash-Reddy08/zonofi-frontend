@@ -21,7 +21,7 @@ interface CreateBottomThreadOptionsParams {
   memberSelected: any;
   customerSelected: any;
   isLoading: boolean;
-  infoLoader:boolean,
+  infoLoader: boolean;
   setModalNum: (modalNum: number) => void;
   ChangeMemberRole: (role: string) => void;
   handleViewInfo: () => void;
@@ -94,7 +94,8 @@ export const createBottomThreadOptions = ({
     type === ChannelTypeEnum.CUSTOMERTHREAD &&
     (channelRole === AdminType.ADMIN ||
       channelRole === AdminType.CUSTOMERADMIN) &&
-    hasValue(memberSelected)
+    hasValue(memberSelected) &&
+    hasValue(memberSelected?.role)
   ) {
     addAction(
       isRoleAdmin ? <SVGS.RemoveAsAdmin /> : <SVGS.MakeAsAdmin />,
@@ -118,7 +119,8 @@ export const createBottomThreadOptions = ({
   if (
     (type === ChannelTypeEnum.ISSUETHREAD ||
       type === ChannelTypeEnum.GROUPTHREAD) &&
-    hasValue(memberSelected)
+    hasValue(memberSelected) &&
+    hasValue(memberSelected?.role)
   ) {
     addAction(
       isRoleAdmin ? <SVGS.RemoveAsAdmin /> : <SVGS.MakeAsAdmin />,

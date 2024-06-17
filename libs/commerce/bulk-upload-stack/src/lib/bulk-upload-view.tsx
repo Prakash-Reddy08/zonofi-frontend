@@ -39,7 +39,8 @@ export interface UploadCustomerScreenProps {
     | 'Head Divisions'
     | 'Customers'
     | 'Products'
-    | 'Schemes';
+    | 'Schemes'
+    | 'Ledger';
   setFileName: (str: any) => void;
 }
 
@@ -71,6 +72,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
         return 'bulkHeadDivisionUpload';
       case 'Products':
         return 'bulkProductUpload';
+      case 'Ledger':
+        return 'bulkLedgerUpload';
       default:
         return 'bulkCustomerUpload';
     }
@@ -116,6 +119,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_CUSTOMERS') || '';
   const product_sample_file_url =
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_PRODUCTS') || '';
+  const ledger_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_LEDGER') || '';
 
   const downloadSampleCsv = () => {
     if (screen === 'Cfas') {
@@ -128,6 +133,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       Linking.openURL(customer_sample_file_url);
     } else if (screen === 'Products') {
       Linking.openURL(product_sample_file_url);
+    } else if (screen === 'Ledger') {
+      Linking.openURL(ledger_sample_file_url);
     }
   };
 
@@ -170,7 +177,6 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const fileKeys = data?.length > 0 ? Object?.keys(data?.[0]) : [];
       const configKeys =
         selectedConfig && Object.keys(selectedConfig).slice(0, -1);
-
       validCsvHeaders = configKeys?.every((i) => fileKeys?.includes(i));
       if (!validCsvHeaders) {
         setFileUploaded(true);
@@ -197,6 +203,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       } else if (screen === 'Divisions') {
         reformed = data;
       } else if (screen === 'Cfas') {
+        reformed = data;
+      } else if (screen === 'Ledger') {
         reformed = data;
       }
       setFileData(reformed);

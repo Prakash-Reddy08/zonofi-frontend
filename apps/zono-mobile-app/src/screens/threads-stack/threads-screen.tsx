@@ -49,6 +49,7 @@ export const ThreadsScreen: React.FC<
   const pubnub = usePubNub();
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const [selectedTab, setSelectedTab] = React.useState(0);
+  //@ts-ignore
   const pagerViewRef = React.useRef<PagerView>();
   const showFeedsModal = React.useCallback(() => {
     ref.current?.onShowFeedsModal();
@@ -81,6 +82,7 @@ export const ThreadsScreen: React.FC<
   };
 
   const handleSearchModalPress = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
@@ -136,17 +138,21 @@ export const ThreadsScreen: React.FC<
         ];
       const transactionTagFilter = appliedFilters?.listInputItem?.[
         ListInputItemOptions.threadTransactionTags
-      ].find((f) => f.selected).id;
+      ].find((f) => f?.selected)?.id;
+
       const principals =
         getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
         [];
+
       const selectedCustomers = appliedFilters?.searchListInputItem?.[
         ListInputItemOptions.customers
-      ]?.listInputItem?.filter((x) => x.selected);
+      ]?.listInputItem?.filter((x) => x?.selected);
+
       const customers = selectedCustomers?.map((x) => x.id);
       const customersNames = selectedCustomers?.map((x) =>
         x?.value?.toLowerCase()
       );
+
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
       const tag =
         transactionTagFilter === 'order'
@@ -404,9 +410,7 @@ const TabView: React.FC<TabViewProps> = ({
           >
             {headerText}
           </Text>
-          {unreadCount > 0 && (
-            <MessageCounter number={unreadCount}  />
-          )}
+          {unreadCount > 0 && <MessageCounter number={unreadCount} />}
         </View>
       ))}
     </View>

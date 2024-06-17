@@ -437,7 +437,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           backgroundColor: '#FFFFFF',
         }}
       >
-        {workspaceId}
         <CustomHeader
           left={['heading', 'other']}
           right={['search', 'filter']}
