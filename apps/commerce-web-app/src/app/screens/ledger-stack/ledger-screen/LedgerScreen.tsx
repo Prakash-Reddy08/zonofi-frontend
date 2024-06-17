@@ -254,7 +254,9 @@ export const LedgerScreen: React.FC = () => {
         case 'credited':
           return 'creditAmount'
         case 'debited':
-          return 'balance'
+          return 'debitAmount'
+        case 'balance':
+          return 'balance'  
         case 'documentNumber':
           return 'docNumber'
         case 'division':

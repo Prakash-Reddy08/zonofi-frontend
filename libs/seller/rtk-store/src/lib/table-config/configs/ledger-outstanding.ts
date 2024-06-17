@@ -3,6 +3,7 @@ import { ColumnConfig, LedgerOutstandingKey } from '@zonofi/shared';
 export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig> = {
   documentNumber: {
     name: 'Document Number',
+    sortField: 'documentNumber',
     headerExtra: {
       type: 'info',
       details: 'Ledger transaction Number',
@@ -15,6 +16,7 @@ export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig>
   },
   division: {
     name: 'Division',
+    sortField: 'division',
     headerExtra: {
       type: 'info',
       details: '',
@@ -23,6 +25,7 @@ export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig>
   },
   documentType: {
     name: 'Document Type',
+    sortField: 'documentType',
     headerExtra: {
       type: 'info',
       details: 'Ledger transaction Type',
@@ -50,9 +53,19 @@ export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig>
     sortField: 'balance',
   },
   referenceNumber: {
-    name: 'Reference Number'
+    name: 'Reference Number',
+    sortField: 'referenceNumber',
   },
   clearingDate: {
-    name: 'Clearing Date'
+    name: 'Clearing Date',
+    sortField: 'clearingDate',
+  },
+  clearingDocNumber: {
+    name: 'Clearing Doc',
+    sortField: 'clearingDoc',
+  },
+  invoiceReference: {
+    name: 'Invoice Reference',
+    sortField: 'invoiceReference',
   },
 };

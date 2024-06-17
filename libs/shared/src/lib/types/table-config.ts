@@ -802,7 +802,10 @@ export type LedgerOutstandingKey =
   | 'credited'
   | 'referenceNumber'
   | 'clearingDate'
-  | 'balance';
+  | 'balance'
+  | 'clearingDocNumber'
+  | 'invoiceReference'
+  ;
 
 export type CustomerInvoiceColumnKey =
   | 'invoiceNumber'
