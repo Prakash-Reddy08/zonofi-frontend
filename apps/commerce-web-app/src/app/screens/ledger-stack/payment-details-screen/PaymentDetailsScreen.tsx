@@ -28,9 +28,15 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SwitchTabs } from '@zonofi/seller-design-system';
 
+interface Division {
+  name: string;
+  id: string;
+}
+
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
+  const [divisions, setDivisions] = useState<Division[]>([])
   const [selectedTab, setSelectedTab] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,6 +81,15 @@ export const PaymentDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       setFilteredTransactionData(response?.data?.paymentInvoiceMap ?? []);
+      const divisionData = response?.data?.paymentInvoiceMap?.filter((x) => !_.isUndefined(x?.invoice?.divisionName) && !_.isNull(x?.invoice?.divisionId))?.map((y) => ({
+        name: y?.invoice?.divisionName,
+        id: y?.invoice?.divisionId,
+      }))
+
+      if (divisionData?.length > 0) {
+        divisionData?.unshift({ id: 'all', name: 'All Divisions' });
+      }
+      setDivisions(divisionData)
     }
   }, [response]);
 
@@ -150,7 +165,6 @@ export const PaymentDetailsScreen: React.FC = () => {
       });
 
       const allValuesSame = (arr) => sortedList.every((v) => v === arr[0]);
-      console.log('sorted List', sortedList, allValuesSame(sortedList))
       if (!allValuesSame(sortedList)) {
         sortedData.sort(sortFunctions[sortBy]);
         if (sortDirection === 'DESC') {
@@ -218,12 +232,12 @@ export const PaymentDetailsScreen: React.FC = () => {
               }
 
               setSelectedDivisionName(
-                location.state?.divisions?.find(
+                divisions?.find(
                   (x: { id: string }) => x?.id === id
                 ).name
               );
             },
-            listItems: location.state?.divisions,
+            listItems: divisions,
           }}
         />
       </View>

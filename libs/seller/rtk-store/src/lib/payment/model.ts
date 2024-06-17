@@ -298,6 +298,7 @@ export interface InvoiceMap {
   inviteId: string;
   linkedWorkspacesId: string;
   divisionName?: string;
+  divisionId?: string;
 }
 
 export interface PaymentInvoices {
