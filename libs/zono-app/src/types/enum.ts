@@ -290,3 +290,8 @@ export enum ProductCardType {
   ORDER = 'Order',
   PRODUCT = 'Product',
 }
+
+export enum AddProductToOrderModalType {
+  ADD_PRODUCT = 'addProduct',
+  REMAP_PRODUCT = 'remapProduct',
+}

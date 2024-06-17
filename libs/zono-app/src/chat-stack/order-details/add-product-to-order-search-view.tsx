@@ -8,7 +8,11 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderDataLine, ProductCardType } from '../../types';
+import {
+  AddProductToOrderModalType,
+  OrderDataLine,
+  ProductCardType,
+} from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';
@@ -39,11 +43,20 @@ interface AddProductToOrderSearchViewProps {
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
+  onRemapProduct: (product: ProductVariants) => void;
+  searchType: AddProductToOrderModalType;
 }
 
 export const AddProductToOrderSearchView: React.FC<
   AddProductToOrderSearchViewProps
-> = ({ orderLines, onSave, onDelete, onAddNewProduct }) => {
+> = ({
+  orderLines,
+  onSave,
+  onDelete,
+  onAddNewProduct,
+  onRemapProduct,
+  searchType,
+}) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
     useGetCfaProductsListMutation();
@@ -74,12 +87,14 @@ export const AddProductToOrderSearchView: React.FC<
     return (
       <ProductsInfoCard
         type={ProductCardType.ORDER}
+        isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
         onPress={() => {}}
         item={item}
         orderLine={foundOrderLine || defaultOrderLine}
         onSave={onSave}
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
+        onRemapProduct={onRemapProduct}
       />
     );
   };

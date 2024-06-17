@@ -12,8 +12,10 @@ interface Props {
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
+  onRemapProduct?: (product: ProductVariants) => void;
   product?: ProductVariants;
   isLoading?: boolean;
+  isRemap?: boolean;
 }
 const INPUT_WIDTH = 50;
 export const AddToOrder: React.FC<Props> = ({
@@ -21,8 +23,10 @@ export const AddToOrder: React.FC<Props> = ({
   onSave,
   onDelete,
   onAddNewProduct,
+  onRemapProduct,
   product,
   isLoading,
+  isRemap,
 }) => {
   const [isEdit, setIsEdit] = React.useState(false);
   const [quantity, setQuantity] = React.useState(data?.quantity);
@@ -43,7 +47,6 @@ export const AddToOrder: React.FC<Props> = ({
   };
 
   const onDecrease = () => {
-    console.log('decrease => ', data);
     if (data.quantity - productMOQ >= productMOQ) {
       onSave({ ...data, newQty: data.quantity - productMOQ });
     }
@@ -52,6 +55,7 @@ export const AddToOrder: React.FC<Props> = ({
   React.useEffect(() => {
     setQuantity(data.quantity);
   }, [data.quantity]);
+
   return data?.quantity ? (
     <View
       style={[
@@ -107,9 +111,15 @@ export const AddToOrder: React.FC<Props> = ({
   ) : (
     <GradientButton
       onPress={() => {
-        product && onAddNewProduct(product);
+        if (product) {
+          if (isRemap) {
+            onRemapProduct?.(product);
+          } else {
+            onAddNewProduct(product);
+          }
+        }
       }}
-      text={Strings.PLUS_ADD}
+      text={isRemap ? Strings.MAP_PRODUCT : Strings.PLUS_ADD}
       containerStyle={[
         globalStyles.pH12,
         globalStyles.alignItemsCenter,

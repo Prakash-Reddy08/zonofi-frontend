@@ -112,6 +112,7 @@
   "NEW": "NEW",
   "ADD_TO_CART": "Add to Cart",
   "PLUS_ADD": "+ Add",
+  "MAP_PRODUCT": "Map Product",
   "SCHEME_CODE": "Scheme Code:",
   "CODE": "Code:",
   "MIN_QTY": "Min Qty:",
@@ -750,5 +751,6 @@
   "MEMBER_INFO": "Member Info",
   "TEAM_MEMBER": "Team Member",
   "CALL": "Call",
-  "LEAVE_THREAD_WARNING":"You can’t leave the thread, since you are the thread admin."
+  "LEAVE_THREAD_WARNING": "You can’t leave the thread, since you are the thread admin.",
+  "REPLACE_WITH": "Replace with"
 }

@@ -223,6 +223,7 @@ import TeamWelcome from './teamWelcome.svg';
 import ThreadWarning from './threadWarning.svg';
 import PhoneBlue from './phoneBlue.svg';
 import ThreadBlue from './threadBlue.svg';
+import Replace from './replace.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -441,4 +442,5 @@ export const SVGS = {
   ThreadWarning: ThreadWarning,
   PhoneBlue: PhoneBlue,
   ThreadBlue: ThreadBlue,
+  Replace: Replace,
 };

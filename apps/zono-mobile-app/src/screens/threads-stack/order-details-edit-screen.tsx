@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModal,
+  AddProductToOrderModalType,
   OrderData,
   OrderDataLine,
   OrderDetailSummaryCard,
@@ -45,7 +46,7 @@ export const OrderDetailsEditScreen: React.FC<
   // ref
   const addProductToOrderModalRef = React.useRef<BottomSheetModal>();
 
-  // data
+  // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const data: OrderData = React.useMemo(() => {
@@ -59,9 +60,12 @@ export const OrderDetailsEditScreen: React.FC<
   const [editLines, setEditLines] = React.useState<OrderDataLine[]>(
     data?.lines || []
   );
-
   const [orderDetailsSummary, setOrderDetailsSummary] =
     React.useState<OrderData>(data);
+  const [modalType, setModalType] = React.useState<AddProductToOrderModalType>(
+    AddProductToOrderModalType.ADD_PRODUCT
+  );
+  const [selectedLine, setSelectedLine] = React.useState<OrderDataLine>();
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
   ]);
@@ -95,9 +99,7 @@ export const OrderDetailsEditScreen: React.FC<
   }, [orderResponse, poFileResponse]);
 
   // actions
-  const onOpenAddProductToOrderModal = () => {
-    addProductToOrderModalRef.current?.present?.();
-  };
+
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       fetchOrder({
@@ -170,6 +172,78 @@ export const OrderDetailsEditScreen: React.FC<
       body: body,
     });
   };
+
+  const onRemapProduct = (selectedProduct: ProductVariants) => {
+    console.log('remapped ');
+    editOrder({
+      workspaceId: selectedPrincipal.principalWorkspaceId,
+      body: {
+        customerId: selectedPrincipal.inviteId,
+        lines: [
+          {
+            productVariantId: selectedProduct?.id,
+            poFileLineId: selectedLine?.poFileLineId,
+            quantity: selectedProduct?.minOrderQty?.toString(),
+            orderLineId: selectedLine?.orderLineId,
+          },
+        ],
+        orderId: route.params?.orderId.toString(),
+      },
+    }).then((editOrderResponse: any) => {
+      // res: { data: UpdateOrderResponse } | { error: any }
+      if (editOrderResponse?.error || editOrderResponse?.data?.errors?.length) {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Error! Please try again',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
+      } else {
+        //success
+
+        const formattedEditResponse = extractDataFromOrder(
+          editOrderResponse?.data?.order,
+          editOrderResponse?.data?.orderLines
+        );
+        const replacedLine = formattedEditResponse?.lines?.[0];
+        // update lines
+        const foundIndex = editLines.findIndex(
+          (line) => line?.poFileLineId !== replacedLine.poFileLineId
+        );
+
+        const newLines = [...editLines];
+        if (foundIndex !== -1) {
+          newLines[foundIndex] = replacedLine;
+          setEditLines(newLines);
+        }
+        // update summary
+        setOrderDetailsSummary({
+          ...orderDetailsSummary,
+          total: Number(editOrderResponse?.data?.order?.total || '0'),
+          totalWithTax: Number(
+            editOrderResponse?.data?.order?.totalWithTax || '0'
+          ),
+          tax: editOrderResponse?.data?.order?.taxAmount,
+          discount: editOrderResponse?.data?.order?.discount,
+          skuCount: editOrderResponse?.data?.order?.skucount?.toString() || '0',
+        });
+
+        //show notification
+        dispatch(
+          showToast({
+            type: ErrorVariants.SUCCESS,
+            message: 'Product Remapped Successfully!',
+            canDisplay: true,
+            responseStatus: '',
+          })
+        );
+      }
+
+      setSelectedLine(undefined);
+    });
+  };
   const onDelete = (item: OrderDataLine) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -229,6 +303,18 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
+  const onOpenModal = () => {
+    addProductToOrderModalRef.current?.present?.();
+  };
+  const onOpenAddProductModal = () => {
+    setModalType(AddProductToOrderModalType.ADD_PRODUCT);
+    onOpenModal();
+  };
+  const onOpenRemapProductModal = (orderLine: OrderDataLine) => {
+    setSelectedLine(orderLine);
+    setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
+    onOpenModal();
+  };
 
   // side effects
   React.useEffect(() => {
@@ -279,13 +365,6 @@ export const OrderDetailsEditScreen: React.FC<
           //case add: new line
           setEditLines((prev) => [...prev, updatedLine]);
         }
-      } else {
-        // Delete case (if there is not lines from response)
-        // setEditLines(
-        //   (editLines || [])?.filter(
-        //     (line) => line?.productVariantId !== deleteLine?.productVariantId
-        //   )
-        // );
       }
     }
 
@@ -324,7 +403,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
-        onAddIconClick={onOpenAddProductToOrderModal}
+        onAddIconClick={onOpenAddProductModal}
         showAddIcon={allowEdit}
       />
       <KeyboardAwareScrollView>
@@ -353,6 +432,7 @@ export const OrderDetailsEditScreen: React.FC<
                   onSave={onSaveChanges}
                   onDelete={onDelete}
                   isEditable={allowEdit}
+                  onRemap={onOpenRemapProductModal}
                 />
               );
             }}
@@ -361,11 +441,13 @@ export const OrderDetailsEditScreen: React.FC<
         </View>
       </KeyboardAwareScrollView>
       <AddProductToOrderModal
+        type={modalType}
         ref={addProductToOrderModalRef}
         orderLines={editLines}
         onAddNewProduct={onAddNewProduct}
         onDelete={onDelete}
         onSave={onSaveChanges}
+        onRemapProduct={onRemapProduct}
       />
       <Toast position={{ top: 120 }} />
     </View>

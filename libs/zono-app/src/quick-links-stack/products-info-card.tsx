@@ -22,6 +22,8 @@ interface ProductsInfoCardProps {
   onSave?: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete?: (item: OrderDataLine) => void;
   onAddNewProduct?: (item: ProductVariants) => void;
+  onRemapProduct?: (product: ProductVariants) => void;
+  isRemap?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -32,6 +34,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onSave,
   onDelete,
   onAddNewProduct,
+  onRemapProduct,
+  isRemap,
 }) => {
   return (
     <ThreeVerticalSectionsCard
@@ -174,9 +178,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <AddToOrder
                 data={orderLine}
                 product={item}
+                isRemap={isRemap}
                 onSave={onSave}
                 onDelete={onDelete}
                 onAddNewProduct={onAddNewProduct}
+                onRemapProduct={onRemapProduct}
               />
             )}
           </View>

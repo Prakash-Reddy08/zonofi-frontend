@@ -11,12 +11,14 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { OrderDataLine } from '../../types';
 import { AddToOrder } from './add-to-order';
+import { SVGS } from '../../assets';
 
 interface Props {
   data: OrderDataLine;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: OrderDataLine) => void;
   isEditable: boolean;
+  onRemap: (orderLine: OrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
@@ -24,6 +26,7 @@ export const ProductEditCard: React.FC<Props> = ({
   onSave,
   onDelete,
   isEditable,
+  onRemap,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
@@ -74,20 +77,32 @@ export const ProductEditCard: React.FC<Props> = ({
         firstSection={
           <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  {
-                    color: data.productVariantId
-                      ? colors['lightTheme'].primaryTextBlack
-                      : colors['lightTheme'].danger,
-                  },
-                ]}
-              >
-                {data.productVariantId
-                  ? startCase(camelCase(data.title))
-                  : 'Unmapped'}
-              </Text>
+              <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      color: data.productVariantId
+                        ? colors['lightTheme'].primaryTextBlack
+                        : colors['lightTheme'].danger,
+                    },
+                  ]}
+                >
+                  {data.productVariantId
+                    ? startCase(camelCase(data.title))
+                    : 'Unmapped'}
+                </Text>
+                {!data.productVariantId && (
+                  <TouchableOpacity
+                    style={globalStyles.mT4}
+                    onPress={() => {
+                      onRemap(data);
+                    }}
+                  >
+                    <SVGS.Replace />
+                  </TouchableOpacity>
+                )}
+              </View>
               {Boolean(data.uploadedProductName) && (
                 <Text
                   style={[
