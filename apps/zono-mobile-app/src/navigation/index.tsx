@@ -8,6 +8,7 @@ import {
   AppName,
   InviteUserType,
   ZONOAPPROUTES,
+  extractIdsFromUrl,
   navigationRef,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
@@ -160,39 +161,13 @@ export const RootNavigator = () => {
   }, [userId]);
 
   // const { onMessagingInitialNotification } = useNotificationServices();
-  function extractIdsFromUrl(url: string) {
-    let queryString = url.split('?')[1];
-    if (!queryString) {
-      return null;
-    }
-
-    let queryParams = {};
-    queryString.split('&').forEach((param) => {
-      let [key, value] = param.split('=');
-      queryParams[key] = decodeURIComponent(value);
-    });
-
-    let channelId = queryParams['channelId'];
-    let principalWorkspaceId = queryParams['principalWorkspaceId'];
-
-    // Return an object containing extracted ids
-    return {
-      channelId: channelId,
-      principalWorkspaceId: principalWorkspaceId,
-    };
-  }
 
   useEffect(() => {
     const getUrl = async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
         if (initialUrl && initialUrl.includes('channels')) {
-          console.log('initialUrl:-=-=->', initialUrl);
-
-          let ids = extractIdsFromUrl(initialUrl);
-          console.log('ids:-=-=->', ids);
-
-          // Dispatch your action or handle the ids here
+          const ids = extractIdsFromUrl(initialUrl);
           dispatch(updateMemberInvite(ids));
         }
       } catch (error) {

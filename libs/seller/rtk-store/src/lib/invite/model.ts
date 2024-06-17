@@ -251,3 +251,8 @@ export interface AcceptInviteRequest {
   workspaceId: string; 
   phoneNumber?: string
 }
+
+export interface MemberInvite {
+  channelId: string;
+  principalWorkspaceId: string;
+}

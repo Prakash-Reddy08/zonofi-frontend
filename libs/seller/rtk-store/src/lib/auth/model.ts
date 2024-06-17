@@ -473,8 +473,3 @@ export interface WorkspaceAutResponse {
   statusCode: number;
   responseStatus: string;
 }
-
-export interface MemberInvite {
-  channelId: string;
-  principalWorkspaceId: string;
-}

@@ -753,5 +753,6 @@
   "CONGO_UR_INVITED":"Congratulations! You're invited to join a ",
   "CHANNEL_CLICK":" channel . Click ",
   "ACCEPT_":"Accept",
-  "CHANNEL_WELCOME":" to access the channel. Welcome aboard!"
+  "CHANNEL_WELCOME":" to access the channel. Welcome aboard!",
+  "LINK_COPIED":"Link has been successfully copied"
 }

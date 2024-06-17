@@ -14,6 +14,8 @@ import {
   UpgradeToProCard,
   HomeCarousal,
   CarouselItem,
+  useMemberInvite,
+  MemberInviteModal,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -30,10 +32,13 @@ import {
   CumulativeCampaignDetails,
   useGetAllProductsMutation,
   store,
+  getMemberInvite,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
+import { isEmpty } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -47,8 +52,13 @@ export const ZonoDistributorHomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-
+  const memberInviteUrl = useAppSelector(getMemberInvite);
   const [paginationIndex, setPaginationIndex] = useState(1);
+
+  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
@@ -109,7 +119,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         customerCode: campaign?.customerCode,
       })
     );
-
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
@@ -146,6 +156,17 @@ export const ZonoDistributorHomeScreen: React.FC<
       </View>
     );
   };
+
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(memberInviteUrl?.channelId) ? memberInviteUrl?.channelId : '',
+      selectedPrincipal?.inviteId,
+      workspaceId,
+      sellerWorkspaceId,
+      false,
+      selectedPrincipal?.principalWorkspaceId
+    );
 
   return (
     <>
@@ -246,6 +267,13 @@ export const ZonoDistributorHomeScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+      />
+      <MemberInviteModal
+        ref={memberInviteWecomeRef}
+        channelName={getChannelNameResponse?.data?.channelName}
+        isLoading={acceptInviteResponse.isLoading}
+        onClose={() => memberInviteWecomeRef.current?.close()}
+        handleInviteAccept={handleInviteAccept}
       />
     </>
   );

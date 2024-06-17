@@ -1,29 +1,19 @@
-import {
-  ScrollView,
-  StatusBar,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
+import { ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
-  BottomSheetModalWrapper,
   CustomersByOrderValueCard,
   DateRange,
   FeedsModal,
-  GradientButton,
-  InviteUserType,
+  MemberInviteModal,
   MetricsCard,
   SalesLeaderBoard,
-  Strings,
   TeamInviteWelcomeModal,
   TopHeader,
-  ZONOAPPROUTES,
   colors,
   getFormattedName,
   globalStyles,
-  useFetchChannelDetails,
+  useMemberInvite,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import {
@@ -35,22 +25,16 @@ import {
   getWorkspace,
   store,
   updateUser,
-  useAcceptChannelInviteMutation,
   useAppSelector,
-  useGetChannelNameMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useMemo } from 'react';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import React, { useEffect } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { en, registerTranslation } from 'react-native-paper-dates';
 import { RefreshControl } from 'react-native';
 import { isEmpty } from 'lodash';
-import Icon from 'react-native-easy-icon';
+
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
 > = ({ navigation, route }) => {
@@ -78,8 +62,6 @@ export const SalesRepHomeScreen: React.FC<
     startDate: moment().subtract(7, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
-  const [getChannelName, getChannelNameResponse] = useGetChannelNameMutation();
-  const [acceptInvite, acceptInviteResponse] = useAcceptChannelInviteMutation();
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -99,15 +81,6 @@ export const SalesRepHomeScreen: React.FC<
 
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-
-  const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -132,48 +105,16 @@ export const SalesRepHomeScreen: React.FC<
     }
   }, [userData]);
 
-  useEffect(() => {
-    if (!isEmpty(memberInviteUrl.channelId)) {
-      getChannelName({
-        channelId: memberInviteUrl.channelId,
-        sellerWorkspaceId: sellerWorkspaceId,
-        workspaceId,
-        inviteId: userData?.inviteId || '',
-      });
-    }
-  }, [memberInviteUrl.channelId]);
-
-  const handleInviteAccept = () => {
-    const { channelId } = memberInviteUrl;
-    let payload = {
-      inviteId: userData?.inviteId,
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(memberInviteUrl?.channelId) ? memberInviteUrl?.channelId : '',
+      userData?.inviteId,
       workspaceId,
-      channelId,
-      sellerWorkspaceId: sellerWorkspaceId,
-    };
-    acceptInvite(payload);
-  };
-  const { fetchChannelDetails } = useFetchChannelDetails();
-
-  useEffect(() => {
-    if (acceptInviteResponse.isSuccess) {
-      memberInviteWecomeRef.current?.dismiss();
-      fetchChannelDetails(
-        memberInviteUrl.channelId,
-        workspaceId,
-        sellerWorkspaceId,
-        () => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          });
-        }
-      );
-    }
-    if (getChannelNameResponse.isSuccess) {
-      memberInviteWecomeRef.current?.present();
-    }
-  }, [getChannelNameResponse, acceptInviteResponse]);
+      sellerWorkspaceId,
+      true,
+      ''
+    );
 
   return (
     <View
@@ -243,87 +184,13 @@ export const SalesRepHomeScreen: React.FC<
         workspaceName={getFormattedName(workspace?.spaceName || '')}
         onOkayPress={onOkayPress}
       />
-
-      <BottomSheetModalWrapper
+      <MemberInviteModal
         ref={memberInviteWecomeRef}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        index={0}
-        hasBlur={false}
-        enablePanDownToClose={false}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
-        onBackAction={() => true}
-        handleIndicatorStyle={{ width: 0 }}
-      >
-        <BottomSheetView
-          style={[globalStyles.flex1, globalStyles.pH20]}
-          onLayout={handleContentLayout}
-        >
-          <View
-            style={[
-              globalStyles.flex1,
-              globalStyles.mV10,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold20,
-                  {
-                    color: colors['lightTheme'].secondaryBlack,
-                  },
-                ]}
-              >
-                {Strings.ACCEPT_Invitation}
-              </Text>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => memberInviteWecomeRef.current?.close()}
-              >
-                <Icon
-                  type={'antdesign'}
-                  name={'close'}
-                  size={24}
-                  color={colors['lightTheme'].secondaryBlack}
-                />
-              </TouchableOpacity>
-            </View>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.mT20,
-                {
-                  color: colors['lightTheme'].tertiaryTextBlack,
-                },
-              ]}
-            >
-              {Strings.CONGO_UR_INVITED}
-              <Text
-                style={[globalStyles.ttHovesDemiBold16]}
-              >{`${getChannelNameResponse?.data?.channelName}`}</Text>
-              {Strings.CHANNEL_CLICK}
-              <Text
-                style={[globalStyles.ttHovesDemiBold16]}
-              >{`"${Strings.ACCEPT_}"`}</Text>
-              {Strings.CHANNEL_WELCOME}
-            </Text>
-            <View style={[globalStyles.mV25]}>
-              <GradientButton
-                onPress={handleInviteAccept}
-                text={Strings.ACCEPT_}
-                gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
-                )}
-                isLoading={acceptInviteResponse.isLoading}
-              />
-            </View>
-          </View>
-        </BottomSheetView>
-      </BottomSheetModalWrapper>
+        channelName={getChannelNameResponse?.data?.channelName}
+        isLoading={acceptInviteResponse.isLoading}
+        onClose={() => memberInviteWecomeRef.current?.close()}
+        handleInviteAccept={handleInviteAccept}
+      />
 
       <DatePickerModal
         locale="en"
