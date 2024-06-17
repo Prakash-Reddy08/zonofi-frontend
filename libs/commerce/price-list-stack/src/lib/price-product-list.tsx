@@ -21,12 +21,19 @@ import {
   getModifiedList,
   getSelectedFilterIds,
   getAppliedFilters,
+  getSearchKey,
+  getPaginationKey,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { useLocation } from 'react-router-dom';
+import _ from 'lodash';
 
 interface ColumnData {
   sNo: number;
@@ -68,8 +75,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [selectedId, setSelectedId] = useState(0);
   const [modifiedData, setModifiedData] = useState<any>([]);
   const currentTheme = useContext(ThemeContext);
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const [modified, setModified] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const location = useLocation();
   const [sortBy, setSortBy] = useState(
@@ -95,6 +102,15 @@ export const PriceProductList = (props: PriceProductListProps) => {
     () => {}
   );
   const modifiedColumns = useAppSelector(getModifiedList);
+  const searchKey = useAppSelector(getSearchKey) || '';
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const pagination = useAppSelector(getPaginationKey) || 0;
+  const [pageSize, setPageSize] = useState(pagination);
 
   useEffect(() => {
     if (page === 3) {
@@ -122,18 +138,57 @@ export const PriceProductList = (props: PriceProductListProps) => {
     }
   }, [modifiedColumns, page, sortBy, sortDirection]);
 
+  const isFilterEmpty = () => {
+    if (
+      getSelectedIds(ListInputItemOptions.cfa).length === 0 &&
+      getSelectedIds(ListInputItemOptions.divisions).length === 0
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    if (searchKey.length >= 3) {
+      productPriceListReq({
+        productPriceList: {
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          searchKey: searchKey,
+        },
+        dispatchFilters: isFilterEmpty(),
+      });
+    }
+  }, [selectedPrincipal.sellerId, searchKey, productPriceListReq]);
+
   useEffect(() => {
     if (page === 2) {
-      if (cfaIds.length !== 0 || customerIds.length !== 0) {
+      if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
             sellerWorkspaceId: selectedPrincipal.sellerId,
-            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-            customerIds: customerIds,
+            skuCode:
+              appliedFilters?.stringInputItem?.[
+                StringInputItemOptions.skuCode
+              ] || '',
+            cfaIds:
+              getSelectedIds(ListInputItemOptions.cfa).length === 0
+                ? cfaIds
+                : getSelectedIds(ListInputItemOptions.cfa),
+            customerIds:
+              getSelectedIds(ListInputItemOptions.divisions).length === 0
+                ? customerIds
+                : getSelectedIds(ListInputItemOptions.divisions),
             includeDivisions: true,
             includeCfas: true,
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            pageNo: pageNo,
+            pageSize: pageSize,
+            includeCategoryCodesList: true,
+            statusFilter: selectedStatus
+              ?.filter((x) => x.selected)
+              .map((x) => x.id)
+              .toString(),
           },
+          dispatchFilters: isFilterEmpty(),
         });
       }
     }
@@ -142,8 +197,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
     customerIds,
     productPriceListReq,
     selectedPrincipal.sellerId,
-    appliedFilters,
     page,
+    appliedFilters,
+    searchKey,
+    pageNo,
+    pageSize,
   ]);
 
   useEffect(() => {
@@ -281,10 +339,15 @@ export const PriceProductList = (props: PriceProductListProps) => {
       }
 
       setModifiedData(modifiedArr);
-      console.log('🚀 ~ PriceProductList ~ modifiedArr:', modifiedArr);
     },
     [allInputData, modifiedData, setAllInputData, setModifiedData]
   );
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const getRowData = useCallback(() => {
     return temp.map((item: ColumnData, index) => ({
@@ -368,7 +431,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'other']}
+        right={['search', 'filter', 'other', 'pagination']}
         heading={{ text: 'Price List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -381,18 +444,32 @@ export const PriceProductList = (props: PriceProductListProps) => {
         }}
         search={{
           handleKeyEnter: () => {},
-          // renderSearchCard: renderSearchCard,
-          // searchData: SearchResponse?.data?.cfas,
           placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-          showSearchCard: showSearchCard,
+        }}
+        pagination={{
+          startRecord: productPriceListRes?.data?.startRecord ?? 0,
+          endRecord: productPriceListRes?.data?.endRecord ?? 0,
+          totalRecords: productPriceListRes.data?.total ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (productPriceListRes.data?.total || 0) / pageSize
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageSize,
         }}
         extraJSXElements={page === 2 ? [<SwitchButton />] : []}
       />
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowData()}
-        wrapperClassName={'fixActionColumn'}
-      />
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
+      <div style={{ zIndex: -1 }}>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowData()}
+          wrapperClassName={'fixActionColumn'}
+        />
+      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

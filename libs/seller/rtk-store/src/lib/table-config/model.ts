@@ -39,6 +39,7 @@ export type PriceListColumnKey =
   | 'criteria'
   | 'createdOn'
   | 'options'
+  | 'filterby'
   | 'numProducts'
   | 'cfa'
   | 'customer';
