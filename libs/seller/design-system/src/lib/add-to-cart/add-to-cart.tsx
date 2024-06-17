@@ -204,7 +204,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
-          isDispatchPOFile,
+          isDispatchPOFile: selectedOrder.modeOfOrder === 'manual',
           body: {
             customerId:
               selectedPrincipal?.inviteId || selectedCustomer?.id || customerId,
