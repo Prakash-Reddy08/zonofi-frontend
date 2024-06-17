@@ -214,6 +214,11 @@ export interface PaymentList {
   invoiceRefNum?: string;
 }
 
+interface Division {
+  id: string;
+  name: string;
+}
+
 export interface OfflinePaymentDetails {
   id: string;
   createdDate: string;
@@ -257,6 +262,7 @@ export interface OfflinePaymentDetails {
   responseStatus: string;
   clearingDate: string;
   partyAccountBook: PaymentList;
+  divisions: Division[];
 }
 
 export interface PaymentInvoiceMap {

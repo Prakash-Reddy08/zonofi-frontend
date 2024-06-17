@@ -84,6 +84,30 @@ export const PaymentDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     const sortedData = [...(response?.data?.paymentInvoiceMap ?? [])];
+
+    const getKey = (sortKey: string) => {
+      switch (sortKey) {
+        case 'date':
+          return ['invoice', 'invoiceDate'];
+        case 'dueDate':
+          return ['invoice', 'dueDate'];
+        case 'invoiceAmount':
+          return ['invoice', 'invoiceAmount'];
+        case 'amountCleared':
+          return ['amountCleared'];
+        case 'totalSettled':
+          return ['invoice', 'paidAmount'];
+        case 'totalPending':
+          return ['invoice', 'invoiceAmount', 'paidAmount'];
+        case 'billingDocNo':
+          return ['invoice', 'docNumber'];
+        case 'division':
+          return ['divisionName'];
+        default:
+          return [''];
+      }
+    };
+
     const sortFunctions = {
       date: (a, b) =>
         new Date(b.invoice?.invoiceDate)?.getTime() -
@@ -101,32 +125,41 @@ export const PaymentDetailsScreen: React.FC = () => {
         return pendingB - pendingA;
       },
       billingDocNo: (a, b) =>
-        b?.invoice?.docNumber?.localeCompare(
-          a?.invoice?.docNumber,
-          undefined,
-          {
-            numeric: true,
-          }
-        ),
+        b?.invoice?.docNumber?.localeCompare(a?.invoice?.docNumber, undefined, {
+          numeric: true,
+        }),
       division: (a, b) =>
-        b?.divisionName?.localeCompare(
-          a?.divisionName,
-          undefined,
-          {
-            numeric: false,
-          }
-        ),
+        b?.divisionName?.localeCompare(a?.divisionName, undefined, {
+          numeric: false,
+        }),
     };
 
     if (sortBy) {
-      sortedData.sort(sortFunctions[sortBy]);
-      if (sortDirection === 'DESC') {
-        sortedData.reverse();
+      const sortedList: string[] = sortedData?.map((x) => {
+        const keys = getKey(sortBy);
+        if (keys?.length > 1) {
+          if (sortBy === 'totalPending') {
+            const val = x?.invoice?.invoiceAmount - x?.invoice?.paidAmount;
+            return val;
+          } else {
+            return x[keys[0]][keys[1]];
+          }
+        } else {
+          return x[keys[0]];
+        }
+      });
+
+      const allValuesSame = (arr) => sortedList.every((v) => v === arr[0]);
+      if (!allValuesSame(sortedList)) {
+        sortedData.sort(sortFunctions[sortBy]);
+        if (sortDirection === 'DESC') {
+          sortedData.reverse();
+        }
       }
     }
 
     setFilteredTransactionData(sortedData);
-  }, [sortBy]);
+  }, [sortBy, sortDirection]);
 
   return (
     <LinearGradient
