@@ -170,10 +170,11 @@ export const PaymentDetailsScreen: React.FC = () => {
         if (sortDirection === 'DESC') {
           sortedData.reverse();
         }
+        setFilteredTransactionData(sortedData);
       }
+
     }
 
-    setFilteredTransactionData(sortedData);
   }, [sortBy, sortDirection]);
 
   return (
