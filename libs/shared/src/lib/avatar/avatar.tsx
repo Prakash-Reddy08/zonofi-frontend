@@ -3,7 +3,8 @@ import { colors } from '../colors/colors';
 import React from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
-import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
+import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
+import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface AvatarProps {

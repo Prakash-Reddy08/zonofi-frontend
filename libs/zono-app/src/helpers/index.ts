@@ -2,7 +2,6 @@ export * from './format-strings';
 export * from './getCurrentFinancialYearDates';
 export * from './get-import-source';
 export * from './title-truncate';
-export * from './hash';
 export * from './get-promotion-details';
 export * from './get-order-status';
 export * from './get-return-status';
@@ -32,4 +31,4 @@ export * from './date-helpers';
 export * from './get-document-type';
 export * from './check-object-data';
 export * from './chat-helpers';
-export * from './useFetchChannelDetails'
+export * from './useFetchChannelDetails';

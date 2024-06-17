@@ -5,7 +5,6 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  hash,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
@@ -22,6 +21,7 @@ import {
   useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { DeleteWarningModal } from '@zonofi/commerce-common';
+import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CartGroupHeaderProps {

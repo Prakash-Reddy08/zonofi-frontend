@@ -4,9 +4,7 @@ import {
   selectChannelInfo,
   unreadMessegeObjectDecreaseInTree,
 } from '@zonofi/seller-rtk-store';
-import { hash } from '@zonofi/seller-utilities';
 import {
-  colors,
   fontConfig,
   titleTruncate,
   useAppNavigation,
@@ -18,6 +16,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useSearchParams } from 'react-router-dom';
+import { hash } from '@zonofi/common';
 
 export const ChannelList = (props: any) => {
   const themeOld = useTheme();

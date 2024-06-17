@@ -36,7 +36,7 @@ export const ledgerApi = Api.injectEndpoints({
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<
-    CustomerDivisionCreditLimitResponse,
+      CustomerDivisionCreditLimitResponse,
       CustomerDivisionCreditLimitRequest
     >({
       query(
@@ -47,7 +47,7 @@ export const ledgerApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
           method: 'POST',
-          body: otherParams
+          body: otherParams,
         };
       },
     }),
@@ -133,18 +133,6 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
-    getLatestClaim: builder.query<
-      LatestClaimDetailsDataResponse,
-      LatestClaimDetailsRequest
-    >({
-      query(arg) {
-        return {
-          url: `ledger/claims/view/latest`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
     downloadPresignedUrl: builder.query<Blob, { presignedUrl: string }>({
       query(args) {
         return {
@@ -180,8 +168,6 @@ export const {
   useGetLedgerDownloadQuery,
   useGetPartyAccountLedgerDetailsQuery,
   useLazyGetPartyAccountLedgerDetailsQuery,
-  useGetLatestClaimQuery,
   useLazyDownloadPresignedUrlQuery,
   useGetCustomerDivisionCreditLimitMutation,
-  // useLazyGetLatestClaimQuery,
 } = ledgerApi;
