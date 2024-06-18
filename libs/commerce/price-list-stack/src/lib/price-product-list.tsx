@@ -323,7 +323,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
           .filter(
             (item) => item.isModified && item.id === productItem.id.toString()
           )
-          .map((item) => ({ ...item, ...productItem }))[0] || null;
+          .map((item) => ({
+            ...item,
+            ...productItem,
+            pts: item.pts,
+            ptr: item.ptr,
+          }))[0] || null;
 
       const modifiedArr = [...modifiedData];
       const exists = modifiedArr.findIndex(
@@ -352,7 +357,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   };
 
   const getRowData = useCallback(() => {
-    return temp.map((item: ColumnData) => {
+    return temp?.map((item: ColumnData) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
       const handleBlur = (field: 'pts' | 'ptr', value: string) => {
@@ -401,7 +406,6 @@ export const PriceProductList = (props: PriceProductListProps) => {
                   item
                 );
               }}
-              // onChange={()=>{}}
               inputFieldProps={{
                 onBlur: (e) => {
                   e.preventDefault();
@@ -418,7 +422,6 @@ export const PriceProductList = (props: PriceProductListProps) => {
             name={'marginPrice'}
             error={modifiedItem.pts !== '' && modifiedItem.ptr === ''}
             placeholder={item.marginPrice}
-            // onChange={()=>{}}
             onChange={(e) => {
               e.preventDefault();
               handleInputChange(

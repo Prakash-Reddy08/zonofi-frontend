@@ -50,7 +50,7 @@ export const PriceList: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
-  const [priceListReq, PriceListResonse] = usePriceListMutation();
+  const [priceListReq, priceListResonse] = usePriceListMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const searchKey = useAppSelector(getSearchKey);
@@ -93,10 +93,10 @@ export const PriceList: React.FC = () => {
   }, [priceListReq, selectedPrincipal.sellerId, searchKey]);
 
   useEffect(() => {
-    if (!searchKey.length && PriceListResonse.isSuccess) {
-      setTableData(PriceListResonse.data.Pricing);
+    if (!searchKey.length && priceListResonse.isSuccess) {
+      setTableData(priceListResonse.data.Pricing);
     }
-  }, [PriceListResonse, searchKey]);
+  }, [priceListResonse, searchKey]);
 
   useEffect(() => {
     pirceListFilterReq({
@@ -191,7 +191,7 @@ export const PriceList: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     dispatch(updateSearchActive(false));
-    setTableData(PriceListResonse?.data?.Pricing);
+    setTableData(priceListResonse?.data?.Pricing);
   };
 
   return (
@@ -219,13 +219,13 @@ export const PriceList: React.FC = () => {
           ]}
           heading={{ text: 'Price List' }}
           pagination={{
-            startRecord: PriceListResonse?.data?.startRecord ?? 0,
-            endRecord: PriceListResonse?.data?.endRecord ?? 0,
-            totalRecords: PriceListResonse.data?.totalRecords ?? 0,
+            startRecord: priceListResonse?.data?.startRecord ?? 0,
+            endRecord: priceListResonse?.data?.endRecord ?? 0,
+            totalRecords: priceListResonse.data?.totalRecords ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              PriceListResonse?.data?.totalRecords / pageSize
+              priceListResonse?.data?.totalRecords / pageSize
             ),
             setPageSize: onSelectPage,
             pageSize: pageSize,
@@ -252,17 +252,17 @@ export const PriceList: React.FC = () => {
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
-            searchData: PriceListResonse?.data?.Pricing,
+            searchData: priceListResonse?.data?.Pricing,
             placeholderText: 'Search by Name, Code',
             showSearchCard: showSearchCard,
-            isLoading: PriceListResonse?.isLoading,
+            isLoading: priceListResonse?.isLoading,
           }}
           extraJSXElements={[<CreatePriceList />]}
         />
       </div>
       <AppliedSmartFilterView />
       <div style={{ zIndex: -1 }}>
-        {!searchKey && PriceListResonse.isLoading ? (
+        {!searchKey && priceListResonse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>

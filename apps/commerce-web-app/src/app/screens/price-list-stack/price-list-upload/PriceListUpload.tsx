@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   PriceListForm,
   PriceListUploadHeader,
@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import { useNavigate } from 'react-router-dom';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
@@ -33,6 +33,8 @@ export const PriceListUpload = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const modifiedData = useAppSelector(getModifiedList);
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
+  const currentTheme = useContext(ThemeContext); // theme context
+  const { theme } = currentTheme;
 
   const getCriteria = () => {
     if (
@@ -122,7 +124,17 @@ export const PriceListUpload = () => {
           setOpenSuccessModal(false);
           navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
         }}
-        successMessage={<span>Price List Created</span>}
+        successMessage={
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '20px',
+              color: '#414854',
+            }}
+          >
+            Price List Created
+          </span>
+        }
         buttonText={'Done'}
         onButtonPress={() => {
           setOpenSuccessModal(false);
