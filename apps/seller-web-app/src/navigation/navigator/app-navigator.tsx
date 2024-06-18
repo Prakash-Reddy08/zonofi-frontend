@@ -209,7 +209,7 @@ const AppNavigator: React.FC = () => {
       '__PLATFORM__/__VERSION__'
     );
   }, [pubnub]);
-  
+
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
     const channelId = searchParams.get('channelId');
@@ -254,7 +254,17 @@ const AppNavigator: React.FC = () => {
   return (
     <>
       <FavIcon />
-      {shouldCommerceAppBeRendered ? (
+      {!isAuthenticated ? (
+        <Routes>
+          {onboardingRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
+        </Routes>
+      ) : shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
@@ -269,13 +279,6 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
-          {onboardingRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={permissions(route.permissions, route.element)}
-            />
-          ))}
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
