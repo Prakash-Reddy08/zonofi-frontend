@@ -13,10 +13,12 @@ interface OrderLedgerDetailsProps {
     netOrderValue: number;
     tax: number;
   };
+  isShowDivider?: boolean;
 }
 
 export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
   legderData,
+  isShowDivider = true,
 }) => {
   return (
     <View>
@@ -41,6 +43,7 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
             header={Strings.TAX}
             sub={getFormattedAmount(Number(legderData.tax))}
             subFontStyle={globalStyles.ttHovesMedium14}
+            subColor={colors['lightTheme'].danger}
             containerStyle={[globalStyles.mT20]}
             isAmount={true}
           />
@@ -68,9 +71,11 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
           />
         </View>
       </View>
-      <Divider
-        style={[globalStyles.divider, globalStyles.mV16, globalStyles.mB2]}
-      />
+      {isShowDivider && (
+        <Divider
+          style={[globalStyles.divider, globalStyles.mV16, globalStyles.mB2]}
+        />
+      )}
     </View>
   );
 };

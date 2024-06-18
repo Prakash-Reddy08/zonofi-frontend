@@ -160,7 +160,7 @@ export interface ChannelDetails {
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
-  companyTeamMembers?: CompanyTeamMember[];
+  companyTeamMembers?: CompanyTeamMembers[];
   latestMessage?: string;
   latestMessageTimeToken?: string;
   latestTransactionMessage?: string;
@@ -175,10 +175,9 @@ export interface ChannelDetails {
   unreadCount?: number;
 }
 
-
 export interface CustomerTeam {
   createdDate: string;
-  employeeName: string;
+  employeeName: string | null;
   id: string;
   inviteType: string;
   invitedUserId: string;
@@ -186,13 +185,13 @@ export interface CustomerTeam {
   isActive: number;
   isArchive: number;
   phone: string;
-  phone2: null;
+  phone2: string | null;
   role: string;
   senderUserId: string;
   senderWorkspaceId: string;
   status: string;
   updatedDate: string;
-  userType: string;
+  userType: string | null;
 }
 
 export interface ChannelCustomer {
@@ -203,6 +202,7 @@ export interface ChannelCustomer {
   stateName?: string;
   cityName?: null;
   phone?: string;
+  employeeName?: string;
   team?: CustomerTeam[];
 }
 
@@ -218,6 +218,18 @@ export interface ChannelTeamMember {
   role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
   phone?: string;
+  companyName?: string;
+}
+
+export interface CompanyTeamMembers {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role?: string;
 }
 
 export interface MoveChannelRequest {
