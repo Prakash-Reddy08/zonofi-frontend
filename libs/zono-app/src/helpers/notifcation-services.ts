@@ -4,8 +4,13 @@ import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
 
 export const useNotificationServices = () => {
-  async function onDisplayNotification(title: string, body: string, data: any) {
+  async function onDisplayNotification(
+    title: string,
+    body: string,
+    data: { [key: string]: string | number | object }
+  ) {
     const permissions = await notifee.requestPermission();
+    console.log('onNotificationListener onDisplayNotification ::-------->', data);
 
     if (permissions.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
       const channelId = await notifee.createChannel({
@@ -17,7 +22,6 @@ export const useNotificationServices = () => {
       await notifee.displayNotification({
         title: title,
         body: body,
-        data: data,
         android: {
           channelId,
           smallIcon: 'ic_launcher_round',
@@ -25,6 +29,7 @@ export const useNotificationServices = () => {
             id: 'default',
           },
         },
+        data: data,
       });
     }
   }
@@ -42,6 +47,8 @@ export const useNotificationServices = () => {
 
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
+      console.log('foregroundEventListener onForegroundEvent ::-------->', detail);
+
       switch (type) {
         case EventType.PRESS:
           if (
@@ -61,6 +68,10 @@ export const useNotificationServices = () => {
   const onNotificationListener = () => {
     try {
       return messaging().onMessage(async (remoteMessage) => {
+        console.log(
+          'onNotificationListener remoteMessage ::-------->',
+          remoteMessage
+        );
         await onDisplayNotification(
           remoteMessage.notification.title,
           remoteMessage.notification.body,
@@ -68,7 +79,7 @@ export const useNotificationServices = () => {
         );
       });
     } catch (error) {
-      console.error('onNotificationListener: ', error);
+      console.error('onNotificationListener ::-------->', error);
       return null;
     }
   };
@@ -79,6 +90,10 @@ export const useNotificationServices = () => {
 
   async function onAppOpenedInitialiNotification() {
     const initialNotification = await notifee.getInitialNotification();
+    console.log(
+      'onAppOpenedInitialiNotification getInitialNotification ::-------->',
+      initialNotification
+    );
 
     if (initialNotification) {
       if (initialNotification.notification?.data?.id) {
@@ -94,6 +109,10 @@ export const useNotificationServices = () => {
     messaging()
       .getInitialNotification()
       .then(async (notification) => {
+        console.log(
+          'getInitialNotification notification ::-------->',
+          notification
+        );
         if (
           typeof notification.data?.id === 'string' ||
           typeof notification.data?.orderId === 'string'

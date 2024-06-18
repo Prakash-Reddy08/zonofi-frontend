@@ -4,7 +4,6 @@ import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  AppName,
   GradientButton,
   PoweredBy,
   SVGS,
@@ -13,8 +12,19 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { RESULTS, requestNotifications } from 'react-native-permissions';
 import UltimateConfig from 'react-native-ultimate-config';
+import {
+  DevicePlatform,
+  dispatch,
+  AppName,
+  getUserData,
+  storeFCMToken,
+  useAppSelector,
+  useUpdateFCMTokenMutation,
+  getFCMToken,
+} from '@zonofi/seller-rtk-store';
+import messaging from '@react-native-firebase/messaging';
+import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
@@ -22,25 +32,17 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
+  const userData = useAppSelector(getUserData);
+  const [updateToken] = useUpdateFCMTokenMutation();
+  const fcmToken = useAppSelector(getFCMToken);
+
   const openSettings = () => {
     Linking.openSettings();
   };
-  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
-  /*
-   * Env:
-   *      1. Pharmconnect: navigate to principal selection screen,
-   *      2. Zono Digital: navigate to zono distributor home screen
-   */
   const navigate = () => {
-    if (isPharmConnect) {
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-      });
-    } else {
-      navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-      });
-    }
+    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+    });
   };
 
   const showAlert = () => {
@@ -67,14 +69,40 @@ export const NotificationEnableScreen: React.FC<
     );
   };
 
+  async function getFcmToken() {
+    try {
+      const token = await messaging().getToken();
+      if (fcmToken !== token && userData?.id) {
+        updateToken({
+          appName: AppName.SELLER,
+          token: token,
+          userId: userData.id,
+          devicePlatform: DevicePlatform.ANDROID,
+          sellerWorkspaceId: userData.workspaceId,
+        });
+        dispatch(storeFCMToken(token));
+      }
+      return token;
+    } catch (error) {
+      return 'NO TOKEN';
+    }
+  }
+
   const requestNotificationPermission = async () => {
-    requestNotifications(['alert', 'sound']).then(({ status, settings }) => {
+    requestNotifications(['alert', 'sound']).then(async ({ status }) => {
       switch (status) {
         case RESULTS.BLOCKED:
           showAlert();
           break;
         default:
-          navigate();
+          {
+            const response = await getFcmToken();
+            if (response !== 'NO TOKEN') {
+              navigate();
+            } else {
+              showAlert();
+            }
+          }
           break;
       }
     });
@@ -169,9 +197,7 @@ export const NotificationEnableScreen: React.FC<
         </TouchableOpacity>
         <PoweredBy
           textStyle={[
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? globalStyles.poppinRegular12
-              : globalStyles.poppinRegular10,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         />

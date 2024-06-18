@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { store } from '@zonofi/seller-rtk-store';
 // import { useFreeRasp } from 'freerasp-react-native';
-import RNExitApp from 'react-native-exit-app';
+// import RNExitApp from 'react-native-exit-app';
 import {
   EmitterKeys,
   TourTooltip,
@@ -33,7 +33,7 @@ const theme = {
   },
 };
 
-const fridaIndicator = 'frida-server';
+// const fridaIndicator = 'frida-server';
 
 export const emitter = mitt();
 
@@ -44,45 +44,45 @@ const App = () => {
     onAppOpenedInitialiNotification,
     onNotificationListener,
   } = useNotificationServices();
-  const [riskDetected, setRiskDetected] = useState(false);
-  const [risk, setRisk] = useState('');
+  // const [riskDetected, setRiskDetected] = useState(false);
+  // const [risk, setRisk] = useState('');
 
   // app configuration
-  const config = {
-    androidConfig: {
-      packageName: Config.BUNDLE_ID,
-      certificateHashes: [''],
-    },
-    iosConfig: {
-      appBundleId: Config.BUNDLE_ID,
-      appTeamId: Config.NX_APPLE_TEAM_ID,
-    },
-    watcherMail: 'your_email_address@example.com',
-    isProd: !__DEV__,
-  };
+  // const config = {
+  //   androidConfig: {
+  //     packageName: Config.BUNDLE_ID,
+  //     certificateHashes: [''],
+  //   },
+  //   iosConfig: {
+  //     appBundleId: Config.BUNDLE_ID,
+  //     appTeamId: Config.NX_APPLE_TEAM_ID,
+  //   },
+  //   watcherMail: 'your_email_address@example.com',
+  //   isProd: !__DEV__,
+  // };
   // reactions for detected threats
-  const actions = {
-    // Android & iOS
-    privilegedAccess: () => {
-      setRiskDetected(true);
-      setRisk('privilegedAccess');
-    },
-    // Android & iOS
-    debug: () => {
-      setRiskDetected(true);
-      setRisk('debug');
-    },
-    // Android & iOS
-    simulator: () => {
-      setRiskDetected(true);
-      setRisk('simulator');
-    },
-    // Android & iOS
-    hooks: () => {
-      setRiskDetected(true);
-      setRisk('hooks');
-    },
-  };
+  // const actions = {
+  //   // Android & iOS
+  //   privilegedAccess: () => {
+  //     setRiskDetected(true);
+  //     setRisk('privilegedAccess');
+  //   },
+  //   // Android & iOS
+  //   debug: () => {
+  //     setRiskDetected(true);
+  //     setRisk('debug');
+  //   },
+  //   // Android & iOS
+  //   simulator: () => {
+  //     setRiskDetected(true);
+  //     setRisk('simulator');
+  //   },
+  //   // Android & iOS
+  //   hooks: () => {
+  //     setRiskDetected(true);
+  //     setRisk('hooks');
+  //   },
+  // };
 
   // useFreeRasp(config, actions);
 
