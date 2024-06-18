@@ -31,8 +31,7 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { Text, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 
 export const OrderDetailsEditScreen: React.FC<
@@ -392,6 +391,25 @@ export const OrderDetailsEditScreen: React.FC<
     }
   }, [editOrderResponse]);
 
+  const renderHeader = () => (
+    <View>
+      <OrderDetailSummaryCard data={orderDetailsSummary} />
+      <Text
+        style={[
+          globalStyles.pH12,
+          globalStyles.ttHovesDemiBold10,
+          globalStyles.lineHeight18,
+          globalStyles.letterSpaceOneAndtwoTenth,
+          {
+            color: colors['lightTheme'].primaryTextBlack,
+          },
+        ]}
+      >
+        {`${data?.lines?.length || 0} ${Strings.PRODUCTS_ORDERED}`}
+      </Text>
+    </View>
+  );
+
   return (
     <View
       style={[
@@ -406,39 +424,23 @@ export const OrderDetailsEditScreen: React.FC<
         onAddIconClick={onOpenAddProductModal}
         showAddIcon={allowEdit}
       />
-      <KeyboardAwareScrollView>
-        <OrderDetailSummaryCard data={orderDetailsSummary} />
-        <Text
-          style={[
-            globalStyles.pH12,
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.lineHeight18,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
-          ]}
-        >
-          {`${data?.lines?.length || 0} ${Strings.PRODUCTS_ORDERED}`}
-        </Text>
-
-        <View style={[globalStyles.flex1]}>
-          <FlashList
-            data={isLoading ? [] : editLines}
-            renderItem={({ item }) => {
-              return (
-                <ProductEditCard
-                  data={item}
-                  onSave={onSaveChanges}
-                  onDelete={onDelete}
-                  isEditable={allowEdit}
-                  onRemap={onOpenRemapProductModal}
-                />
-              );
-            }}
-          />
-        </View>
-      </KeyboardAwareScrollView>
+      <FlashList
+        data={isLoading ? [] : editLines}
+        ListHeaderComponent={renderHeader}
+        renderItem={({ item }) => {
+          return (
+            <ProductEditCard
+              data={item}
+              onSave={onSaveChanges}
+              onDelete={onDelete}
+              isEditable={allowEdit}
+              onRemap={onOpenRemapProductModal}
+            />
+          );
+        }}
+        estimatedItemSize={40}
+        keyboardShouldPersistTaps={'always'}
+      />
       <AddProductToOrderModal
         type={modalType}
         ref={addProductToOrderModalRef}
