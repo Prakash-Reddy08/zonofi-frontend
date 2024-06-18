@@ -13,12 +13,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
-import { colors, fonts, globalStyles } from '../styles';
-import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+import { colors, globalStyles } from '../styles';
 import { camelCase, startCase } from 'lodash';
 import { titleTruncate } from '../helpers';
 
