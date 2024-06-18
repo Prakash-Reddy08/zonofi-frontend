@@ -114,7 +114,6 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   useEffect(() => {
     if (page === 3) {
-      console.log(modifiedColumns, 'modifiedColumns');
       setTemp(modifiedColumns);
 
       let tempData = [...modifiedColumns];
@@ -262,7 +261,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         isEnable={modified}
         onChange={() => {
           setModified(!modified);
-          setTemp(modified ? columnData : modifiedData);
+          setTemp(modified ? columnData : modifiedColumns);
         }}
       />
       <span
@@ -300,18 +299,21 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   const handleInputChange = useCallback(
     (
-      index: number,
+      id: string,
       field: 'pts' | 'ptr',
       value: string,
       productItem: ColumnData
     ) => {
-      const newData = [...allInputData];
-      newData[index][field] = value;
+      const newData = allInputData.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      );
 
-      if (newData[index].pts === '' && newData[index].ptr === '') {
-        newData[index].isModified = false;
-      } else {
-        newData[index].isModified = true;
+      const updatedItem = newData.find((item) => item.id === id);
+
+      if (updatedItem) {
+        updatedItem.isModified = !(
+          updatedItem.pts === '' && updatedItem.ptr === ''
+        );
       }
 
       setAllInputData(newData);
@@ -350,66 +352,95 @@ export const PriceProductList = (props: PriceProductListProps) => {
   };
 
   const getRowData = useCallback(() => {
-    return temp.map((item: ColumnData, index) => ({
-      sNo: item.sNo,
-      productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.pts)),
-      newSellingPrice: getFormattedAmount(Number(item.ptr)),
-      skuCode: {
-        title: item.skuCode,
-        isHyperLink: true,
-        navigate: () => {
-          onOpenDrawer(item.id);
+    return temp.map((item: ColumnData) => {
+      const modifiedItem: any =
+        modifiedColumns.find((col) => col.id === item.id) || {};
+      const handleBlur = (field: 'pts' | 'ptr', value: string) => {
+        handleInputChange(item.id.toString(), field, value, item);
+      };
+
+      return {
+        sNo: item.sNo,
+        productTitle: item.productTitle,
+        newBuyingPrice: getFormattedAmount(Number(item.pts)),
+        newSellingPrice: getFormattedAmount(Number(item.ptr)),
+        skuCode: {
+          title: item.skuCode,
+          isHyperLink: true,
+          navigate: () => {
+            onOpenDrawer(item.id);
+          },
         },
-      },
-      status: (
-        <TexitWithBgColor
-          text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
-        />
-      ),
-      categories: (
-        <TexitWithBgColor
-          text={item.categories}
-          bgColor={'#FFF3DC'}
-          fontColor={'#B27800'}
-        />
-      ),
-      sellingPrice: (
-        <InputText
-          key={index}
-          name={'sellingPrice'}
-          placeholder={item.marginPrice}
-          error={
-            allInputData[item.sNo - 1]?.ptr !== '' &&
-            allInputData[item.sNo - 1]?.pts === ''
-          }
-          onChange={(e) => {
-            e.preventDefault();
-            handleInputChange(item.sNo - 1, 'pts', e.target.value, item);
-          }}
-          value={allInputData[item.sNo - 1]?.pts}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-      marginPrice: (
-        <InputText
-          name={'marginPrice'}
-          error={
-            allInputData[item.sNo - 1]?.pts !== '' &&
-            allInputData[item.sNo - 1]?.ptr === ''
-          }
-          placeholder={item.marginPrice}
-          onChange={(e) =>
-            handleInputChange(item.sNo - 1, 'ptr', e.target.value, item)
-          }
-          value={allInputData[item.sNo - 1]?.ptr}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-    }));
-  }, [allInputData, columnData, handleInputChange, temp]);
+        status: (
+          <TexitWithBgColor
+            text={item.status.toUpperCase()}
+            bgColor={getColor(item.status).bgColor}
+            fontColor={getColor(item.status).fontColor}
+          />
+        ),
+        categories: (
+          <TexitWithBgColor
+            text={item.categories}
+            bgColor={'#FFF3DC'}
+            fontColor={'#B27800'}
+          />
+        ),
+        sellingPrice: (
+          <div onBlur={(e) => e.stopPropagation()}>
+            <InputText
+              key={item.id}
+              name={'sellingPrice'}
+              placeholder={item.marginPrice}
+              error={modifiedItem.ptr !== '' && modifiedItem.pts === ''}
+              onChange={(e) => {
+                e.preventDefault();
+                handleInputChange(
+                  item.id.toString(),
+                  'pts',
+                  e.target.value,
+                  item
+                );
+              }}
+              // onChange={()=>{}}
+              inputFieldProps={{
+                onBlur: (e) => {
+                  e.preventDefault();
+                  handleBlur('pts', e.target.value);
+                },
+              }}
+              value={modifiedItem.pts || ''}
+              startAdornment={<RupeeSymbol />}
+            />
+          </div>
+        ),
+        marginPrice: (
+          <InputText
+            name={'marginPrice'}
+            error={modifiedItem.pts !== '' && modifiedItem.ptr === ''}
+            placeholder={item.marginPrice}
+            // onChange={()=>{}}
+            onChange={(e) => {
+              e.preventDefault();
+              handleInputChange(
+                item.id.toString(),
+                'ptr',
+                e.target.value,
+                item
+              );
+            }}
+            inputFieldProps={{
+              onBlur: (e) => {
+                e.preventDefault();
+                handleBlur('ptr', e.target.value);
+              },
+            }}
+            value={modifiedItem.ptr || ''}
+            startAdornment={<RupeeSymbol />}
+          />
+        ),
+      };
+    });
+  }, [allInputData, columnData, handleInputChange, temp, modifiedColumns]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -431,7 +462,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'other', 'pagination']}
+        right={
+          page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
+        }
         heading={{ text: 'Price List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -460,9 +493,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
         }}
         extraJSXElements={page === 2 ? [<SwitchButton />] : []}
       />
-      <div style={{ zIndex: 1, position: 'relative' }}>
-        <AppliedSmartFilterView />
-      </div>
+      {page === 2 && (
+        <div style={{ zIndex: 1, position: 'relative' }}>
+          <AppliedSmartFilterView />
+        </div>
+      )}
       <div style={{ zIndex: -1 }}>
         <AllInclusiveTable
           columns={columns}

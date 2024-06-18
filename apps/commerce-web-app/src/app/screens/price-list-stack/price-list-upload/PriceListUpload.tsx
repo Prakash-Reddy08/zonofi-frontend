@@ -8,6 +8,7 @@ import {
 } from '@zonofi/commerce-price-list-stack';
 import '../price-list.scss';
 import {
+  CriteriaEnum,
   dispatch,
   getCfaCustomerIds,
   getModifiedList,
@@ -27,11 +28,24 @@ export const PriceListUpload = () => {
   const [totalProduct, setTotalProduct] = useState(0);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
-  const [createPriceListReq] = useCreatePriceListMutation();
+  const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const formDetails = useAppSelector(getPriceListFormData);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const modifiedData = useAppSelector(getModifiedList);
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
+
+  const getCriteria = () => {
+    if (
+      cfaAndCustomerIds.cfaIds.length !== 0 &&
+      cfaAndCustomerIds.customerIds.length !== 0
+    ) {
+      return CriteriaEnum.CFA_CUSTOMER;
+    } else if (cfaAndCustomerIds.cfaIds.length !== 0) {
+      return CriteriaEnum.CUSTOMER;
+    }
+
+    return CriteriaEnum.CFA;
+  };
 
   useEffect(() => {
     if (openSuccessModal) {
@@ -40,7 +54,7 @@ export const PriceListUpload = () => {
           name: formDetails.name,
           code: formDetails.code,
           type: formDetails.type,
-          criteria: formDetails.criteria,
+          criteria: getCriteria(),
           sellerWorkspaceId: selectedPrincipal.sellerId,
           priceListItems: modifiedData.map((item) => ({
             productVariantId: Number(item.id),

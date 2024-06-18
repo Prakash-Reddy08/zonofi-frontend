@@ -116,11 +116,11 @@ export enum CriteriaEnum {
 export interface CreatePriceListBody {
   name: string;
   code: string;
-  type: string;
-  criteria: string;
+  type?: string;
+  criteria?: string;
   sellerWorkspaceId?: string;
-  priceListItems: UpdatedVlaue[];
-  priceConditions: PriceConditions;
+  priceListItems?: UpdatedVlaue[];
+  priceConditions?: PriceConditions;
 }
 
 export interface UpdatedVlaue {
