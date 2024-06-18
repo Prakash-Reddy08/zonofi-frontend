@@ -23,7 +23,7 @@ export interface IOrderLevelDiscountProps {
 
 export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
   const { theme } = React.useContext(ThemeContext);
-  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
+  const [discountInputValue, setDiscountInputVaue] = React.useState<number>();
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
@@ -114,6 +114,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
             fontSize: 14,
             width: 250,
           }}
+          type="number"
           value={discountInputValue}
           onChange={(e) => {
             if (
@@ -140,7 +141,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
       <Button
         style={{
           background:
-            discountInputValue > props?.orderValue ? 'grey' : '#0067FF',
+            discountInputValue || 0 > props?.orderValue ? 'grey' : '#0067FF',
           ...theme.fontConfig.semiBold,
           ...theme.fontConfig.semiBold,
           fontSize: 14,
@@ -150,7 +151,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
           textTransform: 'none',
           marginLeft: 6,
         }}
-        disabled={discountInputValue > props?.orderValue}
+        disabled={(discountInputValue || 0) > props?.orderValue}
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
             //  const updatedLine = data?.find((line, i) => {
@@ -158,7 +159,7 @@ export const OrderLevelDiscount2 = (props: IOrderLevelDiscountProps) => {
             //  });
             props.handleApplyDiscount({
               discountType: discountType,
-              discount: discountInputValue,
+              discount: discountInputValue || 0,
             });
             props.handleClose();
           }
