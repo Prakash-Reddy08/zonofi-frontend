@@ -307,7 +307,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                + add discount
+                + Add discount
               </button>
             )}
           </span>
