@@ -2,13 +2,13 @@ import React, { useContext } from 'react';
 import './list.scss';
 import { Strings, ThemeContext, colors } from '@zonofi/shared';
 interface DetailsProps {
-  name:string;
+  name: string;
   code: string;
   startDate?: string;
   endDate?: string;
 }
 
-const Details = (props:DetailsProps) => {
+export const Details = (props: DetailsProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const { name, code, endDate, startDate } = props;
