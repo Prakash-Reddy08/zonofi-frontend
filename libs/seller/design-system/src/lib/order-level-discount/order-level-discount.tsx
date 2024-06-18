@@ -179,7 +179,11 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       <Button
         style={{
           background:
-            discountInputValue || 0 > props?.orderValue ? 'grey' : '#0067FF',
+            discountType === 'direct' &&
+            !_.isUndefined(discountInputValue) &&
+            discountInputValue > props?.orderValue
+              ? 'grey'
+              : '#0067FF',
           ...theme.fontConfig.semiBold,
           fontSize: 14,
           height: 28,
@@ -188,7 +192,13 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           textTransform: 'none',
           marginLeft: 6,
         }}
-        disabled={(discountInputValue || 0) > props?.orderValue}
+        disabled={
+          discountType === 'direct' &&
+          !_.isUndefined(discountInputValue) &&
+          discountInputValue > props?.orderValue
+            ? true
+            : false
+        }
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
             //  const updatedLine = data?.find((line, i) => {
