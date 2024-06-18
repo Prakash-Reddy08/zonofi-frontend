@@ -289,6 +289,8 @@ export interface ProductsRequestBody {
   productVariantId?: string | number;
   statusFilter?: string;
   sortDirection?: string;
+  pageNo?: number;
+  pageSize?: number;
   sortBy?: string;
   customerId?: string;
   cfaIds?: string[];

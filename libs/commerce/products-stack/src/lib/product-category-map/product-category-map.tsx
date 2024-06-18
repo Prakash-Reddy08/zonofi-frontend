@@ -195,18 +195,18 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
 
   const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
     let categoriesObjData: CategoryItem = {};
-    categoriesResponse?.data?.categories.forEach((item) => {
+    categoriesResponse?.data?.individualCategories.forEach((item) => {
       categoriesObjData = {
         ...categoriesObjData,
         [item?.id]: {
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
         },
       };
     });
     const children = category?.childrenData?.map((item) => {
-      const selected = categoriesResponse?.data?.categories?.find(
+      const selected = categoriesResponse?.data?.individualCategories?.find(
         (x) => x?.id === item?.id
       );
       return {
@@ -232,28 +232,28 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     if (
       categoriesResponse?.data &&
       categoriesResponse?.isSuccess &&
-      !_.isEmpty(categoriesResponse?.data?.categories)
+      !_.isEmpty(categoriesResponse?.data?.individualCategories)
     ) {
       let categoriesObjData: CategoryItem = {};
-      categoriesResponse?.data?.categories.forEach((item) => {
+      categoriesResponse?.data?.individualCategories.forEach((item) => {
         categoriesObjData = {
           ...categoriesObjData,
           [item?.id]: {
             id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
+            categoryName: item?.name,
+            categoryCode: item?.categoryCode,
           },
         };
       });
 
-      const categoriesRoots = categoriesResponse?.data?.categories.map(
+      const categoriesRoots = categoriesResponse?.data?.individualCategories.map(
         (item) => ({
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          parentData: categoriesObjData[item?.parent?.id] ?? null,
-          parentId: item?.parent?.id,
+          parentData: categoriesObjData[item?.parentId] ?? null,
+          parentId: item?.parentId,
         })
       );
 

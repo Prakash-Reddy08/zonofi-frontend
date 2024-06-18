@@ -13,6 +13,8 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
+  getPriceListFormData,
+  useCreatePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -53,6 +55,21 @@ export const PriceListForm = () => {
   // API for Customers
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const formDetails = useAppSelector(getPriceListFormData);
+  const [createPriceListReq, createPriceListres] = useCreatePriceListMutation()
+
+  useEffect(()=>{
+    if(formDetails.name !=='' && formDetails.code !=='') {
+      createPriceListReq({
+        createPriceListBody: {
+          name: formDetails.name,
+          code: formDetails.code,
+          sellerWorkspaceId: selectedPrincipal.sellerId
+        }
+      })
+    }
+  },[formDetails])
 
   // onChange method for inputs
   const onInputChange = (

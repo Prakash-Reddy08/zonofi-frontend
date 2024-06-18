@@ -1,6 +1,11 @@
 import React, { useContext } from 'react';
 import { ColumnKey, ColumnConfig, Pricing } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text } from 'react-native';
@@ -9,6 +14,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export interface PriceListStackProps {
   priceListData: Pricing[];
@@ -16,6 +22,7 @@ export interface PriceListStackProps {
 }
 
 export function PriceListTable(props: PriceListStackProps) {
+  const navigate = useNavigate();
   const { columnConFig, priceListData } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -125,21 +132,39 @@ export function PriceListTable(props: PriceListStackProps) {
       name: {
         title: item.name,
         isHyperLink: true,
-        navigate: () => console.log('Item index', index),
+        navigate: () =>
+          navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+            state: {
+              id: item.priceListId,
+            },
+          }),
       },
       code: (
-        <IconWithText
-          title={item.code}
-          iconProps={{
-            text: item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-            textColor: item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
-            size: 14,
-            iconName:
-              item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
-            iconType: 'antdesign',
-            iconColor: item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+        <div
+          onClick={() => {
+            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+              state: {
+                id: item.priceListId,
+              },
+            });
           }}
-        />
+        >
+          <IconWithText
+            title={item.code}
+            iconProps={{
+              text:
+                item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
+              textColor:
+                item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
+              size: 14,
+              iconName:
+                item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
+              iconType: 'antdesign',
+              iconColor:
+                item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+            }}
+          />
+        </div>
       ),
       type: item.type,
       status: (

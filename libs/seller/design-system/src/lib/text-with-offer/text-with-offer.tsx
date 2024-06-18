@@ -41,8 +41,6 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       });
   };
 
-  console.log(discountDetails, 'DISCOUNT DETAILS IN TEXT WITH OFFER');
-
   return (
     <View
       style={{

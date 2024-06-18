@@ -117,6 +117,26 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     dispatch(openZoeyDrawer());
   };
 
+  const onEditLines = () => {
+    setView('editLines');
+    if (actionDrawer?.type === ChatActionType.CREATE_INVOICE_ACTION) {
+      fetchOrderDetails({
+        orderId: Number(
+          invoiceDetails?.orderNumbers?.[0]?.orderId || undefined
+        ),
+        workspaceId: workspaceId,
+        dispatchFilters: false,
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          includeCustomer: true,
+          includePromotions: true,
+          customerId: actionDrawer?.customerId,
+        },
+      });
+    }
+  };
+
   useEffect(() => {
     if (!_.isEmpty(uploadedFiles)) {
       const formData = new FormData();
@@ -423,6 +443,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
         isVersionTwo: true,
+        dontPublishEvent: true,
         docs: '',
       });
     } else {
@@ -439,6 +460,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
             return order?.orderId;
           }) || []),
         ],
+        dontPublishEvent: true,
         docs: '',
       });
     }
@@ -694,7 +716,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceDetails?.orderNumbers?.length === 1 && (
                     <span
                       style={theme.fontConfig.semiBold}
-                      onClick={() => setView('editLines')}
+                      onClick={onEditLines}
                       className="action-button-custom comms-font-size-regular"
                     >
                       Edit Lines & Create
