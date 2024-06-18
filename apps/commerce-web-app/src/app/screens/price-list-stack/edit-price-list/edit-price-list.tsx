@@ -28,7 +28,7 @@ import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 
-interface ColumnData {
+interface EditColumnData {
   sNo: number;
   skuCode: string;
   productTitle: string;
@@ -138,7 +138,7 @@ export const EditPriceList = () => {
   }, []);
 
   useEffect(() => {
-    let tempData: ColumnData[] = [...tableData];
+    let tempData: EditColumnData[] = [...tableData];
     if (sortBy === 'newBuyingPrice') {
       if (sortDirection === 'ASC') {
         tempData = tempData?.sort(
@@ -197,7 +197,7 @@ export const EditPriceList = () => {
   };
 
   const getRowData = useCallback(() => {
-    return tableData.map((item: ColumnData, index) => ({
+    return tableData.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       newBuyingPrice: getFormattedAmount(Number(item.newSellingPrice)),
