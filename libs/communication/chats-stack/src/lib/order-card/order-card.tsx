@@ -77,6 +77,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             customerId: invoice?.inviteId || '',
           })
         );
+
         break;
       case 'createInvoice':
         dispatch(

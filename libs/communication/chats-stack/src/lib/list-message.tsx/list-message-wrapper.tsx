@@ -74,7 +74,7 @@ export const ListMessageWrapper = <T,>({
                     <span
                       className="title comms-font-size-regular"
                       style={theme.fontConfig.semiBold}
-                      onClick={() => onItemClick && onItemClick(id)}
+                      onClick={() => onItemClick(id)}
                       key={i}
                     >
                       {value}
