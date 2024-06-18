@@ -14,7 +14,7 @@ export const useFetchChannelDetails = () => {
     channelId: string,
     workspaceId: string,
     sellerWorkspaceId: string,
-    navigationFunction: () => void,
+    navigationFunction?: () => void,
     onErrorFunction?: () => void
   ) => {
     try {
@@ -40,7 +40,7 @@ export const useFetchChannelDetails = () => {
   };
 
   return {
-    getChannelDetailsResponse,
     fetchChannelDetails,
+    getChannelDetailsResponse
   };
 };

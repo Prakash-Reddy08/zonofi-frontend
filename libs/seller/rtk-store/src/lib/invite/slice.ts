@@ -7,6 +7,7 @@ import {
   TeamInvite,
   PrincipalInviteObject,
   CustomerInviteResponse,
+  ChannelMemberInvite,
 } from './model';
 
 export const INVITE_FEATURE_KEY = 'inviteData';
@@ -16,12 +17,17 @@ export interface InviteState {
   principalInvite: PrincipalInvite[];
   sentPrincipalInvites: PrincipalInviteObject[];
   customerInviteData?: CustomerInviteResponse;
+  channelMemberInvite?: ChannelMemberInvite;
 }
 
 export const initialInviteState: InviteState = {
   teamInvites: [],
   principalInvite: [],
   sentPrincipalInvites: [],
+  channelMemberInvite: {
+    channelId: '',
+    principalWorkspaceId: '',
+  },
 };
 
 export const inviteSlice = createSlice({
@@ -42,6 +48,12 @@ export const inviteSlice = createSlice({
       action: PayloadAction<CustomerInviteResponse>
     ) {
       state.customerInviteData = action.payload;
+    },
+    updateChannelMemberInvite(
+      state,
+      action: PayloadAction<ChannelMemberInvite>
+    ) {
+      state.channelMemberInvite = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -75,7 +87,11 @@ export const inviteSlice = createSlice({
 
 export const inviteReducer = inviteSlice.reducer;
 
-export const { updateTeamInvites, updateCustomerInviteDetails } = inviteSlice.actions;
+export const {
+  updateTeamInvites,
+  updateCustomerInviteDetails,
+  updateChannelMemberInvite,
+} = inviteSlice.actions;
 
 export const getInviteSliceState = (rootState: RootState): InviteState =>
   rootState[INVITE_FEATURE_KEY];
@@ -109,4 +125,9 @@ export const getSentPrincipalInvites = createSelector(
 export const getCustomerInvite = createSelector(
   getInviteSliceState,
   (state) => state.customerInviteData
+);
+
+export const getChannelMemberInvite = createSelector(
+  getInviteSliceState,
+  (state) => state.channelMemberInvite
 );

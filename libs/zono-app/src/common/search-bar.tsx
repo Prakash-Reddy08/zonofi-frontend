@@ -105,6 +105,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               globalStyles.flex1,
               { color: colors['lightTheme'].black },
             ]}
+            autoFocus={true}
             onChangeText={onChangeTextHandler}
           />
           {crossIcon && value && (

@@ -763,5 +763,11 @@
   "ADD_ORDER_LEVEL_DISC": "Add Order Level Discount",
   "OLD_PRICE": "Old Price",
   "NEW_PRICE": "New Price",
-  "INLINE_PRICE": "Inline Price"
+  "INLINE_PRICE": "Inline Price",
+  "ACCEPT_Invitation":"Accept Channel Invitation",
+  "CONGO_UR_INVITED":"Congratulations! You're invited to join a ",
+  "CHANNEL_CLICK":" channel . Click ",
+  "ACCEPT_":"Accept",
+  "CHANNEL_WELCOME":" to access the channel. Welcome aboard!",
+  "LINK_COPIED":"Link has been successfully copied"
 }

@@ -61,7 +61,7 @@ export interface IOrderLevelDiscountProps {
 
 export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
   const { theme } = React.useContext(ThemeContext);
-  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
+  const [discountInputValue, setDiscountInputVaue] = React.useState<number>();
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
@@ -152,6 +152,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             fontSize: 14,
             width: 250,
           }}
+          type="number"
           value={discountInputValue}
           onChange={(e) => {
             if (
@@ -178,7 +179,11 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       <Button
         style={{
           background:
-            discountInputValue > props?.orderValue ? 'grey' : '#0067FF',
+            discountType === 'direct' &&
+            !_.isUndefined(discountInputValue) &&
+            discountInputValue > props?.orderValue
+              ? 'grey'
+              : '#0067FF',
           ...theme.fontConfig.semiBold,
           fontSize: 14,
           height: 28,
@@ -187,7 +192,13 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           textTransform: 'none',
           marginLeft: 6,
         }}
-        disabled={discountInputValue > props?.orderValue}
+        disabled={
+          discountType === 'direct' &&
+          !_.isUndefined(discountInputValue) &&
+          discountInputValue > props?.orderValue
+            ? true
+            : false
+        }
         onClick={() => {
           if (!_.isNaN(discountInputValue)) {
             //  const updatedLine = data?.find((line, i) => {
@@ -195,7 +206,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             //  });
             props.handleApplyDiscount({
               discountType: discountType,
-              discount: discountInputValue,
+              discount: discountInputValue || 0,
             });
             props.handleClose();
           }

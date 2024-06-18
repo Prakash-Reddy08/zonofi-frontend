@@ -109,6 +109,7 @@ export const SearchView = <T,>({
         )}
         {searchedKey === '' ? (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={recentSearches[recentSearchType]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
@@ -132,6 +133,7 @@ export const SearchView = <T,>({
           />
         ) : (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={searchedResponseItems}
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
