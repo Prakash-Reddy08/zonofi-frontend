@@ -1,27 +1,18 @@
-import {
-  DrawerHeader,
-  SelectDropDown,
-  SelectDynamicDropDown,
-} from '@zonofi/commerce-design-system';
+import { DrawerHeader } from '@zonofi/commerce-design-system';
 import {
   colors,
   ErrorVariants,
-  fontConfig,
   Strings,
   ThemeContext,
   Button,
-  TableSkeleton,
   Modal,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
-import Icon from 'react-native-easy-icon';
-import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { v4 } from 'uuid';
 import {
   FormControl,
-  FormHelperText,
   InputLabel,
   ListItemText,
   MenuItem,
@@ -29,16 +20,7 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import {
-  ActivityIndicator,
-  Dimensions,
-  // Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
@@ -105,8 +87,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [showModuleDropDown, setShowModuleDropDown] = useState(false);
-  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
   const [validTillDate, setValidTillDate] = useState({
     selectedDate: '',
