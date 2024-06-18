@@ -29,6 +29,7 @@ export type FontConfig = Record<FontConfigTypes, Font>;
 interface Theme {
   fontConfig: FontConfig;
   avatarColors: string[];
+  text: { primary: string; secondary: string };
 }
 
 type ThemesTypes = 'light';

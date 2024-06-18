@@ -1,3 +1,4 @@
+import { colors } from './colors';
 import { fonts } from './fonts';
 import { ThemeConfig } from './interface';
 
@@ -18,6 +19,10 @@ const themeConfig: ThemeConfig = {
       '#FFE1D9',
       '#E5EFFF',
     ],
+    text: {
+      primary: colors.textPrimary,
+      secondary: colors.textSecondary,
+    },
   },
 };
 

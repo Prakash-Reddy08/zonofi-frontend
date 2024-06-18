@@ -1,0 +1,13 @@
+.chat {
+  &-flexRowAlCenterJcSpaceBetn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  &-flexRowAlCenter {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+}

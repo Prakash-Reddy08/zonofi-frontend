@@ -18,6 +18,7 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
+      "@zonofi/chats": ["libs/chats/src/index.ts"],
       "@zonofi/commerce-bulk-upload-stack": [
         "libs/commerce/bulk-upload-stack/src/index.ts"
       ],
@@ -174,8 +175,7 @@
       ],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ],
-      "@zonofi/chats": ["libs/chats/src/index.ts"]
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
