@@ -423,6 +423,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
         isVersionTwo: true,
+        dontPublishEvent: true,
         docs: '',
       });
     } else {
@@ -439,6 +440,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
             return order?.orderId;
           }) || []),
         ],
+        dontPublishEvent: true,
         docs: '',
       });
     }
