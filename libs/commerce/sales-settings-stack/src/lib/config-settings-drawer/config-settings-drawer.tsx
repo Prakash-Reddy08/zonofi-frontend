@@ -27,6 +27,7 @@ import {
   MenuItem,
   OutlinedInput,
   Select,
+  TextField,
 } from '@mui/material';
 import {
   ActivityIndicator,
@@ -145,6 +146,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     } else {
       return '';
     }
+  };
+
+  const toCamelCase = (str: string): string => {
+    return str
+      .toLowerCase()
+      .split(/[^a-zA-Z0-9]+/)
+      .map((word, index) =>
+        index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
+      )
+      .join('');
   };
 
   useEffect(() => {
@@ -403,7 +414,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
-        if (module === ConfigModule.ORDER) {
+        if (module === ConfigModule.CATALOGUE) {
+          value = toCamelCase(value)?.replace(' ', '');
+        } else if (module === ConfigModule.ORDER) {
           value = camelToKebab(value);
         } else if (module === ConfigModule.CREDIT_LIMIT) {
           value = convertCamelCaseToRegularCase(value).slice(2);
@@ -574,7 +587,47 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </p>
                     <div style={styles['container2']}>
-                      {isSearchInput ? null : (
+                      {isSearchInput ? (
+                        <TextField
+                          variant="outlined"
+                          inputProps={{
+                            style: { fontSize: 13 },
+                            maxLength: 100,
+                          }}
+                          InputLabelProps={{ style: { fontSize: 13 } }}
+                          InputProps={{
+                            sx: { borderRadius: '10px' },
+                          }}
+                          label={x.settingsNames[0].mainText}
+                          name={x.name}
+                          id={x?.id}
+                          placeholder={''}
+                          required={false}
+                          onChange={(e) => {
+                            const val = e?.target?.value?.match(/\d+/g) || [];
+                            let number = val[0] || '';
+                            if (number.length >= 10) {
+                              number = number.substring(0, 10);
+                            }
+                            onSetSettingsValue(
+                              x.setting,
+                              x.settingsValues,
+                              true,
+                              val.toString()
+                            );
+                          }}
+                          value={x.settingValue?.mainText}
+                          disabled={false}
+                          style={{
+                            minWidth: '98%',
+                            maxWidth: '98%',
+                            zIndex: 99999,
+                            borderRadius: '10px',
+                          }}
+                          error={false}
+                          helperText={null}
+                        />
+                      ) : (
                         <FormControl
                           style={{
                             minWidth: '98%',
