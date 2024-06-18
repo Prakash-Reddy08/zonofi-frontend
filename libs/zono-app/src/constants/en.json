@@ -117,6 +117,8 @@
   "CODE": "Code:",
   "MIN_QTY": "Min Qty:",
   "RUPEE_X": "₹ X",
+  "RUPEE": "₹",
+  "PERCENT": "%",
   "DECIMAL": ".00",
   "YOUR_MARGIN": "Your Margin",
   "CRR_STOCK": "Current Stock",
@@ -142,6 +144,7 @@
   "FACETS": "Facets",
   "BASE_UOM": "Base UoM",
   "BOX_QTY": "Box Quantity",
+  "QUANTITY": "Quantity",
   "PCS_X": "X Pcs",
   "BOX_X": "X Box",
   "BOX": "Box",
@@ -305,6 +308,7 @@
   "CFA_COMMENT": "CFA Comment: ",
   "INTIAL_CHARACTER_INPUT_PROMPT_X": "Please input the X to filter with matching serial numbers.",
   "APPLY_FILTER": "Apply Filter",
+  "APPLY": "Apply",
   "FILTERS": "Filters",
   "SORT": "Sort",
   "BY_PTS": "BY PTS",
@@ -752,5 +756,12 @@
   "TEAM_MEMBER": "Team Member",
   "CALL": "Call",
   "LEAVE_THREAD_WARNING": "You can’t leave the thread, since you are the thread admin.",
-  "REPLACE_WITH": "Replace with"
+  "REPLACE_WITH": "Replace with",
+  "DISCOUNT_INFO_LABEL": "Please enter the discount value below.",
+  "ESTIMATE": "ESTIMATE",
+  "ADD_ITEM_LEVEL_DISC": "Add Item Level Discount",
+  "ADD_ORDER_LEVEL_DISC": "Add Order Level Discount",
+  "OLD_PRICE": "Old Price",
+  "NEW_PRICE": "New Price",
+  "INLINE_PRICE": "Inline Price"
 }
