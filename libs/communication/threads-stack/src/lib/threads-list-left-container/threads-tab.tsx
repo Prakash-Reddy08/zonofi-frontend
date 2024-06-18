@@ -1,10 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-  Theme,
-  ThemeContext,
-  globalStyles,
-  titleTruncate,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
@@ -25,6 +20,7 @@ import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
+import { titleTruncate } from '@zonofi/common';
 
 interface IThreadsTab {
   tab: ThreadListItem;

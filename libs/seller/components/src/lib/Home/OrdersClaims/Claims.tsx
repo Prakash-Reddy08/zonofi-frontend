@@ -8,9 +8,9 @@ import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, ThemeContext, titleTruncate } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { createSearchParams, useNavigate } from 'react-router-dom';
-import { currencyFormat } from '@zonofi/common';
+import { currencyFormat, titleTruncate } from '@zonofi/common';
 
 interface ClaimsProps {
   selectedPrincipal: any;

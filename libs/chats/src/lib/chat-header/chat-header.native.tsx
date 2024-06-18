@@ -11,7 +11,7 @@ import { ChatPNGS, ChatSVGS } from '../assets';
 import { chatStyles } from '../styles';
 import { chatHeaderStyles } from './chat-header.styles';
 import { ChatHeaderProps } from './chat-header-common';
-import { theme } from '@zonofi/common';
+import { theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({

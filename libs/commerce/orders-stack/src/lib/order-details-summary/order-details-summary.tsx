@@ -3,18 +3,13 @@ import {
   DiscountType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  DetailsItem,
-  titleTruncate,
-  OrderStatusEnum,
-} from '@zonofi/shared';
+import { ThemeContext, DetailsItem, OrderStatusEnum } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { OrderTypeTag, DetailsSummaryWrapper } from '@zonofi/commerce-common';
 import _, { isFinite } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {

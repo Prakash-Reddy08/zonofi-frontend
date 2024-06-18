@@ -1,26 +1,9 @@
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import React, { ReactElement, useContext, useRef, useState } from 'react';
-import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-  titleTruncate,
-} from '@zonofi/shared';
-import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { Svg } from 'react-native-svg';
-import { Button, SvgIcon } from '@mui/material';
+import React, { useContext } from 'react';
+import { CustomPopUp, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
-import {
-  EditLineData,
-  LineData,
-  OrderLine,
-  LineDiscount,
-  POLines,
-} from '@zonofi/seller-rtk-store';
+import { LineDiscount } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {

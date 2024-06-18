@@ -9,11 +9,11 @@ import {
   getImportSource,
   getOrderStatus,
   getOrderStyle,
-  titleTruncate,
 } from '../../helpers';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { OrderData } from '../../types';
+import { titleTruncate } from '@zonofi/common';
 
 interface OrderDetailSummaryCardProps {
   data: OrderData;

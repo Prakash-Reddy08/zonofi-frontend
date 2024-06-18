@@ -12,9 +12,8 @@ import {
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { titleTruncate } from '../helpers';
 import { DropDownOptions } from '../types';
-import { hash } from '@zonofi/common';
+import { hash, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface DropDownSearchProps {

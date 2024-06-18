@@ -1,6 +1,5 @@
 export * from './responsive-dimensions-viewport';
 export * from './file-share-service';
-export * from './title-truncate';
 export { default as Strings } from './constants/strings';
 export * from './function-types';
 export * from './are-nil';

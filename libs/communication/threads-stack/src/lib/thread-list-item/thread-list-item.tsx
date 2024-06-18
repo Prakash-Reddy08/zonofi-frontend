@@ -37,10 +37,9 @@ import {
   Avatar as AvatarNew,
   SelectedTabEnum,
   MultiToast,
-  CustomSvg,
 } from '@zonofi/shared';
 
-import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import { Avatar } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -48,7 +47,7 @@ import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { ToastType } from '@zonofi/seller-design-system';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { titleTruncate } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;

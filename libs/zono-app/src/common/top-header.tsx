@@ -20,7 +20,7 @@ import { ACTUAL_WIDTH } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
 import { camelCase, startCase } from 'lodash';
-import { titleTruncate } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
 
 export interface TopHeaderProps {
   // Navigation

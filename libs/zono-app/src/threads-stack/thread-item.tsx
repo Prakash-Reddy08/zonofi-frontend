@@ -14,13 +14,13 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  titleTruncate,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { camelCase, startCase } from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 interface ThreadItemProps {
   data: ChannelDetails;
