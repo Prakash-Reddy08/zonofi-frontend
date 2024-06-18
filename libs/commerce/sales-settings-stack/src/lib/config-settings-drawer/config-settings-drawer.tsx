@@ -804,14 +804,14 @@ const styles = EStyleSheet.create({
     paddingTop: '1%',
     paddingBottom: '1%',
     flexDirection: 'column',
-    minHeight: '100%',
+    height: '92vh',
     display: 'flex',
     justifyContent: 'space-between',
   },
   LoadingContainer: {
     padding: '1%',
     minWidth: 500,
-    height: '94.5%',
+    height: '100vh',
     flexDirection: 'row',
     justfyContent: 'center',
     display: 'flex',
@@ -834,10 +834,6 @@ const styles = EStyleSheet.create({
     paddingVertical: 18,
     borderRadius: 6,
     marginBottom: 25,
-  },
-  dropDownContainerStyle: {
-    width: '100%',
-    marginTop: 4,
   },
   iconStyle: {
     color: colors.white.color,
@@ -900,11 +896,6 @@ const styles = EStyleSheet.create({
     width: '100%',
     display: 'flex',
     justifyContent: 'space-between',
-  },
-  dropDownContainerStyles: {
-    width: '99%',
-    borderColor: '#29346280',
-    marginRight: 15,
   },
   selectContainerStyle: {
     height: 50,
