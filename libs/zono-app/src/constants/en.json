@@ -750,5 +750,11 @@
   "MEMBER_INFO": "Member Info",
   "TEAM_MEMBER": "Team Member",
   "CALL": "Call",
-  "LEAVE_THREAD_WARNING":"You can’t leave the thread, since you are the thread admin."
+  "LEAVE_THREAD_WARNING":"You can’t leave the thread, since you are the thread admin.",
+  "ACCEPT_Invitation":"Accept Channel Invitation",
+  "CONGO_UR_INVITED":"Congratulations! You're invited to join a ",
+  "CHANNEL_CLICK":" channel . Click ",
+  "ACCEPT_":"Accept",
+  "CHANNEL_WELCOME":" to access the channel. Welcome aboard!",
+  "LINK_COPIED":"Link has been successfully copied"
 }
