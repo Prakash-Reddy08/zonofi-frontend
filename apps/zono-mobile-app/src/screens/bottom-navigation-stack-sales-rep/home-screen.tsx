@@ -19,7 +19,7 @@ import { DrawerActions } from '@react-navigation/native';
 import {
   EntityType,
   dispatch,
-  getMemberInvite,
+  getChannelMemberInvite,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
@@ -42,7 +42,7 @@ export const SalesRepHomeScreen: React.FC<
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
-  const memberInviteUrl = useAppSelector(getMemberInvite);
+  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [refreshing, setRefreshing] = React.useState(false);
   const firmNameWithLabel = `Sales Rep · ${getFormattedName(
     workspace?.spaceName || ''
@@ -108,7 +108,7 @@ export const SalesRepHomeScreen: React.FC<
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,
-      !isEmpty(memberInviteUrl?.channelId) ? memberInviteUrl?.channelId : '',
+      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
       userData?.inviteId,
       workspaceId,
       sellerWorkspaceId,

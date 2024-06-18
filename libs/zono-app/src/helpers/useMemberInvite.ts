@@ -11,7 +11,7 @@ import { isEmpty } from 'lodash';
 
 export const useMemberInvite = (
   ref: any,
-  memberInviteUrl: string,
+  channelMemberInviteUrlID: string,
   userData: string,
   workspaceId: string,
   sellerWorkspaceId: string,
@@ -25,21 +25,21 @@ export const useMemberInvite = (
 
   const { fetchChannelDetails } = useFetchChannelDetails();
   useEffect(() => {
-    if (!isEmpty(memberInviteUrl)) {
+    if (!isEmpty(channelMemberInviteUrlID)) {
       getChannelName({
-        channelId: memberInviteUrl,
+        channelId: channelMemberInviteUrlID,
         sellerWorkspaceId,
         workspaceId,
         inviteId: userData || '',
       });
     }
-  }, [memberInviteUrl]);
+  }, [channelMemberInviteUrlID]);
 
   const handleInviteAccept = () => {
     let payload: AcceptChannelInviteRequest = {
       inviteId: userData,
       workspaceId,
-      channelId: memberInviteUrl,
+      channelId: channelMemberInviteUrlID,
       sellerWorkspaceId,
     };
     if (!isSalesRoleEnabled) {
@@ -54,7 +54,7 @@ export const useMemberInvite = (
   useEffect(() => {
     if (acceptInviteResponse.isSuccess) {
       fetchChannelDetails(
-        memberInviteUrl,
+        channelMemberInviteUrlID,
         workspaceId,
         sellerWorkspaceId,
         () => {

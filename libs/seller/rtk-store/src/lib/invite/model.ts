@@ -247,12 +247,12 @@ export interface MergeWorkspacesByGSTRequest {
 }
 
 export interface AcceptInviteRequest {
-  inviteId: string; 
-  workspaceId: string; 
-  phoneNumber?: string
+  inviteId: string;
+  workspaceId: string;
+  phoneNumber?: string;
 }
 
-export interface MemberInvite {
+export interface ChannelMemberInvite {
   channelId: string;
   principalWorkspaceId: string;
 }

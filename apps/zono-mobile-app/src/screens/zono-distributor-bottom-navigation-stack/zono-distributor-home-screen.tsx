@@ -32,7 +32,7 @@ import {
   CumulativeCampaignDetails,
   useGetAllProductsMutation,
   store,
-  getMemberInvite,
+  getChannelMemberInvite,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -52,7 +52,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-  const memberInviteUrl = useAppSelector(getMemberInvite);
+  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [paginationIndex, setPaginationIndex] = useState(1);
 
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
@@ -160,7 +160,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,
-      !isEmpty(memberInviteUrl?.channelId) ? memberInviteUrl?.channelId : '',
+      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
       selectedPrincipal?.inviteId,
       workspaceId,
       sellerWorkspaceId,
