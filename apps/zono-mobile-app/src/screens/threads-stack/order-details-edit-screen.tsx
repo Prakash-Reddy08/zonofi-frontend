@@ -17,6 +17,7 @@ import {
 import {
   AddProductToOrderModal,
   AddProductToOrderModalType,
+  AddOrderDiscountModal,
   OrderData,
   OrderDataLine,
   OrderDetailSummaryCard,
@@ -29,9 +30,10 @@ import {
   extractDataFromPO,
   globalStyles,
   useGetIsUserPermitted,
+  DiscountType,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
 
 export const OrderDetailsEditScreen: React.FC<
@@ -44,6 +46,7 @@ export const OrderDetailsEditScreen: React.FC<
 
   // ref
   const addProductToOrderModalRef = React.useRef<BottomSheetModal>();
+  const addOrderDiscountModalRef = React.useRef<BottomSheetModal>();
 
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -64,6 +67,8 @@ export const OrderDetailsEditScreen: React.FC<
   const [modalType, setModalType] = React.useState<AddProductToOrderModalType>(
     AddProductToOrderModalType.ADD_PRODUCT
   );
+  // orderLevel || itemLevel
+  const [orderDiscountType, setOrderDiscountType] = React.useState('itemLevel');
   const [selectedLine, setSelectedLine] = React.useState<OrderDataLine>();
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -98,6 +103,17 @@ export const OrderDetailsEditScreen: React.FC<
   }, [orderResponse, poFileResponse]);
 
   // actions
+  const onApplyDiscount = (
+    line: OrderDataLine,
+    discountType: DiscountType,
+    discount: number
+  ) => {
+    onSaveChanges({
+      ...line,
+      discountType: discountType,
+      discount: discount,
+    });
+  };
 
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
@@ -126,6 +142,15 @@ export const OrderDetailsEditScreen: React.FC<
       });
     }
   }, [route.params]);
+
+  const onOpenDiscountModal = (
+    line: OrderDataLine,
+    discountType = 'itemLevel'
+  ) => {
+    setSelectedLine(line);
+    setOrderDiscountType(discountType);
+    addOrderDiscountModalRef?.current?.present();
+  };
 
   const onSaveChanges = (
     updatedLine: OrderDataLine,
@@ -435,6 +460,7 @@ export const OrderDetailsEditScreen: React.FC<
               onDelete={onDelete}
               isEditable={allowEdit}
               onRemap={onOpenRemapProductModal}
+              onOpenDiscountModal={onOpenDiscountModal}
             />
           );
         }}
@@ -449,6 +475,13 @@ export const OrderDetailsEditScreen: React.FC<
         onDelete={onDelete}
         onSave={onSaveChanges}
         onRemapProduct={onRemapProduct}
+      />
+      <AddOrderDiscountModal
+        ref={addOrderDiscountModalRef}
+        onApply={onApplyDiscount}
+        orderDiscountType={orderDiscountType}
+        data={selectedLine}
+        orderSummary={orderDetailsSummary}
       />
       <Toast position={{ top: 120 }} />
     </View>

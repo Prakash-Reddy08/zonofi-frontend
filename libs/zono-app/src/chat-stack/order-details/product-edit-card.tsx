@@ -20,6 +20,7 @@ interface Props {
   onDelete: (item: OrderDataLine) => void;
   isEditable: boolean;
   onRemap: (orderLine: OrderDataLine) => void;
+  onOpenDiscountModal: (line: OrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
@@ -28,6 +29,7 @@ export const ProductEditCard: React.FC<Props> = ({
   onDelete,
   isEditable,
   onRemap,
+  onOpenDiscountModal,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
@@ -36,7 +38,9 @@ export const ProductEditCard: React.FC<Props> = ({
   const isEditingAllowed =
     isEditable &&
     !['sales', 'distributor'].includes(loggedInUser) &&
-    data.productVariantId;
+    Boolean(data.productVariantId);
+
+  const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
 
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -104,9 +108,6 @@ export const ProductEditCard: React.FC<Props> = ({
                   </TouchableOpacity>
                 )}
               </View>
-              {data.productVariantId && data?.lineDiscount?.discount && (
-                <DiscountDetails data={data} />
-              )}
               {Boolean(data.uploadedProductName) && (
                 <Text
                   style={[
@@ -116,6 +117,19 @@ export const ProductEditCard: React.FC<Props> = ({
                 >
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
+              )}
+              {data.productVariantId && data?.lineDiscount?.discount && (
+                <DiscountDetails
+                  data={data}
+                  isEdit={isEditingAllowed}
+                  onRemoveDiscount={() => {
+                    onSave({
+                      ...data,
+                      discount: 0,
+                      discountType: data?.lineDiscount?.discountType,
+                    });
+                  }}
+                />
               )}
             </View>
             {isEditable && (
@@ -221,9 +235,10 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
-          isEditingAllowed && (
+          isEditingAllowed &&
+          !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
@@ -247,35 +262,68 @@ export const ProductEditCard: React.FC<Props> = ({
 
 interface DiscountDetailsProps {
   data: OrderDataLine;
+  isEdit: boolean;
+  onRemoveDiscount: () => void;
 }
 
-const DiscountDetails: React.FC<DiscountDetailsProps> = ({ data }) => {
+const DiscountDetails: React.FC<DiscountDetailsProps> = ({
+  data,
+  isEdit,
+  onRemoveDiscount,
+}) => {
   const isPercentDiscount = data.lineDiscount.discountType === 'percent';
   return (
-    <Text
-      style={[
-        globalStyles.ttHovesMedium14,
-        { color: colors['lightTheme'].limeGreen },
-      ]}
-    >
-      <Text>{`${!isPercentDiscount ? '₹' : ''} ${
-        Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
-      }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
-      {isPercentDiscount && (
-        <Text>
-          <Text style={{ color: colors['lightTheme'].textSecondary }}>
-            {' worth '}
-          </Text>
+    <View style={[globalStyles.flexRow]}>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].limeGreen },
+        ]}
+      >
+        <Text>{`${!isPercentDiscount ? '₹' : ''} ${
+          Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
+        }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+        {isPercentDiscount && (
           <Text>
-            {getCalculatedAmount(
-              String(
-                ((data.price * data.newQty) / 100) *
-                  Number(data.lineDiscount.discount)
-              )
-            )}
+            <Text style={{ color: colors['lightTheme'].textSecondary }}>
+              {' worth '}
+            </Text>
+            <Text>
+              {getCalculatedAmount(
+                String(
+                  ((data.price * data.newQty) / 100) *
+                    Number(data.lineDiscount.discount)
+                )
+              )}
+            </Text>
           </Text>
-        </Text>
+        )}
+      </Text>
+      {isEdit && (
+        <TouchableOpacity
+          onPress={onRemoveDiscount}
+          style={[
+            globalStyles.borderRd2,
+            globalStyles.mH2,
+            globalStyles.pH2,
+            globalStyles.borderWidth1,
+            {
+              borderColor: colors['lightTheme'].textSecondaryGRey,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              {
+                color: colors['lightTheme'].danger,
+              },
+            ]}
+          >
+            {Strings.REMOVE}
+          </Text>
+        </TouchableOpacity>
       )}
-    </Text>
+    </View>
   );
 };
