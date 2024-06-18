@@ -12,6 +12,7 @@ import {
   getWorkspace,
   updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../../assets';
@@ -58,6 +59,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
   const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
@@ -75,8 +77,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         inviteId: customerId,
-        principalWorkspaceId: sId,
-        spaceName: channelName,
+        principalWorkspaceId: isSalesRoleEnabled ? workspace.id : sId,
+        spaceName: isSalesRoleEnabled ? workspace.spaceName : channelName,
       })
     );
   };
@@ -85,9 +87,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     switch (buttonId) {
       case 'viewOrder': {
         onUpdateSelectedPrincipal();
-        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-          params: { id: order?.orderId },
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN,
+          params: {
+            orderId: order?.orderId,
+            poFileId: order?.poFileId,
+            importSource: order?.orderType,
+          },
         });
         break;
       }
