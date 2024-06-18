@@ -8,6 +8,7 @@ import {
   AppName,
   InviteUserType,
   ZONOAPPROUTES,
+  extractIdsFromUrl,
   navigationRef,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
@@ -15,10 +16,12 @@ import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
+  dispatch,
   getIsAuthenticated,
   getUserData,
   getWorkspace,
   store,
+  updateMemberInvite,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -92,10 +95,6 @@ export const MainAppNavigator = () => {
 export const SalesAppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
-      {/* <RootStack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_STACK}
-        component={PrincipalStack}
-      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
         component={SideDrawerStack}
@@ -164,29 +163,21 @@ export const RootNavigator = () => {
   // const { onMessagingInitialNotification } = useNotificationServices();
 
   useEffect(() => {
-    // Get the deep link used to open the app
     const getUrl = async () => {
-      const initialUrl = await Linking.getInitialURL();
-      // Alert.alert('url: ', initialUrl);
-
-      // if (initialUrl === null) {
-      //   return;
-      // }
-
-      // if (initialUrl.includes('channels')) {
-      //   Alert.alert(initialUrl);
-      //   // @ts-ignore
-      //   navigationRef?.current?.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK);
-      //   navigationRef?.current?.navigate(
-      //     // @ts-ignore
-      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-      //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
-      //   );
-      // }
+      try {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl && initialUrl.includes('channels')) {
+          const ids = extractIdsFromUrl(initialUrl);
+          dispatch(updateMemberInvite(ids));
+        }
+      } catch (error) {
+        console.error('Error retrieving initial URL:-=-=->', error);
+      }
     };
 
     getUrl();
-  });
+  }, []);
+
   return (
     <NavigationContainer
       ref={navigationRef}

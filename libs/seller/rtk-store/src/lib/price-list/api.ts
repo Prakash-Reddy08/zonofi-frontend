@@ -1,6 +1,5 @@
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
 import { store } from '../root/store';
 import {
@@ -9,6 +8,8 @@ import {
   PriceListFilterRequest,
   PriceListFilterResponse,
   CreatePriceListBody,
+  GetPriceListItemsRsponse,
+  GetPriceListItemsRequest,
 } from './model';
 
 const appliedFilters = store?.getState()?.filtersData?.appliedFilters;
@@ -58,7 +59,7 @@ export const priceListApi = Api.injectEndpoints({
     }),
     productPriceList: builder.mutation<
       Products,
-      { productPriceList: ProductsRequestBody }
+      { productPriceList: ProductsRequestBody; dispatchFilters: boolean }
     >({
       query: (args) => ({
         url: `hub/commerce-v2/pricing/product/list/${args.productPriceList.sellerWorkspaceId}`,
@@ -67,31 +68,33 @@ export const priceListApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const cfaInputItems = mapDataToInputItems(
-            response.data.cfaSummary,
-            'cfaId',
-            'supplierName',
-            ListInputItemOptions.cfa
-          )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: cfaInputItems,
-              key: ListInputItemOptions.cfa,
-            })
-          );
+          if (request.dispatchFilters) {
+            const cfaInputItems = mapDataToInputItems(
+              response.data.cfaSummary,
+              'cfaId',
+              'supplierName',
+              ListInputItemOptions.cfa
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
 
-          const divisionInputItems = mapDataToInputItems(
-            response.data.divisionSummary,
-            'divisionId',
-            'divisionCode',
-            ListInputItemOptions.divisions
-          )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: divisionInputItems,
-              key: ListInputItemOptions.divisions,
-            })
-          );
+            const divisionInputItems = mapDataToInputItems(
+              response.data.divisionSummary,
+              'divisionId',
+              'divisionCode',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          }
         });
       },
     }),
@@ -168,6 +171,16 @@ export const priceListApi = Api.injectEndpoints({
         };
       },
     }),
+    getPriceList: builder.query<
+      GetPriceListItemsRsponse,
+      GetPriceListItemsRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/details/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+      }),
+    }),
   }),
 });
 
@@ -176,4 +189,5 @@ export const {
   useLazyPriceListFiltersQuery,
   useProductPriceListMutation,
   useCreatePriceListMutation,
+  useLazyGetPriceListQuery,
 } = priceListApi;
