@@ -1,25 +1,15 @@
-import React, { useContext, useMemo, useState } from 'react';
-import {
-  Autocomplete,
-  Drawer,
-  FormControl,
-  InputLabel,
-  ListItemText,
-  MenuItem,
-  OutlinedInput,
-  Select,
-  TextField,
-} from '@mui/material';
+import React, { useContext, useState } from 'react';
+import { Drawer } from '@mui/material';
 import {
   Product,
   getWorkspaceId,
   isOpenDrawerProps,
   useAppSelector,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SchemeAddDrawerDetails } from './views/details';
+import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
-import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeDetails {
   name: string;
@@ -39,6 +29,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
+
+  const [activeView, setActiveView] = useState<'details' | 'slabs'>('details');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
     name: '',
@@ -46,13 +38,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     type: '',
     product: null,
   });
-  const [fetchProductsList, fetchProductsListResponse] =
-    useGetProductsListMutation();
-
-  const schemeTypeOptions = [
-    { value: 'discount', label: 'Discount' },
-    { value: 'free product', label: 'Free Product' },
-  ];
 
   const onCloseDrawer = () => {
     setIsOpenDrawer(false);
@@ -65,48 +50,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     });
   };
 
-  const onOpenProductsDropdown = () => {
-    fetchProductsList({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCategoryCodesList: true,
-      },
-    });
+  const onSubmit = () => {
+    return;
   };
-
-  const onSearch = (val: string) => {
-    fetchProductsList({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-      },
-      body: {
-        searchKey: val,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCategoryCodesList: true,
-      },
-    });
-  };
-
-  // const productsListOptions = useMemo(() => {
-  //   return fetchProductsListResponse?.data?.products?.map((item) => {
-  //     return {
-  //       value: item?.productVariants?.[0]?.productVariantId,
-  //       label: item?.productVariants?.[0]?.name,
-  //     };
-  //   });
-  // }, [fetchProductsListResponse]);
 
   const renderProgress = () => {
     return (
@@ -118,18 +64,35 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         }}
       >
         <div
-          className={`scheme-progress-step-circle scheme-progress-active-circle`}
+          className={`scheme-progress-step-circle scheme-progress-step-circle-1 ${
+            activeView === 'details' && 'scheme-progress-active-circle'
+          }`}
         >
           1
         </div>
         <span
-          className={`scheme-progress-step-text scheme-progress-active-text`}
+          className={`scheme-progress-step-text scheme-progress-step-text-1  ${
+            activeView === 'details' && 'scheme-progress-active-text'
+          }`}
+          onClick={() => setActiveView('details')}
         >
           Details
         </span>
         <div className="scheme-progress-step-divider" />
-        <div className={`scheme-progress-step-circle `}>2</div>
-        <span className={`scheme-progress-step-text `}>Slabs</span>
+        <div
+          className={`scheme-progress-step-circle scheme-progress-step-circle-2 ${
+            activeView === 'slabs' && 'scheme-progress-active-circle'
+          }`}
+        >
+          2
+        </div>
+        <span
+          className={`scheme-progress-step-text scheme-progress-step-text-2 ${
+            activeView === 'slabs' && 'scheme-progress-active-text'
+          }`}
+        >
+          Slabs
+        </span>
       </div>
     );
   };
@@ -142,6 +105,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         open={isOpenDrawer?.open}
         onClose={onCloseDrawer}
         anchor="right"
+        className="scheme-add-drawer"
         PaperProps={{
           sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
         }}
@@ -180,233 +144,26 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           )}
         </div>
         <div className="scheme-add-drawer-body">
-          <div className="scheme-drawer-section">
-            <p
-              className="scheme-drawer-section-title"
-              style={{ ...theme.fontConfig.bold }}
+          {activeView === 'details' ? (
+            <SchemeAddDrawerDetails
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+            />
+          ) : (
+            <SchemeAddDrawerSlabs />
+          )}
+          <div className="scheme-add-drawer-footer">
+            <div></div>
+            <button
+              style={theme.fontConfig.semiBold}
+              onClick={() => {
+                activeView === 'details' ? setActiveView('slabs') : onSubmit();
+              }}
+              className="scheme-add-drawer-footer-btn"
+              disabled={false}
             >
-              Scheme Details
-            </p>
-            <div className="scheme-drawer-block">
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 13 },
-                  maxLength: 50,
-                }}
-                InputLabelProps={{ style: { fontSize: 13 } }}
-                InputProps={{
-                  sx: { borderRadius: '10px' },
-                }}
-                label={'Scheme Name'}
-                name={'name'}
-                id={'name'}
-                required={true}
-                onChange={(e) => onChange(e?.target?.value, 'name')}
-                value={schemeDetails?.name}
-                style={{
-                  flex: 1,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                error={false}
-                // helperText={
-                //   errorInput === drawerInput?.name
-                //     ? errorType === ErrorTypes.REQUIRED
-                //       ? 'Required field'
-                //       : 'Invalid'
-                //     : null
-                // }
-              />
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 13 },
-                  maxLength: 50,
-                }}
-                InputLabelProps={{ style: { fontSize: 13 } }}
-                InputProps={{
-                  sx: { borderRadius: '10px' },
-                }}
-                label={'Scheme Code'}
-                name={'code'}
-                id={'code'}
-                required={true}
-                onChange={(e) => onChange(e?.target?.value, 'code')}
-                value={schemeDetails?.code}
-                style={{
-                  flex: 1,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                error={false}
-                // helperText={
-                //   errorInput === drawerInput?.name
-                //     ? errorType === ErrorTypes.REQUIRED
-                //       ? 'Required field'
-                //       : 'Invalid'
-                //     : null
-                // }
-              />
-              <FormControl
-                style={{
-                  flex: 1,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                required={true}
-                // error={errorInput === drawerInput?.name || false}
-              >
-                <InputLabel id="select-label" style={{ fontSize: 13 }}>
-                  Scheme Type
-                </InputLabel>
-                <Select
-                  labelId="select-label"
-                  name={'type'}
-                  id={'type'}
-                  required={true}
-                  value={schemeDetails?.type}
-                  onChange={(e) => onChange(e?.target?.value, 'type')}
-                  input={
-                    <OutlinedInput
-                      label={'Scheme Type'}
-                      sx={{ fontSize: 13 }}
-                      placeholder={'Scheme Type'}
-                    />
-                  }
-                  MenuProps={{
-                    PaperProps: {
-                      style: {
-                        fontSize: 13,
-                      },
-                    },
-                  }}
-                  style={{
-                    borderRadius: '10px',
-                  }}
-                >
-                  {schemeTypeOptions?.map((option) => (
-                    <MenuItem key={option?.value} value={option?.value}>
-                      <ListItemText
-                        disableTypography
-                        primary={option?.label}
-                        sx={{ fontSize: 13, margin: 0 }}
-                      />
-                    </MenuItem>
-                  ))}
-                  {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
-                  <MenuItem
-                    key={'new'}
-                    value={'new'}
-                    onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
-                    sx={{ fontSize: 13, margin: 0 }}
-                  >
-                    + Add New {drawerInput?.label}
-                  </MenuItem>
-                ) : null} */}
-                </Select>
-                {/* {errorInput === drawerInput?.name ? (
-                  <FormHelperText>Required field</FormHelperText>
-                ) : null} */}
-              </FormControl>
-            </div>
-            <div className="scheme-drawer-block">
-              <Autocomplete
-                id={'product'}
-                disablePortal
-                options={
-                  fetchProductsListResponse?.isLoading
-                    ? []
-                    : fetchProductsListResponse?.data?.products || []
-                }
-                value={schemeDetails?.product}
-                aria-required
-                clearOnEscape={false}
-                clearIcon={null}
-                onOpen={() => onOpenProductsDropdown()}
-                onChange={(e, newVal, reason, details) => {
-                  console.log(e, newVal, reason, details);
-                  onChange(newVal, 'product');
-                }}
-                style={{
-                  flex: 1,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                getOptionLabel={(option: Product) =>
-                  option?.productVariants?.[0]?.name
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Product"
-                    placeholder="Find Product by SKU, Product Title"
-                    inputProps={{
-                      ...params.inputProps,
-                      style: { fontSize: 13 },
-                    }}
-                    InputLabelProps={{
-                      ...params.InputLabelProps,
-                      style: {
-                        fontSize: 13,
-                      },
-                    }}
-                    InputProps={{
-                      ...params.InputProps,
-                      sx: { borderRadius: '10px' },
-                    }}
-                    onChange={(e) => onSearch(e?.target?.value)}
-                    required={true}
-                  />
-                )}
-                loading={fetchProductsListResponse?.isLoading}
-                renderOption={(props, option: Product) => {
-                  return (
-                    <li
-                      {...props}
-                      key={props?.id}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'flex-start',
-                        padding: 5,
-                        paddingLeft: 15,
-                        paddingRight: 15,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span
-                          className="comms-font-size-regular"
-                          style={{ ...theme.fontConfig.semiBold }}
-                        >
-                          {option?.productVariants?.[0]?.name}
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            ...theme.fontConfig.regular,
-                          }}
-                          className="comms-font-size-small"
-                        >
-                          <span>{`SKU: ${option?.productVariants?.[0]?.sku}`}</span>
-                          <div className="scheme-drawer-dot" />
-                          <span>{`PTS: ${getFormattedAmount(
-                            Number(option?.productVariants?.[0]?.price)
-                          )}`}</span>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                }}
-              />
-            </div>
+              {activeView === 'details' ? 'Continue' : 'Add Scheme'}
+            </button>
           </div>
         </div>
       </Drawer>
