@@ -43,6 +43,7 @@ const App = () => {
     onAppBootstrap,
     onAppOpenedInitialiNotification,
     onNotificationListener,
+    onMessagingInitialNotification,
   } = useNotificationServices();
   // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
@@ -101,6 +102,7 @@ const App = () => {
 
   React.useEffect(() => {
     onAppBootstrap();
+    onMessagingInitialNotification();
     onAppOpenedInitialiNotification();
     const unsubforegroundEventListener = foregroundEventListener();
     const unsubNotificationListener = onNotificationListener();
@@ -109,7 +111,7 @@ const App = () => {
       unsubforegroundEventListener();
       unsubNotificationListener();
     };
-  });
+  }, []);
 
   const checkForUpdate = async () => {
     const inAppUpdates = new SpInAppUpdates(

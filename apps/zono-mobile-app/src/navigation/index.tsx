@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { Alert, Linking, Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
@@ -21,7 +21,7 @@ import {
   getUserData,
   getWorkspace,
   store,
-  updateMemberInvite,
+  updateChannelMemberInvite,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -168,7 +168,7 @@ export const RootNavigator = () => {
         const initialUrl = await Linking.getInitialURL();
         if (initialUrl && initialUrl.includes('channels')) {
           const ids = extractIdsFromUrl(initialUrl);
-          dispatch(updateMemberInvite(ids));
+          dispatch(updateChannelMemberInvite(ids));
         }
       } catch (error) {
         console.error('Error retrieving initial URL:-=-=->', error);
