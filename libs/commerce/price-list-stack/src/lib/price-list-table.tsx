@@ -1,5 +1,12 @@
 import React, { useContext } from 'react';
-import { ColumnKey, ColumnConfig, Pricing } from '@zonofi/seller-rtk-store';
+import {
+  ColumnKey,
+  ColumnConfig,
+  Pricing,
+  useUpdatePriceListMutation,
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -27,120 +34,136 @@ export function PriceListTable(props: PriceListStackProps) {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [updatePriceListReq] = useUpdatePriceListMutation();
 
-  const EditAction = () => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-        cursor: 'pointer',
-      }}
-    >
-      <Popup
-        trigger={
-          <View>
-            <Icon
-              type={'feather'}
-              name={'more-vertical'}
-              color={colors.manatee.color}
-              size={25}
-            />
-          </View>
-        }
-        on={['click']}
-        position={['bottom right', 'top right']}
-        closeOnDocumentClick
-        arrowStyle={{ color: theme.tag }}
+  const editAction = (priceListId: string) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          cursor: 'pointer',
+        }}
       >
-        <View
-          style={{
-            shadowColor: colors.black.color,
-            shadowOpacity: 0.29,
-            shadowRadius: 12,
-            shadowOffset: { height: 4, width: 0 },
-            backgroundColor: colors.white.color,
-            borderWidth: 1,
-            borderColor: '#C9CCD680',
-            borderRadius: 4,
-            paddingVertical: 6,
-            minWidth: 100,
-          }}
+        <Popup
+          trigger={
+            <View>
+              <Icon
+                type={'feather'}
+                name={'more-vertical'}
+                color={colors.manatee.color}
+                size={25}
+              />
+            </View>
+          }
+          on={['click']}
+          position={['bottom right', 'top right']}
+          closeOnDocumentClick
+          arrowStyle={{ color: theme.tag }}
         >
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
-                  paddingLeft: 8,
-                  paddingVertical: 6,
-                  paddingRight: 12,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 10,
-                  alignItems: 'center',
-                }}
-                onPress={() => console.log('ABCDE')}
-              >
-                <Icon
-                  type={'font-awesome'}
-                  name={'toggle-off'}
-                  size={14}
-                  color="#DD360C"
-                />
-                <Text
-                  style={[
-                    {
-                      fontSize: 14,
-                      color: '#DD360C',
-                      ...theme.fontConfig.regular,
-                    },
-                  ]}
+          <View
+            style={{
+              shadowColor: colors.black.color,
+              shadowOpacity: 0.29,
+              shadowRadius: 12,
+              shadowOffset: { height: 4, width: 0 },
+              backgroundColor: colors.white.color,
+              borderWidth: 1,
+              borderColor: '#C9CCD680',
+              borderRadius: 4,
+              paddingVertical: 6,
+              minWidth: 100,
+            }}
+          >
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    paddingLeft: 8,
+                    paddingVertical: 6,
+                    paddingRight: 12,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                  onPress={() =>
+                    updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                      priceListId: priceListId,
+                      isDeactivate: true,
+                    })
+                  }
                 >
-                  Deactivate
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
-                  paddingLeft: 8,
-                  paddingVertical: 6,
-                  paddingRight: 12,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 10,
-                  alignItems: 'center',
-                }}
-                onPress={() => console.log('ABCDE')}
-              >
-                <Icon
-                  type={'antdesign'}
-                  name={'delete'}
-                  size={14}
-                  color="#DD360C"
-                />
-                <Text
-                  style={[
-                    {
-                      fontSize: 14,
-                      color: `#DD360C`,
-                      ...theme.fontConfig.regular,
-                    },
-                  ]}
+                  <Icon
+                    type={'font-awesome'}
+                    name={'toggle-off'}
+                    size={14}
+                    color="#DD360C"
+                  />
+                  <Text
+                    style={[
+                      {
+                        fontSize: 14,
+                        color: '#DD360C',
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Deactivate
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    paddingLeft: 8,
+                    paddingVertical: 6,
+                    paddingRight: 12,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                  onPress={() =>
+                    updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                      priceListId: priceListId,
+                      isDelete: true,
+                    })
+                  }
                 >
-                  Delete
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-        </View>
-      </Popup>
-    </div>
-  );
+                  <Icon
+                    type={'antdesign'}
+                    name={'delete'}
+                    size={14}
+                    color="#DD360C"
+                  />
+                  <Text
+                    style={[
+                      {
+                        fontSize: 14,
+                        color: `#DD360C`,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </View>
+        </Popup>
+      </div>
+    );
+  };
 
   const getColor = (status: string) => {
     if (status === 'EXPIRED') {
@@ -163,63 +186,79 @@ export function PriceListTable(props: PriceListStackProps) {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const getRowData = () => {
-    return priceListData?.map((item, index) => ({
-      name: {
-        title: item.name,
-        isHyperLink: true,
-        navigate: () =>
-          navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
-            state: {
-              id: item.priceListId,
-            },
-          }),
-      },
-      code: (
-        <div
-          onClick={() => {
+    return priceListData?.map((item, index) => {
+      const cfaNames = Array.isArray(item.cfa)
+        ? item.cfa.map((cfa) => cfa.cfaName).join(', ')
+        : item.cfa?.cfaName || '-';
+      const cfaCounts = Array.isArray(item.cfa)
+        ? item.cfa.reduce((acc, cfa) => acc + (cfa.cfaCount || 0), 0)
+        : item.cfa?.cfaCount || 0;
+
+      const customerNames = Array.isArray(item.customers)
+        ? item.customers.map((customer) => customer.customerName).join(', ')
+        : item.customers?.customerName || '-';
+      const customerCounts = Array.isArray(item.customers)
+        ? item.customers.reduce(
+            (acc, customer) => acc + (customer.customerCount ? 1 : 0),
+            0
+          )
+        : item.customers?.customerCount
+        ? 1
+        : 0;
+      return {
+        name: {
+          title: item.name,
+          isHyperLink: true,
+          navigate: () =>
             navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
               state: {
                 id: item.priceListId,
               },
-            });
-          }}
-        >
-          <IconWithText
-            title={item.code}
-            iconProps={{
-              text:
-                item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-              textColor:
-                item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
-              size: 14,
-              iconName:
-                item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
-              iconType: 'antdesign',
-              iconColor:
-                item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+            }),
+        },
+        code: (
+          <div
+            onClick={() => {
+              navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+                state: {
+                  id: item.priceListId,
+                },
+              });
             }}
+          >
+            <IconWithText
+              title={item.code}
+              iconProps={{
+                text:
+                  item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
+                textColor:
+                  item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
+                size: 14,
+                iconName:
+                  item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
+                iconType: 'antdesign',
+                iconColor:
+                  item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+              }}
+            />
+          </div>
+        ),
+        type: item.type,
+        status: (
+          <TexitWithBgColor
+            text={item.status.toUpperCase()}
+            bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+            fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
-        </div>
-      ),
-      type: item.type,
-      status: (
-        <TexitWithBgColor
-          text={item.status.toUpperCase()}
-          bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
-          fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
-        />
-      ),
-      numProducts: item.noOfProducts,
-      createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
-      criteria: item.criteria,
-      options: <EditAction />,
-      cfa: `${item?.cfa[0]?.cfaName || '-'} ${
-        item?.cfa?.length > 1 ? `+${item?.cfa?.length - 1}` : ''
-      }`,
-      customer: `${item?.customers[0]?.name || '-'} ${
-        item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
-      } `,
-    }));
+        ),
+        numProducts: item.noOfProducts,
+        createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
+        criteria: item.criteria,
+        options: editAction(item.priceListId.toString()),
+        cfa: `${cfaNames} + ${cfaCounts}`,
+        customer: `${customerNames} + ${customerCounts}`,
+      };
+    });
   };
 
   return (
