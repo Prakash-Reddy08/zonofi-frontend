@@ -10,7 +10,10 @@ export const useNotificationServices = () => {
     data: { [key: string]: string | number | object }
   ) {
     const permissions = await notifee.requestPermission();
-    console.log('onNotificationListener onDisplayNotification ::-------->', data);
+    console.log(
+      'onNotificationListener onDisplayNotification ::-------->',
+      data
+    );
 
     if (permissions.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
       const channelId = await notifee.createChannel({
@@ -34,7 +37,10 @@ export const useNotificationServices = () => {
     }
   }
 
-  const navigateToOrderDetailScreen = (orderId?: string, id?: string) => {
+  const navigateToOrderDetailScreen = (
+    orderId?: string | number | object,
+    id?: string | number | object
+  ) => {
     if (id || orderId) {
       NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
@@ -47,7 +53,10 @@ export const useNotificationServices = () => {
 
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
-      console.log('foregroundEventListener onForegroundEvent ::-------->', detail);
+      console.log(
+        'foregroundEventListener onForegroundEvent ::-------->',
+        detail
+      );
 
       switch (type) {
         case EventType.PRESS:

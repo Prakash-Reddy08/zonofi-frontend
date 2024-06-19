@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Platform, View } from 'react-native';
 import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
@@ -22,7 +22,7 @@ import SpInAppUpdates, {
   IAUUpdateKind,
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
-import Config from 'react-native-ultimate-config';
+// import Config from 'react-native-ultimate-config';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const theme = {
