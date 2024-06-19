@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
+  codeErr?: boolean;
   onContinue: () => void;
   page: number;
   bottomData: number;
@@ -19,7 +20,7 @@ interface BottomViewProps {
  * Bottom view of the price list module
  */
 export const BottomView = (props: BottomViewProps) => {
-  const { onContinue, page, bottomData } = props;
+  const { onContinue, page, bottomData, } = props;
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false);
   const currentTheme = useContext(ThemeContext); // theme context
@@ -27,15 +28,15 @@ export const BottomView = (props: BottomViewProps) => {
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
   const { cfaIds, customerIds } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
-  const { code, name } = formData;
+  const { code, name, codeErr } = formData;
   const modifiedList = useAppSelector(getModifiedList);
 
   useEffect(() => {
     if (page === 1) {
-      const disable = !(code && name && (cfaIds.length !== 0 || customerIds.length !==0 ));
+      const disable = !(code && !codeErr && name && (cfaIds.length !== 0 || customerIds.length !==0 ));
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page]);
+  }, [cfaIds, code, name, page, codeErr]);
 
   useEffect(() => {
     if (page === 2) {

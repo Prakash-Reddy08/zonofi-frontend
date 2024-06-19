@@ -17,7 +17,7 @@ import { PNGS, SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
-import { colors, globalStyles } from '../styles';
+import { colors, fonts, globalStyles } from '../styles';
 import { camelCase, startCase } from 'lodash';
 import { titleTruncate } from '../helpers';
 

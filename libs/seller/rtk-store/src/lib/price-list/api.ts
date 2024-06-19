@@ -1,5 +1,6 @@
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
 import { store } from '../root/store';
 import {
@@ -10,6 +11,9 @@ import {
   CreatePriceListBody,
   GetPriceListItemsRsponse,
   GetPriceListItemsRequest,
+  ValidatePriceListRes,
+  ValidatePriceListReq,
+  UpdatePriceListReq,
 } from './model';
 
 const appliedFilters = store?.getState()?.filtersData?.appliedFilters;
@@ -181,6 +185,24 @@ export const priceListApi = Api.injectEndpoints({
         params: args,
       }),
     }),
+    validatePriceList: builder.query<
+      ValidatePriceListRes,
+      ValidatePriceListReq
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/validate/${
+          args.sellerWorkspaceId
+        }?${getQueryParams(args)}`,
+        method: 'GET',
+      }),
+    }),
+    updatePriceList: builder.mutation<{ response: string }, UpdatePriceListReq>({
+      query: (args) => ({
+        url:`hub/commerce-v2/pricing/update/${args.sellerWorkspaceId}`,
+        method:'PUT',
+        body: args
+      }),
+    }),
   }),
 });
 
@@ -190,4 +212,6 @@ export const {
   useProductPriceListMutation,
   useCreatePriceListMutation,
   useLazyGetPriceListQuery,
+  useLazyValidatePriceListQuery,
+  useUpdatePriceListMutation,
 } = priceListApi;
