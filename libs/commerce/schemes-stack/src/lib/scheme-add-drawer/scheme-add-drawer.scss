@@ -9,25 +9,58 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
 }
 
-.scheme-progress-step {
+.scheme-progress-step-circle {
   display: flex;
   height: 24px;
   width: 24px;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
+
+  color: white;
+  background-color: #9295a5;
+}
+
+.scheme-progress-step-text {
+  color: #9295a5;
+}
+
+.scheme-progress-active-circle {
+  background-color: black;
+  font-size: 14px;
+}
+
+.scheme-progress-active-text {
+  color: black;
 }
 
 .scheme-progress-step-divider {
   width: 100px;
   height: 1px;
-  background-color: grey;
+  background-color: #9295a5;
 }
 
-.scheme-progress-active {
-  background-color: black;
-  color: white;
+.scheme-add-drawer-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.scheme-drawer-section {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+}
+
+.scheme-drawer-section-title {
+  font-size: 16px;
+  margin-left: 5px;
+}
+
+.scheme-drawer-block {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 15px;
 }
