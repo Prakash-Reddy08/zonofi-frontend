@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import {
   Chat,
   ChatActionDrawer,
-  ChatHeader,
   MessageInput,
   MessageList,
   ThreadFooter,
@@ -13,6 +12,7 @@ import {
   useAppSelector,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
+import { ChatHeader } from '@zonofi/chats';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -46,7 +46,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   return (
     <Chat>
       {!_.isEmpty(currentChannelId) && (
-        <ChatHeader openDetailsDrawer={ () => setDetailsDrawer(true)} />
+        <ChatHeader onOpenDetails={() => setDetailsDrawer(true)} />
       )}
       <MessageList addCustomerModal={addCustomerModal} />
       <MessageInput hidden={!canType} />

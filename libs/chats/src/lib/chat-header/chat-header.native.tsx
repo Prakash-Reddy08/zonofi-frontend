@@ -13,14 +13,15 @@ import { chatHeaderStyles } from './chat-header.styles';
 import { ChatHeaderProps } from './chat-header-common';
 import { theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
+import { useGetChatHeaderData } from '../hooks';
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onGoBack,
-  channelName,
-  channelDesc,
+  onOpenDetails,
 }) => {
-  // console.warn(BlurryBackground);
   const ACTUAL_WIDTH = Dimensions.get('screen').width;
+  const { channelName, description } = useGetChatHeaderData();
+
   return (
     <ImageBackground source={ChatPNGS.BlurryBackground} resizeMode="stretch">
       <StatusBar translucent backgroundColor={'transparent'} />
@@ -45,123 +46,23 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             >
               {titleTruncate(startCase(camelCase(channelName)), 30)}
             </Text>
-            <Text
-              style={[
-                chatStyles.fontRegular12,
-                { color: theme.text.secondary },
-              ]}
-            >
-              {channelDesc}
-            </Text>
+            {description && (
+              <Text
+                style={[
+                  chatStyles.fontRegular12,
+                  { color: theme.text.secondary },
+                ]}
+              >
+                {description}
+              </Text>
+            )}
           </View>
         </View>
-        {/* right section */}
-        {/* <View 
-        //  style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}
-        >
-          {showEditIcon && (
-            <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
-              <Icon
-                name="pencil"
-                type="octicon"
-                size={22}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showCheckIcon && (
-            <TouchableOpacity
-              onPress={() => onCheckIconClick && onCheckIconClick?.()}
-            >
-              <Icon
-                name="check"
-                type="feather"
-                size={26}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showInfoIcon && (
-            <TouchableOpacity
-              onPress={() => {
-                onClikInfoIcon();
-              }}
-            >
-              <SVGS.InfoIcon />
-            </TouchableOpacity>
-          )}
-          {onWhatsAppClick && (
-            <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
-              <SVGS.WhatsAppIcon />
-            </TouchableOpacity>
-          )}
-          {showAddIcon && (
-            <TouchableOpacity
-              onPress={() => onAddIconClick && onAddIconClick?.()}
-            >
-              <SVGS.PlusIconBlack />
-            </TouchableOpacity>
-          )}
-          {showSearch && (
-            <TouchableOpacity
-              onPress={() => onSearchClick && onSearchClick?.()}
-            >
-              <SVGS.SearchIconBold />
-            </TouchableOpacity>
-          )}
-          {showCalender && (
-            <TouchableOpacity
-              onPress={() => onCalendarClick && onCalendarClick?.()}
-            >
-              <Icon
-                name="calendar"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showFilter && (
-            <TouchableOpacity
-              onPress={() => onFilterClick && onFilterClick?.()}
-            >
-              <SVGS.FilterIconBold />
-            </TouchableOpacity>
-          )}
-          {showReorder && (
-            <TouchableOpacity
-              onPress={() => onReorderClick && onReorderClick?.()}
-            >
-              <SVGS.Reorder />
-            </TouchableOpacity>
-          )}
-          {showMenuOptions && (
-            <TouchableOpacity
-              onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
-            >
-              <SVGS.MenuList />
-            </TouchableOpacity>
-          )}
-          {onCartClick && (
-            <CartCountButton onCartPress={() => onCartClick?.()} />
-          )}
-          {onDownloadClick && (
-            <TouchableOpacity onPress={onDownloadClick}>
-              <Icon
-                name="download"
-                type="feather"
-                size={28}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {onNavigateToFeeds && (
-            <NofiticationBell
-              onPress={() => onNavigateToFeeds?.()}
-              selectedPrincipalAccount={selectedPrincipalAccount}
-            />
-          )}
-        </View> */}
+        <View style={[chatStyles.flexRowAlCenter]}>
+          <TouchableOpacity onPress={onOpenDetails}>
+            <ChatSVGS.InfoIcon color={theme.text.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
     </ImageBackground>
   );

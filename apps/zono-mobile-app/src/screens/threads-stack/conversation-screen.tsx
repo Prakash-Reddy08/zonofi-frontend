@@ -13,13 +13,13 @@ import {
   MessageInput,
   MessageList,
   ZONOAPPROUTES,
-  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
+import { ChatHeader } from '@zonofi/chats';
 
 type MessageActionsPressProps = Partial<
   Record<MessageActionKeys, () => void>
@@ -80,15 +80,12 @@ export const ConversationScreen: React.FC = () => {
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <TopHeader
-          headerText={channelName}
-          subHeaderText={subHeaderText}
-          onGoBack={onGoBack}
-          showInfoIcon={true}
-          onClikInfoIcon={() =>
+        <ChatHeader
+          onOpenDetails={() =>
             //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
           }
+          onGoBack={onGoBack}
         />
 
         <View style={[globalStyles.flex1]}>
