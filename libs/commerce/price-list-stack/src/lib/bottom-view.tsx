@@ -25,14 +25,14 @@ export const BottomView = (props: BottomViewProps) => {
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
-  const { cfaIds } = cfaAndCustomerIds;
+  const { cfaIds, customerIds } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
   const { code, name } = formData;
   const modifiedList = useAppSelector(getModifiedList);
 
   useEffect(() => {
     if (page === 1) {
-      const disable = !(code && name && cfaIds.length !== 0);
+      const disable = !(code && name && (cfaIds.length !== 0 || customerIds.length !==0 ));
       setDisableButton(disable);
     }
   }, [cfaIds, code, name, page]);

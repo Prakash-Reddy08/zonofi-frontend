@@ -650,6 +650,7 @@ export interface CreateInvoiceRequest {
   isVersionTwo?: boolean;
   description?: string;
   docs?: string;
+  dontPublishEvent?: boolean;
 }
 
 export interface ItemList {

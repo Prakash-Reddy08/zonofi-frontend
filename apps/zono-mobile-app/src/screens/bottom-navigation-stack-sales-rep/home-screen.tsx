@@ -5,6 +5,7 @@ import {
   CustomersByOrderValueCard,
   DateRange,
   FeedsModal,
+  MemberInviteModal,
   MetricsCard,
   SalesLeaderBoard,
   TeamInviteWelcomeModal,
@@ -12,15 +13,19 @@ import {
   colors,
   getFormattedName,
   globalStyles,
+  useMemberInvite,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
 import {
   EntityType,
   dispatch,
+  getChannelMemberInvite,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   store,
   updateUser,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -28,6 +33,8 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { en, registerTranslation } from 'react-native-paper-dates';
 import { RefreshControl } from 'react-native';
+import { isEmpty } from 'lodash';
+
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
 > = ({ navigation, route }) => {
@@ -35,6 +42,7 @@ export const SalesRepHomeScreen: React.FC<
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
+  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [refreshing, setRefreshing] = React.useState(false);
   const firmNameWithLabel = `Sales Rep · ${getFormattedName(
     workspace?.spaceName || ''
@@ -43,6 +51,11 @@ export const SalesRepHomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
 
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
@@ -67,7 +80,8 @@ export const SalesRepHomeScreen: React.FC<
   );
 
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-  const snapPoints = React.useMemo(() => ['60%'], []);
+  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -90,7 +104,18 @@ export const SalesRepHomeScreen: React.FC<
       teamInviteWecomeRef.current?.present();
     }
   }, [userData]);
-  
+
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
+      userData?.inviteId,
+      workspaceId,
+      sellerWorkspaceId,
+      true,
+      ''
+    );
+
   return (
     <View
       style={[
@@ -156,10 +181,17 @@ export const SalesRepHomeScreen: React.FC<
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}
         userName={userName}
-        snapPoints={snapPoints}
         workspaceName={getFormattedName(workspace?.spaceName || '')}
         onOkayPress={onOkayPress}
       />
+      <MemberInviteModal
+        ref={memberInviteWecomeRef}
+        channelName={getChannelNameResponse?.data?.channelName}
+        isLoading={acceptInviteResponse.isLoading}
+        onClose={() => memberInviteWecomeRef.current?.close()}
+        handleInviteAccept={handleInviteAccept}
+      />
+
       <DatePickerModal
         locale="en"
         mode="range"

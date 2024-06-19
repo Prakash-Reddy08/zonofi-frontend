@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   PriceListForm,
   PriceListUploadHeader,
@@ -8,6 +8,7 @@ import {
 } from '@zonofi/commerce-price-list-stack';
 import '../price-list.scss';
 import {
+  CriteriaEnum,
   dispatch,
   getCfaCustomerIds,
   getModifiedList,
@@ -19,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import { useNavigate } from 'react-router-dom';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
@@ -27,11 +28,26 @@ export const PriceListUpload = () => {
   const [totalProduct, setTotalProduct] = useState(0);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
-  const [createPriceListReq] = useCreatePriceListMutation();
+  const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const formDetails = useAppSelector(getPriceListFormData);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const modifiedData = useAppSelector(getModifiedList);
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
+  const currentTheme = useContext(ThemeContext); // theme context
+  const { theme } = currentTheme;
+
+  const getCriteria = () => {
+    if (
+      cfaAndCustomerIds.cfaIds.length !== 0 &&
+      cfaAndCustomerIds.customerIds.length !== 0
+    ) {
+      return CriteriaEnum.CFA_CUSTOMER;
+    } else if (cfaAndCustomerIds.cfaIds.length !== 0) {
+      return CriteriaEnum.CUSTOMER;
+    }
+
+    return CriteriaEnum.CFA;
+  };
 
   useEffect(() => {
     if (openSuccessModal) {
@@ -40,7 +56,7 @@ export const PriceListUpload = () => {
           name: formDetails.name,
           code: formDetails.code,
           type: formDetails.type,
-          criteria: formDetails.criteria,
+          criteria: getCriteria(),
           sellerWorkspaceId: selectedPrincipal.sellerId,
           priceListItems: modifiedData.map((item) => ({
             productVariantId: Number(item.id),
@@ -108,7 +124,17 @@ export const PriceListUpload = () => {
           setOpenSuccessModal(false);
           navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
         }}
-        successMessage={<span>Price List Created</span>}
+        successMessage={
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '20px',
+              color: '#414854',
+            }}
+          >
+            Price List Created
+          </span>
+        }
         buttonText={'Done'}
         onButtonPress={() => {
           setOpenSuccessModal(false);

@@ -142,7 +142,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                     setDiscountPopupOpen(true);
                   }}
                 >
-                  + add discount
+                  + Add discount
                 </button>
               )}
             {discountPopupOpen && (

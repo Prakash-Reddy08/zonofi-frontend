@@ -20,47 +20,41 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
   const { theme } = currentTheme;
 
   return (
-    <View
-      style={[
-        styles.settingsContainer,
-        {
+    <div
+      style={{
+        ...styles['settingsContainer'],
           backgroundColor: theme.enableEdit
           ? 'trsnsparent'
           : theme?.menu?.background,
-        },
-      ]}
+      }}
     >
-      <View style={{ flexDirection: 'column', width: '80%' }}>
-        <Text
-          style={[
-            styles.moduleText,
-            {
+      <div style={{ display: 'flex', flexDirection: 'column', width: '80%' }}>
+        <p
+          style={{
+            ...styles['moduleText'],
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               color: theme.text.primary,
-              marginBottom: 5,
-            },
-          ]}
+              marginBottom: 0,
+          }}
         >
           {heading}
-        </Text>
-        <Text
-          style={[
-            styles.moduleText,
-            {
+        </p>
+        <p
+          style={{
+            ...styles['moduleText'],
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
               marginLeft: 5,
-            },
-          ]}
+          }}
         >
           {description}
-        </Text>
-      </View>
+        </p>
+      </div>
       <Switch
         value={selected}
         onValueChange={() => toggleSwitch(!selected ? '1' : '2')}
         style={[
-          styles.switch,
+          styles['switch'],
           {
             backgroundColor: selected ? '#4481B4' : '#808285',
           },
@@ -69,29 +63,28 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
         trackColor={{ false: '#808285', true: '#4481B4' }}
         thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
       />
-    </View>
+    </div>
   );
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { padding } from '@mui/system';
 
 const styles = EStyleSheet.create({
   settingsContainer: {
-    height: 'auto',
     marginTop: 10,
-    width: '100%',
+    marginBottom: 10,
+    width: '93%',
+    height: 'auto',
+    marginLeft: 10,
     borderRadius: 6,
-    padding: 10,
-    elevation: 4,
-    shadowColor: '#00000029',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.7,
-    shadowRadius: 6,
+    paddingLeft: 10,
+    paddingRight: 10,
+    boxShadow: '0px 0px 3px 0.5px #00000029',
     borderWidth: 0.6,
+    borderStyle: 'solid',
     borderColor: '#00000029',
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

@@ -50,6 +50,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
+import { getConfigValue } from '@zonofi/common';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
@@ -298,6 +300,22 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addMembersApiCall();
   };
 
+  const onInviteMembers = () => {
+    Clipboard.setString(
+      `${getConfigValue(
+        'API_ENDPOINT'
+      )}channels/invite?channelId=${channelId}&principalWorkspaceId=${workSpaceId}`
+    );
+    dispatch(
+      showToast({
+        message: `${Strings.LINK_COPIED}`,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
+
   const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
     channelRole,
@@ -306,6 +324,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     customerTeamObj,
     teamMemberObj,
     companyTeamMembersObj,
+    onInviteMembers,
   });
 
   // ----- Order and invoice fucntionality -----

@@ -21,12 +21,19 @@ import {
   getModifiedList,
   getSelectedFilterIds,
   getAppliedFilters,
+  getSearchKey,
+  getPaginationKey,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { useLocation } from 'react-router-dom';
+import _ from 'lodash';
 
 interface ColumnData {
   sNo: number;
@@ -68,8 +75,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [selectedId, setSelectedId] = useState(0);
   const [modifiedData, setModifiedData] = useState<any>([]);
   const currentTheme = useContext(ThemeContext);
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const [modified, setModified] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const location = useLocation();
   const [sortBy, setSortBy] = useState(
@@ -95,10 +102,18 @@ export const PriceProductList = (props: PriceProductListProps) => {
     () => {}
   );
   const modifiedColumns = useAppSelector(getModifiedList);
+  const searchKey = useAppSelector(getSearchKey) || '';
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const pagination = useAppSelector(getPaginationKey) || 0;
+  const [pageSize, setPageSize] = useState(pagination);
 
   useEffect(() => {
     if (page === 3) {
-      console.log(modifiedColumns, 'modifiedColumns');
       setTemp(modifiedColumns);
 
       let tempData = [...modifiedColumns];
@@ -122,18 +137,57 @@ export const PriceProductList = (props: PriceProductListProps) => {
     }
   }, [modifiedColumns, page, sortBy, sortDirection]);
 
+  const isFilterEmpty = () => {
+    if (
+      getSelectedIds(ListInputItemOptions.cfa).length === 0 &&
+      getSelectedIds(ListInputItemOptions.divisions).length === 0
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    if (searchKey.length >= 3) {
+      productPriceListReq({
+        productPriceList: {
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          searchKey: searchKey,
+        },
+        dispatchFilters: isFilterEmpty(),
+      });
+    }
+  }, [selectedPrincipal.sellerId, searchKey, productPriceListReq]);
+
   useEffect(() => {
     if (page === 2) {
-      if (cfaIds.length !== 0 || customerIds.length !== 0) {
+      if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
             sellerWorkspaceId: selectedPrincipal.sellerId,
-            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-            customerIds: customerIds,
+            skuCode:
+              appliedFilters?.stringInputItem?.[
+                StringInputItemOptions.skuCode
+              ] || '',
+            cfaIds:
+              getSelectedIds(ListInputItemOptions.cfa).length === 0
+                ? cfaIds
+                : getSelectedIds(ListInputItemOptions.cfa),
+            customerIds:
+              getSelectedIds(ListInputItemOptions.divisions).length === 0
+                ? customerIds
+                : getSelectedIds(ListInputItemOptions.divisions),
             includeDivisions: true,
             includeCfas: true,
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            pageNo: pageNo,
+            pageSize: pageSize,
+            includeCategoryCodesList: true,
+            statusFilter: selectedStatus
+              ?.filter((x) => x.selected)
+              .map((x) => x.id)
+              .toString(),
           },
+          dispatchFilters: isFilterEmpty(),
         });
       }
     }
@@ -142,8 +196,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
     customerIds,
     productPriceListReq,
     selectedPrincipal.sellerId,
-    appliedFilters,
     page,
+    appliedFilters,
+    searchKey,
+    pageNo,
+    pageSize,
   ]);
 
   useEffect(() => {
@@ -204,7 +261,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         isEnable={modified}
         onChange={() => {
           setModified(!modified);
-          setTemp(modified ? columnData : modifiedData);
+          setTemp(modified ? columnData : modifiedColumns);
         }}
       />
       <span
@@ -242,18 +299,21 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   const handleInputChange = useCallback(
     (
-      index: number,
+      id: string,
       field: 'pts' | 'ptr',
       value: string,
       productItem: ColumnData
     ) => {
-      const newData = [...allInputData];
-      newData[index][field] = value;
+      const newData = allInputData.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      );
 
-      if (newData[index].pts === '' && newData[index].ptr === '') {
-        newData[index].isModified = false;
-      } else {
-        newData[index].isModified = true;
+      const updatedItem = newData.find((item) => item.id === id);
+
+      if (updatedItem) {
+        updatedItem.isModified = !(
+          updatedItem.pts === '' && updatedItem.ptr === ''
+        );
       }
 
       setAllInputData(newData);
@@ -263,7 +323,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
           .filter(
             (item) => item.isModified && item.id === productItem.id.toString()
           )
-          .map((item) => ({ ...item, ...productItem }))[0] || null;
+          .map((item) => ({
+            ...item,
+            ...productItem,
+            pts: item.pts,
+            ptr: item.ptr,
+          }))[0] || null;
 
       const modifiedArr = [...modifiedData];
       const exists = modifiedArr.findIndex(
@@ -281,72 +346,104 @@ export const PriceProductList = (props: PriceProductListProps) => {
       }
 
       setModifiedData(modifiedArr);
-      console.log('🚀 ~ PriceProductList ~ modifiedArr:', modifiedArr);
     },
     [allInputData, modifiedData, setAllInputData, setModifiedData]
   );
 
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   const getRowData = useCallback(() => {
-    return temp.map((item: ColumnData, index) => ({
-      sNo: item.sNo,
-      productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.pts)),
-      newSellingPrice: getFormattedAmount(Number(item.ptr)),
-      skuCode: {
-        title: item.skuCode,
-        isHyperLink: true,
-        navigate: () => {
-          onOpenDrawer(item.id);
+    return temp?.map((item: ColumnData) => {
+      const modifiedItem: any =
+        modifiedColumns.find((col) => col.id === item.id) || {};
+      const handleBlur = (field: 'pts' | 'ptr', value: string) => {
+        handleInputChange(item.id.toString(), field, value, item);
+      };
+
+      return {
+        sNo: item.sNo,
+        productTitle: item.productTitle,
+        newBuyingPrice: getFormattedAmount(Number(item.pts)),
+        newSellingPrice: getFormattedAmount(Number(item.ptr)),
+        skuCode: {
+          title: item.skuCode,
+          isHyperLink: true,
+          navigate: () => {
+            onOpenDrawer(item.id);
+          },
         },
-      },
-      status: (
-        <TexitWithBgColor
-          text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
-        />
-      ),
-      categories: (
-        <TexitWithBgColor
-          text={item.categories}
-          bgColor={'#FFF3DC'}
-          fontColor={'#B27800'}
-        />
-      ),
-      sellingPrice: (
-        <InputText
-          key={index}
-          name={'sellingPrice'}
-          placeholder={item.marginPrice}
-          error={
-            allInputData[item.sNo - 1]?.ptr !== '' &&
-            allInputData[item.sNo - 1]?.pts === ''
-          }
-          onChange={(e) => {
-            e.preventDefault();
-            handleInputChange(item.sNo - 1, 'pts', e.target.value, item);
-          }}
-          value={allInputData[item.sNo - 1]?.pts}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-      marginPrice: (
-        <InputText
-          name={'marginPrice'}
-          error={
-            allInputData[item.sNo - 1]?.pts !== '' &&
-            allInputData[item.sNo - 1]?.ptr === ''
-          }
-          placeholder={item.marginPrice}
-          onChange={(e) =>
-            handleInputChange(item.sNo - 1, 'ptr', e.target.value, item)
-          }
-          value={allInputData[item.sNo - 1]?.ptr}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-    }));
-  }, [allInputData, columnData, handleInputChange, temp]);
+        status: (
+          <TexitWithBgColor
+            text={item.status.toUpperCase()}
+            bgColor={getColor(item.status).bgColor}
+            fontColor={getColor(item.status).fontColor}
+          />
+        ),
+        categories: (
+          <TexitWithBgColor
+            text={item.categories}
+            bgColor={'#FFF3DC'}
+            fontColor={'#B27800'}
+          />
+        ),
+        sellingPrice: (
+          <div onBlur={(e) => e.stopPropagation()}>
+            <InputText
+              key={item.id}
+              name={'sellingPrice'}
+              placeholder={item.marginPrice}
+              error={modifiedItem.ptr !== '' && modifiedItem.pts === ''}
+              onChange={(e) => {
+                e.preventDefault();
+                handleInputChange(
+                  item.id.toString(),
+                  'pts',
+                  e.target.value,
+                  item
+                );
+              }}
+              inputFieldProps={{
+                onBlur: (e) => {
+                  e.preventDefault();
+                  handleBlur('pts', e.target.value);
+                },
+              }}
+              value={modifiedItem.pts || ''}
+              startAdornment={<RupeeSymbol />}
+            />
+          </div>
+        ),
+        marginPrice: (
+          <InputText
+            name={'marginPrice'}
+            error={modifiedItem.pts !== '' && modifiedItem.ptr === ''}
+            placeholder={item.marginPrice}
+            onChange={(e) => {
+              e.preventDefault();
+              handleInputChange(
+                item.id.toString(),
+                'ptr',
+                e.target.value,
+                item
+              );
+            }}
+            inputFieldProps={{
+              onBlur: (e) => {
+                e.preventDefault();
+                handleBlur('ptr', e.target.value);
+              },
+            }}
+            value={modifiedItem.ptr || ''}
+            startAdornment={<RupeeSymbol />}
+          />
+        ),
+      };
+    });
+  }, [allInputData, columnData, handleInputChange, temp, modifiedColumns]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -368,7 +465,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'other']}
+        right={
+          page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
+        }
         heading={{ text: 'Price List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -381,18 +480,34 @@ export const PriceProductList = (props: PriceProductListProps) => {
         }}
         search={{
           handleKeyEnter: () => {},
-          // renderSearchCard: renderSearchCard,
-          // searchData: SearchResponse?.data?.cfas,
           placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-          showSearchCard: showSearchCard,
+        }}
+        pagination={{
+          startRecord: productPriceListRes?.data?.startRecord ?? 0,
+          endRecord: productPriceListRes?.data?.endRecord ?? 0,
+          totalRecords: productPriceListRes.data?.total ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (productPriceListRes.data?.total || 0) / pageSize
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageSize,
         }}
         extraJSXElements={page === 2 ? [<SwitchButton />] : []}
       />
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowData()}
-        wrapperClassName={'fixActionColumn'}
-      />
+      {page === 2 && (
+        <div style={{ zIndex: 1, position: 'relative' }}>
+          <AppliedSmartFilterView />
+        </div>
+      )}
+      <div style={{ zIndex: -1 }}>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowData()}
+          wrapperClassName={'fixActionColumn'}
+        />
+      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

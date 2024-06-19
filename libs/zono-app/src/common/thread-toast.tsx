@@ -14,10 +14,12 @@ import { useEffect } from 'react';
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
     backgroundColor: colors['lightTheme'].green10,
+    //@ts-ignore
     icon: <SVGS.Verified width={20} height={20} />,
   },
   [ErrorVariants.DANGER]: {
     backgroundColor: colors['lightTheme'].red10,
+    //@ts-ignore
     icon: <SVGS.ThreadWarning width={24} height={24} />,
   },
 };
