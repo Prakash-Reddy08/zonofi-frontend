@@ -172,6 +172,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       .toLowerCase()
       .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
@@ -416,7 +417,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       } else {
         if (module === ConfigModule.CATALOGUE) {
           value = toCamelCase(value)?.replace(' ', '');
-        } else if (module === ConfigModule.ORDER) {
+        } else if (
+          module === ConfigModule.ORDER ||
+          module === ConfigModule.PRICING
+        ) {
           value = camelToKebab(value);
         } else if (module === ConfigModule.CREDIT_LIMIT) {
           value = convertCamelCaseToRegularCase(value).slice(2);
