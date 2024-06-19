@@ -6,11 +6,9 @@ import {
 } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
-import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 
 interface HeaderProps {
   onPress?: () => void;
