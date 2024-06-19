@@ -13,9 +13,11 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
+  getPriceListFormData,
+  useCreatePriceListMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { Radio } from '@mui/material';
+import moment from 'moment';
 
 interface FormDetails {
   name: string;
@@ -53,6 +55,21 @@ export const PriceListForm = () => {
   // API for Customers
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const formDetails = useAppSelector(getPriceListFormData);
+  const [createPriceListReq, createPriceListres] = useCreatePriceListMutation()
+
+  useEffect(()=>{
+    if(formDetails.name !=='' && formDetails.code !=='') {
+      createPriceListReq({
+        createPriceListBody: {
+          name: formDetails.name,
+          code: formDetails.code,
+          sellerWorkspaceId: selectedPrincipal.sellerId
+        }
+      })
+    }
+  },[formDetails])
 
   // onChange method for inputs
   const onInputChange = (
@@ -133,13 +150,13 @@ export const PriceListForm = () => {
     );
   }
 
-  const cfaId = cfaValue.map((item: Option) => item.id) || [];
-
   useEffect(() => {
     dispatch(
       addCfaCustomerId({
-        cfaIds: cfaId,
+        cfaIds: cfaValue.map((item: Option) => item.id) || [],
         customerIds: customerValue.map((item) => item.id) || [],
+        cfaName: cfaValue.map((item: Option) => item.name),
+        customerName: customerValue.map((item: Option) => item.name),
       })
     );
   }, [cfaValue, customerValue]);
@@ -151,7 +168,8 @@ export const PriceListForm = () => {
         code: details.code,
         criteria: CriteriaEnum.CFA,
         type: 'manual',
-        startDate: details.startDate,
+        startDate:
+          details.endDate && !details.startDate ? moment().format('DD-MM-YYYY') : details.startDate,
         endDate: details.endDate,
       })
     );

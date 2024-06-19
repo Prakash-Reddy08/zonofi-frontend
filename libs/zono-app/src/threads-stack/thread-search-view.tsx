@@ -1,17 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar, SearchView } from '../common';
 import {
   RecentSearchTypes,
-  dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateCurrentChannel,
-  updateUnreadMessageCount,
   useAppSelector,
   useCreateThreadMutation,
-  useGetLoggedInUserType,
-  useLazyGetChannelDetailsQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -23,6 +18,7 @@ import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
+import { useFetchChannelDetails } from '../helpers';
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
@@ -37,12 +33,16 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
-  const userType = useGetLoggedInUserType();
+  const { fetchChannelDetails } = useFetchChannelDetails();
   const onCreateThread = (inviteId: string) => {
+    setLoader(true);
+    setLoadingUserId(inviteId);
     createThread({ sellerWorkspaceId: workspaceId, inviteIds: [inviteId] });
   };
+
+  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+  const [loader, setLoader] = useState(false);
 
   React.useEffect(() => {
     if (searchKey.length) {
@@ -57,18 +57,27 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     searchThreadsRes.data?.customerThread.length || 0;
   const threadsCount = searchThreadsRes.data?.threads.length || 0;
   const membersCount = searchThreadsRes.data?.members.length || 0;
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   // router function to navigate to the conversation screen
   const routeToConversationScreen = (id: string) => {
-    dispatch(updateCurrentChannel(id));
-    dispatch(updateUnreadMessageCount({ [id]: { count: 0 } }));
-    getChannelDetails({
-      channelId: id,
+    setLoader(true);
+    setLoadingUserId(id);
+    fetchChannelDetails(
+      id,
       workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-    });
-
-    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      sellerWorkspaceId,
+      () => {
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setLoader(false);
+        setLoadingUserId('');
+      },
+      () => {
+        setLoader(false);
+        setLoadingUserId('');
+      }
+    );
   };
 
   const addCustomer = {
@@ -90,8 +99,8 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   };
 
   const customerSearch: ThreadDetailItemProps[] = React.useMemo(
-    () => [
-      ...(searchThreadsRes.data?.customerThread?.map((thread) => ({
+    () =>
+      searchThreadsRes.data?.customerThread?.map((thread) => ({
         leftIcon: (
           <Avatar
             size={42}
@@ -99,19 +108,22 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
               marginHorizontal: 0,
               backgroundColor: colors['lightTheme'].cerulean,
             }}
-            title={thread?.channelName || 'NA'}
+            title={thread?.channelName}
           />
         ),
-        descText: thread?.channelName || 'N/A',
-        onPress: () =>
+        descText: thread?.channelName || '-',
+        subDescText: `+91 ${(thread?.phone).slice(3)}`,
+        onPress: () => {
           thread.channelId
             ? routeToConversationScreen(thread.channelId)
-            : onCreateThread(thread.inviteId),
-      })) || []),
-
-      ...(userType !== 'distributor' ? [addCustomer] : []),
-    ],
-    [searchThreadsRes.data]
+            : onCreateThread(thread.inviteId);
+        },
+        isloading:
+          loader &&
+          loadingUserId ===
+            (thread?.channelId ? thread.channelId : thread.inviteId),
+      })) || [],
+    [searchThreadsRes.data, loader]
   );
 
   const threadSearch: ThreadDetailItemProps[] =
@@ -123,11 +135,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
             marginHorizontal: 0,
             backgroundColor: colors['lightTheme'].cerulean,
           }}
-          title={thread?.channelName || 'NA'}
+          title={thread?.channelName}
         />
       ),
-      descText: thread?.channelName || 'N/A',
+      descText: thread?.channelName || '-',
       onPress: () => thread.id && routeToConversationScreen(thread.id),
+      isloading: loader && loadingUserId === thread?.id,
     }));
 
   const memberSearch: ThreadDetailItemProps[] =
@@ -139,11 +152,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
             marginHorizontal: 0,
             backgroundColor: colors['lightTheme'].cerulean,
           }}
-          title={thread?.firstName || 'NA'}
+          title={thread?.firstName}
         />
       ),
-      descText: thread?.firstName || 'N/A',
+      descText: thread?.firstName || '-',
       onPress: () => onCreateThread(thread?.teamMemberId),
+      isloading: loader && loadingUserId === thread?.teamMemberId,
     }));
 
   const searchListData: ThreadSectionProps[] =
@@ -164,9 +178,10 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
 
   React.useEffect(() => {
     if (threadResponse?.isSuccess) {
+      setLoader(false);
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     }
-  }, [threadResponse]);
+  }, [threadResponse, loader]);
 
   return (
     <SearchView<ThreadSectionProps>
@@ -196,7 +211,11 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       isSearchListHeaderPresent={true}
       isDividerVisible={true}
       searchListElement={(item) => (
-        <ThreadDetailSection items={item.items} title={item.title} />
+        <ThreadDetailSection
+          items={item.items}
+          title={item.title}
+          showAll={'always'}
+        />
       )}
     />
   );

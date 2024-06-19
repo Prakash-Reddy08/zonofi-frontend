@@ -8,3 +8,4 @@ export * from './onboarding-slide';
 export * from './principle-invite-modal'
 export * from './team-invite-welcome'
 export * from './principle-invite-card'
+export * from './member-invite-modal'

@@ -16,7 +16,7 @@ import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
 import SidebarSettingsIcon from './svgs/sidebar-settings-icon.svg';
 import SidebarHomeIcon from './svgs/sidebar-home-icon.svg';
-import { ReactComponent as sidebarHomeIcon } from './svgs/sidebar-apps-and-content-icon.svg';
+import { ReactComponent as SidebarHomeIconComponent } from './svgs/sidebar-home-icon.svg';
 import { ReactComponent as sidebarGstPortalIcon } from './svgs/sidebar-gst-portal-icon.svg';
 import { ReactComponent as sidebarImportIcon } from './svgs/sidebar-import-icon.svg';
 import { ReactComponent as sidebarMyAccountIcon } from './svgs/sidebar-my-account-icon.svg';
@@ -123,8 +123,6 @@ import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 
-
-
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -162,7 +160,7 @@ export const SHARED_SVGS = {
   SidebarSalesIcon,
   SidebarSettingsIcon,
   SidebarHomeIcon,
-  sidebarHomeIcon,
+  SidebarHomeIconComponent,
   sidebarHomeActiveIcon,
   sidebarGstPortalIcon,
   sidebarImportIcon,

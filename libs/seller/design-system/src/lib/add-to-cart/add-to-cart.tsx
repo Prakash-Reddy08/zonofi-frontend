@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
+  CustomSvg,
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
@@ -396,7 +397,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   useEffect(() => {
     if (response?.isSuccess) {
       updateEditableData &&
-      updateEditableData('addToCartLine', selectedOrder?.productVariantId);
+        updateEditableData('addToCartLine', selectedOrder?.productVariantId);
     }
     if (response?.isSuccess && response?.data?.errors) {
       if (!_.isEmpty(response?.data?.errors)) {
@@ -647,7 +648,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
-          <Image source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }} />
+          <CustomSvg
+            svg={Z_SVGS.DeleteIconComponent}
+            height={28}
+            width={28}
+            colors={{}}
+          />
         </TouchableOpacity>
       </View>
       {moqError && (

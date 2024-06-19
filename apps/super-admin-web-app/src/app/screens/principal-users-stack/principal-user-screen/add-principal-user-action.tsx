@@ -237,7 +237,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     {
       label: 'GST Number*  ',
       key: 'gstin',
-      validationRules: [valueRequired,],
+      validationRules: [valueRequired],
     },
   ];
 
@@ -286,11 +286,11 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       { header: 'Login URL', text: appUrl },
       {
         header: 'Mobile Number (Login Id)',
-        text: createPrincipalRes.data?.user?.mobile ?? '',
+        text: createPrincipalRes?.data?.mobile?.slice(3) ?? '',
       },
       {
         header: 'Email Address (Login Id)',
-        text: createPrincipalRes.data?.user?.email ?? '',
+        text: createPrincipalRes?.data?.businessDetails?.companyEmail ?? '',
       },
     ],
     [createPrincipalRes]

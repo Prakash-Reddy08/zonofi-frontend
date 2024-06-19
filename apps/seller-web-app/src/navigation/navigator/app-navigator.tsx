@@ -64,31 +64,9 @@ import {
   usePubnubListener,
 } from '@zonofi/pubnub-common';
 
-const Navigator: React.FC = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userId = useAppSelector(getUserData)?.id;
-  const pubnub = usePubNub();
-
-  useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
-
-  useEffect(() => {
-    if (!pubnub) return;
-
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
-
-  if (!isAuthenticated) return <AuthNavigator />;
-
-  return <AppNavigator />;
-};
-
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
+  const connectedPOD = useGetConnectedPOD();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -100,13 +78,22 @@ const AppNavigator: React.FC = () => {
   const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  usePubnubListener(pubnub);
+  useUpdateNavigateMethodsInStore();
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
 
-  usePubnubListener(pubnub);
+  const permissions = (permissions: string[], element: React.FC) => {
+    const hasPermission =
+      (userPermissions &&
+        permissions.some((item) => userPermissions.includes(item))) ||
+      _.isEmpty(permissions);
+
+    return permissionWrapper(hasPermission, element, location);
+  };
 
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
@@ -126,43 +113,6 @@ const AppNavigator: React.FC = () => {
     loggedInUserType,
     location
   );
-
-  if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
-    const searchParams = new URLSearchParams(location.search);
-    const channelId = searchParams.get('channelId');
-    const principalWorkspaceId = searchParams.get('principalWorkspaceId');
-    dispatch(
-      updateInviteChannelData({
-        channelId,
-        principalWorkspaceId,
-        modalOpen: true,
-      })
-    );
-    navigate(ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path);
-    if (loggedInUserType === 'distributor') {
-      const foundPrincipal = linkedWorkSpaces?.find((item) => {
-        return item?.principalWorkspaceId === principalWorkspaceId;
-      });
-      if (foundPrincipal) {
-        if (
-          selectedPrincipalAccount.spaceName === '' ||
-          selectedPrincipalAccount.spaceName !== foundPrincipal?.spaceName
-        ) {
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: foundPrincipal.spaceName,
-              id: foundPrincipal.id,
-              inviteId: foundPrincipal.inviteId,
-              principalWorkspaceId: foundPrincipal.principalWorkspaceId,
-              spaceName: foundPrincipal.spaceName,
-              workspaceId: foundPrincipal.clientWorkspaceId,
-              referenceNumber: 0,
-            })
-          );
-        }
-      }
-    }
-  }
 
   if (shouldCommerceAppBeRendered) {
     if (loggedInUserType === 'distributor') {
@@ -206,8 +156,6 @@ const AppNavigator: React.FC = () => {
   const shouldSettingsHeaderBeRendered =
     determineShouldSettingsHeaderBeRendered(location);
 
-  useUpdateNavigateMethodsInStore();
-
   useEffect(() => {
     if (location.pathname === '/') {
       navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -231,7 +179,7 @@ const AppNavigator: React.FC = () => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (pubnub) {
       try {
         const channelGroup = `${userId}_CGD`;
@@ -246,6 +194,34 @@ const AppNavigator: React.FC = () => {
       }
     }
   }, [pubnub, userId]);
+
+  useEffect(() => {
+    if (userId) pubnub.setUUID(userId);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!pubnub) return;
+
+    (pubnub as any)._config._addPnsdkSuffix(
+      'chat-components',
+      '__PLATFORM__/__VERSION__'
+    );
+  }, [pubnub]);
+
+  if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
+    const searchParams = new URLSearchParams(location.search);
+    const channelId = searchParams.get('channelId');
+    const principalWorkspaceId = searchParams.get('principalWorkspaceId');
+    dispatch(
+      updateInviteChannelData({
+        channelId,
+        principalWorkspaceId,
+        modalOpen: true,
+      })
+    );
+
+    return <Navigate to={ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path} replace />;
+  }
 
   if (
     !isAuthenticated &&
@@ -273,19 +249,20 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  const permissions = (permissions: string[], element: React.FC) => {
-    const hasPermission =
-      (userPermissions &&
-        permissions.some((item) => userPermissions.includes(item))) ||
-      _.isEmpty(permissions);
-
-    return permissionWrapper(hasPermission, element, location);
-  };
-
   return (
     <>
       <FavIcon />
-      {shouldCommerceAppBeRendered ? (
+      {!isAuthenticated ? (
+        <Routes>
+          {onboardingRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
+        </Routes>
+      ) : shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
@@ -550,69 +527,6 @@ function determineShouldSuperAdminAppBeRendered(
   return false;
 }
 
-const AuthNavigator = () => {
-  const connectedPOD = useGetConnectedPOD();
-  const LoginLayout = lazy(() =>
-    import('../../screens').then(({ LoginLayout }) => ({
-      default: LoginLayout,
-    }))
-  );
-  const location = useLocation();
-  const userPermissions = useAppSelector(getUserPermissions);
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate(ALL_ROUTES.HOME_PAGE.path);
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (location.pathname === '/') {
-      navigate(ALL_ROUTES.LOGIN.path);
-    }
-  }, []);
-
-  if (
-    !isAuthenticated &&
-    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
-  ) {
-    return (
-      <Navigate
-        to={ALL_ROUTES.LOGIN.path}
-        replace
-        state={{ refUrl: location.pathname + location.search }}
-      />
-    );
-  }
-
-  const permissions = (permissions: string[], element: React.FC) => {
-    const hasPermission =
-      (userPermissions &&
-        permissions.some((item) => userPermissions.includes(item))) ||
-      _.isEmpty(permissions);
-
-    return permissionWrapper(hasPermission, element, location);
-  };
-
-  return (
-    <Routes>
-      {connectedPOD.pod === 'pharmConnect' ? (
-        onboardingRoutes.map((route) => (
-          <Route
-            key={route.value}
-            path={route.value}
-            element={permissions(route.permissions, route.element)}
-          />
-        ))
-      ) : (
-        <Route path={'/login'} element={<LoginLayout />} />
-      )}
-    </Routes>
-  );
-};
-
 const permissionWrapper = (
   hasPermission: boolean,
   Children: React.FC,
@@ -631,4 +545,4 @@ const permissionWrapper = (
   return <Children />;
 };
 
-export default Navigator;
+export default AppNavigator;

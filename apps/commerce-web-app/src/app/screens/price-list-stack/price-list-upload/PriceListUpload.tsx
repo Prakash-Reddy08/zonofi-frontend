@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   PriceListForm,
   PriceListUploadHeader,
@@ -7,11 +7,72 @@ import {
   PriceListDetails,
 } from '@zonofi/commerce-price-list-stack';
 import '../price-list.scss';
-import { dispatch, updateMultipleColumnsState } from '@zonofi/seller-rtk-store';
+import {
+  CriteriaEnum,
+  dispatch,
+  getCfaCustomerIds,
+  getModifiedList,
+  getPriceListFormData,
+  getPrincipalWorkspaceDetails,
+  updateMultipleColumnsState,
+  useAppSelector,
+  useCreatePriceListMutation,
+} from '@zonofi/seller-rtk-store';
+import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
+import { useNavigate } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
+  const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
+  const formDetails = useAppSelector(getPriceListFormData);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const modifiedData = useAppSelector(getModifiedList);
+  const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
+  const currentTheme = useContext(ThemeContext); // theme context
+  const { theme } = currentTheme;
+
+  const getCriteria = () => {
+    if (
+      cfaAndCustomerIds.cfaIds.length !== 0 &&
+      cfaAndCustomerIds.customerIds.length !== 0
+    ) {
+      return CriteriaEnum.CFA_CUSTOMER;
+    } else if (cfaAndCustomerIds.cfaIds.length !== 0) {
+      return CriteriaEnum.CUSTOMER;
+    }
+
+    return CriteriaEnum.CFA;
+  };
+
+  useEffect(() => {
+    if (openSuccessModal) {
+      createPriceListReq({
+        createPriceListBody: {
+          name: formDetails.name,
+          code: formDetails.code,
+          type: formDetails.type,
+          criteria: getCriteria(),
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          priceListItems: modifiedData.map((item) => ({
+            productVariantId: Number(item.id),
+            pts: Number(item.pts),
+            ptr: Number(item.ptr),
+          })),
+          priceConditions: {
+            cfaIds: cfaAndCustomerIds.cfaIds,
+            customerIds: cfaAndCustomerIds.customerIds,
+            startDate: formDetails.startDate,
+            endDate: formDetails.endDate,
+          },
+        },
+      });
+    }
+  }, [openSuccessModal]);
 
   useEffect(() => {
     if (page === 2) {
@@ -29,6 +90,7 @@ export const PriceListUpload = () => {
     }
 
     if (page === 3) {
+      setOpenConfirmationModal(false);
       dispatch(
         updateMultipleColumnsState({
           key: 'priceProductListConfig',
@@ -43,6 +105,45 @@ export const PriceListUpload = () => {
     }
   }, [page]);
 
+  const ConfirmModal = () => {
+    return (
+      <ConfirmationModal
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={() => setPage((prev) => prev + 1)}
+        confirmMessage={null}
+      />
+    );
+  };
+
+  const successModal = () => {
+    return (
+      <SuccessModal
+        open={openSuccessModal}
+        onClose={() => {
+          setOpenSuccessModal(false);
+          navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+        }}
+        successMessage={
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '20px',
+              color: '#414854',
+            }}
+          >
+            Price List Created
+          </span>
+        }
+        buttonText={'Done'}
+        onButtonPress={() => {
+          setOpenSuccessModal(false);
+          navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+        }}
+      />
+    );
+  };
+
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -51,13 +152,32 @@ export const PriceListUpload = () => {
       case 2:
         return (
           <PriceProductList
+            page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
           />
         );
       case 3:
-        return <PriceListDetails />;
+        return (
+          <>
+            <PriceListDetails />
+            <PriceProductList page={page} />
+          </>
+        );
       default:
         return;
+    }
+  };
+
+  const onClickContinue = () => {
+    if (page === 2) {
+      setOpenConfirmationModal(true);
+      return;
+    }
+    if (page === 3) {
+      setOpenSuccessModal(true);
+    }
+    if (page < 3) {
+      setPage((prev) => prev + 1);
     }
   };
 
@@ -70,9 +190,11 @@ export const PriceListUpload = () => {
       {getPage()}
       <BottomView
         page={page}
-        onContinue={() => page < 3 && setPage((prev) => prev + 1)}
+        onContinue={() => onClickContinue()}
         bottomData={totalProduct}
       />
+      {ConfirmModal()}
+      {successModal()}
     </div>
   );
 };

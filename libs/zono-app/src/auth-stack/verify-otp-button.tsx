@@ -15,6 +15,7 @@ import {
   useLazyGetAllAssignedCustomersQuery,
   useLazyGetPrincipalInviteQuery,
   useLazyGetTeamInviteQuery,
+  useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -48,13 +49,12 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
   const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
-
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
-  const [acceptPrincipalInvite] = useAcceptPrincipalInviteMutation();
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -120,6 +120,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             email: inputValue,
           });
         } else if (firstVerified || !mfaStatus) {
+          if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
+            getUserPermissions();
+          }
           fetchWorkspaces();
         } else if (authState.channelNotAvailable !== 'none') {
           navigation.navigate(ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN, {

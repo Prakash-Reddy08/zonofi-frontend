@@ -1,8 +1,9 @@
-import { ChatActionType, ThemeContext, WarningModal } from '@zonofi/shared';
+import { ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
+  ChatActionType,
   MessageAction,
   PaymentMesssage,
   dispatch,

@@ -175,7 +175,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
               </View>
             )}
 
-            {item?.poFileLineId && (
+            {/* {item?.poFileLineId && (
               <ReplaceProduct
                 currentLineData={item}
                 parentListData={data}
@@ -184,7 +184,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 isMapped={item?.skuCode?.length > 0}
                 fromPODetails={true}
               />
-            )}
+            )} */}
             {item?.skuCode?.length > 1 && (
               <TouchableOpacity
                 onPress={() =>

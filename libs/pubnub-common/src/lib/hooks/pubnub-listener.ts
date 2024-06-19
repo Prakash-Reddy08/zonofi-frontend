@@ -248,8 +248,8 @@ export const usePubnubListener = (pubnub: Pubnub) => {
           })
         );
       }
-      if (type === 'membership') console.log(event);
-      if (type === 'uuid') console.log(event);
+      // if (type === 'membership') console.log(event);
+      // if (type === 'uuid') console.log(event);
     } catch (e) {
       console.error(e);
     }
@@ -257,7 +257,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
 
   const handleStatusEvent = useCallback((event: StatusEvent) => {
     try {
-      console.log(event);
+      // console.log(event);
     } catch (e) {
       console.error(e);
     }

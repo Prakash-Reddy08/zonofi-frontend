@@ -1,16 +1,11 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
+import { ColumnKey, ColumnConfig, Pricing } from '@zonofi/seller-rtk-store';
 import {
-  ColumnKey,
-  ColumnConfig,
-  useLazyPriceListQuery,
-  useAppSelector,
-  getPrincipalWorkspaceDetails,
-  getAppliedFilters,
-  CriteriaEnum,
-  getSelectedFilterIds,
-  ListInputItemOptions,
-} from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text } from 'react-native';
@@ -19,31 +14,19 @@ import { Hoverable } from 'react-native-web-hover';
 import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export interface PriceListStackProps {
+  priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
 export function PriceListTable(props: PriceListStackProps) {
-  const { columnConFig } = props;
+  const navigate = useNavigate();
+  const { columnConFig, priceListData } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
-  const [priceListReq, PriceListResonse] = useLazyPriceListQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
-
-  useEffect(() => {
-    priceListReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-      criteria: getSelectedIds(ListInputItemOptions.criteria),
-      customerIds: [],
-    });
-  }, [priceListReq, selectedPrincipal.sellerId, appliedFilters]);
 
   const EditAction = () => (
     <div
@@ -100,21 +83,56 @@ export function PriceListTable(props: PriceListStackProps) {
                 onPress={() => console.log('ABCDE')}
               >
                 <Icon
-                  type={'antdesign'}
-                  name={'download'}
+                  type={'font-awesome'}
+                  name={'toggle-off'}
                   size={14}
-                  color="#8D9198"
+                  color="#DD360C"
                 />
                 <Text
                   style={[
                     {
                       fontSize: 14,
-                      color: theme.text.primary,
+                      color: '#DD360C',
                       ...theme.fontConfig.regular,
                     },
                   ]}
                 >
-                  Download List
+                  Deactivate
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  paddingLeft: 8,
+                  paddingVertical: 6,
+                  paddingRight: 12,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: 10,
+                  alignItems: 'center',
+                }}
+                onPress={() => console.log('ABCDE')}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'delete'}
+                  size={14}
+                  color="#DD360C"
+                />
+                <Text
+                  style={[
+                    {
+                      fontSize: 14,
+                      color: `#DD360C`,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  Delete
                 </Text>
               </TouchableOpacity>
             )}
@@ -145,38 +163,62 @@ export function PriceListTable(props: PriceListStackProps) {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const getRowData = () => {
-    return PriceListResonse?.data?.map((item, index) => ({
+    return priceListData?.map((item, index) => ({
       name: {
         title: item.name,
         isHyperLink: true,
-        navigate: () => console.log('Item index', index),
+        navigate: () =>
+          navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+            state: {
+              id: item.priceListId,
+            },
+          }),
       },
       code: (
-        <IconWithText
-          title={item.code}
-          iconProps={{
-            text: item.Criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-            textColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
-            size: 14,
-            iconName:
-              item.Criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
-            iconType: 'antdesign',
-            iconColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+        <div
+          onClick={() => {
+            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+              state: {
+                id: item.priceListId,
+              },
+            });
           }}
-        />
+        >
+          <IconWithText
+            title={item.code}
+            iconProps={{
+              text:
+                item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
+              textColor:
+                item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
+              size: 14,
+              iconName:
+                item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
+              iconType: 'antdesign',
+              iconColor:
+                item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+            }}
+          />
+        </div>
       ),
-      type: item.Type,
+      type: item.type,
       status: (
         <TexitWithBgColor
           text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
+          bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+          fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
         />
       ),
       numProducts: item.noOfProducts,
       createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
-      criteria: item.Criteria,
+      criteria: item.criteria,
       options: <EditAction />,
+      cfa: `${item?.cfa[0]?.cfaName || '-'} ${
+        item?.cfa?.length > 1 ? `+${item?.cfa?.length - 1}` : ''
+      }`,
+      customer: `${item?.customers[0]?.name || '-'} ${
+        item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
+      } `,
     }));
   };
 

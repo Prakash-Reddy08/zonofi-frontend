@@ -207,3 +207,28 @@ export interface AovCurrentMonth {
   avgOrderValue: string;
   percentIncrease: number;
 }
+
+export interface SalesLeaderboardRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface SalesLeaderBoardResponse {
+  leaderboard: SalesLeaderboard[];
+  teamMember: TeamMember;
+}
+
+interface SalesLeaderboard {
+  salesTeamMemberId: string;
+  totalValue: string;
+  position: number;
+  name: string;
+}
+
+interface TeamMember {
+  salesTeamMemberId: string;
+  totalValue: string;
+  position: number;
+  name: string;
+}
