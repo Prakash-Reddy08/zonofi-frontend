@@ -98,7 +98,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
           {
             width: ACTUAL_WIDTH * 0.95,
             maxWidth: ACTUAL_WIDTH * 0.95,
-            opacity: disabled ? 0.5 : 1,
+            opacity: 1,
           },
           globalStyles.alignSelfCenter,
           globalStyles.p12,
@@ -125,29 +125,31 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
               {Strings.NET_ORD_VAL}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenterJcCenter]}
-            onPress={onAcceptOrder}
-            disabled={disabled}
-          >
-            <Text
-              style={[
-                { color: colors['lightTheme'].white },
-                globalStyles.ttHovesDemiBold16,
-              ]}
+          {!disabled && (
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenterJcCenter]}
+              onPress={onAcceptOrder}
+              disabled={disabled}
             >
-              {Strings.ACCEPT_ORDER}
-            </Text>
-            <Icon
-              type="antdesign"
-              name="right"
-              size={18}
-              style={{
-                color: colors['lightTheme'].white,
-                marginLeft: globalStyles.mL8.marginLeft,
-              }}
-            />
-          </TouchableOpacity>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white },
+                  globalStyles.ttHovesDemiBold16,
+                ]}
+              >
+                {Strings.ACCEPT_ORDER}
+              </Text>
+              <Icon
+                type="antdesign"
+                name="right"
+                size={18}
+                style={{
+                  color: colors['lightTheme'].white,
+                  marginLeft: globalStyles.mL8.marginLeft,
+                }}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </LinearGradient>
     </LinearGradient>

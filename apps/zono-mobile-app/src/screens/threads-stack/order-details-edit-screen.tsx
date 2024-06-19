@@ -543,6 +543,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
+        disabled={!['distributor', 'sales'].includes(loggedInUser)}
       />
     );
   };
@@ -580,9 +581,7 @@ export const OrderDetailsEditScreen: React.FC<
         keyboardShouldPersistTaps={'always'}
       />
 
-      {allowEdit &&
-        Boolean(orderDetailsSummary?.totalWithTax) &&
-        renderFooter()}
+      {allowEdit && renderFooter()}
 
       <AddProductToOrderModal
         type={modalType}
