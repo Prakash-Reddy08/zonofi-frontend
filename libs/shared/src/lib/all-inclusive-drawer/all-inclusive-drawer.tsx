@@ -97,7 +97,7 @@ export const AllInclusiveDrawer = ({
           style={{
             color: theme.text.primary,
             fontSize: 20,
-            ...theme.fontConfig.bold,
+            ...theme.fontConfig.semiBold,
           }}
         >
           {headingText}

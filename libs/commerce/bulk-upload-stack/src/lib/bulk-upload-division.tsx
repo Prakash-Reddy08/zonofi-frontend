@@ -19,6 +19,7 @@ import {
   getPrincipalWorkspaceDetails,
   useBulkUploadMutation,
   useGetLoggedInUserType,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -109,10 +110,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchData, setSearchData] = useState([]);
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });

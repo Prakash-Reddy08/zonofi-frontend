@@ -81,8 +81,6 @@ const AppNavigator: React.FC = () => {
   usePubnubListener(pubnub);
   useUpdateNavigateMethodsInStore();
 
-  console.log('connectedPOD: ', connectedPOD);
-
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''

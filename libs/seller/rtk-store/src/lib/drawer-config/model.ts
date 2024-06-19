@@ -55,3 +55,8 @@ export type HeadDivisionDrawerKey = 'details';
 export type ChatActionViewVariant = 'search' | 'review';
 
 export type ThreadCustomerKey = 'details';
+
+export interface isOpenDrawerProps {
+  open: boolean;
+  type: 'edit' | 'details' | 'new';
+}
