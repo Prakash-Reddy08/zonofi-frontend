@@ -11,6 +11,7 @@ import {
   ThemeContext,
   Button,
   TableSkeleton,
+  Modal,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
@@ -19,9 +20,19 @@ import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { v4 } from 'uuid';
 import {
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  ListItemText,
+  MenuItem,
+  OutlinedInput,
+  Select,
+  TextField,
+} from '@mui/material';
+import {
   ActivityIndicator,
   Dimensions,
-  Modal,
+  // Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -29,6 +40,7 @@ import {
   View,
 } from 'react-native';
 import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
 import {
   ConfigSetting,
@@ -44,6 +56,7 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
+  ModalType,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import LinearGradient from 'react-native-linear-gradient';
@@ -119,6 +132,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [createConfigSettings, createConfigSettingsRes] =
     useCreateConfigSettingsMutation();
+  const [dropDownFocus, setDropDownFocus] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (!_.isEmpty(module)) setLoading(true);
@@ -132,6 +146,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     } else {
       return '';
     }
+  };
+
+  const toCamelCase = (str: string): string => {
+    return str
+      .toLowerCase()
+      .split(/[^a-zA-Z0-9]+/)
+      .map((word, index) =>
+        index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
+      )
+      .join('');
   };
 
   useEffect(() => {
@@ -148,6 +172,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       .toLowerCase()
       .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
@@ -368,41 +393,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [validTillDate]);
 
-  const renderButton = (text: string, onPress?: () => void, posMid = false) => {
-    return (
-      <TouchableOpacity
-        style={[
-          styles.button2,
-          {
-            backgroundColor: theme.enableEdit
-              ? colors.darkGunmetal.primary
-              : '#F4F9FB',
-          },
-          posMid && {
-            marginHorizontal: '2%',
-          },
-        ]}
-        onPress={onPress}
-      >
-        <Text
-          style={[
-            styles.buttonText2,
-            { fontFamily: theme.fontConfig.semiBold.fontFamily },
-          ]}
-        >
-          {text}
-        </Text>
-        <Icon
-          name="plus"
-          type={'antdesign'}
-          color={theme.text.primary}
-          style={{ marginRight: 5 }}
-          size={20}
-        />
-      </TouchableOpacity>
-    );
-  };
-
   const getBoolean = (val: string) => {
     const regexPattern = new RegExp('true');
     return regexPattern.test(val?.toLowerCase());
@@ -422,15 +412,20 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       if (Number(value)) {
         value = Number(value);
       } else if (['True', 'False'].includes(value)) {
-        const regexPattern = new RegExp('true');
+      const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
-        if (module === ConfigModule.ORDER) {
+        if (module === ConfigModule.CATALOGUE) {
+          value = toCamelCase(value)?.replace(' ', '');
+        } else if (
+          module === ConfigModule.ORDER ||
+          module === ConfigModule.PRICING
+        ) {
           value = camelToKebab(value);
         } else if (module === ConfigModule.CREDIT_LIMIT) {
           value = convertCamelCaseToRegularCase(value).slice(2);
         } else if (module === ConfigModule.WBA) {
-          value = convertToCamelCase(value)
+          value = convertToCamelCase(value);
         }
       }
       hierarchy = x.hierarchy;
@@ -464,120 +459,67 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const isSaveActive =
     isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
 
-  console.log('configSettingsList', configSettingsList, configDetailsRes?.data);
-
-  return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
+  const getModalContent = () => (
+    <div>
+      <DrawerHeader
+        header={
+          module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
+        }
+        subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
         onClose={() => {
           setUpdatedSettings([]);
           onClose();
         }}
-        direction="right"
-        style={{
-          width: '35%',
-          minWidth: 500,
-          backgroundColor: theme.drawer.background,
-          borderColor: theme.drawer.border,
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => {
-            setUpdatedSettings([]);
-            onClose();
+      />
+      {configDetailsRes?.isLoading || loading || configSchemaRes?.isLoading ? (
+        <div
+          style={{
+            ...styles['LoadingContainer'],
+            backgroundColor: theme.drawer.background,
           }}
-          style={[styles.blur, { height: Dimensions.get('screen').height }]}
-        />
-        <DrawerHeader
-          header={
-            module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
-          }
-          subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
-          onClose={() => {
-            setUpdatedSettings([]);
-            onClose();
+        >
+          <ActivityIndicator
+            color={'#4481B4'}
+            size={'large'}
+            style={{
+              height: 80,
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        </div>
+      ) : (
+        <div
+          style={{
+            ...styles['container'],
+            backgroundColor: theme.drawer.background,
+            minWidth: 500,
           }}
-        />
-        {configDetailsRes?.isLoading ||
-        loading ||
-        configSchemaRes?.isLoading ? (
-          <View
-            style={[
-              styles.LoadingContainer,
-              { backgroundColor: theme.drawer.background },
-            ]}
-          >
-            <ActivityIndicator
-              color={'#4481B4'}
-              size={'large'}
+        >
+          <div>
+            <p
               style={{
-                height: 80,
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
+                ...styles['moduleText'],
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 18,
+                paddingLeft: 15,
               }}
-            />
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.container,
-              { backgroundColor: theme.drawer.background, minWidth: 500 },
-            ]}
-          >
-            <>
-              {hierarchy !== Hierarchy.WORKSPACE && (
-                <SelectDropDown
-                  data={options}
-                  label={'Select Module'}
-                  title={'Module'}
-                  labelStyle={{ color: theme.input.label, paddingTop: 10 }}
-                  iconStyle={styles.iconStyle}
-                  containerStyle={[
-                    styles.dropDownContainerStyle,
-                    { borderColor: theme.input.border, marginRight: 30 },
-                  ]}
-                  showDropdown={showModuleDropDown}
-                  setShowDropdown={setShowModuleDropDown}
-                  selectedValue={module}
-                  changeSelected={(v) => {
-                    setModule(v);
-                    setShowModuleDropDown(false);
-                  }}
-                />
-              )}
-              <View
-                style={{
-                  paddingTop: hierarchy === Hierarchy.WORKSPACE ? 10 : 0,
-                }}
-              >
-                <Text
-                  style={[
-                    styles.moduleText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      minHeight: 25,
-                      fontSize: 18,
-                    },
-                  ]}
-                >
-                  {' '}
-                  {module === 'Mfa'
-                    ? 'Multi Factor Authorization (MFA)'
-                    : `Settings For ${module}`}
-                </Text>
-              </View>
-            </>
-            <ScrollView
-              ref={scrollViewRef}
-              showsVerticalScrollIndicator={true}
+            >
+              {' '}
+              {module === 'Mfa'
+                ? 'Multi Factor Authorization (MFA)'
+                : `Settings For ${module}`}
+            </p>
+            <div
               style={{
-                maxHeight: 160 * 4.2,
-                height: 'auto',
+                display: 'flex',
                 flexDirection: 'column',
-                marginHorizontal: 5,
+                marginLeft: 5,
+                marginRight: 5,
+                overflowY: 'scroll',
+                overflowX: 'hidden',
               }}
             >
               {configSettingsList?.map((x: configSettings) => {
@@ -631,47 +573,42 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                     selected={getBoolean(x.settingValue?.mainText)}
                   />
                 ) : (
-                  <View
-                    style={[
-                      styles.settingsContainer,
-                      {
-                        backgroundColor: theme.enableEdit
-                          ? 'trsnsparent'
-                          : theme?.menu?.background,
-                      },
-                    ]}
+                  <div
+                    style={{
+                      ...styles['settingsContainer'],
+                      backgroundColor: theme.enableEdit
+                        ? 'trsnsparent'
+                        : theme?.menu?.background,
+                    }}
                   >
-                    <Text
-                      style={[
-                        styles.moduleText,
-                        {
-                          fontFamily: theme.fontConfig.semiBold.fontFamily,
-                          color: theme.text.primary,
-                        },
-                      ]}
+                    <p
+                      style={{
+                        ...styles['moduleText'],
+                        fontFamily: theme.fontConfig.semiBold.fontFamily,
+                        color: theme.text.primary,
+                      }}
                     >
                       {x.buttonVarient}
-                    </Text>
-                    <View style={styles.container2}>
-                      <View style={{ width: '98%', margin: 'auto' }}>
-                        <SelectDynamicDropDown
-                          data={x.settingsValues}
-                          title={
-                            x.settingsNames?.length > 0
-                              ? x.settingsNames[0].mainText
-                              : ''
-                          }
-                          containerStyles={[
-                            styles.selectContainerStyle,
-                            { width: '100%' },
-                          ]}
-                          dropDownContainerStyles={[
-                            styles.dropDownContainerStyles,
-                            { minWidth: 419 },
-                          ]}
-                          isSearchDropdown={isSearchInput}
-                          searchText={(v: string) => {
-                            const val = v.match(/\d+/g) || [];
+                    </p>
+                    <div style={styles['container2']}>
+                      {isSearchInput ? (
+                        <TextField
+                          variant="outlined"
+                          inputProps={{
+                            style: { fontSize: 13 },
+                            maxLength: 100,
+                          }}
+                          InputLabelProps={{ style: { fontSize: 13 } }}
+                          InputProps={{
+                            sx: { borderRadius: '10px' },
+                          }}
+                          label={x.settingsNames[0].mainText}
+                          name={x.name}
+                          id={x?.id}
+                          placeholder={''}
+                          required={false}
+                          onChange={(e) => {
+                            const val = e?.target?.value?.match(/\d+/g) || [];
                             let number = val[0] || '';
                             if (number.length >= 10) {
                               number = number.substring(0, 10);
@@ -683,117 +620,213 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                               val.toString()
                             );
                           }}
-                          dropDownIconShown={!isSearchInput}
-                          selectedValue={x.settingValue}
-                          changeSelected={(id) =>
-                            onSetSettingsValue(id, x.settingsValues, false)
-                          }
-                          dropDownShown={!isSearchInput}
-                          onOpen={() => {}}
-                        />
-                      </View>
-                    </View>
-                    {/* <View style={styles.container2}>
-                        <DatePicker
-                          getDateSelectedId={(dateSelectedId: string) => {
-                            setDateType('createDate');
-                            setOpenDatePickerModal(true);
+                          value={x.settingValue?.mainText}
+                          disabled={false}
+                          style={{
+                            minWidth: '98%',
+                            maxWidth: '98%',
+                            zIndex: 99999,
+                            borderRadius: '10px',
                           }}
-                          title={'Create Date'}
-                          selectedId={DateFilterOption.Select_Date}
-                          selectedDay={x.createDate}
+                          error={false}
+                          helperText={null}
                         />
-                        <DatePicker
-                          getDateSelectedId={(dateSelectedId: string) => {
-                            setDateType('validTill');
-                            setOpenDatePickerModal(true);
+                      ) : (
+                        <FormControl
+                          style={{
+                            minWidth: '98%',
+                            marginLeft: 5,
+                            marginRight: 5,
+                            zIndex: 99999,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
                           }}
-                          title={'Valid Till'}
-                          selectedId={DateFilterOption.Select_Date}
-                          selectedDay={x.validTill}
-                        />
-                        {openDatePickerModal && (
-                          <DayPickerModal
-                            openDialog={openDatePickerModal}
-                            closeDialog={() => setOpenDatePickerModal(false)}
-                            getDate={(selectedDate) => {
-                              if (dateType === 'createDate') {
-                                setCreateDate({ selectedDate, id: x.id });
-                              } else {
-                                setValidTillDate({ selectedDate, id: x.id });
-                              }
+                          required={false}
+                          error={false}
+                        >
+                          <InputLabel
+                            id="select-label"
+                            style={{
+                              fontSize: 13,
+                              ...((x.settingValue?.mainText &&
+                                x.settingValue?.mainText?.length > 0) ||
+                              dropDownFocus
+                                ? {
+                                    transform:
+                                      'translate(14px, -6px) scale(0.75)',
+                                    backgroundColor: '#fff',
+                                    padding: '0 2px',
+                                    zIndex: 1,
+                                  }
+                                : {}),
                             }}
-                          />
-                        )}
-                      </View> */}
-                  </View>
+                            shrink={
+                              (x.settingValue?.mainText &&
+                                x.settingValue?.mainText?.length > 0) ||
+                              dropDownFocus
+                                ? true
+                                : false
+                            }
+                          >
+                            {x.settingsNames?.length > 0
+                              ? x.settingsNames[0].mainText
+                              : ''}
+                          </InputLabel>
+
+                          <Select
+                            labelId="select-label"
+                            name={x?.name}
+                            id={x?.name}
+                            key={x?.id}
+                            required={false}
+                            value={x.settingValue?.mainText}
+                            onOpen={() => {}}
+                            onFocus={() => setDropDownFocus(true)}
+                            onChange={(e) => {
+                              const id =
+                                x.settingsValues?.find(
+                                  (z) => z?.mainText === e?.target?.value
+                                )?.id ?? '';
+                              onSetSettingsValue(id, x.settingsValues, false);
+                            }}
+                            input={
+                              <OutlinedInput
+                                label={
+                                  x.settingsNames?.length > 0
+                                    ? x.settingsNames[0].mainText
+                                    : ''
+                                }
+                                sx={{ fontSize: 13 }}
+                                placeholder={''}
+                              />
+                            }
+                            MenuProps={{
+                              PaperProps: {
+                                style: {
+                                  minWidth: '31.5%',
+                                  maxWidth: '31.5%',
+                                  fontSize: 13,
+                                  height: 'auto',
+                                  minHeight: 'auto',
+                                  maxHeight: 378,
+                                  zIndex: 9988993993445,
+                                  marginBottom: 20,
+                                },
+                              },
+                            }}
+                            style={{
+                              minWidth: '98%',
+                              maxWidth: '98%',
+                              zIndex: 99999,
+                              borderRadius: '10px',
+                              // maxLength: 40,
+                            }}
+                          >
+                            {x?.settingsValues &&
+                              x?.settingsValues?.map((option) => (
+                                <MenuItem
+                                  key={option.id}
+                                  value={option.mainText}
+                                >
+                                  <ListItemText
+                                    disableTypography
+                                    primary={option.mainText}
+                                    sx={{ fontSize: 13, margin: 0 }}
+                                  />
+                                </MenuItem>
+                              ))}
+                          </Select>
+                          {/* {errorType === 'required' ? (
+                  <FormHelperText>Required field</FormHelperText>
+                ) : errorType === 'invalid' ? (
+                  <FormHelperText>Invalid</FormHelperText>
+                ) : errorType) ? (
+                  <FormHelperText>
+                    {errorType}
+                  </FormHelperText>
+                ) : null} */}
+                        </FormControl>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
-            </ScrollView>
-            <View style={styles.buttonCont}>
-              <Button
-                variant={'gradient'}
-                text={'Save Changes'}
-                onPress={() => {
-                  onSaveChanges();
-                }}
-                disabled={
-                  !isUserAllowedToUpdateWorkspaceSettings &&
-                  _.isEmpty(updateSettings)
-                }
-                gradientColors={
-                  isSaveActive ? ['#4481B4', '#22415A'] : ['#999', '#999']
-                }
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-              />
-            </View>
-          </View>
-        )}
-      </Drawer>
-    </Modal>
+            </div>
+          </div>
+          <div style={styles['buttonCont']}>
+            <Button
+              variant={'gradient'}
+              text={'Save Changes'}
+              onPress={() => {
+                onSaveChanges();
+              }}
+              disabled={
+                !isUserAllowedToUpdateWorkspaceSettings &&
+                _.isEmpty(updateSettings)
+              }
+              gradientColors={
+                isSaveActive ? ['#4481B4', '#22415A'] : ['#999', '#999']
+              }
+              textStyle={[
+                styles['buttonText'],
+                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              ]}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <Modal
+      open={true}
+      onClickClose={onClose}
+      type={ModalType.MUI}
+      modalContent={getModalContent()}
+      customModalTypeStyles={{
+        height: '100%',
+        top: 0,
+        left: 'auto',
+      }}
+      customModalStyle={{
+        minWidth: 500,
+        height: '100%',
+        backgroundColor: theme.drawer.background,
+        borderColor: theme.drawer.border,
+        borderRadius: 0,
+        paddingVertical: 0,
+        paddingHorizontal: 0,
+      }}
+    />
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
-
 const styles = EStyleSheet.create({
-  drawer: {
-    width: '35%',
-    minWidth: 400,
-    backgroundColor: colors.darkGunmetal.color,
-    borderColor: colors.onyx.color,
-  },
   container: {
-    paddingHorizontal: '3%',
-    paddingVertical: '1%',
+    paddingLeft: '3%',
+    paddingRight: '3%',
+    paddingTop: '1%',
+    paddingBottom: '1%',
+    flexDirection: 'column',
+    height: '92vh',
+    display: 'flex',
     justifyContent: 'space-between',
-    height: '94.5%',
   },
   LoadingContainer: {
-    paddingHorizontal: '3%',
-    paddingVertical: '1%',
+    padding: '1%',
     minWidth: 500,
-    height: '94.5%',
+    height: '100vh',
     flexDirection: 'row',
     justfyContent: 'center',
+    display: 'flex',
     alignItems: 'center',
   },
   buttonCont: {
-    paddingHorizontal: '2%',
-    paddingVertical: '1%',
+    paddingLeft: '2%',
+    paddingRight: '2%',
+    paddingTop: '1%',
+    paddingBottom: '1%',
     marginBottom: 15,
-  },
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'blur(5px)',
-    backgroundColor: 'rgba(0,0,0,0.2)',
   },
   buttonText: {
     // ...fontConfig.default.semiBold,
@@ -806,17 +839,12 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     marginBottom: 25,
   },
-  dropDownContainerStyle: {
-    width: '100%',
-    marginTop: 4,
-  },
   iconStyle: {
     color: colors.white.color,
   },
   moduleText: {
     fontSize: 14,
     height: 'auto',
-    marginBottom: 5,
   },
   button2: {
     width: '100%',
@@ -861,21 +889,17 @@ const styles = EStyleSheet.create({
     borderColor: '#00000029',
     height: 'auto',
     paddingBottom: 10,
-    marginTop: 10,
     width: '100%',
     borderRadius: 6,
-    padding: 10,
+    paddingLeft: 10,
+    display: 'flex',
     flexDirection: 'column',
   },
   container2: {
     flexDirection: 'row',
     width: '100%',
+    display: 'flex',
     justifyContent: 'space-between',
-  },
-  dropDownContainerStyles: {
-    width: '99%',
-    borderColor: '#29346280',
-    marginRight: 15,
   },
   selectContainerStyle: {
     height: 50,
@@ -887,6 +911,7 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
+    display: 'flex',
     height: 56,
     width: '100%',
   },
