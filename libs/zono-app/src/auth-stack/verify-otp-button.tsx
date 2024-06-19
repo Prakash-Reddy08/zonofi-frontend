@@ -9,7 +9,6 @@ import {
   getUserData,
   store,
   updateUser,
-  useAcceptPrincipalInviteMutation,
   useAcceptTeamInviteMutation,
   useAppSelector,
   useLazyGetAllAssignedCustomersQuery,
@@ -73,14 +72,12 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       verifyOtp({
         ...payload,
         mobile: inputValue,
-        forPrincipalInvite,
         fcmEnabled: true,
       });
     } else {
       verifyOtp({
         ...payload,
         email: inputValue,
-        forPrincipalInvite,
         fcmEnabled: true,
       });
     }
