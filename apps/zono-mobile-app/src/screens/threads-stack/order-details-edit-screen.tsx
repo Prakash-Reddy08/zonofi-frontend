@@ -109,6 +109,30 @@ export const OrderDetailsEditScreen: React.FC<
     return orderResponse.isLoading || poFileResponse.isLoading;
   }, [orderResponse, poFileResponse]);
 
+  // modal handler
+  const onOpenModal = () => {
+    addProductToOrderModalRef.current?.present?.();
+  };
+  const onOpenAddProductModal = () => {
+    setModalType(AddProductToOrderModalType.ADD_PRODUCT);
+    onOpenModal();
+  };
+  const onOpenRemapProductModal = (orderLine: OrderDataLine) => {
+    setSelectedLine(orderLine);
+    setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
+    onOpenModal();
+  };
+  const onOpenDiscountModal = (
+    line: OrderDataLine | undefined,
+    discountType = OrderDiscountLevel.ITEM
+  ) => {
+    if (line) {
+      setSelectedLine(line);
+    }
+    setOrderDiscountType(discountType);
+    addOrderDiscountModalRef?.current?.present();
+  };
+
   // actions
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
@@ -138,17 +162,6 @@ export const OrderDetailsEditScreen: React.FC<
     }
   }, [route.params]);
 
-  const onOpenDiscountModal = (
-    line: OrderDataLine | undefined,
-    discountType = OrderDiscountLevel.ITEM
-  ) => {
-    if (line) {
-      setSelectedLine(line);
-    }
-    setOrderDiscountType(discountType);
-    addOrderDiscountModalRef?.current?.present();
-  };
-
   const onSaveChanges = (
     updatedLine: OrderDataLine,
     isPriceUpdated?: boolean
@@ -175,7 +188,6 @@ export const OrderDetailsEditScreen: React.FC<
       },
     });
   };
-
   const onAddNewProduct = (selectedProduct: ProductVariants) => {
     let body: any = {
       customerId: selectedPrincipal.inviteId,
@@ -193,7 +205,6 @@ export const OrderDetailsEditScreen: React.FC<
       body: body,
     });
   };
-
   const onRemapProduct = (selectedProduct: ProductVariants) => {
     editOrder({
       workspaceId: selectedPrincipal.principalWorkspaceId,
@@ -323,7 +334,6 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
-
   const onDelete = (item: OrderDataLine) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -383,7 +393,6 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
-
   const onAcceptOrder = () => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       approvePo({
@@ -403,18 +412,6 @@ export const OrderDetailsEditScreen: React.FC<
         ],
       });
     }
-  };
-  const onOpenModal = () => {
-    addProductToOrderModalRef.current?.present?.();
-  };
-  const onOpenAddProductModal = () => {
-    setModalType(AddProductToOrderModalType.ADD_PRODUCT);
-    onOpenModal();
-  };
-  const onOpenRemapProductModal = (orderLine: OrderDataLine) => {
-    setSelectedLine(orderLine);
-    setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
-    onOpenModal();
   };
 
   // side effects
@@ -580,9 +577,7 @@ export const OrderDetailsEditScreen: React.FC<
         estimatedItemSize={40}
         keyboardShouldPersistTaps={'always'}
       />
-
       {allowEdit && renderFooter()}
-
       <AddProductToOrderModal
         type={modalType}
         ref={addProductToOrderModalRef}
