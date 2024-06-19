@@ -412,7 +412,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       if (Number(value)) {
         value = Number(value);
       } else if (['True', 'False'].includes(value)) {
-        const regexPattern = new RegExp('true');
+      const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
         if (module === ConfigModule.CATALOGUE) {
