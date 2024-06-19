@@ -26,6 +26,7 @@ export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
+  const [codeErr, setCodeErr] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
@@ -148,7 +149,7 @@ export const PriceListUpload = () => {
   const getPage = () => {
     switch (page) {
       case 1:
-        return <PriceListForm />;
+        return <PriceListForm isCodeExist={(val)=> setCodeErr(val)} />;
       case 2:
         return (
           <PriceProductList
@@ -192,6 +193,7 @@ export const PriceListUpload = () => {
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}
+        codeErr = {codeErr}
       />
       {ConfirmModal()}
       {successModal()}

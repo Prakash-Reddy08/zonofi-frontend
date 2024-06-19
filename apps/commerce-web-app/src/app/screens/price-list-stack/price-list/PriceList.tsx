@@ -94,7 +94,7 @@ export const PriceList: React.FC = () => {
 
   useEffect(() => {
     if (!searchKey.length && priceListResonse.isSuccess) {
-      setTableData(priceListResonse.data.Pricing);
+      setTableData(priceListResonse.data.pricing);
     }
   }, [priceListResonse, searchKey]);
 
@@ -191,7 +191,7 @@ export const PriceList: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     dispatch(updateSearchActive(false));
-    setTableData(priceListResonse?.data?.Pricing);
+    setTableData(priceListResonse?.data?.pricing);
   };
 
   return (
@@ -252,7 +252,7 @@ export const PriceList: React.FC = () => {
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
-            searchData: priceListResonse?.data?.Pricing,
+            searchData: priceListResonse?.data?.pricing,
             placeholderText: 'Search by Name, Code',
             showSearchCard: showSearchCard,
             isLoading: priceListResonse?.isLoading,

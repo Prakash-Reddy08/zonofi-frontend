@@ -236,6 +236,7 @@ export enum AppName {
   PHARMCONNECT = 'pharmconnect',
   ZONO_DIGITAL = 'zono-digital',
   SALES_REP = 'sales-rep',
+  SELLER = 'SELLER',
 }
 
 export enum InviteUserType {

@@ -3,6 +3,7 @@ import './list.scss';
 import Icon from 'react-native-easy-icon';
 import { CFA_COMMERCE_APP_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { CriteriaEnum, dispatch, updatePriceListFormData } from '@zonofi/seller-rtk-store';
 
 interface PriceListUploadHeaderProps {
   page: number;
@@ -18,6 +19,15 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
   const onClikBackButton = () => {
     if (page === 1) {
       navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+      dispatch(updatePriceListFormData({
+        name: '',
+        code: '',
+        type: '',
+        criteria: CriteriaEnum.CFA,
+        startDate: '',
+        endDate: '',
+        codeErr: false,
+      }))
       return;
     }
     onClickBack();
