@@ -14,16 +14,12 @@ import {
 } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
 import {
-  DevicePlatform,
-  dispatch,
   AppName,
   getUserData,
-  storeFCMToken,
   useAppSelector,
   useUpdateFCMTokenMutation,
   getFCMToken,
 } from '@zonofi/seller-rtk-store';
-import messaging from '@react-native-firebase/messaging';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
@@ -32,9 +28,6 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
-  const userData = useAppSelector(getUserData);
-  const [updateToken] = useUpdateFCMTokenMutation();
-  const fcmToken = useAppSelector(getFCMToken);
 
   const openSettings = () => {
     Linking.openSettings();
@@ -69,25 +62,6 @@ export const NotificationEnableScreen: React.FC<
     );
   };
 
-  async function getFcmToken() {
-    try {
-      const token = await messaging().getToken();
-      if (fcmToken !== token && userData?.id) {
-        updateToken({
-          appName: AppName.SELLER,
-          token: token,
-          userId: userData.id,
-          devicePlatform: DevicePlatform.ANDROID,
-          sellerWorkspaceId: userData.workspaceId,
-        });
-        dispatch(storeFCMToken(token));
-      }
-      return token;
-    } catch (error) {
-      return 'NO TOKEN';
-    }
-  }
-
   const requestNotificationPermission = async () => {
     requestNotifications(['alert', 'sound']).then(async ({ status }) => {
       switch (status) {
@@ -95,14 +69,7 @@ export const NotificationEnableScreen: React.FC<
           showAlert();
           break;
         default:
-          {
-            const response = await getFcmToken();
-            if (response !== 'NO TOKEN') {
-              navigate();
-            } else {
-              showAlert();
-            }
-          }
+          navigate();
           break;
       }
     });

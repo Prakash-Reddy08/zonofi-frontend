@@ -10,6 +10,7 @@ import {
   ZONOAPPROUTES,
   extractIdsFromUrl,
   navigationRef,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
@@ -160,7 +161,7 @@ export const RootNavigator = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  // const { onMessagingInitialNotification } = useNotificationServices();
+  const { onMessagingInitialNotification } = useNotificationServices();
 
   useEffect(() => {
     const getUrl = async () => {
@@ -183,7 +184,7 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
       linking={linking}
-      // onReady={onMessagingInitialNotification}
+      onReady={onMessagingInitialNotification}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>

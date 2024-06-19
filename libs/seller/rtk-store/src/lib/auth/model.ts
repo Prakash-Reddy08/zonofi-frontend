@@ -123,6 +123,7 @@ export interface VerifyOTPRequest {
   email?: string;
   otp: string;
   mfaStatus: boolean;
+  fcmEnabled?: boolean;
 }
 
 export interface AddMFAChannelRequest {

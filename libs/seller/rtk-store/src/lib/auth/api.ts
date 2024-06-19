@@ -11,14 +11,11 @@ import {
   FCMTokenResponse,
   loginOnBehalfRequest,
   UserTokens,
-  UserSendOtpRequest,
   UserSubscriptionResponse,
   UserSubscriptionRequest,
   UserPermissionsResponse,
-  UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
-  GetWorkspaceRolesResponse,
   ResendOTPRequest,
   ResendOTPResponse,
   AddMFAChannelRequest,
@@ -27,19 +24,23 @@ import {
   WorkspaceAutResponse,
   TrackEventRequest,
   TrackEventType,
+  DevicePlatform,
+  AppName
 } from './model';
 import {
   updateOtpValue,
   updateRefreshToken,
   updateToken,
   updateUserRoles,
-  updateLoginTime,
   updateInviteUserType,
   storeSupportUserTokens,
   updateUser,
+  getFCMToken,
+  storeFCMToken,
 } from './slice';
-import moment from 'moment';
 import { updateLogInTracked } from '../channel';
+import messaging from '@react-native-firebase/messaging';
+import { store } from '../root';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -94,13 +95,38 @@ export const userApi = Api.injectEndpoints({
       // },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
+      query: ({ fcmEnabled, ...VerifyOTPRequest }) => {
         dispatch(updateOtpValue(VerifyOTPRequest));
         return {
           url: 'verifyotp',
           body: VerifyOTPRequest,
           method: 'POST',
         };
+      },
+      async onQueryStarted({ fcmEnabled }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (fcmEnabled && data.token) {
+            const fcmtoken = await messaging().getToken();
+            const fcmReduxToken = getFCMToken(store.getState());
+
+            if (fcmtoken !== fcmReduxToken) {
+              dispatch(
+                userApi.endpoints.updateFCMToken.initiate({
+                  appName: AppName.SELLER,
+                  devicePlatform: DevicePlatform.ANDROID,
+                  token: fcmtoken,
+                  userId: data.id,
+                  deviceId: fcmtoken,
+                  sellerWorkspaceId: data.workspaceId,
+                })
+              );
+              dispatch(storeFCMToken(fcmtoken));
+            } 
+          } 
+        } catch (err) {
+          console.log('dispatchErr ::----->', err);
+        }
       },
     }),
     addMfaChannel: build.mutation<AddMFAChannelResponse, AddMFAChannelRequest>({

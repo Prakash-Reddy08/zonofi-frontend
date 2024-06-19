@@ -103,7 +103,6 @@ const App = () => {
   React.useEffect(() => {
     onAppBootstrap();
     onMessagingInitialNotification();
-    onAppOpenedInitialiNotification();
     const unsubforegroundEventListener = foregroundEventListener();
     const unsubNotificationListener = onNotificationListener();
 
