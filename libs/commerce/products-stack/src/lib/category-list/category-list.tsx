@@ -78,10 +78,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     open: false,
     id: '',
   });
-  const [popup, setPopup] = useState({
-    open: false,
-    id: '',
-  });
   const [editPopup, setEditPopup] = useState({
     open: false,
     id: '',
@@ -221,7 +217,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
 
         style: {
           ...((editPopup?.id === item?.id?.toString() && editPopup.open) ||
-          popup?.id === item?.id?.toString() ||
+          // popup?.id === item?.id?.toString() ||
           extendedIds?.includes(item?.id)
             ? { backgroundColor: '#e5f5fc' }
             : {}),
@@ -307,8 +303,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   category={item}
                   isEdit={false}
                   defaultOpen={false}
-                  popup={popup}
-                  setPopup={setPopup}
                   setEditPopup={setEditPopup}
                   setToastMsg={setToastMsg}
                   loadData={loadData}
@@ -319,8 +313,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                     category={item}
                     isEdit={true}
                     defaultOpen={true}
-                    popup={popup}
-                    setPopup={setPopup}
                     setEditPopup={setEditPopup}
                     setToastMsg={setToastMsg}
                     loadData={loadData}

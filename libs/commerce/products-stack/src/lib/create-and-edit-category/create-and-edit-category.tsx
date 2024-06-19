@@ -26,16 +26,6 @@ interface CreateAndEditCategory {
   category: CategoryObj;
   isEdit: boolean;
   defaultOpen: boolean;
-  setPopup: React.Dispatch<
-    React.SetStateAction<{
-      open: boolean;
-      id: string;
-    }>
-  >;
-  popup: {
-    open: boolean;
-    id: string;
-  };
   setEditPopup: React.Dispatch<
     React.SetStateAction<{
       open: boolean;
@@ -50,20 +40,22 @@ export const CreateAndEditCategory: React.FC<CreateAndEditCategory> = ({
   category,
   isEdit,
   defaultOpen,
-  setPopup,
-  popup,
   setEditPopup,
   setToastMsg,
-  loadData
+  loadData,
 }) => {
+  const [popup, setPopup] = useState({
+    open: false,
+    id: '',
+  });
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [updateCategory, updateCategoryResponse] =
     useUpdateCategoriesMutation();
-    
-    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const sellerWorkspaceId = selectedPrincipal?.sellerId;
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
   React.useEffect(() => {
     if (createCategoryResponse?.data?.id && createCategoryResponse?.isSuccess) {
@@ -381,17 +373,28 @@ export const CreateAndEditCategory: React.FC<CreateAndEditCategory> = ({
                           sellerWorkspaceId,
                         });
                       } else {
-                        if (category?.productCount && category?.productCount > 0) {
+                        if (
+                          category?.productCount &&
+                          category?.productCount > 0
+                        ) {
                           setToastMsg({
                             toast: true,
                             toastType: ToastType.ERROR,
                             msg: `${category?.categoryName} is assign to ${
-                                category?.productCount
+                              category?.productCount
                             } product${
-                                category?.productCount === 1 ? '' : 's'
+                              category?.productCount === 1 ? '' : 's'
                             }. you can not create Sub-Category which already assigned to the product`,
                             title: ToastType.ERROR,
                           });
+                          setTimeout(() => {
+                            setToastMsg((prevState) => ({
+                              ...prevState,
+                              title: '',
+                              msg: '',
+                              toast: false,
+                            }));
+                          }, 5000);
                         } else {
                           createCategory({
                             workspaceId,
@@ -489,4 +492,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CreateAndEditCategory
+export default CreateAndEditCategory;
