@@ -13,10 +13,10 @@ import {
 } from '../../helpers';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
-import { OrderData } from '../../types';
+import { ComOrderData } from '@zonofi/seller-rtk-store';
 
 interface OrderDetailSummaryCardProps {
-  data: OrderData;
+  data: ComOrderData;
 }
 export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   data,

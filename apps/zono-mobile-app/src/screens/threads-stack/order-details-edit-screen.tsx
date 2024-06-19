@@ -1,12 +1,16 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  ComOrderData,
+  ComOrderDataLine,
   ErrorVariants,
   OrderImportSourceEnum,
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
   dispatch,
+  extractDataFromOrder,
+  extractDataFromPO,
   getSelectedPrincipalAccount,
   showToast,
   useAppSelector,
@@ -21,16 +25,12 @@ import {
   AddProductToOrderModal,
   AddProductToOrderModalType,
   AddOrderDiscountModal,
-  OrderData,
-  OrderDataLine,
   OrderDetailSummaryCard,
   ProductEditCard,
   Strings,
   Toast,
   TopHeader,
   colors,
-  extractDataFromOrder,
-  extractDataFromPO,
   globalStyles,
   useGetIsUserPermitted,
   DiscountType,
@@ -58,7 +58,7 @@ export const OrderDetailsEditScreen: React.FC<
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
-  const data: OrderData = React.useMemo(() => {
+  const data: ComOrderData = React.useMemo(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       return extractDataFromOrder(orderResponse.data);
     }
@@ -66,17 +66,17 @@ export const OrderDetailsEditScreen: React.FC<
     return extractDataFromPO(poFileResponse.data);
   }, [orderResponse, poFileResponse]);
 
-  const [editLines, setEditLines] = React.useState<OrderDataLine[]>(
+  const [editLines, setEditLines] = React.useState<ComOrderDataLine[]>(
     data?.lines || []
   );
   const [orderDetailsSummary, setOrderDetailsSummary] =
-    React.useState<OrderData>(data);
+    React.useState<ComOrderData>(data);
   const [modalType, setModalType] = React.useState<AddProductToOrderModalType>(
     AddProductToOrderModalType.ADD_PRODUCT
   );
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
-  const [selectedLine, setSelectedLine] = React.useState<OrderDataLine>();
+  const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
   ]);
@@ -117,13 +117,13 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     onOpenModal();
   };
-  const onOpenRemapProductModal = (orderLine: OrderDataLine) => {
+  const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
     onOpenModal();
   };
   const onOpenDiscountModal = (
-    line: OrderDataLine | undefined,
+    line: ComOrderDataLine | undefined,
     discountType = OrderDiscountLevel.ITEM
   ) => {
     if (line) {
@@ -163,7 +163,7 @@ export const OrderDetailsEditScreen: React.FC<
   }, [route.params]);
 
   const onSaveChanges = (
-    updatedLine: OrderDataLine,
+    updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean
   ) => {
     editOrder({
@@ -276,7 +276,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onApplyDiscount = (
-    line: OrderDataLine,
+    line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
     orderDiscountType: OrderDiscountLevel
@@ -334,7 +334,7 @@ export const OrderDetailsEditScreen: React.FC<
       }
     });
   };
-  const onDelete = (item: OrderDataLine) => {
+  const onDelete = (item: ComOrderDataLine) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
       body: {

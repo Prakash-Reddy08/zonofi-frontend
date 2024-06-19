@@ -4,6 +4,7 @@ import {
   dispatch,
   updateSearchKey,
   ProductVariants,
+  ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
@@ -11,14 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { AddProductToOrderModalType, OrderDataLine } from '../../types';
+import { AddProductToOrderModalType } from '../../types';
 import { AddProductToOrderSearchView } from './add-product-to-order-search-view';
 
 interface AddProductToOrderModalProps {
   type: AddProductToOrderModalType;
-  orderLines: OrderDataLine[];
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: OrderDataLine) => void;
+  orderLines: ComOrderDataLine[];
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
 }

@@ -3,13 +3,13 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { OrderDataLine } from '../../types';
+import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 
 interface AcceptOrderProps {
   netOrderValue: string;
   onAcceptOrder: () => void;
   onOpenDiscountModal: (
-    line: OrderDataLine | undefined,
+    line: ComOrderDataLine | undefined,
     discountType: string
   ) => void;
   disabled?: boolean;

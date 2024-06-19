@@ -18,17 +18,16 @@ import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import {
   DiscountType,
-  OrderData,
-  OrderDataLine,
   OrderDiscountLevel,
 } from '../../types';
+import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
-  data: OrderDataLine;
-  orderSummary: OrderData;
+  data: ComOrderDataLine;
+  orderSummary: ComOrderData;
   onApply: (
-    line: OrderDataLine,
+    line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
     orderDiscountType: OrderDiscountLevel
@@ -409,7 +408,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 );
 
 interface ItemLevelDiscountSummaryProps {
-  data: OrderDataLine;
+  data: ComOrderDataLine;
 }
 
 const ItemLevelDiscountSummary: React.FC<ItemLevelDiscountSummaryProps> = ({

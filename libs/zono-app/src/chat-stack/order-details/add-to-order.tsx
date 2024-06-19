@@ -1,16 +1,15 @@
 import { TextInput, View } from 'react-native';
-import { OrderDataLine } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { InputKeyboardType, ProductVariants } from '@zonofi/seller-rtk-store';
+import { ComOrderDataLine, InputKeyboardType, ProductVariants } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 
 interface Props {
-  data: OrderDataLine;
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: OrderDataLine) => void;
+  data: ComOrderDataLine;
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (product: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
   product?: ProductVariants;

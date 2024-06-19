@@ -1,4 +1,5 @@
 import {
+  ComOrderDataLine,
   ProductVariants,
   RecentSearchTypes,
   getSearchKey,
@@ -10,14 +11,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModalType,
-  OrderDataLine,
   ProductCardType,
 } from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';
 
-const defaultOrderLine: OrderDataLine = {
+const defaultOrderLine: ComOrderDataLine = {
   sequence: 1,
   orderId: 1223,
   orderLineId: 1,
@@ -39,9 +39,9 @@ const defaultOrderLine: OrderDataLine = {
   promotionIds: [],
 };
 interface AddProductToOrderSearchViewProps {
-  orderLines: OrderDataLine[];
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: OrderDataLine) => void;
+  orderLines: ComOrderDataLine[];
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
   searchType: AddProductToOrderModalType;
