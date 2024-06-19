@@ -1,5 +1,5 @@
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,6 +13,7 @@ import { OrderDataLine } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { SVGS } from '../../assets';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Tag } from '../../common';
 
 interface Props {
   data: OrderDataLine;
@@ -82,6 +83,19 @@ export const ProductEditCard: React.FC<Props> = ({
         firstSection={
           <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
+              {!isEmpty(data.promotionNames) && (
+                <Tag
+                  containerStyle={[
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.gap2,
+                  ]}
+                  variant="small"
+                  iconLeft={<SVGS.PromotionPurple />}
+                  backgroundColor={colors['lightTheme'].classicPurple}
+                  text={data.promotionNames?.[0]}
+                  textColor={colors['lightTheme'].lightPurple}
+                />
+              )}
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
@@ -126,6 +140,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     onSave({
                       ...data,
                       discount: 0,
+                      // @ts-ignore
                       discountType: data?.lineDiscount?.discountType,
                     });
                   }}

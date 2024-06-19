@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
+import { DiscountType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -192,6 +193,9 @@ export interface ThreadScreenModalRef {
   onShowFilterModal: () => void;
 }
 
+export interface ThreadAddToOrderModalRef {
+  
+}
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
@@ -248,7 +252,6 @@ export interface OrderDataLine {
   lineDiscount?: LineDiscount;
 }
 
-export type DiscountType = 'percent' | 'direct';
 export interface RouteDataType {
   channelId: string;
   sellerWorkspaceId: string;

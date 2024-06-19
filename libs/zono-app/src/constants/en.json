@@ -769,5 +769,6 @@
   "CHANNEL_CLICK":" channel . Click ",
   "ACCEPT_":"Accept",
   "CHANNEL_WELCOME":" to access the channel. Welcome aboard!",
-  "LINK_COPIED":"Link has been successfully copied"
+  "LINK_COPIED":"Link has been successfully copied",
+  "ACCEPT_ORDER": "Accept Order"
 }

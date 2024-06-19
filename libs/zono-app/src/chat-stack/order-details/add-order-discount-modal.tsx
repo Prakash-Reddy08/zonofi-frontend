@@ -1,11 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { getCalculatedAmount } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
-import React, {
-  Ref,
-  useCallback,
-  useMemo
-} from 'react';
+import React, { Ref, useCallback, useMemo } from 'react';
 import {
   Keyboard,
   KeyboardEventListener,
@@ -20,16 +16,22 @@ import { BottomSheetModalWrapper } from '../../common';
 import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
-import { DiscountType, OrderData, OrderDataLine } from '../../types';
+import {
+  DiscountType,
+  OrderData,
+  OrderDataLine,
+  OrderDiscountLevel,
+} from '../../types';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
-  orderDiscountType: string;
+  orderDiscountType: OrderDiscountLevel;
   data: OrderDataLine;
   orderSummary: OrderData;
   onApply: (
     line: OrderDataLine,
     discountType: DiscountType,
-    discount: number
+    discount: number,
+    orderDiscountType: OrderDiscountLevel
   ) => void;
 }
 
@@ -51,17 +53,23 @@ export const AddOrderDiscountModal = React.forwardRef(
     }: AddOrderDiscountModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const [discountType, setDiscountType] =
-      React.useState<DiscountType>('percent');
+    const [discountType, setDiscountType] = React.useState<DiscountType>(
+      DiscountType.PERCENT
+    );
     const [discountValue, setDiscountValue] = React.useState('');
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
     const handleClosePress = useCallback(() => {
       ref.current?.close();
+      setDiscountValue('');
+      setDiscountType(DiscountType.PERCENT);
     }, []);
 
     const snapPoints = useMemo(
-      () => (isKeyboardVisible ? ['100%'] : ['75%']),
-      [isKeyboardVisible]
+      () =>
+        isKeyboardVisible
+          ? [orderDiscountType === OrderDiscountLevel.ITEM ? '100%' : '75%']
+          : [orderDiscountType === OrderDiscountLevel.ITEM ? '75%' : '55%'],
+      [isKeyboardVisible, orderDiscountType]
     );
 
     const onChangeDiscountType = (discountType: DiscountType) => {
@@ -70,11 +78,26 @@ export const AddOrderDiscountModal = React.forwardRef(
     };
 
     const handleApply = () => {
-      onApply(data, discountType, Number(discountValue));
+      const orderline =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data
+          : orderSummary.lines[0];
+
+      onApply(
+        orderline,
+        discountType,
+        Number(discountValue),
+        orderDiscountType
+      );
+
       handleClosePress();
     };
 
     const newPrice = React.useMemo(() => {
+      if (!data?.price) {
+        return 0;
+      }
+
       if (discountType === 'percent') {
         return data?.price - (data?.price * Number(discountValue)) / 100;
       }
@@ -100,7 +123,7 @@ export const AddOrderDiscountModal = React.forwardRef(
     const estimate = [
       {
         text: Strings.OLD_PRICE,
-        value: `₹${data?.price}`,
+        value: `₹${data?.price || 0}`,
       },
       {
         text: `${
@@ -117,19 +140,19 @@ export const AddOrderDiscountModal = React.forwardRef(
         isDivider: true,
       },
       {
-        text: Strings.QUANTITY,
+        text: Strings.NEW_PRICE,
         value: `₹${newPrice}`,
         sign: '= ',
       },
       {
         text: Strings.QUANTITY,
-        value: data?.quantity,
+        value: data?.quantity || '0',
         sign: 'x ',
         isDivider: true,
       },
       {
         text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas(data?.newQty * newPrice)}`,
+        value: `₹${formatNumberWithCommas((data?.newQty || 0) * newPrice)}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
       },
@@ -155,6 +178,55 @@ export const AddOrderDiscountModal = React.forwardRef(
         hideListener.remove();
       };
     }, []);
+
+    const orderEstimate = () => {
+      return (
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold10,
+              globalStyles.letterSpaceOneAndtwoTenth,
+              globalStyles.lineHeight18,
+              globalStyles.mB10,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
+            {Strings.ESTIMATE}
+          </Text>
+          <View style={globalStyles.gap4}>
+            {estimate.map((item) => (
+              <>
+                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesRegular14,
+                      {
+                        color:
+                          item.textColor || colors['lightTheme'].textSecondary,
+                      },
+                    ]}
+                  >
+                    {item.text}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      {
+                        color:
+                          item.valColor || colors['lightTheme'].textSecondary,
+                      },
+                    ]}
+                  >
+                    {`${item?.sign || ''}${item.value}`}
+                  </Text>
+                </View>
+                {item.isDivider && <Divider style={globalStyles.divider} />}
+              </>
+            ))}
+          </View>
+        </View>
+      );
+    };
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -176,7 +248,7 @@ export const AddOrderDiscountModal = React.forwardRef(
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {orderDiscountType === 'itemLevel'
+            {orderDiscountType === OrderDiscountLevel.ITEM
               ? Strings.ADD_ITEM_LEVEL_DISC
               : Strings.ADD_ORDER_LEVEL_DISC}
           </Text>
@@ -191,7 +263,7 @@ export const AddOrderDiscountModal = React.forwardRef(
               },
             ]}
           >
-            {orderDiscountType === 'itemLevel' ? (
+            {orderDiscountType === OrderDiscountLevel.ITEM ? (
               <ItemLevelDiscountSummary data={data} />
             ) : (
               <OrderLedgerDetails
@@ -245,14 +317,15 @@ export const AddOrderDiscountModal = React.forwardRef(
                     <TouchableOpacity
                       style={[
                         styles.toggleButton,
-                        discountType === 'direct' && styles.selectedButton,
+                        discountType === DiscountType.DIRECT &&
+                          styles.selectedButton,
                       ]}
-                      onPress={() => onChangeDiscountType('direct')}
+                      onPress={() => onChangeDiscountType(DiscountType.DIRECT)}
                     >
                       <Text
                         style={[
                           globalStyles.ttHovesMedium18,
-                          discountType === 'direct'
+                          discountType === DiscountType.DIRECT
                             ? styles.selecteButtonText
                             : styles.buttonText,
                         ]}
@@ -263,14 +336,15 @@ export const AddOrderDiscountModal = React.forwardRef(
                     <TouchableOpacity
                       style={[
                         styles.toggleButton,
-                        discountType === 'percent' && styles.selectedButton,
+                        discountType === DiscountType.PERCENT &&
+                          styles.selectedButton,
                       ]}
-                      onPress={() => onChangeDiscountType('percent')}
+                      onPress={() => onChangeDiscountType(DiscountType.PERCENT)}
                     >
                       <Text
                         style={[
                           globalStyles.ttHovesMedium18,
-                          discountType === 'percent'
+                          discountType === DiscountType.PERCENT
                             ? styles.selecteButtonText
                             : styles.buttonText,
                         ]}
@@ -301,54 +375,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                   />
                 </View>
               </View>
-              <View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold10,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    globalStyles.lineHeight18,
-                    globalStyles.mB10,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {Strings.ESTIMATE}
-                </Text>
-                <View style={globalStyles.gap4}>
-                  {estimate.map((item) => (
-                    <>
-                      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                        <Text
-                          style={[
-                            globalStyles.ttHovesRegular14,
-                            {
-                              color:
-                                item.textColor ||
-                                colors['lightTheme'].textSecondary,
-                            },
-                          ]}
-                        >
-                          {item.text}
-                        </Text>
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium14,
-                            {
-                              color:
-                                item.valColor ||
-                                colors['lightTheme'].textSecondary,
-                            },
-                          ]}
-                        >
-                          {`${item?.sign || ''}${item.value}`}
-                        </Text>
-                      </View>
-                      {item.isDivider && (
-                        <Divider style={globalStyles.divider} />
-                      )}
-                    </>
-                  ))}
-                </View>
-              </View>
+              {orderDiscountType == OrderDiscountLevel.ITEM && orderEstimate()}
             </View>
           </View>
           {!isKeyboardVisible && (
