@@ -83,21 +83,56 @@ export function PriceListTable(props: PriceListStackProps) {
                 onPress={() => console.log('ABCDE')}
               >
                 <Icon
-                  type={'antdesign'}
-                  name={'download'}
+                  type={'font-awesome'}
+                  name={'toggle-off'}
                   size={14}
-                  color="#8D9198"
+                  color="#DD360C"
                 />
                 <Text
                   style={[
                     {
                       fontSize: 14,
-                      color: theme.text.primary,
+                      color: '#DD360C',
                       ...theme.fontConfig.regular,
                     },
                   ]}
                 >
-                  Download List
+                  Deactivate
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  paddingLeft: 8,
+                  paddingVertical: 6,
+                  paddingRight: 12,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: 10,
+                  alignItems: 'center',
+                }}
+                onPress={() => console.log('ABCDE')}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'delete'}
+                  size={14}
+                  color="#DD360C"
+                />
+                <Text
+                  style={[
+                    {
+                      fontSize: 14,
+                      color: `#DD360C`,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  Delete
                 </Text>
               </TouchableOpacity>
             )}
