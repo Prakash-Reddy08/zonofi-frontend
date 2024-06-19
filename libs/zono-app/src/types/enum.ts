@@ -291,3 +291,18 @@ export enum ProductCardType {
   ORDER = 'Order',
   PRODUCT = 'Product',
 }
+
+export enum AddProductToOrderModalType {
+  ADD_PRODUCT = 'addProduct',
+  REMAP_PRODUCT = 'remapProduct',
+}
+
+export enum DiscountType {
+  PERCENT = 'percent',
+  DIRECT = 'direct',
+}
+
+export enum OrderDiscountLevel {
+  ITEM = 'item',
+  ORDER = 'order',
+}

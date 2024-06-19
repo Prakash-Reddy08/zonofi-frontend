@@ -1,11 +1,16 @@
-import { CreateOrderResponse, OrderLine, OrderStatusEnum, PoOrderDetailsResponse } from "@zonofi/seller-rtk-store";
-import { isUndefined } from "lodash";
-import { OrderData, OrderDataLine } from "../types";
+import { isUndefined } from 'lodash';
+import {
+  ComOrderData,
+  ComOrderDataLine,
+  CreateOrderResponse,
+  PoOrderDetailsResponse,
+} from './model';
+import { OrderStatusEnum } from '../helpers';
 
-export const extractDataFromOrder = (
+const extractDataFromOrder = (
   data: CreateOrderResponse,
-  updateResponseOrderLines?: OrderLine[]
-): OrderData => {
+  updateResponseOrderLines?: ComOrderDataLine[]
+): ComOrderData => {
   if (isUndefined(data)) return undefined;
   const {
     skucount,
@@ -24,7 +29,7 @@ export const extractDataFromOrder = (
     total,
     notifyToBuyer,
   } = data || {};
-  const orderlines: OrderDataLine[] = lines?.map((line) => {
+  const orderlines: ComOrderDataLine[] = lines?.map((line) => {
     const {
       productVariant,
       minOrderQty,
@@ -40,12 +45,13 @@ export const extractDataFromOrder = (
       promotionNames,
       uploadedProductName,
       uploadedQty,
+      lineDiscount,
     } = line || {};
     return {
       sequence: line?.sequence,
       skuCode: productVariant?.sku || '-',
       title: productVariant?.translations?.[0]?.name || '-',
-      moq: minOrderQty,
+      moq: minOrderQty || 1,
       quantity,
       price: Number(unitPrice),
       newPrice: Number(discountedUnitPrice),
@@ -65,6 +71,7 @@ export const extractDataFromOrder = (
       promotionNames,
       uploadedProductName,
       uploadedQuantity: uploadedQty,
+      lineDiscount,
     };
   });
 
@@ -89,7 +96,7 @@ export const extractDataFromOrder = (
   };
 };
 
-export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
+const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
   if (isUndefined(data)) return undefined;
   const {
     skuCount,
@@ -108,7 +115,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total,
     notifyToBuyer,
   } = data || {};
-  const polines: OrderDataLine[] = lines?.map((line) => {
+  const polines: ComOrderDataLine[] = lines?.map((line) => {
     const {
       productVariant,
       MOQ,
@@ -125,6 +132,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionIds,
       packSize,
       promotionNames,
+      lineDiscount,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -150,6 +158,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionIds: promotionIds,
       packSize,
       uploadedQuantity: uploadedQty,
+      lineDiscount,
     };
   });
 
@@ -172,8 +181,8 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerId,
     customerName: orderedBy,
     total: Number(total),
-    notifyToBuyer: notifyToBuyer,
+    notifyToBuyer: Boolean(notifyToBuyer),
   };
 };
 
-
+export { extractDataFromOrder, extractDataFromPO };
