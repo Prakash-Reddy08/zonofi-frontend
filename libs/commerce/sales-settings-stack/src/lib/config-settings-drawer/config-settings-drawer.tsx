@@ -477,8 +477,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const isSaveActive =
     isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
 
-  console.log('configSettingsList', configSettingsList, configDetailsRes?.data);
-
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -596,7 +594,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               {configSettingsList?.map((x: configSettings) => {
                 const isSearchInput =
                   x.name === 'Rejected By Policy' ||
-                  x.name === 'Near Expiry Days'
+                  x.name === 'Near Expiry Days'  || x?.inputType === 'number'
                     ? true
                     : false;
                 const onSetSettingsValue = (

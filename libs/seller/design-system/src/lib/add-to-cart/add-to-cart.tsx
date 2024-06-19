@@ -396,7 +396,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   useEffect(() => {
     if (response?.isSuccess) {
       updateEditableData &&
-      updateEditableData('addToCartLine', selectedOrder?.productVariantId);
+        updateEditableData('addToCartLine', selectedOrder?.productVariantId);
     }
     if (response?.isSuccess && response?.data?.errors) {
       if (!_.isEmpty(response?.data?.errors)) {
@@ -482,7 +482,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [moqError]);
 
-  return product.quantity === 0 || _.isUndefined(product.quantity) ? (
+  return product.quantity === 0 ||
+    _.isUndefined(product.quantity) ||
+    product.orderId === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
       {response?.isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
