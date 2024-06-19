@@ -102,5 +102,7 @@ export const Api = createApi({
     'workspace',
     'userData',
     'UpdatePoFile',
+    'cfaList',
+    'divsionList',
   ],
 });
