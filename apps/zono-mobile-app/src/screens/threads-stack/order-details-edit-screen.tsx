@@ -198,7 +198,6 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   const onRemapProduct = (selectedProduct: ProductVariants) => {
-    console.log('remapped ');
     editOrder({
       workspaceId: selectedPrincipal.principalWorkspaceId,
       body: {
@@ -234,7 +233,7 @@ export const OrderDetailsEditScreen: React.FC<
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
         const foundIndex = editLines.findIndex(
-          (line) => line?.poFileLineId !== replacedLine.poFileLineId
+          (line) => line?.poFileLineId === replacedLine.poFileLineId
         );
 
         const newLines = [...editLines];
