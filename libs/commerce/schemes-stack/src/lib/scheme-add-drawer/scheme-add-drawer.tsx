@@ -21,6 +21,13 @@ import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './scheme-add-drawer.scss';
 import { getFormattedAmount } from '@zonofi/common';
 
+interface SchemeDetails {
+  name: string;
+  code: string;
+  type: string;
+  product: Product | null;
+}
+
 interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
@@ -33,11 +40,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
   const [isHovered, setIsHovered] = useState(false);
-  const [schemeDetails, setSchemeDetails] = useState({
+  const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
     name: '',
     code: '',
     type: '',
-    product: [],
+    product: null,
   });
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
@@ -51,7 +58,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     setIsOpenDrawer(false);
   };
 
-  const onChange = (val: string, key: string) => {
+  const onChange = (val: string | Product | null, key: string) => {
     setSchemeDetails({
       ...schemeDetails,
       [key]: val,
@@ -308,8 +315,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             </div>
             <div className="scheme-drawer-block">
               <Autocomplete
-                multiple
                 id={'product'}
+                disablePortal
                 options={
                   fetchProductsListResponse?.isLoading
                     ? []
@@ -322,7 +329,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 onOpen={() => onOpenProductsDropdown()}
                 onChange={(e, newVal, reason, details) => {
                   console.log(e, newVal, reason, details);
-                  // onChange(newVal?.[0], 'product')
+                  onChange(newVal, 'product');
                 }}
                 style={{
                   flex: 1,
@@ -357,10 +364,10 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                   />
                 )}
                 loading={fetchProductsListResponse?.isLoading}
-                // loadingText={<LoadingSpinner size={'small'} />}
                 renderOption={(props, option: Product) => {
                   return (
                     <li
+                      {...props}
                       key={props?.id}
                       style={{
                         display: 'flex',
@@ -371,42 +378,28 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                         paddingRight: 15,
                         cursor: 'pointer',
                       }}
-                      onClick={() =>
-                        onChange(
-                          option?.productVariants?.[0]?.productVariantId?.toString(),
-                          'product'
-                        )
-                      }
                     >
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <div
-                          style={{ display: 'flex', flexDirection: 'column' }}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span
+                          className="comms-font-size-regular"
+                          style={{ ...theme.fontConfig.semiBold }}
                         >
-                          <span
-                            className="comms-font-size-regular"
-                            style={{ ...theme.fontConfig.semiBold }}
-                          >
-                            {option?.productVariants?.[0]?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              ...theme.fontConfig.regular,
-                            }}
-                            className="comms-font-size-small"
-                          >
-                            <span
-                              style={{ marginRight: 5 }}
-                            >{`SKU: ${option?.productVariants?.[0]?.sku}`}</span>
-                            <span>{`PTS: ${getFormattedAmount(
-                              Number(option?.productVariants?.[0]?.price)
-                            )}`}</span>
-                          </div>
+                          {option?.productVariants?.[0]?.name}
+                        </span>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            ...theme.fontConfig.regular,
+                          }}
+                          className="comms-font-size-small"
+                        >
+                          <span>{`SKU: ${option?.productVariants?.[0]?.sku}`}</span>
+                          <div className="scheme-drawer-dot" />
+                          <span>{`PTS: ${getFormattedAmount(
+                            Number(option?.productVariants?.[0]?.price)
+                          )}`}</span>
                         </div>
                       </div>
                     </li>
