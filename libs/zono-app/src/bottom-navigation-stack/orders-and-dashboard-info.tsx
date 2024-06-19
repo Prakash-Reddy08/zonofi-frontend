@@ -22,7 +22,12 @@ import { getCurrentFinancialYearDates } from '../helpers';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
-  navigateToOrderDetails: (id: number) => void;
+  navigateToOrderDetails: (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => void;
   navigateToReturns: () => void;
   navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;

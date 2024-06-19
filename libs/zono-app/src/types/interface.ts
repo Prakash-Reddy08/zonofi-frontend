@@ -170,6 +170,15 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
   showReorderHistory: () => void;
 }
+export interface OrderDetailsEditModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+  showReorderHistory: () => void;
+  showAddProductModal: () => void;
+  showDiscountModal: () => void;
+}
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
 
@@ -191,10 +200,6 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
-}
-
-export interface ThreadAddToOrderModalRef {
-  
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;

@@ -1,5 +1,5 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -12,7 +12,10 @@ import {
   extractDataFromOrder,
   extractDataFromPO,
   getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspaceId,
   showToast,
+  store,
   useAppSelector,
   useEditOrderMutation,
   useGetLoggedInUserType,
@@ -22,10 +25,13 @@ import {
   useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AddProductToOrderModal,
+  AcceptOrder,
   AddProductToOrderModalType,
-  AddOrderDiscountModal,
+  DiscountType,
   OrderDetailSummaryCard,
+  OrderDetailsEditModalGroup,
+  OrderDetailsEditModalGroupRefObject,
+  OrderDiscountLevel,
   ProductEditCard,
   Strings,
   Toast,
@@ -33,14 +39,11 @@ import {
   colors,
   globalStyles,
   useGetIsUserPermitted,
-  DiscountType,
-  AcceptOrder,
-  OrderDiscountLevel,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ThreadsStackNavProps } from '../../navigation';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { camelCase, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
   ThreadsStackNavProps<'OrderDetailsEditScreen'>
@@ -52,12 +55,47 @@ export const OrderDetailsEditScreen: React.FC<
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   // ref
-  const addProductToOrderModalRef = React.useRef<BottomSheetModal>();
-  const addOrderDiscountModalRef = React.useRef<BottomSheetModal>();
+  const orderDetailsEditModalGroupRef =
+    React.useRef<OrderDetailsEditModalGroupRefObject>();
+
+  // callbacks
+  const handlePresentModalPress = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showStatusHistory();
+  }, []);
+  const handleReorderModalPress = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showReorderHistory();
+  }, []);
+  const showInvoiceDownloadModal = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showDownloadModal();
+  }, []);
+  const showFilterModal = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showFilterModal();
+  }, []);
+  const showSearchModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showSearchModal();
+  };
+  const showAddProductModal = React.useCallback(() => {
+    orderDetailsEditModalGroupRef?.current?.showAddProductModal();
+  }, []);
+  const showDiscountModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showDiscountModal();
+  };
 
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
+  const customerId = selectedPrincipal.inviteId || route.params.customerId;
   const loggedInUser = useGetLoggedInUserType();
+  const userData = getUserData(store.getState());
+  const subHeaderText = startCase(
+    camelCase(
+      loggedInUser === 'distributor'
+        ? selectedPrincipal?.spaceName || ''
+        : userData.firstName || ''
+    )
+  );
   const data: ComOrderData = React.useMemo(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       return extractDataFromOrder(orderResponse.data);
@@ -110,17 +148,14 @@ export const OrderDetailsEditScreen: React.FC<
   }, [orderResponse, poFileResponse]);
 
   // modal handler
-  const onOpenModal = () => {
-    addProductToOrderModalRef.current?.present?.();
-  };
   const onOpenAddProductModal = () => {
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
-    onOpenModal();
+    showAddProductModal();
   };
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
-    onOpenModal();
+    showDiscountModal();
   };
   const onOpenDiscountModal = (
     line: ComOrderDataLine | undefined,
@@ -130,14 +165,14 @@ export const OrderDetailsEditScreen: React.FC<
       setSelectedLine(line);
     }
     setOrderDiscountType(discountType);
-    addOrderDiscountModalRef?.current?.present();
+    showDiscountModal();
   };
 
   // actions
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       fetchOrder({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: sellerWorkspaceId,
         orderId: Number(route.params?.orderId),
         dispatchFilters: false,
         body: {
@@ -145,12 +180,12 @@ export const OrderDetailsEditScreen: React.FC<
           includeTax: true,
           includeCustomer: true,
           includePromotions: true,
-          customerId: selectedPrincipal.inviteId,
+          customerId: customerId,
         },
       });
     } else {
       fetchPoFile({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: sellerWorkspaceId,
         body: {
           includeInvoice: true,
           includeTax: true,
@@ -167,9 +202,9 @@ export const OrderDetailsEditScreen: React.FC<
     isPriceUpdated?: boolean
   ) => {
     editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: customerId,
         lines: [
           isPriceUpdated
             ? {
@@ -190,7 +225,7 @@ export const OrderDetailsEditScreen: React.FC<
   };
   const onAddNewProduct = (selectedProduct: ProductVariants) => {
     let body: any = {
-      customerId: selectedPrincipal.inviteId,
+      customerId: customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
@@ -201,15 +236,15 @@ export const OrderDetailsEditScreen: React.FC<
       orderId: route.params?.orderId,
     };
     editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: sellerWorkspaceId,
       body: body,
     });
   };
   const onRemapProduct = (selectedProduct: ProductVariants) => {
     editOrder({
-      workspaceId: selectedPrincipal.principalWorkspaceId,
+      workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: customerId,
         lines: [
           {
             productVariantId: selectedProduct?.id,
@@ -282,7 +317,7 @@ export const OrderDetailsEditScreen: React.FC<
     orderDiscountType: OrderDiscountLevel
   ) => {
     let body: any = {
-      customerId: selectedPrincipal.inviteId,
+      customerId: customerId,
       lines: [
         {
           quantity: line?.newQty?.toString(),
@@ -309,7 +344,7 @@ export const OrderDetailsEditScreen: React.FC<
     }
 
     editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: sellerWorkspaceId,
       body,
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
@@ -336,7 +371,7 @@ export const OrderDetailsEditScreen: React.FC<
   };
   const onDelete = (item: ComOrderDataLine) => {
     editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: sellerWorkspaceId,
       body: {
         customerId: selectedPrincipal.inviteId,
         lines: [
@@ -396,14 +431,14 @@ export const OrderDetailsEditScreen: React.FC<
   const onAcceptOrder = () => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
       approvePo({
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId,
+        customerId: customerId,
         poFileId: route.params?.poFileId,
         status: OrderStatusEnum.APPROVED,
       });
     } else {
       approveOrder({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: sellerWorkspaceId,
         body: [
           {
             orderId: route.params?.orderId,
@@ -540,7 +575,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={!['distributor', 'sales'].includes(loggedInUser)}
+        disabled={['distributor', 'sales'].includes(loggedInUser)}
       />
     );
   };
@@ -554,7 +589,7 @@ export const OrderDetailsEditScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
-        subHeaderText={selectedPrincipal?.spaceName || ''}
+        subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
         onAddIconClick={onOpenAddProductModal}
         showAddIcon={allowEdit}
@@ -578,20 +613,26 @@ export const OrderDetailsEditScreen: React.FC<
         keyboardShouldPersistTaps={'always'}
       />
       {allowEdit && renderFooter()}
-      <AddProductToOrderModal
-        type={modalType}
-        ref={addProductToOrderModalRef}
-        orderLines={editLines}
+      <OrderDetailsEditModalGroup
+        // variant={
+        //   route?.params?.importSource === OrderImportSourceEnum.MANUAL
+        //     ? 'order'
+        //     : 'po'
+        // }
+        // invoices={orderResponse.data?.invoiceSummary?.invoices}
+        // orderNumber={orderResponse?.data?.refOrderNumber}
+        // orderFileName={orderResponse?.data?.refOrderNumber}
+        status={data?.status}
+        ref={orderDetailsEditModalGroupRef}
+        modalType={modalType}
+        editLines={editLines}
         onAddNewProduct={onAddNewProduct}
         onDelete={onDelete}
         onSave={onSaveChanges}
         onRemapProduct={onRemapProduct}
-      />
-      <AddOrderDiscountModal
-        ref={addOrderDiscountModalRef}
-        onApply={onApplyDiscount}
+        onApplyDiscount={onApplyDiscount}
         orderDiscountType={orderDiscountType}
-        data={selectedLine}
+        selectedLine={selectedLine}
         orderSummary={orderDetailsSummary}
       />
       <Toast position={{ top: 120 }} />

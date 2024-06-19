@@ -29,12 +29,20 @@ export const useNotificationServices = () => {
     }
   }
 
-  const navigateToOrderDetailScreen = (orderId?: string, id?: string) => {
-    if (id || orderId) {
+  const navigateToOrderDetailScreen = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
+    if (orderId) {
       NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
         params: {
-          id: id || orderId,
+          orderId,
+          poFileId,
+          importSource,
+          customerId,
         },
       });
     }
@@ -50,7 +58,9 @@ export const useNotificationServices = () => {
           ) {
             navigateToOrderDetailScreen(
               detail.notification.data?.orderId,
-              detail.notification.data?.id
+              detail.notification.data?.pofileId,
+              detail.notification.data?.importSource,
+              detail.notification.data?.customerId
             );
           }
           break;
@@ -84,7 +94,12 @@ export const useNotificationServices = () => {
       if (initialNotification.notification?.data?.id) {
         NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-          params: { id: initialNotification.notification.data?.id },
+          params: {
+            orderId: initialNotification.notification.data?.id,
+            poFileId: initialNotification.notification.data?.pofileId,
+            importSource: initialNotification.notification.data?.importSource,
+            customerId: initialNotification.notification.data?.customerIds,
+          },
         });
       }
     }
