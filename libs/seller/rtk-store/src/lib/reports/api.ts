@@ -182,6 +182,15 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    zoaiReport: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: '/hub/reports/api/v2/zoai-reports',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
