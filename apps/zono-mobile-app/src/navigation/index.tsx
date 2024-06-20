@@ -24,6 +24,7 @@ import {
   store,
   updateChannelMemberInvite,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
@@ -131,8 +132,11 @@ export const SalesAppNavigator = () => {
 
 export const AppNavigator = () => {
   const user = getUserData(store.getState());
-  const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
-  return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
+  // const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
+  return isSalesOrPricipal ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

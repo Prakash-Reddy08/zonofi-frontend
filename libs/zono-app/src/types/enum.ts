@@ -242,6 +242,7 @@ export enum AppName {
 export enum InviteUserType {
   CFA = 'CFA',
   SALES = 'Sales',
+  DISTRIBUTOR = 'distributor',
 }
 
 export enum PromotionType {

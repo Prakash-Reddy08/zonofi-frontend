@@ -4,6 +4,7 @@ import {
   getUserData,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -35,8 +36,11 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-  const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  
+  // const isSalesRoleEnabled =
+  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
   React.useEffect(() => {
     getData();
@@ -80,7 +84,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        if (isSalesRoleEnabled) {
+        if (isSalesOrPricipal) {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
             screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,

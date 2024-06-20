@@ -47,6 +47,7 @@ import {
   showToast,
   useLazyGetCommonThreadsQuery,
   allCommonTheads,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -85,7 +86,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ChannelTeamMember | undefined
   >();
 
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  
+  // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
 
   const resetSelectedData = React.useCallback(() => {
     setCustomerSelected({} as ChannelCustomer);
@@ -420,7 +424,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       employeeName: memberSelected?.employeeName,
     };
     let updatedPayload: AddChannelMemberRequest;
-    let role = isSalesRoleEnabled
+    let role = isSalesOrPricipal
       ? RemoveThreadAction.ADMIN
       : RemoveThreadAction.CUSTOMERADMIN;
     if (type === RemoveThreadAction.MAKEADMIN) {
@@ -613,7 +617,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           />
         )}
 
-        {isSalesRoleEnabled ? (
+        {isSalesOrPricipal ? (
           <ThreadDetailSection items={LeaveThreadItemObj} />
         ) : (
           (type === ChannelTypeEnum.GROUPTHREAD ||
