@@ -17,15 +17,19 @@ import _, { isEmpty } from 'lodash';
 import { globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 
 interface InvoiceViewProps {
   dateRange: DateRange;
+  paddingTop?: number;
 }
 
-export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
+export const InvoiceView: React.FC<InvoiceViewProps> = ({
+  paddingTop,
+  dateRange,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -94,9 +98,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
   }, []);
 
   return isEmpty(invoiceList) && config.loading ? (
-    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
-      <ActivityIndicator size={'large'} />
-    </View>
+    <ListShimmerLoader paddingTop={paddingTop} />
   ) : (
     <FlashList
       data={invoiceList}
@@ -105,10 +107,14 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
       ListFooterComponent={
-        config.paginatedLoading && <ActivityIndicator size={'large'} />
+        config.paginatedLoading && <ActivityIndicator size={'small'} />
       }
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ ...globalStyles.pH12, ...globalStyles.pB20 }}
+      contentContainerStyle={{
+        paddingTop: paddingTop,
+        ...globalStyles.pH12,
+        ...globalStyles.pB20,
+      }}
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}

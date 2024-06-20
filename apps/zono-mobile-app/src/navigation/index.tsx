@@ -102,6 +102,10 @@ export const SalesAppNavigator = () => {
         component={SideDrawerStack}
       />
       <RootStack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_STACK}
+        component={PrincipalStack}
+      />
+      <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
       />

@@ -770,5 +770,6 @@
   "ACCEPT_":"Accept",
   "CHANNEL_WELCOME":" to access the channel. Welcome aboard!",
   "LINK_COPIED":"Link has been successfully copied",
-  "ACCEPT_ORDER": "Accept Order"
+  "ACCEPT_ORDER": "Accept Order",
+  "NO_PERMISSION":"Permission Restricted!"
 }

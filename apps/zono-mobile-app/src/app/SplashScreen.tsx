@@ -35,10 +35,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-  const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  
+
   // const isSalesRoleEnabled =
   //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
@@ -46,10 +45,10 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     getData();
   }, []);
 
-  const navigateToPrincipalSelectionScreen = () => {
+  const navigateToSalesHomeScreen = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-      screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
     });
   };
 
@@ -66,8 +65,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         switch (status) {
           case RESULTS.GRANTED:
             //@ts-ignore
-            isPharmConnect
-              ? navigateToPrincipalSelectionScreen()
+            isSalesOrPricipal
+              ? navigateToSalesHomeScreen()
               : navigateToZonoDistributorHomeScreen();
             break;
           default:
@@ -84,14 +83,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        if (isSalesOrPricipal) {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-            screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-          });
-        } else {
-          checkNotificationPermission();
-        }
+        checkNotificationPermission();
       } else {
         if (showIntroScreens) {
           //@ts-ignore

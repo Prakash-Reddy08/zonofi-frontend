@@ -67,7 +67,8 @@ export const HomeScreen: React.FC<
   // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
+  const isSales = loggedInUserType === 'sales';
+  
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -232,6 +233,7 @@ export const HomeScreen: React.FC<
     </View>
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
+
   return (
     <View
       style={[
@@ -271,7 +273,7 @@ export const HomeScreen: React.FC<
             }
           }}
         >
-          {isSalesOrPricipal && !foundCurrentCustomerInVisitedList && (
+          {isSales && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />

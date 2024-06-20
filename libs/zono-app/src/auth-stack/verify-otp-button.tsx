@@ -61,7 +61,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const [acceptTeamInvite, acceptTeamInviteResponse] =
     useAcceptTeamInviteMutation();
   const [updateFCMToken] = useUpdateFCMTokenMutation();
-  
+
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -118,7 +118,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       if (verifyUserResponse.data?.token) {
         updateFCMTokenCall(verifyUserResponse.data);
       }
-
+      
       if (message) {
         setError({
           ...error,
@@ -141,6 +141,13 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         });
         clearOtp();
       } else {
+        if (['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
+          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
+            errorState: {
+              errorMessage: Strings.NO_PERMISSION,
+            },
+          });
+        }
         if (channel === 'email' && !customerInviteIsMobile) {
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN, {
             email: inputValue,
@@ -210,20 +217,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           });
         }
 
-        // if ((isCfa || isPrincipal) && !isSalesGuy) {
-        //   navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
-        //     errorState: {
-        //       errorMessage: 'Permission Restricted!',
-        //     },
-        //   });
-        // } else {
-        //   if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-        //     onVerifyOtpSuccessCustomNavigation();
-        //   } else {
-        //     fetchPrincipalInvite();
-        //     dispatch(authenticate());
-        //   }
-        // }
         if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
           onVerifyOtpSuccessCustomNavigation();
         } else {

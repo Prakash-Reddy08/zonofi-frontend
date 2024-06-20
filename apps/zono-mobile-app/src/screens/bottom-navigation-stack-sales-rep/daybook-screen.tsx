@@ -4,6 +4,7 @@ import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   InitialSortValues,
+  InvoiceView,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
@@ -25,7 +26,9 @@ import {
   getUserData,
   store,
   updateSearchKey,
+  updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 import moment from 'moment';
@@ -64,6 +67,10 @@ export const DayBookScreen: React.FC<
     ordersScreenSearchFilterBottomSheetModalRef.current?.present();
   };
 
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === 'sales';
+  const isPrincipal = loggedInUserType === 'principal';
+
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -86,6 +93,15 @@ export const DayBookScreen: React.FC<
       return () => {
         dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
+        dispatch(
+          updateSelectedPrincipal({
+            principalWorkspaceId: '',
+            inviteId: '',
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
       };
     }, [])
   );
@@ -130,31 +146,70 @@ export const DayBookScreen: React.FC<
     />
   );
 
-  const SecondRoute = (props) => (
-    // <TrackPOView navigate={navigateToPODetails} dateRange={dateRange} />
-    <CheckInsView
-      navigate={(id) => {}}
-      paddingTop={props?.absoluteHeaderHeight}
-      headerTransparentOnScroll={headerTransparentOnScroll}
-      dateRange={dateRange}
-    />
-  );
+  const SecondRoute = (props) => {
+    if (isPrincipal) {
+      return (
+        <InvoiceView
+          paddingTop={props?.absoluteHeaderHeight}
+          dateRange={dateRange}
+        />
+      );
+    } else if (isSales) {
+      return (
+        <CheckInsView
+          navigate={(id) => {}}
+          paddingTop={props?.absoluteHeaderHeight}
+          headerTransparentOnScroll={headerTransparentOnScroll}
+          dateRange={dateRange}
+        />
+      );
+    }
+  };
 
-  const renderScene = SceneMap({
+  const ThirdRoute = () => {
+    return <></>;
+  };
+
+  let renderScene: any;
+
+  const commonRoutes = {
     first: FirstRoute,
     second: SecondRoute,
-  });
+  };
 
-  const sceneList: Route[] = [
-    { key: 'first', title: Strings.ORDERS },
-    { key: 'second', title: Strings.CHECKINS },
-  ];
+  if (isPrincipal) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+      third: ThirdRoute,
+    });
+  } else if (isSales) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+    });
+  }
+
+  let salesSceneList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+
+  if (isSales) {
+    salesSceneList = [
+      ...salesSceneList,
+      { key: 'second', title: Strings.CHECKINS },
+    ];
+  }
+
+  if (isPrincipal) {
+    salesSceneList = [
+      ...salesSceneList,
+      { key: 'second', title: Strings.INVOICES },
+      { key: 'third', title: Strings.PAYMENTS },
+    ];
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: 'red' }}>
       <TabView
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-        SceneList={sceneList}
+        SceneList={salesSceneList}
         renderScene={renderScene}
         tabBarConfig={{
           height: SLIDER_HEIGHT,

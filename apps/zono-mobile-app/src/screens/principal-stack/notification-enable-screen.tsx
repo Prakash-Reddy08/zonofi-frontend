@@ -5,6 +5,7 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   GradientButton,
+  InviteUserType,
   PoweredBy,
   SVGS,
   Strings,
@@ -13,13 +14,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
-import {
-  AppName,
-  getUserData,
-  useAppSelector,
-  useUpdateFCMTokenMutation,
-  getFCMToken,
-} from '@zonofi/seller-rtk-store';
+import { AppName, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
@@ -28,14 +23,24 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const openSettings = () => {
     Linking.openSettings();
   };
   const navigate = () => {
-    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-    });
+    if (isSalesOrPricipal) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      });
+    }
   };
 
   const showAlert = () => {
@@ -50,7 +55,6 @@ export const NotificationEnableScreen: React.FC<
             openSettings();
           },
         },
-
         {
           text: Strings.OK,
           onPress: () => {
