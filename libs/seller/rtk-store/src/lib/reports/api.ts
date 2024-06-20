@@ -18,6 +18,8 @@ import {
   RevenueReportRequest,
   RevenueReportResponse,
   ReceivedOrdersReportResponse,
+  SalesLeaderboardRequest,
+  SalesLeaderBoardResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -73,6 +75,16 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+    }),
+    salesLeaderBoard: builder.mutation<
+      SalesLeaderBoardResponse,
+      SalesLeaderboardRequest
+    >({
+      query: (arg) => ({
+        url: 'hub/reports/api/v2/sales-order-report/leader-board',
+        method: 'POST',
+        body: arg,
+      }),
     }),
     receivedOrdersReport: builder.mutation<
       ReceivedOrdersReportResponse[],
@@ -170,6 +182,15 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    zoaiReport: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: '/hub/reports/api/v2/zoai-reports',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -177,6 +198,7 @@ export const {
   useGenerateOtifAbsoluteOrdersReportMutation,
   useGenerateOtifRecivedOrdersReportMutation,
   useGenerateOtifOrderFulfilmentReportMutation,
+  useSalesLeaderBoardMutation,
   useRevenueReportMutation,
   useReceivedOrdersReportMutation,
   useDailyOrdersReportMutation,

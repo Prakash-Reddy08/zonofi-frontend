@@ -97,11 +97,21 @@ export const OrdersScreen: React.FC<
     }, [])
   );
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: {
+        orderId,
+        poFileId,
+        importSource,
+        customerId,
+      },
     });
   };
 

@@ -1,19 +1,15 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React from 'react';
-import { Ref, forwardRef } from 'react';
-import { BottomSheetModalWrapper } from '../common';
 import {
-  LineData,
-  POLines,
+  ComOrderDataLine,
   dispatch,
-  updateSearchKey,
+  updateSearchKey
 } from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { BottomSheetModalWrapper } from '../common';
 import { OrderDetailsSearchView } from './order-details-search-view';
 
 interface OrderDetailsSearchModalProps {
-  variant: 'order' | 'po';
-  data: LineData[] | POLines[];
-  renderSearchItem: (item: LineData | POLines, index?: number) => JSX.Element;
+  data: ComOrderDataLine[];
 }
 
 export const OrderDetailsSearchModal = forwardRef(

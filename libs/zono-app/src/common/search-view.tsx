@@ -26,6 +26,7 @@ interface SearchViewProps<T> {
   recordsFound?: number;
   isSearchListHeaderPresent?: boolean;
   isDividerVisible?: boolean;
+  extraData?: any;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -36,6 +37,7 @@ export const SearchView = <T,>({
   searchListHeader,
   isSearchListHeaderPresent,
   isDividerVisible,
+  extraData,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
@@ -142,6 +144,7 @@ export const SearchView = <T,>({
             ItemSeparatorComponent={() => (
               <Divider style={[isDividerVisible && globalStyles.divider]} />
             )}
+            extraData={extraData}
           />
         )}
       </View>

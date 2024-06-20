@@ -5,11 +5,13 @@ import {
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  LineDiscount,
   POLineData,
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
+import { DiscountType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -168,6 +170,15 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
   showReorderHistory: () => void;
 }
+export interface OrderDetailsEditModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+  showReorderHistory: () => void;
+  showAddProductModal: () => void;
+  showDiscountModal: () => void;
+}
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
 
@@ -190,7 +201,6 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
 }
-
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
@@ -198,55 +208,6 @@ export interface ThreadDetailsModalRef {
   addmemberModalModalClose: () => void;
 }
 
-export interface OrderData {
-  skuCount: string;
-  discount: number;
-  tax: number;
-  total: number;
-  totalWithTax: number;
-  invoiceNumber: string;
-  invoiceValue: number;
-  createdDate: string;
-  lines: OrderDataLine[];
-  importSource: string;
-  poFileId: string;
-  status: string;
-  orderNumber?: string;
-  customerId: string;
-  customerName: string;
-  notifyToBuyer: boolean;
-}
-
-export interface OrderDataLine {
-  sequence: string | number;
-  orderId?: number;
-  orderLineId?: number;
-  poFileLineId?: string;
-  skuCode: string;
-  title: string;
-  moq: number;
-  quantity: number;
-  price: number;
-  newPrice: number;
-  total: number;
-  newQty: number;
-  productVariantId: number;
-  deleted: boolean;
-  isEdited: boolean;
-  uploadedProductName?: string;
-  uploadedQty?: number;
-  uploadedQuantity?: number;
-  packSize?: number;
-  promotionNames: Array<string>;
-
-  discountedPrice: number;
-  discountedTotal: number;
-  promotionIds: string[];
-  discountType?: DiscountType;
-  discount?: number;
-}
-
-export type DiscountType = 'percent' | 'direct';
 export interface RouteDataType {
   channelId: string;
   sellerWorkspaceId: string;

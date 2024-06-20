@@ -1,11 +1,8 @@
-import _, { method } from 'lodash';
-import moment from 'moment';
 import { Api } from '../api/root-api';
 import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,
   Ledger,
-  LedgerRecord,
   LedgerTransactions,
   LedgerRequest,
   LedgerSummary,
@@ -15,8 +12,6 @@ import {
   signedUrlRequest,
   PartyAccountLedgerDetailsRequest,
   PartyAccountLedgerDetailsResponse,
-  LatestClaimDetailsDataResponse,
-  LatestClaimDetailsRequest,
   CustomerDivisionCreditLimitRequest,
   CustomerDivisionCreditLimitResponse,
 } from './model';

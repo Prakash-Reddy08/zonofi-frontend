@@ -187,11 +187,6 @@ export type BottomNavigationSalesRepStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
-  OldSalesRepHomeScreen: {
-    bottomInsets: number;
-    onPressFeeds?: () => void;
-    onPressPrincipalItem?: () => void;
-  };
   MoreOptionsScreen: undefined;
   CustomersScreen: {
     bottomInsets: number;
@@ -482,9 +477,10 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  */
 export type OrderStackParamList = {
   OrderDetailsScreen: {
-    id: number;
+    orderId: number;
+    importSource?: OrderImportSourceEnum;
+    poFileId?: string;
     customerId?: string;
-    subHeaderText?: string;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
@@ -640,8 +636,9 @@ export type ThreadsStackParamList = {
   };
   OrderDetailsEditScreen: {
     orderId: number;
-    importSource: OrderImportSourceEnum;
-    poFileId: string;
+    importSource?: OrderImportSourceEnum;
+    poFileId?: string;
+    customerId?: string;
   };
   MmemberViewInfoScreen: {
     data: RouteDataType;

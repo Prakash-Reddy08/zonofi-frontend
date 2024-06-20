@@ -1,4 +1,5 @@
 import {
+  ComOrderDataLine,
   ProductVariants,
   RecentSearchTypes,
   getSearchKey,
@@ -8,12 +9,15 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderDataLine, ProductCardType } from '../../types';
+import {
+  AddProductToOrderModalType,
+  ProductCardType,
+} from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';
 
-const defaultOrderLine: OrderDataLine = {
+const defaultOrderLine: ComOrderDataLine = {
   sequence: 1,
   orderId: 1223,
   orderLineId: 1,
@@ -35,15 +39,24 @@ const defaultOrderLine: OrderDataLine = {
   promotionIds: [],
 };
 interface AddProductToOrderSearchViewProps {
-  orderLines: OrderDataLine[];
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: OrderDataLine) => void;
+  orderLines: ComOrderDataLine[];
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
+  onRemapProduct: (product: ProductVariants) => void;
+  searchType: AddProductToOrderModalType;
 }
 
 export const AddProductToOrderSearchView: React.FC<
   AddProductToOrderSearchViewProps
-> = ({ orderLines, onSave, onDelete, onAddNewProduct }) => {
+> = ({
+  orderLines,
+  onSave,
+  onDelete,
+  onAddNewProduct,
+  onRemapProduct,
+  searchType,
+}) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
     useGetCfaProductsListMutation();
@@ -74,12 +87,14 @@ export const AddProductToOrderSearchView: React.FC<
     return (
       <ProductsInfoCard
         type={ProductCardType.ORDER}
+        isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
         onPress={() => {}}
         item={item}
         orderLine={foundOrderLine || defaultOrderLine}
         onSave={onSave}
         onDelete={onDelete}
         onAddNewProduct={onAddNewProduct}
+        onRemapProduct={onRemapProduct}
       />
     );
   };
@@ -91,6 +106,7 @@ export const AddProductToOrderSearchView: React.FC<
       isLoading={FetchProductsResponse?.isLoading}
       recordsFound={totalProducts}
       searchListElement={renderItem}
+      extraData={orderLines}
     />
   );
 };

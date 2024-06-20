@@ -126,10 +126,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   useEffect(() => {
     if (toastMsg) {
       setTimeout(() => {
-          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-        },5000)
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
     }
-    },[toastMsg])
+  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -254,8 +254,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           },
         };
       });
-      const categoriesRoots = categoriesResponse?.data?.individualCategories?.map(
-        (item) => ({
+      const categoriesRoots =
+        categoriesResponse?.data?.individualCategories?.map((item) => ({
           id: item?.id,
           categoryName: item?.name,
           categoryCode: item?.categoryCode,
@@ -264,8 +264,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           description: item?.description,
           parentId: item?.id,
           parentData: categoriesObjData[item?.parentId] ?? null,
-        })
-      );
+        }));
 
       let extendCategoryList: ExtendedCategory = {};
 
@@ -639,13 +638,12 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   }, [location]);
 
   const isListEmpty = () => {
-    if( _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
-    ){
-      return categoriesList.length === 0
+    if (_.isEmpty(categorySearchEnterList) && searchTerm?.length < 2) {
+      return categoriesList.length === 0;
     } else {
-      return categorySearchEnterList.length === 0
+      return categorySearchEnterList.length === 0;
     }
-  }
+  };
 
   return (
     <LinearGradientCard
@@ -709,7 +707,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>
-        ) :  isListEmpty() ? (
+        ) : isListEmpty() ? (
           <EmptyView
             image={SVGS.NoProducts}
             header={'No Categories Available.'}

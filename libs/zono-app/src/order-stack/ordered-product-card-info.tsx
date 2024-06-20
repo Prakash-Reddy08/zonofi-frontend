@@ -10,6 +10,7 @@ import {
   updateReOrderProductList,
   getReOrderProductsList,
   LineData,
+  ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import { CheckBox } from '../common';
 import { PromotionTag } from '../cart-stack';
@@ -21,13 +22,11 @@ import Divider from '../common/divider';
 import { QuantityHandlerButton } from './reorder-quantity-button';
 
 interface OrderedProductInfoCardViewProps {
-  item: LineData;
-  onPress: (id: number) => void;
+  item: ComOrderDataLine;
   index?: number;
 }
 const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   item,
-  onPress,
   index,
 }) => {
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
@@ -50,7 +49,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   useEffect(() => {
     const isItemIncludes = productsList?.filter(
-      (i) => i?.productVariant?.id === item?.productVariant?.id && i?.selected
+      (i) => i?.productVariantId === item?.productVariantId && i?.selected
     );
     setItemSelected(isItemIncludes?.length > 0);
   }, [productsList]);
@@ -58,7 +57,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   const handleCheck = (checked) => {
     if (!checked) {
       const newData = productsList?.map((i) => {
-        if (item?.productVariant?.id === i?.productVariant?.id) {
+        if (item?.productVariantId === i?.productVariantId) {
           return { ...i, selected: true };
         } else {
           return i;
@@ -67,7 +66,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
       dispatch(updateReOrderProductList(newData));
     } else {
       const newData = productsList?.map((i) => {
-        if (item?.productVariant?.id === i?.productVariant?.id) {
+        if (item?.productVariantId === i?.productVariantId) {
           return { ...i, selected: false };
         } else {
           return i;
@@ -106,7 +105,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
       </View>
       <ThreeVerticalSectionsCard
         border={true}
-        onPress={() => onPress(item?.id)}
         isShowDefaultContainerStyle={false}
         containerStyles={[
           globalStyles.mV6,
@@ -130,7 +128,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                     { color: colors['lightTheme'].textPrimaryGrey },
                   ]}
                 >
-                  {item?.productVariant?.sku?.toString()}
+                  {item?.skuCode?.toString()}
                 </Text>
               </Text>
               {item?.promotionIds?.map((item) => (
@@ -149,12 +147,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
-              {item?.divisionName
-                ? `${_.startCase(_.camelCase(item?.divisionName))} - `
-                : ''}
-              {`${_.startCase(
-                _.camelCase(item?.productVariant?.translations?.[0]?.name)
-              )}`}
+              {`${_.startCase(_.camelCase(item?.title))}`}
             </Text>
           </View>
         }
@@ -172,7 +165,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                   { color: colors['lightTheme'].secondaryBlack },
                 ]}
               >
-                {` ${item?.minOrderQty}`}
+                {` ${item?.moq}`}
               </Text>
             </View>
           </View>
@@ -197,7 +190,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {getFormattedAmount(Number(item?.unitPrice))}
+                  {getFormattedAmount(Number(item?.price))}
                 </Text>
               </View>
               {item?.selected && Boolean(item?.selected) && (

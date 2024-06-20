@@ -3,12 +3,12 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { AddToCartVariant, OrderDataLine, ProductCardType } from '../types';
+import { AddToCartVariant, ProductCardType } from '../types';
 import _ from 'lodash';
 import Divider from '../common/divider';
 import { AddToOrder } from '../chat-stack';
@@ -18,10 +18,12 @@ interface ProductsInfoCardProps {
   onPress: (id: number) => void;
   index?: number;
   type?: ProductCardType;
-  orderLine?: OrderDataLine;
-  onSave?: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete?: (item: OrderDataLine) => void;
+  orderLine?: ComOrderDataLine;
+  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete?: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (item: ProductVariants) => void;
+  onRemapProduct?: (product: ProductVariants) => void;
+  isRemap?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -32,6 +34,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onSave,
   onDelete,
   onAddNewProduct,
+  onRemapProduct,
+  isRemap,
 }) => {
   return (
     <ThreeVerticalSectionsCard
@@ -174,9 +178,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <AddToOrder
                 data={orderLine}
                 product={item}
+                isRemap={isRemap}
                 onSave={onSave}
                 onDelete={onDelete}
                 onAddNewProduct={onAddNewProduct}
+                onRemapProduct={onRemapProduct}
               />
             )}
           </View>
