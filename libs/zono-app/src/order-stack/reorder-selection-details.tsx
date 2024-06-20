@@ -128,14 +128,13 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       >
         <View style={[globalStyles.mB100]}>
           {productList
-            ?.filter((i) => i?.skuCode?.toString()?.includes(searchedKey))
+            ?.filter(
+              (i) =>
+                i?.skuCode?.toString()?.includes(searchedKey) ||
+                i?.title?.includes(searchedKey)
+            )
             ?.map((item, index) => {
-              return (
-                <OrderedProductsInfoCard
-                  item={item}
-                  index={index}
-                />
-              );
+              return <OrderedProductsInfoCard item={item} index={index} />;
             })}
         </View>
       </ScrollView>
