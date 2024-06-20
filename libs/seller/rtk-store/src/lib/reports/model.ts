@@ -160,7 +160,14 @@ export interface ProductsByQuantitySoldResponse {
   minimumprice: string;
   quantity: string;
 }
-
+export interface LatestActivityReports {
+  orderId: number;
+  orderDate: string;
+  Qty: number;
+  value: number;
+  customer: string;
+  status: string;
+}
 export interface ReceivedOrdersReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
@@ -231,4 +238,18 @@ interface TeamMember {
   totalValue: string;
   position: number;
   name: string;
+}
+
+export interface RecentOrdersReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentOrdersReportResponse {
+  numproducts: string;
+  customername: string;
+  orderdate: string;
+  orderid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
 }

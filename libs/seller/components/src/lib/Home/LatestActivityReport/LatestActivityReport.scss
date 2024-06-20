@@ -1,0 +1,16 @@
+.recent-latest-chart-skeleton {
+    display: flex;
+    flex: 1;
+  }
+  .recent-latest-customers-no-data-table {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+  }
+
+  .recent-id {
+    color: #3D42DF;
+    text-decoration: underline;
+}

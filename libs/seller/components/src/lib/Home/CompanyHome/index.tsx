@@ -4,6 +4,8 @@ import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
 import { TopHeader } from '../DistributorHome/TopHeader';
+import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
+
 import {
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
@@ -65,6 +67,18 @@ export const CompanyHome: React.FC = () => {
         ) : (
           <ConsolidatedDataStrip />
         )}
+        <div className="company-home-report">
+          <div className="company-home-report-header">
+            <span
+              className="company-home-report-title"
+              style={{ ...theme.fontConfig.bold }}
+              // style={{ ...theme.fontConfig.bold,fontSize:19 }}
+            >
+              Latest Activity
+            </span>
+          </div>
+          <LatestActivityReport />
+        </div>
 
         {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
           <>

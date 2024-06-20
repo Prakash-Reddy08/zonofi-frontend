@@ -2,12 +2,16 @@ import React, { ReactElement, ReactNode, useContext } from 'react';
 import './HomeCard.scss';
 import { ThemeContext } from '@zonofi/shared';
 
+
 export const HomeCard: React.FC<{
   children: ReactNode | ReactElement;
   title: string;
   bgColor?: string;
-}> = ({ children, title, bgColor }) => {
+  headerBtnText?: string;
+  onClickTitleBtn?: () => any;
+}> = ({ children, title, bgColor, headerBtnText, onClickTitleBtn }) => {
   const { theme } = useContext(ThemeContext);
+ 
 
   return (
     <div
@@ -21,6 +25,13 @@ export const HomeCard: React.FC<{
         >
           {title}
         </span>
+        <button
+          className="home-card-title"
+          style={{ color: '#222B45', textDecoration: 'underline',fontSize:"14px" }}
+          onClick={onClickTitleBtn}
+        >
+          {headerBtnText}
+        </button>
       </div>
       {children}
     </div>
