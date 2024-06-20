@@ -5,15 +5,9 @@ import {
   useAppSelector,
   useSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Avatar,
-  ChartSkeleton,
-  ThemeContext,
-  colors,
-  hash,
-} from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '../../../Assets';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount, hash } from '@zonofi/common';
 
 export const SalesLeaderboard: React.FC<{
   startDate: string;
