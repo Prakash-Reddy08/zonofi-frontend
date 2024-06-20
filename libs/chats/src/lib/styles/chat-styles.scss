@@ -10,4 +10,15 @@
     flex-direction: row;
     align-items: center;
   }
+  &-flexRowAlCenterJcCenter {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+  &-flexRowAlEnd {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+  }
 }

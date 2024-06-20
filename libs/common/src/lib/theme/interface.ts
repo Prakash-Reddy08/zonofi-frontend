@@ -26,10 +26,25 @@ type FontConfigTypes =
 
 export type FontConfig = Record<FontConfigTypes, Font>;
 
+interface TextTheme {
+  primary: string;
+  secondary: string;
+  highlight: string;
+}
+
+interface MessageTheme {
+  background: {
+    sender: string;
+    receiver: string;
+  };
+}
+
 interface Theme {
   fontConfig: FontConfig;
   avatarColors: string[];
-  text: { primary: string; secondary: string };
+  nameColors: string[];
+  text: TextTheme;
+  message: MessageTheme;
 }
 
 type ThemesTypes = 'light';

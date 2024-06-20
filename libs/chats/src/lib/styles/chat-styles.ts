@@ -11,8 +11,17 @@ export const chatStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  flexRowAlEnd: { flexDirection: 'row', alignItems: 'flex-end' },
+  flexRowReverseAlEnd: { flexDirection: 'row-reverse', alignItems: 'flex-end' },
+  flexRowAlCenterJcCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   fontSemiBold20: { ...theme.fontConfig.semiBold, fontSize: 20 },
   fontSemiBold14: { ...theme.fontConfig.semiBold, fontSize: 14 },
+  fontSemiBold12: { ...theme.fontConfig.semiBold, fontSize: 12 },
+  fontRegular14: { ...theme.fontConfig.regular, fontSize: 14 },
   fontRegular12: { ...theme.fontConfig.regular, fontSize: 12 },
   fontRegular10: { ...theme.fontConfig.regular, fontSize: 10 },
 });

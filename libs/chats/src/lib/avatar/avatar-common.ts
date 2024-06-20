@@ -1,4 +1,4 @@
-import { hash } from '@zonofi/common';
+import { hash, theme } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 
 export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
@@ -22,22 +22,8 @@ export interface AvatarProps {
   imgUrl?: string;
 }
 
-export const avatarBackground = [
-  '#C8FAF9',
-  '#E8D6FE',
-  '#FEE2BE',
-  '#E5F9B3',
-  '#CDFAE4',
-  '#F9D5FE',
-  '#BEEBFC',
-  '#FFDAEE',
-  '#FDF7BC',
-  '#DDDEFF',
-  '#FFE1D9',
-  '#E5EFFF',
-];
-
 export const getBackgroundColor = (title: string) => {
+  const avatarBackground = theme.avatarColors;
   const bgColor = avatarBackground[hash(title, avatarBackground.length)];
   return bgColor;
 };

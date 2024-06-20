@@ -18,7 +18,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   emojiId = '',
   imgUrl,
 }) => {
-  const bgColor = getBackgroundColor(title || id);
+  const bgColor = getBackgroundColor(id);
   const display = getEmojiFromId(emojiId) || getNameInitials(title || id);
 
   return (

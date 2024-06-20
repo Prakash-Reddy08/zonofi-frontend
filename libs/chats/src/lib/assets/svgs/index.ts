@@ -5,10 +5,13 @@ import ZoeyIcon from './zoey-icon.svg';
 import BackIcon from './back_icon.svg';
 import { ReactComponent as InfoIconWeb } from './info.svg';
 import InfoIconNative from './info.svg';
+import { ReactComponent as EyeWeb } from './eye.svg';
+import EyeNative from './eye.svg';
 
 export const ChatSVGS = {
   WhatsappIcon,
   ZoeyIcon,
   BackIcon,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
+  Eye: isWeb() ? EyeWeb : EyeNative,
 };

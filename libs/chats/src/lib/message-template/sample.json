@@ -1,0 +1,68 @@
+{
+  "data": {
+    "status": "AddingItems",
+    "orderId": 28056,
+    "userDetails": {
+      "firstName": "Forbidden"
+    },
+    "itemCount": 2,
+    "refOrderNumber": "",
+    "cfaId": "Hyderabad",
+    "detailsLink": "/invite/c175cb7f-61b5-40b1-b280-77d6779e08b4?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiOTI2MzJlMTgtMzI3Ni00MGFhLTk2MjgtY2EyYzRmOGQ4M2QxIiwid29ya3NwYWNlSWQiOiJiMGFjMTFlYi0wZWE5LTQwYmItYWE5Yy0yYzM0MDg0NDQ4OWEiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxODEwMDcxMiwiZXhwIjoxNzIwNTE5OTEyfQ.WLSGZ4ZQ55gOg58NgPYyn_Sk3GT9UcaAzxwQbRSIzm4&poFileId=99e9ecb7-b5c6-4fe9-b38b-ddc7c449fd23&disableSendOrder=false",
+    "orderType": "whatsapp",
+    "orderLines": [
+      {
+        "sku": "406202403",
+        "linePrice": "5400.00",
+        "changedValue": "6048.00",
+        "description": "Maize",
+        "suggestedValue": "5400.00",
+        "proratedLinePrice": "5400.00",
+        "id": 854692,
+        "adjustments": [],
+        "discountedLinePriceWithTax": "6048.00",
+        "skuName": "Maize",
+        "linePriceWithTax": "6048.00",
+        "suggestedQuantity": 20,
+        "divisionId": "d125482f-82ff-4f50-accf-3187bc72783a",
+        "discountedLinePrice": "5400.00",
+        "productVariantId": 36873,
+        "unitPrice": "270.00",
+        "proratedLinePriceWithTax": "6048.00",
+        "quantity": 20
+      },
+      {
+        "sku": "406202402",
+        "linePrice": "5500.00",
+        "changedValue": "6160.00",
+        "description": "Paddy",
+        "suggestedValue": "5500.00",
+        "proratedLinePrice": "5500.00",
+        "id": 854705,
+        "adjustments": [],
+        "divisionName": "Row crops",
+        "discountedLinePriceWithTax": "6160.00",
+        "skuName": "Paddy",
+        "linePriceWithTax": "6160.00",
+        "suggestedQuantity": 25,
+        "divisionId": "d125482f-82ff-4f50-accf-3187bc72783a",
+        "discountedLinePrice": "5500.00",
+        "productVariantId": 36872,
+        "unitPrice": "220.00",
+        "proratedLinePriceWithTax": "6160.00",
+        "quantity": 25
+      }
+    ],
+    "inviteId": "c175cb7f-61b5-40b1-b280-77d6779e08b4",
+    "poNumber": "WhatsappOrder",
+    "discount": "0.00",
+    "totalWithTax": "12208.00",
+    "source": "system",
+    "orderValue": "10900.00",
+    "totalAmount": "10900.00",
+    "tax": 1308,
+    "orderSaving": "0.00",
+    "netAmount": "10900.00",
+    "poFileId": "99e9ecb7-b5c6-4fe9-b38b-ddc7c449fd23"
+  }
+}

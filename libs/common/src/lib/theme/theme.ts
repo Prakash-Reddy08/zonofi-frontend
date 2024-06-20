@@ -19,9 +19,25 @@ const themeConfig: ThemeConfig = {
       '#FFE1D9',
       '#E5EFFF',
     ],
+    nameColors: [
+      '#555555',
+      '#136A9B',
+      '#0048B3',
+      '#4600AA',
+      '#1D8459',
+      '#B27800',
+      '#9B2408',
+    ],
     text: {
       primary: colors.textPrimary,
       secondary: colors.textSecondary,
+      highlight: colors.highlight,
+    },
+    message: {
+      background: {
+        sender: colors.messageBackgroundOwn,
+        receiver: colors.messageBackground,
+      },
     },
   },
 };
