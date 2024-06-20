@@ -75,7 +75,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
 
   const schemeTypeOptions = [
     { value: 'discount', label: 'Discount' },
-    { value: 'free product', label: 'Free Product' },
+    { value: 'freeProduct', label: 'Free Product' },
   ];
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">

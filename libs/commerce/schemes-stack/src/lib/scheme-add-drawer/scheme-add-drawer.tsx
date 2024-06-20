@@ -11,11 +11,21 @@ import { SchemeAddDrawerDetails } from './views/details';
 import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
 
+interface Slab {
+  cfas: any[];
+  startDate: string;
+  endDate: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  freeQty: string;
+  discount: string;
+}
 interface SchemeDetails {
   name: string;
   code: string;
-  type: string;
+  type: 'freeProduct' | 'discount' | '';
   product: Product | null;
+  slabs: Slab[];
 }
 
 interface SchemeAddDrawerProps {
@@ -37,13 +47,24 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     code: '',
     type: '',
     product: null,
+    slabs: [
+      {
+        cfas: [],
+        startDate: '',
+        endDate: '',
+        minOrderQty: '',
+        maxOrderQty: '',
+        freeQty: '',
+        discount: '',
+      },
+    ],
   });
 
   const onCloseDrawer = () => {
     setIsOpenDrawer(false);
   };
 
-  const onChange = (val: string | Product | null, key: string) => {
+  const onChange = (val: string | Product | Slab[] | null, key: string) => {
     setSchemeDetails({
       ...schemeDetails,
       [key]: val,
@@ -150,21 +171,24 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
               schemeDetails={schemeDetails}
             />
           ) : (
-            <SchemeAddDrawerSlabs />
+            <SchemeAddDrawerSlabs
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+            />
           )}
-          <div className="scheme-add-drawer-footer">
-            <div></div>
-            <button
-              style={theme.fontConfig.semiBold}
-              onClick={() => {
-                activeView === 'details' ? setActiveView('slabs') : onSubmit();
-              }}
-              className="scheme-add-drawer-footer-btn"
-              disabled={false}
-            >
-              {activeView === 'details' ? 'Continue' : 'Add Scheme'}
-            </button>
-          </div>
+        </div>
+        <div className="scheme-add-drawer-footer">
+          <div></div>
+          <button
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              activeView === 'details' ? setActiveView('slabs') : onSubmit();
+            }}
+            className="scheme-add-drawer-footer-btn"
+            disabled={false}
+          >
+            {activeView === 'details' ? 'Continue' : 'Add Scheme'}
+          </button>
         </div>
       </Drawer>
     </div>
