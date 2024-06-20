@@ -40,7 +40,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       productList?.map((i) => {
         if (i?.selected) {
           lines.push({
-            productVariantId: i?.productVariant?.id,
+            productVariantId: i?.productVariantId,
             quantity: i?.quantity,
           });
         }
@@ -82,10 +82,10 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
           const errStatus = error?.msg;
           const pvId = error?.productVariantId;
           const product = productList?.find((line) => {
-            return line?.productVariant?.id === Number(pvId);
+            return line?.productVariantId === Number(pvId);
           });
           failedProducts.push({
-            name: product?.productVariant?.translations[0].name,
+            name: product?.title,
             status: errStatus,
           });
         });
@@ -108,7 +108,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
     let totalWithTax = 0;
     productList?.map((i) => {
       if (i?.selected) {
-        totalWithTax += Number(i?.unitPriceWithTax) * Number(i?.quantity);
+        totalWithTax += Number(i?.price) * Number(i?.quantity);
       }
     });
     return totalWithTax;
@@ -128,17 +128,11 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       >
         <View style={[globalStyles.mB100]}>
           {productList
-            ?.filter((i) =>
-              i?.productVariant?.sku?.toString()?.includes(searchedKey)
-            )
+            ?.filter((i) => i?.skuCode?.toString()?.includes(searchedKey))
             ?.map((item, index) => {
               return (
                 <OrderedProductsInfoCard
-                  onPress={(id) => null}
-                  item={{
-                    ...item,
-                    name: item?.productVariant?.translations?.[0]?.name,
-                  }}
+                  item={item}
                   index={index}
                 />
               );

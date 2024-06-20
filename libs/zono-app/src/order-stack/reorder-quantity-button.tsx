@@ -5,6 +5,7 @@ import {
   useUpdateActiveOrderItemMutation,
   updateReOrderProductList,
   getReOrderProductsList,
+  ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
@@ -22,7 +23,7 @@ enum AddToCartVariant {
 }
 
 interface QuantityHandlerProps {
-  selectedOrder: any;
+  selectedOrder: ComOrderDataLine;
   defaultMOQ?: number;
   isDisabled?: boolean;
   variant?: AddToCartVariant;
@@ -34,21 +35,11 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
   isDisabled = false,
   variant = AddToCartVariant.LIST,
 }) => {
-  const [post, response] = useUpdateActiveOrderItemMutation();
-  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
-
   const [isEdit, setIsEdit] = useState(false);
-
   const productsList = useAppSelector(getReOrderProductsList);
-
   const product = selectedOrder;
-
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
-
-  const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
-  );
+  const isLoading = React.useMemo(() => false, []);
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
@@ -65,20 +56,20 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
   const minOrderQty = useMemo(
     () =>
       Math.ceil(
-        getDefaultValueIfNotExists(selectedOrder?.minOrderQty, defaultMOQ) /
+        getDefaultValueIfNotExists(selectedOrder?.moq, defaultMOQ) /
           qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder, defaultMOQ]
   );
 
   const updateQuantity = useCallback((value: number) => {
-    if (value % product?.minOrderQty === 0) {
+    if (value % product?.moq === 0) {
       const itemData = {
         ...product,
         quantity: Number(value),
       };
       const newData = productsList?.map((i) => {
-        if (i?.productVariant?.id === itemData?.productVariant?.id) {
+        if (i?.productVariantId === itemData?.productVariantId) {
           return itemData;
         } else {
           return i;
@@ -90,16 +81,16 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
     }
   }, []);
 
-  const handleQuantity = (item, type) => {
+  const handleQuantity = (item: ComOrderDataLine, type: string) => {
     const itemData = {
       ...item,
       quantity:
         type === 'minus'
-          ? Number(item?.quantity) - Number(item?.minOrderQty)
-          : Number(item?.quantity) + Number(item?.minOrderQty),
+          ? Number(item?.quantity) - Number(item?.moq)
+          : Number(item?.quantity) + Number(item?.moq),
     };
     const newData = productsList?.map((i) => {
-      if (i?.productVariant?.id === itemData?.productVariant?.id) {
+      if (i?.productVariantId === itemData?.productVariantId) {
         return itemData;
       } else {
         return i;
