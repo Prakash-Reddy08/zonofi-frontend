@@ -646,14 +646,21 @@ export const OrderDetailsEditScreen: React.FC<
       />
       {allowEdit && renderFooter()}
       <OrderDetailsEditModalGroup
-        // variant={
-        //   route?.params?.importSource === OrderImportSourceEnum.MANUAL
-        //     ? 'order'
-        //     : 'po'
-        // }
-        // invoices={orderResponse.data?.invoiceSummary?.invoices}
-        // orderNumber={orderResponse?.data?.refOrderNumber}
-        // orderFileName={orderResponse?.data?.refOrderNumber}
+        downloadId={
+          route?.params?.importSource === OrderImportSourceEnum.MANUAL
+            ? String(route?.params?.orderId)
+            : route?.params?.poFileId
+        }
+        variant={
+          route?.params?.importSource === OrderImportSourceEnum.MANUAL
+            ? 'order'
+            : 'po'
+        }
+        invoices={[]}
+        orderNumber={String(route?.params?.orderId) || route?.params?.poFileId}
+        orderFileName={
+          String(route?.params?.orderId) || route?.params?.poFileId
+        }
         status={data?.status}
         ref={orderDetailsEditModalGroupRef}
         modalType={modalType}

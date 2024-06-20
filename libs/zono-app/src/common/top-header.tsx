@@ -196,18 +196,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.WhatsAppIcon />
             </TouchableOpacity>
           )}
-          {showAddIcon && (
-            <TouchableOpacity
-              onPress={() => onAddIconClick && onAddIconClick?.()}
-            >
-              <SVGS.PlusIconBlack />
-            </TouchableOpacity>
-          )}
           {showSearch && (
             <TouchableOpacity
               onPress={() => onSearchClick && onSearchClick?.()}
             >
               <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {showAddIcon && (
+            <TouchableOpacity
+              onPress={() => onAddIconClick && onAddIconClick?.()}
+            >
+              <SVGS.PlusIconBlack />
             </TouchableOpacity>
           )}
           {showCalender && (

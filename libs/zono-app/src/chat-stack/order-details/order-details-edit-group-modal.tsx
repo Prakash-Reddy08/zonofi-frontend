@@ -5,9 +5,14 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ListInputItemOptions,
+  OrderInvoice,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import { StatusHistoryModal } from '../../order-stack';
+import {
+  InvoiceDownloadModal,
+  OrderDetailsSearchModal,
+  StatusHistoryModal,
+} from '../../order-stack';
 import { ReorderModal } from '../../order-stack/reorder-modal';
 import { RNSmartFilter } from '../../smart-filter';
 import {
@@ -18,18 +23,16 @@ import {
 } from '../../types';
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
-import { OrderDetailsSearchModal } from '../../order-stack/order-details-search-modal';
 
 interface OrderDetailsEditModalGroupProps {
-  // variant: 'order' | 'po';
-  // renderSearchItem: (item: LineData | POLines, index?: number) => JSX.Element;
+  //order download related props
+  variant: 'order' | 'po';
   status?: string;
-  // id: string;
-  // invoices: OrderInvoice[];
-  // orderNumber: string;
-  // orderFileName: string;
+  downloadId: string;
+  invoices: OrderInvoice[];
+  orderNumber: string;
+  orderFileName: string;
 
-  //
   modalType: AddProductToOrderModalType;
   orderLines: ComOrderDataLine[];
   onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
@@ -53,12 +56,12 @@ export const OrderDetailsEditModalGroup = forwardRef(
     ref: Ref<OrderDetailsEditModalGroupRefObject>
   ) => {
     const {
-      // variant,
+      variant,
       status,
-      // id,
-      // invoices,
-      // orderNumber,
-      // orderFileName,
+      downloadId,
+      invoices,
+      orderNumber,
+      orderFileName,
 
       modalType,
       orderLines,
@@ -101,14 +104,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
 
     return (
       <React.Fragment>
-        {/* <InvoiceDownloadModal
+        <InvoiceDownloadModal
           ref={downloadRef}
           invoices={invoices}
           orderNo={orderNumber}
           summaryFileName={orderFileName}
           variant={variant}
-          selectedId={id}
-        /> */}
+          selectedId={downloadId}
+        />
         <StatusHistoryModal
           bottomSheetModalRef={statusHistoryRef}
           status={status}
