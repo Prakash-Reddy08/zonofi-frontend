@@ -4,6 +4,7 @@ import {
   dispatch,
   updateSearchKey,
   ProductVariants,
+  ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
@@ -11,19 +12,28 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { OrderDataLine } from '../../types';
+import { AddProductToOrderModalType } from '../../types';
 import { AddProductToOrderSearchView } from './add-product-to-order-search-view';
 
 interface AddProductToOrderModalProps {
-  orderLines: OrderDataLine[];
-  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: OrderDataLine) => void;
+  type: AddProductToOrderModalType;
+  orderLines: ComOrderDataLine[];
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
+  onRemapProduct: (product: ProductVariants) => void;
 }
 
 export const AddProductToOrderModal = forwardRef(
   (props: AddProductToOrderModalProps, ref: Ref<BottomSheetModal>) => {
-    const { orderLines, onSave, onDelete, onAddNewProduct } = props;
+    const {
+      orderLines,
+      onSave,
+      onDelete,
+      onAddNewProduct,
+      onRemapProduct,
+      type,
+    } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -35,14 +45,13 @@ export const AddProductToOrderModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
         snapPoints={snapPoints}
-        enablePanDownToClose={false}
-        handleComponent={null}
-        topInset={statusBarHeight}
-        activeOffsetY={[-300, 300]}
+        index={0}
         hasBlur={false}
-        containerStyle={globalStyles.blurBackgroundStyle}
+        topInset={statusBarHeight}
+        enablePanDownToClose={false}
+        activeOffsetY={[-300, 300]}
+        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <View
           style={[
@@ -57,7 +66,13 @@ export const AddProductToOrderModal = forwardRef(
               onClose();
             }}
             recentSearchType={RecentSearchTypes.PRODUCTS}
-            placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
+            placeholder={
+              Strings.REPLACE_WITH
+                ? Strings.SEARCH_PRODUCTS
+                : Strings.SEARCH_BY_SKU_OR_PRODUCT
+            }
+            showTag={type === AddProductToOrderModalType.REMAP_PRODUCT}
+            tagText={Strings.REPLACE_WITH}
           />
         </View>
         <AddProductToOrderSearchView
@@ -65,6 +80,8 @@ export const AddProductToOrderModal = forwardRef(
           onSave={onSave}
           onDelete={onDelete}
           onAddNewProduct={onAddNewProduct}
+          onRemapProduct={onRemapProduct}
+          searchType={type}
         />
       </BottomSheetModalWrapper>
     );

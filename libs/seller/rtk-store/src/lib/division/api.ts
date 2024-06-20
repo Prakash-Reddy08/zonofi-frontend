@@ -35,6 +35,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['divsionList'],
     }),
     getFilterDivisions: builder.query<
       DivisionResponse,
@@ -58,6 +59,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['divsionList'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (request?.dispatchFilter) {
@@ -114,6 +116,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      invalidatesTags: ['divsionList'],
     }),
     assignCustomerToDivision: builder.mutation<
       DivisionCustomer,

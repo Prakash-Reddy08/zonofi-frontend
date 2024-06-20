@@ -91,7 +91,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           screen: ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN,
           params: {
             orderId: order?.orderId,
-            poFileId: order?.poFileId,
+            poFileId: order?.poFileId || order?.poNumber,
             importSource: order?.orderType,
           },
         });

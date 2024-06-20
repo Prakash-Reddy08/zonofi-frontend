@@ -11,14 +11,11 @@ import {
   FCMTokenResponse,
   loginOnBehalfRequest,
   UserTokens,
-  UserSendOtpRequest,
   UserSubscriptionResponse,
   UserSubscriptionRequest,
   UserPermissionsResponse,
-  UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
-  GetWorkspaceRolesResponse,
   ResendOTPRequest,
   ResendOTPResponse,
   AddMFAChannelRequest,
@@ -33,12 +30,10 @@ import {
   updateRefreshToken,
   updateToken,
   updateUserRoles,
-  updateLoginTime,
   updateInviteUserType,
   storeSupportUserTokens,
   updateUser,
 } from './slice';
-import moment from 'moment';
 import { updateLogInTracked } from '../channel';
 
 export const userApi = Api.injectEndpoints({
