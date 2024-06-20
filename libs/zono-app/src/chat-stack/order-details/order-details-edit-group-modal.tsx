@@ -5,7 +5,7 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ListInputItemOptions,
-  ProductVariants
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import { StatusHistoryModal } from '../../order-stack';
 import { ReorderModal } from '../../order-stack/reorder-modal';
@@ -14,14 +14,14 @@ import {
   AddProductToOrderModalType,
   DiscountType,
   OrderDetailsEditModalGroupRefObject,
-  OrderDiscountLevel
+  OrderDiscountLevel,
 } from '../../types';
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
+import { OrderDetailsSearchModal } from '../../order-stack/order-details-search-modal';
 
 interface OrderDetailsEditModalGroupProps {
   // variant: 'order' | 'po';
-  // data: LineData[] | POLines[];
   // renderSearchItem: (item: LineData | POLines, index?: number) => JSX.Element;
   status?: string;
   // id: string;
@@ -31,7 +31,7 @@ interface OrderDetailsEditModalGroupProps {
 
   //
   modalType: AddProductToOrderModalType;
-  editLines: ComOrderDataLine[];
+  orderLines: ComOrderDataLine[];
   onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
@@ -54,14 +54,14 @@ export const OrderDetailsEditModalGroup = forwardRef(
   ) => {
     const {
       // variant,
-       status,
+      status,
       // id,
       // invoices,
       // orderNumber,
       // orderFileName,
 
       modalType,
-      editLines,
+      orderLines,
       onSave,
       onDelete,
       onAddNewProduct,
@@ -85,7 +85,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
     const showReorderHistory = () => reorderRef?.current?.present();
-    const showAddProductModal = () => addProductToOrderModalRef?.current?.present();
+    const showAddProductModal = () =>
+      addProductToOrderModalRef?.current?.present();
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
 
     React.useImperativeHandle(ref, () => ({
@@ -113,16 +114,11 @@ export const OrderDetailsEditModalGroup = forwardRef(
           status={status}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
-        {/* <OrderDetailsSearchModal
-          ref={searchRef}
-          data={data}
-          variant={variant}
-          renderSearchItem={renderSearchItem}
-        /> */}
+        <OrderDetailsSearchModal ref={searchRef} data={orderLines} />
         <AddProductToOrderModal
           type={modalType}
           ref={addProductToOrderModalRef}
-          orderLines={editLines}
+          orderLines={orderLines}
           onAddNewProduct={onAddNewProduct}
           onDelete={onDelete}
           onSave={onSave}

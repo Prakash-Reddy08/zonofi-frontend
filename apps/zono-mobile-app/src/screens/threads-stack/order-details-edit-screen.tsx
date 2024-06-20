@@ -657,7 +657,7 @@ export const OrderDetailsEditScreen: React.FC<
         status={data?.status}
         ref={orderDetailsEditModalGroupRef}
         modalType={modalType}
-        editLines={editLines}
+        orderLines={editLines}
         onAddNewProduct={onAddNewProduct}
         onDelete={onDelete}
         onSave={onSaveChanges}

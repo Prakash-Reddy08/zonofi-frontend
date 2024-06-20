@@ -3,6 +3,7 @@ import { AnimatedSearchBar, SearchView } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
+  ComOrderDataLine,
   LineData,
   POLines,
   RecentSearchTypes,
@@ -13,46 +14,26 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { useGetSearchedData } from '../helpers';
+import { ProductEditCard } from '../chat-stack';
 
 interface OrderDetailsSearchViewProps {
-  variant: 'order' | 'po';
-  data: LineData[] | POLines[];
-  renderSearchItem: (item: LineData | POLines, index?: number) => JSX.Element;
+  data: ComOrderDataLine[];
   onClose: () => void;
 }
 
 export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
-  variant,
   data,
-  renderSearchItem,
   onClose,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
 
   const initialSearchData = React.useMemo(() => {
-    if (variant === 'order') {
-      return data?.map((line) => {
-        return {
-          ...line,
-          matchKeys: [
-            line?.productVariant?.sku,
-            line?.productVariant?.translations[0]?.name,
-          ],
-        };
-      });
-    } else {
-      return data?.map((line) => {
-        return {
-          ...line,
-          matchKeys: [
-            line?.productVariant?.sku,
-            line?.productVariant?.translations[0]?.name,
-            line?.refOrderNumberL,
-            line?.erpOrderNumber,
-          ],
-        };
-      });
-    }
+    return data?.map((line) => {
+      return {
+        ...line,
+        matchKeys: [line?.skuCode, line?.title],
+      };
+    });
   }, [data]);
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
@@ -68,13 +49,13 @@ export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
       >
         <AnimatedSearchBar
           onPress={onClose}
-          placeholder={Strings.SEARCH_BY_PO_SKU_PRODUCT}
+          placeholder={Strings.SEARCH_BY_SKU_PRODUCT}
         />
       </View>
-      <SearchView<LineData | POLines>
+      <SearchView<ComOrderDataLine>
         recentSearchType={RecentSearchTypes.LEDGER}
         searchedResponseItems={searchedData}
-        searchListElement={(item: LineData | POLines, index) => (
+        searchListElement={(item: ComOrderDataLine, index) => (
           <View
             style={[
               { backgroundColor: colors['lightTheme'].secondary },
@@ -84,7 +65,7 @@ export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
               globalStyles.borderRd8,
             ]}
           >
-            {renderSearchItem(item, index)}
+            <ProductEditCard data={item} isEditable={false} />
           </View>
         )}
       />
