@@ -35,6 +35,7 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -132,10 +133,7 @@ const Customers: React.FC = () => {
       : ''
   );
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -479,13 +477,12 @@ const Customers: React.FC = () => {
                     }}
                   >
                     + Add Customer&nbsp;
-                    <SVGS.SmallDropdown />
-                    {/* <img
+                    <CustomSvg
                       svg={SVGS.SmallDropdown}
                       colors={{
                         fill: '#2C9AD9',
                       }}
-                    /> */}
+                    />
                   </Text>
                 </View>
               </>
@@ -505,7 +502,7 @@ const Customers: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom center']}
             content={
               <View
                 style={{

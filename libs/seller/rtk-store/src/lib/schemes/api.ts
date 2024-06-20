@@ -74,15 +74,12 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
-    createBuyXGetY: builder.mutation<
-      Scheme,
-      { principalWorkspaceId: string; params: CreateBuyXGetYRequest }
-    >({
+    createBuyXGetY: builder.mutation<Scheme, CreateBuyXGetYRequest>({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/buyXgetYfree/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
-          body: arg.params,
+          body: arg,
         };
       },
     }),

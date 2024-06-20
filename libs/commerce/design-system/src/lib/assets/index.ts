@@ -4,6 +4,7 @@ import ManKind from './pngs/mankind.png';
 import People from './pngs/people.png';
 import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
+import LeftArrow from './pngs/icon-left-back-grey.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -292,4 +293,5 @@ export const PNGS = {
   People: People,
   Upload: Upload,
   Upload2X: Upload2X,
+  LeftArrow,
 };

@@ -10,6 +10,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspace,
+  isOpenDrawerProps,
   showToast,
   useAppSelector,
   useBulkUploadMutation,
@@ -120,10 +121,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }[]
   >([]);
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
