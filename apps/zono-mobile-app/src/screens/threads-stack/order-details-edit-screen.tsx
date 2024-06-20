@@ -16,6 +16,7 @@ import {
   getWorkspaceId,
   showToast,
   store,
+  updateReOrderProductList,
   useAppSelector,
   useEditOrderMutation,
   useGetLoggedInUserType,
@@ -28,11 +29,13 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
+  MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
   OrderDetailsEditModalGroupRefObject,
   OrderDiscountLevel,
   ProductEditCard,
+  SVGS,
   Strings,
   Toast,
   TopHeader,
@@ -115,6 +118,7 @@ export const OrderDetailsEditScreen: React.FC<
   const [orderDiscountType, setOrderDiscountType] =
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
   ]);
@@ -146,6 +150,25 @@ export const OrderDetailsEditScreen: React.FC<
   const isLoading = React.useMemo(() => {
     return orderResponse.isLoading || poFileResponse.isLoading;
   }, [orderResponse, poFileResponse]);
+
+  const moreOptionActionItems = [
+    {
+      text: Strings.ORDER_STATUS,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        handlePresentModalPress();
+      },
+      icon: <SVGS.OrderStatus />,
+    },
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        showInvoiceDownloadModal();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+  ];
 
   // modal handler
   const onOpenAddProductModal = () => {
@@ -593,6 +616,15 @@ export const OrderDetailsEditScreen: React.FC<
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
         onAddIconClick={onOpenAddProductModal}
         showAddIcon={allowEdit}
+        showMenuOptions={true}
+        showReorder={true}
+        showSearch={true}
+        onReorderClick={() => {
+          dispatch(updateReOrderProductList(data.lines));
+          handleReorderModalPress();
+        }}
+        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
+        onSearchClick={showSearchModal}
       />
       <FlashList
         data={isLoading ? [] : editLines}
@@ -614,18 +646,25 @@ export const OrderDetailsEditScreen: React.FC<
       />
       {allowEdit && renderFooter()}
       <OrderDetailsEditModalGroup
-        // variant={
-        //   route?.params?.importSource === OrderImportSourceEnum.MANUAL
-        //     ? 'order'
-        //     : 'po'
-        // }
-        // invoices={orderResponse.data?.invoiceSummary?.invoices}
-        // orderNumber={orderResponse?.data?.refOrderNumber}
-        // orderFileName={orderResponse?.data?.refOrderNumber}
+        downloadId={
+          route?.params?.importSource === OrderImportSourceEnum.MANUAL
+            ? String(route?.params?.orderId)
+            : route?.params?.poFileId
+        }
+        variant={
+          route?.params?.importSource === OrderImportSourceEnum.MANUAL
+            ? 'order'
+            : 'po'
+        }
+        invoices={[]}
+        orderNumber={String(route?.params?.orderId) || route?.params?.poFileId}
+        orderFileName={
+          String(route?.params?.orderId) || route?.params?.poFileId
+        }
         status={data?.status}
         ref={orderDetailsEditModalGroupRef}
         modalType={modalType}
-        editLines={editLines}
+        orderLines={editLines}
         onAddNewProduct={onAddNewProduct}
         onDelete={onDelete}
         onSave={onSaveChanges}
@@ -634,6 +673,13 @@ export const OrderDetailsEditScreen: React.FC<
         orderDiscountType={orderDiscountType}
         selectedLine={selectedLine}
         orderSummary={orderDetailsSummary}
+      />
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
       />
       <Toast position={{ top: 120 }} />
     </View>

@@ -73,7 +73,7 @@ export const initialPriceListState: PriceListState = {
       status: '',
       priceListId: 0,
       noOfProducts: 0,
-      cfa: [],
+      cfas: [],
       customers: []
     },
     getPriceListProducts: []

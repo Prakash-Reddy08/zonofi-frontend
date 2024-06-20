@@ -4,8 +4,11 @@ import {
 } from '@zonofi/seller-design-system';
 import '../price-list.scss';
 import {
+  ConfigModule,
+  CriteriaEnum,
   ListInputItemOptions,
   Pricing,
+  addEditPriceListDetails,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
@@ -14,15 +17,18 @@ import {
   getSearchKey,
   getSelectedFilterIds,
   updateColumnToggleState,
+  updateMultipleColumnsState,
   updatePaginationKey,
   updateSearchActive,
   useAppSelector,
+  useLazyGetConfigDetailsQuery,
   useLazyPriceListFiltersQuery,
   usePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   LinearGradientCard,
+  PricingStrategy,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -40,6 +46,7 @@ export const PriceList: React.FC = () => {
   const navigate = useNavigate(); // navigation
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [tableData, setTableData] = useState([]);
+  const [showWarning, setShowWarning] = useState(true);
   const [columnOptions, setColumnOption] = useState([
     { name: 'Customer', key: 'customer', isVisible: false },
     { name: 'Cfa', key: 'cfa', isVisible: false },
@@ -51,12 +58,30 @@ export const PriceList: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
   const [priceListReq, priceListResonse] = usePriceListMutation();
+  const [configName, setConfigName] = useState('');
+  const [getConigDetails, conigDetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+
+  useEffect(() => {
+    getConigDetails({
+      workspaceId: selectedPrincipal.sellerId,
+      module: ConfigModule.PRICING,
+      rollback: false,
+    });
+  }, [getConigDetails, selectedPrincipal.sellerId]);
+
+  useEffect(() => {
+    if (conigDetailsResponse.isSuccess) {
+      setConfigName(conigDetailsResponse.data.config.pricingStrategy);
+    }
+  }, [conigDetailsResponse]);
+
   useEffect(() => {
     if (searchKey.length === 0) {
       priceListReq({
@@ -79,6 +104,38 @@ export const PriceList: React.FC = () => {
     pageNo,
     pageSize,
   ]);
+
+  useEffect(() => {
+    if (
+      getSelectedIds(ListInputItemOptions.cfa).length !== 0 ||
+      getSelectedIds(ListInputItemOptions.criteria).length !== 0 ||
+      getSelectedIds(ListInputItemOptions.customers).length !== 0
+    ) {
+      dispatch(
+        updateMultipleColumnsState({
+          key: 'priceListConfig',
+          toggleColumns: [
+            {
+              toggleColumn: 'filterby',
+              isVisible: true,
+            },
+          ],
+        })
+      );
+    } else {
+      dispatch(
+        updateMultipleColumnsState({
+          key: 'priceListConfig',
+          toggleColumns: [
+            {
+              toggleColumn: 'filterby',
+              isVisible: false,
+            },
+          ],
+        })
+      );
+    }
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (searchKey.length >= 3) {
@@ -112,6 +169,24 @@ export const PriceList: React.FC = () => {
         sortDirection: 'ASC', // "DESC"
       },
     });
+
+    dispatch(
+      addEditPriceListDetails({
+        priceList: {
+          code: '',
+          name: '',
+          createdOn: '',
+          type: '',
+          criteria: '',
+          status: '',
+          priceListId: 0,
+          noOfProducts: 0,
+          cfas: [],
+          customers: [],
+        },
+        getPriceListProducts: [],
+      })
+    );
   }, []);
 
   // const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -194,6 +269,19 @@ export const PriceList: React.FC = () => {
     setTableData(priceListResonse?.data?.pricing);
   };
 
+  const getConfigName = () => {
+    switch (configName) {
+      case PricingStrategy.CFA_CUSTOMER_PRICE:
+        return CriteriaEnum.CFA_CUSTOMER;
+      case PricingStrategy.CFA_PRICE:
+        return CriteriaEnum.CFA;
+      case PricingStrategy.CUSTOMER:
+        return CriteriaEnum.CUSTOMER;
+      default:
+        return PricingStrategy.BASE_PRICE;
+    }
+  };
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -260,14 +348,45 @@ export const PriceList: React.FC = () => {
           extraJSXElements={[<CreatePriceList />]}
         />
       </div>
+      {showWarning && (
+        <div className="highlight-con">
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Icon
+              type={'antdesign'}
+              name={'warning'}
+              color="#DA9100"
+              size={15}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: '14px',
+                color: '#664400',
+              }}
+            >
+              The activated `{getConfigName()}` pricing fails to completely
+              satisfy the defined configuration criteria.
+            </span>
+          </div>
+          <div onClick={() => setShowWarning(false)}>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color="#664400"
+              size={15}
+            />
+          </div>
+        </div>
+      )}
       <AppliedSmartFilterView />
-      <div style={{ zIndex: -1 }}>
+      <div style={{ zIndex: -1, flex: 1 }}>
         {!searchKey && priceListResonse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : (
           <PriceListTable
+            configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}
           />

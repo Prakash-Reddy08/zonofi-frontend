@@ -2093,4 +2093,6 @@ export interface ComOrderDataLine {
   discountType?: DiscountType;
   discount?: number;
   lineDiscount?: LineDiscount;
+  
+  selected?: boolean;
 }
