@@ -224,8 +224,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: pvItems.MRP.toString() || '',
-            marginPrice: pvItems.PTR?.toString() || '',
+            sellingPrice: (pvItems.price/100).toString() || '',
+            marginPrice: ((pvItems.PTR || 0)/100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -395,7 +395,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
             <InputText
               key={item.id}
               name={'sellingPrice'}
-              placeholder={item.marginPrice}
+              placeholder={item.sellingPrice}
               error={modifiedItem.ptr !== '' && modifiedItem.pts === ''}
               onChange={(e) => {
                 e.preventDefault();

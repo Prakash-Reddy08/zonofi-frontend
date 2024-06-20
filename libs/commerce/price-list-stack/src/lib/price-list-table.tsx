@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   ColumnKey,
   ColumnConfig,
@@ -6,10 +6,12 @@ import {
   useUpdatePriceListMutation,
   useAppSelector,
   getPrincipalWorkspaceDetails,
+  CriteriaEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
+  PricingStrategy,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -24,13 +26,14 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 
 export interface PriceListStackProps {
+  configName?: string;
   priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
 export function PriceListTable(props: PriceListStackProps) {
   const navigate = useNavigate();
-  const { columnConFig, priceListData } = props;
+  const { columnConFig, priceListData, configName } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
@@ -165,6 +168,20 @@ export function PriceListTable(props: PriceListStackProps) {
     );
   };
 
+  const getConfigName = () => {
+    switch (configName) {
+      case PricingStrategy.CFA_CUSTOMER_PRICE:
+        return CriteriaEnum.CFA_CUSTOMER;
+      case PricingStrategy.CFA_PRICE:
+        return CriteriaEnum.CFA;
+      case PricingStrategy.CUSTOMER:
+        return CriteriaEnum.CUSTOMER;
+      default:
+        return PricingStrategy.BASE_PRICE;
+        break;
+    }
+  };
+
   const getColor = (status: string) => {
     if (status === 'EXPIRED') {
       return {
@@ -229,16 +246,13 @@ export function PriceListTable(props: PriceListStackProps) {
             <IconWithText
               title={item.code}
               iconProps={{
-                text:
-                  item.criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-                textColor:
-                  item.criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
+                text: item.criteria === getConfigName() ? 'Applied' : 'Not Apllied',
+                textColor: item.criteria === getConfigName() ? '#249F6C' : '#8C5E00',
                 size: 14,
                 iconName:
-                  item.criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
+                  item.criteria === getConfigName() ? 'checkcircle' : 'warning',
                 iconType: 'antdesign',
-                iconColor:
-                  item.criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
+                iconColor: item.criteria === getConfigName() ? '#249F6C' : '#DA9100',
               }}
             />
           </div>
@@ -251,7 +265,7 @@ export function PriceListTable(props: PriceListStackProps) {
             fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
         ),
-        isModified : item.isModfied ? true : false,
+        isModified: item.isModfied ? true : false,
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
