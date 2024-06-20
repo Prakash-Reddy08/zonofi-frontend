@@ -156,7 +156,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         <CheckListItem
           listItem={{
             id: SelectedType.WITH_HEADER,
-            value: 'Universal CSV with header',
+            value: 'Apply Headers',
             width: '100%',
             fontSize: 13,
           }}

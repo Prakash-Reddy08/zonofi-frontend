@@ -8,6 +8,7 @@ import {
   scrollToItem,
   KeyboardAction,
   CustomerSchemesColumnKey,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   Scheme,
@@ -207,6 +208,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   }
                 }
               }}
+              disabled={item?.productInCart !== 0}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
@@ -219,7 +221,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       ? selectedIds?.includes(item?.id)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck
-                      : SVGS.DefaultCheck,
+                      : SHARED_SVGS.ChechBoxGreySVG,
                 }}
                 style={{
                   height: 15,
