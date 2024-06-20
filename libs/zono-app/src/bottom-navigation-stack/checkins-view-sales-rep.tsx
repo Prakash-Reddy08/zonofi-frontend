@@ -1,13 +1,15 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
+  getAllAssignedCustomers,
   getTabsCurrentIndex,
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetOrdersPlacedBySalesManMutation,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
-import _, { camelCase, startCase } from 'lodash';
+import _, { camelCase, startCase, uniqBy } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import {
@@ -51,7 +53,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-
+  const [fetchOrdersPlaced, ordersPlacedRes] =
+    useGetOrdersPlacedBySalesManMutation();
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
@@ -75,10 +78,24 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
             new Date(a?.updatedDate).getTime()
         )
       );
+      const customerIds = uniqBy(
+        visitsResponse.data || [],
+        (item: VisitResponse) => item.customerId
+      ).map((item) => item.customerId);
+
+      fetchOrdersPlaced({
+        teamMemberIds: customerIds,
+        sellerWorkspaceId: workspaceId,
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+      });
     }
   }, [visitsResponse]);
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
-    return <VisitListItem item={item} />;
+    const ordersPlacedCount =
+      ordersPlacedRes?.data?.find((_) => _.teamMemberId === item.customerId)
+        ?.ordersPlaced || '-';
+    return <VisitListItem item={item} ordersPlacedCount={ordersPlacedCount} />;
   }, []);
 
   return visitsResponse?.isLoading ? (
@@ -121,6 +138,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      extraData={ordersPlacedRes.data}
     />
   ) : (
     <FlashList
@@ -133,7 +151,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
         paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
-      renderItem={({ item }) => <VisitListItem item={item} />}
+      renderItem={renderItem}
       ListEmptyComponent={() =>
         !(visitsResponse?.isUninitialized || visitsResponse?.isLoading) &&
         _.isEmpty(visitsResponse?.data) && (
@@ -146,15 +164,20 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      extraData={ordersPlacedRes.data}
     />
   );
 };
 
 interface VisitListItemProps {
   item: VisitResponse;
+  ordersPlacedCount: string;
 }
 
-const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
+const VisitListItem: React.FC<VisitListItemProps> = ({
+  item,
+  ordersPlacedCount,
+}) => {
   return (
     <Pressable
       onPress={() => {}}
@@ -226,7 +249,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
         />
         <HeaderWithSub
           header="Orders"
-          sub={'-'}
+          sub={ordersPlacedCount}
           headerFontStyle={[
             globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textSecondary },
