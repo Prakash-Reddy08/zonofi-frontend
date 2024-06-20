@@ -4,8 +4,10 @@ import {
 } from '@zonofi/seller-design-system';
 import '../price-list.scss';
 import {
+  ConfigModule,
   ListInputItemOptions,
   Pricing,
+  addEditPriceListDetails,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
@@ -17,6 +19,7 @@ import {
   updatePaginationKey,
   updateSearchActive,
   useAppSelector,
+  useLazyGetConfigDetailsQuery,
   useLazyPriceListFiltersQuery,
   usePriceListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -51,12 +54,30 @@ export const PriceList: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
   const [priceListReq, priceListResonse] = usePriceListMutation();
+  const [configName, setConfigName] = useState('');
+  const [getConigDetails, conigDetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const searchKey = useAppSelector(getSearchKey);
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+
+  useEffect(() => {
+    getConigDetails({
+      workspaceId: selectedPrincipal.sellerId,
+      module: ConfigModule.PRICING,
+      rollback: false,
+    });
+  }, [getConigDetails, selectedPrincipal.sellerId]);
+
+  useEffect(() => {
+    if (conigDetailsResponse.isSuccess) {
+      setConfigName(conigDetailsResponse.data.config.pricingStrategy);
+    }
+  }, [conigDetailsResponse]);
+
   useEffect(() => {
     if (searchKey.length === 0) {
       priceListReq({
@@ -112,6 +133,24 @@ export const PriceList: React.FC = () => {
         sortDirection: 'ASC', // "DESC"
       },
     });
+
+    dispatch(
+      addEditPriceListDetails({
+        priceList: {
+          code: '',
+          name: '',
+          createdOn: '',
+          type: '',
+          criteria: '',
+          status: '',
+          priceListId: 0,
+          noOfProducts: 0,
+          cfas: [],
+          customers: [],
+        },
+        getPriceListProducts: [],
+      })
+    );
   }, []);
 
   // const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -261,13 +300,14 @@ export const PriceList: React.FC = () => {
         />
       </div>
       <AppliedSmartFilterView />
-      <div style={{ zIndex: -1 }}>
+      <div style={{ zIndex: -1, flex: 1 }}>
         {!searchKey && priceListResonse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : (
           <PriceListTable
+            configName = {configName}
             priceListData={tableData}
             columnConFig={columnConfig}
           />

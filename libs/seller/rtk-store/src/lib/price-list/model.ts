@@ -18,7 +18,8 @@ export interface Pricing {
   priceListId: number;
   noOfProducts: number;
   filterBy?: FilterBy;
-  cfa: Cfa | Cfa[];
+  isModfied?: boolean;
+  cfas: Cfa | Cfa[];
   customers: Customer | Customer[];
 }
 export interface FilterBy {
