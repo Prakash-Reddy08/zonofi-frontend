@@ -1,15 +1,28 @@
 import { ProductVariants } from '../products';
 
 export interface CreateBuyXGetYRequest {
+  workspaceId: string;
   name: string;
   enabled: boolean;
   startsAt: string;
   endsAt: string;
-  qtyX: string;
+  promotionCode: string;
+  cfaDivisionCodes: CfaDivisionCode[];
+  slabs: CreateBuyXGetYSlab[];
+}
+
+export interface CfaDivisionCode {
+  cfaCode: string;
+  divisionCode: string;
+}
+
+export interface CreateBuyXGetYSlab {
+  qtyXFrom: string;
+  qtyXTo: string;
   qtyY: string;
+  type: string;
   SkusX: string[];
   SkusY: string[];
-  promotionCode: string | null;
 }
 
 export interface ConditionsActions {

@@ -135,4 +135,17 @@
     color: #dd360c;
     cursor: pointer;
   }
+
+  .scheme-drawer-section-back-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    margin: 16px;
+    cursor: pointer;
+  }
+
+  .scheme-drawer-back-img {
+    transform: rotate(90deg);
+  }
 }

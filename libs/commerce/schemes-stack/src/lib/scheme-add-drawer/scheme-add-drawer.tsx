@@ -6,6 +6,8 @@ import {
   getWorkspaceId,
   isOpenDrawerProps,
   useAppSelector,
+  useCreateBuyXGetYMutation,
+  useCreateProductDiscountMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SchemeAddDrawerDetails } from './views/details';
@@ -13,19 +15,20 @@ import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
 
 interface Slab {
-  cfas: Location[];
-  startDate: string;
-  endDate: string;
   minOrderQty: string;
   maxOrderQty: string;
   freeQty: string;
   discount: string;
 }
+
 interface SchemeDetails {
   name: string;
   code: string;
   type: 'freeProduct' | 'discount' | '';
   product: Product | null;
+  cfas: Location[];
+  startDate: string;
+  endDate: string;
   slabs: Slab[];
 }
 
@@ -41,6 +44,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
 
+  const [createSchemeFreeProduct, createSchemeFreeProductResponse] =
+    useCreateBuyXGetYMutation();
+  const [createSchemeDiscount, createSchemeDiscountResponse] =
+    useCreateProductDiscountMutation();
+
   const [activeView, setActiveView] = useState<'details' | 'slabs'>('details');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
@@ -48,11 +56,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     code: '',
     type: '',
     product: null,
+    cfas: [],
+    startDate: '',
+    endDate: '',
     slabs: [
       {
-        cfas: [],
-        startDate: '',
-        endDate: '',
         minOrderQty: '',
         maxOrderQty: '',
         freeQty: '',
@@ -65,7 +73,10 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     setIsOpenDrawer(false);
   };
 
-  const onChange = (val: string | Product | Slab[] | null, key: string) => {
+  const onChange = (
+    val: string | Product | Location[] | Slab[] | null,
+    key: string
+  ) => {
     setSchemeDetails({
       ...schemeDetails,
       [key]: val,
@@ -73,7 +84,18 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onSubmit = () => {
-    return;
+    if (schemeDetails?.type === 'freeProduct') {
+      createSchemeFreeProduct({
+        workspaceId: workspaceId,
+        name: schemeDetails?.name,
+        enabled: true,
+        startsAt: '',
+        endsAt: '',
+        promotionCode: '',
+        cfaDivisionCodes: [],
+        slabs: [],
+      });
+    }
   };
 
   const renderProgress = () => {

@@ -10,24 +10,41 @@ import {
   TextField,
 } from '@mui/material';
 import {
+  Location,
   Product,
   getWorkspaceId,
   useAppSelector,
   useGetProductsListMutation,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+
+interface Slab {
+  minOrderQty: string;
+  maxOrderQty: string;
+  freeQty: string;
+  discount: string;
+}
 
 interface SchemeDetails {
   name: string;
   code: string;
-  type: string;
+  type: 'freeProduct' | 'discount' | '';
   product: Product | null;
+  cfas: Location[];
+  startDate: string;
+  endDate: string;
+  slabs: Slab[];
 }
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
-  onChange: (val: string | Product | null, key: string) => any;
+  onChange: (val: string | Product | null | Location[], key: string) => any;
 }
 
 export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
@@ -38,6 +55,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
+  const [fetchCfas, fetchCfasResponse] = useLazyGetAllLocationsQuery();
 
   const onOpenProductsDropdown = () => {
     fetchProductsList({
@@ -73,10 +91,28 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
     });
   };
 
+  const onOpenCfasDropdown = () => {
+    fetchCfas({
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 10,
+    });
+  };
+
+  const onSearchCfas = (val: string) => {
+    fetchCfas({
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 10,
+      searchKey: val,
+    });
+  };
+
   const schemeTypeOptions = [
     { value: 'discount', label: 'Discount' },
     { value: 'freeProduct', label: 'Free Product' },
   ];
+
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">
       <p
@@ -210,6 +246,170 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
           <FormHelperText>Required field</FormHelperText>
         ) : null} */}
         </FormControl>
+      </div>
+      <div className="scheme-drawer-block">
+        <Autocomplete
+          id={'cfas'}
+          disablePortal
+          multiple
+          options={
+            fetchCfasResponse?.isFetching
+              ? []
+              : fetchCfasResponse?.data?.cfas || []
+          }
+          value={schemeDetails?.cfas}
+          aria-required
+          clearOnEscape={false}
+          clearIcon={null}
+          onOpen={() => onOpenCfasDropdown()}
+          onChange={(e, newVal, reason, details) => {
+            console.log(e, newVal, reason, details);
+            onChange(newVal, 'cfas');
+          }}
+          style={{
+            flex: 1,
+            marginLeft: 5,
+            marginRight: 5,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+          getOptionLabel={(option: Location) => option?.supplierName}
+          getOptionDisabled={(options) =>
+            schemeDetails?.cfas?.length > 2 ? true : false
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="CFA's"
+              placeholder="Select"
+              inputProps={{
+                ...params.inputProps,
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{
+                ...params.InputLabelProps,
+                style: {
+                  fontSize: 13,
+                },
+              }}
+              InputProps={{
+                ...params.InputProps,
+                sx: { borderRadius: '10px' },
+              }}
+              onChange={(e) => onSearchCfas(e?.target?.value)}
+              required={true}
+            />
+          )}
+          loading={fetchCfasResponse?.isFetching}
+          renderOption={(props, option) => {
+            return (
+              <li
+                {...props}
+                key={props?.id}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  padding: 5,
+                  paddingLeft: 15,
+                  paddingRight: 15,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span
+                    className="comms-font-size-regular"
+                    style={{ ...theme.fontConfig.semiBold }}
+                  >
+                    {option?.supplierName}
+                  </span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      ...theme.fontConfig.regular,
+                    }}
+                    className="comms-font-size-small"
+                  >
+                    <span>{`Phone: ${option?.phone}`}</span>
+                    <div className="scheme-drawer-dot" />
+                    <span>{`State: ${option?.state}`}</span>
+                    <div className="scheme-drawer-dot" />
+                    <span>{`Code: ${option?.fulfillmentLocationCode}`}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          }}
+        />
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label={'Start Date'}
+            value={
+              schemeDetails?.startDate
+                ? dayjs(schemeDetails?.startDate, 'DD/MM/YYYY')
+                : null
+            }
+            format="DD/MM/YYYY"
+            onChange={(e: any) => {
+              console.log(e);
+              onChange(e, 'startDate');
+            }}
+            sx={{
+              marginLeft: '5px',
+              marginRight: '5px',
+              fontSize: '13px',
+              flex: 1,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              '& .MuiFormLabel-root': {
+                fontSize: 13,
+              },
+              '& .MuiOutlinedInput-root': {
+                fontSize: 13,
+                borderRadius: '10px', // Set your desired border radius here
+              },
+            }}
+            slotProps={{
+              textField: {
+                required: false,
+              },
+            }}
+          />
+        </LocalizationProvider>
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label={'End Date'}
+            value={
+              schemeDetails?.endDate
+                ? dayjs(schemeDetails?.endDate, 'DD/MM/YYYY')
+                : null
+            }
+            format="DD/MM/YYYY"
+            onChange={(e: any) => {
+              console.log(e);
+              onChange(e, 'endDate');
+            }}
+            sx={{
+              marginLeft: '5px',
+              marginRight: '5px',
+              fontSize: '13px',
+              flex: 1,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              '& .MuiFormLabel-root': {
+                fontSize: 13,
+              },
+              '& .MuiOutlinedInput-root': {
+                fontSize: 13,
+                borderRadius: '10px', // Set your desired border radius here
+              },
+            }}
+            slotProps={{
+              textField: {
+                required: false,
+              },
+            }}
+          />
+        </LocalizationProvider>
       </div>
       <div className="scheme-drawer-block">
         <Autocomplete
