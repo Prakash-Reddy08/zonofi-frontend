@@ -4,6 +4,7 @@ import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import TermsAndConditions from './terms-and-conditions';
 import PrivacyPolicy from './privacy-policy';
 import { Divider } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
 
 interface TabProps {
   text: string;
@@ -50,8 +51,20 @@ export const TermsAndPolicies = () => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.row, { marginBottom: 20 }]}>
+      <View
+        style={[
+          styles.row,
+          { marginBottom: 20, justifyContent: 'space-between' },
+        ]}
+      >
         <Text style={styles.bold24}>Terms and Policies</Text>
+        <TouchableOpacity
+          onPress={() => {
+            window.history.back();
+          }}
+        >
+          <Icon name="close" type="antdesign" size={25} color={'#000'} />
+        </TouchableOpacity>
       </View>
       <View style={styles.tabNav}>
         {tabs.map((tab, index) => (

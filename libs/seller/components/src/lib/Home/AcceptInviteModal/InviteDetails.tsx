@@ -17,6 +17,7 @@ import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useNavigate } from 'react-router-dom';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
@@ -34,6 +35,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   const connectedPOD = useGetConnectedPOD();
   const userData = useAppSelector(getUserData);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const navigate = useNavigate();
 
   const renderItem = (
     heading: string,
@@ -225,7 +227,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         />
         <Text style={[styles.tandc, { color: colors.gray.primary }]}>
           {Strings.AGREE_T_AND_C}
-          <TouchableOpacity onPress={() => {}}>
+          <TouchableOpacity onPress={() => {
+              navigate('/terms-and-policies');
+          }}>
             <Text style={styles.tandcLink}>Terms & Conditions</Text>
           </TouchableOpacity>
         </Text>

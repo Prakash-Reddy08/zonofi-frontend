@@ -221,7 +221,11 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
       </View>
       <Text style={[styles.tandc, { color: colors.gray.primary }]}>
         {Strings.AGREE_T_AND_C}
-        <TouchableOpacity onPress={() => {}}>
+        <TouchableOpacity
+          onPress={() => {
+            navigate('/terms-and-policies');
+          }}
+        >
           <Text style={styles.tandcLink}>Terms & Conditions</Text>
         </TouchableOpacity>
       </Text>
