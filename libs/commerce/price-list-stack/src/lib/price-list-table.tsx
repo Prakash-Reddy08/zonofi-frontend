@@ -24,7 +24,6 @@ import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-
 export interface PriceListStackProps {
   configName?: string;
   priceListData: Pricing[];
@@ -168,20 +167,6 @@ export function PriceListTable(props: PriceListStackProps) {
     );
   };
 
-  const getConfigName = () => {
-    switch (configName) {
-      case PricingStrategy.CFA_CUSTOMER_PRICE:
-        return CriteriaEnum.CFA_CUSTOMER;
-      case PricingStrategy.CFA_PRICE:
-        return CriteriaEnum.CFA;
-      case PricingStrategy.CUSTOMER:
-        return CriteriaEnum.CUSTOMER;
-      default:
-        return PricingStrategy.BASE_PRICE;
-        break;
-    }
-  };
-
   const getColor = (status: string) => {
     if (status === 'EXPIRED') {
       return {
@@ -203,25 +188,7 @@ export function PriceListTable(props: PriceListStackProps) {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const getRowData = () => {
-    return priceListData?.map((item, index) => {
-      const cfaNames = Array.isArray(item.cfas)
-        ? item.cfas.map((cfa) => cfa.cfaName).join(', ')
-        : item.cfas?.cfaName || '#';
-      const cfaCounts = Array.isArray(item.cfas)
-        ? item.cfas.reduce((acc, cfa) => acc + (cfa.cfaCount || 0), 0)
-        : item.cfas?.cfaCount || 0;
-
-      const customerNames = Array.isArray(item.customers)
-        ? item.customers.map((customer) => customer.customerName).join(', ')
-        : item.customers?.customerName || '#';
-      const customerCounts = Array.isArray(item.customers)
-        ? item.customers.reduce(
-            (acc, customer) => acc + (customer.customerCount ? 1 : 0),
-            0
-          )
-        : item.customers?.customerCount
-        ? 1
-        : 0;
+    return priceListData?.map((item) => {
       return {
         name: {
           title: item.name,
@@ -233,6 +200,7 @@ export function PriceListTable(props: PriceListStackProps) {
               },
             }),
         },
+        // filterby: <NameList names={item.filterBy || []} />,
         code: (
           <div
             onClick={() => {
@@ -246,13 +214,16 @@ export function PriceListTable(props: PriceListStackProps) {
             <IconWithText
               title={item.code}
               iconProps={{
-                text: item.criteria === getConfigName() ? 'Applied' : 'Not Apllied',
-                textColor: item.criteria === getConfigName() ? '#249F6C' : '#8C5E00',
+                text:
+                  item.criteria === configName ? 'Applied' : 'Not Apllied',
+                textColor:
+                  item.criteria === configName ? '#249F6C' : '#8C5E00',
                 size: 14,
                 iconName:
-                  item.criteria === getConfigName() ? 'checkcircle' : 'warning',
+                  item.criteria === configName ? 'checkcircle' : 'warning',
                 iconType: 'antdesign',
-                iconColor: item.criteria === getConfigName() ? '#249F6C' : '#DA9100',
+                iconColor:
+                  item.criteria === configName ? '#249F6C' : '#DA9100',
               }}
             />
           </div>
@@ -265,13 +236,16 @@ export function PriceListTable(props: PriceListStackProps) {
             fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
         ),
-        isModified: item.isModfied ? true : false,
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
         options: editAction(item.priceListId.toString()),
-        cfa: cfaCounts === 0 ? '-' : `${cfaNames} + ${cfaCounts}`,
-        customer: customerCounts === 0 ? '-' : `${customerNames} + ${customerCounts}`,
+        cfa: `${item?.cfas[0]?.cfaName || '-'} ${
+          item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
+        }`,
+        customer: `${item?.customers[0]?.customerName || '-'} ${
+          item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
+        } `,
       };
     });
   };
