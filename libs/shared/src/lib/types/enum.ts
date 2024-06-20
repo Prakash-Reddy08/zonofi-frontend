@@ -719,3 +719,10 @@ export enum PaymentSummaryParamCode {
   UnPaid = 'U',
   Paid = 'P',
 }
+
+export enum PricingStrategy {
+  CFA_PRICE = 'cfa-price',
+  CFA_CUSTOMER_PRICE = "cfa-customer-price",
+  CUSTOMER = 'customer-price',
+  BASE_PRICE = 'base-price',
+}

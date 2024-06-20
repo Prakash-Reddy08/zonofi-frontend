@@ -8,6 +8,7 @@ import {
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
+  isOpenDrawerProps,
   showToast,
   useAppSelector,
   useCreateCfaMutation,
@@ -20,11 +21,6 @@ import {
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
-
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;

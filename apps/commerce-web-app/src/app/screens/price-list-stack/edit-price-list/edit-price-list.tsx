@@ -175,6 +175,7 @@ export const EditPriceList = () => {
         );
       }
     }
+    tempData = tempData.map((item,index)=>({...item, sNo:index+1}))
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 

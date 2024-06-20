@@ -200,7 +200,8 @@ export const priceListApi = Api.injectEndpoints({
       query: (args) => ({
         url:`hub/commerce-v2/pricing/update/${args.sellerWorkspaceId}`,
         method:'PUT',
-        body: args
+        body: args,
+        responseHandler: (response) => response.text(),
       }),
     }),
   }),
