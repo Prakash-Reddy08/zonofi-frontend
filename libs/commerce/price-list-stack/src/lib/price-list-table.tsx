@@ -35,7 +35,7 @@ export function PriceListTable(props: PriceListStackProps) {
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [updatePriceListReq] = useUpdatePriceListMutation();
+  const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
   const editAction = (priceListId: string) => {
     return (
@@ -187,16 +187,16 @@ export function PriceListTable(props: PriceListStackProps) {
   };
   const getRowData = () => {
     return priceListData?.map((item, index) => {
-      const cfaNames = Array.isArray(item.cfa)
-        ? item.cfa.map((cfa) => cfa.cfaName).join(', ')
-        : item.cfa?.cfaName || '-';
-      const cfaCounts = Array.isArray(item.cfa)
-        ? item.cfa.reduce((acc, cfa) => acc + (cfa.cfaCount || 0), 0)
-        : item.cfa?.cfaCount || 0;
+      const cfaNames = Array.isArray(item.cfas)
+        ? item.cfas.map((cfa) => cfa.cfaName).join(', ')
+        : item.cfas?.cfaName || '#';
+      const cfaCounts = Array.isArray(item.cfas)
+        ? item.cfas.reduce((acc, cfa) => acc + (cfa.cfaCount || 0), 0)
+        : item.cfas?.cfaCount || 0;
 
       const customerNames = Array.isArray(item.customers)
         ? item.customers.map((customer) => customer.customerName).join(', ')
-        : item.customers?.customerName || '-';
+        : item.customers?.customerName || '#';
       const customerCounts = Array.isArray(item.customers)
         ? item.customers.reduce(
             (acc, customer) => acc + (customer.customerCount ? 1 : 0),
@@ -251,12 +251,13 @@ export function PriceListTable(props: PriceListStackProps) {
             fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
         ),
+        isModified : item.isModfied ? true : false,
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
         options: editAction(item.priceListId.toString()),
-        cfa: `${cfaNames} + ${cfaCounts}`,
-        customer: `${customerNames} + ${customerCounts}`,
+        cfa: cfaCounts === 0 ? '-' : `${cfaNames} + ${cfaCounts}`,
+        customer: customerCounts === 0 ? '-' : `${customerNames} + ${customerCounts}`,
       };
     });
   };

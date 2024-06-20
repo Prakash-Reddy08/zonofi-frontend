@@ -132,7 +132,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
         }
       }
-
+      tempData = tempData.map((item,index)=>({...item, sNo:index+1}))
       setTemp(tempData);
     }
   }, [modifiedColumns, page, sortBy, sortDirection]);
@@ -330,7 +330,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
             ptr: item.ptr,
           }))[0] || null;
 
-      const modifiedArr = [...modifiedData];
+      let modifiedArr = [...modifiedData];
       const exists = modifiedArr.findIndex(
         (data) => data?.id === productItem.id
       );
@@ -344,7 +344,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
       } else if (tempArr) {
         modifiedArr.push(tempArr);
       }
-
+      modifiedArr = modifiedArr.map((item,index)=>({...item, sNo: index+1}))
       setModifiedData(modifiedArr);
     },
     [allInputData, modifiedData, setAllInputData, setModifiedData]
@@ -479,8 +479,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           ],
         }}
         search={{
-          handleKeyEnter: () => {},
-          placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+          placeholderText: 'Search by SKU Code and Product Title ',
         }}
         pagination={{
           startRecord: productPriceListRes?.data?.startRecord ?? 0,

@@ -75,7 +75,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const { priceList } = editPriceListData;
 
   useEffect(() => {
-    if (!priceList && formDetails.code !== '') {
+    if (priceList.code.length === 0 && formDetails.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal.sellerId,
         priceListCode: parseInt(formDetails.code),
@@ -126,8 +126,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
         code: priceList.code,
         name: priceList.name,
       });
-      const getCfaArr = Array.isArray(priceList.cfa)
-        ? priceList.cfa.map((item) => ({ id: item.id, name: item.cfaName }))
+      const getCfaArr = Array.isArray(priceList.cfas)
+        ? priceList.cfas.map((item) => ({ id: item.id, name: item.cfaName }))
         : [];
       const getCustomerArr = Array.isArray(priceList.customers)
         ? priceList.customers.map((item) => ({
