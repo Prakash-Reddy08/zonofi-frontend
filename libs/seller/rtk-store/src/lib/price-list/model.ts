@@ -1,16 +1,26 @@
-export type PriceListResponse = PriceListItem[];
+import { ProductVariants } from '../products/model';
 
+export type PriceListResponse = PriceListItem;
 export interface PriceListItem {
+  pricing: Pricing[];
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+}
+
+export interface Pricing {
   code: string;
   name: string;
   createdOn: string;
-  Type: string;
-  Criteria: string;
+  type: string;
+  criteria: string;
   status: string;
+  priceListId: number;
   noOfProducts: number;
-  filterBy: FilterBy;
+  filterBy?: FilterBy;
+  cfa: Cfa | Cfa[];
+  customers: Customer | Customer[];
 }
-
 export interface FilterBy {
   cfa: Cfa[];
   customers: Customer[];
@@ -19,16 +29,21 @@ export interface FilterBy {
 interface Cfa {
   id: string;
   cfaName: string;
+  cfaCount?: number
 }
 
 interface Customer {
   id: string;
-  name?: string;
+  customerName: string;
+  customerCount:number;
 }
 
 export interface PriceListRequest {
   sellerWorkspaceId: string;
   workspaceId?: string;
+  searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
@@ -57,6 +72,13 @@ export interface PriceCondition {
 }
 
 export interface PriceListFilterRequest {
+  cfaIds: string[];
+  customerIds: string[];
+  criteria: string[];
+  pageNo: number;
+  pageSize: number;
+  sortBy: string;
+  sortDirection: string;
   sellerWorkspaceId: string;
   workspaceId: string;
 }
@@ -91,4 +113,70 @@ export enum CriteriaEnum {
   CFA_CUSTOMER = 'CFA-customer',
   CFA = 'CFA',
   CUSTOMER = 'customer',
+}
+
+export interface CreatePriceListBody {
+  name: string;
+  code: string;
+  type?: string;
+  criteria?: string;
+  sellerWorkspaceId?: string;
+  priceListItems?: UpdatedVlaue[];
+  priceConditions?: PriceConditions;
+}
+
+export interface UpdatedVlaue {
+  productVariantId: number;
+  pts: number;
+  ptr: number;
+}
+
+export interface PriceConditions {
+  cfaIds: string[];
+  customerIds: string[];
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPriceListItemsRequest {
+  sellerWorkspaceId: string;
+  priceListId: string;
+}
+export interface GetPriceListItemsRsponse {
+  priceList: Pricing;
+  getPriceListProducts: GetPriceListProduct[];
+}
+
+export interface GetPriceListProduct {
+  parentSku: string;
+  productAsset: ProductAsset;
+  source: string;
+  preview: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariants[];
+  channelId: number;
+  workspaceId: string;
+}
+
+export interface ProductAsset {}
+
+export interface ValidatePriceListReq {
+  sellerWorkspaceId: string;
+  priceListCode: number;
+}
+
+export interface ValidatePriceListRes {
+  statusCode: number;
+  message: string;
+  status: string;
+  rollbackTransaction: boolean;
+  timestamp: string;
+}
+
+ export interface UpdatePriceListReq {
+  sellerWorkspaceId: string;
+  priceListId: string
+  isDeactivate?: boolean
+  isDelete?: boolean
 }

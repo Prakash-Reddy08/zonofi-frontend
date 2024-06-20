@@ -35,7 +35,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs';
+import { PNGS } from '../assets';
 
 interface TabViewProps {
   SceneList: Route[];

@@ -1,0 +1,119 @@
+import { Text, View } from 'react-native';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../../assets';
+import { Tag } from '../../common';
+import { getOrderSvg } from '../../common/orderSvg';
+import { Strings } from '../../constants';
+import {
+  FileTypeEnum,
+  getImportSource,
+  getOrderStatus,
+  getOrderStyle,
+  titleTruncate,
+} from '../../helpers';
+import { OrderLedgerDetails } from '../../order-stack';
+import { colors, globalStyles } from '../../styles';
+import { ComOrderData } from '@zonofi/seller-rtk-store';
+
+interface OrderDetailSummaryCardProps {
+  data: ComOrderData;
+}
+export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
+  data,
+}) => {
+  const importSource = getImportSource(data?.importSource, FileTypeEnum.ORDER);
+
+  return (
+    <View
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mH12,
+        globalStyles.pV12,
+        globalStyles.pH12,
+        globalStyles.mV6,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <View style={[globalStyles.flexColumn]}>
+            <SVGS.LatestOrder />
+            <View
+              style={[
+                {
+                  position: 'absolute',
+                  bottom: 23,
+                  right: 0,
+                  backgroundColor: colors['lightTheme'].white,
+                  width: 18,
+                  height: 18,
+                },
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.borderRd4,
+              ]}
+            >
+              {getOrderSvg(importSource?.text)}
+            </View>
+          </View>
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {data?.orderNumber || Strings.NOT_AVAILABLE}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight24,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {importSource.text}
+            </Text>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {Strings.ORDER_BY}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {titleTruncate(data?.customerName || '-', 17)}
+              </Text>
+            </View>
+          </View>
+        </View>
+        {data?.status && (
+          <Tag
+            backgroundColor={getOrderStyle(data?.status).backgroundColor}
+            textColor={getOrderStyle(data?.status).text}
+            text={getOrderStatus(data?.status)}
+            font={globalStyles.ttHovesMedium14}
+            containerStyle={[globalStyles.borderRd3]}
+          />
+        )}
+      </View>
+      <Divider style={[globalStyles.divider, globalStyles.mT20]} />
+      <OrderLedgerDetails
+        legderData={{
+          totalOrderValue: Number(data?.total) + Number(data?.discount),
+          schemeSavings: Number(data?.discount),
+          grossOrderValue: Number(data?.total),
+          netOrderValue: Number(data?.totalWithTax),
+          tax: Number(data?.tax),
+        }}
+        isShowDivider={false}
+      />
+    </View>
+  );
+};

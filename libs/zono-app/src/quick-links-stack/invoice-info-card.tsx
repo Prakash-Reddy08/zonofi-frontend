@@ -78,6 +78,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
   return (
     <ThreeVerticalSectionsCard
       onPress={onPress}
+      containerStyles={[globalStyles.mV5]}
       firstSection={
         <>
           <View

@@ -5,11 +5,13 @@ import {
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  LineDiscount,
   POLineData,
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
+import { DiscountType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -168,6 +170,15 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
   showReorderHistory: () => void;
 }
+export interface OrderDetailsEditModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+  showReorderHistory: () => void;
+  showAddProductModal: () => void;
+  showDiscountModal: () => void;
+}
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
 
@@ -190,7 +201,6 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
 }
-
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;

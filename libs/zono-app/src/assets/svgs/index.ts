@@ -125,6 +125,7 @@ import DaybookBlack from './daybook_black.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
+import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
@@ -222,6 +223,8 @@ import TeamWelcome from './teamWelcome.svg';
 import ThreadWarning from './threadWarning.svg';
 import PhoneBlue from './phoneBlue.svg';
 import ThreadBlue from './threadBlue.svg';
+import Replace from './replace.svg';
+import PromotionPurple from './promotionPurple.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -353,6 +356,7 @@ export const SVGS = {
   Sell: Sell,
   MenuDrawerIcon: MenuDrawerIcon,
   PlusIcon: PlusIcon,
+  PlusIconBlack: PlusIconBlack,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
   Crown: Crown,
@@ -439,4 +443,6 @@ export const SVGS = {
   ThreadWarning: ThreadWarning,
   PhoneBlue: PhoneBlue,
   ThreadBlue: ThreadBlue,
+  Replace: Replace,
+  PromotionPurple: PromotionPurple,
 };

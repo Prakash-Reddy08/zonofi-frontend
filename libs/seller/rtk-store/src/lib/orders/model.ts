@@ -522,6 +522,11 @@ export interface OrderData {
   userType?: string;
 }
 
+export interface LineDiscount {
+  discount: string;
+  discountType: DiscountType;
+}
+
 export interface LineData {
   createdAt: string;
   updatedAt: string;
@@ -584,6 +589,7 @@ export interface LineData {
   name?: string;
   discount?: number;
   discountType?: 'direct' | 'percent';
+  lineDiscount?: LineDiscount;
 }
 
 export interface invoiceLineSummary {
@@ -1287,6 +1293,7 @@ export interface POLines {
   uploadedProductName?: string;
   moqError?: boolean;
   updatedQty?: number;
+  lineDiscount?: LineDiscount;
 }
 
 export interface ManualProductMappingRequest {
@@ -2036,4 +2043,54 @@ export interface OrderFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+}
+
+// common order res from order and po
+// here com stands for common
+export interface ComOrderData {
+  skuCount: string;
+  discount: number;
+  tax: number;
+  total: number;
+  totalWithTax: number;
+  invoiceNumber: string;
+  invoiceValue: number;
+  createdDate: string;
+  lines: ComOrderDataLine[];
+  importSource: string;
+  poFileId: string;
+  status: string;
+  orderNumber?: string;
+  customerId: string;
+  customerName: string;
+  notifyToBuyer: boolean;
+}
+export interface ComOrderDataLine {
+  sequence: string | number;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  newPrice: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
+
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
+  discountType?: DiscountType;
+  discount?: number;
+  lineDiscount?: LineDiscount;
 }

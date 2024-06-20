@@ -23,7 +23,6 @@ import {
 import Icon from 'react-native-easy-icon';
 // import CountDown from 'react-native-countdown-component';
 import _ from 'lodash';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import Countdown from 'react-countdown';
 import {
   authenticate,
@@ -46,9 +45,10 @@ import {
   useLazyGetUserPermissionsQuery,
   useLazyGetAllAssignedCustomersQuery,
   useGetLoggedInUserType,
+  useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common';
@@ -60,7 +60,7 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
-  navigateToGetStarted?: () => void;
+  navigateToPrincipalInvite: () => void;
 }
 
 const CELL_COUNT = 4;
@@ -72,7 +72,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
-  navigateToGetStarted,
+  navigateToPrincipalInvite,
 }) => {
   const { theme } = useContext(ThemeContext);
   const location = useLocation();
@@ -99,7 +99,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
-  const [getTeamInvites] = useLazyGetTeamInviteQuery();
+  const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -292,50 +293,73 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [sendOTPResponse]);
 
+  const getPrincipalInvites = () => {
+    fetchPrincipalInvite()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToPrincipalInvite();
+        } else {
+          navigateToFirmDetails();
+        }
+      })
+      .catch(() => navigateToFirmDetails());
+  };
+
+  const getInvites = () => {
+    fetchTeamInvites()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToTeamInviteAccept &&
+            navigateToTeamInviteAccept(response?.[0]);
+        } else {
+          getPrincipalInvites();
+        }
+      })
+      .catch(() => {
+        getPrincipalInvites();
+      });
+  };
+
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
+        if (
+          fromURL &&
+          fromURL !== '/' &&
+          verifyUserResponse.data &&
+          !['support', 'admin'].includes(verifyUserResponse.data.role)
+        ) {
+          console.log('here');
+          navigateFunction(fromURL);
+        } else {
+          console.log('number: ', value);
+          if (TourEnabledLogins.includes(value)) {
+            console.log('run tour');
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
+              state: { runTour: true },
+            });
+          } else {
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path);
+          }
+        }
       } else {
-        getTeamInvites()
-          .unwrap()
-          .then((response) => {
-            if (response && !_.isEmpty(response)) {
-              navigateToTeamInviteAccept &&
-                navigateToTeamInviteAccept(response?.[0]);
-            } else {
-              // navigateToGetStarted && navigateToGetStarted();
-              navigateToFirmDetails();
-            }
-          })
-          .catch((e) => {
-            navigateToFirmDetails();
-          });
+        getInvites();
       }
     }
   }, [workspacesResponse]);
 
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      verifyUserResponse.data &&
-      !['support', 'admin'].includes(verifyUserResponse.data.role)
-    ) {
-      if (fromURL) {
-        navigateFunction(fromURL);
-      } else {
-        console.log('number: ', value);
-        if (TourEnabledLogins.includes(value)) {
-          console.log('run tour');
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
-            state: { runTour: true },
-          });
-        } else {
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
-        }
-      }
-    }
-  }, [isAuthenticated, verifyUserResponse]);
+  // useEffect(() => {
+  //   if (
+  //     isAuthenticated &&
+  //     verifyUserResponse.data &&
+  //     !['support', 'admin'].includes(verifyUserResponse.data.role)
+  //   ) {
+
+  //   }
+  // }, [isAuthenticated, verifyUserResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
@@ -428,7 +452,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const renderer = ({ hours, minutes, seconds, completed }) => {
     if (completed || locked || resendCodeEnabled) {
       // Render a complete state
-      return <>0:0</>;
+      return <>00:00</>;
     } else {
       // Render a countdown
       return (

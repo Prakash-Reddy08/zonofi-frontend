@@ -930,13 +930,37 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     });
   };
 
+  const getCheckBoxIcon = () => {
+    if (selectedIds?.length > 0) {
+      if (selectedIds?.length === data?.length) {
+        return SVGS.Checked;
+      } else if (
+        categoryEdit &&
+        categoryActionType &&
+        categoryActionType === 'remove'
+      ) {
+        if (
+          data
+            ?.filter(
+              (x: ProductVariants) =>
+                x?.categories && x?.categories?.length > 0 && x
+            )
+            ?.map((x: any) => x?.id)?.length === selectedIds?.length
+        ) {
+          return SVGS.Checked;
+        }
+      }
+    }
+    return SVGS.DefaultCheck;
+  };
+
   const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
-        ? selectedIds?.length === data?.length
-          ? SVGS.Checked
-          : SVGS.Neutral
-        : SVGS.DefaultCheck,
+    checkboxIcon: getCheckBoxIcon(),
+    // selectedIds?.length > 0
+    //   ? selectedIds?.length === data?.length
+    //     ? SVGS.Checked
+    //     : SVGS.Neutral
+    //   : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (editOrder) {
         const temp = data
@@ -945,12 +969,29 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const tempRow = data?.filter(
           (x: ProductVariants) => !x?.productInOrder && x?.id
         );
+
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
         } else {
           setSelectedIds(temp);
           setSelectedRows(tempRow);
+        }
+      } else if (
+        categoryEdit &&
+        categoryActionType &&
+        categoryActionType === 'remove'
+      ) {
+        const temp = data
+          ?.filter(
+            (x: ProductVariants) =>
+              x?.categories && x?.categories?.length > 0 && x
+          )
+          ?.map((x: any) => x?.id);
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(temp);
         }
       } else {
         const temp = data

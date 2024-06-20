@@ -63,6 +63,7 @@ import {
   headDivisionConfig,
   listCfaConfig,
   bulkCfaUploadConfig,
+  bulkLedgerUploadConfig,
   bulkImportsConfig,
   bulkDivisionUploadConfig,
   bulkHeadDivisionUploadConfig,
@@ -102,8 +103,8 @@ interface TableConfig {
 }
 
 interface ToggleMultipleColumns {
-  toggleColumn:ColumnKey;
-  isVisible: boolean,
+  toggleColumn: ColumnKey;
+  isVisible: boolean;
 }
 
 export const initialTableConfigState: TableConfig = {
@@ -180,6 +181,7 @@ export const initialTableConfigState: TableConfig = {
     headDivisions: headDivisionConfig,
     listCfaConfig: listCfaConfig,
     bulkCfaUpload: bulkCfaUploadConfig,
+    bulkLedgerUpload: bulkLedgerUploadConfig,
     bulkUploadImportsConfig: bulkImportsConfig,
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
@@ -263,8 +265,11 @@ export const tableConfigSlice = createSlice({
   },
 });
 
-export const { updateColumnToggleState, updateMultipleColumnsState,resetTableConfig } =
-  tableConfigSlice.actions;
+export const {
+  updateColumnToggleState,
+  updateMultipleColumnsState,
+  resetTableConfig,
+} = tableConfigSlice.actions;
 
 export const getTableConfigState = (rootState: RootState): TableConfig =>
   rootState[TABLE_CONFIG_FEATURE_KEY];

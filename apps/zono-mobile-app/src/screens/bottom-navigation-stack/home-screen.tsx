@@ -10,7 +10,6 @@ import {
   Pressable,
   Linking,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
   EmitterKeys,
@@ -23,7 +22,6 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
   TopHeader,
@@ -39,7 +37,6 @@ import {
 import {
   EntityType,
   dispatch,
-  getBottomTabBarHeight,
   getCampaigns,
   getDefaultCategory,
   getSelectedAssignedCustomer,
@@ -56,7 +53,6 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
-import { camelCase, startCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -65,20 +61,12 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
-  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
-
-  const bottomInsets = React.useMemo(
-    () => bottomTabBarHeight,
-    [bottomTabBarHeight]
-  );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
+
   const handlePressCheckinModal = React.useCallback(() => {
     checkinBottomSheetModalRef.current?.present();
   }, []);
@@ -138,11 +126,13 @@ export const HomeScreen: React.FC<
 
   const navigateToProducts = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
     });
   };
   const navigateToSchemes = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
       params: {
         id: 1,
@@ -152,6 +142,7 @@ export const HomeScreen: React.FC<
 
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
@@ -165,16 +156,22 @@ export const HomeScreen: React.FC<
     });
   };
   const navigateToCart = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
   };
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: { orderId, poFileId, importSource, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {

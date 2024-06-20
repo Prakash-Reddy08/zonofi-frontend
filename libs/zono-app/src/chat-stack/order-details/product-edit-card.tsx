@@ -1,0 +1,343 @@
+import { ComOrderDataLine, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import React from 'react';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import {
+  HeaderWithSub,
+  ThreeVerticalSectionsCard,
+} from '../../bottom-navigation-stack';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { AddToOrder } from './add-to-order';
+import { SVGS } from '../../assets';
+import { getCalculatedAmount } from '@zonofi/common';
+import { Tag } from '../../common';
+
+interface Props {
+  data: ComOrderDataLine;
+  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete: (item: ComOrderDataLine) => void;
+  isEditable: boolean;
+  onRemap: (orderLine: ComOrderDataLine) => void;
+  onOpenDiscountModal: (line: ComOrderDataLine) => void;
+}
+
+export const ProductEditCard: React.FC<Props> = ({
+  data,
+  onSave,
+  onDelete,
+  isEditable,
+  onRemap,
+  onOpenDiscountModal,
+}) => {
+  const [price, setPrice] = React.useState(data.price.toString());
+  const [isEdit, setIsEdit] = React.useState(false);
+  const loggedInUser = useGetLoggedInUserType();
+  //for price and discount
+  const isEditingAllowed =
+    isEditable &&
+    !['sales', 'distributor'].includes(loggedInUser) &&
+    Boolean(data.productVariantId);
+
+  const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
+
+  const onChangePrice = (price: string) => {
+    setPrice(price);
+  };
+
+  const onUpdatePrice = () => {
+    onSave(
+      {
+        ...data,
+        newPrice: Number(price),
+      },
+      true
+    );
+    setIsEdit(false);
+  };
+
+  const onFocus = () => {
+    setIsEdit(true);
+  };
+
+  React.useEffect(() => {
+    setPrice(String(data.newPrice));
+  }, [data]);
+
+  return (
+    <View
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mH12,
+        globalStyles.pV4,
+        globalStyles.pH12,
+        globalStyles.mV4,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <ThreeVerticalSectionsCard
+        border={true}
+        isShowDefaultContainerStyle={false}
+        firstSection={
+          <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
+            <View style={[globalStyles.flexColumn]}>
+              {!isEmpty(data.promotionNames) && (
+                <Tag
+                  containerStyle={[
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.gap2,
+                  ]}
+                  variant="small"
+                  iconLeft={<SVGS.PromotionPurple />}
+                  backgroundColor={colors['lightTheme'].classicPurple}
+                  text={data.promotionNames?.[0]}
+                  textColor={colors['lightTheme'].lightPurple}
+                />
+              )}
+              <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      color: data.productVariantId
+                        ? colors['lightTheme'].primaryTextBlack
+                        : colors['lightTheme'].danger,
+                    },
+                  ]}
+                >
+                  {data.productVariantId
+                    ? startCase(camelCase(data.title))
+                    : 'Unmapped'}
+                </Text>
+                {!data.productVariantId && isEditable && (
+                  <TouchableOpacity
+                    style={globalStyles.mT4}
+                    onPress={() => {
+                      onRemap(data);
+                    }}
+                  >
+                    <SVGS.Replace />
+                  </TouchableOpacity>
+                )}
+              </View>
+              {Boolean(data.uploadedProductName) && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
+                </Text>
+              )}
+              {data.productVariantId && data?.lineDiscount?.discount && (
+                <DiscountDetails
+                  data={data}
+                  isEdit={isEditingAllowed}
+                  onRemoveDiscount={() => {
+                    onSave({
+                      ...data,
+                      discount: 0,
+                      // @ts-ignore
+                      discountType: data?.lineDiscount?.discountType,
+                    });
+                  }}
+                />
+              )}
+            </View>
+            {isEditable && (
+              <TouchableOpacity
+                onPress={() => {
+                  onDelete(data);
+                }}
+              >
+                <Icon
+                  name="close"
+                  type="antdesign"
+                  size={24}
+                  color={colors['lightTheme'].textPrimaryGrey}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
+        }
+        secondSection={
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT4,
+              globalStyles.gap8,
+            ]}
+          >
+            <HeaderWithSub
+              containerStyle={[
+                globalStyles.flex1,
+                globalStyles.alignSelfFlexStart,
+                globalStyles.gap4,
+              ]}
+              header={Strings.TOTAL_AMNT.slice(0, -2)}
+              sub={`₹${data.total}`}
+            />
+            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.PTR}
+              </Text>
+              {isEditingAllowed ? (
+                <TextInput
+                  style={[
+                    globalStyles.flex1,
+                    globalStyles.borderWidth1,
+                    globalStyles.borderRd8,
+                    globalStyles.pR2,
+                    globalStyles.pH8,
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      paddingVertical: 0,
+                      borderColor: colors['lightTheme'].textSecondary,
+                      color: colors['lightTheme'].textPrimary,
+                    },
+                  ]}
+                  value={`₹${isEdit ? price : data.newPrice}`}
+                  onChangeText={(text) => {
+                    if (!isNaN(Number(text.slice(1))))
+                      onChangePrice(text.slice(1));
+                  }}
+                  keyboardType="numeric"
+                  textAlign="left"
+                  onBlur={onUpdatePrice}
+                  onFocus={onFocus}
+                />
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {`₹${data.newPrice || '0'}`}
+                </Text>
+              )}
+            </View>
+            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.QTY}
+              </Text>
+              {isEditable && data.productVariantId ? (
+                <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {data.quantity || '0'}
+                </Text>
+              )}
+            </View>
+          </View>
+        }
+        thirdSection={
+          isEditingAllowed &&
+          !isDiscountApplied && (
+            <View style={globalStyles.alignSelfFlexEnd}>
+              <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    globalStyles.lineHeight24,
+                    globalStyles.textUnderline,
+                    {
+                      color: colors['lightTheme'].brandiesBlue,
+                    },
+                  ]}
+                >
+                  {Strings.ADD_DISCOUNT}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )
+        }
+      />
+    </View>
+  );
+};
+
+interface DiscountDetailsProps {
+  data: ComOrderDataLine;
+  isEdit: boolean;
+  onRemoveDiscount: () => void;
+}
+
+const DiscountDetails: React.FC<DiscountDetailsProps> = ({
+  data,
+  isEdit,
+  onRemoveDiscount,
+}) => {
+  const isPercentDiscount = data.lineDiscount.discountType === 'percent';
+  return (
+    <View style={[globalStyles.flexRow]}>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].limeGreen },
+        ]}
+      >
+        <Text>{`${!isPercentDiscount ? '₹' : ''} ${
+          Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
+        }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+        {isPercentDiscount && (
+          <Text>
+            <Text style={{ color: colors['lightTheme'].textSecondary }}>
+              {' worth '}
+            </Text>
+            <Text>
+              {getCalculatedAmount(
+                String(
+                  ((data.price * data.newQty) / 100) *
+                    Number(data.lineDiscount.discount)
+                )
+              )}
+            </Text>
+          </Text>
+        )}
+      </Text>
+      {isEdit && (
+        <TouchableOpacity
+          onPress={onRemoveDiscount}
+          style={[
+            globalStyles.borderRd2,
+            globalStyles.mH2,
+            globalStyles.pH2,
+            globalStyles.borderWidth1,
+            {
+              borderColor: colors['lightTheme'].textSecondaryGRey,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              {
+                color: colors['lightTheme'].danger,
+              },
+            ]}
+          >
+            {Strings.REMOVE}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};

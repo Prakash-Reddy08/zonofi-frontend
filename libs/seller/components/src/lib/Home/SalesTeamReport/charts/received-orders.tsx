@@ -16,7 +16,6 @@ import {
 import { getChartDateLabel } from './helpers';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChartLegend } from './chart-legend';
-import { getFormattedAmount } from '@zonofi/common';
 
 export const ReceivedOrdersChart: React.FC<{
   startDate: string;

@@ -81,8 +81,16 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         multiple
         value={value}
         disableCloseOnSelect
+        ListboxProps={{
+          style: { maxHeight: '10rem' },
+        }}
         limitTags={4}
         options={options}
+        sx={{
+          '& fieldset': {
+            border: 'none',
+          },
+        }}
         style={{ width: '350px' }}
         clearIcon={null}
         onChange={(event, newValue) => {
@@ -136,6 +144,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 maxHeight: '176px',
                 alignItems: 'flex-start',
                 border: '1px solid #B3B9C4',
+                overflow: 'auto',
                 borderRadius: '6px',
               },
             }}

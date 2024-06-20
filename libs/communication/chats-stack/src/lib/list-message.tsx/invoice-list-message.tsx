@@ -7,11 +7,13 @@ import { getFormattedAmount } from '@zonofi/common';
 interface InvoiceListMessageProps {
   data: InvoiceListMessageItem[];
   isOwn?: boolean;
+  onItemClick?: (id: string) => void;
 }
 
 export const InvoiceListMessage: React.FC<InvoiceListMessageProps> = ({
   data,
   isOwn = false,
+  onItemClick,
 }) => {
   const dataKeys: DataKeys[] = [
     { keyName: 'docNumber', isTitle: true },
@@ -31,6 +33,7 @@ export const InvoiceListMessage: React.FC<InvoiceListMessageProps> = ({
       title={'🧾Invoices:'}
       data={data}
       dataKeys={dataKeys}
+      onItemClick={onItemClick}
     />
   );
 };

@@ -7,6 +7,7 @@ import {
   ChannelDetails,
   WhatsappTemplateData,
   ChannelTypeEnum,
+  ChannelThread,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -51,6 +52,13 @@ interface SelectedMessageData {
   timetoken: string;
 }
 
+export interface RecentThreadSearcList {
+  channelId: string;
+  firstDesc: string;
+  secondDesc?: string;
+  thirdDesc?: string;
+}
+
 export interface CommsState {
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
@@ -76,6 +84,8 @@ export interface CommsState {
   logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
+  commonThreads: ChannelThread[];
+  recentThreadSearchList: RecentThreadSearcList[];
 }
 
 export const initialCommsState: CommsState = {
@@ -129,12 +139,20 @@ export const initialCommsState: CommsState = {
   logInTracked: false,
   isSessionStarted: false,
   zoai: {},
+  commonThreads: [],
+  recentThreadSearchList: [],
 };
 
 export const commsSlice = createSlice({
   name: COMMUNICATION_FEATURE_KEY,
   initialState: initialCommsState,
   reducers: {
+    addRecentThreadSearchList(
+      state,
+      action: PayloadAction<RecentThreadSearcList[]>
+    ) {
+      state.recentThreadSearchList = action.payload;
+    },
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
       state.viewOrderDrawer = {
@@ -376,6 +394,9 @@ export const commsSlice = createSlice({
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.logInTracked = action.payload;
     },
+    allCommonTheads(state, action: PayloadAction<ChannelThread[]>) {
+      state.commonThreads = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -444,6 +465,7 @@ export const commsSlice = createSlice({
 });
 
 export const {
+  addRecentThreadSearchList,
   updateCurrentChannel,
   upsertChannel,
   updateFolders,
@@ -466,6 +488,7 @@ export const {
   updateLogInTracked,
   updateIsSessionStarted,
   removeThread,
+  allCommonTheads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -474,6 +497,11 @@ export const getCommsSliceState = (rootState: RootState): CommsState =>
 export const getCurrentChannelId = createSelector(
   getCommsSliceState,
   (state) => state.currentChannelId
+);
+
+export const getAllRecentThreadSearchList = createSelector(
+  getCommsSliceState,
+  (state) => state.recentThreadSearchList
 );
 
 export const getAllChannels = createSelector(
@@ -600,4 +628,9 @@ export const getIsSessionStarted = createSelector(
 export const getZoeyChannel = createSelector(
   getCommsSliceState,
   (state) => Object.keys(state.zoai)?.[0]
+);
+
+export const getCommonThreads = createSelector(
+  getCommsSliceState,
+  (state) => state.commonThreads
 );

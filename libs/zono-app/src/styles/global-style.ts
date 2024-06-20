@@ -239,6 +239,9 @@ export const globalStyles = StyleSheet.create({
   mB12: {
     marginBottom: 12,
   },
+  mB14: {
+    marginBottom: 14,
+  },
   mB15: {
     marginBottom: 15,
   },
@@ -349,6 +352,9 @@ export const globalStyles = StyleSheet.create({
   mV16: {
     marginVertical: 16,
   },
+  mV18: {
+    marginVertical: 18,
+  },
   mV14: {
     marginVertical: 14,
   },
@@ -448,6 +454,9 @@ export const globalStyles = StyleSheet.create({
   p2: {
     padding: 2,
   },
+  p3: {
+    padding: 3,
+  },
   p4: {
     padding: 4,
   },
@@ -499,6 +508,9 @@ export const globalStyles = StyleSheet.create({
   pL8: {
     paddingLeft: 8,
   },
+  pR2: {
+    paddingRight: 2,
+  },
   pR4: {
     paddingRight: 4,
   },
@@ -534,6 +546,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT7: {
     paddingTop: 7,
+  },
+  pV0: {
+    paddingVertical: 0,
   },
   pV1: {
     paddingVertical: 1,
@@ -813,6 +828,9 @@ export const globalStyles = StyleSheet.create({
   borderWidth1: {
     borderWidth: 1,
   },
+  borderWidth2: {
+    borderWidth: 2,
+  },
   borderRd0: {
     borderRadius: 0,
   },
@@ -863,6 +881,10 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd32: {
     borderRadius: 32,
+  },
+  borderRdLeft8:{
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   borderRdTop16: {
     borderTopLeftRadius: 16,
@@ -1307,6 +1329,14 @@ export const globalStyles = StyleSheet.create({
   },
   width2: {
     width: 2,
+  },
+  WH21: {
+    width: 21,
+    height: 21,
+  },
+  WH23: {
+    width: 23,
+    height: 23,
   },
   height25: {
     height: 25,

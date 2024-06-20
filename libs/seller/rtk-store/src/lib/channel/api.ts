@@ -24,6 +24,8 @@ import {
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
   CheckWhatsAppSyncStatusResponse,
+  CommonThreadsRequest,
+  CommonThreadsResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
@@ -72,20 +74,20 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.members && request?.members.length > 0) {
-            dispatch(
-              showToast({
-                message:
-                  request?.members[0]?.role === 'admin'
-                    ? `${request?.employeeName} is admin now.`
-                    : `${request?.employeeName} is removed as admin.`,
-                type: ErrorVariants.SUCCESS,
-                canDisplay: true,
-                responseStatus: 'Success',
-              })
-            );
-          }
         });
+        if (request?.members && request?.members.length > 0) {
+          dispatch(
+            showToast({
+              message:
+                request?.members[0]?.role === 'admin'
+                  ? `${request?.employeeName} is admin now.`
+                  : `${request?.employeeName} is removed as admin.`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
       },
     }),
     removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
@@ -488,6 +490,19 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
+
+    getCommonThreads: builder.query<
+      CommonThreadsResponse,
+      CommonThreadsRequest
+    >({
+      query(payload) {
+        return {
+          url: `hub/communication-v2/api/threads/commonThreads`,
+          method: 'GET',
+          params: { ...payload, random: Math.random() },
+        };
+      },
+    }),
   }),
 });
 
@@ -515,4 +530,5 @@ export const {
   useLazyPreviewWhatsAppSyncQuery,
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
+  useLazyGetCommonThreadsQuery,
 } = communicationApi;

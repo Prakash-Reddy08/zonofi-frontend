@@ -13,15 +13,18 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
+  getPriceListFormData,
+  useLazyValidatePriceListQuery,
+  getEditPriceListDetails,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { Radio } from '@mui/material';
+import moment from 'moment';
 
 interface FormDetails {
   name: string;
   code: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
 }
 interface Option {
   name: string;
@@ -30,7 +33,11 @@ interface Option {
 
 const MaxInputName = 40;
 
-export const PriceListForm = () => {
+interface PriceListFormProps {
+  isCodeExist?: (val: boolean) => void;
+}
+
+export const PriceListForm = (props: PriceListFormProps) => {
   const initialState: FormDetails = useMemo(() => {
     return { name: '', code: '', startDate: '', endDate: '' };
   }, []);
@@ -48,11 +55,48 @@ export const PriceListForm = () => {
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
 
+  //Code Validation
+  const [validateCode, setValidateCode] = useState({
+    err: false,
+    msg: '',
+  });
+
   // API for CFA
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const formDetails = useAppSelector(getPriceListFormData);
+  const [validatePriceListReq, validatePriceListRes] =
+    useLazyValidatePriceListQuery();
+
+  const editPriceListData = useAppSelector(getEditPriceListDetails);
+  const { priceList } = editPriceListData;
+
+  useEffect(() => {
+    if (!priceList && formDetails.code !== '') {
+      validatePriceListReq({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        priceListCode: parseInt(formDetails.code),
+      });
+    }
+  }, [formDetails.code, selectedPrincipal.sellerId, validatePriceListReq]);
+
+  useEffect(() => {
+    if (validatePriceListRes.isError) {
+      const res = validatePriceListRes.error as any;
+      setValidateCode({
+        err: res.data.status === 'Failed',
+        msg: res.data.message,
+      });
+    } else if (validatePriceListRes.isSuccess) {
+      setValidateCode({
+        err: false,
+        msg: '',
+      });
+    }
+  }, [validatePriceListRes]);
 
   // onChange method for inputs
   const onInputChange = (
@@ -76,6 +120,24 @@ export const PriceListForm = () => {
   useEffect(() => {
     cfaRequest({ workspaceId: selectedPrincipal?.sellerId });
     customerRequest({ workspaceId: selectedPrincipal?.sellerId });
+
+    if (priceList) {
+      setDetails({
+        code: priceList.code,
+        name: priceList.name,
+      });
+      const getCfaArr = Array.isArray(priceList.cfa)
+        ? priceList.cfa.map((item) => ({ id: item.id, name: item.cfaName }))
+        : [];
+      const getCustomerArr = Array.isArray(priceList.customers)
+        ? priceList.customers.map((item) => ({
+            id: item.id,
+            name: item.customerName,
+          }))
+        : [];
+      setCfaValue(getCfaArr);
+      setCustomerValue(getCustomerArr);
+    }
   }, []);
 
   // Api call for the customer based on the CFA id
@@ -133,13 +195,13 @@ export const PriceListForm = () => {
     );
   }
 
-  const cfaId = cfaValue.map((item: Option) => item.id) || [];
-
   useEffect(() => {
     dispatch(
       addCfaCustomerId({
-        cfaIds: cfaId,
+        cfaIds: cfaValue.map((item: Option) => item.id) || [],
         customerIds: customerValue.map((item) => item.id) || [],
+        cfaName: cfaValue.map((item: Option) => item.name),
+        customerName: customerValue.map((item: Option) => item.name),
       })
     );
   }, [cfaValue, customerValue]);
@@ -151,11 +213,15 @@ export const PriceListForm = () => {
         code: details.code,
         criteria: CriteriaEnum.CFA,
         type: 'manual',
-        startDate: details.startDate,
-        endDate: details.endDate,
+        startDate:
+          details.endDate && !details.startDate
+            ? moment().format('DD-MM-YYYY')
+            : details.startDate || '-',
+        endDate: details.endDate || '',
+        codeErr: validateCode.err,
       })
     );
-  }, [details]);
+  }, [details, validateCode.err]);
 
   const onDateChange = (name: string, val: string) => {
     setDetails((prevState) => {
@@ -196,20 +262,24 @@ export const PriceListForm = () => {
               onInputChange(e);
             }}
             endAdornment={endAdornment()}
+            inputFieldProps={{ disabled: priceList.name ? true : false }}
           />
           <InputText
             label={'Code'}
             value={details?.code}
             required={true}
             name={'code'}
+            error={validateCode.err}
+            inputFieldProps={{
+              disabled: priceList.code ? true : false,
+            }}
             onChange={(e) => onInputChange(e)}
-            helperText="This is auto generated code, you can modify it."
+            helperText={validateCode.err ? validateCode.msg : ''}
             textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
               style: {
                 ...theme.fontConfig.regular,
                 fontSize: '12px',
-                color: '#626F86',
                 lineHeight: '12px',
                 margin: '0px',
                 marginTop: '4px',

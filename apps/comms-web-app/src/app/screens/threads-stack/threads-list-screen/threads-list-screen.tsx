@@ -1,10 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import {
-  ChatActionType,
-  MultiToast,
-  MultiToastType,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MultiToast, MultiToastType, ThemeContext } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -15,6 +10,8 @@ import {
   updateActionToastDataVisibility,
   getChatActionDrawer,
   updateCurrentChannel,
+  ChatActionType,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
@@ -27,13 +24,21 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const location = useLocation();
 
-  console.log('location: ', location);
-
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const openChannelDetails = () => {
-    setDetailsDrawerState(true);
+  const setDetailsDrawer = (val: boolean) => {
+    setDetailsDrawerState(val);
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.DETAILS,
+        suggestions: [],
+        entityId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
@@ -67,10 +72,10 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <Conversation openDetailsDrawer={openChannelDetails} />
+        <Conversation setDetailsDrawer={setDetailsDrawer} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
-      
+
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
@@ -78,7 +83,7 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      {detailsDrawerState && (
+      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}
 
