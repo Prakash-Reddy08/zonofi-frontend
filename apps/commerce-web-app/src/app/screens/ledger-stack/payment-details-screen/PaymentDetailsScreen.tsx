@@ -86,7 +86,7 @@ export const PaymentDetailsScreen: React.FC = () => {
         id: y?.invoice?.divisionId,
       }))
 
-      if (divisionData?.length > 0) {
+      if (divisionData?.length > 1) {
         divisionData?.unshift({ id: 'all', name: 'All Divisions' });
       }
       setDivisions(divisionData)

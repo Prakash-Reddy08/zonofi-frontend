@@ -675,7 +675,7 @@ export const LedgerScreen: React.FC = () => {
           name: x?.divisionName,
         })) ?? [];
 
-      if (data?.length > 0) {
+      if (data?.length > 1) {
         data?.unshift({ id: 'all', name: 'All Divisions' });
       }
       setDivisions(data);
