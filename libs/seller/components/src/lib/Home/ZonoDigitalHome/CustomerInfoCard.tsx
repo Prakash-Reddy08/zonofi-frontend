@@ -45,7 +45,7 @@ export const CustomerInfoCard: React.FC = () => {
   if (moment().isSame(moment(lastLoginTime), 'day')) {
     formattedDatetime = 'Today, ' + moment(lastLoginTime).format('hh:mm A');
   } else {
-    formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
+    formattedDatetime = moment(lastLoginTime).format('DD MMM YYYY, hh:mm A');
   }
   return (
     <View

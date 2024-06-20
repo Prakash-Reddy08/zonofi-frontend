@@ -5,7 +5,7 @@ export const cfaOrderDetailsUploadConfig: Record<
   ColumnConfig
 > = {
   sequence: {
-    name: 'sequence',
+    name: 'Sequence',
     sortField: 'sequence', 
     alignment: 'flex-end',
     field: 'checkboxNavigate',

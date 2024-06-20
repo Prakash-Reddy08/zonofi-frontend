@@ -11,7 +11,14 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchKey,
+  updateSearchActive,
+  updateSearchActiveScreen,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './cart-filters.css';
 
@@ -37,11 +44,18 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
 
   const onCancel = () => {
     setText('');
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchActiveScreen(''));
   };
+
+  useEffect(() => {
+    onCancel();
+  }, []);
 
   React.useEffect(() => {
     getSearch && getSearch(text ?? '');
-  }, [text]);
+  }, [text, getSearchText]);
 
   return (
     <View style={{ position: 'relative' }}>

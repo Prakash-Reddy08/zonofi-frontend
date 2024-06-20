@@ -318,9 +318,10 @@ export const LedgerScreen: React.FC = () => {
         if (sortDirection === 'DESC') {
           sortedData.reverse();
         }
+        setFilteredLedgerData(sortedData);
       }
     }
-    setFilteredLedgerData(sortedData);
+
   }, [
     sortBy,
     sortDirection,
