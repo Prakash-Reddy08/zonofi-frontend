@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
+  Location,
   Product,
   getWorkspaceId,
   isOpenDrawerProps,
@@ -12,7 +13,7 @@ import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
 
 interface Slab {
-  cfas: any[];
+  cfas: Location[];
   startDate: string;
   endDate: string;
   minOrderQty: string;
@@ -118,7 +119,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     );
   };
 
-  console.log('schemeDetails: ', schemeDetails);
+  console.log('schemeDetails: ', schemeDetails?.slabs?.[0]);
 
   return (
     <div>
@@ -174,6 +175,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             <SchemeAddDrawerSlabs
               onChange={onChange}
               schemeDetails={schemeDetails}
+              onBack={() => setActiveView('details')}
             />
           )}
         </div>
