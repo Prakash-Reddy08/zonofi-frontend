@@ -1,4 +1,7 @@
-import { ComOrderDataLine, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -15,12 +18,15 @@ import { getCalculatedAmount } from '@zonofi/common';
 import { Tag } from '../../common';
 
 interface Props {
+  // data
   data: ComOrderDataLine;
-  onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
-  onDelete: (item: ComOrderDataLine) => void;
   isEditable: boolean;
-  onRemap: (orderLine: ComOrderDataLine) => void;
-  onOpenDiscountModal: (line: ComOrderDataLine) => void;
+
+  //actions
+  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete?: (item: ComOrderDataLine) => void;
+  onRemap?: (orderLine: ComOrderDataLine) => void;
+  onOpenDiscountModal?: (line: ComOrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({

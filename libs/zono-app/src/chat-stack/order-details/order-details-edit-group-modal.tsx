@@ -5,33 +5,36 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ListInputItemOptions,
-  ProductVariants
+  OrderInvoice,
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import { StatusHistoryModal } from '../../order-stack';
+import {
+  InvoiceDownloadModal,
+  OrderDetailsSearchModal,
+  StatusHistoryModal,
+} from '../../order-stack';
 import { ReorderModal } from '../../order-stack/reorder-modal';
 import { RNSmartFilter } from '../../smart-filter';
 import {
   AddProductToOrderModalType,
   DiscountType,
   OrderDetailsEditModalGroupRefObject,
-  OrderDiscountLevel
+  OrderDiscountLevel,
 } from '../../types';
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
 
 interface OrderDetailsEditModalGroupProps {
-  // variant: 'order' | 'po';
-  // data: LineData[] | POLines[];
-  // renderSearchItem: (item: LineData | POLines, index?: number) => JSX.Element;
+  //order download related props
+  variant: 'order' | 'po';
   status?: string;
-  // id: string;
-  // invoices: OrderInvoice[];
-  // orderNumber: string;
-  // orderFileName: string;
+  downloadId: string;
+  invoices: OrderInvoice[];
+  orderNumber: string;
+  orderFileName: string;
 
-  //
   modalType: AddProductToOrderModalType;
-  editLines: ComOrderDataLine[];
+  orderLines: ComOrderDataLine[];
   onSave: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
@@ -53,15 +56,15 @@ export const OrderDetailsEditModalGroup = forwardRef(
     ref: Ref<OrderDetailsEditModalGroupRefObject>
   ) => {
     const {
-      // variant,
-       status,
-      // id,
-      // invoices,
-      // orderNumber,
-      // orderFileName,
+      variant,
+      status,
+      downloadId,
+      invoices,
+      orderNumber,
+      orderFileName,
 
       modalType,
-      editLines,
+      orderLines,
       onSave,
       onDelete,
       onAddNewProduct,
@@ -85,7 +88,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
     const showReorderHistory = () => reorderRef?.current?.present();
-    const showAddProductModal = () => addProductToOrderModalRef?.current?.present();
+    const showAddProductModal = () =>
+      addProductToOrderModalRef?.current?.present();
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
 
     React.useImperativeHandle(ref, () => ({
@@ -100,29 +104,24 @@ export const OrderDetailsEditModalGroup = forwardRef(
 
     return (
       <React.Fragment>
-        {/* <InvoiceDownloadModal
+        <InvoiceDownloadModal
           ref={downloadRef}
           invoices={invoices}
           orderNo={orderNumber}
           summaryFileName={orderFileName}
           variant={variant}
-          selectedId={id}
-        /> */}
+          selectedId={downloadId}
+        />
         <StatusHistoryModal
           bottomSheetModalRef={statusHistoryRef}
           status={status}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
-        {/* <OrderDetailsSearchModal
-          ref={searchRef}
-          data={data}
-          variant={variant}
-          renderSearchItem={renderSearchItem}
-        /> */}
+        <OrderDetailsSearchModal ref={searchRef} data={orderLines} />
         <AddProductToOrderModal
           type={modalType}
           ref={addProductToOrderModalRef}
-          orderLines={editLines}
+          orderLines={orderLines}
           onAddNewProduct={onAddNewProduct}
           onDelete={onDelete}
           onSave={onSave}
