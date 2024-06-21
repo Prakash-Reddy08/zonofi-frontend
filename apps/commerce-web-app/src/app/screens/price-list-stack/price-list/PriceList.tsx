@@ -78,7 +78,7 @@ export const PriceList: React.FC = () => {
 
   useEffect(() => {
     if (conigDetailsResponse.isSuccess) {
-      setConfigName(conigDetailsResponse.data.config.pricingStrategy);
+      setConfigName(conigDetailsResponse?.data?.config?.pricingStrategy);
     }
   }, [conigDetailsResponse]);
 
