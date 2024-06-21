@@ -11,6 +11,9 @@ export const bulkLedgerUploadConfig: Record<BulkLedgerCoulmnkey, ColumnConfig> =
     transactionType: {
       name: 'Transaction Type',
     },
+    transactionDate: {
+      name: 'Transaction Date',
+    },
     docNumber: {
       name: 'Doc Number',
     },
