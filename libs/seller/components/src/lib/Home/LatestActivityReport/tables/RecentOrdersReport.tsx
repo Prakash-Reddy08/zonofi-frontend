@@ -1,4 +1,10 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  OrderStatus,
+  ThemeContext,
+  getOrderStatusText,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -7,6 +13,7 @@ import '../LatestActivityReport.scss';
 
 import {
   ColumnConfig,
+  OrderStatusEnum,
   RecentOrdersReportResponse,
   getWorkspaceId,
   useAppSelector,
@@ -46,7 +53,8 @@ export const RecentOrdersReport: React.FC = () => {
 
   const getRowCellDataMap = (data: RecentOrdersReportResponse[]) => {
     return data?.map((item) => {
-      const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
+      const isSubmitted =
+        item?.status === OrderStatusEnum.SUBMITTED ? '#B1C4ED' : '#B1D7A4';
 
       return {
         orderId: (
@@ -67,11 +75,12 @@ export const RecentOrdersReport: React.FC = () => {
             style={{
               background: isSubmitted,
               padding: '8px',
-              color: 'black',
               borderRadius: '4px',
+              color: '#fff',
             }}
           >
-            {item?.status}
+            {/* {item?.status} */}
+            {getOrderStatusText(item?.status, theme)}
           </span>
         ),
       };

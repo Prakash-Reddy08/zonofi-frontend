@@ -26,6 +26,8 @@ import {
   RecentPaymentsReportRequest,
   RecentInvoicesReportResponse,
   RecentPaymentsReportResponse,
+  ZoAiReportRequest,
+  ZoAiReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -188,7 +190,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    zoaiReport: builder.mutation<any, any>({
+    zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
       query(args) {
         return {
           url: '/hub/reports/api/v2/zoai-reports',
@@ -250,4 +252,5 @@ export const {
   useLazyRecentOrdersReportQuery,
   useLazyRecentInvoiceReportQuery,
   useLazyRecentPaymentReportQuery,
+  useZoaiReportMutation,
 } = reportsApi;
