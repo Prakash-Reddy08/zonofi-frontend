@@ -1,5 +1,31 @@
 import { ProductVariants } from '../products';
 
+export interface CreateSchemeDiscountRequest {
+  workspaceId: string;
+  name: string;
+  enabled: boolean;
+  startsAt: string;
+  endsAt: string;
+  skus: string[];
+  stateCodes: any[];
+  customerCodes: any[];
+  promotionCode: string;
+  cfaDivisionCodes: CreateSchemeDiscountCfaDivisionCode[];
+  slabs: CreateSchemeDiscountSlab[];
+}
+
+export interface CreateSchemeDiscountCfaDivisionCode {
+  cfaCode: string;
+  divisionCode: string;
+}
+
+export interface CreateSchemeDiscountSlab {
+  minimumQty: number;
+  maximumQty: number;
+  discountPercentage: number;
+  entity: string;
+}
+
 export interface CreateBuyXGetYRequest {
   workspaceId: string;
   name: string;
@@ -138,17 +164,6 @@ export interface Schemes {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
-}
-
-export interface CreateProductPercentageDiscount {
-  promotionCode: string | null;
-  name: string;
-  enabled: boolean;
-  startsAt: string;
-  endsAt: string;
-  minimumQty: string;
-  discountPercentage: number;
-  skus: string[];
 }
 
 export interface CreateSchemeInputs {
