@@ -446,6 +446,7 @@ export const HomeScreen: React.FC<
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+            navigation={navigation}
           />
           <CheckInModal
             type={CheckinModalType.HOME_SCREEN}

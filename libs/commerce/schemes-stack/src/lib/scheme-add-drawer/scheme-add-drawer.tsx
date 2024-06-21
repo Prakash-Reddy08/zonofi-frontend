@@ -89,11 +89,25 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: '',
-        endsAt: '',
-        promotionCode: '',
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
+        promotionCode: schemeDetails?.code,
         cfaDivisionCodes: [],
         slabs: [],
+      });
+    } else {
+      createSchemeDiscount({
+        workspaceId: workspaceId,
+        name: schemeDetails?.name,
+        enabled: true,
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
+        promotionCode: schemeDetails?.code,
+        cfaDivisionCodes: [],
+        customerCodes: [],
+        skus: [],
+        slabs: [],
+        stateCodes: [],
       });
     }
   };

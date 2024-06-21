@@ -106,7 +106,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           },
         ]}
       >
-        {startCase(camelCase(subHeaderText))}
+        {subHeaderText}
       </Text>
     ) : (
       subHeaderText

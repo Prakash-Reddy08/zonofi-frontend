@@ -322,7 +322,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           chartType === 'top'
                             ? tableChips[index].backGroundColor
                             : tableBottomChips[index].backGroundColor,
-                        flex: 0.28,
+                        flex: 0.3,
                       },
                     ]}
                   >
