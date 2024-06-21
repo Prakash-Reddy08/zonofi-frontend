@@ -160,14 +160,7 @@ export interface ProductsByQuantitySoldResponse {
   minimumprice: string;
   quantity: string;
 }
-export interface LatestActivityReports {
-  orderId: number;
-  orderDate: string;
-  Qty: number;
-  value: number;
-  customer: string;
-  status: string;
-}
+
 export interface ReceivedOrdersReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
