@@ -72,7 +72,6 @@ export const CompanyHome: React.FC = () => {
             <span
               className="company-home-report-title"
               style={{ ...theme.fontConfig.bold }}
-              // style={{ ...theme.fontConfig.bold,fontSize:19 }}
             >
               Latest Activity
             </span>

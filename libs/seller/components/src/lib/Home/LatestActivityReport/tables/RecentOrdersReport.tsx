@@ -1,9 +1,9 @@
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
-import "../LatestActivityReport.scss"
+import '../LatestActivityReport.scss';
 
 import {
   ColumnConfig,
@@ -13,7 +13,6 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Icon } from '@mui/material';
 
 export const RecentOrdersReport: React.FC = () => {
   const navigate = useNavigate();
@@ -44,10 +43,7 @@ export const RecentOrdersReport: React.FC = () => {
       isComponent: true,
     },
   };
-  const handleNavigation = () => {
-   
-    navigate('/admin/orders');
-  };
+
   const getRowCellDataMap = (data: RecentOrdersReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
@@ -55,9 +51,9 @@ export const RecentOrdersReport: React.FC = () => {
       return {
         orderId: (
           <button
-            onClick={handleNavigation}
+            onClick={() => navigate('/admin/orders')}
             type="button"
-            className='recent-id'
+            className="recent-id"
           >
             {item?.orderid}
           </button>
@@ -104,7 +100,7 @@ export const RecentOrdersReport: React.FC = () => {
       ) : fetchRecentOrdersResponse?.isError ||
         fetchRecentOrdersResponse?.data?.length === 0 ? (
         <span
-          className="recent-latest-customers-no-data-table"
+          className="recent-latest-no-data-table"
           style={{ ...theme.fontConfig.regular }}
         >
           No data found

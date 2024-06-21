@@ -1,12 +1,9 @@
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { useLazyRecentPaymentReportQuery } from '@zonofi/seller-rtk-store';
-import "../LatestActivityReport.scss"
-
-
+import '../LatestActivityReport.scss';
 import {
   ColumnConfig,
   getWorkspaceId,
@@ -19,18 +16,15 @@ export const RecentPaymentsReport: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
-  useLazyRecentPaymentReportQuery();
-  console.log(fetchRecentPaytmentsResponse,"return the fetchRecent")
+    useLazyRecentPaymentReportQuery();
+
   const columnConfig: Record<any, ColumnConfig> = {
-    InvoiceId: {
-      name: 'Invoice ID',
+    paymentId: {
+      name: 'Payment ID',
       isComponent: true,
     },
-    Date: {
+    date: {
       name: 'Date',
-    },
-    qty: {
-      name: 'QTY',
     },
     value: {
       name: 'Value',
@@ -43,26 +37,22 @@ export const RecentPaymentsReport: React.FC = () => {
       isComponent: true,
     },
   };
-  const handleNavigation = () => {
-   
-    navigate('/admin/orders');
-  };
+
   const getRowCellDataMap = (data: any) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 
       return {
-        InvoiceId: (
+        paymentId: (
           <button
-            onClick={handleNavigation}
+            onClick={() => navigate('/admin/payments')}
             type="button"
-            className='recent-id'
+            className="recent-id"
           >
             {item?.paymentid}
           </button>
         ),
-        Date: item?.paymentdate,
-        qty: item?.qty,
+        date: item?.paymentdate,
         value: item?.totalvalue,
         customer: item?.customername,
         status: (
@@ -81,9 +71,8 @@ export const RecentPaymentsReport: React.FC = () => {
     });
   };
   const columns = useReactTableCell(columnConfig);
- 
+
   useEffect(() => {
-   
     fetchPaymentsOrders({
       sellerWorkspaceId: workspaceId,
     });
@@ -94,7 +83,7 @@ export const RecentPaymentsReport: React.FC = () => {
       title="Recent Payments"
       headerBtnText="Go to Payments Page"
       onClickTitleBtn={() => {
-        navigate("/admin/payments")
+        navigate('/admin/payments');
       }}
     >
       {fetchRecentPaytmentsResponse?.isLoading ? (
@@ -104,7 +93,7 @@ export const RecentPaymentsReport: React.FC = () => {
       ) : fetchRecentPaytmentsResponse?.isError ||
         fetchRecentPaytmentsResponse?.data?.length === 0 ? (
         <span
-          className="recent-latest-customers-no-data-table"
+          className="recent-latest-no-data-table"
           style={{ ...theme.fontConfig.regular }}
         >
           No data found
