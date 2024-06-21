@@ -1,6 +1,7 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
+  CfaDivisionCode,
   Location,
   Product,
   getWorkspaceId,
@@ -84,6 +85,19 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onSubmit = () => {
+    let cfaDivisionCodes: CfaDivisionCode[] = [];
+    schemeDetails?.cfas?.forEach((cfa) => {
+      const temp = cfa?.divisionData?.map((division) => {
+        return {
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: division?.code,
+        };
+      });
+      cfaDivisionCodes?.push(...temp);
+    });
+
+    console.log('cfaDivisionCodes: ', cfaDivisionCodes);
+
     if (schemeDetails?.type === 'freeProduct') {
       createSchemeFreeProduct({
         workspaceId: workspaceId,
@@ -92,8 +106,17 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         startsAt: schemeDetails?.startDate,
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
-        cfaDivisionCodes: [],
-        slabs: [],
+        cfaDivisionCodes: cfaDivisionCodes,
+        slabs: schemeDetails?.slabs?.map((slab) => {
+          return {
+            qtyXFrom: slab?.minOrderQty,
+            qtyXTo: slab?.maxOrderQty,
+            qtyY: slab?.freeQty,
+            type: 'inclusive',
+            SkusX: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
+            SkusY: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
+          };
+        }),
       });
     } else {
       createSchemeDiscount({
@@ -103,10 +126,17 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         startsAt: schemeDetails?.startDate,
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
-        cfaDivisionCodes: [],
+        cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: [],
-        skus: [],
-        slabs: [],
+        skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
+        slabs: schemeDetails?.slabs?.map((slab) => {
+          return {
+            minimumQty: Number(slab?.minOrderQty),
+            maximumQty: Number(slab?.maxOrderQty),
+            discountPercentage: Number(slab?.discount),
+            entity: 'product',
+          };
+        }),
         stateCodes: [],
       });
     }
@@ -155,7 +185,25 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     );
   };
 
-  console.log('schemeDetails: ', schemeDetails?.slabs?.[0]);
+  useEffect(() => {
+    if (createSchemeFreeProductResponse?.isSuccess) {
+      console.log(
+        'createSchemeFreeProductResponse: ',
+        createSchemeFreeProductResponse
+      );
+    }
+  }, [createSchemeFreeProductResponse]);
+
+  useEffect(() => {
+    if (createSchemeDiscountResponse?.isSuccess) {
+      console.log(
+        'createSchemeDiscountResponse: ',
+        createSchemeDiscountResponse
+      );
+    }
+  }, [createSchemeDiscountResponse]);
+
+  console.log('schemeDetails: ', schemeDetails);
 
   return (
     <div>
@@ -165,7 +213,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         anchor="right"
         className="scheme-add-drawer"
         PaperProps={{
-          sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+          sx: { width: '50%', overflowX: 'hidden', zIndex: 999999 },
         }}
       >
         <div
