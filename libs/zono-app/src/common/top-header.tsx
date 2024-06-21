@@ -13,12 +13,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
-import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
 import { camelCase, startCase } from 'lodash';
 import { titleTruncate } from '../helpers';
 
@@ -107,7 +106,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           },
         ]}
       >
-        {startCase(camelCase(subHeaderText))}
+        {subHeaderText}
       </Text>
     ) : (
       subHeaderText
@@ -197,18 +196,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.WhatsAppIcon />
             </TouchableOpacity>
           )}
-          {showAddIcon && (
-            <TouchableOpacity
-              onPress={() => onAddIconClick && onAddIconClick?.()}
-            >
-              <SVGS.PlusIconBlack />
-            </TouchableOpacity>
-          )}
           {showSearch && (
             <TouchableOpacity
               onPress={() => onSearchClick && onSearchClick?.()}
             >
               <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {showAddIcon && (
+            <TouchableOpacity
+              onPress={() => onAddIconClick && onAddIconClick?.()}
+            >
+              <SVGS.PlusIconBlack />
             </TouchableOpacity>
           )}
           {showCalender && (

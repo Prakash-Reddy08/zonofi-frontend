@@ -15,6 +15,7 @@ import {
   TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
 import {
+  addEditPriceListDetails,
   dispatch,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -90,11 +91,16 @@ export const EditPriceList = () => {
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
       console.log(editPriceListRes.data);
-      const allCfalNames = editPriceListRes?.data?.priceList[0].cfa.map(
-        (item) => item.cfaName
-      );
-      const allCustomerNames =
-        editPriceListRes?.data?.priceList[0].customers.map((item) => item.name);
+      const getCfaArr = Array.isArray(editPriceListRes?.data?.priceList[0].cfa)
+        ? editPriceListRes?.data?.priceList[0].cfa
+        : [];
+      const getCustomerArr = Array.isArray(
+        editPriceListRes?.data?.priceList[0].customers
+      )
+        ? editPriceListRes?.data?.priceList[0].customers
+        : [];
+      const allCfalNames = getCfaArr.map((item) => item.cfaName);
+      const allCustomerNames = getCustomerArr.map((item) => item.name);
       setDetails({
         name: editPriceListRes?.data?.priceList[0].name,
         code: editPriceListRes?.data?.priceList[0].code,
@@ -120,6 +126,13 @@ export const EditPriceList = () => {
         });
 
       setTableData(data);
+
+      dispatch(
+        addEditPriceListDetails({
+          priceList: editPriceListRes?.data?.priceList[0],
+          getPriceListProducts: editPriceListRes?.data?.getPriceListProducts,
+        })
+      );
     }
   }, [editPriceListRes]);
 
@@ -162,6 +175,7 @@ export const EditPriceList = () => {
         );
       }
     }
+    tempData = tempData.map((item,index)=>({...item, sNo:index+1}))
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 

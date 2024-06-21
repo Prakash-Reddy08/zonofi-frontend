@@ -42,6 +42,7 @@ import {
   updateSearchKeyList,
   updateSearchKey,
   updateSearchActiveScreen,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -69,11 +70,6 @@ import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
-
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 interface TostMsg {
   toast: boolean;
@@ -414,50 +410,31 @@ export const ProductsScreen: React.FC = () => {
             onClose={() => setPopup(false)}
             icon={
               <View
-                style={[
-                  styles.buttonStyle,
-                  {
-                    width: 148,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  },
-                ]}
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
               >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
                 <Text
                   style={{
-                    color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    marginBottom: 3,
-                    fontSize: 16,
-                    marginRight: 3,
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
                   }}
                 >
-                  Add Products
-                </Text>
-                <View style={{ marginTop: 2.5 }}>
+                  + Add Products&nbsp;
                   <CustomSvg
                     svg={SVGS.SmallDropdown}
                     colors={{
                       fill: '#2C9AD9',
                     }}
                   />
-                </View>
+                </Text>
               </View>
             }
             iconStyles={{
@@ -475,7 +452,7 @@ export const ProductsScreen: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom center']}
             content={
               <View
                 style={{

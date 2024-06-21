@@ -547,6 +547,9 @@ export const globalStyles = StyleSheet.create({
   pT7: {
     paddingTop: 7,
   },
+  pV0: {
+    paddingVertical: 0,
+  },
   pV1: {
     paddingVertical: 1,
   },
@@ -878,6 +881,10 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd32: {
     borderRadius: 32,
+  },
+  borderRdLeft8:{
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   borderRdTop16: {
     borderTopLeftRadius: 16,

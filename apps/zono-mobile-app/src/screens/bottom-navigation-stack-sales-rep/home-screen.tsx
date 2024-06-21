@@ -2,6 +2,7 @@ import { ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
+  AsyncStorageKeys,
   CustomersByOrderValueCard,
   DateRange,
   FeedsModal,
@@ -13,6 +14,7 @@ import {
   colors,
   getFormattedName,
   globalStyles,
+  storeDataInAsyncStorage,
   useMemberInvite,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
@@ -47,15 +49,28 @@ export const SalesRepHomeScreen: React.FC<
   const firmNameWithLabel = `Sales Rep · ${getFormattedName(
     workspace?.spaceName || ''
   )}`;
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(channelMemberInviteUrl?.channelId)
+        ? channelMemberInviteUrl?.channelId
+        : '',
+      userData?.inviteId,
+      workspaceId,
+      sellerWorkspaceId,
+      true,
+      ''
+    );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
-  const workspaceId = useAppSelector(getWorkspace).id;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
 
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
@@ -78,9 +93,6 @@ export const SalesRepHomeScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
-
-  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -105,16 +117,10 @@ export const SalesRepHomeScreen: React.FC<
     }
   }, [userData]);
 
-  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
-    useMemberInvite(
-      memberInviteWecomeRef,
-      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
-      userData?.inviteId,
-      workspaceId,
-      sellerWorkspaceId,
-      true,
-      ''
-    );
+  useEffect(() => {
+    // hide intro screen
+    storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+  }, []);
 
   return (
     <View
@@ -177,6 +183,7 @@ export const SalesRepHomeScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+        navigation={navigation}
       />
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}

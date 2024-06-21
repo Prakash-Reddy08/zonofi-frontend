@@ -2,7 +2,7 @@ import { ProductVariants } from '../products/model';
 
 export type PriceListResponse = PriceListItem;
 export interface PriceListItem {
-  Pricing: Pricing[];
+  pricing: Pricing[];
   startRecord: number;
   endRecord: number;
   totalRecords: number;
@@ -17,8 +17,9 @@ export interface Pricing {
   status: string;
   priceListId: number;
   noOfProducts: number;
-  filterBy: FilterBy;
-  cfa: Cfa[];
+  filterBy?: string[];
+  isModfied?: boolean;
+  cfas: Cfa[];
   customers: Customer[];
 }
 export interface FilterBy {
@@ -29,11 +30,13 @@ export interface FilterBy {
 interface Cfa {
   id: string;
   cfaName: string;
+  cfaCount?: number
 }
 
 interface Customer {
   id: string;
-  name?: string;
+  customerName: string;
+  customerCount:number;
 }
 
 export interface PriceListRequest {
@@ -141,7 +144,7 @@ export interface GetPriceListItemsRequest {
   priceListId: string;
 }
 export interface GetPriceListItemsRsponse {
-  priceList: Pricing[];
+  priceList: Pricing;
   getPriceListProducts: GetPriceListProduct[];
 }
 
@@ -158,3 +161,23 @@ export interface GetPriceListProduct {
 }
 
 export interface ProductAsset {}
+
+export interface ValidatePriceListReq {
+  sellerWorkspaceId: string;
+  priceListCode: number;
+}
+
+export interface ValidatePriceListRes {
+  statusCode: number;
+  message: string;
+  status: string;
+  rollbackTransaction: boolean;
+  timestamp: string;
+}
+
+ export interface UpdatePriceListReq {
+  sellerWorkspaceId: string;
+  priceListId: string
+  isDeactivate?: boolean
+  isDelete?: boolean
+}

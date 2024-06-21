@@ -6,7 +6,9 @@ export const HomeCard: React.FC<{
   children: ReactNode | ReactElement;
   title: string;
   bgColor?: string;
-}> = ({ children, title, bgColor }) => {
+  headerBtnText?: string;
+  onClickTitleBtn?: () => any;
+}> = ({ children, title, bgColor, headerBtnText, onClickTitleBtn }) => {
   const { theme } = useContext(ThemeContext);
 
   return (
@@ -21,6 +23,11 @@ export const HomeCard: React.FC<{
         >
           {title}
         </span>
+        {headerBtnText && (
+          <button className="home-card-btn" onClick={onClickTitleBtn}>
+            {headerBtnText}
+          </button>
+        )}
       </div>
       {children}
     </div>

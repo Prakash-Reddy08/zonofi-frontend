@@ -64,7 +64,6 @@ export const HomeScreen: React.FC<
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
-;
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -163,11 +162,16 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: { orderId, poFileId, importSource, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {
@@ -436,6 +440,7 @@ export const HomeScreen: React.FC<
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+            navigation={navigation}
           />
           <CheckInModal
             type={CheckinModalType.HOME_SCREEN}

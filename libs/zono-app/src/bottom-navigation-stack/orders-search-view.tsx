@@ -15,7 +15,12 @@ import moment from 'moment';
 import { ZONOAPPROUTES } from '../constants';
 
 interface OrdersSearchViewProps {
-  navigateToOrderDetails: (id: number) => void;
+  navigateToOrderDetails: (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => void;
   parentScreenType?: string;
 }
 
