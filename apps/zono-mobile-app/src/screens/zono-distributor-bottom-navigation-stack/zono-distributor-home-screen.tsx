@@ -274,6 +274,7 @@ export const ZonoDistributorHomeScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+        navigation={navigation}
       />
       <MemberInviteModal
         ref={memberInviteWecomeRef}

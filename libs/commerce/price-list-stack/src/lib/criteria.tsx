@@ -36,7 +36,7 @@ export const Criteria = (props: CriteriaProps) => {
           </span>
           <div
             style={{
-              height: '8rem',
+              maxHeight: '8rem',
               overflow: 'auto',
               display: 'grid',
               gridTemplateColumns: 'repeat(3,1fr)',

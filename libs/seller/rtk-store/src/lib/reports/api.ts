@@ -20,6 +20,12 @@ import {
   ReceivedOrdersReportResponse,
   SalesLeaderboardRequest,
   SalesLeaderBoardResponse,
+  RecentOrdersReportRequest,
+  RecentOrdersReportResponse,
+  RecentInvoicesReportRequest,
+  RecentPaymentsReportRequest,
+  RecentInvoicesReportResponse,
+  RecentPaymentsReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -191,6 +197,39 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    recentOrdersReport: builder.query<
+      RecentOrdersReportResponse[],
+      RecentOrdersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-orders?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentInvoiceReport: builder.query<
+      RecentInvoicesReportResponse[],
+      RecentInvoicesReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-invoices?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentPaymentReport: builder.query<
+      RecentPaymentsReportResponse[],
+      RecentPaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -208,4 +247,7 @@ export const {
   useBottomCustomersByOrderValueMutation,
   useTopProductsByQuantitySoldMutation,
   useBottomProductsByQuantitySoldMutation,
+  useLazyRecentOrdersReportQuery,
+  useLazyRecentInvoiceReportQuery,
+  useLazyRecentPaymentReportQuery,
 } = reportsApi;

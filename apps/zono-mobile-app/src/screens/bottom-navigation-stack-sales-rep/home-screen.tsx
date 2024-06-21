@@ -183,6 +183,7 @@ export const SalesRepHomeScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+        navigation={navigation}
       />
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}

@@ -349,13 +349,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               }
             />
           )}
+          loading={isFetching}
           renderOption={(props, option: OrderNumbers) => {
             const isSelected = invoiceDetails?.orderNumbers?.find(
               (order) => order?.orderId === option?.orderId
             );
-            if (isFetching) {
-              return <LoadingSpinner size={'small'} />;
-            }
             return (
               <li
                 key={props?.id}

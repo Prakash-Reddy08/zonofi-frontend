@@ -16,6 +16,7 @@ import {
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  isOpenDrawerProps,
   showToast,
   useAppSelector,
   useCreateCustomerMutation,
@@ -29,11 +30,6 @@ import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
-
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 interface CustomerAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
