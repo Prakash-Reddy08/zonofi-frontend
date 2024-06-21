@@ -2,7 +2,10 @@ import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
-import { useLazyRecentPaymentReportQuery } from '@zonofi/seller-rtk-store';
+import {
+  RecentPaymentsReportResponse,
+  useLazyRecentPaymentReportQuery,
+} from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 import {
   ColumnConfig,
@@ -38,7 +41,7 @@ export const RecentPaymentsReport: React.FC = () => {
     },
   };
 
-  const getRowCellDataMap = (data: any) => {
+  const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 

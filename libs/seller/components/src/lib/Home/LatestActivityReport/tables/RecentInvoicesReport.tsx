@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
-import { useLazyRecentInvoiceReportQuery } from '@zonofi/seller-rtk-store';
+import {
+  RecentInvoicesReportResponse,
+  useLazyRecentInvoiceReportQuery,
+} from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 
 import {
@@ -43,7 +46,7 @@ export const RecentInvoicesReport: React.FC = () => {
     },
   };
 
-  const getRowCellDataMap = (data: any) => {
+  const getRowCellDataMap = (data: RecentInvoicesReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
 

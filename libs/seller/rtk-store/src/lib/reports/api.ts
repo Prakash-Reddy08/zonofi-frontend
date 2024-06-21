@@ -22,6 +22,10 @@ import {
   SalesLeaderBoardResponse,
   RecentOrdersReportRequest,
   RecentOrdersReportResponse,
+  RecentInvoicesReportRequest,
+  RecentPaymentsReportRequest,
+  RecentInvoicesReportResponse,
+  RecentPaymentsReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -205,8 +209,8 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
     recentInvoiceReport: builder.query<
-      RecentOrdersReportResponse[],
-      RecentOrdersReportRequest
+      RecentInvoicesReportResponse[],
+      RecentInvoicesReportRequest
     >({
       query(arg) {
         return {
@@ -215,7 +219,10 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    recentPaymentReport: builder.query<any, RecentOrdersReportRequest>({
+    recentPaymentReport: builder.query<
+      RecentPaymentsReportResponse[],
+      RecentPaymentsReportRequest
+    >({
       query(arg) {
         return {
           url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
