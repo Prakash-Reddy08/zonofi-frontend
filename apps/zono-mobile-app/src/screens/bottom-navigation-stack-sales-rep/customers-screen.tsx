@@ -1,11 +1,14 @@
 import { DrawerActions } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  ListInputItemOptions,
+  getAppliedFilters,
   getUserData,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
   useLazyGetCustomerListQuery,
+  useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -15,6 +18,7 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  RNSmartFilter,
   SVGS,
   Strings,
   TopHeader,
@@ -47,6 +51,8 @@ export const CustomersScreen = ({ navigation, route }) => {
     useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
+  const [divisionFetch] = useLazyGetFilterDivisionsQuery();
+
   const [DATA, setDATA] = useState([]);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
@@ -55,27 +61,98 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
+
   const onCheckInModalPress = () =>
     checkinBottomSheetModalRef?.current?.present();
   const onSearchModalPress = () => searchModalRef?.current?.present();
+  const showFilter = () => filterModalRef.current?.present();
   const updateRefresh = (val: boolean) => setRefreshing(val);
   const [lastPageNo, setLastPageNo] = useState(null);
 
-  const fetchCustomersData = () => {
-    fetchCustomers({
+  const [loading, setLoading] = useState(false);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const fetchCustomersData = async () => {
+    setLoading(true);
+    const selectedDivisions =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      );
+
+    const statusCode =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.customerStatus
+      ]?.filter((x) => x.selected);
+
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+
+    let isActive: number;
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
+    const onBoardingStatus =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+
+    let onboardingStatus: string;
+    onBoardingStatus?.forEach((x) => {
+      if (x.value === 'Not Invited') {
+        onboardingStatus = 'N';
+      } else if (x.value === 'Invited') {
+        onboardingStatus = 'P';
+      } else if (x.value === 'Accepted') {
+        onboardingStatus = 'A';
+      }
+    });
+
+    let payload: any = {
       workspaceId: workspaceId,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
-    });
+    };
+
+    if (statusArray?.length > 0) {
+      payload = { ...payload, isActive };
+    }
+    if (selectedDivisions?.length > 0) {
+      payload = {
+        ...payload,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+    if (onboardingStatus) {
+      payload = { ...payload, onboardingStatus };
+    }
+    await fetchCustomers(payload);
+    setLoading(false);
   };
 
   const fetchAssignedCustomersData = () => {
     fetchAssignedCustomers({
       workspaceId: workspaceId,
       teamMemberId: inviteId,
+    });
+  };
+
+  const getCustomerDivisions = () => {
+    divisionFetch({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      dispatchFilter: true,
     });
   };
 
@@ -109,7 +186,13 @@ export const CustomersScreen = ({ navigation, route }) => {
       });
       setLastPageNo(currentPageNo);
     }
-  }, [fetchAssignedCustomersResponse, fetchCustomersResponse, config, pageNo]);
+  }, [
+    fetchAssignedCustomersResponse,
+    fetchCustomersResponse,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    config,
+    pageNo,
+  ]);
 
   useEffect(() => {
     if (refreshing) {
@@ -135,15 +218,27 @@ export const CustomersScreen = ({ navigation, route }) => {
   };
 
   useEffect(() => {
+    resetPageNo();
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  useEffect(() => {
     if (isSales) {
       fetchAssignedCustomersData();
-    } else if (isPrincipal) {
+    }
+    if (isPrincipal) {
       fetchCustomersData();
     }
-  }, [workspaceId, inviteId, pageNo]);
+  }, [
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    workspaceId,
+    inviteId,
+    pageNo,
+  ]);
 
+  useEffect(() => {
+    getCustomerDivisions();
+  }, []);
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
-
   return (
     <View
       style={[
@@ -162,6 +257,8 @@ export const CustomersScreen = ({ navigation, route }) => {
         }
         onSearchClick={onSearchModalPress}
         showSearch={true}
+        showFilter={isPrincipal ? true : false}
+        onFilterClick={showFilter}
       />
       <View
         style={[
@@ -187,7 +284,8 @@ export const CustomersScreen = ({ navigation, route }) => {
           {Strings.SElECT_CUSTOMER_TEXT}
         </Text>
         {fetchAssignedCustomersResponse.isLoading ||
-        fetchAssignedCustomersResponse.isFetching ? (
+        fetchAssignedCustomersResponse.isFetching ||
+        (pageNo === 1 && loading) ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ alignItems: 'center' }}
@@ -246,6 +344,14 @@ export const CustomersScreen = ({ navigation, route }) => {
       <CustomerSearchModal
         ref={searchModalRef}
         onCheckInModalPress={onCheckInModalPress}
+      />
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.customerStatus,
+          ListInputItemOptions.onboardingStatus,
+        ]}
       />
     </View>
   );

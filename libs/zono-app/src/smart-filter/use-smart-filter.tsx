@@ -157,6 +157,20 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.customerStatus]: [
+      {
+        id: 'Unlocked',
+        value: 'Unlocked',
+        selected: false,
+        eitherOr: true,
+      },
+      {
+        id: 'Locked',
+        value: 'Locked',
+        selected: false,
+        eitherOr: true,
+      },
+    ],
   };
 
   const initializeListInputItemOptions = (
