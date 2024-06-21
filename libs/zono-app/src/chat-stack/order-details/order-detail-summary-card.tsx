@@ -13,6 +13,7 @@ import {
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { ComOrderData } from '@zonofi/seller-rtk-store';
+import { titleTruncate } from '@zonofi/common';
 
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
