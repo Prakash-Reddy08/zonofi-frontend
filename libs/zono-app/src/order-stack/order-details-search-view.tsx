@@ -65,7 +65,11 @@ export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
               globalStyles.borderRd8,
             ]}
           >
-            <ProductEditCard data={item} isEditable={false} />
+            <ProductEditCard
+              data={item}
+              isEditable={false}
+              showLineDetail={false}
+            />
           </View>
         )}
       />

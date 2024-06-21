@@ -36,6 +36,7 @@ interface LedgerUpload {
   customerCode: string;
   customerFirmName: string;
   transactionType: string;
+  transactionDate: string;
   docNumber: string;
   transactionAmount?: number;
   narration: string;
@@ -197,6 +198,7 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
         transactionAmount: item?.transactionAmount
           ? getFormattedAmount(item?.transactionAmount)
           : 0,
+        transactionDate: item?.transactionDate ? item?.transactionDate : '',
         narration: item?.narration ? item?.narration : '',
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
@@ -207,16 +209,12 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
         clearingDocNumber: item?.clearingDocNumber
           ? item?.clearingDocNumber
           : '',
-        clearingDate: item?.clearingDate
-          ? moment(item?.clearingDate).format('YYYY-MM-DD')
-          : '',
+        clearingDate: item?.clearingDate ?? '',
         chequeReferenceNumber: item?.chequeReferenceNumber
           ? item?.chequeReferenceNumber
           : '',
         amountCleared: item?.amountCleared ? item?.amountCleared : '',
-        dueDate: item?.dueDate
-          ? moment(item?.dueDate).format('YYYY-MM-DD')
-          : '',
+        dueDate: item?.dueDate ?? '',
         rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
         actions: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
@@ -328,7 +326,7 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
         transactionAmount: item?.transactionAmount
           ? item?.transactionAmount
           : '',
-        transactionDate: '',
+        transactionDate: item?.transactionDate ? item?.transactionDate : '',
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
           : '',
@@ -341,9 +339,7 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
           ? item?.invoiceReferenceNumber
           : '',
         divisionCode: '',
-        clearingDate: item?.clearingDate
-          ? moment(item?.clearingDate).format('YYYY-MM-DD')
-          : '',
+        clearingDate: item?.clearingDate ?? '',
         chequeReferenceNumber: item?.chequeReferenceNumber
           ? item?.chequeReferenceNumber
           : '',
@@ -353,9 +349,7 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
             amountCleared: item?.amountCleared ? item?.amountCleared : '',
           },
         ],
-        dueDate: item?.dueDate
-          ? moment(item?.dueDate).format('YYYY-MM-DD')
-          : '',
+        dueDate: item?.dueDate ?? '',
         erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
         division: '',
       };

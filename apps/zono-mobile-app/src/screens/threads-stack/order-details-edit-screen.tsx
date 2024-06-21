@@ -83,6 +83,9 @@ export const OrderDetailsEditScreen: React.FC<
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
+  const showOrderLineDetailModal = () => {
+    orderDetailsEditModalGroupRef?.current?.showOrderLineDetailModal();
+  };
 
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -190,7 +193,10 @@ export const OrderDetailsEditScreen: React.FC<
     setOrderDiscountType(discountType);
     showDiscountModal();
   };
-
+  const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
+    setSelectedLine(line);
+    showOrderLineDetailModal();
+  };
   // actions
   const getOrder = React.useCallback(() => {
     if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
@@ -638,6 +644,7 @@ export const OrderDetailsEditScreen: React.FC<
               isEditable={allowEdit}
               onRemap={onOpenRemapProductModal}
               onOpenDiscountModal={onOpenDiscountModal}
+              onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
             />
           );
         }}

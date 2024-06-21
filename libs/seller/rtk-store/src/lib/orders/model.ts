@@ -1198,7 +1198,7 @@ export interface POLines {
   discountedUnitPrice?: string;
   discountedUnitPriceWithTax?: string;
   proratedUnitPrice?: string;
-  lineTa?: string;
+  lineTax?: string;
   cfaId?: string;
   cfa?: string;
   proratedLineTax?: string;
@@ -2093,6 +2093,8 @@ export interface ComOrderDataLine {
   discountType?: DiscountType;
   discount?: number;
   lineDiscount?: LineDiscount;
+  lineTax?: string;
+  linePrice?: string;
   
   selected?: boolean;
 }

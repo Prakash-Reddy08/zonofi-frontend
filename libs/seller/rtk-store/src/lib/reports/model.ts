@@ -232,3 +232,44 @@ interface TeamMember {
   position: number;
   name: string;
 }
+
+export interface RecentOrdersReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentInvoicesReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentPaymentsReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentOrdersReportResponse {
+  numproducts: string;
+  customername: string;
+  orderdate: string;
+  orderid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
+}
+
+export interface RecentInvoicesReportResponse {
+  qty: string;
+  customername: string;
+  invoicedate: string;
+  invoiceid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
+}
+
+export interface RecentPaymentsReportResponse {
+  customername: string;
+  paymentdate: string;
+  paymentid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
+}

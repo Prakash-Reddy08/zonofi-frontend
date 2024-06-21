@@ -105,65 +105,58 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
               </p>
             )}
             <div className="scheme-drawer-block">
-              <div
+              <TextField
+                variant="outlined"
+                inputProps={{
+                  style: { fontSize: 13 },
+                  maxLength: 50,
+                }}
+                InputLabelProps={{ style: { fontSize: 13 } }}
+                InputProps={{
+                  sx: { borderRadius: '10px' },
+                }}
+                label={'Min Order Qty'}
+                name={'minOrderQty'}
+                id={'minOrderQty'}
+                required={true}
+                onChange={(e) =>
+                  onUpdate(e?.target?.value, 'minOrderQty', index)
+                }
+                value={slab?.minOrderQty}
                 style={{
-                  display: 'flex',
                   flex: 1,
                   marginLeft: 5,
                   marginRight: 5,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
-              >
-                <TextField
-                  variant="outlined"
-                  inputProps={{
-                    style: { fontSize: 13 },
-                    maxLength: 50,
-                  }}
-                  InputLabelProps={{ style: { fontSize: 13 } }}
-                  InputProps={{
-                    sx: { borderRadius: '10px' },
-                  }}
-                  label={'Min Order Qty'}
-                  name={'minOrderQty'}
-                  id={'minOrderQty'}
-                  required={true}
-                  onChange={(e) =>
-                    onUpdate(e?.target?.value, 'minOrderQty', index)
-                  }
-                  value={slab?.minOrderQty}
-                  style={{
-                    flex: 1,
-                    marginRight: 5,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                  error={false}
-                />
-                <TextField
-                  variant="outlined"
-                  inputProps={{
-                    style: { fontSize: 13 },
-                    maxLength: 50,
-                  }}
-                  InputLabelProps={{ style: { fontSize: 13 } }}
-                  InputProps={{
-                    sx: { borderRadius: '10px' },
-                  }}
-                  label={'Max Order Qty'}
-                  name={'maxOrderQty'}
-                  id={'maxOrderQty'}
-                  required={true}
-                  onChange={(e) =>
-                    onUpdate(e?.target?.value, 'maxOrderQty', index)
-                  }
-                  value={slab?.maxOrderQty}
-                  style={{
-                    flex: 1,
-                    marginLeft: 5,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                  error={false}
-                />
-              </div>
+                error={false}
+              />
+              <TextField
+                variant="outlined"
+                inputProps={{
+                  style: { fontSize: 13 },
+                  maxLength: 50,
+                }}
+                InputLabelProps={{ style: { fontSize: 13 } }}
+                InputProps={{
+                  sx: { borderRadius: '10px' },
+                }}
+                label={'Max Order Qty'}
+                name={'maxOrderQty'}
+                id={'maxOrderQty'}
+                required={true}
+                onChange={(e) =>
+                  onUpdate(e?.target?.value, 'maxOrderQty', index)
+                }
+                value={slab?.maxOrderQty}
+                style={{
+                  flex: 1,
+                  marginLeft: 5,
+                  marginRight: 5,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+                error={false}
+              />
               {schemeDetails?.type === 'freeProduct' ? (
                 <TextField
                   variant="outlined"
@@ -217,7 +210,7 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
                   error={false}
                 />
               )}
-              <div className="scheme-drawer-remove-slab">
+              <div className="">
                 {index !== 0 && (
                   <span
                     className="scheme-drawer-remove-slab-btn"

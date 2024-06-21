@@ -248,6 +248,74 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
         </FormControl>
       </div>
       <div className="scheme-drawer-block">
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label={'Start Date'}
+            value={
+              schemeDetails?.startDate
+                ? dayjs(schemeDetails?.startDate, 'DD/MM/YYYY')
+                : null
+            }
+            format="DD/MM/YYYY"
+            onChange={(e: any) => {
+              onChange(e, 'startDate');
+            }}
+            sx={{
+              marginLeft: '5px',
+              marginRight: '5px',
+              fontSize: '13px',
+              flex: 1,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              '& .MuiFormLabel-root': {
+                fontSize: 13,
+              },
+              '& .MuiOutlinedInput-root': {
+                fontSize: 13,
+                borderRadius: '10px', // Set your desired border radius here
+              },
+            }}
+            slotProps={{
+              textField: {
+                required: false,
+              },
+            }}
+          />
+        </LocalizationProvider>
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label={'End Date'}
+            value={
+              schemeDetails?.endDate
+                ? dayjs(schemeDetails?.endDate, 'DD/MM/YYYY')
+                : null
+            }
+            format="DD/MM/YYYY"
+            onChange={(e: any) => {
+              onChange(e, 'endDate');
+            }}
+            sx={{
+              marginLeft: '5px',
+              marginRight: '5px',
+              fontSize: '13px',
+              flex: 1,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              '& .MuiFormLabel-root': {
+                fontSize: 13,
+              },
+              '& .MuiOutlinedInput-root': {
+                fontSize: 13,
+                borderRadius: '10px', // Set your desired border radius here
+              },
+            }}
+            slotProps={{
+              textField: {
+                required: false,
+              },
+            }}
+          />
+        </LocalizationProvider>
+      </div>
+      <div className="scheme-drawer-block">
         <Autocomplete
           id={'cfas'}
           disablePortal
@@ -263,7 +331,6 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
           clearIcon={null}
           onOpen={() => onOpenCfasDropdown()}
           onChange={(e, newVal, reason, details) => {
-            console.log(e, newVal, reason, details);
             onChange(newVal, 'cfas');
           }}
           style={{
@@ -342,76 +409,6 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
             );
           }}
         />
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'Start Date'}
-            value={
-              schemeDetails?.startDate
-                ? dayjs(schemeDetails?.startDate, 'DD/MM/YYYY')
-                : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              console.log(e);
-              onChange(e, 'startDate');
-            }}
-            sx={{
-              marginLeft: '5px',
-              marginRight: '5px',
-              fontSize: '13px',
-              flex: 1,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
-            }}
-            slotProps={{
-              textField: {
-                required: false,
-              },
-            }}
-          />
-        </LocalizationProvider>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'End Date'}
-            value={
-              schemeDetails?.endDate
-                ? dayjs(schemeDetails?.endDate, 'DD/MM/YYYY')
-                : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              console.log(e);
-              onChange(e, 'endDate');
-            }}
-            sx={{
-              marginLeft: '5px',
-              marginRight: '5px',
-              fontSize: '13px',
-              flex: 1,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
-            }}
-            slotProps={{
-              textField: {
-                required: false,
-              },
-            }}
-          />
-        </LocalizationProvider>
-      </div>
-      <div className="scheme-drawer-block">
         <Autocomplete
           id={'product'}
           disablePortal
@@ -426,7 +423,6 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
           clearIcon={null}
           onOpen={() => onOpenProductsDropdown()}
           onChange={(e, newVal, reason, details) => {
-            console.log(e, newVal, reason, details);
             onChange(newVal, 'product');
           }}
           style={{
