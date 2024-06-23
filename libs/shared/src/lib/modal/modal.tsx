@@ -3,7 +3,6 @@ import {
   Modal as NativeModal,
   StyleProp,
   StyleSheet,
-  TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
@@ -19,7 +18,7 @@ export interface ModalProps {
   onClickClose: () => void;
   modalContent?: JSX.Element;
   customModalStyle?: StyleProp<ViewStyle>;
-  customModalCloseButtonStyle?: StyleProp<TextStyle>;
+  customModalCloseButtonStyle?: any;
   type?: ModalType;
   customModalTypeStyles?: SxProps<Theme>;
 }

@@ -42,28 +42,29 @@ export const IconCard: React.FC<IconCardProps> = ({
   containerStyle,
   onPress,
 }) => {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={[styles.container, containerStyle]}
-    >
-      <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
-        <Text style={styles.badgeCounter}>{badgeCounter}</Text>
-      </View>
-      {icon ? (
-        <Icon
-          name={icon.iconName}
-          type={icon.iconType}
-          style={icon.iconStyle}
-          size={icon.iconSize ?? 25}
-          color={icon.iconColor}
-        />
-      ) : (
-        img
-      )}
-      <Text style={styles.text}>{text}</Text>
-    </TouchableOpacity>
-  );
+  return null
+  // return (
+  //   <TouchableOpacity
+  //     onPress={onPress}
+  //     style={[styles.container, containerStyle]}
+  //   >
+  //     <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
+  //       <Text style={styles.badgeCounter}>{badgeCounter}</Text>
+  //     </View>
+  //     {icon ? (
+  //       <Icon
+  //         name={icon.iconName}
+  //         type={icon.iconType}
+  //         style={icon.iconStyle}
+  //         size={icon.iconSize ?? 25}
+  //         color={icon.iconColor}
+  //       />
+  //     ) : (
+  //       img
+  //     )}
+  //     <Text style={styles.text}>{text}</Text>
+  //   </TouchableOpacity>
+  // );
 };
 
 const styles = StyleSheet.create({
