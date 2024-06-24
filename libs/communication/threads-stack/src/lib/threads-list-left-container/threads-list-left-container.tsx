@@ -49,6 +49,7 @@ export const ThreadsListLeftContainer: React.FC<{
 }> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     return () => {
@@ -88,9 +89,12 @@ export const ThreadsListLeftContainer: React.FC<{
         showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
       } `}
     >
-      <ThreadsSidePanelHeader />
+      <ThreadsSidePanelHeader
+        setSelectedIds={setSelectedIds}
+        selectedIds={selectedIds}
+      />
       <ThreadsTabNavigator />
-      <ThreadsSidePanelList />
+      <ThreadsSidePanelList selectedIds={selectedIds} />
       {/* <CreateThreadButton /> */}
     </div>
   );

@@ -8,6 +8,8 @@ import {
   CreateCustomerThreadResonse,
   CreateCustomerThreadRequest,
   CreateThread,
+  filterCustomerThreadResponse,
+  filterCustomerThreadRequest,
 } from './model';
 import {
   updateCurrentChannel,
@@ -115,6 +117,20 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    filterCustomerThread: builder.mutation<
+      filterCustomerThreadResponse[],
+      filterCustomerThreadRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, workspaceId, ...body } = arg;
+        return {
+          url: `hub/communication-v2/api/threads/list/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
     createThread: builder.mutation<Thread, CreateThread>({
       query(arg) {
         return {
@@ -159,4 +175,5 @@ export const {
   useUpdateThreadStateMutation,
   useCreateCustomerThreadMutation,
   useCreateThreadMutation,
+  useFilterCustomerThreadMutation,
 } = threadApi;

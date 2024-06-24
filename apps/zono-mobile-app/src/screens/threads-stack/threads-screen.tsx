@@ -155,6 +155,7 @@ export const ThreadsScreen: React.FC<
 
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
       const tag =
+      
         transactionTagFilter === 'order'
           ? thread.hasLatestOrder
           : transactionTagFilter === 'payment'

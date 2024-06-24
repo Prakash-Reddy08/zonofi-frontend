@@ -1,10 +1,12 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useRef, useState, useEffect } from 'react';
 import {
   TouchableOpacity,
   View,
   StyleSheet,
   Text,
   ScrollView,
+  Image,
+  TextInput,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { CustomSvg } from '../custom-svg/custom-svg';
@@ -13,42 +15,171 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import _ from 'lodash';
 import { colors } from '../colors/colors';
 import { Button } from '../button/button';
+import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
+import { Avatar } from '../avatar/avatar';
+import Icon from 'react-native-easy-icon';
 
-interface Option {
+export interface FilterOption {
   id: string;
   text: string;
   avatarName?: string;
   avatarUrl?: string;
   subText?: string;
 }
+interface SearchInput {
+  isSearchIncludes: boolean;
+  placeholderText?: string;
+}
+
+interface Tabs {
+  tabs: string[];
+  selectedTab: number;
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+}
 
 interface CustomFiltersProps {
   multiSelection: boolean;
-  options: Option[];
-  selectedIds: string[];
+  options: FilterOption[];
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
-  isSearchIncludes: boolean;
-  tabs: string[];
+  searchInput?: SearchInput;
+  textWithImage?: boolean;
+  tabs: Tabs;
 }
 
-export const customFilters: React.FC<CustomFiltersProps> = ({
+export const CustomFilters: React.FC<CustomFiltersProps> = ({
   multiSelection,
   options,
-  selectedIds,
   setSelectedIds,
-  isSearchIncludes,
+  searchInput,
+  textWithImage,
   tabs,
 }) => {
   const [searchText, setSearchText] = useState('');
-  const [selectedTabId, setSelectedTabId] = useState(0);
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
+  const [filteredData, setFilteredData] = useState<FilterOption[]>([]);
+  const [ids, setIds] = useState<string[]>([]);
 
   const theme = useContext(ThemeContext).theme;
   const ref = useRef() as any;
   const scrollViewRef = useRef() as any;
 
   const baseColor = theme.table.linearGradient.primary;
+
+  const inputRef = useRef<TextInput>(null);
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    inputRef?.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (searchText?.length > 1) {
+      const results = options?.filter((x) =>
+        x?.text
+          ?.toLowerCase()
+          ?.replace(' ', '')
+          ?.includes(searchText?.toLowerCase()?.replace(' ', ''))
+      );
+      setFilteredData(results);
+    } else {
+      setFilteredData(options);
+    }
+  }, [searchText]);
+
+  const handleKeyDown = (e: any) => {
+    if (e.code === 'Enter') {
+      console.log(e, 'event');
+      setSearchText(e?.target?.value);
+    }
+  };
+
+  const optionsData = filteredData?.length > 0 ? filteredData : options;
+
+  const renderListItem = (option: FilterOption) => {
+    const isOptionIncludes = ids?.some((x) => x === option.id);
+    return (
+      <View style={styles.listItem}>
+        <TouchableOpacity
+          onPress={() => {
+            if (multiSelection) {
+              if (isOptionIncludes) {
+                const newList = ids?.filter((y) => y !== option.id);
+                setIds(newList);
+              } else {
+                setIds([...ids, option.id]);
+              }
+            } else {
+              setIds([option.id]);
+            }
+          }}
+        >
+          {isOptionIncludes ? (
+            <Icon
+              type={!multiSelection ? 'fontisto' : 'material'}
+              name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
+              color={theme.status.success}
+              size={!multiSelection ? 16.5 : 20}
+              style={{
+                paddingRight: !multiSelection ? 4 : 2.4,
+                marginLeft: !multiSelection ? 0 : -2,
+              }}
+            />
+          ) : (
+            <Icon
+              type={!multiSelection ? 'fontisto' : 'entypo'}
+              name={!multiSelection ? 'radio-btn-passive' : 'circle'}
+              color={'#8590A2'}
+              size={!multiSelection ? 16.5 : 16.5}
+              style={{ paddingRight: 4 }}
+            />
+          )}
+        </TouchableOpacity>
+        {textWithImage ? (
+          <View style={styles.flexRow}>
+            <View style={{ marginHorizontal: 4 }}>
+              <Avatar
+                title={option.avatarName ?? ''}
+                cfa={true}
+                profileUrl={option.avatarUrl ?? ''}
+                size={28}
+              />
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                  marginRight: 4,
+                }}
+              >
+                {option?.text ?? '-'}
+              </Text>
+              <Text
+                style={{
+                  color: '#8590A2',
+                  fontSize: 12,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                {option?.subText ?? ''}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <Text
+            style={{
+              fontSize: 14,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
+            }}
+          >
+            {option?.text ?? '-'}
+          </Text>
+        )}
+      </View>
+    );
+  };
 
   return (
     <TouchableOpacity activeOpacity={1}>
@@ -127,8 +258,10 @@ export const customFilters: React.FC<CustomFiltersProps> = ({
               FILTERS
             </Text>
             <TouchableOpacity
-              disabled={false}
+              disabled={ids?.length === 0}
               onPress={() => {
+                setIds([]);
+                setSelectedIds([]);
                 ref?.current?.close();
               }}
             >
@@ -137,7 +270,7 @@ export const customFilters: React.FC<CustomFiltersProps> = ({
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   color:
-                    selectedIds?.length > 0
+                    ids?.length > 0
                       ? theme.filter.tick
                       : theme.addToCart.backGround,
                 }}
@@ -146,29 +279,58 @@ export const customFilters: React.FC<CustomFiltersProps> = ({
               </Text>
             </TouchableOpacity>
           </View>
+          <NewSwitchTabs
+            tabs={tabs.tabs}
+            selectedTab={tabs.selectedTab}
+            setSelectedTab={tabs.setSelectedTab}
+          />
+          {searchInput?.isSearchIncludes && (
+            <View style={[styles.searchContainer]}>
+              <View style={[styles.inputBox]}>
+                <Image
+                  source={{ uri: SHARED_SVGS.SearchNew }}
+                  style={{ width: 32, height: 32 }}
+                />
+                <TextInput
+                  style={{
+                    width: '90%',
+                    color: theme.text.primary,
+                    ...theme.fontConfig.semiBold,
+                  }}
+                  value={searchText}
+                  onKeyPress={handleKeyDown}
+                  onChangeText={setSearchText}
+                  ref={inputRef}
+                  placeholder={searchInput.placeholderText}
+                  placeholderTextColor={'rgba(0,0,0,0.5)'}
+                />
+              </View>
+            </View>
+          )}
+
           <ScrollView
             ref={scrollViewRef}
             showsVerticalScrollIndicator={true}
-            style={{
-              height: 'auto',
-              maxHeight: 450,
-              paddingTop: 10,
-              flexDirection: 'column',
-            }}
+            style={styles.lstItemContainer}
           >
-            
+            {optionsData?.map((option) => renderListItem(option))}
           </ScrollView>
           <View
             style={{
               paddingHorizontal: 8,
-              paddingTop: 15,
+              paddingTop: 5,
               justifyContent: 'center',
             }}
           >
             <Button
               variant="gradient"
-              gradientColors={Object.values(theme.gradientButton)}
+              gradientColors={
+                ids?.length > 0
+                  ? Object.values(theme.gradientButton)
+                  : ['#999', '#999']
+              }
               text={'Apply Filter'}
+              disabled={ids?.length === 0}
               style={styles.button}
               textStyle={[
                 styles.buttonText,
@@ -177,6 +339,7 @@ export const customFilters: React.FC<CustomFiltersProps> = ({
                 },
               ]}
               onPress={() => {
+                setSelectedIds(ids);
                 ref?.current?.close();
               }}
             />
@@ -192,46 +355,34 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
   },
-  lightText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-  },
-  lightTextGrey: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.manatee.color,
-  },
   container: {
     borderRadius: 6,
     borderWidth: 1,
-    minWidth: 304,
+    width: 336,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
     padding: 10,
+    height: 534,
     paddingBottom: 12,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   semiBoldText: {
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
   },
-  paymentIncludeText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.manatee.color,
-    fontWeight: '300',
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: '50%',
+    width: '100%',
     borderRadius: 4,
     borderWidth: 0.5,
-    padding: 10,
-    marginBottom: 10,
+    padding: 5,
+    paddingLeft: 2,
     flexDirection: 'row',
   },
   dropDownStyle: {
@@ -255,5 +406,35 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 14,
+  },
+  searchContainer: {
+    borderWidth: 1,
+    borderColor: '#5281B080',
+    flexDirection: 'row',
+    borderRadius: 6,
+    width: '100%',
+    maxHeight: 36,
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  listItem: {
+    width: '100%',
+    minHeight: 38,
+    marginBottom: 8,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  lstItemContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    height: 248,
+    marginBottom: 12,
+    overflow: 'hidden',
+    paddingTop: 10,
+    paddingLeft: 2,
   },
 });

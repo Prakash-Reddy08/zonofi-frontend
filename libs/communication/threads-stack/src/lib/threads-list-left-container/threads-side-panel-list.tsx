@@ -13,10 +13,17 @@ import {
   updateCurrentChannel,
   upsertChannel,
   useAppSelector,
+  useFilterCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { List } from '@mui/material';
 
-export const ThreadsSidePanelList: React.FC = () => {
+interface ThreadsSidePanelListProps {
+  selectedIds: string[];
+}
+
+export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
+  selectedIds,
+}) => {
   const pubnub = usePubNub();
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId = useAppSelector(
@@ -26,6 +33,9 @@ export const ThreadsSidePanelList: React.FC = () => {
     pubnub,
     sellerWorkspaceId || workspaceId
   );
+
+  const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
+    useFilterCustomerThreadMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
@@ -54,10 +64,21 @@ export const ThreadsSidePanelList: React.FC = () => {
         ),
     [allThreads, switchState, unReadMessagesCount]
   );
+  
+  console.log('threadData', threadData)
 
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
   }, [switchState]);
+
+  useEffect(() => {
+    fetchFilteredCustomerThread({
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      channelType: 'C',
+      teamMemberIds: selectedIds,
+    });
+  }, [selectedIds]);
 
   return (
     <List

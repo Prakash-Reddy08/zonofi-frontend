@@ -188,3 +188,15 @@ export interface CreateThread {
   sellerWorkspaceId: string;
   inviteIds: string[];
 }
+
+export interface filterCustomerThreadRequest {
+  channelType: string;
+  teamMemberIds: string[];
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface filterCustomerThreadResponse {
+  id: string;
+  channelName: string;
+}
