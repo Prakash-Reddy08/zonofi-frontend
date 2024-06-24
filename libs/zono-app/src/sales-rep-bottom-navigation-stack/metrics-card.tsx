@@ -46,7 +46,7 @@ export const MetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     });
 
     fetchOrdersPlaced({
-      teamMemberId: customerId,
+      teamMemberIds: [customerId],
       sellerWorkspaceId: workspaceId,
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),

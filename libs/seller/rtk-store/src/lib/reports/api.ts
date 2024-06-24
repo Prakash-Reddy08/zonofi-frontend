@@ -20,6 +20,14 @@ import {
   ReceivedOrdersReportResponse,
   SalesLeaderboardRequest,
   SalesLeaderBoardResponse,
+  RecentOrdersReportRequest,
+  RecentOrdersReportResponse,
+  RecentInvoicesReportRequest,
+  RecentPaymentsReportRequest,
+  RecentInvoicesReportResponse,
+  RecentPaymentsReportResponse,
+  ZoAiReportRequest,
+  ZoAiReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -182,12 +190,45 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    zoaiReport: builder.mutation<any, any>({
+    zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
       query(args) {
         return {
           url: '/hub/reports/api/v2/zoai-reports',
           method: 'POST',
           body: args,
+        };
+      },
+    }),
+    recentOrdersReport: builder.query<
+      RecentOrdersReportResponse[],
+      RecentOrdersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-orders?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentInvoiceReport: builder.query<
+      RecentInvoicesReportResponse[],
+      RecentInvoicesReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-invoices?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentPaymentReport: builder.query<
+      RecentPaymentsReportResponse[],
+      RecentPaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
         };
       },
     }),
@@ -208,4 +249,8 @@ export const {
   useBottomCustomersByOrderValueMutation,
   useTopProductsByQuantitySoldMutation,
   useBottomProductsByQuantitySoldMutation,
+  useLazyRecentOrdersReportQuery,
+  useLazyRecentInvoiceReportQuery,
+  useLazyRecentPaymentReportQuery,
+  useZoaiReportMutation,
 } = reportsApi;

@@ -3,6 +3,7 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
+  SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
 import {
   Button,
@@ -30,14 +31,17 @@ import {
   POLineData,
   getActiveManualPOOrderLines,
   getNavigateFunctions,
-  useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -71,7 +75,10 @@ export const SchemesScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [schemesData, setSchemesData] = useState([]);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const userType = useGetLoggedInUserType();
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -395,6 +402,10 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
+  const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
+    'promotion_write',
+  ]);
+
   const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
     : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
@@ -409,15 +420,33 @@ export const SchemesScreen: React.FC = () => {
     return (
       <CustomPopUp
         icon={
-          <>
-            Add Scheme&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: colors.steelBlue.color,
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
+              style={{
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
-            />
-          </>
+            >
+              + Add Scheme&nbsp;
+              <CustomSvg
+                svg={SVGS.DropDown}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+            </Text>
+          </View>
         }
         iconStyles={{
           padding: 10,
@@ -433,7 +462,7 @@ export const SchemesScreen: React.FC = () => {
         }}
         event="click"
         arrow={false}
-        position={['bottom left', 'bottom right']}
+        position={['bottom center']}
         content={
           <View
             style={{
@@ -445,31 +474,36 @@ export const SchemesScreen: React.FC = () => {
             }}
           >
             <Pressable
-              // onPress={() => setIsOpenAddScheme(true)}
-              style={{
-                flexDirection: 'row',
-                paddingHorizontal: 15,
-                paddingVertical: 10,
-              }}
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[
+                {
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                },
+              ]}
             >
-              <CustomSvg
-                svg={SVGS.AddCircle}
-                colors={{
-                  fill: colors.steelBlue.color,
-                }}
+              <Icon
+                type={'feather'}
+                name={'plus-circle'}
+                size={18}
+                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
               />
               <Text
-                style={{
-                  color: colors.steelBlue.color,
-                  fontSize: 16,
-                  marginLeft: 5,
-                  ...theme.fontConfig.bold,
-                }}
+                style={[
+                  {
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
               >
                 Add Scheme
               </Text>
             </Pressable>
-            <Pressable onPress={goToUploadScheme} style={[]}>
+            {/* <Pressable onPress={goToUploadScheme} style={[]}>
               <View
                 style={[
                   {
@@ -497,7 +531,7 @@ export const SchemesScreen: React.FC = () => {
                   Bulk Upload
                 </Text>
               </View>
-            </Pressable>
+            </Pressable> */}
           </View>
         }
       />
@@ -561,10 +595,9 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isZonoDigital && userType === 'principal'
-                ? []
-                : // ? [<CreateSchemeDropdown />]
-                  []
+              isZonoDigital && isUserPermittedToCreateSchemes
+                ? [<CreateSchemeDropdown />]
+                : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -651,6 +684,16 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+      />
+      <SchemeAddDrawer
+        // getProducts={getProducts}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        // productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        // productDetailsDivisionSummary={
+        //   productDetailsAPIResponse?.data?.divisionSummary[0]
+        // }
+        // productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
   );

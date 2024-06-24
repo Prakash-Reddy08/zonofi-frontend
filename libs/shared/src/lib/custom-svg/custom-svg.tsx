@@ -5,6 +5,7 @@ export interface CustomSVGProps {
   colors: { fill?: string; stroke?: string };
   height?: string | number;
   width?: string | number;
+  className?: string;
 }
 
 export const CustomSvg: React.FC<CustomSVGProps> = ({
@@ -12,6 +13,7 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
   colors,
   height,
   width,
+  className,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -35,6 +37,7 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
       );
       svgElements.forEach((element) => {
         if (colors?.fill) element.setAttribute('fill', colors?.fill);
+        if (colors?.stroke) element.setAttribute('stroke', colors?.stroke);
       });
     }
   }, [colors, width, height]);
@@ -42,5 +45,7 @@ export const CustomSvg: React.FC<CustomSVGProps> = ({
   if (!ZONOSVG) {
     return null;
   }
-  return <ZONOSVG ref={svgRef} width={width} height={height} />;
+  return (
+    <ZONOSVG ref={svgRef} width={width} height={height} className={className} />
+  );
 };

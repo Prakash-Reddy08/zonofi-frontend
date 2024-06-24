@@ -577,6 +577,7 @@ export const UploadedBulkFileView: React.FC = () => {
         cfaCodes: cfaCodes,
         customerFirmName: item?.customerFirmName ? item?.customerFirmName : '',
         transactionType: item?.transactionType ? item?.transactionType : '',
+        transactionDate: item?.transactionDate ? item?.transactionDate : '',
         docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
           ? item?.docNumberAmountClearedList?.[0]?.docNumber
           : '',

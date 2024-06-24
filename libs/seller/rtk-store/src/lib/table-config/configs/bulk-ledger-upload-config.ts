@@ -11,6 +11,9 @@ export const bulkLedgerUploadConfig: Record<BulkLedgerCoulmnkey, ColumnConfig> =
     transactionType: {
       name: 'Transaction Type',
     },
+    transactionDate: {
+      name: 'Transaction Date',
+    },
     docNumber: {
       name: 'Doc Number',
     },
@@ -42,7 +45,7 @@ export const bulkLedgerUploadConfig: Record<BulkLedgerCoulmnkey, ColumnConfig> =
       name: 'Due Date',
     },
     erpOrderNumber: {
-      name: 'RP Order Number',
+      name: 'ERP Order Number',
     },
     actions: {
       name: '',
