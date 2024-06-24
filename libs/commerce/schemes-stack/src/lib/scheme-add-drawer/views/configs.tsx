@@ -13,6 +13,100 @@ export const SchemeAddDrawerConfigs: React.FC<
   return (
     <div>
       <div></div>
+      {/* <Autocomplete
+          id={'cfas'}
+          disablePortal
+          multiple
+          options={
+            fetchCfasResponse?.isFetching
+              ? []
+              : fetchCfasResponse?.data?.cfas || []
+          }
+          value={schemeDetails?.cfas}
+          aria-required
+          clearOnEscape={false}
+          clearIcon={null}
+          onOpen={() => onOpenCfasDropdown()}
+          onChange={(e, newVal, reason, details) => {
+            onChange(newVal, 'cfas');
+          }}
+          style={{
+            flex: 1,
+            marginLeft: 5,
+            marginRight: 5,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+          getOptionLabel={(option: Location) => option?.supplierName}
+          getOptionDisabled={(options) =>
+            schemeDetails?.cfas?.length > 2 ? true : false
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="CFA's"
+              placeholder="Select"
+              inputProps={{
+                ...params.inputProps,
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{
+                ...params.InputLabelProps,
+                style: {
+                  fontSize: 13,
+                },
+              }}
+              InputProps={{
+                ...params.InputProps,
+                sx: { borderRadius: '10px' },
+              }}
+              onChange={(e) => onSearchCfas(e?.target?.value)}
+              required={true}
+            />
+          )}
+          loading={fetchCfasResponse?.isFetching}
+          renderOption={(props, option) => {
+            return (
+              <li
+                {...props}
+                key={props?.id}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  padding: 5,
+                  paddingLeft: 15,
+                  paddingRight: 15,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span
+                    className="comms-font-size-regular"
+                    style={{ ...theme.fontConfig.semiBold }}
+                  >
+                    {option?.supplierName}
+                  </span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      ...theme.fontConfig.regular,
+                    }}
+                    className="comms-font-size-small"
+                  >
+                    <span>{`Phone: ${option?.phone}`}</span>
+                    <div className="scheme-drawer-dot" />
+                    <span>{`State: ${option?.state}`}</span>
+                    <div className="scheme-drawer-dot" />
+                    <span>{`Code: ${option?.fulfillmentLocationCode}`}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          }}
+        /> */}
+
       {/* <FormControl
         style={{
           flex: 1,

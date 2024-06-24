@@ -9,6 +9,7 @@ interface SchemeAddDrawerSlabsProps {
   schemeDetails: SchemeDetails;
   onChange: (val: string | Product | Slab[] | null, key: string) => any;
   onBack: () => any;
+  onContinue: () => any;
 }
 
 export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({

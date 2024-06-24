@@ -72,13 +72,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const onSubmit = () => {
     let cfaDivisionCodes: CfaDivisionCode[] = [];
     schemeDetails?.cfas?.forEach((cfa) => {
-      const temp = cfa?.divisionData?.map((division) => {
-        return {
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: division?.code,
-        };
-      });
-      cfaDivisionCodes?.push(...temp);
+      // const temp = cfa?.divisionData?.map((division) => {
+      //   return {
+      //     cfaCode: '',
+      //     divisionCode: division?.code,
+      //   };
+      // });
+      // cfaDivisionCodes?.push(...temp);
     });
 
     console.log('cfaDivisionCodes: ', cfaDivisionCodes);
@@ -269,18 +269,21 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             <SchemeAddDrawerDetails
               onChange={onChange}
               schemeDetails={schemeDetails}
+              onContinue={() => setActiveView('products')}
             />
           ) : activeView === 'products' ? (
             <SchemeAddDrawerProducts
               onChange={onChange}
               schemeDetails={schemeDetails}
               onBack={() => setActiveView('details')}
+              onContinue={() => setActiveView('slabs')}
             />
           ) : activeView === 'slabs' ? (
             <SchemeAddDrawerSlabs
               onChange={onChange}
               schemeDetails={schemeDetails}
               onBack={() => setActiveView('details')}
+              onContinue={() => setActiveView('configs')}
             />
           ) : (
             <SchemeAddDrawerConfigs
