@@ -293,6 +293,12 @@ export const globalStyles = StyleSheet.create({
   mL4: {
     marginLeft: 4,
   },
+  mL5: {
+    marginLeft: 5,
+  },
+  mL6: {
+    marginLeft: 6,
+  },
   mL8: {
     marginLeft: 4,
   },
@@ -1519,4 +1525,15 @@ export const globalStyles = StyleSheet.create({
     width: '100%',
   },
   blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.65)' },
+  filterActive: {
+    width: 12,
+    height: 12,
+    backgroundColor: 'red',
+    borderRadius: 50,
+    position: 'absolute',
+    right: 0,
+    borderWidth: 2,
+    borderColor: 'white',
+    zIndex: 1000,
+  },
 });

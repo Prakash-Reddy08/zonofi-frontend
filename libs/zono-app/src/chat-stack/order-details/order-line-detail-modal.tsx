@@ -30,9 +30,7 @@ export const OrderLineDetailModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        hasBlur={true}
         snapPoints={['35%']}
-        containerStyle={globalStyles.blurBackgroundStyle}
         onBackdropPress={onClose}
       >
         <ThreeVerticalSectionsCard
