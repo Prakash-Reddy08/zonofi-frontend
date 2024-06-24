@@ -188,6 +188,11 @@ import Star1 from './svgs/1_star.svg';
 import Star2 from './svgs/2_star.svg';
 import Star3 from './svgs/3_star.svg';
 
+import ZoAiReportIcon1 from './svgs/zoai-report-icon-1.svg';
+import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
+import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
+import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -379,4 +384,8 @@ export const SVGS = {
   Star1,
   Star2,
   Star3,
+  ZoAiReportIcon1,
+  ZoAiReportIcon2,
+  ZoAiReportIcon3,
+  ZoAiReportIcon4,
 };

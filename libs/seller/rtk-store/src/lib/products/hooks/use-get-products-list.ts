@@ -69,6 +69,7 @@ export const useGetProductsList = ({
       body: {
         searchKey: searchKey,
         includeCategoryCodesList: true,
+        includeCategoryTreeList: true,
         includeFacets: true,
         includeDivisions: true,
         includeCfas: true,
@@ -102,6 +103,7 @@ export const useGetProductsList = ({
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
+        includeCategoryTreeList: true,
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',

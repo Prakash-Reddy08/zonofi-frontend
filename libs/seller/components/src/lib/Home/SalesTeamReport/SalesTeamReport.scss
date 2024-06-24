@@ -1,23 +1,13 @@
 .sales-team-report-root {
   display: flex;
   gap: 20px;
-
-  width: 70%;
 }
 
 .sales-leaderboard {
   display: flex;
   flex-direction: column;
-  align-items: center;
   flex: 1;
-}
-
-.sales-leaderboard-container {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  flex: 1;
-  gap: 40px;
+  justify-content: space-evenly;
 }
 
 .sales-leaderboard-custom-avatar {
@@ -28,4 +18,39 @@
   width: 24px;
   height: 24px;
   text-align: center;
+}
+
+.zoai-report-root {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  gap: 15px;
+}
+
+.zoai-report-box {
+  display: flex;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 1px solid #d8d8d8;
+  gap: 12px;
+
+  img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.zoai-report-box-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.zoai-report-box-info {
+  span:nth-child(1) {
+    font-size: 12px;
+  }
+  span:nth-child(2) {
+    font-weight: 800;
+  }
 }
