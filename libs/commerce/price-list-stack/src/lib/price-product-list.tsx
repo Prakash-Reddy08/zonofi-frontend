@@ -24,6 +24,7 @@ import {
   getSearchKey,
   getPaginationKey,
   updatePaginationKey,
+  ModifiedList,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -102,6 +103,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     () => {}
   );
   const modifiedColumns = useAppSelector(getModifiedList);
+  const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
   const selectedFilters =
     (appliedFilters?.listInputItem &&
@@ -114,8 +116,6 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   useEffect(() => {
     if (page === 3) {
-      setTemp(modifiedColumns);
-
       let tempData = [...modifiedColumns];
       if (sortBy === 'newBuyingPrice') {
         if (sortDirection === 'ASC') {
@@ -132,10 +132,25 @@ export const PriceProductList = (props: PriceProductListProps) => {
           tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
         }
       }
-      tempData = tempData.map((item,index)=>({...item, sNo:index+1}))
-      setTemp(tempData);
+      tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
+      setFilteredData(tempData);
     }
   }, [modifiedColumns, page, sortBy, sortDirection]);
+
+  useEffect(() => {
+    if (page === 3) {
+      if (searchKey.length > 2) {
+        const tempData = modifiedColumns.filter(
+          (item: ModifiedList) =>
+            item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
+            item.skuCode.toLowerCase().includes(searchKey.toLowerCase())
+        );
+        setFilteredData(tempData);
+      } else {
+        setFilteredData(modifiedColumns);
+      }
+    }
+  }, [searchKey, modifiedColumns, page]);
 
   const isFilterEmpty = () => {
     if (
@@ -148,14 +163,16 @@ export const PriceProductList = (props: PriceProductListProps) => {
   };
 
   useEffect(() => {
-    if (searchKey.length >= 3) {
-      productPriceListReq({
-        productPriceList: {
-          sellerWorkspaceId: selectedPrincipal.sellerId,
-          searchKey: searchKey,
-        },
-        dispatchFilters: isFilterEmpty(),
-      });
+    if (page === 2) {
+      if (searchKey.length >= 3) {
+        productPriceListReq({
+          productPriceList: {
+            sellerWorkspaceId: selectedPrincipal.sellerId,
+            searchKey: searchKey,
+          },
+          dispatchFilters: isFilterEmpty(),
+        });
+      }
     }
   }, [selectedPrincipal.sellerId, searchKey, productPriceListReq]);
 
@@ -216,7 +233,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
             isModified: false,
           });
           return {
-            sNo: index + 1,
+            sNo: (pageNo - 1) * pageSize + index + 1,
             skuCode: pvItems.sku,
             productTitle: pvItems.name || '-',
             status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
@@ -224,8 +241,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: (pvItems.price/100).toString() || '',
-            marginPrice: ((pvItems.PTR || 0)/100)?.toString() || '',
+            sellingPrice: (pvItems.price / 100).toString() || '',
+            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -344,7 +361,10 @@ export const PriceProductList = (props: PriceProductListProps) => {
       } else if (tempArr) {
         modifiedArr.push(tempArr);
       }
-      modifiedArr = modifiedArr.map((item,index)=>({...item, sNo: index+1}))
+      modifiedArr = modifiedArr.map((item, index) => ({
+        ...item,
+        sNo: index + 1,
+      }));
       setModifiedData(modifiedArr);
     },
     [allInputData, modifiedData, setAllInputData, setModifiedData]
@@ -357,7 +377,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
   };
 
   const getRowData = useCallback(() => {
-    return temp?.map((item: ColumnData) => {
+    const tableData = (page === 3 ? filteredData : temp);
+    return tableData?.map((item: ColumnData) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
       const handleBlur = (field: 'pts' | 'ptr', value: string) => {
@@ -443,7 +464,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         ),
       };
     });
-  }, [allInputData, columnData, handleInputChange, temp, modifiedColumns]);
+  }, [filteredData, handleInputChange, temp, modifiedColumns]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -468,7 +489,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         right={
           page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
         }
-        heading={{ text: 'Price List' }}
+        heading={{ text: 'Product List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
           listInputItemOptions: [
