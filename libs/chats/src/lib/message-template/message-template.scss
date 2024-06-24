@@ -26,9 +26,14 @@
     white-space: pre-line;
   }
 
+  .message-footer {
+    padding: 0px 12px;
+  }
+
   .action-button {
     border-top: 1px solid #00000029;
     padding: 12px;
     gap: 8px;
+    cursor: pointer;
   }
 }

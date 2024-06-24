@@ -20,9 +20,13 @@ export const messageTemplateStyles = StyleSheet.create({
   body: {
     paddingVertical: 8,
     paddingHorizontal: 12,
+    lineHeight: 24,
   },
   userName: {
     paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  footer: {
     paddingHorizontal: 12,
   },
   actionButton: {
@@ -32,9 +36,3 @@ export const messageTemplateStyles = StyleSheet.create({
     gap: 8,
   },
 });
-
-// background: #f7f8f9;
-// box-shadow: 0px 1px 0.5px #0b141a21;
-// border-radius: 12px 12px 12px 0px;
-// padding: 4px;
-// max-width: 350px;

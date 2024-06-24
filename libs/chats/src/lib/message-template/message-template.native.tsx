@@ -1,6 +1,5 @@
 import React from 'react';
 import sampleData from './message-data.json';
-import { MessageEnvelope } from './interface';
 import { theme } from '@zonofi/common';
 import {
   TemplateComponentsProps,
@@ -14,6 +13,7 @@ import { chatStyles } from '../styles';
 import { Avatar } from '../avatar';
 import { ChatSVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { MessageEnvelope } from '../schema';
 
 export const MessageTemplate: React.FC = () => {
   const envelope = sampleData as unknown as MessageEnvelope;
@@ -60,7 +60,9 @@ export const MessageTemplate: React.FC = () => {
         {components.map((component) =>
           renderComponent(component, TemplateComponents)
         )}
-        <View style={[chatStyles.flexRowAlCenter, messageTemplateStyles.body]}>
+        <View
+          style={[chatStyles.flexRowAlCenter, messageTemplateStyles.footer]}
+        >
           <ChatSVGS.Eye height={6} width={12} />
           <Text
             style={[chatStyles.fontRegular10, { color: theme.text.secondary }]}

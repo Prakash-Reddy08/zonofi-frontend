@@ -23,6 +23,7 @@ import { getMessaging } from '@firebase/messaging';
 import './styles.css';
 import './fonts.css';
 import { isWeb } from '@zonofi/common';
+import { MessageTemplate } from '@zonofi/chats';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -60,9 +61,10 @@ export default () => {
               <PersistGate loading={null} persistor={persistor}>
                 <ThemeContextProvider>
                   <PaperProvider>
-                    <Router>
+                    <MessageTemplate />
+                    {/* <Router>
                       <Routes />
-                    </Router>
+                    </Router> */}
                   </PaperProvider>
                 </ThemeContextProvider>
                 <ToastComponent />

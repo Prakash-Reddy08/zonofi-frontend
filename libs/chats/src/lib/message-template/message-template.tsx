@@ -10,10 +10,10 @@ import {
   replacePlaceholders,
   useGetMessageTemplateData,
 } from './message-template-common';
-import { MessageEnvelope } from './interface';
 import { Avatar } from '../avatar';
 import { ChatSVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { MessageEnvelope } from '../schema';
 
 export const MessageTemplate: React.FC = () => {
   const envelope = sampleData as unknown as MessageEnvelope;
@@ -54,7 +54,7 @@ export const MessageTemplate: React.FC = () => {
           renderComponent(component, TemplateComponents)
         )}
         <span
-          className="chat-flexRowAlCenter message-body comms-font-size-mini"
+          className="chat-flexRowAlCenter message-footer comms-font-size-mini"
           style={{ ...chatStyles.fontRegular10, color: theme.text.secondary }}
         >
           <ChatSVGS.Eye height={6} width={12} />

@@ -1,98 +1,90 @@
 {
   "message": {
     "medium": "exotel",
-    "type": "order",
+    "type": "payment",
     "_v": 2,
-    "sId": "4b921432-b027-4dc2-a9b7-493d232e2f63",
-    "cAt": "17187088534550000",
+    "media": [
+      {
+        "_id": "12b250ba-087d-46ab-a8be-da9f67e02ec5",
+        "name": "sendPaymentRequestQR",
+        "cntType": "image/jpeg"
+      }
+    ],
+    "sId": "965f3cbb-a2e2-4025-bf93-c2ef779b3691",
+    "cAt": "17189583533210000",
     "source": "system",
     "chnType": "C",
-    "text": "Order - 28056",
-    "template": {
-      "name": "new_order_created",
-      "components": [
-        {
-          "type": "HEADER",
-          "format": "IMAGE",
-          "example": {
-            "header_handle": [
-              "https://scontent.whatsapp.net/v/t61.29466-34/382556747_403318785989240_3415555851057808527_n.png?ccb=1-7&_nc_sid=8b1bef&_nc_ohc=-HFTv_T7h18Q7kNvgEYrLKY&_nc_ht=scontent.whatsapp.net&edm=AH51TzQEAAAA&oh=01_Q5AaILexID-jWnOtEszbEAMi9h00QDC2zW7SWXynMDbAyRa-&oe=669B4E0B"
-            ]
-          }
-        },
-        {
-          "type": "BODY",
-          "text": "🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n📦 Total SKUs: {{1}}\n\n*Your Requirement is*\n{{2}}\n{{3}}\n{{4}}\n\nTeam {{5}}",
-          "parameters": [
-            "sku count",
-            "requirement 1",
-            "requirement 2",
-            "requirement 3",
-            "seller"
-          ]
-        },
-        {
-          "type": "BUTTONS",
-          "buttons": [
-            {
-              "type": "URL",
-              "text": "Review And Edit",
-              "url": "https://stage.app.zono.money/{{1}}",
-              "example": ["https://stage.app.zono.money/"]
-            },
-            {
-              "type": "QUICK_REPLY",
-              "text": "I Confirm"
-            }
-          ]
-        }
-      ],
-      "language": "en",
-      "status": "APPROVED",
-      "category": "UTILITY",
-      "id": "403318782655907"
-    },
-
-    "buyerDetails": {
-      "id": "b0ac11eb-0ea9-40bb-aa9c-2c340844489a",
-      "spaceName": "Forbidden ent"
-    },
-    "sellerDetails": {
-      "id": "6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf",
-      "spaceName": "Sridhar Inc."
-    },
-    "_id": "cdd7943c-dbc5-41d6-8f69-e02fb08e11c2",
-    "latestTransactionMessage": "ORDER",
+    "text": false,
     "user": {
       "city": null,
       "contentType": null,
       "firstName": null,
       "userType": null,
-      "mobile": "0919666229669",
+      "mobile": "0918208399597",
       "lastName": null,
-      "id": "92632e18-3276-40aa-9628-ca2c4f8d83d1",
-      "phone": "0919666229669",
+      "id": "796c252b-6ff0-4741-ab00-7e1513dd478a",
+      "phone": "0918208399597",
       "address": null,
       "subtitle": null,
       "profilePic": null,
-      "email": "forbidden25@yopmail.com"
-    }
+      "email": "shivanshi.supermart@yopmail.com"
+    },
+    "template": {},
+    "buyerDetails": {
+      "id": "8b42c248-a196-4814-9d1b-164a1aa407c1",
+      "spaceName": "Shivanshi Super Mart"
+    },
+    "sellerDetails": {
+      "id": "09650635-c7d6-4a3c-af9b-4187449fb16e",
+      "spaceName": "Waghmare Foods"
+    },
+    "userDetails": {
+      "firstName": "Vijay Purohit"
+    },
+    "_id": "f90d7d75-fe32-4d62-9682-0b6589355989",
+    "data": {
+      "status": "sendPaymentRequest",
+      "amount": 5040,
+      "invoice": [
+        {
+          "docNumber": "12-2021/86",
+          "amount": 5040,
+          "invoiceId": "fe416da4-9ea2-4c4d-8685-0c683a48cee6",
+          "inviteId": "93163e47-1e32-45d4-9601-e30b28488154",
+          "invoiceDate": "Invalid date"
+        }
+      ],
+      "invoiceUrl": "/invite/93163e47-1e32-45d4-9601-e30b28488154?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiOTY1ZjNjYmItYTJlMi00MDI1LWJmOTMtYzJlZjc3OWIzNjkxIiwid29ya3NwYWNlSWQiOiIwOTY1MDYzNS1jN2Q2LTRhM2MtYWY5Yi00MTg3NDQ5ZmIxNmUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxODg3OTg5OCwiZXhwIjoxNzIxMjk5MDk4fQ.oiRcFQ5TgbUsl-NHb95-_rqExS-J_btNyTbpeTi3hok&docNumber=12-2021/86"
+    },
+    "fileUrl": "https://zono-digital-qa-media.s3.ap-south-1.amazonaws.com/workspaces/09650635-c7d6-4a3c-af9b-4187449fb16e/payment/MicrosoftTeams-image%20%282%29/qr_code/MicrosoftTeams-image%20%282%29.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA4CMSZ232OJSWZBV5%2F20240621%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20240621T082046Z&X-Amz-Expires=11000&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELD%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiSDBGAiEA74OlmIag3nzXTw8kZs0Ld4ZoB4oOvJ7x1b0JU3E1fG8CIQCZiaswZ9RkxyrAr32OY%2FmVVOgR11THTWbJSnJdDZVA%2FSr2AwhZEAQaDDgyOTc3MzQzNjY2MCIMUW1OcUYVTLCosstcKtMDTviwAhU0Z6s2qfePvoACRume6KTX0fPqFtAiAo21MctX2KyiCR6Cg5Qw78dA5vwZhvIeEbEyexX8JLpcRwQ93Vyz1gJhZjEvfZCKwrgWNY1LzkpDGbWH%2BqDTAuvDYI3qcMeye1TtpFswzhX9ZTLw2FXaQZqsY%2F6fQxd4b%2Bssd6NO1ybWHS9UZqdnhXRYxGw5EgFsLFlCjtOG5SQUVi8AxKzJM4jaL3s5iNBZJF9Xc9gWJmyEXDajnG057lkk7iWU9vgWLyRKNxCxmJ%2F7MlrT8q3nrzJeU8F5TFbfdYesLDzubK1S9R5uI%2BDZWh%2BIJfqXnxr5WsJRbC1Js5DaWGtqbmYh1bWKyNJUY7xmsDYStmAkXgB2RZcZhVXrf2ZSGT2xIU2a2zzVjDuBOG5w%2BmQMRltwvtlloPshRA4soRARMGKKAgxRu4RuoHxleeY6zahYnFmzmR3obYsZoNp5xo7gBlwTNcUphoiik8KJrid2yol3MtqTc9XfFLA3OAbnKCYxYW6ufsFgEcwsqIlLYfyO0cEf4YiDB3umLSw6H3FXKdU4gcI07oFhnldpQv%2FfVDOHCrq4xt34p2vHxAGAjtKcm5ZCRzLMidlFQ4tBVoQenfFRVm8wue3UswY6pAEfu3ZvrZC27tB5KrFKlumU0lW7LCafbaUz6xfo2Ft6WKiwa28VMtaygXysmvB6qE1ohaqV2QNAufJ28c9Q%2FkSwLHq1j%2BeUyleBl9LbzLtgwDcOE1sEzPp4hiq8sEoNvAz7jHHYqo5%2Fs0icWEJ3KGRJCaJ%2FUxR%2FZfb3SrX%2BHyZkz%2BxVwO3nIDFJu6wM8tx97aWfP%2BziK44itn0HLdWkZZ0avbKjDQ%3D%3D&X-Amz-Signature=906202eea45398d55c5348f0fd4e818e7dd2d1c11f272df44f179bd90aad1e25&X-Amz-SignedHeaders=host"
   },
-  "timetoken": "17187088535669842",
+  "timetoken": "17189583535969808",
   "message_type": null,
-  "uuid": "4b921432-b027-4dc2-a9b7-493d232e2f63",
+  "uuid": "965f3cbb-a2e2-4025-bf93-c2ef779b3691",
   "actions": {
     "status": {
       "seen": [
         {
-          "uuid": "92632e18-3276-40aa-9628-ca2c4f8d83d1",
-          "actionTimetoken": "17187776538777880"
+          "uuid": "9e4ded26-158f-4905-b851-d54e63d203df",
+          "actionTimetoken": "17189735508325018"
         }
       ],
       "delivered": [
         {
-          "uuid": "92632e18-3276-40aa-9628-ca2c4f8d83d1",
-          "actionTimetoken": "17187088538433412"
+          "uuid": "9e4ded26-158f-4905-b851-d54e63d203df",
+          "actionTimetoken": "17189637286401690"
+        },
+        {
+          "uuid": "796c252b-6ff0-4741-ab00-7e1513dd478a",
+          "actionTimetoken": "17189583538632520"
+        },
+        {
+          "uuid": "78d6dccc-0f26-444f-ada9-c6af4adde13a",
+          "actionTimetoken": "17189680708286310"
+        },
+        {
+          "uuid": "59ae5150-1c0d-48a5-8353-5db3d002ac2b",
+          "actionTimetoken": "17189583543289650"
         }
       ]
     }

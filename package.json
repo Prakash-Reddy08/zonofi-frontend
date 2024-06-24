@@ -322,7 +322,8 @@
     "victory-native": "^36.6.8",
     "webpack-obfuscator": "^3.5.1",
     "xlsx": "^0.18.5",
-    "yarn": "^1.22.19"
+    "yarn": "^1.22.19",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@babel/core": "7.20.2",
@@ -430,6 +431,7 @@
     "thread-loader": "^4.0.2",
     "ts-jest": "29.1.1",
     "ts-node": "10.9.1",
+    "ts-to-zod": "^3.8.5",
     "type-fest": "^4.18.1",
     "typescript": "5.2.2",
     "url-loader": "^4.1.1",
