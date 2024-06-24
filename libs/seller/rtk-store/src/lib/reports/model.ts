@@ -1,3 +1,5 @@
+import { OrderStatusEnum } from '../helpers';
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -252,7 +254,7 @@ export interface RecentOrdersReportResponse {
   orderid: string;
   totalvalue: string;
   sellerworkspaceid: string;
-  status: string;
+  status: OrderStatusEnum;
 }
 
 export interface RecentInvoicesReportResponse {
@@ -272,4 +274,16 @@ export interface RecentPaymentsReportResponse {
   totalvalue: string;
   sellerworkspaceid: string;
   status: string;
+}
+
+export interface ZoAiReportRequest {
+  dueDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ZoAiReportResponse {
+  totalOrders: number;
+  ordersPendingApproval: number;
+  ordersToBeInvoiced: number;
+  dueInvoices: number;
 }

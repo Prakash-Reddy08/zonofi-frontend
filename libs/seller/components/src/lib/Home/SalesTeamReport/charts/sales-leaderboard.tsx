@@ -40,6 +40,8 @@ export const SalesLeaderboard: React.FC<{
     colors.avatarColor10.color,
   ];
 
+  const icons = [SVGS.Star1, SVGS.Star2, SVGS.Star3];
+
   const getBgColor = (title) => {
     return backGrounds[hash(title, backGrounds.length)];
   };
@@ -60,67 +62,34 @@ export const SalesLeaderboard: React.FC<{
         </span>
       ) : (
         <div className="sales-leaderboard">
-          <div className="sales-leaderboard-container">
-            {fetchSalesLeaderboardResponse.data?.leaderboard
-              ?.slice(0, 1)
-              .map((data, index) => (
+          {fetchSalesLeaderboardResponse.data?.leaderboard
+            ?.slice(0, 3)
+            ?.map((item, index) => {
+              return (
                 <div
                   key={index}
                   style={{
                     ...theme.fontConfig.semiBold,
                     display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
                     gap: 10,
                   }}
                 >
-                  {index === 0 && <img src={SVGS.Star1} width={45} />}
+                  {<img src={icons[index]} width={45} />}
                   <div style={{ display: 'flex', gap: 4 }}>
                     <div
                       className="sales-leaderboard-custom-avatar"
-                      style={{ backgroundColor: getBgColor(data?.name) }}
+                      style={{ backgroundColor: getBgColor(item?.name) }}
                     >
-                      {data?.name?.substring(0, 2)}
+                      {item?.name?.substring(0, 2)}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span>{data?.name}</span>
-                      <span>{getCalculatedAmount(data?.totalValue)}</span>
+                      <span>{item?.name}</span>
+                      <span>{getCalculatedAmount(item?.totalValue)}</span>
                     </div>
                   </div>
                 </div>
-              ))}
-          </div>
-          <div className="sales-leaderboard-container">
-            {fetchSalesLeaderboardResponse.data?.leaderboard
-              ?.slice(1, 3)
-              .map((data, index) => (
-                <div
-                  key={index}
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 10,
-                  }}
-                >
-                  {index === 0 && <img src={SVGS.Star2} width={45} />}
-                  {index === 1 && <img src={SVGS.Star3} width={45} />}
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <div
-                      className="sales-leaderboard-custom-avatar"
-                      style={{ backgroundColor: getBgColor(data?.name) }}
-                    >
-                      {data?.name?.substring(0, 2)}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span>{data?.name}</span>
-                      <span>{getCalculatedAmount(data?.totalValue)}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-          </div>
+              );
+            })}
         </div>
       )}
     </HomeCard>
