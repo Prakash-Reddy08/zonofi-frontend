@@ -369,7 +369,11 @@ export const ThreadsScreen: React.FC<
           />
         </>
       )}
-      <ThreadsModalGroup ref={ref} isSales={isSalesRoleEnabled} />
+      <ThreadsModalGroup
+        ref={ref}
+        isSales={isSalesRoleEnabled}
+        navigation={navigation}
+      />
     </View>
   );
 };

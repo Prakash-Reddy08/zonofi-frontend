@@ -46,6 +46,8 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQty,
       lineDiscount,
+      lineTax,
+      linePrice,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -72,6 +74,8 @@ const extractDataFromOrder = (
       uploadedProductName,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      lineTax,
+      linePrice,
     };
   });
 
@@ -133,6 +137,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       packSize,
       promotionNames,
       lineDiscount,
+      lineTax,
+      linePrice,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -159,6 +165,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       packSize,
       uploadedQuantity: uploadedQty,
       lineDiscount,
+      lineTax,
+      linePrice,
     };
   });
 

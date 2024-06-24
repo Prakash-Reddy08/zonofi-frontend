@@ -27,6 +27,7 @@ import {
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   useGetLoggedInUserType,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   DivisionAddDrawer,
@@ -73,10 +74,7 @@ export const DivisionScreen: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [selectedTab, setSelectedTab] = useState(1);
   const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -295,7 +293,7 @@ export const DivisionScreen: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom center']}
             content={
               <View
                 style={{
@@ -401,9 +399,9 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [location]);
 
-   const isUserPermittedToCreateDivisions = useGetIsUserPermitted([
-     'division_write',
-   ]);
+  const isUserPermittedToCreateDivisions = useGetIsUserPermitted([
+    'division_write',
+  ]);
 
   return (
     <>

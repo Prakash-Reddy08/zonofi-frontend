@@ -57,6 +57,7 @@ export enum OrderSplitBy {
 }
 
 export interface Config {
+  pricingStrategy?: string;
   cfaApprovalRequired?: boolean;
   orderCutOffTime?: number;
   MOQ_delta?: number;

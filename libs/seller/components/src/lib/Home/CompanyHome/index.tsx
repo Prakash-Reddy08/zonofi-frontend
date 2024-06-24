@@ -4,6 +4,8 @@ import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
 import { TopHeader } from '../DistributorHome/TopHeader';
+import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
+
 import {
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
@@ -32,6 +34,7 @@ export const CompanyHome: React.FC = () => {
     (x) => x.id === selectedPrincipal?.id
   );
 
+  const [view, setView] = useState<'dashboard' | 'daybook'>('dashboard');
   const [dateRange, setDateRange] = useState({
     startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -66,7 +69,44 @@ export const CompanyHome: React.FC = () => {
           <ConsolidatedDataStrip />
         )}
 
-        {loggedInUserType === 'sales' || loggedInUserType === 'principal' ? (
+        <div
+          className="company-home-report-tabs"
+          style={{ ...theme.fontConfig.regular }}
+        >
+          <div
+            className={`company-home-report-tab ${
+              view === 'dashboard' && 'tab-active'
+            }`}
+            onClick={() => setView('dashboard')}
+          >
+            Dashboard
+          </div>
+          <div
+            className={`company-home-report-tab ${
+              view === 'daybook' && 'tab-active'
+            }`}
+            onClick={() => setView('daybook')}
+          >
+            DayBook
+          </div>
+        </div>
+
+        {view === 'daybook' && (
+          <div className="company-home-report">
+            <div className="company-home-report-header">
+              <span
+                className="company-home-report-title"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                Latest Activity
+              </span>
+            </div>
+            <LatestActivityReport />
+          </div>
+        )}
+
+        {view === 'dashboard' &&
+        (loggedInUserType === 'sales' || loggedInUserType === 'principal') ? (
           <>
             <div className="company-home-report">
               <div className="company-home-report-header">

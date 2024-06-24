@@ -2,7 +2,7 @@ import {
   ComOrderDataLine,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase, uniq } from 'lodash';
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,21 +21,24 @@ interface Props {
   // data
   data: ComOrderDataLine;
   isEditable: boolean;
-
+  showLineDetail?: boolean;
   //actions
   onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
   onOpenDiscountModal?: (line: ComOrderDataLine) => void;
+  onOpenOrderLineDetailModal?: (line: ComOrderDataLine) => void;
 }
 
 export const ProductEditCard: React.FC<Props> = ({
   data,
+  showLineDetail = true,
   onSave,
   onDelete,
   isEditable,
   onRemap,
   onOpenDiscountModal,
+  onOpenOrderLineDetailModal,
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
@@ -47,7 +50,6 @@ export const ProductEditCard: React.FC<Props> = ({
     Boolean(data.productVariantId);
 
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
-
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -88,18 +90,28 @@ export const ProductEditCard: React.FC<Props> = ({
         firstSection={
           <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
-              {!isEmpty(data.promotionNames) && (
-                <Tag
-                  containerStyle={[
-                    globalStyles.alignSelfFlexStart,
-                    globalStyles.gap2,
+              {!isEmpty(data?.promotionNames) && (
+                <View
+                  style={[
+                    globalStyles.flexRow,
+                    globalStyles.flexWrap,
+                    globalStyles.gap4,
                   ]}
-                  variant="small"
-                  iconLeft={<SVGS.PromotionPurple />}
-                  backgroundColor={colors['lightTheme'].classicPurple}
-                  text={data.promotionNames?.[0]}
-                  textColor={colors['lightTheme'].lightPurple}
-                />
+                >
+                  {uniq(data.promotionNames)?.map((promotionName) => (
+                    <Tag
+                      containerStyle={[
+                        globalStyles.alignSelfFlexStart,
+                        globalStyles.gap2,
+                      ]}
+                      variant="small"
+                      iconLeft={<SVGS.PromotionPurple />}
+                      backgroundColor={colors['lightTheme'].classicPurple}
+                      text={promotionName}
+                      textColor={colors['lightTheme'].lightPurple}
+                    />
+                  ))}
+                </View>
               )}
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
@@ -138,7 +150,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
               {data.productVariantId && data?.lineDiscount?.discount && (
-                <DiscountDetails
+                <LineDiscountDetails
                   data={data}
                   isEdit={isEditingAllowed}
                   onRemoveDiscount={() => {
@@ -184,6 +196,22 @@ export const ProductEditCard: React.FC<Props> = ({
               ]}
               header={Strings.TOTAL_AMNT.slice(0, -2)}
               sub={`₹${data.total}`}
+              isIcon={showLineDetail}
+              icon={
+                <TouchableOpacity
+                  onPress={() => {
+                    onOpenOrderLineDetailModal(data);
+                  }}
+                  style={[globalStyles.mL4, globalStyles.mT2]}
+                >
+                  <Icon
+                    type={'feather'}
+                    name={'info'}
+                    size={14}
+                    color={colors['lightTheme'].black}
+                  />
+                </TouchableOpacity>
+              }
             />
             <View style={[globalStyles.flex1, globalStyles.gap4]}>
               <Text
@@ -192,7 +220,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {Strings.PTR}
+                {Strings.PTS}
               </Text>
               {isEditingAllowed ? (
                 <TextInput
@@ -283,10 +311,10 @@ export const ProductEditCard: React.FC<Props> = ({
 interface DiscountDetailsProps {
   data: ComOrderDataLine;
   isEdit: boolean;
-  onRemoveDiscount: () => void;
+  onRemoveDiscount?: () => void;
 }
 
-const DiscountDetails: React.FC<DiscountDetailsProps> = ({
+export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   data,
   isEdit,
   onRemoveDiscount,
@@ -321,7 +349,9 @@ const DiscountDetails: React.FC<DiscountDetailsProps> = ({
       </Text>
       {isEdit && (
         <TouchableOpacity
-          onPress={onRemoveDiscount}
+          onPress={() => {
+            onRemoveDiscount?.();
+          }}
           style={[
             globalStyles.borderRd2,
             globalStyles.mH2,

@@ -75,7 +75,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const { priceList } = editPriceListData;
 
   useEffect(() => {
-    if (!priceList && formDetails.code !== '') {
+    if (priceList.code.length === 0 && formDetails.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal.sellerId,
         priceListCode: parseInt(formDetails.code),
@@ -126,8 +126,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
         code: priceList.code,
         name: priceList.name,
       });
-      const getCfaArr = Array.isArray(priceList.cfa)
-        ? priceList.cfa.map((item) => ({ id: item.id, name: item.cfaName }))
+      const getCfaArr = Array.isArray(priceList.cfas)
+        ? priceList.cfas.map((item) => ({ id: item.id, name: item.cfaName }))
         : [];
       const getCustomerArr = Array.isArray(priceList.customers)
         ? priceList.customers.map((item) => ({
@@ -215,7 +215,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
         type: 'manual',
         startDate:
           details.endDate && !details.startDate
-            ? moment().format('DD-MM-YYYY')
+            ? moment().format('YYYY-MM-DD')
             : details.startDate || '-',
         endDate: details.endDate || '',
         codeErr: validateCode.err,
@@ -224,14 +224,13 @@ export const PriceListForm = (props: PriceListFormProps) => {
   }, [details, validateCode.err]);
 
   const onDateChange = (name: string, val: string) => {
+    const date = moment(val,'DD-MM-YYYY',true)
     setDetails((prevState) => {
       return {
         ...prevState,
-        [name]: val,
+        [name]: date.format('YYYY-MM-DD'),
       };
     });
-
-    console.log('Details', details);
   };
 
   return (

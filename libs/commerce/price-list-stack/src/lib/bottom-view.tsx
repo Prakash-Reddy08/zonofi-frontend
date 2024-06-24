@@ -40,12 +40,12 @@ export const BottomView = (props: BottomViewProps) => {
 
   useEffect(() => {
     if (page === 2) {
-      const isModified = modifiedList.some((item) => item.isModified);
+      // const isModified = modifiedList.some((item) => item.isModified);
 
-      if (!isModified) {
-        setDisableButton(true);
-        return;
-      }
+      // if (!isModified) {
+      //   setDisableButton(true);
+      //   return;
+      // }
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty

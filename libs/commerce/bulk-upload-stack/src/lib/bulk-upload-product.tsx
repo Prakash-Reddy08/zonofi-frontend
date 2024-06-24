@@ -22,6 +22,7 @@ import {
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -59,10 +60,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const { theme } = currentTheme;
   const navigate = useNavigate();
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });

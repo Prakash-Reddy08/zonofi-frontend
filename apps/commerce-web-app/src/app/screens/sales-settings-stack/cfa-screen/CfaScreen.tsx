@@ -24,6 +24,7 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetLocationDetailsByIdQuery,
   ListInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -68,10 +69,7 @@ export const CfaScreen: React.FC = () => {
     return isZonoDigital ? columnConfig : rest;
   }, [isZonoDigital]);
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -282,7 +280,7 @@ export const CfaScreen: React.FC = () => {
         }}
         event="click"
         arrow={false}
-        position={['bottom left', 'bottom right']}
+        position={['bottom center']}
         content={
           <View
             style={{
@@ -366,7 +364,7 @@ export const CfaScreen: React.FC = () => {
     cfaDetailsAPI(selectedCFAId);
   };
 
-    const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
+  const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
 
   return (
     <LinearGradientCard
