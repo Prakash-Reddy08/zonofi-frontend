@@ -28,7 +28,9 @@
     background-color: #6bbe4d;
   }
 
-  .scheme-progress-step-circle-2 {
+  .scheme-progress-step-circle-2,
+  .scheme-progress-step-circle-3,
+  .scheme-progress-step-circle-4 {
     background-color: #9295a5;
   }
 
@@ -40,7 +42,9 @@
   .scheme-progress-step-text-1 {
     color: #6bbe4d;
   }
-  .scheme-progress-step-text-2 {
+  .scheme-progress-step-text-2,
+  .scheme-progress-step-text-3,
+  .scheme-progress-step-text-4 {
     color: #9295a5;
   }
 
@@ -49,7 +53,7 @@
   }
 
   .scheme-progress-step-divider {
-    width: 100px;
+    width: 40px;
     height: 1px;
     background-color: #9295a5;
   }
@@ -147,5 +151,18 @@
 
   .scheme-drawer-back-img {
     transform: rotate(90deg);
+  }
+
+  .scheme-add-input-wrapper {
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 15px;
+  }
+
+  .scheme-add-input-label {
+    margin-left: 5px;
+    margin-right: 5px;
+    margin-bottom: 12px;
   }
 }

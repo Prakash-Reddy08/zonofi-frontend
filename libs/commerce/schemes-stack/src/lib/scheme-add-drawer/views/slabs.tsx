@@ -1,32 +1,9 @@
-import {
-  Location,
-  Product,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetAllLocationsQuery,
-} from '@zonofi/seller-rtk-store';
+import { Product } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { TextField } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
-
-interface Slab {
-  minOrderQty: string;
-  maxOrderQty: string;
-  freeQty: string;
-  discount: string;
-}
-
-interface SchemeDetails {
-  name: string;
-  code: string;
-  type: 'freeProduct' | 'discount' | '';
-  product: Product | null;
-  cfas: Location[];
-  startDate: string;
-  endDate: string;
-  slabs: Slab[];
-}
+import { SchemeDetails, Slab } from '../model';
 
 interface SchemeAddDrawerSlabsProps {
   schemeDetails: SchemeDetails;

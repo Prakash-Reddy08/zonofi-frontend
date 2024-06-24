@@ -14,26 +14,11 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SchemeAddDrawerDetails } from './views/details';
 import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
+import { SchemeAddDrawerProducts } from './views/products';
+import { SchemeAddDrawerConfigs } from './views/configs';
+import { ActiveView, SchemeDetails, Slab } from './model';
 
-interface Slab {
-  minOrderQty: string;
-  maxOrderQty: string;
-  freeQty: string;
-  discount: string;
-}
-
-interface SchemeDetails {
-  name: string;
-  code: string;
-  type: 'freeProduct' | 'discount' | '';
-  product: Product | null;
-  cfas: Location[];
-  startDate: string;
-  endDate: string;
-  slabs: Slab[];
-}
-
-interface SchemeAddDrawerProps {
+export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
 }
@@ -50,7 +35,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
 
-  const [activeView, setActiveView] = useState<'details' | 'slabs'>('details');
+  const [activeView, setActiveView] = useState<ActiveView>('details');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
     name: '',
@@ -169,17 +154,47 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         <div className="scheme-progress-step-divider" />
         <div
           className={`scheme-progress-step-circle scheme-progress-step-circle-2 ${
-            activeView === 'slabs' && 'scheme-progress-active-circle'
+            activeView === 'products' && 'scheme-progress-active-circle'
           }`}
         >
           2
         </div>
         <span
           className={`scheme-progress-step-text scheme-progress-step-text-2 ${
+            activeView === 'products' && 'scheme-progress-active-text'
+          }`}
+        >
+          Products
+        </span>
+        <div className="scheme-progress-step-divider" />
+        <div
+          className={`scheme-progress-step-circle scheme-progress-step-circle-3 ${
+            activeView === 'slabs' && 'scheme-progress-active-circle'
+          }`}
+        >
+          3
+        </div>
+        <span
+          className={`scheme-progress-step-text scheme-progress-step-text-3 ${
             activeView === 'slabs' && 'scheme-progress-active-text'
           }`}
         >
           Slabs
+        </span>
+        <div className="scheme-progress-step-divider" />
+        <div
+          className={`scheme-progress-step-circle scheme-progress-step-circle-4 ${
+            activeView === 'configs' && 'scheme-progress-active-circle'
+          }`}
+        >
+          4
+        </div>
+        <span
+          className={`scheme-progress-step-text scheme-progress-step-text-4 ${
+            activeView === 'configs' && 'scheme-progress-active-text'
+          }`}
+        >
+          Configs
         </span>
       </div>
     );
@@ -213,7 +228,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         anchor="right"
         className="scheme-add-drawer"
         PaperProps={{
-          sx: { width: '50%', overflowX: 'hidden', zIndex: 999999 },
+          sx: { width: '60%', overflowX: 'hidden', zIndex: 999999 },
         }}
       >
         <div
@@ -255,15 +270,27 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
               onChange={onChange}
               schemeDetails={schemeDetails}
             />
-          ) : (
+          ) : activeView === 'products' ? (
+            <SchemeAddDrawerProducts
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onBack={() => setActiveView('details')}
+            />
+          ) : activeView === 'slabs' ? (
             <SchemeAddDrawerSlabs
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onBack={() => setActiveView('details')}
+            />
+          ) : (
+            <SchemeAddDrawerConfigs
               onChange={onChange}
               schemeDetails={schemeDetails}
               onBack={() => setActiveView('details')}
             />
           )}
         </div>
-        <div className="scheme-add-drawer-footer">
+        {/* <div className="scheme-add-drawer-footer">
           <div></div>
           <button
             style={theme.fontConfig.semiBold}
@@ -275,7 +302,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           >
             {activeView === 'details' ? 'Continue' : 'Add Scheme'}
           </button>
-        </div>
+        </div> */}
       </Drawer>
     </div>
   );

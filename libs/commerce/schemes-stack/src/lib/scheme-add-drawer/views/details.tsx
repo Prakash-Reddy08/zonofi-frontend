@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import {
   Autocomplete,
   FormControl,
@@ -23,24 +23,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-
-interface Slab {
-  minOrderQty: string;
-  maxOrderQty: string;
-  freeQty: string;
-  discount: string;
-}
-
-interface SchemeDetails {
-  name: string;
-  code: string;
-  type: 'freeProduct' | 'discount' | '';
-  product: Product | null;
-  cfas: Location[];
-  startDate: string;
-  endDate: string;
-  slabs: Slab[];
-}
+import { SchemeDetails } from '../model';
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
@@ -53,9 +36,16 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [viewBlock, setViewBlock] = useState<'name' | 'code' | 'type'>('name');
+
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
   const [fetchCfas, fetchCfasResponse] = useLazyGetAllLocationsQuery();
+
+  const showCode = useMemo(() => {
+    return viewBlock === 'code' || viewBlock === 'type';
+  }, [viewBlock]);
 
   const onOpenProductsDropdown = () => {
     fetchProductsList({
@@ -115,206 +105,122 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
 
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">
-      <p
-        className="scheme-drawer-section-title"
-        style={{ ...theme.fontConfig.bold }}
-      >
-        Scheme Details
-      </p>
-      <div className="scheme-drawer-block">
-        <TextField
-          variant="outlined"
-          inputProps={{
-            style: { fontSize: 13 },
-            maxLength: 50,
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-          }}
-          label={'Scheme Name'}
-          name={'name'}
-          id={'name'}
-          required={true}
-          onChange={(e) => onChange(e?.target?.value, 'name')}
-          value={schemeDetails?.name}
-          style={{
-            flex: 1,
-            marginLeft: 5,
-            marginRight: 5,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          error={false}
-          // helperText={
-          //   errorInput === drawerInput?.name
-          //     ? errorType === ErrorTypes.REQUIRED
-          //       ? 'Required field'
-          //       : 'Invalid'
-          //     : null
-          // }
-        />
-        <TextField
-          variant="outlined"
-          inputProps={{
-            style: { fontSize: 13 },
-            maxLength: 50,
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-          }}
-          label={'Scheme Code'}
-          name={'code'}
-          id={'code'}
-          required={true}
-          onChange={(e) => onChange(e?.target?.value, 'code')}
-          value={schemeDetails?.code}
-          style={{
-            flex: 1,
-            marginLeft: 5,
-            marginRight: 5,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          error={false}
-          // helperText={
-          //   errorInput === drawerInput?.name
-          //     ? errorType === ErrorTypes.REQUIRED
-          //       ? 'Required field'
-          //       : 'Invalid'
-          //     : null
-          // }
-        />
-        <FormControl
-          style={{
-            flex: 1,
-            marginLeft: 5,
-            marginRight: 5,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          required={true}
-          // error={errorInput === drawerInput?.name || false}
+      <div className="scheme-add-input-wrapper fade-in-bottom">
+        <span
+          className="scheme-add-input-label"
+          style={{ ...theme.fontConfig.semiBold }}
         >
-          <InputLabel id="select-label" style={{ fontSize: 13 }}>
-            Scheme Type
-          </InputLabel>
-          <Select
-            labelId="select-label"
-            name={'type'}
-            id={'type'}
+          Enter the Scheme Name
+        </span>
+        <div>
+          <TextField
+            variant="outlined"
+            inputProps={{
+              style: { fontSize: 13 },
+              maxLength: 50,
+            }}
+            InputLabelProps={{ style: { fontSize: 13 } }}
+            InputProps={{
+              sx: { borderRadius: '10px' },
+            }}
+            label={'Scheme Name'}
+            name={'name'}
+            id={'name'}
             required={true}
-            value={schemeDetails?.type}
-            onChange={(e) => onChange(e?.target?.value, 'type')}
-            input={
-              <OutlinedInput
-                label={'Scheme Type'}
-                sx={{ fontSize: 13 }}
-                placeholder={'Scheme Type'}
-              />
-            }
-            MenuProps={{
-              PaperProps: {
-                style: {
-                  fontSize: 13,
-                },
-              },
-            }}
+            onChange={(e) => onChange(e?.target?.value, 'name')}
+            value={schemeDetails?.name}
             style={{
-              borderRadius: '10px',
-            }}
-          >
-            {schemeTypeOptions?.map((option) => (
-              <MenuItem key={option?.value} value={option?.value}>
-                <ListItemText
-                  disableTypography
-                  primary={option?.label}
-                  sx={{ fontSize: 13, margin: 0 }}
-                />
-              </MenuItem>
-            ))}
-            {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
-          <MenuItem
-            key={'new'}
-            value={'new'}
-            onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
-            sx={{ fontSize: 13, margin: 0 }}
-          >
-            + Add New {drawerInput?.label}
-          </MenuItem>
-        ) : null} */}
-          </Select>
-          {/* {errorInput === drawerInput?.name ? (
-          <FormHelperText>Required field</FormHelperText>
-        ) : null} */}
-        </FormControl>
-      </div>
-      <div className="scheme-drawer-block">
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'Start Date'}
-            value={
-              schemeDetails?.startDate
-                ? dayjs(schemeDetails?.startDate, 'DD/MM/YYYY')
-                : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              onChange(e, 'startDate');
-            }}
-            sx={{
-              marginLeft: '5px',
-              marginRight: '5px',
-              fontSize: '13px',
               flex: 1,
+              marginLeft: 5,
+              marginRight: 5,
               fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
             }}
-            slotProps={{
-              textField: {
-                required: false,
-              },
-            }}
+            error={false}
           />
-        </LocalizationProvider>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'End Date'}
-            value={
-              schemeDetails?.endDate
-                ? dayjs(schemeDetails?.endDate, 'DD/MM/YYYY')
-                : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              onChange(e, 'endDate');
-            }}
-            sx={{
-              marginLeft: '5px',
-              marginRight: '5px',
-              fontSize: '13px',
-              flex: 1,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
-            }}
-            slotProps={{
-              textField: {
-                required: false,
-              },
-            }}
-          />
-        </LocalizationProvider>
+          {viewBlock === 'name' && (
+            <button
+              style={theme.fontConfig.semiBold}
+              onClick={() => {
+                setViewBlock('code');
+              }}
+              className="scheme-add-drawer-footer-btn"
+            >
+              Next
+            </button>
+          )}
+        </div>
       </div>
+      {showCode && (
+        <div className="scheme-add-input-wrapper fade-in-bottom">
+          <span
+            className="scheme-add-input-label"
+            style={{ ...theme.fontConfig.semiBold }}
+          >
+            Enter the Scheme Code
+          </span>
+          <div>
+            <TextField
+              variant="outlined"
+              inputProps={{
+                style: { fontSize: 13 },
+                maxLength: 50,
+              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+              }}
+              label={'Scheme Code'}
+              name={'code'}
+              id={'code'}
+              required={true}
+              onChange={(e) => onChange(e?.target?.value, 'code')}
+              value={schemeDetails?.code}
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              error={false}
+            />
+            {viewBlock === 'code' && (
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={() => {
+                  setViewBlock('type');
+                }}
+                className="scheme-add-drawer-footer-btn"
+              >
+                Next
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {viewBlock === 'type' && (
+        <div className="scheme-add-input-wrapper fade-in-bottom">
+          <span
+            className="scheme-add-input-label"
+            style={{ ...theme.fontConfig.semiBold }}
+          >
+            What type of scheme you want to create?
+          </span>
+          <div>
+            {viewBlock === 'type' && (
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={() => {
+                  setViewBlock('type');
+                }}
+                className="scheme-add-drawer-footer-btn"
+              >
+                Next
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {/*
       <div className="scheme-drawer-block">
         <Autocomplete
           id={'cfas'}
@@ -500,7 +406,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
             );
           }}
         />
-      </div>
+      </div> */}
     </div>
   );
 };
