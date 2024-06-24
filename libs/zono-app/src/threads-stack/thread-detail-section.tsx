@@ -14,7 +14,7 @@ export interface ThreadSectionProps {
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const ItemFun = () => {
     const itemsToShow =
-      props?.showAll === true || props?.showAll === 'always'
+      (Boolean(props?.showAll) || (props?.showAll === 'always'))
         ? props?.items
         : props?.items.slice(0, 5);
 

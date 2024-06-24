@@ -313,6 +313,8 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
                     invoiceIds: [item.invoiceId],
                     downloadType: 'AIOCD',
                     downloadFormat: 'text/csv',
+                    includeHeaders: true,
+                    includePayment: true,
                     startDate: '',
                     endDate: '',
                   }}
