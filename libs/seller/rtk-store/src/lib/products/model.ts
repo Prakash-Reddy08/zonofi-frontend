@@ -277,6 +277,7 @@ export interface ProductsRequestBody {
   includeCfas?: boolean;
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
+  includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
@@ -318,6 +319,7 @@ export interface FetchProductsParams {
     sortBy: string;
     customerId?: string;
     includeCategoryCodesList?: boolean;
+    includeCategoryTreeList?: boolean;
   };
   dispatchFilter: boolean;
 }
