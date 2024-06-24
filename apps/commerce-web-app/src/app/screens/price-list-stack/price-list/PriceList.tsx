@@ -172,18 +172,7 @@ export const PriceList: React.FC = () => {
 
     dispatch(
       addEditPriceListDetails({
-        priceList: {
-          code: '',
-          name: '',
-          createdOn: '',
-          type: '',
-          criteria: '',
-          status: '',
-          priceListId: 0,
-          noOfProducts: 0,
-          cfas: [],
-          customers: [],
-        },
+        priceList: [],
         getPriceListProducts: [],
       })
     );
