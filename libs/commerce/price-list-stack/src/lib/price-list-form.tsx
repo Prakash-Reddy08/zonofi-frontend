@@ -19,12 +19,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface FormDetails {
   name: string;
   code: string;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | null;
+  endDate?: string | null;
 }
 interface Option {
   name: string;
@@ -75,7 +76,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const { priceList } = editPriceListData;
 
   useEffect(() => {
-    if (priceList.code.length === 0 && formDetails.code !== '') {
+    if (priceList[0]?.code.length === 0 && formDetails.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal.sellerId,
         priceListCode: parseInt(formDetails.code),
@@ -123,14 +124,17 @@ export const PriceListForm = (props: PriceListFormProps) => {
 
     if (priceList) {
       setDetails({
-        code: priceList.code,
-        name: priceList.name,
+        code: priceList[0]?.code,
+        name: priceList[0]?.name,
       });
-      const getCfaArr = Array.isArray(priceList.cfas)
-        ? priceList.cfas.map((item) => ({ id: item.id, name: item.cfaName }))
+      const getCfaArr = Array.isArray(priceList[0]?.cfas)
+        ? priceList[0]?.cfas.map((item) => ({
+            id: item.id,
+            name: item.cfaName,
+          }))
         : [];
-      const getCustomerArr = Array.isArray(priceList.customers)
-        ? priceList.customers.map((item) => ({
+      const getCustomerArr = Array.isArray(priceList[0]?.customers)
+        ? priceList[0]?.customers.map((item) => ({
             id: item.id,
             name: item.customerName,
           }))
@@ -215,23 +219,31 @@ export const PriceListForm = (props: PriceListFormProps) => {
         type: 'manual',
         startDate:
           details.endDate && !details.startDate
-            ? moment().format('DD-MM-YYYY')
-            : details.startDate || '-',
+            ? moment().format('YYYY-MM-DD')
+            : details.startDate || '',
         endDate: details.endDate || '',
         codeErr: validateCode.err,
       })
     );
   }, [details, validateCode.err]);
 
-  const onDateChange = (name: string, val: string) => {
+  const onDateChange = (name: string, val: any) => {
+    const date = dayjs(val).format('YYYY-MM-DD');
     setDetails((prevState) => {
       return {
         ...prevState,
-        [name]: val,
+        [name]: date,
       };
     });
-
-    console.log('Details', details);
+    console.log(name, details, val, 'startDateEndDate');
+    if (name === 'startDate' && !_.isEmpty(details.endDate)) {
+      setDetails((prevState) => {
+        return {
+          ...prevState,
+          ['endDate']: date,
+        };
+      });
+    }
   };
 
   return (
@@ -262,7 +274,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
               onInputChange(e);
             }}
             endAdornment={endAdornment()}
-            inputFieldProps={{ disabled: priceList.name ? true : false }}
+            inputFieldProps={{ disabled: priceList[0]?.name ? true : false }}
           />
           <InputText
             label={'Code'}
@@ -271,7 +283,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
             name={'code'}
             error={validateCode.err}
             inputFieldProps={{
-              disabled: priceList.code ? true : false,
+              disabled: priceList[0]?.code ? true : false,
             }}
             onChange={(e) => onInputChange(e)}
             helperText={validateCode.err ? validateCode.msg : ''}
@@ -371,10 +383,11 @@ export const PriceListForm = (props: PriceListFormProps) => {
           <DatePickers
             label={'End Date'}
             disablePast={true}
-            value={dayjs(details.endDate).format('DD-MM-YYYY')}
+            placeholder="Select date"
+            value={formDetails.endDate}
             disabled={dateSelcted !== 'activateToday'}
             onChange={(val) => {
-              onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+              onDateChange('endDate', val);
             }}
           />
         </div>
@@ -406,22 +419,21 @@ export const PriceListForm = (props: PriceListFormProps) => {
           <div style={{ display: 'flex', gap: '16px' }}>
             <DatePickers
               label={'Start Date'}
-              value={dayjs(details.startDate).format('DD-MM-YYYY')}
+              value={formDetails.startDate}
               disablePast={true}
               placeholder="Select date"
               disabled={dateSelcted !== 'activateEndStart'}
-              onChange={(val) =>
-                onDateChange('startDate', dayjs(val).format('DD-MM-YYYY'))
-              }
+              onChange={(val) => onDateChange('startDate', val)}
             />
             <DatePickers
               label={'End Date'}
-              value={dayjs(details.endDate).format('DD-MM-YYYY')}
+              value={formDetails.endDate}
               disablePast={true}
+              minDate={details.startDate ? dayjs(details.startDate) : null}
               disabled={dateSelcted !== 'activateEndStart'}
               placeholder="Select date"
               onChange={(val) => {
-                onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+                onDateChange('endDate', val);
               }}
             />
           </div>

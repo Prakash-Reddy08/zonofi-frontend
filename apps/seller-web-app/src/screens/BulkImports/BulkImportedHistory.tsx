@@ -127,7 +127,7 @@ export const BulkImports: React.FC = () => {
             dueDate: item?.dueDate
               ? moment(item?.dueDate).format('YYYY-MM-DD')
               : '',
-            rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+            erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
           };
         });
       case 'PRODUCT_MASTER':
@@ -303,7 +303,6 @@ export const BulkImports: React.FC = () => {
       }
 
       const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
-
       const csvArray = newArr?.map(function (el) {
         const val = Object.assign({}, el);
         Object.keys(val).map(function (key) {

@@ -20,7 +20,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import { useNavigate } from 'react-router-dom';
-import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
 
 export const PriceListUpload = () => {
   const [page, setPage] = useState(1);
@@ -29,6 +33,7 @@ export const PriceListUpload = () => {
   const [codeErr, setCodeErr] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const formDetails = useAppSelector(getPriceListFormData);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -43,37 +48,43 @@ export const PriceListUpload = () => {
       cfaAndCustomerIds.customerIds.length !== 0
     ) {
       return CriteriaEnum.CFA_CUSTOMER;
-    } else if (cfaAndCustomerIds.cfaIds.length !== 0) {
+    } else if (cfaAndCustomerIds.customerIds.length !== 0) {
       return CriteriaEnum.CUSTOMER;
     }
 
     return CriteriaEnum.CFA;
   };
 
-  useEffect(() => {
-    if (openSuccessModal) {
-      createPriceListReq({
-        createPriceListBody: {
-          name: formDetails.name,
-          code: formDetails.code,
-          type: formDetails.type,
-          criteria: getCriteria(),
-          sellerWorkspaceId: selectedPrincipal.sellerId,
-          priceListItems: modifiedData.map((item) => ({
-            productVariantId: Number(item.id),
-            pts: Number(item.pts),
-            ptr: Number(item.ptr),
-          })),
-          priceConditions: {
-            cfaIds: cfaAndCustomerIds.cfaIds,
-            customerIds: cfaAndCustomerIds.customerIds,
-            startDate: formDetails.startDate,
-            endDate: formDetails.endDate,
-          },
+  const createPriceList = () => {
+    createPriceListReq({
+      createPriceListBody: {
+        name: formDetails.name,
+        code: formDetails.code,
+        type: formDetails.type,
+        criteria: getCriteria(),
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        priceListItems: modifiedData.map((item) => ({
+          productVariantId: Number(item.id),
+          pts: Number(item.pts),
+          ptr: Number(item.ptr),
+        })),
+        priceConditions: {
+          cfaIds: cfaAndCustomerIds.cfaIds,
+          customerIds: cfaAndCustomerIds.customerIds,
+          startDate: formDetails.startDate,
+          endDate: formDetails.endDate,
         },
-      });
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (createPriceListres.isSuccess) {
+      setOpenSuccessModal(true);
+    } else if (createPriceListres.isError) {
+      setOpenWarningModal(true);
     }
-  }, [openSuccessModal]);
+  }, [createPriceListres]);
 
   useEffect(() => {
     if (page === 2) {
@@ -126,15 +137,28 @@ export const PriceListUpload = () => {
           navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
         }}
         successMessage={
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '20px',
-              color: '#414854',
-            }}
-          >
-            Price List Created
-          </span>
+          <>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '20px',
+                color: '#414854',
+                marginBottom: '18px',
+              }}
+            >
+              Price List Created
+            </span>
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: '16px',
+                color: '#414854',
+              }}
+            >
+              {`Price list with name “${formDetails.name}” and code
+              “${formDetails.code}” has been created successfully.`}
+            </span>
+          </>
         }
         buttonText={'Done'}
         onButtonPress={() => {
@@ -145,11 +169,25 @@ export const PriceListUpload = () => {
     );
   };
 
+  const closeWarningModal = () => {
+    setOpenWarningModal(false);
+    navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+  };
+  const warningModal = () => {
+    return (
+      <WarningModal
+        open={openWarningModal}
+        onClose={() => closeWarningModal()}
+        cancelButton={{ text: 'Try Again', onPress: () => closeWarningModal() }}
+      />
+    );
+  };
+
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
       case 1:
-        return <PriceListForm isCodeExist={(val)=> setCodeErr(val)} />;
+        return <PriceListForm isCodeExist={(val) => setCodeErr(val)} />;
       case 2:
         return (
           <PriceProductList
@@ -175,7 +213,7 @@ export const PriceListUpload = () => {
       return;
     }
     if (page === 3) {
-      setOpenSuccessModal(true);
+      createPriceList();
     }
     if (page < 3) {
       setPage((prev) => prev + 1);
@@ -193,10 +231,11 @@ export const PriceListUpload = () => {
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}
-        codeErr = {codeErr}
+        codeErr={codeErr}
       />
       {ConfirmModal()}
       {successModal()}
+      {warningModal()}
     </div>
   );
 };

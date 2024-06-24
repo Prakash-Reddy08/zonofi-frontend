@@ -1,4 +1,9 @@
-import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChartSkeleton,
+  PaymentStatusTag,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
@@ -44,7 +49,10 @@ export const RecentPaymentsReport: React.FC = () => {
   const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
-
+      console.log(
+        'PaymentStatusTag({ status: item?.status }): ',
+        PaymentStatusTag({ status: item?.status })
+      );
       return {
         paymentId: (
           <button
