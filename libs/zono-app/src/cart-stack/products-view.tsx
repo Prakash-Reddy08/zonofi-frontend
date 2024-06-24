@@ -112,21 +112,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   useEffect(() => {
     if (CategoryList?.length === 0) {
-      const getCategories = (arr) => {
-        const uniqueIds = new Set();
-        return arr.filter((obj) => {
-          if (!uniqueIds.has(obj.id)) {
-            uniqueIds.add(obj.id);
-            return true;
-          }
-          return false;
-        });
-      };
-
       const tree =
         !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
         FetchProductsResponse?.data?.categoryTree?.length > 0
-          ? getCategories(FetchProductsResponse?.data?.categoryTree)
+          ? FetchProductsResponse?.data?.categoryTree
           : [];
 
       let allCategories = [
