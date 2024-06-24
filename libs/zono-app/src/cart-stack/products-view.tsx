@@ -115,7 +115,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       const tree =
         !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
         FetchProductsResponse?.data?.categoryTree?.length > 0
-          ? [...FetchProductsResponse.data.categoryTree]
+          ? FetchProductsResponse?.data?.categoryTree
           : [];
 
       let allCategories = [
