@@ -311,7 +311,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
                   displayText={item?.invoiceNumber}
                   requestBody={{
                     invoiceIds: [item.invoiceId],
-                    downloadType: 'IL',
+                    downloadType: 'AIOCD',
                     downloadFormat: 'text/csv',
                     startDate: '',
                     endDate: '',
