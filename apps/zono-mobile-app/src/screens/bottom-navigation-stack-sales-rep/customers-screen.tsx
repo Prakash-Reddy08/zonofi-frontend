@@ -175,10 +175,10 @@ export const CustomersScreen = ({ navigation, route }) => {
 
       setDATA((prevData) => {
         if (currentPageNo === 1) {
-          return fetchCustomersResponse.data.customers;
+          return fetchCustomersResponse.data?.customers;
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchCustomersResponse.data.customers];
+            return [...prevData, ...fetchCustomersResponse.data?.customers];
           } else {
             return prevData;
           }
