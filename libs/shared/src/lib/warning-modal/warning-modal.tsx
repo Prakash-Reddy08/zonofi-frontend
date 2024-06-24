@@ -18,7 +18,7 @@ export interface WarningModalProps {
     text: string;
     onPress: () => void;
   };
-  primaryButton: {
+  primaryButton?: {
     text: string;
     onPress?: () => void;
   };
@@ -102,7 +102,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           >
             <div
               style={{
-                width: '48%',
+                width: primaryButton ? '48%' : '100%',
                 border: `1px solid ${theme.secondary}`,
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
@@ -120,7 +120,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                 {cancelButton.text}
               </div>
             </div>
-            <div
+            {primaryButton && <div
               style={{
                 width: '48%',
                 ...globalStyles.pT12,
@@ -140,7 +140,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
               >
                 {primaryButton.text}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       }

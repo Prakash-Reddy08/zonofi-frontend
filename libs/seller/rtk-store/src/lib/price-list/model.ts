@@ -144,7 +144,7 @@ export interface GetPriceListItemsRequest {
   priceListId: string;
 }
 export interface GetPriceListItemsRsponse {
-  priceList: Pricing;
+  priceList: Pricing[];
   getPriceListProducts: GetPriceListProduct[];
 }
 
