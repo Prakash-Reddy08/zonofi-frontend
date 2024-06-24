@@ -2,7 +2,6 @@ import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
-  AppliedFilters,
   CheckInsView,
   InitialSortValues,
   InvoiceSearchModal,
@@ -138,30 +137,24 @@ export const DayBookScreen: React.FC<
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
   const FirstRoute = (props: { absoluteHeaderHeight: number }) => (
-    <>
-      <AppliedFilters openFilters={handlePresentModalPress} />
-      <OrdersView
-        paddingTop={props?.absoluteHeaderHeight}
-        navigate={navigateToOrderDetails}
-        dateRange={dateRange}
-        setDatesChanged={setDatesChanged}
-        datesChanged={datesChanged}
-        headerTransparentOnScroll={headerTransparentOnScroll}
-        parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-      />
-    </>
+    <OrdersView
+      paddingTop={props?.absoluteHeaderHeight}
+      navigate={navigateToOrderDetails}
+      dateRange={dateRange}
+      setDatesChanged={setDatesChanged}
+      datesChanged={datesChanged}
+      headerTransparentOnScroll={headerTransparentOnScroll}
+      parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+    />
   );
 
   const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
     if (isPrincipal) {
       return (
-        <>
-          <AppliedFilters openFilters={handlePresentModalPress} />
-          <InvoiceView
-            paddingTop={props?.absoluteHeaderHeight}
-            dateRange={dateRange}
-          />
-        </>
+        <InvoiceView
+          paddingTop={props?.absoluteHeaderHeight}
+          dateRange={dateRange}
+        />
       );
     } else if (isSales) {
       return (
