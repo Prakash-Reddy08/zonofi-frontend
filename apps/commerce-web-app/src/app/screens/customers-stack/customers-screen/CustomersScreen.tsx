@@ -5,7 +5,13 @@ import {
   CustomerDetailsDrawer,
   CustomerAddDrawer,
 } from '@zonofi/commerce-customers-stack';
-import { Pressable, StyleSheet, View, Text } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -46,6 +52,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -451,41 +458,43 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomers();
   };
 
+  const goToBulkLedgerUpload = () => {
+    return navigateFunctions.navigateToUploadLedgers();
+  };
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
             icon={
-              <>
-                <View
+              <View
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
+              >
+                <Text
                   style={{
-                    backgroundColor: '#E8F4FA',
-                    borderWidth: 2,
-                    borderColor: '#2C9AD9',
-                    borderRadius: 4,
-                    borderStyle: 'solid',
-                    padding: 8,
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
                   }}
                 >
-                  <Text
-                    style={{
-                      color: '#2C9AD9',
-                      fontSize: 15,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                      fontWeight: theme.fontConfig.semiBold.fontWeight,
+                  + Add Customer&nbsp;
+                  <CustomSvg
+                    svg={SVGS.SmallDropdown}
+                    colors={{
+                      fill: '#2C9AD9',
                     }}
-                  >
-                    + Add Customer&nbsp;
-                    <CustomSvg
-                      svg={SVGS.SmallDropdown}
-                      colors={{
-                        fill: '#2C9AD9',
-                      }}
-                    />
-                  </Text>
-                </View>
-              </>
+                  />
+                </Text>
+              </View>
             }
             iconStyles={{
               padding: 10,
@@ -687,6 +696,41 @@ const Customers: React.FC = () => {
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
                 ? [<CreateCustomerDropdown />]
+                : isZonoDigital && loggedInUser !== 'distributor'
+                ? [
+                    <TouchableOpacity
+                      style={[
+                        globalStyles.flexRowAlCenterJcSpaceBetn,
+                        {
+                          backgroundColor: '#E8F4FA',
+                          borderWidth: 2,
+                          borderColor: '#2C9AD9',
+                          borderRadius: 4,
+                          borderStyle: 'solid',
+                          padding: 8,
+                          paddingRight: 10,
+                          marginHorizontal: 10,
+                          gap: 10,
+                        },
+                      ]}
+                      onPress={goToBulkLedgerUpload}
+                    >
+                      <CustomSvg
+                        svg={SVGS.UploadIcon}
+                        colors={{ fill: '#2C9AD9' }}
+                      />
+                      <Text
+                        style={{
+                          color: '#2C9AD9',
+                          fontSize: 15,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                          fontWeight: theme.fontConfig.semiBold.fontWeight,
+                        }}
+                      >
+                        Bulk Upload
+                      </Text>
+                    </TouchableOpacity>,
+                  ]
                 : []
             }
           />
