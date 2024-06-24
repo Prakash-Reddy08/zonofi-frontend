@@ -173,6 +173,7 @@ import OKeyIcon from './pngs/O.png';
 import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
+import { ReactComponent as PriceListIcon } from './svgs/price_list_icon.svg';
 
 import ReportIcon1 from './pngs/report-icon-1.png';
 import ReportIcon2 from './pngs/report-icon-2.png';
@@ -182,6 +183,15 @@ import ReportIcon4 from './pngs/report-icon-4.png';
 import DailyInvoiceIcon from './svgs/invoice.svg';
 import DailyPaymentIcon from './svgs/payment.svg';
 import DailyCartIcon from './svgs/cart.svg';
+
+import Star1 from './svgs/1_star.svg';
+import Star2 from './svgs/2_star.svg';
+import Star3 from './svgs/3_star.svg';
+
+import ZoAiReportIcon1 from './svgs/zoai-report-icon-1.svg';
+import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
+import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
+import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -229,6 +239,7 @@ export const PNGS = {
 };
 
 export const SVGS = {
+  PriceListIcon: PriceListIcon,
   ArrowNavigate: ArrowNavigate,
   BackArrowLT: BackArrowLT,
   BackArrowDT: BackArrowDT,
@@ -370,4 +381,11 @@ export const SVGS = {
   DailyCartIcon,
   DailyInvoiceIcon,
   DailyPaymentIcon,
+  Star1,
+  Star2,
+  Star3,
+  ZoAiReportIcon1,
+  ZoAiReportIcon2,
+  ZoAiReportIcon3,
+  ZoAiReportIcon4,
 };

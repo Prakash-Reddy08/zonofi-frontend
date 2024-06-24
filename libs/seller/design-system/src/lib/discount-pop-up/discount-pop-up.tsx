@@ -24,10 +24,28 @@ export interface IDiscountPopupProps {
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
-  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
+  const [discountInputValue, setDiscountInputVaue] = React.useState<
+    number | undefined
+  >(undefined);
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
+
+  React.useEffect(() => {
+    if (props.discountDetails.lineDiscount?.discount) {
+      if (props.discountDetails.lineDiscount?.discountType === 'percent') {
+        setDiscountType('percent');
+        setDiscountInputVaue(
+          Number(props.discountDetails?.lineDiscount?.discount)
+        );
+      } else {
+        setDiscountType('direct');
+        setDiscountInputVaue(
+          Number(props.discountDetails?.lineDiscount?.discount) / 100
+        );
+      }
+    }
+  }, [props.discountDetails]);
 
   const header = () => (
     <div
@@ -156,7 +174,19 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
     </div>
   );
   const discountedPricePerQuantity =
-    discountInputValue / props.discountDetails.quantity;
+    (discountInputValue || 0) / props.discountDetails.quantity;
+  const inlineTotal = () => {
+    return discountType === 'percent'
+      ? (props.discountDetails?.oldPrice -
+          (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice) *
+          props.discountDetails?.quantity
+      : parseFloat(
+          (
+            parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
+            parseFloat(discountedPricePerQuantity.toFixed(2))
+          )?.toFixed(2)
+        ) * props.discountDetails?.quantity;
+  };
   const renderBody = () => (
     <div
       style={{
@@ -204,8 +234,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>Discount</div>{' '}
         <div>
           {discountType === 'percent'
-            ? `${discountInputValue} %`
-            : `₹ ${discountedPricePerQuantity.toFixed(2)}`}{' '}
+            ? `${discountInputValue || 0} %`
+            : `₹ ${discountedPricePerQuantity.toFixed(2) || 0}`}{' '}
         </div>{' '}
       </div>
       <Divider
@@ -235,7 +265,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         <div>
           {discountType === 'percent'
             ? props.discountDetails?.oldPrice -
-              discountInputValue * 0.01 * props.discountDetails?.oldPrice
+              (discountInputValue || 0) * 0.01 * props.discountDetails?.oldPrice
             : (
                 parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
                 parseFloat(discountedPricePerQuantity.toFixed(2))
@@ -278,19 +308,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Inline Total</div>{' '}
-        <div>
-          {discountType === 'percent'
-            ? (props.discountDetails?.oldPrice -
-                discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
-              props.discountDetails?.quantity
-            : parseFloat(
-                (
-                  parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
-                  parseFloat(discountedPricePerQuantity.toFixed(2))
-                )?.toFixed(2)
-              ) * props.discountDetails?.quantity}
-        </div>{' '}
+        <div>Inline Total</div> <div>{inlineTotal()}</div>{' '}
       </div>
     </div>
   );
@@ -304,16 +322,17 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
     >
       <Button
         style={{
-          background: '#0067FF',
+          background: inlineTotal() < 0 ? 'grey' : '#0067FF',
           ...theme.fontConfig.semiBold,
           fontSize: 14,
           color: 'white',
           cursor: 'pointer',
           textTransform: 'none',
         }}
+        disabled={inlineTotal() < 0}
         onClick={() =>
           props.handleApplyDiscount({
-            discount: discountInputValue,
+            discount: discountInputValue || 0,
             discountType: discountType,
           })
         }

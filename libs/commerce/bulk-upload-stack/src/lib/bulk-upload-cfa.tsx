@@ -11,6 +11,7 @@ import {
   useLazyGetAllStatesQuery,
   CfaFormDetails,
   useGetLoggedInUserType,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -112,10 +113,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     }[]
   >([]);
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -437,7 +435,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           backgroundColor: '#FFFFFF',
         }}
       >
-        {workspaceId}
         <CustomHeader
           left={['heading', 'other']}
           right={['search', 'filter']}

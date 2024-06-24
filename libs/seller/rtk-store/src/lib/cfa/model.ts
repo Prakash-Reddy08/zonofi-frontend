@@ -214,6 +214,23 @@ export interface UpdateProps {
   cfaCode: string;
 }
 
+export interface LedgerFormDetails {
+  customerCode: string;
+  customerFirmName: string;
+  transactionType: string;
+  docNumber: string;
+  transactionAmount?: number;
+  narration: string;
+  transactionRefCode: string;
+  invoiceRefNumber: string;
+  clearingDocNumber: string;
+  clearingDate: string;
+  chequeRefNumber: string;
+  amountCleared: string;
+  dueDate: string;
+  rpOrderNumber: string;
+}
+
 export interface CfaFormDetails {
   id?: string;
   name: string;
@@ -234,9 +251,7 @@ export interface CfaFormDetails {
   businessPan: string;
 }
 
-export interface MakeCFADefaultResponse {
-
-}
+export interface MakeCFADefaultResponse {}
 export interface MakeCFADefaultRequest {
   workspaceId: string;
   fulfillmentLocationCode: string;

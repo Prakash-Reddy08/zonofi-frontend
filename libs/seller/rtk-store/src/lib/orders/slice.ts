@@ -19,6 +19,7 @@ import {
   MappingEventData,
   OrderData as OrderData1,
   LineData,
+  ComOrderDataLine,
 } from './model';
 import _ from 'lodash';
 
@@ -43,7 +44,7 @@ interface OrderData {
   pofilesDetailMap: Map<string, PoOrderDetailsResponse>;
   currentPOFile?: PoOrderDetailsResponse;
   latestOrder?: OrderData1;
-  reOrderProductsList: LineData[];
+  reOrderProductsList: ComOrderDataLine[];
   reOrderProductsSelectedList: LineData[];
   selectedOrders: PoFile[];
 }
@@ -400,7 +401,7 @@ export const ordersSlice = createSlice({
     updateLatestOrder(state, action: PayloadAction<OrderData1>) {
       state.latestOrder = action.payload;
     },
-    updateReOrderProductList(state, action: PayloadAction<LineData[]>) {
+    updateReOrderProductList(state, action: PayloadAction<ComOrderDataLine[]>) {
       state.reOrderProductsList = action.payload;
     },
     updateReOrderProductsSelectedList(

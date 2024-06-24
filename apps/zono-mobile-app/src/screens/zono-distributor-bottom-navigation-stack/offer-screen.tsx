@@ -98,6 +98,7 @@ export const OffersScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+        navigation={navigation}
       />
     </>
   );

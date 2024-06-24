@@ -1,0 +1,433 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import './list.scss';
+import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
+import MultiInputDropDwon from './multi-input-drop-down';
+import DatePickers from './date-picker';
+import dayjs from 'dayjs';
+import {
+  CriteriaEnum,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  updatePriceListFormData,
+  addCfaCustomerId,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+  useLazyGetCustomerListSearchQuery,
+  getPriceListFormData,
+  useLazyValidatePriceListQuery,
+  getEditPriceListDetails,
+} from '@zonofi/seller-rtk-store';
+import { Radio } from '@mui/material';
+import moment from 'moment';
+
+interface FormDetails {
+  name: string;
+  code: string;
+  startDate?: string;
+  endDate?: string;
+}
+interface Option {
+  name: string;
+  id: string;
+}
+
+const MaxInputName = 40;
+
+interface PriceListFormProps {
+  isCodeExist?: (val: boolean) => void;
+}
+
+export const PriceListForm = (props: PriceListFormProps) => {
+  const initialState: FormDetails = useMemo(() => {
+    return { name: '', code: '', startDate: '', endDate: '' };
+  }, []);
+  const [details, setDetails] = useState<FormDetails>(initialState);
+  const [countName, setCountName] = useState(0);
+
+  // CFA and Customer value configration
+  const [cfaValue, setCfaValue] = useState<Option[]>([]);
+  const [customerValue, setCustomerValue] = useState<Option[]>([]);
+
+  //Date Configration
+  const [dateSelcted, setDateSelected] = useState('activateToday');
+
+  // DropDown options for CFA and Customer
+  const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
+  const [customerOptions, setCustomerOption] = useState<any>([]);
+
+  //Code Validation
+  const [validateCode, setValidateCode] = useState({
+    err: false,
+    msg: '',
+  });
+
+  // API for CFA
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  // API for Customers
+  const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const formDetails = useAppSelector(getPriceListFormData);
+  const [validatePriceListReq, validatePriceListRes] =
+    useLazyValidatePriceListQuery();
+
+  const editPriceListData = useAppSelector(getEditPriceListDetails);
+  const { priceList } = editPriceListData;
+
+  useEffect(() => {
+    if (priceList.code.length === 0 && formDetails.code !== '') {
+      validatePriceListReq({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        priceListCode: parseInt(formDetails.code),
+      });
+    }
+  }, [formDetails.code, selectedPrincipal.sellerId, validatePriceListReq]);
+
+  useEffect(() => {
+    if (validatePriceListRes.isError) {
+      const res = validatePriceListRes.error as any;
+      setValidateCode({
+        err: res.data.status === 'Failed',
+        msg: res.data.message,
+      });
+    } else if (validatePriceListRes.isSuccess) {
+      setValidateCode({
+        err: false,
+        msg: '',
+      });
+    }
+  }, [validatePriceListRes]);
+
+  // onChange method for inputs
+  const onInputChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+  ) => {
+    if (e.target.value.length > MaxInputName && e.target.name === 'name') {
+      return;
+    }
+    if (e.target.name === 'name') {
+      setCountName(e.target.value.length);
+    }
+    setDetails((prevState) => {
+      return {
+        ...prevState,
+        [e.target.name]: e.target.value,
+      };
+    });
+  };
+
+  // Api call for the CFA and Customer
+  useEffect(() => {
+    cfaRequest({ workspaceId: selectedPrincipal?.sellerId });
+    customerRequest({ workspaceId: selectedPrincipal?.sellerId });
+
+    if (priceList) {
+      setDetails({
+        code: priceList.code,
+        name: priceList.name,
+      });
+      const getCfaArr = Array.isArray(priceList.cfas)
+        ? priceList.cfas.map((item) => ({ id: item.id, name: item.cfaName }))
+        : [];
+      const getCustomerArr = Array.isArray(priceList.customers)
+        ? priceList.customers.map((item) => ({
+            id: item.id,
+            name: item.customerName,
+          }))
+        : [];
+      setCfaValue(getCfaArr);
+      setCustomerValue(getCustomerArr);
+    }
+  }, []);
+
+  // Api call for the customer based on the CFA id
+  useEffect(() => {
+    const cfaIds = cfaValue.map((cfa) => cfa.id);
+
+    customerRequest({
+      workspaceId: selectedPrincipal?.sellerId,
+      cfaIds: cfaIds,
+    });
+  }, [cfaValue]);
+
+  // seeting the option list for CFA
+  useEffect(() => {
+    if (cfaResponse.isSuccess) {
+      setCfaOptions(
+        cfaResponse?.data?.cfas.map((cfa) => {
+          return {
+            name: cfa?.supplierName,
+            id: cfa?.id,
+          };
+        })
+      );
+    }
+  }, [cfaResponse]);
+
+  // seeting the option list for CFA
+  useEffect(() => {
+    if (customerRes.isSuccess) {
+      setCustomerOption(
+        customerRes?.data?.customers?.map((customer) => {
+          return {
+            name: customer?.name,
+            id: customer?.id,
+          };
+        })
+      );
+    }
+  }, [customerRes]);
+
+  const currentTheme = useContext(ThemeContext); // theme context
+  const { theme } = currentTheme;
+
+  function endAdornment(): React.JSX.Element {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.semiBold,
+          color: '#8590A2',
+          fontSize: '14px',
+        }}
+      >
+        {countName}/{MaxInputName}
+      </span>
+    );
+  }
+
+  useEffect(() => {
+    dispatch(
+      addCfaCustomerId({
+        cfaIds: cfaValue.map((item: Option) => item.id) || [],
+        customerIds: customerValue.map((item) => item.id) || [],
+        cfaName: cfaValue.map((item: Option) => item.name),
+        customerName: customerValue.map((item: Option) => item.name),
+      })
+    );
+  }, [cfaValue, customerValue]);
+
+  useEffect(() => {
+    dispatch(
+      updatePriceListFormData({
+        name: details.name,
+        code: details.code,
+        criteria: CriteriaEnum.CFA,
+        type: 'manual',
+        startDate:
+          details.endDate && !details.startDate
+            ? moment().format('YYYY-MM-DD')
+            : details.startDate || '-',
+        endDate: details.endDate || '',
+        codeErr: validateCode.err,
+      })
+    );
+  }, [details, validateCode.err]);
+
+  const onDateChange = (name: string, val: string) => {
+    const date = moment(val,'DD-MM-YYYY',true)
+    setDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: date.format('YYYY-MM-DD'),
+      };
+    });
+  };
+
+  return (
+    <div className="from-header">
+      <div
+        className="flex-column-gap"
+        style={{
+          height: '110px',
+        }}
+      >
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: '16px',
+            color: `${colors.raisinBlack.secondary}`,
+          }}
+        >
+          {Strings.DETAILS}
+        </span>
+        <div className="input-section">
+          <InputText
+            label={'Name'}
+            value={details?.name}
+            textFeildStyleProps={{ width: '350px' }}
+            required={true}
+            name={'name'}
+            onChange={(e) => {
+              onInputChange(e);
+            }}
+            endAdornment={endAdornment()}
+            inputFieldProps={{ disabled: priceList.name ? true : false }}
+          />
+          <InputText
+            label={'Code'}
+            value={details?.code}
+            required={true}
+            name={'code'}
+            error={validateCode.err}
+            inputFieldProps={{
+              disabled: priceList.code ? true : false,
+            }}
+            onChange={(e) => onInputChange(e)}
+            helperText={validateCode.err ? validateCode.msg : ''}
+            textFeildStyleProps={{ width: '350px' }}
+            helperTextProps={{
+              style: {
+                ...theme.fontConfig.regular,
+                fontSize: '12px',
+                lineHeight: '12px',
+                margin: '0px',
+                marginTop: '4px',
+              },
+            }}
+          />
+        </div>
+      </div>
+      {/* Diveder */}
+      <div className="divider" />
+      {/* Criteria */}
+      <div className="flex-column-gap">
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: `${colors.raisinBlack.secondary}`,
+            }}
+          >
+            {Strings.CRITERIA}
+          </span>
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: '12px',
+              color: '#626F86',
+            }}
+          >
+            Define the combinations to set the criteria.
+          </span>
+        </div>
+      </div>
+      {/* Multiline DropDown  */}
+      <div className="multi-drop-down">
+        <MultiInputDropDwon
+          required={true}
+          title="CFAs Selection*"
+          placeholder={cfaValue.length === 0 ? 'Search CFA' : ''}
+          value={cfaValue}
+          onSelectValue={(val) => setCfaValue(val)}
+          options={cfaOptions}
+        />
+        <MultiInputDropDwon
+          title="Customers Selection"
+          placeholder={customerValue.length === 0 ? 'Search Customers' : ''}
+          options={customerOptions}
+          value={customerValue}
+          onSelectValue={(val) => setCustomerValue(val)}
+        />
+      </div>
+      <div className="divider" />
+      {/* Active price list */}
+      <div className="flex-column-gap" style={{ width: '718px' }}>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: '16px',
+            color: `${colors.raisinBlack.secondary}`,
+          }}
+        >
+          {Strings.ACTIVATE_PRICE_LIST_ON}
+        </span>
+        <div className="date">
+          <div>
+            <Radio
+              size="small"
+              checked={dateSelcted === 'activateToday'}
+              value="activateToday"
+              onChange={(e) => setDateSelected(e.target.value)}
+              style={{
+                padding: '0px',
+                paddingRight: '12px',
+                color: `${
+                  dateSelcted !== 'activateToday' ? '#758195' : '#32A7E8'
+                }`,
+              }}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '12px',
+                color: `${colors.raisinBlack.secondary}`,
+              }}
+            >
+              Activate today and end on
+            </span>
+          </div>
+          <DatePickers
+            label={'End Date'}
+            disablePast={true}
+            value={dayjs(details.endDate).format('DD-MM-YYYY')}
+            disabled={dateSelcted !== 'activateToday'}
+            onChange={(val) => {
+              onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+            }}
+          />
+        </div>
+        <div className="date">
+          <div>
+            <Radio
+              checked={dateSelcted === 'activateEndStart'}
+              size="small"
+              value="activateEndStart"
+              onChange={(e) => setDateSelected(e.target.value)}
+              style={{
+                padding: '0px',
+                paddingRight: '12px',
+                color: `${
+                  dateSelcted !== 'activateEndStart' ? '#758195' : '#32A7E8'
+                }`,
+              }}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '12px',
+                color: `${colors.raisinBlack.secondary}`,
+              }}
+            >
+              Schedule price list
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <DatePickers
+              label={'Start Date'}
+              value={dayjs(details.startDate).format('DD-MM-YYYY')}
+              disablePast={true}
+              placeholder="Select date"
+              disabled={dateSelcted !== 'activateEndStart'}
+              onChange={(val) =>
+                onDateChange('startDate', dayjs(val).format('DD-MM-YYYY'))
+              }
+            />
+            <DatePickers
+              label={'End Date'}
+              value={dayjs(details.endDate).format('DD-MM-YYYY')}
+              disablePast={true}
+              disabled={dateSelcted !== 'activateEndStart'}
+              placeholder="Select date"
+              onChange={(val) => {
+                onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PriceListForm;

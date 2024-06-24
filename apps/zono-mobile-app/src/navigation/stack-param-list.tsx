@@ -1,6 +1,10 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import {
+  OrderImportSourceEnum,
+  RecentSearchTypes,
+} from '@zonofi/seller-rtk-store';
+import { RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -179,11 +183,6 @@ export type BottomNavigationStackNavProps<
  */
 export type BottomNavigationSalesRepStackParamList = {
   SalesRepHomeScreen: {
-    bottomInsets: number;
-    onPressFeeds?: () => void;
-    onPressPrincipalItem?: () => void;
-  };
-  OldSalesRepHomeScreen: {
     bottomInsets: number;
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
@@ -478,9 +477,10 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  */
 export type OrderStackParamList = {
   OrderDetailsScreen: {
-    id: number;
+    orderId: number;
+    importSource?: OrderImportSourceEnum;
+    poFileId?: string;
     customerId?: string;
-    subHeaderText?: string;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
@@ -633,6 +633,15 @@ export type ThreadsStackParamList = {
   ThreadDetails: undefined;
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
+  };
+  OrderDetailsEditScreen: {
+    orderId: number;
+    importSource?: OrderImportSourceEnum;
+    poFileId?: string;
+    customerId?: string;
+  };
+  MmemberViewInfoScreen: {
+    data: RouteDataType;
   };
 };
 

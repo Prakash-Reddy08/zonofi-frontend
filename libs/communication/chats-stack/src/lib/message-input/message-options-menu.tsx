@@ -1,11 +1,13 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ChatActionType,
   dispatch,
+  getCurrentChannel,
   updateChatActionDrawer,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChatActionType,
   FileUploadOutput,
   ThemeContext,
   getDocumentAsync,
@@ -32,11 +34,15 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const location = useLocation();
   const isChannelsPage = location.pathname.includes('communication');
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { customerId } = currentChannel || {};
+
   const openActionDrawer = (type: ChatActionType) => {
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type,
+        customerId: customerId,
         suggestions: [],
       })
     );
@@ -105,6 +111,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
       onPress: handleUpload,
     },
+    uploadInvoice: {
+      text: 'Upload Invoice',
+      image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
+      onPress: () => openActionDrawer(ChatActionType.CREATE_INVOICE_ACTION),
+    },
   };
 
   let OPTIONS = [];
@@ -130,7 +141,6 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     setIconClass('');
     onClickOption();
   };
-
 
   return (
     <Popup
@@ -172,15 +182,12 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
             >
               {image}
               <span
-                className={
-                  isOptionDisabled ? '' : 'text comms-font-size-regular'
-                }
+                className="comms-font-size-regular text"
                 style={
                   ['Send Schemes', 'Send Ledger'].includes(text)
                     ? {
                         ...theme.fontConfig.regular,
                         color: 'gray',
-                        fontSize: 14,
                       }
                     : { ...theme.fontConfig.regular }
                 }

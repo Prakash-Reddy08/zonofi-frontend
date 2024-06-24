@@ -1,6 +1,7 @@
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
+import { AdminType } from '../types';
 
 interface ContactDetail {
   leftIcon: React.ReactNode;
@@ -15,20 +16,27 @@ interface GenerateContactDetailsProps {
   channelRole: string;
   onAddMembers: () => void;
   customerObj: ContactDetail[];
+  customerTeamObj: ContactDetail[];
   teamMemberObj: ContactDetail[];
-  showAll?: boolean;
+  companyTeamMembersObj: ContactDetail[];
+  onInviteMembers: () => void;
 }
 
 export const generateContactDetails = ({
   channelRole,
   onAddMembers,
   customerObj,
+  customerTeamObj,
   teamMemberObj,
-  showAll = false,
+  companyTeamMembersObj,
+  onInviteMembers,
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
-  if (channelRole === 'ADMIN' || channelRole === 'CUSTOMERADMIN') {
+  if (
+    channelRole === AdminType.ADMIN ||
+    channelRole === AdminType.CUSTOMERADMIN
+  ) {
     contactDetails = [
       {
         leftIcon: (
@@ -47,29 +55,33 @@ export const generateContactDetails = ({
         showRightIcon: false,
         onPress: onAddMembers,
       },
-      // {
-      //   leftIcon: (
-      //     <Avatar
-      //       size={42}
-      //       styles={{
-      //         marginHorizontal: 0,
-      //         backgroundColor: colors['lightTheme'].cloudedPearl,
-      //       }}
-      //       icon="link"
-      //     />
-      //   ),
-      //   descText: Strings.INVITE_MEMBERS_VIA_LINK,
-      //   subDescText: Strings.CLICK_TO_COPY_THE_LINK,
-      //   showRightIcon: false,
-      //   onPress: onInviteMembers,
-      // },
+      {
+        leftIcon: (
+          <Avatar
+            size={42}
+            styles={{
+              marginHorizontal: 0,
+              backgroundColor: colors['lightTheme'].cloudedPearl,
+            }}
+            icon="link"
+          />
+        ),
+        descText: Strings.INVITE_MEMBERS_VIA_LINK,
+        subDescText: Strings.CLICK_TO_COPY_THE_LINK,
+        showRightIcon: false,
+        onPress: onInviteMembers,
+      },
       ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
+      ...customerTeamObj,
+      ...teamMemberObj,
+      ...companyTeamMembersObj,
     ];
   } else {
     contactDetails = [
       ...customerObj,
-      ...(showAll ? teamMemberObj : teamMemberObj.slice(0, 5)),
+      ...customerTeamObj,
+      ...teamMemberObj,
+      ...companyTeamMembersObj,
     ];
   }
 

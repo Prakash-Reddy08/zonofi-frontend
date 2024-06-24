@@ -8,16 +8,15 @@ interface Translations {
   description: string;
   id: number;
 }
+
 export interface Children {
-  createdAt: string;
-  updatedAt: string;
-  isRoot: boolean;
-  position: number;
-  isPrivate: boolean;
-  filters: never[];
-  inheritFilters: boolean;
+  categoryCode: string;
+    // children: any[];
   id: number;
-  channelId: number;
+  name: string;
+  parentId: number;
+  description: string;
+  productsCount: number;
 }
 
 interface Parent {
@@ -43,14 +42,17 @@ export interface Categories {
   id: number;
   channelId: number;
   featuredAsset: null;
-  translations: Translations[];
-  parent: Parent;
+  name: string;
+  categoryCode: string;
+  // translations: Translations[];
+  parentId: number;
+  description: string;
   children: Children[];
-  productVariants: ProductVariants[];
+  productsCount:  number;
 }
 
 export interface CategoriesResponse {
-  categories: Categories[];
+  individualCategories: Categories[];
   categoriesCount: number;
   pageNo: number;
   sortOrder: string;

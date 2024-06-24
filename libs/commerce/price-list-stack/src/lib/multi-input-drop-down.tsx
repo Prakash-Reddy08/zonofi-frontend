@@ -1,0 +1,183 @@
+import React, { useContext } from 'react';
+import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
+import Icon from 'react-native-easy-icon';
+import { Chip } from '@mui/material';
+import { Avatar, ThemeContext } from '@zonofi/shared';
+
+interface option {
+  name: string;
+  id: string;
+}
+interface MultiInputDropDwonProps {
+  /**
+   * Provide options which is shwon in the drop donw list.
+   */
+  options: option[];
+  /**
+   * Provide the tite of the drop down list.
+   */
+  title?: string;
+
+  /**
+   * Value for dorp down
+   */
+  value: any;
+  /**
+   * Callback function to be called on selcet of item from drop down list.
+   */
+  onSelectValue: (val: any) => void;
+  /**
+   * Placeholder text for the drop down
+   */
+  placeholder: string;
+  /**
+   * Provide this value for the required drop down (default: false)
+   */
+  required?: boolean;
+}
+
+const uncheckedIcon = (
+  <Icon type={'font-awesome'} name={'square-o'} size={16} />
+);
+const checkedIcon = (
+  <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" />
+);
+const closeIcon = (
+  <Icon
+    type={'evilicon'}
+    name={'close'}
+    size={16}
+    color="#626F86"
+    //@ts-ignore
+    style={{ cursor: 'pointer' }}
+  />
+);
+
+export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
+  const { title, options, placeholder, required, value, onSelectValue } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+      }}
+    >
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: '14px',
+          color: '#091E42',
+        }}
+      >
+        {title}
+      </span>
+      <Autocomplete
+        multiple
+        value={value}
+        disableCloseOnSelect
+        ListboxProps={{
+          style: { maxHeight: '10rem' },
+        }}
+        limitTags={4}
+        options={options}
+        sx={{
+          '& fieldset': {
+            border: 'none',
+          },
+        }}
+        style={{ width: '350px' }}
+        clearIcon={null}
+        onChange={(event, newValue) => {
+          if (newValue.find((option) => option.all))
+            return onSelectValue(
+              value.length === options.length ? [] : options
+            );
+
+          onSelectValue(newValue);
+        }}
+        getOptionLabel={(option: any) => option.name}
+        filterOptions={(options: any, params: any) => {
+          const filter = createFilterOptions();
+          const filtered = filter(options, params);
+          return [{ name: 'Select All', all: true }, ...filtered];
+        }}
+        renderOption={(props, option, { selected }) => {
+          return (
+            <li {...props}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: '12px',
+                  alignItems: 'center',
+                }}
+              >
+                <Checkbox
+                  icon={uncheckedIcon}
+                  checkedIcon={checkedIcon}
+                  checked={
+                    option.all ? !!(value.length === options.length) : selected
+                  }
+                />
+                <Avatar cfa={true} title={option.name} size={16} />
+                {option.name}
+              </div>
+            </li>
+          );
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            required={required}
+            placeholder={placeholder}
+            InputProps={{
+              ...params.InputProps,
+              endAdornment: null,
+              sx: {
+                minHeight: '88px',
+                maxHeight: '176px',
+                alignItems: 'flex-start',
+                border: '1px solid #B3B9C4',
+                overflow: 'auto',
+                borderRadius: '6px',
+              },
+            }}
+            inputProps={{
+              ...params.inputProps,
+              sx: {
+                '&::placeholder': {
+                  color: '#BFC0C2',
+                  opacity: 1,
+                  fontSize: '14px',
+                },
+              },
+              style: { padding: 0 },
+            }}
+          />
+        )}
+        renderTags={(value, getTagProps) =>
+          value.map((option, index) => (
+            <Chip
+              avatar={<Avatar cfa={true} title={option.name} size={16} />}
+              label={option.name}
+              deleteIcon={closeIcon}
+              {...getTagProps({ index })}
+              style={{
+                border: '0.5px solid #CFD3D8',
+                backgroundColor: '#FFFFFF',
+                borderRadius: '4px',
+                padding: '0px 8px',
+              }}
+            />
+          ))
+        }
+      />
+    </div>
+  );
+}

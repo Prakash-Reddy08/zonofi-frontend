@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useEffect } from 'react';
 import './order-card.scss';
 import {
+  ChatActionType,
   InvoiceMessage,
   MessageAction,
   OrderImportSourceEnum,
@@ -13,12 +14,7 @@ import {
   useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  MessageType,
-  OrderStatusEnum,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MessageType, OrderStatusEnum, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -42,8 +38,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const { theme } = useContext(ThemeContext);
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-
-  console.log('order: ', order);
 
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
@@ -83,7 +77,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             customerId: invoice?.inviteId || '',
           })
         );
-
         break;
       case 'createInvoice':
         dispatch(
@@ -263,8 +256,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </div>
           {cardData?.buttons?.length !== 0 && (
             <div className="button-container">
-              {cardData?.buttons?.map(
-                ({ id, text, color = theme.secondary }, index) => {
+              {cardData?.buttons
+                ?.filter(({ condition }) => condition)
+                ?.map(({ id, text, color = theme.secondary }, index) => {
                   const isLoading = loadingButton[id];
                   return (
                     <Button
@@ -285,8 +279,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                       {isLoading ? 'Please Wait...' : text}
                     </Button>
                   );
-                }
-              )}
+                })}
             </div>
           )}
         </div>

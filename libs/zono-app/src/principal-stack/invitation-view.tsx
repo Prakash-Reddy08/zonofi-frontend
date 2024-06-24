@@ -1,6 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InviteModalDetails } from '../types';
 import {
+  getUserData,
   getWorkspaceId,
   store,
   useAcceptPrincipalInviteMutation,
@@ -26,6 +27,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
   const workspaceId = getWorkspaceId(store.getState());
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
+  const user = getUserData(store.getState());
 
   const [error, setError] = React.useState('');
 
@@ -140,6 +142,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
             acceptPrincipalInvite({
               inviteId: selectedInviteDetails.id,
               workspaceId: workspaceId,
+              phoneNumber: user?.mobile,
             });
           }}
         >

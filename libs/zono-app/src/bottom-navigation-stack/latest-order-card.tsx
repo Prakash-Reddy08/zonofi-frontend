@@ -1,3 +1,8 @@
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { getCalculatedAmount } from '@zonofi/common';
+import { OrderData } from '@zonofi/seller-rtk-store';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import moment from 'moment';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -7,31 +12,31 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { HeaderWithSub } from './header-with-sub';
+import { Divider } from 'react-native-paper';
+import UltimateConfig from 'react-native-ultimate-config';
+import { SVGS } from '../assets';
+import { getOrderSvg } from '../common';
 import { Strings } from '../constants';
-import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
-import moment from 'moment';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
   getImportSource,
   getOrderStatus,
   getOrderStyle,
 } from '../helpers';
-import { getOrderSvg } from '../common';
-import UltimateConfig from 'react-native-ultimate-config';
+import { colors, globalStyles } from '../styles';
 import { AppName } from '../types';
-import { SVGS } from '../assets';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
-import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '@zonofi/common';
+import { HeaderWithSub } from './header-with-sub';
+import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   isLatest: boolean;
-  onPress?: (id: number, customerId?: string) => void;
+  onPress?: (
+    orderId: number,
+    importSource?: string,
+    pofileId?: string,
+    customerId?: string
+  ) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
@@ -87,7 +92,14 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     <ThreeVerticalSectionsCard
       containerStyles={containerStyles}
       showShadow={true}
-      onPress={() => onPress(orderItem?.id, orderItem?.customerId)}
+      onPress={() =>
+        onPress(
+          orderItem?.id,
+          orderItem?.poFile?.id,
+          orderItem?.poFile?.importSource,
+          orderItem?.customerId
+        )
+      }
       isShowDefaultContainerStyle={false}
       firstSection={
         <>
@@ -274,7 +286,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   : globalStyles.poppinMedium16
               }
               header={Strings.ORDER_AMOUNT}
-              sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+              sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
               alignContents="flex-start"
               isAmount={true}
             />

@@ -9,6 +9,7 @@ import {
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   getWorkspace,
+  isOpenDrawerProps,
   showToast,
   useAppSelector,
   useCreateHeadDivisionMutation,
@@ -22,11 +23,6 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
-
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 interface DivisionAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;

@@ -26,14 +26,43 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   chartType: 'top' | 'bottom';
   dateRange: DateRange;
+  isRefetch: boolean;
 }
+
+const tableChips = [
+  { backGroundColor: '#08150F', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#1D3D2B', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#32664A', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#489067', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#5DB884', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#71D29D', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#8BDBB2', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#A9E6C8', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#CBF0DE', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#ECFAF4', textColor: colors['lightTheme'].black },
+];
+
+const tableBottomChips = [
+  { backGroundColor: '#180601', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#491104', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#791D06', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#AA2908', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#DB340B', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#F77555', textColor: colors['lightTheme'].white },
+  { backGroundColor: '#F99D86', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#FBC4B6', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#FEEBE7', textColor: colors['lightTheme'].black },
+  { backGroundColor: '#FFFFFF', textColor: colors['lightTheme'].black },
+];
 
 export const CustomersByOrderValueCard: React.FC<Props> = ({
   chartType,
   dateRange,
+  isRefetch,
 }) => {
   const [customerByOrderValue, customerByOrderValueRes] =
     useGetCustomersByOrderValueMutation();
+  const [isViewAll, setIsViewAll] = React.useState(false);
   const workspaceId = getWorkspaceId(store.getState());
   const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
   const allAssignedCustomersIds = React.useMemo(
@@ -45,37 +74,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
     setIsViewAll((prev) => !prev);
   };
 
-  const tableChips = [
-    { backGroundColor: '#08150F', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#1D3D2B', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#32664A', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#489067', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#5DB884', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#71D29D', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#8BDBB2', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#A9E6C8', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#CBF0DE', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#ECFAF4', textColor: colors['lightTheme'].black },
-  ];
-
-  const tableBottomChips = [
-    { backGroundColor: '#180601', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#491104', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#791D06', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#AA2908', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#DB340B', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#F77555', textColor: colors['lightTheme'].white },
-    { backGroundColor: '#F99D86', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#FBC4B6', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#FEEBE7', textColor: colors['lightTheme'].black },
-    { backGroundColor: '#FFFFFF', textColor: colors['lightTheme'].black },
-  ];
-
   const getCustomersData = () => {
     return customerByOrderValueRes?.data ?? [];
   };
 
-  React.useEffect(() => {
+  const fetchData = () => {
     customerByOrderValue({
       customerIds: allAssignedCustomersIds,
       sellerWorkspaceId: workspaceId,
@@ -88,7 +91,15 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           : SortDirection.ASCENDING,
       limit: 10,
     });
+  };
+
+  React.useEffect(() => {
+    fetchData();
   }, [dateRange, allAssignedCustomersIds]);
+
+  React.useEffect(() => {
+    fetchData();
+  }, [isRefetch]);
 
   const getTreeChart = () => {
     const customerData = customerByOrderValueRes.data ?? [];
@@ -171,19 +182,17 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
     );
   };
 
-  const [isViewAll, setIsViewAll] = React.useState(false);
   return (
     <View
       style={[
-        globalStyles.p16,
-        globalStyles.gap24,
+        globalStyles.p20,
         globalStyles.borderRd16,
         {
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
     >
-      <View>
+      <View style={[globalStyles.pB10]}>
         <SalesChartHeader
           headerText={
             chartType === 'top'
@@ -206,7 +215,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             customerByOrderValueRes.data?.length > 0 &&
             getTreeChart()))}
       <View>
-        <View>
+        <View
+          style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
+        >
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
@@ -311,7 +322,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           chartType === 'top'
                             ? tableChips[index].backGroundColor
                             : tableBottomChips[index].backGroundColor,
-                        flex: 0.28,
+                        flex: 0.3,
                       },
                     ]}
                   >
@@ -348,10 +359,11 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               globalStyles.pV2,
               globalStyles.bottomBorderR16,
               globalStyles.alignItemsCenter,
+              globalStyles.mT12,
             ]}
           >
             <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+              style={[globalStyles.flexRowAlCenter]}
               onPress={handleViewAll}
             >
               <Text

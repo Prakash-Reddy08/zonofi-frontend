@@ -19,10 +19,16 @@ import { InvoiceDownloadModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DateRange } from '../types';
 import { getCurrentFinancialYearDates } from '../helpers';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
-  navigateToOrderDetails: (id: number) => void;
+  navigateToOrderDetails: (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => void;
   navigateToReturns: () => void;
   navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
@@ -57,66 +63,70 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     endDate: moment().endOf('day').format().toString(),
   };
 
-  useEffect(() => {
-    fetchLatestOrder({
-      params: {
-        customerWorkspaceId: selectedPrincipal.workspaceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-      },
-      body: {
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-        customerId: selectedPrincipal.inviteId,
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchLatestOrder({
+        params: {
+          customerWorkspaceId: selectedPrincipal.workspaceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+        },
+        body: {
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: 1,
+          pageSize: 1,
+          skip: 1,
+          sortBy: 'orderDate',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          filterModel: {
+            cfaIds: [],
+            headDivisionIds: [],
+            status: [],
+          },
+          ...dateRange,
+        },
+      });
+
+      const body = {
+        includeProduct: false,
+        includeSummary: false,
+        includeImportSources: false,
+        includeStatus: true,
+        includecfaIds: false,
         pageNo: 1,
         pageSize: 1,
-        skip: 1,
-        sortBy: 'orderDate',
+        sortBy: 'date',
         sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        filterModel: {
-          cfaIds: [],
-          headDivisionIds: [],
-          status: [],
-        },
+        searchKeyword: '',
+        customerId: selectedPrincipal.inviteId,
+        userType: 'C',
+        filters: {},
         ...dateRange,
-      },
-    });
-
-    const body = {
-      includeProduct: false,
-      includeSummary: false,
-      includeImportSources: false,
-      includeStatus: true,
-      includecfaIds: false,
-      pageNo: 1,
-      pageSize: 1,
-      sortBy: 'date',
-      sortDirection: 'DESC',
-      searchKeyword: '',
-      customerId: selectedPrincipal.inviteId,
-      userType: 'C',
-      filters: {},
-      ...dateRange,
-    };
-    // fetchLatestReturn({
-    //   body: body,
-    //   workSpaceId: selectedPrincipal?.principalWorkspaceId,
-    // });
-    fetchInvoice({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      inviteId: selectedPrincipal?.inviteId,
-      pageNo: 1,
-      pageSize: 1,
-      sortBy: 'invoiceDate',
-      sortDirection: SortDirection.DESCENDING,
-      startDate: `${moment(dateRange.startDate).format('YYYY-MM-DD')} 00:00:00`,
-      endDate: `${moment(dateRange.endDate).format('YYYY-MM-DD')} 23:59:59`,
-    });
-  }, [selectedPrincipal]);
+      };
+      // fetchLatestReturn({
+      //   body: body,
+      //   workSpaceId: selectedPrincipal?.principalWorkspaceId,
+      // });
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        inviteId: selectedPrincipal?.inviteId,
+        pageNo: 1,
+        pageSize: 1,
+        sortBy: 'invoiceDate',
+        sortDirection: SortDirection.DESCENDING,
+        startDate: `${moment(dateRange.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
+        endDate: `${moment(dateRange.endDate).format('YYYY-MM-DD')} 23:59:59`,
+      });
+    }, [selectedPrincipal])
+  );
 
   const latestInvoice = useMemo(
     () => invoiceResponse?.data?.invoices[0],

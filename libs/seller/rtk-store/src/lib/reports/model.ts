@@ -1,3 +1,5 @@
+import { OrderStatusEnum } from '../helpers';
+
 export interface ReportsLoginResponse {
   status: boolean;
   message: string;
@@ -206,4 +208,82 @@ export interface AovFy {
 export interface AovCurrentMonth {
   avgOrderValue: string;
   percentIncrease: number;
+}
+
+export interface SalesLeaderboardRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface SalesLeaderBoardResponse {
+  leaderboard: SalesLeaderboard[];
+  teamMember: TeamMember;
+}
+
+interface SalesLeaderboard {
+  salesTeamMemberId: string;
+  totalValue: string;
+  position: number;
+  name: string;
+}
+
+interface TeamMember {
+  salesTeamMemberId: string;
+  totalValue: string;
+  position: number;
+  name: string;
+}
+
+export interface RecentOrdersReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentInvoicesReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentPaymentsReportRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface RecentOrdersReportResponse {
+  numproducts: string;
+  customername: string;
+  orderdate: string;
+  orderid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: OrderStatusEnum;
+}
+
+export interface RecentInvoicesReportResponse {
+  qty: string;
+  customername: string;
+  invoicedate: string;
+  invoiceid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
+}
+
+export interface RecentPaymentsReportResponse {
+  customername: string;
+  paymentdate: string;
+  paymentid: string;
+  totalvalue: string;
+  sellerworkspaceid: string;
+  status: string;
+}
+
+export interface ZoAiReportRequest {
+  dueDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ZoAiReportResponse {
+  totalOrders: number;
+  ordersPendingApproval: number;
+  ordersToBeInvoiced: number;
+  dueInvoices: number;
 }

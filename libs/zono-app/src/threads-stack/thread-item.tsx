@@ -1,26 +1,23 @@
 import { useNavigation } from '@react-navigation/native';
 import {
   ChannelDetails,
-  ThreadListItem,
-  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
-  updateCurrentChannel,
-  updateUnreadMessageCount,
-  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   AnimatedPulse,
   Avatar,
+  MessageCounter,
   Strings,
   ZONOAPPROUTES,
   colors,
   globalStyles,
   titleTruncate,
+  useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { camelCase, startCase } from 'lodash';
@@ -30,31 +27,40 @@ interface ThreadItemProps {
 }
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const navigation = useNavigation();
   const workspaceId = getWorkspaceId(store.getState());
+  const { fetchChannelDetails } = useFetchChannelDetails();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const [isloading, setIsloading] = useState(false);
 
-  const navigation = useNavigation();
-  const onPress = () => {
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId ||
+    data.sellerWorkspaceId ||
+    workspaceId;
+
+  const onPress = useCallback(async () => {
     setIsloading(true);
-    const threadId = data.id;
-    dispatch(updateCurrentChannel(threadId));
-    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
-    getChannelDetails({
-      channelId: threadId,
+    await fetchChannelDetails(
+      data.id,
       workspaceId,
-      sellerWorkspaceId:
-        selectedPrincipal?.principalWorkspaceId ||
-        data.sellerWorkspaceId ||
-        workspaceId,
-    }).then(() => {
-      setIsloading(false);
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    });
-  };
+      sellerWorkspaceId,
+      () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+        setIsloading(false);
+      },
+      () => setIsloading(false)
+    );
+  }, [
+    data.id,
+    fetchChannelDetails,
+    navigation,
+    sellerWorkspaceId,
+    workspaceId,
+  ]);
+
   return (
     <Pressable
       style={[
@@ -69,7 +75,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         <View style={globalStyles.threadLoader}>
           <ActivityIndicator
             size="small"
-            color={colors['lightTheme'].primary}
+            color={colors['lightTheme'].grey75Opacity}
           />
         </View>
       )}
@@ -193,21 +199,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
         </Text>
         {data?.unreadCount > 0 && (
-          <Text
-            style={[
-              globalStyles.alignSelfFlexEnd,
-              globalStyles.ttHovesDemiBold12,
-              globalStyles.pV2,
-              globalStyles.pH4,
-              globalStyles.borderRd100,
-              {
-                color: colors['lightTheme'].white,
-                backgroundColor: colors['lightTheme'].cherryRed,
-              },
-            ]}
-          >
-            {data.unreadCount}
-          </Text>
+          <MessageCounter
+            number={data?.unreadCount}
+            containerStyle={globalStyles.alignSelfFlexEnd}
+          />
         )}
       </View>
     </Pressable>

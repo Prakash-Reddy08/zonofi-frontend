@@ -1,9 +1,10 @@
-import { Text, View } from 'react-native';
+import { Text, TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 import { HeaderWithSub } from '../bottom-navigation-stack';
+import { StyleProp } from 'react-native';
 
 interface OrderLedgerDetailsProps {
   legderData: {
@@ -13,10 +14,16 @@ interface OrderLedgerDetailsProps {
     netOrderValue: number;
     tax: number;
   };
+  isShowDivider?: boolean;
+  headerTextStyle?: StyleProp<TextStyle>;
+  dividerStyle?: StyleProp<ViewStyle>;
 }
 
 export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
   legderData,
+  isShowDivider = true,
+  headerTextStyle,
+  dividerStyle,
 }) => {
   return (
     <View>
@@ -25,6 +32,7 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
           globalStyles.ttHovesDemiBold10,
           globalStyles.pV20,
           { color: colors['lightTheme'].textPrimary },
+          headerTextStyle,
         ]}
       >
         {Strings.ORDER_SUMMARY}
@@ -41,6 +49,7 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
             header={Strings.TAX}
             sub={getFormattedAmount(Number(legderData.tax))}
             subFontStyle={globalStyles.ttHovesMedium14}
+            subColor={colors['lightTheme'].danger}
             containerStyle={[globalStyles.mT20]}
             isAmount={true}
           />
@@ -68,9 +77,16 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
           />
         </View>
       </View>
-      <Divider
-        style={[globalStyles.divider, globalStyles.mV16, globalStyles.mB2]}
-      />
+      {isShowDivider && (
+        <Divider
+          style={[
+            globalStyles.divider,
+            globalStyles.mV16,
+            globalStyles.mB2,
+            dividerStyle,
+          ]}
+        />
+      )}
     </View>
   );
 };

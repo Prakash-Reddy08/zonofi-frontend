@@ -18,6 +18,16 @@ import {
   RevenueReportRequest,
   RevenueReportResponse,
   ReceivedOrdersReportResponse,
+  SalesLeaderboardRequest,
+  SalesLeaderBoardResponse,
+  RecentOrdersReportRequest,
+  RecentOrdersReportResponse,
+  RecentInvoicesReportRequest,
+  RecentPaymentsReportRequest,
+  RecentInvoicesReportResponse,
+  RecentPaymentsReportResponse,
+  ZoAiReportRequest,
+  ZoAiReportResponse,
 } from './model';
 
 export const reportsApi = Api.injectEndpoints({
@@ -73,6 +83,16 @@ export const reportsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+    }),
+    salesLeaderBoard: builder.mutation<
+      SalesLeaderBoardResponse,
+      SalesLeaderboardRequest
+    >({
+      query: (arg) => ({
+        url: 'hub/reports/api/v2/sales-order-report/leader-board',
+        method: 'POST',
+        body: arg,
+      }),
     }),
     receivedOrdersReport: builder.mutation<
       ReceivedOrdersReportResponse[],
@@ -170,6 +190,48 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    zoaiReport: builder.mutation<ZoAiReportResponse, ZoAiReportRequest>({
+      query(args) {
+        return {
+          url: '/hub/reports/api/v2/zoai-reports',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
+    recentOrdersReport: builder.query<
+      RecentOrdersReportResponse[],
+      RecentOrdersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-orders?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentInvoiceReport: builder.query<
+      RecentInvoicesReportResponse[],
+      RecentInvoicesReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-invoices?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    recentPaymentReport: builder.query<
+      RecentPaymentsReportResponse[],
+      RecentPaymentsReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -177,6 +239,7 @@ export const {
   useGenerateOtifAbsoluteOrdersReportMutation,
   useGenerateOtifRecivedOrdersReportMutation,
   useGenerateOtifOrderFulfilmentReportMutation,
+  useSalesLeaderBoardMutation,
   useRevenueReportMutation,
   useReceivedOrdersReportMutation,
   useDailyOrdersReportMutation,
@@ -186,4 +249,8 @@ export const {
   useBottomCustomersByOrderValueMutation,
   useTopProductsByQuantitySoldMutation,
   useBottomProductsByQuantitySoldMutation,
+  useLazyRecentOrdersReportQuery,
+  useLazyRecentInvoiceReportQuery,
+  useLazyRecentPaymentReportQuery,
+  useZoaiReportMutation,
 } = reportsApi;

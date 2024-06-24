@@ -106,7 +106,7 @@ export const CartPoDetailsCheckoutButton: React.FC<
             type="antdesign"
             color={colors['lightTheme'].textFour}
             size={14}
-            style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
+            style={[globalStyles.pL4, globalStyles.mT3]}
           />
         </View>
         <GradientButton

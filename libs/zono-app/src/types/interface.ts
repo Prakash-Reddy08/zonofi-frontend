@@ -1,13 +1,17 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  ChannelCustomer,
+  ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  LineDiscount,
   POLineData,
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
+import { DiscountType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -166,6 +170,16 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
   showReorderHistory: () => void;
 }
+export interface OrderDetailsEditModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+  showReorderHistory: () => void;
+  showAddProductModal: () => void;
+  showDiscountModal: () => void;
+  showOrderLineDetailModal: () => void;
+}
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
 
@@ -188,10 +202,19 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
 }
-
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
+}
+
+export interface RouteDataType {
+  channelId: string;
+  sellerWorkspaceId: string;
+  channelRole: string;
+  userId: string;
+  workSpaceId: string;
+  customerSelected?: ChannelCustomer;
+  memberSelected?: ChannelTeamMember;
 }

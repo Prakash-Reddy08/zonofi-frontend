@@ -22,6 +22,7 @@ import {
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -59,10 +60,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const { theme } = currentTheme;
   const navigate = useNavigate();
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -721,6 +719,15 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       setTimeout(() => {
         navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
       }, 1500);
+    } else if (bulkUploadAPIResponse?.isError) {
+      dispatch(
+        showToast({
+          message: 'Bulk Products Failed!',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Failed',
+        })
+      );
     }
   }, [bulkUploadAPIResponse]);
 
@@ -768,10 +775,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           subHeader={''}
         />
       ) : (
-        <View
-          // @ts-ignore
-          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
-        >
+        <View style={{ flex: 1 }}>
           <AllInclusiveTable
             columns={columns}
             data={
@@ -781,7 +785,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             }
             wrapperClassName="fixActionColumn"
           />
-          <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
+          <View style={{ alignSelf: 'flex-end' }}>
             <Button
               variant={'gradient'}
               text={`Upload ${editableData?.length} Products`}

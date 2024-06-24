@@ -236,6 +236,7 @@ export enum AppName {
   PHARMCONNECT = 'pharmconnect',
   ZONO_DIGITAL = 'zono-digital',
   SALES_REP = 'sales-rep',
+  SELLER = 'SELLER',
 }
 
 export enum InviteUserType {
@@ -279,4 +280,29 @@ export enum AccountDetailsFieldErrors {
 export enum AccountDetailsStatus {
   UPDATE_SUCCESS = 'User details updated successfully',
   UPDATE_FAILED = 'User details update failed',
+}
+
+export enum AdminType {
+  CUSTOMERADMIN = 'CUSTOMERADMIN',
+  ADMIN = 'ADMIN',
+}
+
+export enum ProductCardType {
+  ORDER = 'Order',
+  PRODUCT = 'Product',
+}
+
+export enum AddProductToOrderModalType {
+  ADD_PRODUCT = 'addProduct',
+  REMAP_PRODUCT = 'remapProduct',
+}
+
+export enum DiscountType {
+  PERCENT = 'percent',
+  DIRECT = 'direct',
+}
+
+export enum OrderDiscountLevel {
+  ITEM = 'item',
+  ORDER = 'order',
 }

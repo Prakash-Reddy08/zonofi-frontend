@@ -14,8 +14,15 @@
 .home-card-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .home-card-title {
   font-size: 15px;
+}
+
+.home-card-btn {
+  color: #222b45;
+  text-decoration: underline;
+  font-size: 13px;
 }

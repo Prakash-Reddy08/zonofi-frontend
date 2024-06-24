@@ -275,10 +275,8 @@ export const CustomerDrawerDivisionSection: React.FC<{
             }}
           />
         )}
+        loading={isFetching}
         renderOption={(props, option) => {
-          if (isFetching) {
-            return <LoadingSpinner size={'small'} />;
-          }
           return (
             <div
               key={props?.id}

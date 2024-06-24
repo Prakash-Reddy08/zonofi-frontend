@@ -185,6 +185,9 @@ const common = {
   blueGray: '#F1F2F9',
   darkerGrey: '#333333',
   teal: '#589981',
+  green10: '#DEF8ED',
+  red10: '#FDE0D9',
+  dandelion:'#FFD25F'
 };
 
 const zonoDigitalColors = {

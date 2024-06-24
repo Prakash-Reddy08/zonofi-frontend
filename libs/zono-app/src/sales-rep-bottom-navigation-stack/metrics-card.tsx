@@ -19,9 +19,10 @@ import { DateRange } from '../types';
 
 interface Props {
   dateRange: DateRange;
+  isRefetch: boolean;
 }
 
-export const MetricsCard: React.FC<Props> = ({ dateRange }) => {
+export const MetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
 
   const [fetchAmountCollected, amountCollectedRes] =
@@ -37,28 +38,38 @@ export const MetricsCard: React.FC<Props> = ({ dateRange }) => {
     }
   };
 
+  const getData = () => {
+    fetchAmountCollected({
+      customerId: customerId,
+      startDate: moment(dateRange.startDate).format().toString(),
+      endDate: moment(dateRange.endDate).format().toString(),
+    });
+
+    fetchOrdersPlaced({
+      teamMemberIds: [customerId],
+      sellerWorkspaceId: workspaceId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+    });
+
+    fetchVisits({
+      startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+      endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+      userId: customerId,
+    });
+  };
+  
   useFocusEffect(
     React.useCallback(() => {
-      fetchAmountCollected({
-        customerId: customerId,
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
-      });
-
-      fetchOrdersPlaced({
-        teamMemberId: customerId,
-        sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-      });
-
-      fetchVisits({
-        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-        userId: customerId,
-      });
+      getData();
     }, [dateRange])
   );
+
+  React.useEffect(() => {
+    if (isRefetch) {
+      getData();
+    }
+  }, [isRefetch]);
 
   const salesMatrics = [
     {

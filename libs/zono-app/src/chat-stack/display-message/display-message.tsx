@@ -14,8 +14,12 @@ import {
 import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
-import { Text } from 'react-native';
-import { MessageActionKeys, isOwnMessage } from '@zonofi/pubnub-common';
+import { LayoutChangeEvent, Text, Vibration } from 'react-native';
+import {
+  MessageActionKeys,
+  isOwnMessage,
+  useGetMessageActionsMap,
+} from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
@@ -27,6 +31,8 @@ import {
   SchemeListMessage,
 } from '../list-message';
 import React from 'react';
+import { TooltipItem } from '../actions-tooltip';
+import { getMessageActionIcons } from '../messageActions';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -35,6 +41,9 @@ interface Props {
   allMessages: (string | MessageEnvelope)[];
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
+
+const YOffSet = 100;
+const XOffSet = 16;
 
 export const DisplayMessage: React.FC<Props> = ({
   messageEnvelope,
@@ -49,6 +58,12 @@ export const DisplayMessage: React.FC<Props> = ({
   const messageTimetoken = String(timetoken);
 
   const initialType = message.type;
+  const { text } = message;
+
+  const itemRef = React.useRef(null);
+  const [showToolTip, setShowToolTip] = React.useState(false);
+  const onShowToolTip = () => setShowToolTip(true);
+  const onHideTooltip = () => setShowToolTip(false);
 
   const getModifiedMessage = React.useCallback((): MessagePayload => {
     let modifiedMessage = message;
@@ -76,11 +91,11 @@ export const DisplayMessage: React.FC<Props> = ({
   const msgMedia = media || [];
   const messageType = type === MessageType.ISSUE ? sType : type;
   const messageUpdated = actions?.['updated'] || {};
-  // const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
-  //   .actionTimetoken as string;
+
   const editedText = (
     Object.entries(messageUpdated).pop() || []
   ).shift() as string;
+
   const initialText = editedText || msgText || '';
 
   // To Do
@@ -136,6 +151,60 @@ export const DisplayMessage: React.FC<Props> = ({
         </Text>
       </View>
     );
+  };
+
+  const [tooltipPosition, setTooltipPosition] = React.useState({
+    y: YOffSet,
+    x: XOffSet,
+  });
+
+  const copyEditedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const onLayoutChange = (e: LayoutChangeEvent) => {
+    setTooltipPosition({
+      y: e.nativeEvent.layout.y,
+      x: e.nativeEvent.layout.x,
+    });
+  };
+
+  const updateToolTipPosition = () => {
+    if (itemRef.current) {
+      itemRef.current.measure((fx, fy, width, height, pageX, pageY) => {
+        setTooltipPosition({
+          x: pageX,
+          y: pageY,
+        });
+      });
+    }
+  };
+
+  const messageActionIcons = getMessageActionIcons({
+    messageEnvelope,
+    onHideTooltip,
+    onMessageActionPress,
+    copyEditedText,
+    text,
+  });
+
+  const actionItems = Object.fromEntries(
+    Object.entries(messageActionIcons).map(([key, { icon, onPress }]) => [
+      key,
+      <TooltipItem onPress={onPress} icon={icon} name={key} />,
+    ])
+  ) as Record<MessageActionKeys, JSX.Element>;
+
+  const msgActions = Object.values(
+    useGetMessageActionsMap(actionItems, messageEnvelope)
+  );
+
+  const onLongPress = () => {
+    updateToolTipPosition();
+    if (msgActions.length) {
+      Vibration.vibrate(200);
+      onShowToolTip();
+    }
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
@@ -239,6 +308,7 @@ export const DisplayMessage: React.FC<Props> = ({
         actions={actions}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
     [MessageType.INVOICE]: (
@@ -306,11 +376,17 @@ export const DisplayMessage: React.FC<Props> = ({
 
   return (
     <MessageItem
+      ref={itemRef}
       children={getMessageContents()}
       envelope={messageEnvelope}
       replyMessageEnvelope={replyForMessage}
       onPressReplyMessage={onPressReplyMessage}
-      onMessageActionPress={onMessageActionPress}
+      onLongPress={onLongPress}
+      onLayoutChange={onLayoutChange}
+      onHideTooltip={onHideTooltip}
+      showToolTip={showToolTip}
+      tooltipPosition={tooltipPosition}
+      msgActions={msgActions}
     />
   );
 };

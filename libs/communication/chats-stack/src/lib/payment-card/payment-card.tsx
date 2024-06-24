@@ -1,8 +1,9 @@
-import { ChatActionType, ThemeContext, WarningModal } from '@zonofi/shared';
+import { ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
+  ChatActionType,
   MessageAction,
   PaymentMesssage,
   dispatch,
@@ -247,8 +248,9 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       </div>
       {cardData?.buttons?.length !== 0 && (
         <div className="button-container">
-          {cardData?.buttons?.map(
-            ({ id, text, color = theme.secondary }, index) => {
+          {cardData?.buttons
+            ?.filter(({ condition }) => condition)
+            ?.map(({ id, text, color = theme.secondary }, index) => {
               const isLoading = loadingButton[id];
               return (
                 <Button
@@ -270,8 +272,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
               );
-            }
-          )}
+            })}
         </div>
       )}
       <WarningModal

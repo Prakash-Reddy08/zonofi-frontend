@@ -1,11 +1,8 @@
-import _, { method } from 'lodash';
-import moment from 'moment';
 import { Api } from '../api/root-api';
 import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,
   Ledger,
-  LedgerRecord,
   LedgerTransactions,
   LedgerRequest,
   LedgerSummary,
@@ -15,8 +12,6 @@ import {
   signedUrlRequest,
   PartyAccountLedgerDetailsRequest,
   PartyAccountLedgerDetailsResponse,
-  LatestClaimDetailsDataResponse,
-  LatestClaimDetailsRequest,
   CustomerDivisionCreditLimitRequest,
   CustomerDivisionCreditLimitResponse,
 } from './model';
@@ -133,18 +128,6 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
-    getLatestClaim: builder.query<
-      LatestClaimDetailsDataResponse,
-      LatestClaimDetailsRequest
-    >({
-      query(arg) {
-        return {
-          url: `ledger/claims/view/latest`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
     downloadPresignedUrl: builder.query<Blob, { presignedUrl: string }>({
       query(args) {
         return {
@@ -180,8 +163,6 @@ export const {
   useGetLedgerDownloadQuery,
   useGetPartyAccountLedgerDetailsQuery,
   useLazyGetPartyAccountLedgerDetailsQuery,
-  useGetLatestClaimQuery,
   useLazyDownloadPresignedUrlQuery,
   useGetCustomerDivisionCreditLimitMutation,
-  // useLazyGetLatestClaimQuery,
 } = ledgerApi;
