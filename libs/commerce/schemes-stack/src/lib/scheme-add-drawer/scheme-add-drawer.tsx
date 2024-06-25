@@ -30,7 +30,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId: string = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
 
   const [createSchemeFreeProduct, createSchemeFreeProductResponse] =
@@ -88,7 +88,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onSubmit = () => {
-    let cfaDivisionCodes: CfaDivisionCode[] = [];
+    let cfaDivisionCodes: any[] = [];
     schemeDetails?.cfas?.forEach((cfa) => {
       const temp = cfa?.divisionData?.map((division) => {
         return {
@@ -98,6 +98,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       });
       cfaDivisionCodes?.push(...temp);
     });
+    if (schemeDetails?.cfas?.length === 0) {
+      cfaDivisionCodes?.push('All');
+    }
 
     console.log('cfaDivisionCodes: ', cfaDivisionCodes);
 
@@ -210,10 +213,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 
   useEffect(() => {
     if (createSchemeFreeProductResponse?.isSuccess) {
-      console.log(
-        'createSchemeFreeProductResponse: ',
-        createSchemeFreeProductResponse
-      );
       setIsOpenDrawer({
         open: false,
         type: 'new',
@@ -231,10 +230,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 
   useEffect(() => {
     if (createSchemeDiscountResponse?.isSuccess) {
-      console.log(
-        'createSchemeDiscountResponse: ',
-        createSchemeDiscountResponse
-      );
       setIsOpenDrawer({
         open: false,
         type: 'new',
