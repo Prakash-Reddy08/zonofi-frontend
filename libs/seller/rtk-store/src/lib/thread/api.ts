@@ -122,9 +122,9 @@ export const threadApi = Api.injectEndpoints({
       filterCustomerThreadRequest
     >({
       query(arg) {
-        const { sellerWorkspaceId, workspaceId, ...body } = arg;
+        const { sellerWorkspaceId, inviteId, ...body } = arg;
         return {
-          url: `hub/communication-v2/api/threads/list/${workspaceId}`,
+          url: `hub/communication-v2/api/threads/list/${inviteId}`,
           method: 'POST',
           params: { sellerWorkspaceId },
           body: body,

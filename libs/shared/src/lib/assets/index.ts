@@ -124,6 +124,7 @@ import PlusIcon from './svgs/plusIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/search-new.svg';
+import NoSearchResults from './svgs/NoSearchResults.svg';
 
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -296,5 +297,6 @@ export const SHARED_SVGS = {
   ZotokLogo,
   DiscountIcon,
   PlusIcon,
-  FilterNew
+  FilterNew,
+  NoSearchResults
 };

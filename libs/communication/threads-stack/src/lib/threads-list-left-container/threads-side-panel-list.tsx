@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
+  ChannelDetails,
+  ThreadListItem,
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
@@ -14,8 +16,12 @@ import {
   upsertChannel,
   useAppSelector,
   useFilterCustomerThreadMutation,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
+
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
+import _ from 'lodash';
 
 interface ThreadsSidePanelListProps {
   selectedIds: string[];
@@ -33,7 +39,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     pubnub,
     sellerWorkspaceId || workspaceId
   );
+  const userData = useAppSelector(getUserData);
+  const [filteredThreadData, setFilteredThreadData] =
+    useState<ThreadListItem[]>();
 
+  const { theme } = React.useContext(ThemeContext);
   const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
     useFilterCustomerThreadMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -45,7 +55,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
-  const threadData = useMemo(
+  const threadData: any[] = useMemo(
     () =>
       allThreads
         ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
@@ -64,8 +74,26 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         ),
     [allThreads, switchState, unReadMessagesCount]
   );
-  
-  console.log('threadData', threadData)
+
+  React.useEffect(() => {
+    if (
+      filteredCustomerThreadResponse?.data &&
+      filteredCustomerThreadResponse?.isSuccess
+    ) {
+      const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
+      if (filteredCustomerThreadResponse?.data) {
+      }
+      setFilteredThreadData(
+        threadData?.filter((thread) => threadIds?.includes(thread?.id))
+      );
+    } else {
+      setFilteredThreadData(threadData);
+    }
+  }, [filteredCustomerThreadResponse]);
+
+  const data = !_.isUndefined(filteredThreadData)
+    ? filteredThreadData
+    : threadData;
 
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
@@ -73,7 +101,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   useEffect(() => {
     fetchFilteredCustomerThread({
-      workspaceId,
+      inviteId: userData?.inviteId ?? '',
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       channelType: 'C',
       teamMemberIds: selectedIds,
@@ -88,9 +116,31 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         overflow: 'auto',
       }}
     >
-      {threadData.map((tab, index) => (
-        <ThreadsTab key={tab.id} tab={tab} index={index} />
-      ))}
+      {_.isEmpty(data) ? (
+        <div
+          style={{
+            ...globalStyles.flexColAlCenterJcCenter,
+            ...globalStyles.displayFlex,
+            height: '80vh',
+          }}
+        >
+          <img
+            src={SHARED_SVGS.NoSearchResults}
+            alt=""
+            style={{ width: 40, height: 40 }}
+          />
+          <h1
+            style={theme.fontConfig.regular}
+            className="comms-font-size-regular"
+          >
+            No Customer Thread Found.
+          </h1>
+        </div>
+      ) : (
+        data.map((tab, index) => (
+          <ThreadsTab key={tab.id} tab={tab} index={index} />
+        ))
+      )}
     </List>
   );
 };

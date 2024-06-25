@@ -103,6 +103,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         multiSelection={true}
         options={selectedTab === 0 ? tagsList : teamsList}
         setSelectedIds={setSelectedIds}
+        selectedIds={selectedIds}
         searchInput={{
           isSearchIncludes: selectedTab === 1,
           placeholderText: selectedTab === 1 ? 'Search team member' : '',

@@ -192,7 +192,7 @@ export interface CreateThread {
 export interface filterCustomerThreadRequest {
   channelType: string;
   teamMemberIds: string[];
-  workspaceId: string;
+  inviteId: string;
   sellerWorkspaceId: string;
 }
 

@@ -41,6 +41,7 @@ interface CustomFiltersProps {
   multiSelection: boolean;
   options: FilterOption[];
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedIds: string[];
   searchInput?: SearchInput;
   textWithImage?: boolean;
   tabs: Tabs;
@@ -50,6 +51,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   multiSelection,
   options,
   setSelectedIds,
+  selectedIds,
   searchInput,
   textWithImage,
   tabs,
@@ -58,7 +60,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
   const [filteredData, setFilteredData] = useState<FilterOption[]>([]);
-  const [ids, setIds] = useState<string[]>([]);
+  const [ids, setIds] = useState<string[]>(['all']);
 
   const theme = useContext(ThemeContext).theme;
   const ref = useRef() as any;
@@ -71,6 +73,14 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
   }, []);
+
+
+  useEffect(() => {
+    if (_.isEmpty(selectedIds)) {
+      setIds([])
+      setSearchText('')
+    }
+  },[selectedIds])
 
   useEffect(() => {
     if (searchText?.length > 1) {
@@ -93,7 +103,15 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     }
   };
 
-  const optionsData = filteredData?.length > 0 ? filteredData : options;
+  const all = {
+    id: 'all',
+    text: 'All',
+  };
+
+  const optionsData = [
+    all,
+    ...(filteredData?.length > 0 ? filteredData : options),
+  ];
 
   const renderListItem = (option: FilterOption) => {
     const isOptionIncludes = ids?.some((x) => x === option.id);
@@ -101,12 +119,14 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
       <View style={styles.listItem}>
         <TouchableOpacity
           onPress={() => {
-            if (multiSelection) {
+            if (multiSelection && option.id !== 'all') {
               if (isOptionIncludes) {
-                const newList = ids?.filter((y) => y !== option.id);
+                const newList = ids?.filter(
+                  (y) => y !== option.id && y !== 'all'
+                );
                 setIds(newList);
               } else {
-                setIds([...ids, option.id]);
+                setIds([...ids, option.id]?.filter((z) => z !== 'all'));
               }
             } else {
               setIds([option.id]);
@@ -134,7 +154,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             />
           )}
         </TouchableOpacity>
-        {textWithImage ? (
+        {textWithImage && option.id !== 'all' ? (
           <View style={styles.flexRow}>
             <View style={{ marginHorizontal: 4 }}>
               <Avatar
@@ -172,6 +192,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               fontSize: 14,
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
+              marginLeft: option.id === 'all' ? 8 : 0,
             }}
           >
             {option?.text ?? '-'}
@@ -339,7 +360,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                 },
               ]}
               onPress={() => {
-                setSelectedIds(ids);
+                ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
                 ref?.current?.close();
               }}
             />
