@@ -121,6 +121,8 @@ export interface CreatePriceListBody {
   code: string;
   type?: string;
   criteria?: string;
+  startDate: string;
+  endDate: string;
   sellerWorkspaceId?: string;
   priceListItems?: UpdatedVlaue[];
   priceConditions?: PriceConditions;
@@ -135,8 +137,6 @@ export interface UpdatedVlaue {
 export interface PriceConditions {
   cfaIds: string[];
   customerIds: string[];
-  startDate: string;
-  endDate: string;
 }
 
 export interface GetPriceListItemsRequest {

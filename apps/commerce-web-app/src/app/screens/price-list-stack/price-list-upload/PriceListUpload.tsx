@@ -61,6 +61,8 @@ export const PriceListUpload = () => {
         name: formDetails.name,
         code: formDetails.code,
         type: formDetails.type,
+        startDate: formDetails.startDate,
+        endDate: formDetails.endDate,
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal.sellerId,
         priceListItems: modifiedData.map((item) => ({
@@ -71,8 +73,6 @@ export const PriceListUpload = () => {
         priceConditions: {
           cfaIds: cfaAndCustomerIds.cfaIds,
           customerIds: cfaAndCustomerIds.customerIds,
-          startDate: formDetails.startDate,
-          endDate: formDetails.endDate,
         },
       },
     });

@@ -12,6 +12,8 @@ interface EditPriceListProps {
   status: string;
   createdOn: string;
   criteria: string;
+  configName: string;
+  onClick: () => void;
 }
 
 export const PriceListSearchCard = (props: EditPriceListProps) => {
@@ -22,6 +24,8 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
     name = '',
     status = '',
     type = '',
+    configName,
+    onClick,
   } = props || {};
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,14 +64,19 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
           </span>
           <IconWithText
             title={''}
-            iconProps={{
-              text: criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-              textColor: criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
-              size: 14,
-              iconName: criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
-              iconType: 'antdesign',
-              iconColor: criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
-            }}
+            iconProps={
+              status !== 'Draft'
+                ? {
+                    text: criteria === configName ? 'Applied' : 'Not Apllied',
+                    textColor: criteria === configName ? '#249F6C' : '#8C5E00',
+                    size: 14,
+                    iconName:
+                      criteria === configName ? 'checkcircle' : 'warning',
+                    iconType: 'antdesign',
+                    iconColor: criteria === configName ? '#249F6C' : '#DA9100',
+                  }
+                : {}
+            }
           />
           <span
             style={{
@@ -96,7 +105,7 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
           </span>
         </div>
       </div>
-      <div className="price-list-search-card-row">
+      <div className="price-list-search-card-row" onClick={() => onClick()}>
         <span
           style={{
             ...theme.fontConfig.semiBold,
