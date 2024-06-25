@@ -15,7 +15,6 @@ import {
   ListInputItemOptions,
   useProductPriceListMutation,
   getCfaCustomerIds,
-  getPrincipalWorkspaceDetails,
   dispatch,
   addModifiedList,
   getModifiedList,
@@ -25,6 +24,7 @@ import {
   getPaginationKey,
   updatePaginationKey,
   ModifiedList,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -93,7 +93,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     useProductPriceListMutation();
   const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
   const { cfaIds, customerIds } = getCfaAndCustomerId;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -167,21 +167,21 @@ export const PriceProductList = (props: PriceProductListProps) => {
       if (searchKey.length >= 3) {
         productPriceListReq({
           productPriceList: {
-            sellerWorkspaceId: selectedPrincipal.sellerId,
+            sellerWorkspaceId: selectedPrincipal,
             searchKey: searchKey,
           },
           dispatchFilters: isFilterEmpty(),
         });
       }
     }
-  }, [selectedPrincipal.sellerId, searchKey, productPriceListReq]);
+  }, [selectedPrincipal, searchKey, productPriceListReq]);
 
   useEffect(() => {
     if (page === 2) {
       if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
-            sellerWorkspaceId: selectedPrincipal.sellerId,
+            sellerWorkspaceId: selectedPrincipal,
             skuCode:
               appliedFilters?.stringInputItem?.[
                 StringInputItemOptions.skuCode
@@ -212,7 +212,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     cfaIds,
     customerIds,
     productPriceListReq,
-    selectedPrincipal.sellerId,
+    selectedPrincipal,
     page,
     appliedFilters,
     searchKey,
@@ -249,7 +249,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
       setTemp(data);
       setAllInputData(inputData);
       setAllProductNumber &&
-        setAllProductNumber(productPriceListRes.data?.endRecord || 0);
+        setAllProductNumber(productPriceListRes.data?.total || 0);
     }
   }, [productPriceListRes]);
 
@@ -377,7 +377,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   };
 
   const getRowData = useCallback(() => {
-    const tableData = (page === 3 ? filteredData : temp);
+    const tableData = page === 3 ? filteredData : temp;
     return tableData?.map((item: ColumnData) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
