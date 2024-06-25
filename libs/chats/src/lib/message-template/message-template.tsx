@@ -106,7 +106,11 @@ const TemplateComponents: TemplateComponentsProps = {
     );
   },
   image: ({ parameters = [] }) => (
-    <img className="template-image" src={parameters?.[0]} alt="template" />
+    <img
+      className="template-image"
+      src={parameters?.[0]}
+      alt={parameters?.[1] || 'template'}
+    />
   ),
   body: ({ text = '', parameters = [] }) => {
     const result = replacePlaceholders(text, parameters);

@@ -1,92 +1,90 @@
 {
-  "message": {
-    "medium": "exotel",
-    "type": "payment",
-    "_v": 2,
-    "media": [
-      {
-        "_id": "44aa9af7-d1fd-4d24-9102-0740d1d65dff",
-        "name": "sendPaymentRequestQR",
-        "cntType": "image/jpeg"
-      }
-    ],
-    "sId": "965f3cbb-a2e2-4025-bf93-c2ef779b3691",
-    "cAt": "17192280736540000",
-    "source": "system",
-    "chnType": "C",
-    "text": false,
-    "user": {
-      "city": null,
-      "contentType": null,
-      "firstName": null,
-      "userType": null,
-      "mobile": "0918208399597",
-      "lastName": null,
-      "id": "796c252b-6ff0-4741-ab00-7e1513dd478a",
-      "phone": "0918208399597",
-      "address": null,
-      "subtitle": null,
-      "profilePic": null,
-      "email": "shivanshi.supermart@yopmail.com"
-    },
-    "template": {},
-    "buyerDetails": {
-      "id": "8b42c248-a196-4814-9d1b-164a1aa407c1",
-      "spaceName": "Shivanshi Super Mart"
-    },
-    "sellerDetails": {
-      "id": "09650635-c7d6-4a3c-af9b-4187449fb16e",
-      "spaceName": "Waghmare Foods"
-    },
-    "userDetails": {
-      "firstName": "Vijay Purohit"
-    },
-    "_id": "860e87a3-a63f-4f19-8486-880891de868b",
-    "data": {
-      "status": "sendPaymentRequest",
-      "amount": 5040,
-      "invoice": [
-        {
-          "docNumber": "12-2021/86",
-          "amount": 5040,
-          "invoiceId": "fe416da4-9ea2-4c4d-8685-0c683a48cee6",
-          "inviteId": "93163e47-1e32-45d4-9601-e30b28488154",
-          "invoiceDate": "Invalid date"
-        }
-      ],
-      "invoiceUrl": "/invite/93163e47-1e32-45d4-9601-e30b28488154?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiOTY1ZjNjYmItYTJlMi00MDI1LWJmOTMtYzJlZjc3OWIzNjkxIiwid29ya3NwYWNlSWQiOiIwOTY1MDYzNS1jN2Q2LTRhM2MtYWY5Yi00MTg3NDQ5ZmIxNmUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxODc4MDk5NiwiZXhwIjoxNzIxMjAwMTk2fQ.vpxbrbYBafl471HX6PvZYtcIYDmhmQskIkQB_NPGxjo&docNumber=12-2021/86"
-    },
-    "fileUrl": "https://zono-digital-qa-media.s3.ap-south-1.amazonaws.com/workspaces/09650635-c7d6-4a3c-af9b-4187449fb16e/payment/MicrosoftTeams-image%20%282%29/qr_code/MicrosoftTeams-image%20%282%29.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA4CMSZ232BZZT3O5B%2F20240624%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20240624T111948Z&X-Amz-Expires=11000&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEPv%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRzBFAiEA8mG2A8rlfTfdg6%2FMmIOT6A5sfGO6w2f4ttQB5ymK8kkCIGGaW4a50RYbXJxLhAvG4n23pFRzShQ0dpzXT4t7GipPKv8DCKT%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQBBoMODI5NzczNDM2NjYwIgwgrFvIC%2Fk3f%2BW69A4q0wPEDvWXH4VrFV%2BpmLYV88ampA30zJy0Gz7xxsaxRPIMWn6%2BesK1dENP9IoZkkQzknCNj9TJAL0if1eN72fbuP%2FNZjNwNYU9kNZ2dQgtfni1Pr03e%2FWv6RhR0IfhhrJINPb0KoRtn5dYXFD7jfOJxvkDbK9pMiLoaiTkEac0Q6L0OwSQ7z3S985PPyqkNhXToRI2AaKAux%2B%2BPLvyeDQoB4CqzRV%2BslofH2%2FbbhjBwfrK6xcsCztdsorF5eNQ6ME9ncsZrih5Qjy7A76wyiIKXGXvXYChbebXjroImBFB2vJ0kat%2FnOj06oUqbuFIGenTXu8m69Sioedprxv7AENao9YAiTzJwaHrfWqmx8%2BRL3RW7S6MUs9SvbAuNZDbikZnj3tdVAUDJSWEi6u2V3tX3sXazC4MWWzh8ZlOhMdVVBdAqadutI%2FoR%2FO0JJbi7OIzeQeLUTBViDuLirl9D%2B%2FTp%2BBLj4x2Kwdw2Xarah6JcxtM1z9bnRCZFJY7oOg3qxw7QxblwfRGSZFGSnr8%2Bsc81WCsOVDvmYc1xHKFZ04Sk%2F3eQ0ehGDeufj2%2B9fMpEmU66Ujs106COBT1JkTqeeI0joaTriledFVACswXpTPW0YNRSc9p1zDYoeWzBjqlAf58y%2FE1iQQQg1dt1zH0Tm7%2BCP%2BBeBi3yO2UzAqLkY5tw%2Byke0BvvkXd9vRZX1oSs4iuNeQjTc4aCMYZxq5VUB4L0TEAu1GfTj8xmk38kg3deEqQrzVW8%2FXUofPV%2BCNjWTQZxnKMZE%2FdSrVIUMtFXvmJKCFeV6CedZQIYrJN0YdtyQvwTKj2h95cTP6RAg8rd6UWCi4YO%2BZba6T044UDx3pp1Xxezg%3D%3D&X-Amz-Signature=076b8576427e48cf9fe0018efb4936997a00ad135c8ea13ca9ace0e70369cde0&X-Amz-SignedHeaders=host"
-  },
-  "timetoken": "17192280739584265",
-  "message_type": null,
-  "uuid": "965f3cbb-a2e2-4025-bf93-c2ef779b3691",
-  "actions": {
-    "status": {
-      "seen": [
-        {
-          "uuid": "f7dd5951-adbc-4de4-ae46-8de6ae2fe096",
-          "actionTimetoken": "17192294107332000"
-        }
-      ],
-      "delivered": [
-        {
-          "uuid": "f7dd5951-adbc-4de4-ae46-8de6ae2fe096",
-          "actionTimetoken": "17192282649927620"
+    "message": {
+        "medium": "exotel",
+        "type": "payment",
+        "buyerDetails": {
+            "id": "b0ac11eb-0ea9-40bb-aa9c-2c340844489a",
+            "spaceName": "Forbidden ent"
         },
-        {
-          "uuid": "796c252b-6ff0-4741-ab00-7e1513dd478a",
-          "actionTimetoken": "17192282637924400"
+        "data": {
+            "status": "SNT",
+            "bankTransactionId": "417773839487",
+            "amountReceived": 42,
+            "paymentMode": "UPI",
+            "upiId": null,
+            "upiTransactionId": null,
+            "paymentRefCode": "T2406250716403304970216",
+            "paymentDate": "2024-06-25T07:16:00.000Z",
+            "appId": "CLMAPP01",
+            "userDetails": {
+                "city": null,
+                "contentType": "image/jpeg",
+                "firstName": "Invoice Bot",
+                "mobile": null,
+                "lastName": null,
+                "id": "f3a21459-1a08-41b4-bfda-f304e95c7b14",
+                "userType": "BOT",
+                "address": null,
+                "subtitle": null,
+                "profilePic": "https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/users/fccfcd59-9f4d-4992-99f6-8871383acc0c.jpeg",
+                "email": null
+            },
+            "paymentTransactionId": "518b8ff5-2c69-414e-8b92-a3d392540e99"
         },
-        {
-          "uuid": "59ae5150-1c0d-48a5-8353-5db3d002ac2b",
-          "actionTimetoken": "17192280747037440"
+        "source": "system",
+        "sellerDetails": {
+            "id": "6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf",
+            "spaceName": "Sridhar Inc."
         },
-        {
-          "uuid": "0a295408-4db7-43eb-9768-b88aeab742f1",
-          "actionTimetoken": "17192280747669770"
+        "user": {
+            "city": null,
+            "contentType": null,
+            "firstName": null,
+            "userType": null,
+            "mobile": "0919666229669",
+            "lastName": null,
+            "id": "92632e18-3276-40aa-9628-ca2c4f8d83d1",
+            "phone": "0919666229669",
+            "address": null,
+            "subtitle": null,
+            "profilePic": null,
+            "email": "forbidden25@yopmail.com"
+        },
+        "template": {},
+        "sId": "f3a21459-1a08-41b4-bfda-f304e95c7b14",
+        "_id": "1b043a44-cd43-47bb-8d33-e787590868a0",
+        "latestTransactionMessage": "payment",
+        "updateType": "create"
+    },
+    "timetoken": "17193076630482000",
+    "message_type": null,
+    "uuid": "f3a21459-1a08-41b4-bfda-f304e95c7b14",
+    "actions": {
+        "status": {
+            "seen": [
+                {
+                    "uuid": "4b921432-b027-4dc2-a9b7-493d232e2f63",
+                    "actionTimetoken": "17193076908408390"
+                },
+                {
+                    "uuid": "10ab4b20-3168-4aa0-b339-286a2c546b4b",
+                    "actionTimetoken": "17193077916054230"
+                }
+            ],
+            "delivered": [
+                {
+                    "uuid": "92632e18-3276-40aa-9628-ca2c4f8d83d1",
+                    "actionTimetoken": "17193076631691288"
+                },
+                {
+                    "uuid": "4b921432-b027-4dc2-a9b7-493d232e2f63",
+                    "actionTimetoken": "17193076631689890"
+                },
+                {
+                    "uuid": "10ab4b20-3168-4aa0-b339-286a2c546b4b",
+                    "actionTimetoken": "17193076631710680"
+                }
+            ]
         }
-      ]
     }
-  }
 }

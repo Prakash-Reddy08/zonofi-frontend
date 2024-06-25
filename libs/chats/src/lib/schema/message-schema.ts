@@ -23,14 +23,14 @@ const userSchema = z.object({
   contentType: z.string().optional().nullable(),
   firstName: z.string().optional().nullable(),
   userType: z.string().optional().nullable(),
-  mobile: z.string().optional(),
+  mobile: z.string().optional().nullable(),
   lastName: z.string().optional().nullable(),
   id: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional().nullable(),
   subtitle: z.string().optional().nullable(),
   profilePic: z.string().optional().nullable(),
-  email: z.string().optional(),
+  email: z.string().optional().nullable(),
   fName: z.string().optional(),
 });
 

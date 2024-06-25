@@ -136,6 +136,7 @@ const TemplateComponents: TemplateComponentsProps = {
         source={{ uri: parameters?.[0] }}
         style={messageTemplateStyles.image}
         resizeMode="cover"
+        alt={parameters?.[1] || 'template'}
       />
     );
   },

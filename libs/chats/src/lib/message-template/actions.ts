@@ -4,7 +4,8 @@ import {
   dispatch,
   updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
-import { InvoiceMessage, OrderMessage } from '../schema';
+import { InvoiceMessage, OrderMessage, PaymentMessage } from '../schema';
+import { isArray } from 'lodash';
 
 export const onViewOrder = (data: OrderMessage | InvoiceMessage) => {
   dispatch(
@@ -38,6 +39,21 @@ export const onViewInvoice = (data: InvoiceMessage) => {
       type: ChatActionType.VIEW_INVOICE,
       entityId: data?.invoiceId,
       customerId: data?.inviteId || '',
+    })
+  );
+};
+
+export const onReviewInvoice = (data: PaymentMessage) => {
+  dispatch(
+    updateChatActionDrawer({
+      open: true,
+      type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+      suggestions: isArray(data?.invoice)
+        ? data?.invoice?.map(({ invoiceId }) => invoiceId) || []
+        : [],
+      customerId: isArray(data?.invoice)
+        ? data?.invoice?.[0]?.inviteId
+        : data?.invoice?.inviteId || '',
     })
   );
 };

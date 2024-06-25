@@ -21,7 +21,12 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import { onUploadInvoice, onViewInvoice, onViewOrder } from './actions';
+import {
+  onReviewInvoice,
+  onUploadInvoice,
+  onViewInvoice,
+  onViewOrder,
+} from './actions';
 import moment from 'moment';
 import { z } from 'zod';
 import { isArray } from 'lodash';
@@ -48,6 +53,94 @@ const getOrderTemplate = (data: OrderMessage, sellerName: string): Template => {
               data?.orderLines
                 ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
                 .join('\n') || '',
+              sellerName,
+            ],
+          },
+          {
+            type: 'BUTTONS',
+            buttons: [
+              {
+                type: 'ACTION',
+                text: 'View Order',
+                action: () => onViewOrder(data),
+              },
+            ],
+          },
+        ],
+      };
+    case 'SubmittedByCustomer':
+      if (data.isModified)
+        return {
+          name: 'order_modified',
+          components: [
+            {
+              type: 'HEADER',
+              format: 'IMAGE',
+              parameters: [
+                'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
+              ],
+            },
+            {
+              type: 'BODY',
+              text: '🏠 {{5}}\n-------------------------------------------------\n*📋Modified Order Estimate*\n\nYour order has been modified. Here is the updated estimate.\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+              parameters: [
+                data?.refOrderNumber || '-',
+                data?.itemCount?.toString() || '-',
+                `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
+                  Number(data?.orderSaving)
+                    ? `| Discount: ${getFormattedAmount(
+                        Number(data?.orderSaving) / 100 || 0
+                      )}`
+                    : ''
+                } ${
+                  Number(data?.tax)
+                    ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
+                    : ''
+                }`,
+                getFormattedAmount(Number(data?.netAmount) || 0),
+                sellerName,
+              ],
+            },
+            {
+              type: 'BUTTONS',
+              buttons: [
+                {
+                  type: 'ACTION',
+                  text: 'View Order',
+                  action: () => onViewOrder(data),
+                },
+              ],
+            },
+          ],
+        };
+      return {
+        name: 'order_submitted',
+        components: [
+          {
+            type: 'HEADER',
+            format: 'IMAGE',
+            parameters: [
+              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+Received.png',
+            ],
+          },
+          {
+            type: 'BODY',
+            text: '🏠 {{5}}\n-------------------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+            parameters: [
+              data?.refOrderNumber || '-',
+              data?.itemCount?.toString() || '-',
+              `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
+                Number(data?.orderSaving)
+                  ? `| Discount: ${getFormattedAmount(
+                      Number(data?.orderSaving) / 100 || 0
+                    )}`
+                  : ''
+              } ${
+                Number(data?.tax)
+                  ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
+                  : ''
+              }`,
+              getFormattedAmount(Number(data?.netAmount) || 0),
               sellerName,
             ],
           },
@@ -182,7 +275,7 @@ const getMediaTemplate = (file: Media, text?: string): Template => {
       {
         type: 'BODY',
         format: ImageFileExtentions.includes(file.cntType) ? 'IMAGE' : 'FILE',
-        parameters: [file.cUrl || ''],
+        parameters: [file.cUrl || '', file.name],
       },
       {
         type: 'BODY',
@@ -215,10 +308,21 @@ const getPaymentTemplate = (
                 `${invoice
                   ?.map(({ docNumber }) => docNumber)
                   .slice(0, 2)
-                  .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}`,
+                  .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}` ||
+                  '-',
                 invoice[0]?.invoiceDate || '-',
                 getFormattedAmount(data?.amount),
                 sellerName,
+              ],
+            },
+            {
+              type: 'BUTTONS',
+              buttons: [
+                {
+                  type: 'ACTION',
+                  text: 'Review Invoices',
+                  action: () => onReviewInvoice(data),
+                },
               ],
             },
           ],
@@ -241,6 +345,69 @@ const getPaymentTemplate = (
           ],
         };
       }
+    case 'SNT':
+      return {
+        name: 'payment_sent',
+        components: [
+          {
+            type: 'HEADER',
+            format: 'IMAGE',
+            parameters: [
+              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Payment+Received.png',
+            ],
+          },
+          {
+            type: 'BODY',
+            text: `🏠 {{6}}\n----------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly!\n \n *Your Payment Details* \n \n🗓️ Date:  *{{1}}*\n💲Amount Received: *{{2}}*\n🏛️ Bank Transaction Id: *{{3}}*\n🆔 UPI ID: *{{4}}*\n🔁 UPI Transaction Id: *{{5}}*\n\nTeam {{6}}`,
+            parameters: [
+              moment(data.paymentDate)
+                .add(-5, 'hours')
+                .add(-30, 'minutes')
+                .format('DD/MM/YYYY, h:mm a'),
+              getFormattedAmount(Number(data?.amountReceived) || 0),
+              data?.bankTransactionId || '-',
+              data?.upiId || '-',
+              data?.paymentRefCode || '-',
+              sellerName,
+            ],
+          },
+          {
+            type: 'BUTTONS',
+            buttons: [
+              { type: 'ACTION', text: 'Confirm Payment Received' },
+              { type: 'ACTION', text: 'Payment Not Received' },
+            ],
+          },
+        ],
+      };
+    case 'CNF':
+      return {
+        name: 'payment_confirmed',
+        components: [
+          {
+            type: 'HEADER',
+            format: 'IMAGE',
+            parameters: [
+              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/paymentConfirmation.png',
+            ],
+          },
+          {
+            type: 'BODY',
+            text: `🏠 {{6}}\n----------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n *Payment Details Confirmed* \n \n🗓️ Date:  *{{1}}*\n💲Amount Received: *{{2}}*\n🏛️ Bank Transaction Id: *{{3}}*\n🆔 UPI ID: *{{4}}*\n🔁 UPI Transaction Id: *{{5}}*\n\nTeam {{6}}`,
+            parameters: [
+              moment(data.paymentDate)
+                .add(-5, 'hours')
+                .add(-30, 'minutes')
+                .format('DD/MM/YYYY, h:mm a'),
+              getFormattedAmount(data?.amountReceived || 0),
+              data?.bankTransactionId || '-',
+              data?.upiId || '-',
+              data?.paymentRefCode || '-',
+              sellerName,
+            ],
+          },
+        ],
+      };
     default:
       return {
         name: '',

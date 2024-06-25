@@ -28,7 +28,7 @@ export const paymentSchema = z.object({
   whatsappPhoneNumberId: z.string().optional(),
   upiTransactionId: z.null().optional(),
   paymentRefCode: z.string().optional(),
-  paymentDate: z.date().optional(),
+  paymentDate: z.string().optional(),
   appId: z.string().optional(),
   paymentTransactionId: z.string().optional(),
   whatsappToken: z.string().optional(),
