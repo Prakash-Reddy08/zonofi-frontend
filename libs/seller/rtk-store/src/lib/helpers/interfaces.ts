@@ -122,6 +122,7 @@ export interface ChannelMetadata {
 
 export interface ThreadListItem extends ChannelMetadata {
   unreadCount: number;
+  action?: string;
 }
 
 export interface UnreadMessageCount {

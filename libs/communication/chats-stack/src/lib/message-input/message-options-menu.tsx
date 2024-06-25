@@ -93,7 +93,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-        // openActionDrawer(ChatActionType.SEND_LEDGER)
+        openActionDrawer(ChatActionType.SEND_LEDGER)
       },
     },
     sendPaymentRequest: {
@@ -163,7 +163,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     >
       <div className="options-menu" style={{ marginBottom: 8 }}>
         {OPTIONS.map(({ image, onPress, text }, index) => {
-          const isOptionDisabled = ['Send Schemes', 'Send Ledger'].includes(
+          const isOptionDisabled = ['Send Schemes'].includes(
             text
           );
 
@@ -184,7 +184,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
               <span
                 className="comms-font-size-regular text"
                 style={
-                  ['Send Schemes', 'Send Ledger'].includes(text)
+                  ['Send Schemes',].includes(text)
                     ? {
                         ...theme.fontConfig.regular,
                         color: 'gray',

@@ -20,9 +20,19 @@ import {
   useLazyTeamsSearchQuery,
   getWorkspaceId,
   getUserData,
+  OrderAction,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
+
+export const orderTags = [
+  OrderAction.orderToBeApproved,
+  OrderAction.toBeInvoiced,
+  OrderAction.sendPaymentRequest,
+  OrderAction.paymentReceived,
+  Enquiry.priceEnquiry,
+];
 
 interface ThreadsSidePanelHeaderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -48,6 +58,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const tabs = ['Tags', 'Team Members'];
 
+
+
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
@@ -66,6 +78,11 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
       channel: '',
       invite: userData?.inviteId ?? '',
     });
+    const tagsData = orderTags.map((x) => ({
+      id: x,
+      text: x,
+    }));
+    setTagsList(tagsData);
   }, []);
 
   React.useEffect(() => {
@@ -74,7 +91,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         id: x?.id,
         text: x?.name,
         avatarName: x?.name?.slice(0, 2),
-        avatarUrl:  '',
+        avatarUrl: '',
         subText: x?.userType ?? '',
       }));
       setTeamsList(data);

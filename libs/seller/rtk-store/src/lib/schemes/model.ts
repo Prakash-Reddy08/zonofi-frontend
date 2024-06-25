@@ -34,6 +34,8 @@ export interface CreateBuyXGetYRequest {
   endsAt: string;
   promotionCode: string;
   cfaDivisionCodes: CfaDivisionCode[];
+  stateCodes: any[];
+  customerCodes: any[];
   slabs: CreateBuyXGetYSlab[];
 }
 

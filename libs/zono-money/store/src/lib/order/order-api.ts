@@ -23,10 +23,10 @@ import {
   EditOrderResponse,
 } from './order-model';
 
-
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
   poFileId: string;
+  customerId: string;
 }
 
 export const OrderApi = zonoApi.injectEndpoints({
