@@ -15,7 +15,7 @@ import {
   useGetProductsListMutation,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { RadioButton, ThemeContext } from '@zonofi/shared';
+import { RadioButton, ThemeContext, colors } from '@zonofi/shared';
 import { SchemeDetails } from '../model';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -37,9 +37,6 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
   addViewBlock,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [fetchCfas, fetchCfasResponse] = useLazyGetAllLocationsQuery();
 
   const onChangeInput = (
     val: string | Product | null | Location[],
@@ -48,30 +45,14 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
     onChange(val, key);
   };
 
-  const onOpenCfasDropdown = () => {
-    fetchCfas({
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 10,
-    });
-  };
-
-  const onSearchCfas = (val: string) => {
-    fetchCfas({
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 10,
-      searchKey: val,
-    });
-  };
-
-  const schemeTypeOptions = [
-    { value: 'discount', label: 'Discount' },
-    { value: 'freeProduct', label: 'Free Product' },
-  ];
-
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">
+      <p
+        className="scheme-drawer-section-title"
+        style={{ ...theme.fontConfig.bold }}
+      >
+        Scheme Details
+      </p>
       <div className="scheme-drawer-block">
         <div className="scheme-add-input-wrapper fade-in-bottom">
           <span
@@ -107,15 +88,18 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
               error={false}
             />
             {viewBlocks?.length === 1 && (
-              <button
-                style={theme.fontConfig.semiBold}
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: colors.linkColor.color,
+                }}
                 onClick={() => {
                   addViewBlock('code');
                 }}
-                className="scheme-add-inputs-btn"
+                className="scheme-add-inputs-next-btn"
               >
                 Next
-              </button>
+              </span>
             )}
           </div>
         </div>
@@ -154,15 +138,18 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 error={false}
               />
               {viewBlocks?.length === 2 && (
-                <button
-                  style={theme.fontConfig.semiBold}
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: colors.linkColor.color,
+                  }}
                   onClick={() => {
                     addViewBlock('type');
                   }}
-                  className="scheme-add-inputs-btn"
+                  className="scheme-add-inputs-next-btn"
                 >
                   Next
-                </button>
+                </span>
               )}
             </div>
           </div>

@@ -1,11 +1,14 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
   CfaDivisionCode,
+  ErrorVariants,
   Location,
   Product,
+  dispatch,
   getWorkspaceId,
   isOpenDrawerProps,
+  showToast,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
@@ -20,7 +23,7 @@ import { ActiveView, SchemeDetails, Slab } from './model';
 
 export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
-  setIsOpenDrawer: (val: any) => any;
+  setIsOpenDrawer: (val: isOpenDrawerProps) => any;
 }
 
 export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
@@ -36,7 +39,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     useCreateProductDiscountMutation();
 
   const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
-  const [activeView, setActiveView] = useState<ActiveView>('slabs');
+  const [activeView, setActiveView] = useState<ActiveView>('details');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
     name: '',
@@ -56,12 +59,22 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     ],
   });
 
+  const isLoading = useMemo(() => {
+    return (
+      createSchemeDiscountResponse?.isLoading ||
+      createSchemeFreeProductResponse?.isLoading
+    );
+  }, [createSchemeDiscountResponse, createSchemeFreeProductResponse]);
+
   const addViewBlock = (val: string) => {
     setViewBlocks((prevState) => [...prevState, val]);
   };
 
   const onCloseDrawer = () => {
-    setIsOpenDrawer(false);
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
   };
 
   const onChange = (
@@ -77,13 +90,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const onSubmit = () => {
     let cfaDivisionCodes: CfaDivisionCode[] = [];
     schemeDetails?.cfas?.forEach((cfa) => {
-      // const temp = cfa?.divisionData?.map((division) => {
-      //   return {
-      //     cfaCode: '',
-      //     divisionCode: division?.code,
-      //   };
-      // });
-      // cfaDivisionCodes?.push(...temp);
+      const temp = cfa?.divisionData?.map((division) => {
+        return {
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: division?.code,
+        };
+      });
+      cfaDivisionCodes?.push(...temp);
     });
 
     console.log('cfaDivisionCodes: ', cfaDivisionCodes);
@@ -97,6 +110,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
+        customerCodes: ['All'],
+        stateCodes: ['All'],
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
             qtyXFrom: slab?.minOrderQty,
@@ -117,7 +132,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: [],
+        customerCodes: ['All'],
+        stateCodes: ['All'],
         skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
@@ -127,12 +143,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             entity: 'product',
           };
         }),
-        stateCodes: [],
       });
     }
   };
 
   const renderProgress = () => {
+    const steps = ['Details', 'Products', 'Slabs', 'Configs'];
+
     return (
       <div
         className="scheme-progress"
@@ -141,66 +158,52 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           ...theme.fontConfig.semiBold,
         }}
       >
-        <div
-          className={`scheme-progress-step-circle scheme-progress-step-circle-1 ${
-            activeView === 'details' && 'scheme-progress-active-circle'
-          }`}
-        >
-          1
-        </div>
-        <span
-          className={`scheme-progress-step-text scheme-progress-step-text-1  ${
-            activeView === 'details' && 'scheme-progress-active-text'
-          }`}
-          onClick={() => setActiveView('details')}
-        >
-          Details
-        </span>
-        <div className="scheme-progress-step-divider" />
-        <div
-          className={`scheme-progress-step-circle scheme-progress-step-circle-2 ${
-            activeView === 'products' && 'scheme-progress-active-circle'
-          }`}
-        >
-          2
-        </div>
-        <span
-          className={`scheme-progress-step-text scheme-progress-step-text-2 ${
-            activeView === 'products' && 'scheme-progress-active-text'
-          }`}
-        >
-          Products
-        </span>
-        <div className="scheme-progress-step-divider" />
-        <div
-          className={`scheme-progress-step-circle scheme-progress-step-circle-3 ${
-            activeView === 'slabs' && 'scheme-progress-active-circle'
-          }`}
-        >
-          3
-        </div>
-        <span
-          className={`scheme-progress-step-text scheme-progress-step-text-3 ${
-            activeView === 'slabs' && 'scheme-progress-active-text'
-          }`}
-        >
-          Slabs
-        </span>
-        <div className="scheme-progress-step-divider" />
-        <div
-          className={`scheme-progress-step-circle scheme-progress-step-circle-4 ${
-            activeView === 'configs' && 'scheme-progress-active-circle'
-          }`}
-        >
-          4
-        </div>
-        <span
-          className={`scheme-progress-step-text scheme-progress-step-text-4 ${
-            activeView === 'configs' && 'scheme-progress-active-text'
-          }`}
-        >
-          Configs
-        </span>
+        {steps?.map((step, index) => {
+          const getClasses = () => {
+            if (activeView === step?.toLowerCase()) {
+              return {
+                circle: 'scheme-progress-step-circle-active',
+                text: 'scheme-progress-step-text-active',
+              };
+            }
+            if (
+              index <
+              steps
+                ?.map((i) => i?.toLowerCase())
+                ?.indexOf(activeView?.toLowerCase())
+            ) {
+              return {
+                circle: 'scheme-progress-step-circle-completed',
+                text: 'scheme-progress-step-text-completed',
+              };
+            }
+            return {
+              circle: 'scheme-progress-step-circle-inactive',
+              text: 'scheme-progress-step-text-inactive',
+            };
+          };
+          return (
+            <>
+              <div
+                className={`scheme-progress-step-circle ${
+                  getClasses()?.circle
+                }`}
+              >
+                {index + 1}
+              </div>
+              <span
+                className={`scheme-progress-step-text scheme-progress-step-text-1  ${
+                  getClasses()?.text
+                }`}
+              >
+                {step}
+              </span>
+              {steps?.length !== index + 1 && (
+                <div className="scheme-progress-step-divider" />
+              )}
+            </>
+          );
+        })}
       </div>
     );
   };
@@ -211,6 +214,18 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         'createSchemeFreeProductResponse: ',
         createSchemeFreeProductResponse
       );
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(
+        showToast({
+          message: 'Scheme created successfully!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
     }
   }, [createSchemeFreeProductResponse]);
 
@@ -219,6 +234,18 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       console.log(
         'createSchemeDiscountResponse: ',
         createSchemeDiscountResponse
+      );
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(
+        showToast({
+          message: 'Scheme created successfully!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
       );
     }
   }, [createSchemeDiscountResponse]);
@@ -300,19 +327,19 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             />
           )}
         </div>
-        {/* <div className="scheme-add-drawer-footer">
-          <div></div>
-          <button
-            style={theme.fontConfig.semiBold}
-            onClick={() => {
-              activeView === 'details' ? setActiveView('slabs') : onSubmit();
-            }}
-            className="scheme-add-drawer-footer-btn"
-            disabled={false}
-          >
-            {activeView === 'details' ? 'Continue' : 'Add Scheme'}
-          </button>
-        </div> */}
+        {activeView === 'configs' && (
+          <div className="scheme-add-drawer-footer">
+            <div></div>
+            <button
+              style={theme.fontConfig.semiBold}
+              onClick={onSubmit}
+              className="scheme-add-drawer-footer-btn"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Please wait...' : 'Create Scheme'}
+            </button>
+          </div>
+        )}
       </Drawer>
     </div>
   );

@@ -24,32 +24,28 @@
     color: white;
   }
 
-  .scheme-progress-step-circle-1 {
-    background-color: #6bbe4d;
-  }
-
-  .scheme-progress-step-circle-2,
-  .scheme-progress-step-circle-3,
-  .scheme-progress-step-circle-4 {
+  .scheme-progress-step-circle-inactive {
     background-color: #9295a5;
   }
 
-  .scheme-progress-active-circle {
+  .scheme-progress-step-circle-active {
     background-color: black;
-    font-size: 14px;
   }
 
-  .scheme-progress-step-text-1 {
-    color: #6bbe4d;
+  .scheme-progress-step-circle-completed {
+    background-color: #6bbe4d;
   }
-  .scheme-progress-step-text-2,
-  .scheme-progress-step-text-3,
-  .scheme-progress-step-text-4 {
+
+  .scheme-progress-step-text-inactive {
     color: #9295a5;
   }
 
-  .scheme-progress-active-text {
+  .scheme-progress-step-text-active {
     color: black;
+  }
+
+  .scheme-progress-step-text-completed {
+    color: #6bbe4d;
   }
 
   .scheme-progress-step-divider {
@@ -106,7 +102,7 @@
 
   .scheme-add-drawer-footer-btn {
     background: var(--chat--light__hover--1);
-    border-radius: 54px;
+    border-radius: 30px;
     padding: 8px 28px;
     color: var(--chat--light__background--1);
     display: flex;
@@ -174,7 +170,7 @@
 
   .scheme-add-inputs-btn {
     background: var(--chat--light__hover--1);
-    border-radius: 10px;
+    border-radius: 30px;
     padding: 10px 28px;
     color: var(--chat--light__background--1);
     display: flex;
@@ -200,5 +196,15 @@
   .scheme-add-radio-subtext {
     color: #626f86;
     font-size: 12px;
+  }
+
+  .scheme-add-inputs-next-btn {
+    margin-left: 5px;
+    align-self: center;
+    cursor: pointer;
+  }
+
+  .scheme-add-inputs-next-btn:hover {
+    text-decoration: underline;
   }
 }
