@@ -188,7 +188,12 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View style={[globalStyles.flex1, isEditingAllowed && globalStyles.mB12]}>
+            <View
+              style={[
+                globalStyles.flex1,
+                isEditingAllowed && globalStyles.mB12,
+              ]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -296,7 +301,7 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
-          isEditingAllowed &&
+          isEditable &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
