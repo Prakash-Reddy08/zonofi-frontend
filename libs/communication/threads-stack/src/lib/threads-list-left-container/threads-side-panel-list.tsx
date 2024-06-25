@@ -114,7 +114,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       );
       const filterResults = getFilteredTagsData(filteredData);
       setFilteredThreadData(filterResults);
-    } else {
+    } else if (filteredCustomerThreadResponse?.isError) {
       const filterResults = getFilteredTagsData(threadData);
       setFilteredThreadData(filterResults);
     }
@@ -122,7 +122,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const data = !_.isUndefined(filteredThreadData)
     ? filteredThreadData
-    : threadData;
+    : threadData;  
 
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
@@ -136,7 +136,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         channelType: 'C',
         teamMemberIds: selectedIds,
       });
-    } else {
+    } else if (selectedIds?.length > 0) {
       const filterResults = getFilteredTagsData(threadData);
       setFilteredThreadData(filterResults);
     }
