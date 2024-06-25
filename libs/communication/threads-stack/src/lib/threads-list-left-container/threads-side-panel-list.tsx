@@ -122,7 +122,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
 
   const data = !_.isUndefined(filteredThreadData)
     ? filteredThreadData
-    : threadData;  
+    : threadData;
 
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
@@ -139,6 +139,8 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     } else if (selectedIds?.length > 0) {
       const filterResults = getFilteredTagsData(threadData);
       setFilteredThreadData(filterResults);
+    } else {
+      setFilteredThreadData(threadData);
     }
   }, [selectedIds]);
 
