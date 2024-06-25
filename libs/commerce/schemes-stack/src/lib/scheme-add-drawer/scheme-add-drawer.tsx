@@ -24,11 +24,13 @@ import { ActiveView, SchemeDetails, Slab } from './model';
 export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: isOpenDrawerProps) => any;
+  refreshList: () => any;
 }
 
 export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
+  refreshList,
 }) => {
   const workspaceId: string = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
@@ -217,6 +219,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         open: false,
         type: 'new',
       });
+      refreshList();
       dispatch(
         showToast({
           message: 'Scheme created successfully!',
@@ -234,6 +237,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         open: false,
         type: 'new',
       });
+      refreshList();
       dispatch(
         showToast({
           message: 'Scheme created successfully!',
@@ -248,94 +252,92 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   console.log('schemeDetails: ', schemeDetails);
 
   return (
-    <div>
-      <Drawer
-        open={isOpenDrawer?.open}
-        onClose={onCloseDrawer}
-        anchor="right"
-        className="scheme-add-drawer"
-        PaperProps={{
-          sx: { width: '60%', overflowX: 'hidden', zIndex: 999999 },
+    <Drawer
+      open={isOpenDrawer?.open}
+      onClose={onCloseDrawer}
+      anchor="right"
+      className="scheme-add-drawer"
+      PaperProps={{
+        sx: { width: '60%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+    >
+      <div
+        className="scheme-add-drawer-header"
+        style={{
+          backgroundColor: theme.drawer.header,
         }}
       >
-        <div
-          className="scheme-add-drawer-header"
+        <span
           style={{
-            backgroundColor: theme.drawer.header,
+            fontSize: 20,
+            ...theme.fontConfig.semiBold,
           }}
         >
-          <span
-            style={{
-              fontSize: 20,
-              ...theme.fontConfig.semiBold,
-            }}
-          >
-            Add Scheme
-          </span>
-          {renderProgress()}
-          {isHovered ? (
-            <img
-              src={SHARED_SVGS.HoverActive}
-              onMouseLeave={() => setIsHovered(false)}
-              onClick={() => onCloseDrawer()}
-              style={{ cursor: 'pointer' }}
-              alt=""
-            />
-          ) : (
-            <img
-              src={SHARED_SVGS.Default}
-              onMouseEnter={() => setIsHovered(true)}
-              onClick={() => onCloseDrawer()}
-              style={{ cursor: 'pointer' }}
-              alt=""
-            />
-          )}
-        </div>
-        <div className="scheme-add-drawer-body">
-          {activeView === 'details' ? (
-            <SchemeAddDrawerDetails
-              onChange={onChange}
-              schemeDetails={schemeDetails}
-              onContinue={() => setActiveView('products')}
-              viewBlocks={viewBlocks}
-              addViewBlock={addViewBlock}
-            />
-          ) : activeView === 'products' ? (
-            <SchemeAddDrawerProducts
-              onChange={onChange}
-              schemeDetails={schemeDetails}
-              onBack={() => setActiveView('details')}
-              onContinue={() => setActiveView('slabs')}
-            />
-          ) : activeView === 'slabs' ? (
-            <SchemeAddDrawerSlabs
-              onChange={onChange}
-              schemeDetails={schemeDetails}
-              onBack={() => setActiveView('products')}
-              onContinue={() => setActiveView('configs')}
-            />
-          ) : (
-            <SchemeAddDrawerConfigs
-              onChange={onChange}
-              schemeDetails={schemeDetails}
-              onBack={() => setActiveView('slabs')}
-            />
-          )}
-        </div>
-        {activeView === 'configs' && (
-          <div className="scheme-add-drawer-footer">
-            <div></div>
-            <button
-              style={theme.fontConfig.semiBold}
-              onClick={onSubmit}
-              className="scheme-add-drawer-footer-btn"
-              disabled={isLoading}
-            >
-              {isLoading ? 'Please wait...' : 'Create Scheme'}
-            </button>
-          </div>
+          Add Scheme
+        </span>
+        {renderProgress()}
+        {isHovered ? (
+          <img
+            src={SHARED_SVGS.HoverActive}
+            onMouseLeave={() => setIsHovered(false)}
+            onClick={() => onCloseDrawer()}
+            style={{ cursor: 'pointer' }}
+            alt=""
+          />
+        ) : (
+          <img
+            src={SHARED_SVGS.Default}
+            onMouseEnter={() => setIsHovered(true)}
+            onClick={() => onCloseDrawer()}
+            style={{ cursor: 'pointer' }}
+            alt=""
+          />
         )}
-      </Drawer>
-    </div>
+      </div>
+      <div className="scheme-add-drawer-body">
+        {activeView === 'details' ? (
+          <SchemeAddDrawerDetails
+            onChange={onChange}
+            schemeDetails={schemeDetails}
+            onContinue={() => setActiveView('products')}
+            viewBlocks={viewBlocks}
+            addViewBlock={addViewBlock}
+          />
+        ) : activeView === 'products' ? (
+          <SchemeAddDrawerProducts
+            onChange={onChange}
+            schemeDetails={schemeDetails}
+            onBack={() => setActiveView('details')}
+            onContinue={() => setActiveView('slabs')}
+          />
+        ) : activeView === 'slabs' ? (
+          <SchemeAddDrawerSlabs
+            onChange={onChange}
+            schemeDetails={schemeDetails}
+            onBack={() => setActiveView('products')}
+            onContinue={() => setActiveView('configs')}
+          />
+        ) : (
+          <SchemeAddDrawerConfigs
+            onChange={onChange}
+            schemeDetails={schemeDetails}
+            onBack={() => setActiveView('slabs')}
+          />
+        )}
+      </div>
+      {activeView === 'configs' && (
+        <div className="scheme-add-drawer-footer">
+          <div></div>
+          <button
+            style={theme.fontConfig.semiBold}
+            onClick={onSubmit}
+            className="scheme-add-drawer-footer-btn"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Please wait...' : 'Create Scheme'}
+          </button>
+        </div>
+      )}
+    </Drawer>
   );
 };
