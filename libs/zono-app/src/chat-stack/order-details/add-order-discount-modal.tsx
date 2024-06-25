@@ -16,10 +16,7 @@ import { BottomSheetModalWrapper } from '../../common';
 import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
-import {
-  DiscountType,
-  OrderDiscountLevel,
-} from '../../types';
+import { DiscountType, OrderDiscountLevel } from '../../types';
 import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
@@ -64,10 +61,7 @@ export const AddOrderDiscountModal = React.forwardRef(
     }, []);
 
     const snapPoints = useMemo(
-      () =>
-        isKeyboardVisible
-          ? [orderDiscountType === OrderDiscountLevel.ITEM ? '100%' : '75%']
-          : [orderDiscountType === OrderDiscountLevel.ITEM ? '75%' : '55%'],
+      () => (isKeyboardVisible ? ['100%'] : ['75%']),
       [isKeyboardVisible, orderDiscountType]
     );
 
@@ -93,16 +87,20 @@ export const AddOrderDiscountModal = React.forwardRef(
     };
 
     const newPrice = React.useMemo(() => {
-      if (!data?.price) {
+      const price =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data?.price
+          : orderSummary?.total;
+
+      if (!price) {
         return 0;
       }
-
       if (discountType === 'percent') {
-        return data?.price - (data?.price * Number(discountValue)) / 100;
+        return price - (price * Number(discountValue)) / 100;
       }
 
-      return data?.price - Number(discountValue);
-    }, [data, discountValue, discountType]);
+      return price - Number(discountValue);
+    }, [data, discountValue, discountType, orderSummary, orderDiscountType]);
 
     const actions = [
       {
@@ -122,7 +120,11 @@ export const AddOrderDiscountModal = React.forwardRef(
     const estimate = [
       {
         text: Strings.OLD_PRICE,
-        value: `₹${data?.price || 0}`,
+        value: `₹${
+          orderDiscountType === OrderDiscountLevel.ITEM
+            ? data?.price
+            : orderSummary.total || 0
+        }`,
       },
       {
         text: `${
@@ -130,7 +132,13 @@ export const AddOrderDiscountModal = React.forwardRef(
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${(data?.price * Number(discountValue)) / 100}`
+            ? `₹${
+                ((orderDiscountType === OrderDiscountLevel.ITEM
+                  ? data?.price
+                  : orderSummary.total) *
+                  Number(discountValue)) /
+                100
+              }`
             : `₹${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
@@ -148,12 +156,14 @@ export const AddOrderDiscountModal = React.forwardRef(
         value: data?.quantity || '0',
         sign: 'x ',
         isDivider: true,
+        level: 'item',
       },
       {
         text: Strings.INLINE_PRICE,
         value: `₹${formatNumberWithCommas((data?.newQty || 0) * newPrice)}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
+        level: 'item',
       },
     ];
 
@@ -193,35 +203,40 @@ export const AddOrderDiscountModal = React.forwardRef(
             {Strings.ESTIMATE}
           </Text>
           <View style={globalStyles.gap4}>
-            {estimate.map((item) => (
-              <>
-                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesRegular14,
-                      {
-                        color:
-                          item.textColor || colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                  >
-                    {item.text}
-                  </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      {
-                        color:
-                          item.valColor || colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                  >
-                    {`${item?.sign || ''}${item.value}`}
-                  </Text>
-                </View>
-                {item.isDivider && <Divider style={globalStyles.divider} />}
-              </>
-            ))}
+            {estimate
+              .filter((_) =>
+                orderDiscountType === OrderDiscountLevel.ORDER ? _.level !== 'item' : true
+              )
+              .map((item) => (
+                <>
+                  <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesRegular14,
+                        {
+                          color:
+                            item.textColor ||
+                            colors['lightTheme'].textSecondary,
+                        },
+                      ]}
+                    >
+                      {item.text}
+                    </Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        {
+                          color:
+                            item.valColor || colors['lightTheme'].textSecondary,
+                        },
+                      ]}
+                    >
+                      {`${item?.sign || ''}${item.value}`}
+                    </Text>
+                  </View>
+                  {item.isDivider && <Divider style={globalStyles.divider} />}
+                </>
+              ))}
           </View>
         </View>
       );
@@ -374,7 +389,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                   />
                 </View>
               </View>
-              {orderDiscountType == OrderDiscountLevel.ITEM && orderEstimate()}
+              {orderEstimate()}
             </View>
           </View>
           {!isKeyboardVisible && (
