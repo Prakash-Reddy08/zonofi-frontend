@@ -13,9 +13,9 @@ import {
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedFilterIds,
+  getWorkspaceId,
   updateColumnToggleState,
   updateMultipleColumnsState,
   updatePaginationKey,
@@ -56,7 +56,7 @@ export const PriceList: React.FC = () => {
   // price list config
   const columnConfig = useAppSelector(getConfigByTableKey('priceListConfig'));
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [pirceListFilterReq] = useLazyPriceListFiltersQuery();
   const [priceListReq, priceListResonse] = usePriceListMutation();
   const [configName, setConfigName] = useState('');
@@ -71,11 +71,11 @@ export const PriceList: React.FC = () => {
 
   useEffect(() => {
     getConigDetails({
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal,
       module: ConfigModule.PRICING,
       rollback: false,
     });
-  }, [getConigDetails, selectedPrincipal.sellerId]);
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (conigDetailsResponse.isSuccess) {
@@ -87,8 +87,8 @@ export const PriceList: React.FC = () => {
     if (searchKey.length === 0) {
       priceListReq({
         priceListRequest: {
-          sellerWorkspaceId: selectedPrincipal.sellerId,
-          workspaceId: selectedPrincipal.sellerId,
+          sellerWorkspaceId: selectedPrincipal,
+          workspaceId: selectedPrincipal,
           pageNo: pageNo,
           pageSize: pageSize,
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
@@ -97,14 +97,7 @@ export const PriceList: React.FC = () => {
         },
       });
     }
-  }, [
-    priceListReq,
-    selectedPrincipal.sellerId,
-    appliedFilters,
-    searchKey,
-    pageNo,
-    pageSize,
-  ]);
+  }, [selectedPrincipal, appliedFilters, searchKey, pageNo, pageSize]);
 
   useEffect(() => {
     if (
@@ -142,13 +135,13 @@ export const PriceList: React.FC = () => {
     if (searchKey.length >= 3) {
       priceListReq({
         priceListRequest: {
-          sellerWorkspaceId: selectedPrincipal.sellerId,
-          workspaceId: selectedPrincipal.sellerId,
+          sellerWorkspaceId: selectedPrincipal,
+          workspaceId: selectedPrincipal,
           searchKey: searchKey,
         },
       });
     }
-  }, [priceListReq, selectedPrincipal.sellerId, searchKey]);
+  }, [selectedPrincipal, searchKey]);
 
   useEffect(() => {
     if (!searchKey.length && priceListResonse.isSuccess) {
@@ -159,8 +152,8 @@ export const PriceList: React.FC = () => {
   useEffect(() => {
     pirceListFilterReq({
       priceListFilterReq: {
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        workspaceId: selectedPrincipal.sellerId,
+        sellerWorkspaceId: selectedPrincipal,
+        workspaceId: selectedPrincipal,
         cfaIds: [],
         customerIds: [],
         criteria: [],
@@ -251,8 +244,8 @@ export const PriceList: React.FC = () => {
         criteria={item.criteria}
         configName={getConfigName()}
         onClick={() => {
-          dispatch(updateSearchKey(''))
-          dispatch(updateSearchActive(false))
+          dispatch(updateSearchKey(''));
+          dispatch(updateSearchActive(false));
           navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
             state: {
               id: item.priceListId,

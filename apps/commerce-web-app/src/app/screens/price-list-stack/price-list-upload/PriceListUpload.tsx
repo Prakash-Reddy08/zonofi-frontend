@@ -13,7 +13,7 @@ import {
   getCfaCustomerIds,
   getModifiedList,
   getPriceListFormData,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
   useCreatePriceListMutation,
@@ -36,7 +36,7 @@ export const PriceListUpload = () => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const formDetails = useAppSelector(getPriceListFormData);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const modifiedData = useAppSelector(getModifiedList);
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
   const currentTheme = useContext(ThemeContext); // theme context
@@ -64,7 +64,7 @@ export const PriceListUpload = () => {
         startDate: formDetails.startDate,
         endDate: formDetails.endDate,
         criteria: getCriteria(),
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
           productVariantId: Number(item.id),
           pts: Number(item.pts),
@@ -123,7 +123,19 @@ export const PriceListUpload = () => {
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
         onCheckout={() => setPage((prev) => prev + 1)}
-        confirmMessage={null}
+        confirmMessage={
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: '16px',
+              color: '#414854',
+            }}
+          >
+            We’ve mapped {totalProduct} products, with price modifications for{' '}
+            {modifiedData.length} of them . Are you sure you want to proceed to
+            review these records?
+          </span>
+        }
       />
     );
   };
