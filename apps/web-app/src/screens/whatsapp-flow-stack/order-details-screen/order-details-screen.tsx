@@ -111,6 +111,7 @@ export const OrderDetailsScreen: React.FC = () => {
       notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
         poFileId: data?.poFileId,
+        customerId: inviteId,
       });
   };
 
