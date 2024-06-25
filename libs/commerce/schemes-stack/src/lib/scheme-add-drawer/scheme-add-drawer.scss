@@ -124,6 +124,8 @@
   .scheme-drawer-add-slab-btn {
     color: #33a7e8;
     cursor: pointer;
+    align-self: center;
+    margin-right: 5px;
   }
 
   .scheme-drawer-remove-slab {
@@ -173,7 +175,7 @@
   .scheme-add-inputs-btn {
     background: var(--chat--light__hover--1);
     border-radius: 10px;
-    padding: 8px 28px;
+    padding: 10px 28px;
     color: var(--chat--light__background--1);
     display: flex;
     flex-direction: row;
@@ -181,5 +183,22 @@
     gap: 8px;
     border: none;
     cursor: pointer;
+  }
+
+  .scheme-add-input-radio-wrapper {
+    display: flex;
+    align-items: start;
+    cursor: pointer;
+  }
+
+  .scheme-add-radio-text {
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scheme-add-radio-subtext {
+    color: #626f86;
+    font-size: 12px;
   }
 }

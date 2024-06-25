@@ -35,7 +35,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
 
-  const [activeView, setActiveView] = useState<ActiveView>('details');
+  const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
+  const [activeView, setActiveView] = useState<ActiveView>('slabs');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
     name: '',
@@ -54,6 +55,10 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       },
     ],
   });
+
+  const addViewBlock = (val: string) => {
+    setViewBlocks((prevState) => [...prevState, val]);
+  };
 
   const onCloseDrawer = () => {
     setIsOpenDrawer(false);
@@ -270,6 +275,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
               onChange={onChange}
               schemeDetails={schemeDetails}
               onContinue={() => setActiveView('products')}
+              viewBlocks={viewBlocks}
+              addViewBlock={addViewBlock}
             />
           ) : activeView === 'products' ? (
             <SchemeAddDrawerProducts
@@ -282,14 +289,14 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             <SchemeAddDrawerSlabs
               onChange={onChange}
               schemeDetails={schemeDetails}
-              onBack={() => setActiveView('details')}
+              onBack={() => setActiveView('products')}
               onContinue={() => setActiveView('configs')}
             />
           ) : (
             <SchemeAddDrawerConfigs
               onChange={onChange}
               schemeDetails={schemeDetails}
-              onBack={() => setActiveView('details')}
+              onBack={() => setActiveView('slabs')}
             />
           )}
         </div>

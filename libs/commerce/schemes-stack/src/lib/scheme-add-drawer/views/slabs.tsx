@@ -16,6 +16,7 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
   onChange,
   schemeDetails,
   onBack,
+  onContinue,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -68,20 +69,19 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
           width={16}
           className="scheme-drawer-back-img"
         />
-        {/* <img src={PNGS.LeftArrow} className="scheme-drawer-back-img" />{' '} */}
         Back
       </div>
+      <span
+        className="scheme-drawer-section "
+        style={{ ...theme.fontConfig.semiBold }}
+      >
+        What is the minimum & maximum quantity and how much{' '}
+        {schemeDetails?.type === 'discount' ? 'discount' : 'free quantity'}{' '}
+        would you like to give?
+      </span>
       {schemeDetails?.slabs?.map((slab, index) => {
         return (
-          <div className="scheme-drawer-section scheme-drawer-section-slab">
-            {index === 0 && (
-              <p
-                className="scheme-drawer-section-title"
-                style={{ ...theme.fontConfig.bold }}
-              >
-                Slabs
-              </p>
-            )}
+          <div className="scheme-drawer-section scheme-drawer-section-slab fade-in-bottom">
             <div className="scheme-drawer-block">
               <TextField
                 variant="outlined"
@@ -206,7 +206,7 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
         );
       })}
       <div className="scheme-drawer-section">
-        <div>
+        <div className="scheme-drawer-block">
           <span
             className="scheme-drawer-add-slab-btn"
             style={{
@@ -216,6 +216,16 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
           >
             + Add Slab
           </span>
+          <button
+            style={{
+              ...theme.fontConfig.semiBold,
+              marginLeft: 5,
+            }}
+            onClick={onContinue}
+            className="scheme-add-inputs-btn"
+          >
+            Continue
+          </button>
         </div>
       </div>
     </div>
