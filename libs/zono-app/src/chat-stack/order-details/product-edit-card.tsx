@@ -184,7 +184,7 @@ export const ProductEditCard: React.FC<Props> = ({
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mT4,
+              globalStyles.mT12,
               globalStyles.gap8,
             ]}
           >
@@ -192,7 +192,6 @@ export const ProductEditCard: React.FC<Props> = ({
               containerStyle={[
                 globalStyles.flex1,
                 globalStyles.alignSelfFlexStart,
-                globalStyles.gap4,
               ]}
               header={Strings.TOTAL_AMNT.slice(0, -2)}
               sub={`₹${data.total}`}
@@ -213,7 +212,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </TouchableOpacity>
               }
             />
-            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+            <View style={[globalStyles.flex1]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -250,7 +249,7 @@ export const ProductEditCard: React.FC<Props> = ({
               ) : (
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.ttHovesMedium14,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
@@ -258,7 +257,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+            <View style={[globalStyles.flex1]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -272,7 +271,7 @@ export const ProductEditCard: React.FC<Props> = ({
               ) : (
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.ttHovesMedium14,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
