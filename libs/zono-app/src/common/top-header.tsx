@@ -1,5 +1,8 @@
 import {
+  dispatch,
+  getFiltersActive,
   getSelectedPrincipalAccount,
+  updateFiltersActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -92,6 +95,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showAddIcon = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const showAppliedFilter = useAppSelector(getFiltersActive);
 
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
@@ -139,7 +143,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </TouchableOpacity>
           )}
           {onGoBack && (
-            <TouchableOpacity onPress={() => onGoBack?.()}>
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(updateFiltersActive(false));
+                onGoBack?.();
+              }}
+            >
               <SVGS.BackIcon />
             </TouchableOpacity>
           )}
@@ -226,6 +235,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               onPress={() => onFilterClick && onFilterClick?.()}
             >
+              {showAppliedFilter && <View style={globalStyles.filterActive} />}
               <SVGS.FilterIconBold />
             </TouchableOpacity>
           )}

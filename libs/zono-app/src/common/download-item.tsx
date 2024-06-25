@@ -38,6 +38,34 @@ const mimeMap = {
   pdf: 'application/pdf',
 };
 
+const reqNotificationObj = {
+  title: 'Storage Permission',
+  message: 'This app needs access to your storage to download files.',
+  buttonNeutral: 'Ask Me Later',
+  buttonNegative: 'Cancel',
+  buttonPositive: 'OK',
+};
+
+const requestPermission = async () => {
+  try {
+    let granted;
+    if (Platform.OS === 'android') {
+      granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        reqNotificationObj
+      );
+      granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+        reqNotificationObj
+      );
+    }
+    return true;
+  } catch (err) {
+    console.warn(err);
+    return false;
+  }
+};
+
 export const DownloadItem: React.FC<DownloadItemProps> = ({
   fileName,
   displayText,
@@ -62,22 +90,30 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const setLoading = (state: boolean) => {
     setIsDownloading(state);
   };
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  const filePath = `${dirs.DownloadDir}/${fileName}.${format}`;
+  const checkFileExists = async () => {
+    const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
+    setIsFileExists(fileExists);
+  };
 
   const onPressViewDocument = async () => {
-    await shareFile(
-      fileName,
-      isUrl ? apiEndPoint : `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,
-      accessToken,
-      setLoading,
-      true,
-      format,
-      isSignedUrl,
-      requestBody
-    );
+    if (isFileExists) {
+      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
+    } else {
+      await shareFile(
+        isUrl ? apiEndPoint : `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,
+        accessToken,
+        setLoading,
+        true,
+        format,
+        isSignedUrl,
+        requestBody
+      );
+    }
   };
 
   const shareFile = async (
-    fileName: string,
     url: string,
     accessToken: string,
     setLoading: (state: boolean) => void,
@@ -87,7 +123,6 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     requestBody?: any
   ) => {
     setLoading(true);
-    const dirs = ReactNativeBlobUtil.fs.dirs;
     const getMimeType = (type: string) => {
       switch (type) {
         case 'csv':
@@ -101,44 +136,43 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       }
     };
 
-    const requestPermission = async () => {
-      if (Platform.OS === 'android') {
-        await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
-        );
-        await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
-        );
-      }
-    };
-
-    requestPermission();
-
+    const hasPermission = await requestPermission();
+    if (!hasPermission) {
+      setLoading && setLoading(false);
+      onClose?.();
+      Alert.alert(
+        'Permission denied',
+        'Storage permission is required to download the file.'
+      );
+      return;
+    }
+    const reqMethod = requestBody ? 'POST' : 'GET';
+    const reqHeaders = isSignedUrl
+      ? {
+          'Content-Type': 'application/json',
+        }
+      : {
+          Accept: '*/*',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        };
+    const reqBody = requestBody ? JSON.stringify(requestBody) : null;
     ReactNativeBlobUtil.config({
       fileCache: true,
-      appendExt: type,
-      path: `${dirs.DownloadDir}/${filename}`,
-      addAndroidDownloads: {
-        useDownloadManager: true,
-        notification: true,
-        mime: getMimeType(type),
-        path: `${dirs.DownloadDir}/${filename}`,
-      },
-    })
-      .fetch(
-        requestBody ? 'POST' : 'GET',
-        url,
-        isSignedUrl
-          ? {
-              'Content-Type': getMimeType(type),
-            }
-          : {
-              Accept: getMimeType(type),
-              'Content-Type': getMimeType(type),
-              Authorization: `Bearer ${accessToken}`,
+      appendExt: 'csv',
+      path: filePath,
+      ...(!requestBody
+        ? {
+            addAndroidDownloads: {
+              useDownloadManager: true,
+              notification: true,
+              mime: getMimeType(type),
+              path: filePath,
             },
-        requestBody ? JSON.stringify(requestBody) : null
-      )
+          }
+        : {}),
+    })
+      .fetch(reqMethod, url, reqHeaders, reqBody)
       .then(async (res) => {
         if (!download) {
           const base64 = await res.base64();
@@ -149,6 +183,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         }
         setLoading && setLoading(false);
         onClose?.();
+        checkFileExists();
       })
       .catch((ex) => {
         setLoading && setLoading(false);
@@ -157,6 +192,10 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         Alert.alert('Something went wrong, please try again');
       });
   };
+
+  React.useEffect(() => {
+    checkFileExists();
+  }, [filename, isLoading, isDownloadComplete]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>

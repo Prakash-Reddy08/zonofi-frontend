@@ -1,5 +1,12 @@
 import * as React from 'react';
-import { Modal, SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  Modal,
+  SHARED_SVGS,
+  ThemeContext,
+  globalStyles,
+  CustomFilters,
+  FilterOption,
+} from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -10,17 +17,48 @@ import {
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
+  useLazyTeamsSearchQuery,
+  getWorkspaceId,
+  getUserData,
+  OrderAction,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
 
-export const ThreadsSidePanelHeader: React.FC = () => {
+export const orderTags = [
+  OrderAction.orderToBeApproved,
+  OrderAction.toBeInvoiced,
+  OrderAction.sendPaymentRequest,
+  OrderAction.paymentReceived,
+  Enquiry.priceEnquiry,
+];
+
+interface ThreadsSidePanelHeaderProps {
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedIds: string[];
+}
+
+export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
+  selectedIds,
+  setSelectedIds,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
-
+  const [selectedTab, setSelectedTab] = React.useState(0);
+  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const userData = useAppSelector(getUserData);
+  const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
+  const uuid = useAppSelector(getUserData)?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
+
+  const tabs = ['Tags', 'Team Members'];
+
+
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -33,6 +71,32 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const onClick = () => {
     dispatch(openZoeyDrawer());
   };
+
+  React.useEffect(() => {
+    fetchTeamMember({
+      key: '',
+      channel: '',
+      invite: userData?.inviteId ?? '',
+    });
+    const tagsData = orderTags.map((x) => ({
+      id: x,
+      text: x,
+    }));
+    setTagsList(tagsData);
+  }, []);
+
+  React.useEffect(() => {
+    if (teamMemberResponse?.isSuccess) {
+      const data = teamMemberResponse?.data?.map((x) => ({
+        id: x?.id,
+        text: x?.name,
+        avatarName: x?.name?.slice(0, 2),
+        avatarUrl: '',
+        subText: x?.userType ?? '',
+      }));
+      setTeamsList(data);
+    }
+  }, [teamMemberResponse]);
 
   React.useEffect(() => {
     if (copied) {
@@ -48,16 +112,33 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
+        ...globalStyles.alignItemsCenter,
       }}
     >
       <ThreadsSidePanelSearch />
+      <CustomFilters
+        multiSelection={true}
+        options={selectedTab === 0 ? tagsList : teamsList}
+        setSelectedIds={setSelectedIds}
+        selectedIds={selectedIds}
+        searchInput={{
+          isSearchIncludes: selectedTab === 1,
+          placeholderText: selectedTab === 1 ? 'Search team member' : '',
+        }}
+        textWithImage={selectedTab === 1}
+        tabs={{
+          tabs,
+          selectedTab,
+          setSelectedTab,
+        }}
+      />
       {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
         <div className="thread-left-panel-zoey-btn-container">
           <Button
             className="thread-left-panel-zoey-btn comms-font-size-regular"
             variant="contained"
             onClick={onClick}
-            style={{ ...theme.fontConfig.medium }}
+            style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
           >
             <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
             ZöAI

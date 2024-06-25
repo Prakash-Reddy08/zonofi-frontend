@@ -14,7 +14,7 @@ export interface PriceListForm {
   codeErr?: boolean;
 }
 
-interface ModifiedList {
+export interface ModifiedList {
   sNo: number;
   skuCode: string;
   productTitle: string;
@@ -64,18 +64,7 @@ export const initialPriceListState: PriceListState = {
   },
   modifiedList: [],
   editPriceListDetails:{
-    priceList: {
-      code: '',
-      name: '',
-      createdOn: '',
-      type: '',
-      criteria: '',
-      status: '',
-      priceListId: 0,
-      noOfProducts: 0,
-      cfas: [],
-      customers: []
-    },
+    priceList: [],
     getPriceListProducts: []
   }
 };
