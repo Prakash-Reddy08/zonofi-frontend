@@ -116,7 +116,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.ttHovesMedium16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack
@@ -173,7 +173,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 <Icon
                   name="close"
                   type="antdesign"
-                  size={24}
+                  size={20}
                   color={colors['lightTheme'].textPrimaryGrey}
                 />
               </TouchableOpacity>
@@ -181,18 +181,12 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         secondSection={
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mT4,
-              globalStyles.gap8,
-            ]}
-          >
+          <View style={[globalStyles.flexRow, globalStyles.mT10]}>
             <HeaderWithSub
               containerStyle={[
                 globalStyles.flex1,
                 globalStyles.alignSelfFlexStart,
-                globalStyles.gap4,
+                globalStyles.gap10,
               ]}
               header={Strings.TOTAL_AMNT.slice(0, -2)}
               sub={`₹${data.total}`}
@@ -202,18 +196,24 @@ export const ProductEditCard: React.FC<Props> = ({
                   onPress={() => {
                     onOpenOrderLineDetailModal(data);
                   }}
-                  style={[globalStyles.mL4, globalStyles.mT2]}
+                  style={[globalStyles.mL5, globalStyles.mT2]}
                 >
                   <Icon
                     type={'feather'}
                     name={'info'}
-                    size={14}
+                    size={15}
                     color={colors['lightTheme'].black}
                   />
                 </TouchableOpacity>
               }
             />
-            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+            <View
+              style={[
+                globalStyles.flex1,
+                globalStyles.gap10,
+                globalStyles.mL20,
+              ]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -258,21 +258,26 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
+
             <View style={[globalStyles.flex1, globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
+                  globalStyles.mL6,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {Strings.QTY}
+                {Strings.QUANTITY}
               </Text>
               {isEditable && data.productVariantId ? (
-                <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+                <View style={[globalStyles.mH8]}>
+                  <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+                </View>
               ) : (
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
+                    globalStyles.mL8,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >

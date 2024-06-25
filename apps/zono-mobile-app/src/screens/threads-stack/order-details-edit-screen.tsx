@@ -583,7 +583,9 @@ export const OrderDetailsEditScreen: React.FC<
       <OrderDetailSummaryCard data={orderDetailsSummary} />
       <Text
         style={[
-          globalStyles.pH12,
+          globalStyles.pL12,
+          globalStyles.pT14,
+          globalStyles.pB8,
           globalStyles.ttHovesDemiBold10,
           globalStyles.lineHeight18,
           globalStyles.letterSpaceOneAndtwoTenth,
