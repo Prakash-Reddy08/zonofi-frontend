@@ -17,7 +17,10 @@ import {
   useAppSelector,
   useFilterCustomerThreadMutation,
   getUserData,
+  OrderAction,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
+import { orderTags } from './threads-side-panel-header';
 
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { List } from '@mui/material';
@@ -55,6 +58,12 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
+  const isUUID = (str) => {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return uuidPattern.test(str);
+  };
+
   const threadData: any[] = useMemo(
     () =>
       allThreads
@@ -66,6 +75,7 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
           hasLatestOrder: thread.hasLatestOrder,
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
         }))
         .sort(
           (a, b) =>
@@ -75,6 +85,22 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     [allThreads, switchState, unReadMessagesCount]
   );
 
+  const getFilteredTagsData = (data: any[]) => {
+    const tags = orderTags;
+    const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
+    if (isTagsApplied) {
+      const filteredTagsData = data?.filter(
+        (x) =>
+          selectedIds?.includes(x?.action) ||
+          (selectedIds?.includes(Enquiry.priceEnquiry) &&
+            x?.hasPriceListEnquiry)
+      );
+      return filteredTagsData;
+    } else {
+      return data;
+    }
+  };
+
   React.useEffect(() => {
     if (
       filteredCustomerThreadResponse?.data &&
@@ -83,11 +109,14 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
       if (filteredCustomerThreadResponse?.data) {
       }
-      setFilteredThreadData(
-        threadData?.filter((thread) => threadIds?.includes(thread?.id))
+      const filteredData = threadData?.filter((thread) =>
+        threadIds?.includes(thread?.id)
       );
+      const filterResults = getFilteredTagsData(filteredData);
+      setFilteredThreadData(filterResults);
     } else {
-      setFilteredThreadData(threadData);
+      const filterResults = getFilteredTagsData(threadData);
+      setFilteredThreadData(filterResults);
     }
   }, [filteredCustomerThreadResponse]);
 
@@ -100,12 +129,17 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   }, [switchState]);
 
   useEffect(() => {
-    fetchFilteredCustomerThread({
-      inviteId: userData?.inviteId ?? '',
-      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      channelType: 'C',
-      teamMemberIds: selectedIds,
-    });
+    if (selectedIds?.some((x) => isUUID(x))) {
+      fetchFilteredCustomerThread({
+        inviteId: userData?.inviteId ?? '',
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+        channelType: 'C',
+        teamMemberIds: selectedIds,
+      });
+    } else {
+      const filterResults = getFilteredTagsData(threadData);
+      setFilteredThreadData(filterResults);
+    }
   }, [selectedIds]);
 
   return (

@@ -123,6 +123,7 @@ export interface ChannelMetadata {
   isActive: boolean;
   hasLatestOrder: boolean;
   hasLatestPayment: boolean;
+  action?: string;
   hasPriceListEnquiry: boolean;
   latestWaMessageTimeToken?: string;
 }

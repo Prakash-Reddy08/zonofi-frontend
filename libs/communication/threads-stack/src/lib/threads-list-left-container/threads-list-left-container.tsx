@@ -11,6 +11,7 @@ import {
   updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
+import { orderTags } from './threads-side-panel-header';
 import './styles.scss';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -52,6 +53,13 @@ export const ThreadsListLeftContainer: React.FC<{
   const styles = getStyles(theme);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
+
+  const isUUID = (str: string) => {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return uuidPattern.test(str);
+  };
+
   React.useEffect(() => {
     return () => {
       dispatch(updateChannelListSearchQuery(''));
@@ -79,7 +87,10 @@ export const ThreadsListLeftContainer: React.FC<{
       </div>
     );
   };
-
+  const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
+  const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x))
+  
+  const appliedFiltersCount =  isTagsApplied && isTeamMemberApplied ? 2 : 1
   return (
     <div
       style={{
@@ -95,9 +106,9 @@ export const ThreadsListLeftContainer: React.FC<{
         selectedIds={selectedIds}
       />
       <ThreadsTabNavigator />
-      {selectedIds?.length > 0 && (
+      {selectedIds?.length > 0  && (
         <ThreadSidePanelClearFilter
-          numOfFilters={1}
+          numOfFilters={appliedFiltersCount}
           clearFilters={() => {
             setSelectedIds([]);
           }}
