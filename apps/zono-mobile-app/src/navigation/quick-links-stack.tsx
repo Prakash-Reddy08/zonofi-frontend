@@ -140,13 +140,11 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           options={{ headerShown: false }}
         />
       )}
-      {isZonoDigital && (
-        <Stack.Screen
-          name={ZONOAPPROUTES.ORDERS_SCREEN}
-          component={OrdersScreen}
-          options={{ headerShown: false }}
-        />
-      )}
+      <Stack.Screen
+        name={ZONOAPPROUTES.ORDERS_SCREEN}
+        component={OrdersScreen}
+        options={{ headerShown: false }}
+      />
       {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.HOME_SCREEN}
