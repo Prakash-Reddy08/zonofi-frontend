@@ -66,6 +66,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         globalStyles.flexRow,
         globalStyles.flex1,
         globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH16,
       ]}
     >
       <View
@@ -73,7 +74,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           globalStyles.flex1,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.borderRd8,
-          !hideCancel && globalStyles.mH12,
           {
             backgroundColor: colors['lightTheme'].secondary,
             maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
@@ -137,7 +137,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular16,
-              globalStyles.pR12,
               { color: colors['lightTheme'].black },
             ]}
           >
