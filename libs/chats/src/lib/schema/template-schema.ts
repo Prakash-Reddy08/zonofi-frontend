@@ -7,7 +7,10 @@ export const componentTypeSchema = z.union([
   z.literal('BUTTONS'),
 ]);
 
-export const formatTypeSchema = z.literal('IMAGE');
+export const formatTypeSchema = z.union([
+  z.literal('IMAGE'),
+  z.literal('FILE'),
+]);
 
 export const buttonTypeSchema = z.union([
   z.literal('REPLY'),

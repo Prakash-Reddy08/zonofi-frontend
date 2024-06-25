@@ -15,3 +15,13 @@ export enum MessageType {
   ZOEY_ORDER_REPORT = 'orderReport',
   ZOEY_INVOICE_REPORT = 'invoiceReport',
 }
+
+export const ImageFileExtentions = [
+  'svg',
+  'gif',
+  'jpeg',
+  'jpg',
+  'png',
+  'webp',
+  'bmp',
+];

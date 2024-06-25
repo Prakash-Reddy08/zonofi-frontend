@@ -1,24 +1,30 @@
 import { useMemo } from 'react';
 import {
+  ImageFileExtentions,
   InvoiceMessage,
+  Media,
   MessageType,
   OrderMessage,
+  PaymentMessage,
   Template,
   invoiceMessageSchema,
+  mediaSchema,
   orderMessageSchema,
+  paymentMessageSchema,
 } from '../schema';
 import {
+  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   store,
   useAppSelector,
-  useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import { onUploadInvoice, onViewInvoice, onViewOrder } from './actions';
 import moment from 'moment';
 import { z } from 'zod';
+import { isArray } from 'lodash';
 
 const getOrderTemplate = (data: OrderMessage, sellerName: string): Template => {
   const { status } = data;
@@ -57,7 +63,6 @@ const getOrderTemplate = (data: OrderMessage, sellerName: string): Template => {
           },
         ],
       };
-
     case 'Approved':
       return {
         name: 'order_accepted',
@@ -170,11 +175,87 @@ const getTextTemplate = (text: string): Template => {
   return { name: 'text', components: [{ type: 'BODY', text: text }] };
 };
 
-const dataSchema: Partial<Record<MessageType, z.AnyZodObject | z.ZodString>> = {
+const getMediaTemplate = (file: Media, text?: string): Template => {
+  return {
+    name: 'media',
+    components: [
+      {
+        type: 'BODY',
+        format: ImageFileExtentions.includes(file.cntType) ? 'IMAGE' : 'FILE',
+        parameters: [file.cUrl || ''],
+      },
+      {
+        type: 'BODY',
+        text: text,
+      },
+    ],
+  };
+};
+
+const getPaymentTemplate = (
+  data: PaymentMessage,
+  sellerName: string,
+  customerName: string
+): Template => {
+  const { status, invoice, fileUrl = '' } = data;
+  switch (status) {
+    case 'sendPaymentRequest':
+      if (isArray(invoice)) {
+        return {
+          name: 'payment_request_with_invoice',
+          components: [
+            { type: 'HEADER', text: 'Sent Payment Request' },
+            { type: 'BODY', format: 'IMAGE', parameters: [fileUrl] },
+            {
+              type: 'BODY',
+              text: '🏠 {{6}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{5}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+              parameters: [
+                customerName,
+                getFormattedAmount(data?.amount),
+                `${invoice
+                  ?.map(({ docNumber }) => docNumber)
+                  .slice(0, 2)
+                  .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}`,
+                invoice[0]?.invoiceDate || '-',
+                getFormattedAmount(data?.amount),
+                sellerName,
+              ],
+            },
+          ],
+        };
+      } else {
+        return {
+          name: 'payment_request_without_invoice',
+          components: [
+            { type: 'HEADER', text: 'Sent Payment Request' },
+            { type: 'BODY', format: 'IMAGE', parameters: [fileUrl] },
+            {
+              type: 'BODY',
+              text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+              parameters: [
+                customerName,
+                getFormattedAmount(data?.amount),
+                sellerName,
+              ],
+            },
+          ],
+        };
+      }
+    default:
+      return {
+        name: '',
+        components: [],
+      };
+  }
+};
+
+const dataSchema: Partial<Record<MessageType, any>> = {
   [MessageType.ORDER]: orderMessageSchema,
   [MessageType.INVOICE]: invoiceMessageSchema,
   [MessageType.TEXT]: z.string(),
   [MessageType.WHATSAPP_TEMPLATE]: z.string(),
+  [MessageType.MEDIA]: mediaSchema,
+  [MessageType.PAYMENT]: paymentMessageSchema,
 };
 
 export const useGetTemplateFromData = (
@@ -184,6 +265,7 @@ export const useGetTemplateFromData = (
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const channel = useAppSelector(getCurrentChannel);
 
   const sellerName = useMemo(() => {
     if (
@@ -215,6 +297,10 @@ export const useGetTemplateFromData = (
         case MessageType.TEXT:
         case MessageType.WHATSAPP_TEMPLATE:
           return getTextTemplate(data);
+        case MessageType.MEDIA:
+          return getMediaTemplate(data);
+        case MessageType.PAYMENT:
+          return getPaymentTemplate(data, sellerName, channel?.channelName);
         default:
           return { name: '', components: [] };
       }

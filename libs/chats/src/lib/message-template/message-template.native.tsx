@@ -114,7 +114,23 @@ export const MessageTemplate: React.FC = () => {
 };
 
 const TemplateComponents: TemplateComponentsProps = {
-  imageHeader: ({ parameters = [] }) => {
+  header: ({ text = '', parameters = [] }) => {
+    const result = replacePlaceholders(text, parameters);
+    return (
+      <Text
+        style={[
+          messageTemplateStyles.footer,
+          chatStyles.fontSemiBold14,
+          {
+            color: theme.text.primary,
+          },
+        ]}
+      >
+        {result}
+      </Text>
+    );
+  },
+  image: ({ parameters = [] }) => {
     return (
       <Image
         source={{ uri: parameters?.[0] }}

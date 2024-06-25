@@ -3,11 +3,11 @@ import { getAllChannelsAndThreads, store } from '@zonofi/seller-rtk-store';
 import { hash, theme } from '@zonofi/common';
 import { AvatarVariant } from '../avatar';
 import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
-import { Components, MessageEnvelope, MessageType } from '../schema';
+import { Components, Media, MessageEnvelope, MessageType } from '../schema';
 import { useGetTemplateFromData } from './templates';
 import { isEmpty } from 'lodash';
 
-type TemplateComponentsType = 'imageHeader' | 'body';
+type TemplateComponentsType = 'header' | 'image' | 'body';
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
   (component: Components) => ReactNode
@@ -21,10 +21,12 @@ export const renderComponent = (
   switch (type) {
     case 'HEADER':
       if (format === 'IMAGE' && parameters.length > 0) {
-        return templates['imageHeader'](component);
-      } else return null;
+        return templates['image'](component);
+      } else return templates['header'](component);
     case 'BODY':
-      return templates['body'](component);
+      if (format === 'IMAGE' && parameters.length > 0) {
+        return templates['image'](component);
+      } else return templates['body'](component);
     default:
       return null;
   }
@@ -62,21 +64,45 @@ const getUserNameColor = (title: string) => {
 
 export const useGetMessageTemplateData = (envelope: MessageEnvelope) => {
   const { channel, message, uuid = '', actions, timetoken } = envelope;
-  const { template, user, source, type, data, text } = message || {};
+  const {
+    template,
+    user,
+    source,
+    type,
+    data,
+    text,
+    fileUrl,
+    media = [],
+    userDetails,
+  } = message || {};
   const { id: userId = '', fName, firstName, mobile } = user || {};
   const variant = getMessageVariant(uuid, channel);
   const userNameColor = getUserNameColor(userId);
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName =
+    fName || firstName || userDetails?.firstName || mobile?.slice(3) || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
+
+  const getMediaUrl = (media: Media, url?: string, text?: string): Media => {
+    if (url) {
+      return { ...media, cUrl: url, text: text || '' };
+    }
+    return { ...media, text: text || '' };
+  };
+
   const customTemplate = useGetTemplateFromData(
     type,
     [MessageType.TEXT, MessageType.WHATSAPP_TEMPLATE].includes(type)
       ? text
-      : data
+      : type === MessageType.MEDIA
+      ? getMediaUrl(media[0], fileUrl, text)
+      : { ...data, fileUrl }
   );
-  const { components = [] } =
-    (isEmpty(template) ? customTemplate : template) || {};
+  const reqTemplate =
+    (isEmpty(template) || type === MessageType.WHATSAPP_TEMPLATE
+      ? customTemplate
+      : template) || {};
+  const { components = [] } = reqTemplate;
   console.log('customTemplate: ', customTemplate);
   const delivered =
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;

@@ -4,6 +4,7 @@ import { MessageType } from './enum';
 import { orderSchema } from './order-message';
 import { templateSchema } from './template-schema';
 import { invoiceSchema } from './invoice-message';
+import { paymentSchema } from './payment-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -42,9 +43,23 @@ export const invoiceMessageSchema = invoiceSchema.extend({
   ownerDetails: userSchema,
 });
 
+export const paymentMessageSchema = paymentSchema.extend({
+  userDetails: userSchema.optional(),
+});
+
 const dataSchema = z
-  .union([orderMessageSchema, invoiceMessageSchema])
+  .union([orderMessageSchema, invoiceMessageSchema, paymentMessageSchema])
   .optional();
+
+export const mediaSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  cntType: z.string(),
+  size: z.number().optional(),
+  path: z.string().optional(),
+  cUrl: z.string().optional(),
+  text: z.string().optional(),
+});
 
 export const messagePayloadSchema = z.object({
   medium: z.string().optional(),
@@ -68,6 +83,8 @@ export const messagePayloadSchema = z.object({
   token: z.string().optional(),
   template: templateSchema.optional(),
   data: dataSchema.optional(),
+  media: z.array(mediaSchema).optional(),
+  fileUrl: z.string().optional(),
 });
 
 export const messageActionSchema = z.record(z.record(z.array(actionSchema)));

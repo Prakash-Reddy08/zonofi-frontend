@@ -94,7 +94,18 @@ export const MessageTemplate: React.FC = () => {
 };
 
 const TemplateComponents: TemplateComponentsProps = {
-  imageHeader: ({ parameters = [] }) => (
+  header: ({ text = '', parameters = [] }) => {
+    const result = replacePlaceholders(text, parameters);
+    return (
+      <div
+        className="message-header comms-font-size-regular"
+        style={chatStyles.fontSemiBold14}
+      >
+        {result}
+      </div>
+    );
+  },
+  image: ({ parameters = [] }) => (
     <img className="template-image" src={parameters?.[0]} alt="template" />
   ),
   body: ({ text = '', parameters = [] }) => {
