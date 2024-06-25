@@ -53,7 +53,7 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
             <HeaderWithSub
               containerStyle={globalStyles.flex1}
               header={Strings.SCHEME_SAV}
-              sub={getFormattedAmount(legderData.schemeSavings)}
+              sub={`- ${getFormattedAmount(legderData.schemeSavings)}`}
               subColor={colors['lightTheme'].cashyGreen}
               subFontStyle={globalStyles.ttHovesMedium14}
             />
@@ -70,7 +70,7 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
             <HeaderWithSub
               containerStyle={globalStyles.flex1}
               header={Strings.TAX}
-              sub={getFormattedAmount(Number(legderData.tax))}
+              sub={`+ ${getFormattedAmount(Number(legderData.tax))}`}
               subFontStyle={globalStyles.ttHovesMedium14}
               subColor={colors['lightTheme'].danger}
               isAmount={true}
