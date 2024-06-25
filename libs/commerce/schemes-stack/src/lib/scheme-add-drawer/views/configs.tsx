@@ -77,7 +77,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
         Back
       </div>
       <div className="scheme-drawer-section">
-        <div className="scheme-add-input-wrapper fade-in-bottom">
+        <div className="scheme-add-input-wrapper ">
           <span
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
@@ -88,20 +88,24 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             <RadioGroup
               row
               name="scheme-cfa-radio"
-              value={'All'}
-              onChange={(e) =>
-                e?.target?.value === 'specific' && showCfaSelection(true)
-              }
+              value={cfaSelection ? 'specific' : 'All'}
+              onChange={(e) => {
+                if (e?.target?.value === 'specific') {
+                  showCfaSelection(true);
+                } else {
+                  showCfaSelection(false);
+                }
+              }}
             >
               <FormControlLabel
                 value="All"
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to All CFAs"
               />
               <FormControlLabel
                 value="specific"
-                disabled
-                control={<Radio />}
+                // disabled
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to specific CFA"
               />
             </RadioGroup>
@@ -202,7 +206,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             />
           )}
         </div>
-        <div className="scheme-add-input-wrapper fade-in-bottom">
+        <div className="scheme-add-input-wrapper ">
           <span
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
@@ -213,19 +217,19 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             <RadioGroup row name="scheme-customer-radio" value={'All'}>
               <FormControlLabel
                 value="All"
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to All Customers"
               />
               <FormControlLabel
                 value="disabled"
                 disabled
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to specific Customer"
               />
             </RadioGroup>
           </div>
         </div>
-        <div className="scheme-add-input-wrapper fade-in-bottom">
+        <div className="scheme-add-input-wrapper ">
           <span
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
@@ -236,19 +240,19 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             <RadioGroup row name="scheme-region-radio" value={'All'}>
               <FormControlLabel
                 value="All"
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to All Regions"
               />
               <FormControlLabel
                 value="disabled"
                 disabled
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to specific Region"
               />
             </RadioGroup>
           </div>
         </div>
-        <div className="scheme-add-input-wrapper fade-in-bottom">
+        <div className="scheme-add-input-wrapper ">
           <span
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
@@ -259,13 +263,13 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             <RadioGroup row name="scheme-pin-radio" value={'All'}>
               <FormControlLabel
                 value="All"
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to All Pin Codes"
               />
               <FormControlLabel
                 value="disabled"
                 disabled
-                control={<Radio />}
+                control={<Radio style={{ zIndex: -1 }} />}
                 label="Apply to specific Pin Code"
               />
             </RadioGroup>
