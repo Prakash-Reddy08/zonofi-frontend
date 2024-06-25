@@ -2,6 +2,7 @@ import React from 'react';
 import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
+import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
@@ -49,6 +50,7 @@ export const ThreadsListLeftContainer: React.FC<{
 }> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     return () => {
@@ -88,9 +90,20 @@ export const ThreadsListLeftContainer: React.FC<{
         showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
       } `}
     >
-      <ThreadsSidePanelHeader />
+      <ThreadsSidePanelHeader
+        setSelectedIds={setSelectedIds}
+        selectedIds={selectedIds}
+      />
       <ThreadsTabNavigator />
-      <ThreadsSidePanelList />
+      {selectedIds?.length > 0 && (
+        <ThreadSidePanelClearFilter
+          numOfFilters={1}
+          clearFilters={() => {
+            setSelectedIds([]);
+          }}
+        />
+      )}
+      <ThreadsSidePanelList selectedIds={selectedIds} />
       {/* <CreateThreadButton /> */}
     </div>
   );

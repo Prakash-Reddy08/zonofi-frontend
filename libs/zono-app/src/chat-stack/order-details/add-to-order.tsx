@@ -3,7 +3,11 @@ import { colors, globalStyles } from '../../styles';
 import { GradientButton } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { ComOrderDataLine, InputKeyboardType, ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  InputKeyboardType,
+  ProductVariants,
+} from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 
 interface Props {
@@ -58,7 +62,7 @@ export const AddToOrder: React.FC<Props> = ({
   return data?.quantity ? (
     <View
       style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.flexRowAlCenterJcSpaceEve,
         globalStyles.borderRd16,
         {
           borderWidth: 1.5,
@@ -74,7 +78,7 @@ export const AddToOrder: React.FC<Props> = ({
         isLoading={isLoading}
         onPress={onDecrease}
       />
-      <View style={[globalStyles.pH2]}>
+      <View>
         <TextInput
           onChangeText={(value) => {
             setIsEdit(true);
@@ -172,10 +176,11 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
       containerStyle={[
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
+        globalStyles.borderWidth1,
+        globalStyles.borderRd50,
+        globalStyles.mT2,
         {
-          borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,
-          borderRadius: 50,
         },
       ]}
       gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}

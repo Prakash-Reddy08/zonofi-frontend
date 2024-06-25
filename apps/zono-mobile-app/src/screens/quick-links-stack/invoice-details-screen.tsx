@@ -3,8 +3,11 @@ import {
   ACTUAL_WIDTH,
   HeaderWithSub,
   ImageZoomModal,
+  InvoiceDownloadModal,
   InvoiceInfoCard,
+  MoreOptionTootlip,
   OrderedProductsListItem,
+  SVGS,
   Strings,
   TopHeader,
   colors,
@@ -35,6 +38,7 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -48,9 +52,31 @@ export const InvoiceDetailsScreen: React.FC<
   const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
   const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
   const [isAccordionOpen, setIsAccordionOpen] = React.useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
+  const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
+  const moreOptionActionItems = [
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        invoiceDownloadModalRef.current?.present();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+  ];
   const toggleAccordion = () => {
     setIsAccordionOpen((prev) => !prev);
   };
+
+  const onCloseZoomModal = () => {
+    setIsZoomModelOpen(false);
+  };
+
+  const onZoomImage = (url: string) => {
+    setSelectedImageUrl(url);
+    setIsZoomModelOpen(true);
+  };
+
   React.useEffect(() => {
     const invoiceId = route.params.id;
     fetchInvoiceDetails({
@@ -70,21 +96,14 @@ export const InvoiceDetailsScreen: React.FC<
     [invoiceDetailsRes]
   );
 
-  const onCloseZoomModal = () => {
-    setIsZoomModelOpen(false);
-  };
-
-  const onZoomImage = (url: string) => {
-    setSelectedImageUrl(url);
-    setIsZoomModelOpen(true);
-  };
-
   return (
     <View style={globalStyles.flex1}>
       <TopHeader
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
+        showMenuOptions={true}
+        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
       />
       <ScrollView>
         {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
@@ -267,6 +286,26 @@ export const InvoiceDetailsScreen: React.FC<
         isOpen={isZoomModalOpen}
         onClose={onCloseZoomModal}
         url={selectedImageUrl}
+      />
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
+      />
+      <InvoiceDownloadModal
+        ref={invoiceDownloadModalRef}
+        invoices={[
+          {
+            invoiceId: invoiceDetailsRes.data?.id,
+            invoiceNumber: invoiceDetailsRes.data?.docNumber,
+          },
+        ]}
+        orderNo={invoiceDetailsRes.data?.docNumber}
+        summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
+        variant={'invoice'}
+        selectedId={invoiceDetailsRes.data?.id}
       />
     </View>
   );

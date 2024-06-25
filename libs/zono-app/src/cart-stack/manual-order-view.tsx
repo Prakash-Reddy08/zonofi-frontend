@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { RefreshControl, ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
@@ -11,13 +11,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { AppName, ImportSourceEnum } from '../types';
+import { ImportSourceEnum } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
 import { PoDetailsProductListItem } from './po-details-product-list-item';
-import UltimateConfig from 'react-native-ultimate-config';
 
 interface ManualOrderViewProps {
   onDeletePress: (val: POLineData[]) => void;
@@ -88,18 +87,6 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        {UltimateConfig.APP === AppName.PHARMCONNECT && (
-          <View style={[globalStyles.p12]}>
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.MANUAL_ORDER}
-            </Text>
-          </View>
-        )}
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
             headerText={Strings.EMPTY_CART.replace(
@@ -120,13 +107,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   ) : (
     <ScrollView
       nestedScrollEnabled={true}
-      style={[
-        globalStyles.mH12,
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.mT10
-          : globalStyles.mT60,
-        globalStyles.mB100,
-      ]}
+      style={[globalStyles.mH12, globalStyles.mT60, globalStyles.mB100]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -137,25 +118,9 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        {UltimateConfig.APP === AppName.PHARMCONNECT && (
-          <View style={[globalStyles.p12]}>
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.MANUAL_ORDER}
-            </Text>
-          </View>
-        )}
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
-            headerText={
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.EMPTY_MANUAL_CART
-                : Strings.EMPTY_CART
-            }
+            headerText={Strings.EMPTY_CART}
             icon={<SVGS.EmptyCart />}
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />
