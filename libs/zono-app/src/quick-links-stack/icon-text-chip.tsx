@@ -27,10 +27,10 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
     <TouchableOpacity
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.p6,
+        globalStyles.p8,
         chipText === 'All' ? globalStyles.pH18 : globalStyles.pH16,
         {
-          borderColor: colors['lightTheme'].black,
+          borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected
             ? colors['lightTheme'].black
             : 'transparent',
@@ -49,11 +49,11 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
       <View style={[chipText !== 'All' && globalStyles.mL4]}>
         <Text
           style={[
-            globalStyles.ttHovesDemiBold16,
+            globalStyles.ttHovesDemiBold14,
             {
               color: isSelected
                 ? colors['lightTheme'].white
-                : colors['lightTheme'].textPrimaryGrey,
+                : colors['lightTheme'].darkGrey,
             },
           ]}
         >
