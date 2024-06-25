@@ -5,6 +5,7 @@ import {
   getFilters,
   isInitialSort,
   updateAppliedFilters,
+  updateFiltersActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -131,6 +132,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       <GradientButton
         onPress={() => {
           dispatch(updateAppliedFilters());
+          dispatch(updateFiltersActive(true));
           handleCloseModalPress();
         }}
         text={buttonText}

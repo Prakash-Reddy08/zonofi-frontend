@@ -20,6 +20,7 @@ import {
   updateMultipleColumnsState,
   updatePaginationKey,
   updateSearchActive,
+  updateSearchKey,
   useAppSelector,
   useLazyGetConfigDetailsQuery,
   useLazyPriceListFiltersQuery,
@@ -248,6 +249,16 @@ export const PriceList: React.FC = () => {
         status={item.status}
         createdOn={item.createdOn}
         criteria={item.criteria}
+        configName={getConfigName()}
+        onClick={() => {
+          dispatch(updateSearchKey(''))
+          dispatch(updateSearchActive(false))
+          navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+            state: {
+              id: item.priceListId,
+            },
+          });
+        }}
       />
     );
   };
@@ -358,17 +369,12 @@ export const PriceList: React.FC = () => {
             </span>
           </div>
           <div onClick={() => setShowWarning(false)}>
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              color="#664400"
-              size={15}
-            />
+            <Icon type={'antdesign'} name={'close'} color="#664400" size={15} />
           </div>
         </div>
       )}
       <AppliedSmartFilterView />
-      <div style={{ zIndex: -1, flex: 1 }}>
+      <div style={{ zIndex: -1, flex: 1, overflow: 'auto' }}>
         {!searchKey && priceListResonse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />

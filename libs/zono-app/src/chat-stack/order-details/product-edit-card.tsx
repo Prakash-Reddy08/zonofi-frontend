@@ -95,7 +95,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   style={[
                     globalStyles.flexRow,
                     globalStyles.flexWrap,
-                    globalStyles.gap4,
+                    globalStyles.gap8,
                   ]}
                 >
                   {uniq(data.promotionNames)?.map((promotionName) => (
@@ -116,7 +116,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.ttHovesMedium16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack
@@ -124,7 +124,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     },
                   ]}
                 >
-                  {data.productVariantId
+                  {data?.productVariantId
                     ? startCase(camelCase(data.title))
                     : 'Unmapped'}
                 </Text>
@@ -149,7 +149,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
               )}
-              {data.productVariantId && data?.lineDiscount?.discount && (
+              {data?.productVariantId && data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   data={data}
                   isEdit={isEditingAllowed}
@@ -173,7 +173,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 <Icon
                   name="close"
                   type="antdesign"
-                  size={24}
+                  size={20}
                   color={colors['lightTheme'].textPrimaryGrey}
                 />
               </TouchableOpacity>
@@ -188,30 +188,40 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <HeaderWithSub
-              containerStyle={[
-                globalStyles.flex1,
-                globalStyles.alignSelfFlexStart,
-              ]}
-              header={Strings.TOTAL_AMNT.slice(0, -2)}
-              sub={`₹${data.total}`}
-              isIcon={showLineDetail}
-              icon={
-                <TouchableOpacity
-                  onPress={() => {
-                    onOpenOrderLineDetailModal(data);
-                  }}
-                  style={[globalStyles.mL4, globalStyles.mT2]}
+            <View style={[globalStyles.flex1, isEditingAllowed && globalStyles.mB12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.TOTAL_AMNT.slice(0, -2)}
+              </Text>
+              <TouchableOpacity
+                activeOpacity={data?.productVariantId ? 0.4 : 1}
+                style={[globalStyles.flexRow, globalStyles.gap4]}
+                disabled={Boolean(!data?.productVariantId)}
+                onPress={() => {
+                  onOpenOrderLineDetailModal(data);
+                }}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
                 >
-                  <Icon
-                    type={'feather'}
-                    name={'info'}
-                    size={14}
-                    color={colors['lightTheme'].black}
-                  />
-                </TouchableOpacity>
-              }
-            />
+                  {getCalculatedAmount(String(data.total || 0))}
+                </Text>
+                <Icon
+                  type={'feather'}
+                  name={'info'}
+                  size={15}
+                  style={[globalStyles.pT2]}
+                  color={colors['lightTheme'].black}
+                />
+              </TouchableOpacity>
+            </View>
             <View style={[globalStyles.flex1]}>
               <Text
                 style={[
@@ -261,17 +271,21 @@ export const ProductEditCard: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
+                  globalStyles.mL6,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {Strings.QTY}
+                {Strings.QUANTITY}
               </Text>
-              {isEditable && data.productVariantId ? (
-                <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+              {isEditable && data?.productVariantId ? (
+                <View style={[globalStyles.mH8]}>
+                  <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+                </View>
               ) : (
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
+                    globalStyles.mL8,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >

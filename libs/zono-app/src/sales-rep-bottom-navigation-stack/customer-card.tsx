@@ -44,14 +44,8 @@ export const CustomerCard: React.FC<Props> = ({
   containerStyle,
 }) => {
   const { workspaceId } = getUserData(store.getState());
-  // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
-  // const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
-  const visitedCustomers = useAppSelector(getVisitedCustomers);
-  // const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
-  //   (visitedCustomer) => visitedCustomer?.customerId === data?.id
-  // );
 
   const getLatestOrderMessage = (date: string) => {
     const value = moment().diff(moment(date), 'days');
@@ -78,17 +72,14 @@ export const CustomerCard: React.FC<Props> = ({
             customerCode: '',
           })
         );
-        // if (foundCurrentCustomerInVisitedCustomersList) {
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
-        // } else {
-        //   onOpenCheckInModal();
-        // }
         onPressHandle && onPressHandle?.();
       }}
       disabled={!data.isActive}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH24,
+        globalStyles.pH16,
         containerStyle,
         index === 0 && globalStyles.pT10,
       ]}
