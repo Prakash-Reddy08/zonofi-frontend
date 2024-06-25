@@ -18,6 +18,8 @@ import {
   GetCustomersResponse,
   GetCustomersRequest,
   TeamMembersRequest,
+  teamsSearchResponse,
+  teamsSearchRequest,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -52,6 +54,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
           });
       },
     }),
+    teamsSearch: builder.query<
+    teamsSearchResponse[],
+    teamsSearchRequest
+  >({
+    query(args) {
+      return {
+        url: 'teams/members/search',
+        method: 'GET',
+        params: args,
+      };
+    },
+  }),
     sendTeamMemberInvite: builder.mutation<TeamMember[], TeamInvitesRequest>({
       query(params) {
         return {
@@ -226,4 +240,5 @@ export const {
   useLazyGetCustomersQuery,
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
+  useLazyTeamsSearchQuery,
 } = sentTeamsInvitesApi;
