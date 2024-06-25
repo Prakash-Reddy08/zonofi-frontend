@@ -216,7 +216,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                   style={{ display: 'flex', justifyContent: 'space-between' }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    {tab?.hasLatestOrder && (
+                    {/* {tab?.hasLatestOrder && (
                       <div style={{ ...styles.tag, marginRight: 4 }}>
                         <PulseDot
                           color="#4500FF"
@@ -233,7 +233,18 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         />{' '}
                         {'Payment'}
                       </div>
-                    )}
+                    )} */}
+                    {
+                      tab?.action && (
+                        <div style={{ ...styles.tag, marginRight: 4 }}>
+                        <PulseDot
+                          color="#4500FF"
+                          style={{ fontSize: '0.5em' }}
+                        />{' '}
+                        {tab?.action}
+                      </div>
+                      )
+                    }
                     {tab?.hasPriceListEnquiry && (
                       <div
                         style={{

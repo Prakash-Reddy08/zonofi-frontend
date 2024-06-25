@@ -73,6 +73,8 @@ export const useGetAllChannelsMetaData = (
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
                   hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
+                  //@ts-ignore
+                  action: channelCustom['action'] as string,
                   hasLatestPayment: channelCustom[
                     'hasLatestPayment'
                   ] as boolean,
