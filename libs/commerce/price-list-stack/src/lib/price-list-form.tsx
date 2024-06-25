@@ -235,7 +235,6 @@ export const PriceListForm = (props: PriceListFormProps) => {
         [name]: date,
       };
     });
-    console.log(name, details, val, 'startDateEndDate');
     if (name === 'startDate' && !_.isEmpty(details.endDate)) {
       setDetails((prevState) => {
         return {
@@ -270,11 +269,16 @@ export const PriceListForm = (props: PriceListFormProps) => {
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            onChange={(e) => {
-              onInputChange(e);
-            }}
+            onChange={() => {}}
             endAdornment={endAdornment()}
-            inputFieldProps={{ disabled: priceList[0]?.name ? true : false }}
+            inputFieldProps={{
+              name: 'name',
+              maxLength: MaxInputName,
+              onChange: (e) => {
+                onInputChange(e);
+              },
+              disabled: priceList[0]?.name ? true : false,
+            }}
           />
           <InputText
             label={'Code'}
