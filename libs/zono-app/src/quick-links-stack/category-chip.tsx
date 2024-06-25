@@ -37,23 +37,23 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.mH4,
-        globalStyles.pH18,
-        globalStyles.pV6,
+        globalStyles.pH14,
+        globalStyles.pV5,
         globalStyles.mV8,
-        hasSubCategories && globalStyles.pR8,
-        hasSubCategories && globalStyles.pV4,
+        filterText?.toLowerCase() === 'all' && globalStyles.pH20,
+        hasSubCategories && globalStyles.pR4,
         {
           backgroundColor: isSelected
             ? colors['lightTheme'].black
             : colors['lightTheme'].background,
           borderRadius: 20,
           borderWidth: 1,
-          borderColor: colors['lightTheme'].textPrimaryGrey,
+          borderColor: colors['lightTheme'].darkGrey,
         },
         chipStyles,
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
+      <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[
             {
@@ -67,16 +67,14 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
         >
           {filterText}
         </Text>
-        <Text>
-          {hasSubCategories && (
-            <Icon
-              type="material"
-              name="keyboard-arrow-right"
-              size={24}
-              color={colors['lightTheme'].darkGrey}
-            />
-          )}
-        </Text>
+        {hasSubCategories && (
+          <Icon
+            type="material"
+            name="keyboard-arrow-right"
+            size={24}
+            color={colors['lightTheme'].darkGrey}
+          />
+        )}
       </View>
       {showClear && (
         <TouchableOpacity onPress={() => handleChipRemove?.(item)}>

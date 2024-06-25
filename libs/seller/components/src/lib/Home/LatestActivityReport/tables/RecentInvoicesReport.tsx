@@ -31,9 +31,7 @@ export const RecentInvoicesReport: React.FC = () => {
     date: {
       name: 'Date',
     },
-    qty: {
-      name: 'QTY',
-    },
+    
     value: {
       name: 'Value',
     },
@@ -44,6 +42,9 @@ export const RecentInvoicesReport: React.FC = () => {
       name: 'Status',
       isComponent: true,
     },
+    qty: {
+      name: 'QTY',
+    },
   };
 
   const getRowCellDataMap = (data: RecentInvoicesReportResponse[]) => {
@@ -53,11 +54,11 @@ export const RecentInvoicesReport: React.FC = () => {
       return {
         invoiceId: (
           <button
-            onClick={() => navigate('/admin/orders')}
+            onClick={() => navigate(`/admin/invoices/details?id=${item?.invoiceid}&inviteId=${item.inviteid}`)}
             type="button"
             className="recent-id"
           >
-            {item?.invoiceid}
+            {item?.docnumber}
           </button>
         ),
         date: item?.invoicedate,

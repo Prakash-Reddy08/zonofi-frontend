@@ -7,7 +7,6 @@ import dayjs from 'dayjs';
 import {
   CriteriaEnum,
   dispatch,
-  getPrincipalWorkspaceDetails,
   updatePriceListFormData,
   addCfaCustomerId,
   useAppSelector,
@@ -16,6 +15,7 @@ import {
   getPriceListFormData,
   useLazyValidatePriceListQuery,
   getEditPriceListDetails,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -66,7 +66,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
 
   const formDetails = useAppSelector(getPriceListFormData);
   const [validatePriceListReq, validatePriceListRes] =
@@ -76,13 +76,13 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const { priceList } = editPriceListData;
 
   useEffect(() => {
-    if (priceList[0]?.code.length === 0 && formDetails.code !== '') {
+    if ( !priceList[0]?.code && formDetails.code !== '') {
       validatePriceListReq({
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        sellerWorkspaceId: selectedPrincipal,
         priceListCode: parseInt(formDetails.code),
       });
     }
-  }, [formDetails.code, selectedPrincipal.sellerId, validatePriceListReq]);
+  }, [formDetails.code, selectedPrincipal, validatePriceListReq]);
 
   useEffect(() => {
     if (validatePriceListRes.isError) {
@@ -119,8 +119,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
 
   // Api call for the CFA and Customer
   useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal?.sellerId });
-    customerRequest({ workspaceId: selectedPrincipal?.sellerId });
+    cfaRequest({ workspaceId: selectedPrincipal });
+    customerRequest({ workspaceId: selectedPrincipal });
 
     if (priceList) {
       setDetails({
@@ -149,7 +149,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
     const cfaIds = cfaValue.map((cfa) => cfa.id);
 
     customerRequest({
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId: selectedPrincipal,
       cfaIds: cfaIds,
     });
   }, [cfaValue]);
@@ -235,7 +235,6 @@ export const PriceListForm = (props: PriceListFormProps) => {
         [name]: date,
       };
     });
-    console.log(name, details, val, 'startDateEndDate');
     if (name === 'startDate' && !_.isEmpty(details.endDate)) {
       setDetails((prevState) => {
         return {
@@ -270,11 +269,16 @@ export const PriceListForm = (props: PriceListFormProps) => {
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            onChange={(e) => {
-              onInputChange(e);
-            }}
+            onChange={() => {}}
             endAdornment={endAdornment()}
-            inputFieldProps={{ disabled: priceList[0]?.name ? true : false }}
+            inputFieldProps={{
+              name: 'name',
+              maxLength: MaxInputName,
+              onChange: (e) => {
+                onInputChange(e);
+              },
+              disabled: priceList[0]?.name ? true : false,
+            }}
           />
           <InputText
             label={'Code'}
@@ -286,7 +290,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
               disabled: priceList[0]?.code ? true : false,
             }}
             onChange={(e) => onInputChange(e)}
-            helperText={validateCode.err ? validateCode.msg : ''}
+            helperText={validateCode.err ? validateCode.msg : 'Provide Unique Code'}
             textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
               style: {

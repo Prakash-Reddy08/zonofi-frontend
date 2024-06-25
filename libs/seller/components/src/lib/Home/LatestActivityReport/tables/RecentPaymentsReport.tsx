@@ -56,11 +56,15 @@ export const RecentPaymentsReport: React.FC = () => {
       return {
         paymentId: (
           <button
-            onClick={() => navigate('/admin/payments')}
+            onClick={() => navigate(`/admin/payments/details/${item?.paymentid}`, {
+              state: {
+                paymentId: item?.paymentid,
+              }, 
+            })}
             type="button"
             className="recent-id"
           >
-            {item?.paymentid}
+            {item?.paymentcode}
           </button>
         ),
         date: item?.paymentdate,

@@ -60,6 +60,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
   const [filteredData, setFilteredData] = useState<FilterOption[]>([]);
+
   const [ids, setIds] = useState<string[]>(['all']);
 
   const theme = useContext(ThemeContext).theme;
@@ -94,7 +95,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     } else {
       setFilteredData(options);
     }
-  }, [searchText]);
+  }, [searchText, tabs]);
 
   const handleKeyDown = (e: any) => {
     if (e.code === 'Enter') {
@@ -192,7 +193,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               fontSize: 14,
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
-              marginLeft: option.id === 'all' ? 8 : 0,
+              marginLeft: 8,
             }}
           >
             {option?.text ?? '-'}
@@ -282,8 +283,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               disabled={ids?.length === 0}
               onPress={() => {
                 setIds([]);
-                setSelectedIds([]);
-                ref?.current?.close();
+                // setSelectedIds([]);
+                // ref?.current?.close();
               }}
             >
               <Text
@@ -361,6 +362,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               ]}
               onPress={() => {
                 ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
+                setSearchText('')
                 ref?.current?.close();
               }}
             />

@@ -20,7 +20,7 @@ interface Props {
   isLoading?: boolean;
   isRemap?: boolean;
 }
-const INPUT_WIDTH = 50;
+const INPUT_WIDTH = 36;
 export const AddToOrder: React.FC<Props> = ({
   data,
   onSave,
