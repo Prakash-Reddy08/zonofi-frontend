@@ -18,8 +18,8 @@ import {
   addEditPriceListDetails,
   dispatch,
   getConfigByTableKey,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
+  getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
   useLazyGetPriceListQuery,
@@ -68,7 +68,7 @@ export const EditPriceList = () => {
   const [editPirceListReq, editPriceListRes] = useLazyGetPriceListQuery();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
@@ -99,10 +99,10 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     editPirceListReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
+      sellerWorkspaceId: selectedPrincipal,
       priceListId: priceListId,
     });
-  }, [editPirceListReq, priceListId, selectedPrincipal.sellerId]);
+  }, [priceListId, selectedPrincipal]);
 
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
