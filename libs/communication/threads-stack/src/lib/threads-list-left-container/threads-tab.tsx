@@ -134,6 +134,23 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     }
   };
 
+  const renderTextColor = (action: string) => {
+    switch (action) {
+      case OrderAction.orderToBeApproved:
+        return '#7b3826';
+      case OrderAction.paymentReceived:
+        return '#377058';
+      case OrderAction.sendPaymentRequest:
+        return '#654594';
+      case OrderAction.toBeInvoiced:
+        return '#34568b';
+      case Enquiry.priceEnquiry:
+        return '#826222';
+      default:
+        return '#4500FF';
+    }
+  };
+
   const onPress = () => {
     const threadId = tab.id;
     dispatch(updateIsCreateNewThread(false));
@@ -254,11 +271,14 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       </div>
                     )} */}
                     {tab?.action && (
-                      <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color={renderColor(tab?.action)}
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
+                      <div
+                        style={{
+                          ...styles.tag,
+                          marginRight: 4,
+                          backgroundColor: renderColor(tab?.action),
+                          color: renderTextColor(tab?.action)
+                        }}
+                      >
                         {tab?.action}
                       </div>
                     )}
