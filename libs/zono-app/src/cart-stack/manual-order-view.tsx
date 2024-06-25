@@ -22,12 +22,14 @@ interface ManualOrderViewProps {
   onDeletePress: (val: POLineData[]) => void;
   headerTransparentOnScroll?: RNAnimated.Value;
   paddingTop?: number;
+  onInfoModalOpenPress?: (val: any) => void;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   onDeletePress,
   headerTransparentOnScroll,
   paddingTop = 0,
+  onInfoModalOpenPress,
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
@@ -100,6 +102,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           <ManualPOView
             manualOrder={manualOrders}
             onDeletePress={onDeletePress}
+            onInfoModalOpenPress={onInfoModalOpenPress}
           />
         )}
       </View>
@@ -128,6 +131,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           <ManualPOView
             manualOrder={manualOrders}
             onDeletePress={onDeletePress}
+            onInfoModalOpenPress={onInfoModalOpenPress}
           />
         )}
       </View>
@@ -138,11 +142,13 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 interface ManualPOViewProps {
   manualOrder: POLineData[];
   onDeletePress: (val: POLineData[]) => void;
+  onInfoModalOpenPress?: (val: any) => void;
 }
 
 const ManualPOView: React.FC<ManualPOViewProps> = ({
   manualOrder,
   onDeletePress,
+  onInfoModalOpenPress,
 }) => {
   const { polines } = useGroupPoData<POLineData>(
     manualOrder,
@@ -186,6 +192,12 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
               promotionPrice={Number(item?.discountedLinePrice)}
               selectedOrder={selectedOrder}
               lineStatus={item?.status}
+              discountAmount={String(
+                ((item?.price * item?.newQty) / 100) *
+                  Number(item?.lineDiscount?.discount)
+              )}
+              isPercentDiscount={item?.lineDiscount?.discountType === 'percent'}
+              onInfoModalOpenPress={() => onInfoModalOpenPress(item)}
             />
           );
         }}

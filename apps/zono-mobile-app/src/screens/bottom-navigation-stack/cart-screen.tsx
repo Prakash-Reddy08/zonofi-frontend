@@ -26,9 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
-import {
-  Animated as RNAnimated,
-} from 'react-native';
+import { Animated as RNAnimated } from 'react-native';
 import UltimateConfig from 'react-native-ultimate-config';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -92,6 +90,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       onDeletePress={onDeletePress}
       headerTransparentOnScroll={headerTransparentOnScroll}
       paddingTop={globalStyles.pT120.paddingTop}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 

@@ -259,7 +259,7 @@ export const ProductEditCard: React.FC<Props> = ({
               )}
             </View>
 
-            <View style={[globalStyles.flex1, globalStyles.gap4]}>
+            <View style={[globalStyles.flex1, globalStyles.gap8]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,

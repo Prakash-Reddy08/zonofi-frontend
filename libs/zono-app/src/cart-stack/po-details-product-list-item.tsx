@@ -1,19 +1,25 @@
-import { Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
+  useDeleteFromActiveOrderMutation,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PromotionTag } from '.';
 import { CartActionButton } from './cart-action-button';
-import { Divider } from 'react-native-paper';
-import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
+import { ImportSourceEnum } from '../types';
 
 interface PoDetailsProductListItemProps {
   code: string | number;
@@ -30,6 +36,9 @@ interface PoDetailsProductListItemProps {
   isLastItem?: boolean;
   uploadedProductName?: string;
   index?: number;
+  discountAmount?: string;
+  isPercentDiscount?: boolean;
+  onInfoModalOpenPress?: () => void;
 }
 
 export const PoDetailsProductListItem: React.FC<
@@ -49,12 +58,17 @@ export const PoDetailsProductListItem: React.FC<
   isLastItem = false,
   uploadedProductName,
   index,
+  discountAmount,
+  isPercentDiscount,
+  onInfoModalOpenPress,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-
+  const width = Dimensions.get('window').width;
   const backgroundColors = ['#FEE2BE', '#C8FAF9', '#F9D5FE', '#FDF7BC'];
+  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (promotionId && !_.isNil(promotionId)) {
@@ -65,6 +79,25 @@ export const PoDetailsProductListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
+  const deleteRequest = useCallback(() => {
+    setLoading(true);
+    deleteLine({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      customerId: selectedPrincipal?.inviteId,
+      importSource: ImportSourceEnum.MANUAL,
+      lines: [
+        {
+          orderId: selectedOrder?.orderId,
+          orderLineId: selectedOrder?.orderLineId,
+        },
+      ],
+    }).then(() => {
+      setLoading(false);
+    });
+  }, [deleteLine, selectedPrincipal]);
+
+  const isMapped = isEmpty(_.startCase(_.camelCase(name)));
+
   return (
     <View
       style={[
@@ -74,167 +107,271 @@ export const PoDetailsProductListItem: React.FC<
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <View style={[globalStyles.pH12]}>
-        <ThreeVerticalSectionsCard
-          border={true}
-          isShowDefaultContainerStyle={false}
-          firstSection={
-            <View style={[globalStyles.flexColumn]}>
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-                <Text
-                  style={[
-                    globalStyles.textSecondaryGreyHmedium14,
-                    { fontSize: 12 },
-                  ]}
-                >
-                  {Strings.SKU_X.replace('X', '')}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].textPrimaryGrey },
-                    ]}
-                  >
-                    {code}
+      <View style={[globalStyles.p12]}>
+        <View
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.height20,
+          ]}
+        >
+          <View style={[globalStyles.flexRow]}>
+            {/* <View
+              style={[
+                globalStyles.pH4,
+                globalStyles.pV2,
+                globalStyles.borderRd4,
+                globalStyles.mR8,
+                {
+                  backgroundColor: colors['lightTheme'].apricotCream,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium10,
+                  {
+                    color: colors['lightTheme'].secondaryBlack,
+                  },
+                ]}
+              >
+                {'Powder'}
+              </Text>
+            </View> */}
+            {!isEmpty(schemeResponse?.data?.promotionType) && (
+              <PromotionTag
+                promotionType={schemeResponse?.data?.promotionType}
+                baseQty={Number(schemeResponse?.data?.minimumQty)}
+                freeQty={Number(schemeResponse?.data?.qtyY)}
+                discount={Number(schemeResponse?.data?.discountPercentage)}
+              />
+            )}
+          </View>
+          {loading ? (
+            <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
+          ) : (
+            <TouchableOpacity
+              onPress={deleteRequest}
+              style={[globalStyles.alCentJcCenter, globalStyles.height100]}
+            >
+              <Icon
+                name="close"
+                type="antdesign"
+                color={colors['lightTheme'].grey}
+                size={22}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              {
+                color: isMapped
+                  ? colors['lightTheme'].red
+                  : colors['lightTheme'].secondaryBlack,
+              },
+            ]}
+          >
+            {isMapped ? 'Unmapped' : _.startCase(_.camelCase(name))}
+          </Text>
+          {uploadedProductName && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                globalStyles.mT2,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            >
+              {`Parsed: ${_.startCase(_.camelCase(uploadedProductName))}`}
+            </Text>
+          )}
+          {!isEmpty(schemeResponse?.data?.discountPercentage) && (
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].checkGreen,
+                  },
+                ]}
+              >
+                {`${!isPercentDiscount ? '₹' : ''}  
+                ${
+                  Number(schemeResponse?.data?.discountPercentage) /
+                  (!isPercentDiscount ? 100 : 1)
+                }${isPercentDiscount ? '%' : ''} ${Strings.OFFER_APPLY}`}
+                {isPercentDiscount && (
+                  <Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        {
+                          color: colors['lightTheme'].textSecondary,
+                        },
+                      ]}
+                    >
+                      {` ${Strings.WORTH} `}
+                    </Text>
+                    {getCalculatedAmount(discountAmount)}
                   </Text>
-                </Text>
-                {uploadedProductName && (
-                  <View
+                )}
+              </Text>
+              {selectedOrder.modeOfOrder !== ImportSourceEnum.MANUAL && (
+                <>
+                  <TouchableOpacity
                     style={[
                       globalStyles.pH4,
-                      globalStyles.pV1,
-                      globalStyles.borderRd4,
-                      globalStyles.mL4,
+                      globalStyles.pV0,
+                      globalStyles.borderWidth1,
+                      globalStyles.borderRd3,
+                      globalStyles.mL8,
                       {
-                        backgroundColor:
-                          backgroundColors[index % backgroundColors?.length],
+                        borderColor: colors['lightTheme'].textSecondaryGRey,
                       },
                     ]}
                   >
                     <Text
                       style={[
-                        globalStyles.ttHovesMedium10,
-                        { color: colors['lightTheme'].textPrimary },
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].brandiesBlue,
+                        },
                       ]}
                     >
-                      {uploadedProductName}
+                      {Strings.MODIFY}
                     </Text>
-                  </View>
-                )}
-                <PromotionTag
-                  promotionType={schemeResponse?.data?.promotionType}
-                  baseQty={Number(schemeResponse?.data?.minimumQty)}
-                  freeQty={Number(schemeResponse?.data?.qtyY)}
-                  discount={Number(schemeResponse?.data?.discountPercentage)}
-                  containerStyle={[globalStyles.mL4]}
-                />
-              </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      globalStyles.pH4,
+                      globalStyles.pV0,
+                      globalStyles.borderWidth1,
+                      globalStyles.borderRd3,
+                      globalStyles.mL8,
+                      {
+                        borderColor: colors['lightTheme'].textSecondaryGRey,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].red70Opacity,
+                        },
+                      ]}
+                    >
+                      {Strings.REMOVE}
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+          )}
+        </View>
+
+        <View style={[globalStyles.flexRow, globalStyles.mT20]}>
+          <View style={{ width: width / 3.6 }}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            >
+              {Strings.AMOUNT_TOTAL}
+            </Text>
+
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT12]}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
-                  { color: colors['lightTheme'].primaryTextBlack },
+                  globalStyles.mR4,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
                 ]}
               >
-                {_.startCase(_.camelCase(name))}
+                {`${getFormattedAmount(orderedAmt)}`}
               </Text>
+              {!isMapped && (
+                <TouchableOpacity onPress={onInfoModalOpenPress}>
+                  <Icon
+                    name="info"
+                    type="feather"
+                    color={colors['lightTheme'].black}
+                    size={16}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
-          }
-          secondSection={
-            <View
+          </View>
+
+          <View style={{ width: width / 3.6 }}>
+            <Text
               style={[
-                globalStyles.flexRowAlCenterJcFlexStart,
-                globalStyles.mT4,
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
               ]}
             >
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                  {`${Strings.PTS}:`}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {` ${getFormattedAmount(Number(pts))}`}
-                </Text>
-              </View>
-              <Icon
-                name="dot-single"
-                type="entypo"
-                color="black"
-                style={[globalStyles.mH2]}
-              />
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                  {Strings.GST}
-                  <Text>{`${gstPercent}% : `}</Text>
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].danger },
-                  ]}
-                >
-                  {`₹ ${gstPrice.toLocaleString()}`}
-                </Text>
-              </View>
-            </View>
-          }
-          thirdSection={
-            <>
-              <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-              <View
+              {Strings.PTS}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                globalStyles.mT12,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+            >
+              {`${getFormattedAmount(Number(pts))}`}
+            </Text>
+          </View>
+
+          <View style={{ width: width / 3.6 }}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            >
+              {Strings.QUANTITY}
+            </Text>
+
+            {isEmpty(selectedOrder.quantity) ? (
+              <Text
                 style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.p5,
+                  globalStyles.ttHovesDemiBold16,
+                  globalStyles.mT12,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
                 ]}
               >
-                <View style={[globalStyles.flexColumn]}>
-                  <View
-                    style={[
-                      globalStyles.flexRowAlCenterJcFlexStart,
-                      globalStyles.mT12,
-                    ]}
-                  >
-                    <View>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesDemiBold18,
-                          { color: colors['lightTheme'].textPrimary },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium14,
-                            { color: colors['lightTheme'].textSecondary },
-                          ]}
-                        >
-                          {`${Strings.TOTAL}: `}
-                        </Text>
-                        {`${getFormattedAmount(orderedAmt)}`}
-                      </Text>
-                    </View>
-
-                    <Icon
-                      name={'down'}
-                      type="antdesign"
-                      color={colors['lightTheme'].textFour}
-                      size={23}
-                      style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
-                    />
-                  </View>
-                </View>
-                <View style={[globalStyles.pT10]}>
-                  <CartActionButton
-                    status={lineStatus}
-                    selectedOrder={selectedOrder}
-                    freshDeskTicketId={freshDeskTicketId}
-                  />
-                </View>
+                {'0'}
+              </Text>
+            ) : (
+              <View style={[globalStyles.mT4]}>
+                <CartActionButton
+                  status={lineStatus}
+                  selectedOrder={selectedOrder}
+                  freshDeskTicketId={freshDeskTicketId}
+                />
               </View>
-            </>
-          }
-        />
+            )}
+          </View>
+        </View>
       </View>
     </View>
   );
