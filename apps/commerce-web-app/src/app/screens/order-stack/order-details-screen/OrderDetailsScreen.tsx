@@ -828,15 +828,15 @@ export const OrderDetailsScreen: React.FC = () => {
     if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       setFilteredData(
         response?.data?.lines?.filter((item) => {
-        return (
-          item?.productVariant?.sku
-            ?.toLowerCase()
-            .includes(searchTerm?.toLowerCase()) ||
-          item?.productVariant?.translations[0]?.name
-            ?.toLowerCase()
-            .includes(searchTerm?.toLowerCase())
-        );
-      })
+          return (
+            item?.productVariant?.sku
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase()) ||
+            item?.productVariant?.translations[0]?.name
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase())
+          );
+        })
       );
     } else {
       setFilteredData(responseData);
