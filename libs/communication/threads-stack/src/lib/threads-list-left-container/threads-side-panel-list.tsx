@@ -63,7 +63,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
   };
-
   const threadData: any[] = useMemo(
     () =>
       allThreads
@@ -120,9 +119,10 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
     }
   }, [filteredCustomerThreadResponse]);
 
-  const data = !_.isUndefined(filteredThreadData)
-    ? filteredThreadData
-    : threadData;  
+  const data =
+    !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
+      ? filteredThreadData
+      : threadData;
 
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
@@ -136,9 +136,11 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         channelType: 'C',
         teamMemberIds: selectedIds,
       });
-    } else if (selectedIds?.length > 0) {
+    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
       const filterResults = getFilteredTagsData(threadData);
       setFilteredThreadData(filterResults);
+    } else if (_.isEmpty(selectedIds)) {
+      setFilteredThreadData(threadData);
     }
   }, [selectedIds]);
 

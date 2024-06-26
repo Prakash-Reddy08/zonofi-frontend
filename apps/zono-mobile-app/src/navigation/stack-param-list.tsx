@@ -126,6 +126,7 @@ export type BottomNavigationStackParamList = {
   };
   OrdersScreen: {
     bottomInsets: number;
+    isThread?: boolean;
   };
   ReturnsScreen: {
     bottomInsets: number;
@@ -396,6 +397,10 @@ export type QuickLinksStackParamList = {
   LedgerDetailsScreen: { id: number; docNumber: string };
   ChannelsScreen: undefined;
   ProductsScreen: { id: number };
+  OrdersScreen: {
+    bottomInsets: number;
+    isThread?: boolean;
+  };
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: { isPending?: boolean };

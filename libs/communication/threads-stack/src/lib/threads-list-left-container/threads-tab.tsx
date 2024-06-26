@@ -12,6 +12,8 @@ import {
   useLazyGetChannelDetailsQuery,
   closeChatActionDrawer,
   ThreadListItem,
+  OrderAction,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -110,6 +112,40 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [selectedRow, setSelectedRow] = React.useState(-1);
+
+  const renderColor = (action: string) => {
+    switch (action) {
+      case OrderAction.orderToBeApproved:
+        return '#fac4b7';
+      case OrderAction.paymentReceived:
+        return '#bcf0db';
+      case OrderAction.sendPaymentRequest:
+        return '#e8d8ff';
+      case OrderAction.toBeInvoiced:
+        return '#dbe9ff';
+      case Enquiry.priceEnquiry:
+        return '#ffe7b6';
+      default:
+        return '#4500FF';
+    }
+  };
+
+  const renderTextColor = (action: string) => {
+    switch (action) {
+      case OrderAction.orderToBeApproved:
+        return '#7b3826';
+      case OrderAction.paymentReceived:
+        return '#377058';
+      case OrderAction.sendPaymentRequest:
+        return '#654594';
+      case OrderAction.toBeInvoiced:
+        return '#34568b';
+      case Enquiry.priceEnquiry:
+        return '#826222';
+      default:
+        return '#4500FF';
+    }
+  };
 
   const onPress = () => {
     const threadId = tab.id;
@@ -230,17 +266,18 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         {'Payment'}
                       </div>
                     )} */}
-                    {
-                      tab?.action && (
-                        <div style={{ ...styles.tag, marginRight: 4 }}>
-                        <PulseDot
-                          color="#4500FF"
-                          style={{ fontSize: '0.5em' }}
-                        />{' '}
+                    {tab?.action && (
+                      <div
+                        style={{
+                          ...styles.tag,
+                          marginRight: 4,
+                          backgroundColor: renderColor(tab?.action),
+                          color: renderTextColor(tab?.action)
+                        }}
+                      >
                         {tab?.action}
                       </div>
-                      )
-                    }
+                    )}
                     {tab?.hasPriceListEnquiry && (
                       <div
                         style={{

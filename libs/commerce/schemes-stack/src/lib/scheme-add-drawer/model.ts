@@ -18,4 +18,6 @@ export interface SchemeDetails {
   startDate: string;
   endDate: string;
   slabs: Slab[];
+  customerCodes: string[];
+  stateCodes: string[];
 }
