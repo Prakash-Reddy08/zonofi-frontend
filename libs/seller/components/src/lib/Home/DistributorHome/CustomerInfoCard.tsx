@@ -26,12 +26,12 @@ export const CustomerInfoCard: React.FC = () => {
   const userData = useAppSelector(getUserData);
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
-  const lastLoginTime = moment(useAppSelector(getLoginTime));
+  const lastLoginTime = (useAppSelector(getLoginTime));
 
   let formattedDatetime;
 
-  if (moment().isSame(moment(lastLoginTime), 'day')) {
-    formattedDatetime = 'Today, ' + moment(lastLoginTime).format('hh:mm A');
+  if (lastLoginTime ===  0) {
+    formattedDatetime = 'N/A';
   } else {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YYYY, hh:mm A');
   }
