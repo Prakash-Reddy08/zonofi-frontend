@@ -560,6 +560,7 @@ export enum AppId {
   ledger = 'LERAPP01',
   product = 'PRODUCTAPP',
   scheme = 'SCHEMEAPP',
+  zoai = 'zo-ai',
 }
 
 export enum ChannelDetailsTabs {

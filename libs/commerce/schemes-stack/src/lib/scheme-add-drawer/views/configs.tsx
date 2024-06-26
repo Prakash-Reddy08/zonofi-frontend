@@ -37,6 +37,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [cfaSelection, showCfaSelection] = useState(false);
+  const [customerSelection, showCustomerSelection] = useState(false);
 
   const [fetchCfas, fetchCfasResponse] = useLazyGetAllLocationsQuery();
 
@@ -214,7 +215,18 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             Apply scheme to all Customer or only to specific Customers?
           </span>
           <div className="scheme-add-inputs" style={{ marginLeft: 5 }}>
-            <RadioGroup row name="scheme-customer-radio" value={'All'}>
+            <RadioGroup
+              row
+              name="scheme-customer-radio"
+              value={customerSelection ? 'specific' : 'All'}
+              onChange={(e) => {
+                if (e?.target?.value === 'specific') {
+                  showCustomerSelection(true);
+                } else {
+                  showCustomerSelection(false);
+                }
+              }}
+            >
               <FormControlLabel
                 value="All"
                 control={<Radio style={{ zIndex: -1 }} />}
@@ -228,6 +240,9 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
               />
             </RadioGroup>
           </div>
+          {customerSelection && (
+            <Autocomplete options={[]} renderInput={() => null} />
+          )}
         </div>
         <div className="scheme-add-input-wrapper ">
           <span
