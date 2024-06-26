@@ -5,6 +5,7 @@ import {
   ErrorVariants,
   Location,
   Product,
+  Scheme,
   dispatch,
   getWorkspaceId,
   isOpenDrawerProps,
@@ -13,7 +14,7 @@ import {
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SchemeAddDrawerDetails } from './views/details';
 import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
@@ -45,12 +46,16 @@ export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: isOpenDrawerProps) => any;
   refreshList: () => any;
+  schemeDetailsResponse: Scheme;
+  schemeDetailsResponseIsLoading: boolean;
 }
 
 export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
   refreshList,
+  schemeDetailsResponse,
+  schemeDetailsResponseIsLoading,
 }) => {
   const workspaceId: string = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
@@ -278,9 +283,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             ...theme.fontConfig.semiBold,
           }}
         >
-          Add Scheme
+          {schemeDetailsResponseIsLoading || schemeDetailsResponse?.id
+            ? 'Edit Scheme'
+            : 'Add Scheme'}
         </span>
-        {renderProgress()}
+        {schemeDetailsResponseIsLoading ? null : renderProgress()}
         {isHovered ? (
           <img
             src={SHARED_SVGS.HoverActive}
@@ -300,7 +307,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         )}
       </div>
       <div className="scheme-add-drawer-body">
-        {activeView === 'details' ? (
+        {schemeDetailsResponseIsLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : activeView === 'details' ? (
           <SchemeAddDrawerDetails
             onChange={onChange}
             schemeDetails={schemeDetails}
