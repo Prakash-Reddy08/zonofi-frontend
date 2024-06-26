@@ -320,44 +320,50 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
   const postLedger = () => {
     const ledgers = editableData?.map((item: LedgerUpload) => {
       return {
-        customerCode: item?.customerCode ? item?.customerCode : '',
-        customerFirmName: item?.customerFirmName ? item?.customerFirmName : '',
-        transactionType: item?.transactionType ? item?.transactionType : '',
-        transactionAmount: item?.transactionAmount
-          ? item?.transactionAmount
-          : '',
-        transactionDate: item?.transactionDate ? item?.transactionDate : '',
-        transactionReferenceCode: item?.transactionReferenceCode
-          ? item?.transactionReferenceCode
-          : '',
-        narration: item?.narration ? item?.narration : '',
-        cfaCode: '',
-        clearingDocNumber: item?.clearingDocNumber
-          ? item?.clearingDocNumber
-          : '',
-        invoiceReferenceNumber: item?.invoiceReferenceNumber
-          ? item?.invoiceReferenceNumber
-          : '',
-        divisionCode: '',
-        clearingDate: item?.clearingDate ?? '',
-        chequeReferenceNumber: item?.chequeReferenceNumber
-          ? item?.chequeReferenceNumber
-          : '',
-        docNumberAmountClearedList: [
+        ledgerDetails: [
           {
-            docNumber: item?.docNumber ? item?.docNumber : '',
-            amountCleared: item?.amountCleared ? item?.amountCleared : '',
+            customerCode: item?.customerCode ? item?.customerCode : '',
+            customerFirmName: item?.customerFirmName
+              ? item?.customerFirmName
+              : '',
+            transactionType: item?.transactionType ? item?.transactionType : '',
+            transactionAmount: item?.transactionAmount
+              ? item?.transactionAmount
+              : '',
+            transactionDate: item?.transactionDate ? item?.transactionDate : '',
+            transactionReferenceCode: item?.transactionReferenceCode
+              ? item?.transactionReferenceCode
+              : '',
+            narration: item?.narration ? item?.narration : '',
+            cfaCode: '',
+            clearingDocNumber: item?.clearingDocNumber
+              ? item?.clearingDocNumber
+              : '',
+            invoiceReferenceNumber: item?.invoiceReferenceNumber
+              ? item?.invoiceReferenceNumber
+              : '',
+            divisionCode: '',
+            clearingDate: item?.clearingDate ?? '',
+            chequeReferenceNumber: item?.chequeReferenceNumber
+              ? item?.chequeReferenceNumber
+              : '',
+            docNumberAmountClearedList: [
+              {
+                docNumber: item?.docNumber ? item?.docNumber : '',
+                amountCleared: item?.amountCleared ? item?.amountCleared : '',
+              },
+            ],
+            dueDate: item?.dueDate ?? '',
+            erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+            division: '',
           },
         ],
-        dueDate: item?.dueDate ?? '',
-        erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
-        division: '',
       };
     });
 
     const payload = {
       entity: 'LEDGER_DETAILS',
-      records: ledgers?.length > 0 ? [{ ledgerDetails: ledgers }] : [],
+      records: ledgers?.length > 0 ? ledgers : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
       workspaceId: workspaceDetails?.id ?? '',

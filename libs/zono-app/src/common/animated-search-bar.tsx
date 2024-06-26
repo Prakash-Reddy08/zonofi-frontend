@@ -64,7 +64,6 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     <Animated.View
       style={[
         globalStyles.flexRowAlCenter,
-        !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
       ]}
       entering={SlideInRight.duration(300)}

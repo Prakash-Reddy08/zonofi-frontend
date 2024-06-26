@@ -584,7 +584,7 @@ export const OrderDetailsEditScreen: React.FC<
       <Text
         style={[
           globalStyles.pL12,
-          globalStyles.pT14,
+          globalStyles.pT24,
           globalStyles.pB8,
           globalStyles.ttHovesDemiBold10,
           globalStyles.lineHeight18,

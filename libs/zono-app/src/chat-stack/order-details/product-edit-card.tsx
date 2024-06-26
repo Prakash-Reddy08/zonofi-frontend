@@ -301,7 +301,7 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
-          isEditingAllowed &&
+          isEditable &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>

@@ -43,6 +43,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
+  const isNavigationFromThread = route?.params?.isThread;
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const ordersScreenSearchFilterBottomSheetModalRef =
@@ -201,7 +202,9 @@ export const OrdersScreen: React.FC<
         >
           <TopHeader
             headerText={Strings.ORDERS}
-            subHeaderText={selectedPrincipalAccount.spaceName}
+            subHeaderText={`${isNavigationFromThread ? 'Thread · ' : ''}${
+              selectedPrincipalAccount.spaceName
+            }`}
             onGoBack={() => {
               navigation?.canGoBack && navigation?.goBack();
             }}

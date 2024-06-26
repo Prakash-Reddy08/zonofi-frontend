@@ -63,7 +63,6 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     return uuidPattern.test(str);
   };
-  console.log('threadTabNavigationValue', threadTabNavigationValue);
   const threadData: any[] = useMemo(
     () =>
       allThreads
@@ -137,13 +136,13 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
         channelType: 'C',
         teamMemberIds: selectedIds,
       });
-    } else if (selectedIds?.length > 0) {
+    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
       const filterResults = getFilteredTagsData(threadData);
       setFilteredThreadData(filterResults);
-    } else {
+    } else if (_.isEmpty(selectedIds)) {
       setFilteredThreadData(threadData);
     }
-  }, [selectedIds, allThreads]);
+  }, [selectedIds]);
 
   return (
     <List
