@@ -156,6 +156,13 @@ export const OrderDetailsScreen: React.FC = () => {
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const [responseData, setResponseData] = useState([]);
+
+  useEffect(()=>{
+    if(response.isSuccess) {
+      setResponseData(response?.data?.lines)
+    }
+  },[response])
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
@@ -832,7 +839,7 @@ export const OrderDetailsScreen: React.FC = () => {
         })
       );
     } else {
-      setFilteredData(filteredData);
+      setFilteredData(responseData);
     }
   }, [searchTerm]);
 
