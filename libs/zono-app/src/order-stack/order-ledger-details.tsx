@@ -3,7 +3,10 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
-import { HeaderWithSub } from '../bottom-navigation-stack';
+import {
+  HeaderWithSub,
+  ThreeVerticalSectionsCard,
+} from '../bottom-navigation-stack';
 import { StyleProp } from 'react-native';
 
 interface OrderLedgerDetailsProps {
@@ -37,46 +40,52 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
       >
         {Strings.ORDER_SUMMARY}
       </Text>
-
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <View style={[globalStyles.flexColumnAlFlexStart]}>
-          <HeaderWithSub
-            header={Strings.ORDER_AMOUNT}
-            sub={getFormattedAmount(legderData.totalOrderValue)}
-            subFontStyle={globalStyles.ttHovesMedium14}
-          />
-          <HeaderWithSub
-            header={Strings.TAX}
-            sub={getFormattedAmount(Number(legderData.tax))}
-            subFontStyle={globalStyles.ttHovesMedium14}
-            subColor={colors['lightTheme'].danger}
-            containerStyle={[globalStyles.mT20]}
-            isAmount={true}
-          />
-        </View>
-        <View style={[globalStyles.flexColumnAlFlexStart]}>
-          <HeaderWithSub
-            header={Strings.SCHEME_SAV}
-            sub={getFormattedAmount(legderData.schemeSavings)}
-            subColor={colors['lightTheme'].cashyGreen}
-            subFontStyle={globalStyles.ttHovesMedium14}
-          />
-          <HeaderWithSub
-            header={Strings.NET_ORD_VAL}
-            sub={getFormattedAmount(Number(legderData.netOrderValue))}
-            subFontStyle={globalStyles.ttHovesMedium14}
-            isAmount={true}
-            containerStyle={[globalStyles.mT20]}
-          />
-        </View>
-        <View style={[{ alignSelf: 'flex-start' }]}>
-          <HeaderWithSub
-            header={Strings.GROSS_AMOUNT}
-            sub={getFormattedAmount(legderData.grossOrderValue)}
-            subFontStyle={globalStyles.ttHovesMedium14}
-          />
-        </View>
-      </View>
+      <ThreeVerticalSectionsCard
+        containerStyles={[globalStyles.gap16]}
+        firstSection={
+          <View style={[globalStyles.flexRow]}>
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.ORDER_AMOUNT}
+              sub={getFormattedAmount(legderData.totalOrderValue)}
+              subFontStyle={globalStyles.ttHovesMedium14}
+            />
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.SCHEME_SAV}
+              sub={`- ${getFormattedAmount(legderData.schemeSavings)}`}
+              subColor={colors['lightTheme'].cashyGreen}
+              subFontStyle={globalStyles.ttHovesMedium14}
+            />
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.GROSS_AMOUNT}
+              sub={getFormattedAmount(legderData.grossOrderValue)}
+              subFontStyle={globalStyles.ttHovesMedium14}
+            />
+          </View>
+        }
+        secondSection={
+          <View style={[globalStyles.flexRow]}>
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.TAX}
+              sub={`+ ${getFormattedAmount(Number(legderData.tax))}`}
+              subFontStyle={globalStyles.ttHovesMedium14}
+              subColor={colors['lightTheme'].danger}
+              isAmount={true}
+            />
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.NET_ORD_VAL}
+              sub={getFormattedAmount(Number(legderData.netOrderValue))}
+              subFontStyle={globalStyles.ttHovesMedium14}
+              isAmount={true}
+            />
+            <View style={globalStyles.flex1} />
+          </View>
+        }
+      />
       {isShowDivider && (
         <Divider
           style={[

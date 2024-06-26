@@ -61,13 +61,19 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   }, 500);
 
   return (
-    <>
+    <View
+      style={[
+        globalStyles.flexRow,
+        globalStyles.flex1,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH16,
+      ]}
+    >
       <View
         style={[
           globalStyles.flex1,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.borderRd8,
-          !hideCancel && globalStyles.mH12,
           {
             backgroundColor: colors['lightTheme'].secondary,
             maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
@@ -127,18 +133,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </View>
       </View>
       {!hideCancel && (
-        <TouchableOpacity
-          style={[
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.pV12,
-            globalStyles.pR4,
-          ]}
-          onPress={onCancel}
-        >
+        <TouchableOpacity style={[globalStyles.pV12]} onPress={onCancel}>
           <Text
             style={[
               globalStyles.ttHovesRegular16,
-              globalStyles.pR4,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -146,6 +144,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           </Text>
         </TouchableOpacity>
       )}
-    </>
+    </View>
   );
 };

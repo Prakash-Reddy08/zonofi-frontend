@@ -35,18 +35,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
     );
     dispatch(
       addEditPriceListDetails({
-        priceList: {
-          code: '',
-          name: '',
-          createdOn: '',
-          type: '',
-          criteria: '',
-          status: '',
-          priceListId: 0,
-          noOfProducts: 0,
-          cfas: [],
-          customers: [],
-        },
+        priceList: [],
         getPriceListProducts: [],
       })
     );
@@ -79,7 +68,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          Upload Pricing List
+          Create Price List
         </span>
       </div>
       <div className="center">
@@ -117,7 +106,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
               color: `${page > 2 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
             }}
           >
-            Upload & Map
+            Select Products
           </div>
         </div>
         <div className="header-divider" />

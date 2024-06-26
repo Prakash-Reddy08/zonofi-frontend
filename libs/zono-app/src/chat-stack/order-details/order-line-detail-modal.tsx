@@ -30,9 +30,7 @@ export const OrderLineDetailModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        hasBlur={true}
         snapPoints={['35%']}
-        containerStyle={globalStyles.blurBackgroundStyle}
         onBackdropPress={onClose}
       >
         <ThreeVerticalSectionsCard
@@ -87,14 +85,17 @@ export const OrderLineDetailModal = React.forwardRef(
               </View>
               <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
                 <HeaderWithSub
+                  containerStyle={globalStyles.flex1}
                   header={Strings.PTS}
                   sub={getFormattedAmount(orderLine?.price)}
                 />
                 <HeaderWithSub
+                  containerStyle={globalStyles.flex1}
                   header={Strings.QUANTITY}
                   sub={getFormattedAmount(orderLine?.quantity)}
                 />
                 <HeaderWithSub
+                  containerStyle={globalStyles.flex1}
                   header={Strings.GROSS_AMOUNT}
                   sub={getFormattedAmount(orderLine?.total)}
                 />
@@ -104,6 +105,7 @@ export const OrderLineDetailModal = React.forwardRef(
           secondSection={
             <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
               <HeaderWithSub
+                containerStyle={globalStyles.flex1}
                 header={Strings.SCHEMES.slice(0, -1)}
                 subColor={colors['lightTheme'].limeGreen}
                 sub={`+ ${getFormattedAmount(
@@ -112,6 +114,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 )}`}
               />
               <HeaderWithSub
+                containerStyle={globalStyles.flex1}
                 header={Strings.TAX}
                 subColor={colors['lightTheme'].danger}
                 sub={`- ${getFormattedAmount(
@@ -119,6 +122,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 )}`}
               />
               <HeaderWithSub
+                containerStyle={globalStyles.flex1}
                 header={Strings.TOTAL_AMNT.slice(0, -2)}
                 sub={getFormattedAmount(Number(orderLine?.linePrice))}
               />

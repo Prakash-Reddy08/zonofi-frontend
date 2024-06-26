@@ -117,7 +117,7 @@ export const SearchView = <T,>({
               <RecentSearchItem item={item} index={index} />
             )}
             style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
           />
         ) : isLoading ? (
           <ActivityIndicator
@@ -140,7 +140,7 @@ export const SearchView = <T,>({
             renderItem={renderItem}
             ListEmptyComponent={<SearchEmptyView />}
             style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
             ItemSeparatorComponent={() => (
               <Divider style={[isDividerVisible && globalStyles.divider]} />
             )}
