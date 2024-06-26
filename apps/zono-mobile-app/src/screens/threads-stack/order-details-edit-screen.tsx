@@ -371,7 +371,7 @@ export const OrderDetailsEditScreen: React.FC<
         discountType: discountType,
       };
     }
-
+    console.log('body => ', discount, discountType, orderDiscountType);
     editOrder({
       workspaceId: sellerWorkspaceId,
       body,
