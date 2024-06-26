@@ -31,6 +31,7 @@ export interface ModifiedList {
 export interface PriceListCfaCustomerId {
   cfaIds: string[];
   customerIds: string[];
+  pincode?: string[];
   cfaName: string[];
   customerName: string[];
 }
@@ -58,6 +59,7 @@ export const initialPriceListState: PriceListState = {
   priceConditions: [],
   cfaCustomerId: {
     cfaIds: [],
+    pincode:[],
     customerIds: [],
     cfaName: [],
     customerName: []
@@ -96,6 +98,7 @@ export const priceListSlice = createSlice({
       state.cfaCustomerId.customerIds = action.payload.customerIds;
       state.cfaCustomerId.cfaName = action.payload.cfaName;
       state.cfaCustomerId.customerName = action.payload.customerName;
+      state.cfaCustomerId.pincode = action.payload.pincode
     },
     addEditPriceListDetails(state,action:PayloadAction<GetPriceListItemsRsponse>) {
       state.editPriceListDetails.priceList = action.payload.priceList

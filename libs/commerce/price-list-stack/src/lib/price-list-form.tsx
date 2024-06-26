@@ -20,6 +20,7 @@ import {
 import { Radio } from '@mui/material';
 import moment from 'moment';
 import _ from 'lodash';
+import { SVGS } from '@zonofi/seller-components';
 
 interface FormDetails {
   name: string;
@@ -48,6 +49,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   // CFA and Customer value configration
   const [cfaValue, setCfaValue] = useState<Option[]>([]);
   const [customerValue, setCustomerValue] = useState<Option[]>([]);
+  const [pincodeValue, setPincodeValue] = useState<Option[]>([]);
 
   //Date Configration
   const [dateSelcted, setDateSelected] = useState('activateToday');
@@ -55,6 +57,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   // DropDown options for CFA and Customer
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
+  const [pinCodeOptions, setPincodeOptions] = useState<Option[]>([]);
 
   //Code Validation
   const [validateCode, setValidateCode] = useState({
@@ -204,6 +207,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
       addCfaCustomerId({
         cfaIds: cfaValue.map((item: Option) => item.id) || [],
         customerIds: customerValue.map((item) => item.id) || [],
+        pincode: pincodeValue.map((item) => item.name),
         cfaName: cfaValue.map((item: Option) => item.name),
         customerName: customerValue.map((item: Option) => item.name),
       })
@@ -331,6 +335,22 @@ export const PriceListForm = (props: PriceListFormProps) => {
       </div>
       {/* Multiline DropDown  */}
       <div className="multi-drop-down">
+        <MultiInputDropDwon
+          required={true}
+          title="Pincode*"
+          placeholder={cfaValue.length === 0 ? 'Search Pincode' : ''}
+          value={pincodeValue}
+          onSelectValue={(val) => setPincodeValue(val)}
+          options={cfaOptions} // Todo change to pincode options
+          setAvatar={
+            <img
+              alt="location"
+              src={SVGS.Location}
+              width={'16px'}
+              height={'16px'}
+            />
+          }
+        />
         <MultiInputDropDwon
           required={true}
           title="CFAs Selection*"
