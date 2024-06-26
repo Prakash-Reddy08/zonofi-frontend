@@ -38,7 +38,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         }`,
         method: 'GET',
       }),
-      providesTags: ['TeamInvites'],
+      providesTags: ['TeamInvites', 'teamMemberList'],
 
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled

@@ -5,34 +5,49 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import {
+  AssignedCustomer,
   ColumnConfig,
   PreviewWhatsAppSyncCustomer,
+  TeamMember,
   WhatsAppSyncCustomerStatus,
   WhatsAppSyncCustomerType,
+  getWorkspaceId,
+  useAppSelector,
+  useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TailSpin } from 'react-loader-spinner';
-import { isUndefined } from 'lodash';
+import _, { isUndefined } from 'lodash';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 
 export const AssignTeamMembersTable: React.FC<{
-  customersList: any[];
-  selectedCustomers: any[];
-  setSelectedCustomers: (val: any[]) => any;
-  onCheck: (val: any) => any;
+  customersList: AssignedCustomer[];
+  selectedCustomers: AssignedCustomer[];
+  setSelectedCustomers: (val: AssignedCustomer[]) => any;
   onSubmit: () => any;
   updateName: (name: string, rowIndex: number) => void;
   isReassignAPILoading: boolean;
+  teamMembers: TeamMember[];
+  selectedTeamMemberId: string;
 }> = ({
-  onCheck,
   onSubmit,
   updateName,
   customersList,
   selectedCustomers,
   setSelectedCustomers,
   isReassignAPILoading,
+  teamMembers,
+  selectedTeamMemberId,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [selectedTMToReplace, setSelectedTMToReplace] = useState('');
+  const [assignTeamMemberAPI, assignTeamMemberResponse] =
+    useAssignTeamMemberOrCustomerMutation();
+  const [deleteTeamMemberAPI, deleteTeamMemberResponse] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -43,6 +58,9 @@ export const AssignTeamMembersTable: React.FC<{
     customerName: {
       name: 'Customer Name',
       isComponent: true,
+    },
+    mobileNumber: {
+      name: 'Phone',
     },
     location: {
       name: 'Location',
@@ -78,10 +96,10 @@ export const AssignTeamMembersTable: React.FC<{
     checkboxData
   );
 
-  const getRowCellDataMap = (data: PreviewWhatsAppSyncCustomer[]) => {
+  const getRowCellDataMap = (data: AssignedCustomer[]) => {
     return data?.map((item, index) => {
       const isSelected = selectedCustomers?.find(
-        (user) => user?.mobileNumber === item?.mobileNumber
+        (user) => user?.id === item?.id
       );
       const statusColor = () => {
         // if (item?.type === WhatsAppSyncCustomerType.TEAM) {
@@ -120,7 +138,7 @@ export const AssignTeamMembersTable: React.FC<{
         //     </>
         //   );
         // }
-        return item?.status;
+        return item?.name;
       };
 
       return {
@@ -132,10 +150,14 @@ export const AssignTeamMembersTable: React.FC<{
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
-              onClick={() => (isUndefined(item?.title) ? null : onCheck(item))}
             >
               {isSelected ? (
                 <COMMS_SVGS.CheckboxChecked
+                  onClick={() =>
+                    setSelectedCustomers(
+                      selectedCustomers.filter((sc) => sc.id !== item.id)
+                    )
+                  }
                   style={{
                     marginRight: 10,
                     cursor: 'pointer',
@@ -144,11 +166,14 @@ export const AssignTeamMembersTable: React.FC<{
                 />
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked
+                  onClick={() =>
+                    setSelectedCustomers([...selectedCustomers, item])
+                  }
                   style={{
                     marginRight: 10,
                     cursor: 'pointer',
                     color: theme.secondary,
-                    opacity: isUndefined(item?.title) ? 0.3 : 1,
+                    opacity: isUndefined(item?.name) ? 0.3 : 1,
                   }}
                 />
               )}
@@ -157,58 +182,9 @@ export const AssignTeamMembersTable: React.FC<{
           isHyperLink: false,
           navigate: () => {},
         },
-        customerName: (
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <span className="comms-font-size-regular">
-              {item?.title ? (
-                item?.title
-              ) : item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
-                item?.type !== WhatsAppSyncCustomerType.TEAM ? (
-                <Input
-                  theme={theme}
-                  updateName={(name) => updateName(name, index)}
-                />
-              ) : (
-                '-'
-              )}
-            </span>
-            <span
-              style={{
-                color:
-                  item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
-                  !item?.type
-                    ? '#2ABB7F'
-                    : '#626F86',
-              }}
-              className={'comms-font-size-small'}
-            >
-              {item?.status === WhatsAppSyncCustomerStatus.NEW_USER &&
-              !item?.type
-                ? 'New Customer'
-                : ''}
-              {item?.status !== WhatsAppSyncCustomerStatus.NEW_USER &&
-              item?.type !== WhatsAppSyncCustomerType.TEAM &&
-              item?.type !== ''
-                ? item?.subTitle
-                  ? item?.subTitle
-                  : 'Existing Customer'
-                : null}
-              {item?.type === WhatsAppSyncCustomerType.TEAM ? (
-                <>
-                  {item?.subTitle}
-                  {` - Team Member`}
-                </>
-              ) : null}
-            </span>
-          </div>
-        ),
-        mobileNumber: `+${item?.mobileNumber}`,
+        customerName: item?.name || '-',
+        mobileNumber: item?.phone ? `+${item?.phone}` : '-',
+        location: item?.state || '-',
       };
     });
   };
@@ -227,13 +203,46 @@ export const AssignTeamMembersTable: React.FC<{
           >
             {`${selectedCustomers?.length} Customers Selected`}
           </span>
+          <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+            <InputLabel id="demo-select-small-label">Assign to</InputLabel>
+            <Select
+              labelId="demo-select-small-label"
+              id="demo-select-small"
+              value={selectedTMToReplace}
+              label="Assign to "
+              onChange={(e) => {
+                setSelectedTMToReplace(e.target.value);
+              }}
+            >
+              {teamMembers?.map((item) => (
+                <MenuItem value={item?.id}> {item?.name} </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
           <button
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
-            onClick={onSubmit}
-            disabled={selectedCustomers?.length === 0}
+            onClick={() => {
+              const assignCustomerIds = selectedCustomers?.map(
+                (item) => item.id
+              );
+              const assignTeamMemberIds = [selectedTMToReplace];
+              const deletedTeamMemberIds = [selectedTeamMemberId];
+              assignTeamMemberAPI({
+                customerIds: assignCustomerIds,
+                teamMemberIds: assignTeamMemberIds,
+                workspaceId,
+              });
+              deleteTeamMemberAPI({
+                customerIds: assignCustomerIds,
+                teamMemberIds: deletedTeamMemberIds,
+                workspaceId,
+              });
+            }}
+            disabled={_.isEmpty(selectedTMToReplace)}
           >
-            {isReassignAPILoading ? (
+            {assignTeamMemberResponse?.isLoading ||
+            deleteTeamMemberResponse?.isLoading ? (
               <TailSpin
                 height={18}
                 width={18}

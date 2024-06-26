@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TableSkeleton } from '@zonofi/shared';
 import {
+  AssignedCustomer,
   NotificationTypeEnum,
   PreviewWhatsAppSyncCustomer,
   PreviewWhatsAppSyncGroup,
+  TeamMember,
   WhatsAppSyncCustomerStatus,
   WhatsAppSyncCustomerType,
   getWorkspaceId,
@@ -26,11 +28,10 @@ import { triggerToast } from '@zonofi/seller-design-system';
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [selectedGroupCustomers, setSelectedGroupCustomers] =
-    useState<PreviewWhatsAppSyncCustomer[]>();
-  const [selectedGroupName, setSelectedGroupName] = useState<string>('');
-  const [selectedUsers, setSelectedUsers] = useState<
-    PreviewWhatsAppSyncCustomer[]
+  const [selectedTeamMember, setSelectedTeamMember] =
+    React.useState<TeamMember | null>(null);
+  const [selectedCustomers, setSelectedCustomers] = React.useState<
+    AssignedCustomer[]
   >([]);
 
   const [fetchTeamMembers, teamMembersResponse] =
@@ -48,39 +49,6 @@ export const AssignTeamMembersList: React.FC = () => {
   React.useEffect(() => {
     fetchTeams();
   }, []);
-
-  const onGroupSelected = (group: PreviewWhatsAppSyncGroup) => {
-    setSelectedGroupName(group?.name);
-    setSelectedUsers([]);
-    setSelectedGroupCustomers(
-      group?.customers?.map((item) => {
-        return {
-          title: item?.name,
-          mobileNumber: item?.mobileNumber,
-          status: '',
-        };
-      })
-    );
-    if (selectedGroupName) {
-      //   checkSyncStatusAPICall(group);
-    }
-  };
-
-  const onCheck = (item: PreviewWhatsAppSyncCustomer) => {
-    if (selectedUsers?.find((i) => i?.mobileNumber === item?.mobileNumber)) {
-      setSelectedUsers((prevState) => {
-        return [
-          ...(prevState?.filter(
-            (i) => i?.mobileNumber !== item?.mobileNumber
-          ) || []),
-        ];
-      });
-    } else {
-      setSelectedUsers((prevState) => {
-        return [...prevState, item];
-      });
-    }
-  };
 
   //   useEffect(() => {
   //     if (
@@ -197,9 +165,11 @@ export const AssignTeamMembersList: React.FC = () => {
               (tm) => tm.userType === 'Member'
             ) || []
           }
-          selectedMemberId={''}
+          selectedMemberId={selectedTeamMember?.id || ''}
           isLoading={teamMembersResponse?.isLoading}
-          onGroupSelected={() => {}}
+          onGroupSelected={(tm: TeamMember) => {
+            setSelectedTeamMember(tm);
+          }}
         />
         <div className="sync-wapp-groups-details">
           {/* {fetchWhatsAppSyncPreviewResponse?.isFetching ||
@@ -207,12 +177,13 @@ export const AssignTeamMembersList: React.FC = () => {
             <TableSkeleton columnCount={3} />
           ) : ( */}
           <AssignTeamMembersTable
-            customersList={[]}
-            selectedCustomers={[]}
-            setSelectedCustomers={() => {}}
+            customersList={selectedTeamMember?.teamCustomers || []}
+            selectedCustomers={selectedCustomers}
+            setSelectedCustomers={setSelectedCustomers}
+            teamMembers={teamMembersResponse?.data || []}
             isReassignAPILoading={false}
+            selectedTeamMemberId={selectedTeamMember?.id}
             updateName={() => {}}
-            onCheck={() => {}}
             onSubmit={() => {}}
           />
           {/* )} */}
