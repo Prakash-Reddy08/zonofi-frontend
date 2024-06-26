@@ -155,7 +155,6 @@ export const ThreadsScreen: React.FC<
 
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
       const tag =
-      
         transactionTagFilter === 'order'
           ? thread.hasLatestOrder
           : transactionTagFilter === 'payment'
@@ -389,7 +388,7 @@ const TabView: React.FC<TabViewProps> = ({
   tabBarData,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mH16]}>
+    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mH16]}>
       {tabBarData.map(({ headerText, unreadCount }, index) => (
         <View
           key={index}
