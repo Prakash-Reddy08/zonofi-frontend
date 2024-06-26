@@ -11,8 +11,18 @@ import {
   useTrackEventMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { Button } from '@mui/material';
+import {
+  Button,
+  ClickAwayListener,
+  Grow,
+  MenuItem,
+  MenuList,
+  Paper,
+  Popper,
+} from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
+import { MoreVertIcon } from '@zonofi/seller-components';
+import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -22,6 +32,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
 
+  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
+    React.useState(false);
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
@@ -41,6 +53,43 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       }, 1500);
     }
   }, [copied]);
+
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+
+  const handleClose = (event: Event | React.SyntheticEvent) => {
+    if (
+      anchorRef.current &&
+      anchorRef.current.contains(event.target as HTMLElement)
+    ) {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  function handleListKeyDown(event: React.KeyboardEvent) {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  }
+
+  // return focus to the button when we transitioned from !open -> open
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
 
   return (
     <div
@@ -66,13 +115,81 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       ) : null}
 
       {loggedInUserType === 'principal' && (
-        <div
-          className="thread-left-wapp-container"
-          onClick={() => setOpenModal(true)}
-        >
-          <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-        </div>
+        <>
+          <Button
+            ref={anchorRef}
+            id="composition-button"
+            aria-controls={open ? 'composition-menu' : undefined}
+            aria-expanded={open ? 'true' : undefined}
+            aria-haspopup="true"
+            onClick={handleToggle}
+          >
+            <MoreVertIcon />
+          </Button>
+          <Popper
+            open={open}
+            anchorEl={anchorRef.current}
+            role={undefined}
+            placement="bottom-start"
+            transition
+            disablePortal
+            sx={{ zIndex: 9999999 }}
+          >
+            {({ TransitionProps, placement }) => (
+              <Grow
+                {...TransitionProps}
+                style={{
+                  transformOrigin:
+                    placement === 'bottom-start' ? 'left top' : 'left bottom',
+                }}
+              >
+                <Paper>
+                  <ClickAwayListener onClickAway={handleClose}>
+                    <MenuList
+                      autoFocusItem={open}
+                      id="composition-menu"
+                      aria-labelledby="composition-button"
+                      onKeyDown={handleListKeyDown}
+                    >
+                      <MenuItem
+                        onClick={(e) => {
+                          handleClose(e);
+                          setAsssignTeamMembersDrawerOpen(true);
+                        }}
+                      >
+                        Assign Team Members
+                      </MenuItem>
+                      <MenuItem
+                        onClick={(e) => {
+                          handleClose(e);
+                          setOpenModal(true);
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.WhatsAppIcon}
+                          width={27}
+                          height={27}
+                        />{' '}
+                        Invite Customers
+                      </MenuItem>
+                    </MenuList>
+                  </ClickAwayListener>
+                </Paper>
+              </Grow>
+            )}
+          </Popper>
+        </>
+        // <div
+        //   className="thread-left-wapp-container"
+        //   onClick={() => setOpenModal(true)}
+        // >
+        //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+        // </div>
       )}
+      <AssignTeamMembersThreadsDrawer
+        open={assignTeamMembersDrawerOpen}
+        setOpen={setAsssignTeamMembersDrawerOpen}
+      />
 
       <Modal
         open={openModal}
