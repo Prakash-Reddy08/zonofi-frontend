@@ -212,8 +212,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         ...categoriesObjData,
         [item?.id]: {
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.translations?.[0]?.name,
+          categoryCode: item?.translations?.[0]?.categoryCode,
         },
       };
     });
@@ -246,8 +246,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           ...categoriesObjData,
           [item?.id]: {
             id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
+            categoryName: item?.translations?.[0]?.name,
+            categoryCode: item?.translations?.[0]?.categoryCode,
             productCount: item?.productVariants?.length,
             description: item?.translations[0]?.description,
             childData: item?.children,
@@ -257,11 +257,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       const categoriesRoots = categoriesResponse?.data?.categories.map(
         (item) => ({
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.translations?.[0]?.name,
+          categoryCode: item?.translations?.[0]?.categoryCode,
           productCount: item?.productVariants?.length,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          description: item?.translations[0]?.description,
+          description: item?.translations?.[0]?.description,
           parentId: item?.id,
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
