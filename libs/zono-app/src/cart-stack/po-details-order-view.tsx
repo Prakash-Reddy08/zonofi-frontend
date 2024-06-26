@@ -3,6 +3,7 @@ import {
   PoFile,
   PoOrderDetailsResponse,
   dispatch,
+  extractDataFromPO,
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
@@ -55,6 +56,7 @@ export const PoDetails: React.FC<{
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
+  const orderSummary  = extractDataFromPO(poFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const navigation = useNavigation();
 
@@ -119,6 +121,7 @@ export const PoDetails: React.FC<{
                   onDeletePress={onDeletePress}
                   importSource={foundPoDetail?.importSource}
                   onInfoModalOpenPress={onInfoModalOpenPress}
+                  orderSummary={orderSummary}
                 />
               </View>
             </View>

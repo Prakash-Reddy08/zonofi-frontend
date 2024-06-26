@@ -1,25 +1,27 @@
-import {
-  ActivityIndicator,
-  Dimensions,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import _, { isEmpty } from 'lodash';
-import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import _, { isEmpty, uniq } from 'lodash';
 import {
+  ComOrderData,
+  ComOrderDataLine,
+  extractOrderLineFromPO,
   getSelectedPrincipalAccount,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
+  useEditOrderMutation,
+  useGetLoggedInUserType,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
-import { PromotionTag } from '.';
-import { CartActionButton } from './cart-action-button';
-import { ImportSourceEnum } from '../types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ImportSourceEnum, OrderDiscountLevel } from '../types';
+import { DiscountBadge } from './po-discount-badge';
+import { DeleteButton } from './po-cross-icon';
+import { ProductInfo } from './po-product-info';
+import { OrderSummary } from './po-order-summary';
+import { AddOrderDiscountModal } from '../chat-stack';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Tag } from '../common';
+import { SVGS } from '../assets';
 
 interface PoDetailsProductListItemProps {
   code: string | number;
@@ -40,6 +42,9 @@ interface PoDetailsProductListItemProps {
   isPercentDiscount?: boolean;
   onInfoModalOpenPress?: () => void;
   lineDiscount?: any;
+  promotionNames?: any[];
+  item?: any;
+  orderSummary?: ComOrderData;
 }
 
 export const PoDetailsProductListItem: React.FC<
@@ -63,14 +68,18 @@ export const PoDetailsProductListItem: React.FC<
   isPercentDiscount,
   onInfoModalOpenPress,
   lineDiscount,
+  promotionNames,
+  item,
+  orderSummary,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+  const customerId = selectedPrincipal.inviteId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const width = Dimensions.get('window').width;
-  const backgroundColors = ['#FEE2BE', '#C8FAF9', '#F9D5FE', '#FDF7BC'];
-  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
+  const [deleteLine] = useDeleteFromActiveOrderMutation();
   const [loading, setLoading] = useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
 
   useEffect(() => {
     if (promotionId && !_.isNil(promotionId)) {
@@ -84,21 +93,49 @@ export const PoDetailsProductListItem: React.FC<
   const deleteRequest = useCallback(() => {
     setLoading(true);
     deleteLine({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: selectedPrincipal?.inviteId,
-      importSource: ImportSourceEnum.MANUAL,
+      sellerWorkspaceId: sellerWorkspaceId,
+      customerId: customerId,
+      importSource: selectedOrder?.modeOfOrder,
       lines: [
         {
           orderId: selectedOrder?.orderId,
           orderLineId: selectedOrder?.orderLineId,
         },
       ],
+      ...(selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL && {
+        poFileId: selectedOrder?.poFileId,
+      }),
     }).then(() => {
       setLoading(false);
     });
   }, [deleteLine, selectedPrincipal]);
+  const orderDiscountModalRef = useRef<BottomSheetModal>(null);
+  const [selectedLine, setSelectedLine] = useState<ComOrderDataLine>();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
-  const isMapped = isEmpty(_.startCase(_.camelCase(name)));
+  const onOpenDiscountModal = () => {
+    let selectedLineData = extractOrderLineFromPO(item);
+    setSelectedLine(selectedLineData);
+    orderDiscountModalRef?.current.present();
+  };
+
+  const onRemove = () => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: String(selectedOrder?.quantity),
+            productVariantId: selectedOrder?.id,
+            discount: Number(lineDiscount?.discount.slice(0, -3)),
+            discountType: lineDiscount?.discountType,
+          },
+        ],
+        orderId: String(selectedOrder?.orderId),
+      },
+    });
+  };
 
   return (
     <View
@@ -110,274 +147,67 @@ export const PoDetailsProductListItem: React.FC<
       ]}
     >
       <View style={[globalStyles.p12]}>
+        {/* Component 1 */}
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.height20,
           ]}
         >
-          <View style={[globalStyles.flexRow]}>
-            {/* <View
-              style={[
-                globalStyles.pH4,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
-                globalStyles.mR8,
-                {
-                  backgroundColor: colors['lightTheme'].apricotCream,
-                },
+          {uniq(promotionNames)?.map((promotionName) => (
+            <Tag
+              containerStyle={[
+                globalStyles.alignSelfFlexStart,
+                globalStyles.gap2,
               ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium10,
-                  {
-                    color: colors['lightTheme'].secondaryBlack,
-                  },
-                ]}
-              >
-                {'Powder'}
-              </Text>
-            </View> */}
-            {!isEmpty(schemeResponse?.data?.promotionType) && (
-              <PromotionTag
-                promotionType={schemeResponse?.data?.promotionType}
-                baseQty={Number(schemeResponse?.data?.minimumQty)}
-                freeQty={Number(schemeResponse?.data?.qtyY)}
-                discount={Number(schemeResponse?.data?.discountPercentage)}
-              />
-            )}
-          </View>
-          {loading ? (
-            <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
-          ) : (
-            <TouchableOpacity
-              onPress={deleteRequest}
-              style={[globalStyles.alCentJcCenter, globalStyles.height100]}
-            >
-              <Icon
-                name="close"
-                type="antdesign"
-                color={colors['lightTheme'].grey}
-                size={22}
-              />
-            </TouchableOpacity>
-          )}
+              variant="small"
+              iconLeft={<SVGS.PromotionPurple />}
+              backgroundColor={colors['lightTheme'].classicPurple}
+              text={promotionName}
+              textColor={colors['lightTheme'].lightPurple}
+            />
+          ))}
+          <DeleteButton loading={loading} onDeleteRequest={deleteRequest} />
         </View>
 
-        <View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              {
-                color: isMapped
-                  ? colors['lightTheme'].red
-                  : colors['lightTheme'].secondaryBlack,
-              },
-            ]}
-          >
-            {isMapped ? 'Unmapped' : _.startCase(_.camelCase(name))}
-          </Text>
-          {uploadedProductName && (
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                globalStyles.mT2,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {`Parsed: ${_.startCase(_.camelCase(uploadedProductName))}`}
-            </Text>
-          )}
-          {!isEmpty(lineDiscount) && (
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].checkGreen,
-                  },
-                ]}
-              >
-                {`${!isPercentDiscount ? '₹' : ''}${
-                  Number(lineDiscount?.discount) /
-                  (!isPercentDiscount ? 100 : 1)
-                }${isPercentDiscount ? '%' : ''} ${Strings.OFFER_APPLY}`}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {` ${Strings.WORTH} `}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].checkGreen,
-                  },
-                ]}
-              >
-                {getCalculatedAmount(discountAmount)}
-              </Text>
-              {selectedOrder.modeOfOrder !== ImportSourceEnum.MANUAL && (
-                <>
-                  {/* <TouchableOpacity
-                    style={[
-                      globalStyles.pH4,
-                      globalStyles.pV0,
-                      globalStyles.borderWidth1,
-                      globalStyles.borderRd3,
-                      globalStyles.mL8,
-                      {
-                        borderColor: colors['lightTheme'].textSecondaryGRey,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].brandiesBlue,
-                        },
-                      ]}
-                    >
-                      {Strings.MODIFY}
-                    </Text>
-                  </TouchableOpacity> */}
+        {/* Component 2 */}
+        <ProductInfo
+          name={name}
+          uploadedProductName={uploadedProductName}
+          lineDiscount={lineDiscount}
+          discountAmount={discountAmount}
+          isPercentDiscount={isPercentDiscount}
+          showAddDiscount={isEmpty(lineDiscount)}
+          onRemove={onRemove}
+          showLoader={editOrderResponse.isLoading}
+        />
 
-                  <TouchableOpacity
-                    style={[
-                      globalStyles.pH4,
-                      globalStyles.pV0,
-                      globalStyles.borderWidth1,
-                      globalStyles.borderRd3,
-                      globalStyles.mL8,
-                      {
-                        borderColor: colors['lightTheme'].textSecondaryGRey,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].red70Opacity,
-                        },
-                      ]}
-                    >
-                      {Strings.REMOVE}
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-          )}
-        </View>
+        {/* Component 3 */}
+        <OrderSummary
+          orderedAmt={orderedAmt}
+          pts={pts}
+          lineStatus={lineStatus}
+          selectedOrder={selectedOrder}
+          freshDeskTicketId={freshDeskTicketId}
+          width={width}
+          onInfoModalOpenPress={onInfoModalOpenPress}
+          onOpenDiscountModal={onOpenDiscountModal}
+          showAddDiscount={isEmpty(lineDiscount)}
+        />
 
-        <View style={[globalStyles.flexRow, globalStyles.mT20]}>
-          <View style={{ width: width / 3.6 }}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {Strings.AMOUNT_TOTAL}
-            </Text>
+        {/* {loggedInUserType?.toLowerCase() !== 'distributor' &&
+          selectedOrder?.importSource !== ImportSourceEnum.MANUAL && (
+          )} */}
 
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT12]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.mR4,
-                  {
-                    color: colors['lightTheme'].black,
-                  },
-                ]}
-              >
-                {`${getFormattedAmount(orderedAmt)}`}
-              </Text>
-              {!isMapped && (
-                <TouchableOpacity onPress={onInfoModalOpenPress}>
-                  <Icon
-                    name="info"
-                    type="feather"
-                    color={colors['lightTheme'].black}
-                    size={16}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-
-          <View style={{ width: width / 3.6 }}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {Strings.PTS}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                globalStyles.mT12,
-                {
-                  color: colors['lightTheme'].black,
-                },
-              ]}
-            >
-              {`${getFormattedAmount(Number(pts))}`}
-            </Text>
-          </View>
-
-          <View style={{ width: width / 3.6 }}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {Strings.QUANTITY}
-            </Text>
-
-            {isEmpty(selectedOrder.quantity) ? (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.mT12,
-                  {
-                    color: colors['lightTheme'].black,
-                  },
-                ]}
-              >
-                {'0'}
-              </Text>
-            ) : (
-              <View style={[globalStyles.mT4]}>
-                <CartActionButton
-                  status={lineStatus}
-                  selectedOrder={selectedOrder}
-                  freshDeskTicketId={freshDeskTicketId}
-                />
-              </View>
-            )}
-          </View>
-        </View>
+        <AddOrderDiscountModal
+          ref={orderDiscountModalRef}
+          onApply={() => {
+            console.log('i am here');
+          }}
+          data={selectedLine}
+          orderDiscountType={OrderDiscountLevel.ITEM}
+          orderSummary={orderSummary}
+        />
       </View>
     </View>
   );
