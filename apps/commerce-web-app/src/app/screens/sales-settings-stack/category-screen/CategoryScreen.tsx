@@ -249,7 +249,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             categoryName: item?.translations?.[0]?.name,
             categoryCode: item?.translations?.[0]?.categoryCode,
             productCount: item?.productVariants?.length,
-            description: item?.translations[0]?.description,
+            description: item?.translations?.[0]?.description,
             childData: item?.children,
           },
         };
