@@ -250,6 +250,8 @@ export interface RecentPaymentsReportRequest {
 export interface RecentOrdersReportResponse {
   numproducts: string;
   customername: string;
+  customerid:string;
+  refordernumber:string;
   orderdate: string;
   orderid: string;
   totalvalue: string;
@@ -261,6 +263,8 @@ export interface RecentInvoicesReportResponse {
   qty: string;
   customername: string;
   invoicedate: string;
+  inviteid:string;
+  docnumber:string;
   invoiceid: string;
   totalvalue: string;
   sellerworkspaceid: string;
@@ -272,6 +276,7 @@ export interface RecentPaymentsReportResponse {
   paymentdate: string;
   paymentid: string;
   totalvalue: string;
+  paymentcode:string;
   sellerworkspaceid: string;
   status: string;
 }

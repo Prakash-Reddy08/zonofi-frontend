@@ -137,6 +137,22 @@ export interface CompanyTeamMember {
   role: string;
 }
 
+export enum OrderAction {
+  orderToBeApproved = 'Orders To Be Approved',
+  toBeInvoiced = 'To Be Invoiced',
+  sendPaymentRequest = 'Send Payment Request',
+  paymentReceived = 'Payment Received',
+}
+
+export enum Enquiry {
+  priceEnquiry = 'Price Enquiry',
+  invoiceEnquiry = 'Invoice Enquiry',
+  schemsEnquiry = 'Schemes Enquiry',
+  orderEnquiry = 'Order Enquiry',
+  ledgerEnquiry = 'Ledger Enquiry',
+  paymentEnquiry = 'Payment Enquiry',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -167,6 +183,7 @@ export interface ChannelDetails {
   type: string;
   isActive: boolean;
   hasLatestOrder?: boolean;
+  action?: string;
   hasLatestPayment?: boolean;
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;

@@ -196,12 +196,12 @@ export const priceListApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
-    updatePriceList: builder.mutation<{ response: string }, UpdatePriceListReq>({
+    updatePriceList: builder.mutation<any, UpdatePriceListReq>({
       query: (args) => ({
         url:`hub/commerce-v2/pricing/update/${args.sellerWorkspaceId}`,
         method:'PUT',
         body: args,
-        responseHandler: (response) => response.text(),
+        responseHandler: (response) => {return response.text()},
       }),
     }),
   }),

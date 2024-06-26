@@ -90,15 +90,14 @@ export const useGetUnreadMessageCount = (
 
   const fetchUnreadMessages = useCallback(async () => {
     const channels = Object.keys(channelMetaData);
-    if (channels.length > 0) {
-      const channelTimetokens = channels.map(
-        (channelId) => channelMetaData[channelId].lastMessageTimeToken
-      );
+    const chunkSize = 100;
+    let unreadMessagesAccumulator: Record<string, UnreadMessageCount> = {};
 
+    const fetchChunk = async (chunk: string[], chunkTimetokens: string[]) => {
       try {
         const response = await pubnub.messageCounts({
-          channels,
-          channelTimetokens,
+          channels: chunk,
+          channelTimetokens: chunkTimetokens,
         });
 
         const newUnreadMessages: Record<string, UnreadMessageCount> = {};
@@ -109,13 +108,30 @@ export const useGetUnreadMessageCount = (
           };
         });
 
-        setUnreadMessages((prevUnreadMessages) => ({
-          ...prevUnreadMessages,
+        unreadMessagesAccumulator = {
+          ...unreadMessagesAccumulator,
           ...newUnreadMessages,
-        }));
+        };
       } catch (error) {
         console.error('Error fetching unread message count:', error);
       }
+    };
+
+    const fetchAllChunks = async () => {
+      for (let i = 0; i < channels.length; i += chunkSize) {
+        const chunk = channels.slice(i, i + chunkSize);
+        const chunkTimetokens = chunk.map(
+          (channelId) => channelMetaData[channelId].lastMessageTimeToken
+        );
+        if (chunk.length > 0) {
+          await fetchChunk(chunk, chunkTimetokens);
+        }
+      }
+      setUnreadMessages(unreadMessagesAccumulator);
+    };
+
+    if (channels.length > 0) {
+      fetchAllChunks();
     }
   }, [channelMetaData, pubnub]);
 

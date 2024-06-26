@@ -122,6 +122,10 @@ import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
+import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
+import SearchNew from './svgs/search-new.svg';
+import NoSearchResults from './svgs/NoSearchResults.svg';
+
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -209,6 +213,7 @@ export const SHARED_SVGS = {
   ZonoDigitalBgLogo: ZonoDigitalBgLogo,
   DTERP: DTERP,
   SearchProperty: SearchProperty,
+  SearchNew: SearchNew,
   Bot: Bot,
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
@@ -292,4 +297,6 @@ export const SHARED_SVGS = {
   ZotokLogo,
   DiscountIcon,
   PlusIcon,
+  FilterNew,
+  NoSearchResults
 };

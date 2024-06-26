@@ -32,6 +32,27 @@
   margin-right: 10px;
 }
 
+.thread-left-panel-clear-filter-container {
+  height: 42px;
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.thread-left-panel-clear-filter-btn-container {
+  height: 24px;
+  width: 78px;
+  border-radius: 3px;
+  background-color: #32A7E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
 .thread-left-wapp-container {
   display: flex;
   margin: 8px;

@@ -78,18 +78,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
-    // {
-    //   name: Strings.MY_TEAM,
-    //   icon: <SVGS.TeamDarkBlue />,
-    //   onPress: () => {},
-    // },
-  ];
-  const bottomItem = [
-    // {
-    //   name: Strings.CONFIG_SETTINGS,
-    //   icon: <SVGS.SettingsGrey />,
-    //   onPress: () => {},
-    // },
     {
       name: Strings.NOTIFICATION_SETTINGS,
       icon: <SVGS.BellGrey />,
@@ -117,13 +105,25 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
+    // {
+    //   name: Strings.MY_TEAM,
+    //   icon: <SVGS.TeamDarkBlue />,
+    //   onPress: () => {},
+    // },
+  ];
+  const bottomItem = [
+    // {
+    //   name: Strings.CONFIG_SETTINGS,
+    //   icon: <SVGS.SettingsGrey />,
+    //   onPress: () => {},
+    // },
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
       onPress: () => {
         dispatch(logOut());
       },
-      color: '#DE350B',
+      color: colors['lightTheme'].danger,
     },
   ];
 

@@ -213,7 +213,7 @@ export function PriceListTable(props: PriceListStackProps) {
           >
             <IconWithText
               title={item.code}
-              iconProps={{
+              iconProps={ item.status !== 'Draft' ? {
                 text:
                   item.criteria === configName ? 'Applied' : 'Not Apllied',
                 textColor:
@@ -224,7 +224,7 @@ export function PriceListTable(props: PriceListStackProps) {
                 iconType: 'antdesign',
                 iconColor:
                   item.criteria === configName ? '#249F6C' : '#DA9100',
-              }}
+              }: {}}
             />
           </div>
         ),
