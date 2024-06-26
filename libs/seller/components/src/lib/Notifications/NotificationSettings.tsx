@@ -32,11 +32,13 @@ export const NotificationSettings: React.FC = () => {
   const returnText = isDistributor
     ? 'Keep your returns hassle-free with real-time updates, set up your notification preferences.'
     : 'Refine return notifications and establish customised preferences to cater brand-specific requirements';
+  const zoaiText = isDistributor ? '' : '';
 
   const APP_IDS = [
     NotificationType.SELECT_ALL_UPDATES,
     AppId.order,
     AppId.claim,
+    AppId.zoai,
   ];
   const getNotificationType = (item: NotificationType | AppId) => {
     switch (item) {
@@ -44,6 +46,8 @@ export const NotificationSettings: React.FC = () => {
         return NotificationType.ORDER_UPDATES;
       case AppId.claim:
         return NotificationType.RETURNS_UPDATES;
+      case AppId.zoai:
+        return NotificationType.ZOAI;
       default:
         return item;
     }
@@ -88,6 +92,7 @@ export const NotificationSettings: React.FC = () => {
               webSelected: y?.isWeb,
               smsSelected: y?.isSms,
               appSelected: y?.isNative,
+              whatsappSelected: y?.isWhatsappNotificationEnabled,
             };
           }
         });
@@ -142,6 +147,7 @@ export const NotificationSettings: React.FC = () => {
           isSms: false,
           isWeb: false,
           isNative: false,
+          isWhatsappNotificationEnabled: false,
         };
       } else {
         return {
@@ -151,6 +157,7 @@ export const NotificationSettings: React.FC = () => {
           isSms: x?.smsSelected,
           isWeb: x?.webSelected,
           isNative: x?.appSelected,
+          isWhatsappNotificationEnabled: x?.whatsappSelected,
         };
       }
     });
@@ -172,6 +179,8 @@ export const NotificationSettings: React.FC = () => {
         return returnText;
       case AppId.order:
         return orderText;
+      case AppId.zoai:
+        return zoaiText;
       default:
         return '';
     }
@@ -236,7 +245,7 @@ export const NotificationSettings: React.FC = () => {
               {sellerNotifications?.map((item: Notification_) => (
                 <NotificationItem
                   notificationList={sellerNotifications}
-                  notificationType={getNotificationType(item.appId)}
+                  notificationType={getNotificationType(item?.appId)}
                   notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
                     updateNotificationsList(
@@ -280,7 +289,7 @@ export const NotificationSettings: React.FC = () => {
               {buyerNotifications?.map((item: Notification_) => (
                 <NotificationItem
                   notificationList={buyerNotifications}
-                  notificationType={getNotificationType(item.appId)}
+                  notificationType={getNotificationType(item?.appId)}
                   notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
                     updateNotificationsList(
