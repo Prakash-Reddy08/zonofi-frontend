@@ -43,6 +43,7 @@ import {
   updateSearchKey,
   updateSearchActiveScreen,
   isOpenDrawerProps,
+  useDownloadProductListMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -84,6 +85,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [downloadListAPI, downloadListAPIResponse] =
+    useDownloadProductListMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
@@ -762,7 +765,32 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
-  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+  const downloadList = () => {
+    downloadListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+      },
+    });
+  };
+
+  const downloadProductBtn = () => {
+    return <button onClick={downloadList}>Download Products List</button>;
+  };
 
   const renderSearchCard = (
     item: any,
@@ -959,7 +987,7 @@ export const ProductsScreen: React.FC = () => {
                 isZonoDigital &&
                 userType !== 'distributor' &&
                 isUserPermittedToCreateProducts
-                  ? [createProductDropdown()]
+                  ? [downloadProductBtn(), createProductDropdown()]
                   : []
               }
             />

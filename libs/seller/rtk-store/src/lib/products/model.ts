@@ -780,3 +780,24 @@ export interface CategoryChildren {
   categoryCode: string;
   children: CategoryChildren[];
 }
+
+export interface DownloadProductListRequest {
+  workspaceId: string;
+  body: {
+    searchKey: string;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    includeCategoryCodesList: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    inventoryFilter: string;
+    stockFilter: string;
+    divisionIds: any[];
+    cfaIds: any[];
+    categoryCodes: any[];
+    statusFilter: string;
+    collectionIds: any[];
+  };
+}
