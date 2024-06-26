@@ -39,6 +39,7 @@ interface PoDetailsProductListItemProps {
   discountAmount?: string;
   isPercentDiscount?: boolean;
   onInfoModalOpenPress?: () => void;
+  lineDiscount?: any;
 }
 
 export const PoDetailsProductListItem: React.FC<
@@ -61,6 +62,7 @@ export const PoDetailsProductListItem: React.FC<
   discountAmount,
   isPercentDiscount,
   onInfoModalOpenPress,
+  lineDiscount,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -189,7 +191,7 @@ export const PoDetailsProductListItem: React.FC<
               {`Parsed: ${_.startCase(_.camelCase(uploadedProductName))}`}
             </Text>
           )}
-          {!isEmpty(schemeResponse?.data?.discountPercentage) && (
+          {!isEmpty(lineDiscount) && (
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
               <Text
                 style={[
@@ -199,30 +201,34 @@ export const PoDetailsProductListItem: React.FC<
                   },
                 ]}
               >
-                {`${!isPercentDiscount ? '₹' : ''}  
-                ${
-                  Number(schemeResponse?.data?.discountPercentage) /
+                {`${!isPercentDiscount ? '₹' : ''}${
+                  Number(lineDiscount?.discount) /
                   (!isPercentDiscount ? 100 : 1)
                 }${isPercentDiscount ? '%' : ''} ${Strings.OFFER_APPLY}`}
-                {isPercentDiscount && (
-                  <Text>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        {
-                          color: colors['lightTheme'].textSecondary,
-                        },
-                      ]}
-                    >
-                      {` ${Strings.WORTH} `}
-                    </Text>
-                    {getCalculatedAmount(discountAmount)}
-                  </Text>
-                )}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {` ${Strings.WORTH} `}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].checkGreen,
+                  },
+                ]}
+              >
+                {getCalculatedAmount(discountAmount)}
               </Text>
               {selectedOrder.modeOfOrder !== ImportSourceEnum.MANUAL && (
                 <>
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     style={[
                       globalStyles.pH4,
                       globalStyles.pV0,
@@ -244,7 +250,7 @@ export const PoDetailsProductListItem: React.FC<
                     >
                       {Strings.MODIFY}
                     </Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
 
                   <TouchableOpacity
                     style={[

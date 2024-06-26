@@ -12,6 +12,7 @@ interface PoProductsListProps {
   freshDeskTicketId?: number;
   onDeletePress: (val: POLines[]) => void;
   importSource: string;
+  onInfoModalOpenPress?: (val: any) => void;
 }
 
 export const PoProductsList: React.FC<PoProductsListProps> = ({
@@ -20,6 +21,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
   freshDeskTicketId,
   onDeletePress,
   importSource,
+  onInfoModalOpenPress,
 }) => {
   const { polines } = useGroupPoData<POLines>(data, importSource);
 
@@ -70,6 +72,13 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
               freshDeskTicketId={freshDeskTicketId}
               lineStatus={item?.status}
               isLastItem={isLastItem}
+              discountAmount={String(
+                ((item?.unitPrice * item?.quantity) / 100) *
+                  Number(item?.lineDiscount?.discount)
+              )}
+              isPercentDiscount={item?.lineDiscount?.discountType === 'percent'}
+              lineDiscount={item?.lineDiscount}
+              onInfoModalOpenPress={() => onInfoModalOpenPress(item)}
             />
           );
         }}

@@ -16,7 +16,6 @@ import {
   CartPoDetailsCheckoutButton,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
-  CheckoutButton,
   HeaderWithSub,
   PoFileTemplateStatus,
   PoProductsList,
@@ -25,20 +24,20 @@ import {
   Tag,
   Toast,
   colors,
-  formatDateTimeWithYearCheck,
   globalStyles,
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ActivityIndicator } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 
-export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
+export const PoDetails: React.FC<{
+  poId: string;
+  onInfoModalOpenPress?: (val: any) => void;
+}> = ({ poId, onInfoModalOpenPress }) => {
   const poFileId = poId;
 
   const allPoFiles = getActivePoOrderFiles(store.getState());
@@ -57,7 +56,6 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
-
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -120,6 +118,7 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
                   freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
                   onDeletePress={onDeletePress}
                   importSource={foundPoDetail?.importSource}
+                  onInfoModalOpenPress={onInfoModalOpenPress}
                 />
               </View>
             </View>

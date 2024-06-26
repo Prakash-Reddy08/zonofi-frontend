@@ -102,6 +102,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       onPressNavigation={onNavigationToPoDetails}
       importSource={ImportSourceEnum.UPLOAD}
       headerTransparentOnScroll={headerTransparentOnScroll}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -115,6 +118,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           : ImportSourceEnum.WHATSAPP
       }
       headerTransparentOnScroll={headerTransparentOnScroll}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 

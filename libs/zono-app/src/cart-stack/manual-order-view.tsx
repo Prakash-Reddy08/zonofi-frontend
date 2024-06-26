@@ -193,11 +193,12 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
               selectedOrder={selectedOrder}
               lineStatus={item?.status}
               discountAmount={String(
-                ((item?.price * item?.newQty) / 100) *
+                ((item?.unitPrice * item?.quantity) / 100) *
                   Number(item?.lineDiscount?.discount)
               )}
               isPercentDiscount={item?.lineDiscount?.discountType === 'percent'}
               onInfoModalOpenPress={() => onInfoModalOpenPress(item)}
+              lineDiscount={item?.lineDiscount}
             />
           );
         }}
