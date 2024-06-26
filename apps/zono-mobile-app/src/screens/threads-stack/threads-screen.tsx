@@ -35,12 +35,13 @@ import {
   useAppSelector,
   ChannelDetails,
   ChannelMetadata,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
-import { isEmpty, upperCase } from 'lodash';
+import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
 
 export const ThreadsScreen: React.FC<
@@ -107,6 +108,22 @@ export const ThreadsScreen: React.FC<
       }
       dispatch(upsertChannel(updatedChannelMetaData));
     }
+    const avaiableActions = uniq(
+      Object.values(channelMetadata)
+        .filter((x) => !isUndefined(x.action))
+        .map((x) => x.action)
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.threadActionsTags,
+        inputItems: avaiableActions.map((x) => ({
+          id: camelCase(x),
+          value: x,
+          selected: false,
+          eitherOr: true,
+        })),
+      })
+    );
   }, [channelMetadata]);
 
   useEffect(() => {
@@ -136,9 +153,9 @@ export const ThreadsScreen: React.FC<
         appliedFilters?.booleanInputItem?.[
           BooleanInputItemOptions.UnreadMessages
         ];
-      const transactionTagFilter = appliedFilters?.listInputItem?.[
-        ListInputItemOptions.threadTransactionTags
-      ].find((f) => f?.selected)?.id;
+      const threadTagFilters = appliedFilters?.listInputItem?.[
+        ListInputItemOptions.threadActionsTags
+      ].find((f) => f?.selected)?.value;
 
       const principals =
         getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
@@ -154,15 +171,7 @@ export const ThreadsScreen: React.FC<
       );
 
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
-      const tag =
-      
-        transactionTagFilter === 'order'
-          ? thread.hasLatestOrder
-          : transactionTagFilter === 'payment'
-          ? thread.hasLatestPayment
-          : transactionTagFilter === 'priceEnquiry'
-          ? thread.hasPriceListEnquiry
-          : true;
+      const tag = threadTagFilters ? threadTagFilters === thread.action : true;
       const principal = isEmpty(principals)
         ? true
         : principals.includes(thread?.sellerWorkspaceId);
@@ -191,6 +200,7 @@ export const ThreadsScreen: React.FC<
           hasLatestOrder: thread.hasLatestOrder,
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
         }))
         .filter(filterThreads)
         .sort(
@@ -217,7 +227,6 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
-  const stickyHeaderIndices = [0, customerThreads.length + 1];
   const distributorThreadListData = useMemo(
     () => [
       ...(customerThreads.length
@@ -365,7 +374,6 @@ export const ThreadsScreen: React.FC<
                 headerText="No Thread Found!"
               />
             }
-            // stickyHeaderIndices={stickyHeaderIndices}
           />
         </>
       )}
