@@ -35,6 +35,8 @@ import {
   useAppSelector,
   ChannelDetails,
   ChannelMetadata,
+  useGetLoggedInUserType,
+  useFilterCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
@@ -60,6 +62,7 @@ export const ThreadsScreen: React.FC<
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const loggedInUser = useGetLoggedInUserType();
 
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const principalWorkspaceIds =
@@ -143,7 +146,9 @@ export const ThreadsScreen: React.FC<
       const principals =
         getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
         [];
-
+      const selectedTeamMemberId = appliedFilters?.listInputItem?.[
+        ListInputItemOptions.teamMember
+      ].find((f) => f?.selected)?.id;
       const selectedCustomers = appliedFilters?.searchListInputItem?.[
         ListInputItemOptions.customers
       ]?.listInputItem?.filter((x) => x?.selected);
@@ -152,7 +157,7 @@ export const ThreadsScreen: React.FC<
       const customersNames = selectedCustomers?.map((x) =>
         x?.value?.toLowerCase()
       );
-
+console.log('selectedTeamMember -> ', selectedTeamMemberId);
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
       const tag =
         transactionTagFilter === 'order'
@@ -162,6 +167,9 @@ export const ThreadsScreen: React.FC<
           : transactionTagFilter === 'priceEnquiry'
           ? thread.hasPriceListEnquiry
           : true;
+      const teamMember = isEmpty(selectedTeamMemberId)
+        ? true
+        : selectedTeamMemberId === thread.customerId;
       const principal = isEmpty(principals)
         ? true
         : principals.includes(thread?.sellerWorkspaceId);
@@ -176,7 +184,7 @@ export const ThreadsScreen: React.FC<
             ?.split(',')
             .map((x) => x.trim().toLowerCase())
             .some((name) => customersNames?.some((x) => name === x));
-      return tag && unread && principal && customer;
+      return tag && unread && principal && customer && teamMember;
     },
     [appliedFilters]
   );
@@ -290,7 +298,7 @@ export const ThreadsScreen: React.FC<
         onFilterClick={showFilter}
       />
 
-      {isSalesRoleEnabled && (
+      {loggedInUser !== 'distributor' && (
         <>
           <TabView
             selectedTab={selectedTab}
@@ -324,7 +332,7 @@ export const ThreadsScreen: React.FC<
           </PagerView>
         </>
       )}
-      {!isSalesRoleEnabled && (
+      {loggedInUser === 'distributor' && (
         <>
           <SectionList
             estimatedItemSize={90}

@@ -7,11 +7,13 @@ import {
   EntityType,
   InputItem,
   ListInputItemOptions,
+  addListInputItems,
   addSearchListInputItems,
   dispatch,
   getWorkspaceId,
   store,
   updateSearchListInputItem,
+  useFilterCustomerThreadMutation,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { RNSmartFilter } from '../smart-filter';
@@ -30,6 +32,8 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<BottomSheetModal>(null);
 
     const [fetchCustomers] = useLazyGetCustomerListSearchQuery();
+    const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
+      useFilterCustomerThreadMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     const getCustomerFilterData = async (searchKey?: string) => {
@@ -51,6 +55,27 @@ export const ThreadsModalGroup = forwardRef(
       return customerFilters;
     };
 
+    React.useEffect(() => {
+      if (
+        filteredCustomerThreadResponse?.data &&
+        filteredCustomerThreadResponse?.isSuccess
+      ) {
+        const teamMemberList = filteredCustomerThreadResponse?.data?.map(
+          (x) => ({
+            id: x.id,
+            value: x.channelName,
+            selected: false,
+          })
+        );
+        console.log('teamMemberList => ', teamMemberList);
+        dispatch(
+          addListInputItems({
+            key: ListInputItemOptions.teamMember,
+            inputItems: teamMemberList,
+          })
+        );
+      }
+    }, [filteredCustomerThreadResponse]);
     useEffect(() => {
       getCustomerFilterData().then((customers) => {
         dispatch(
@@ -59,6 +84,13 @@ export const ThreadsModalGroup = forwardRef(
             value: { searchTerm: '', listInputItem: customers },
           })
         );
+      });
+
+      fetchFilteredCustomerThread({
+        inviteId: userData?.inviteId ?? '',
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+        channelType: 'C',
+        teamMemberIds: selectedIds,
       });
     }, []);
 
@@ -89,7 +121,10 @@ export const ThreadsModalGroup = forwardRef(
     }));
 
     const listInputItemOptions = isSales
-      ? [ListInputItemOptions.threadTransactionTags]
+      ? [
+          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.teamMember,
+        ]
       : [
           ListInputItemOptions.threadTransactionTags,
           ListInputItemOptions.principal,
