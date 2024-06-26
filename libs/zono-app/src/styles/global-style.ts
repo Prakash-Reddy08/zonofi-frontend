@@ -821,6 +821,9 @@ export const globalStyles = StyleSheet.create({
   gap16: {
     gap: 16,
   },
+  gap20: {
+    gap: 20,
+  },
   gap24: {
     gap: 24,
   },
