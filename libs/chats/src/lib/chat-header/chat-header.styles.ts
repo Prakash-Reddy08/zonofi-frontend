@@ -1,4 +1,7 @@
-import { StyleSheet } from 'react-native';
+import { theme } from '@zonofi/common';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const ACTUAL_WIDTH = Dimensions.get('screen').width;
 
 export const chatHeaderStyles = StyleSheet.create({
   container: {
@@ -10,4 +13,5 @@ export const chatHeaderStyles = StyleSheet.create({
   leftSection: {
     gap: 12,
   },
+  title: { color: theme.text.primary, maxWidth: ACTUAL_WIDTH * 0.5 },
 });

@@ -8,11 +8,11 @@ import { theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 import { Tooltip } from '@mui/material';
 import { ChatSVGS } from '../assets';
-import { useGetChatHeaderData } from '../hooks';
+import { useGetCurrentChannelData } from '../hooks';
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({ onOpenDetails }) => {
   const { channelId, channelName, description, isActive, isApp, isMyIssue } =
-    useGetChatHeaderData();
+    useGetCurrentChannelData();
 
   return (
     <div className="pn-header chat-flexRowAlCenterJcSpaceBetn">

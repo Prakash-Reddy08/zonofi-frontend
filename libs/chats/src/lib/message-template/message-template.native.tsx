@@ -5,7 +5,6 @@ import {
   TemplateComponentsProps,
   renderComponent,
   replacePlaceholders,
-  useGetMessageTemplateData,
 } from './message-template-common';
 import { Image, View, Text, TouchableOpacity } from 'react-native';
 import { messageTemplateStyles } from './message-template.styles';
@@ -14,6 +13,7 @@ import { Avatar } from '../avatar';
 import { ChatSVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { MessageEnvelope } from '../schema';
+import { useGetMessageData } from '../hooks';
 
 export const MessageTemplate: React.FC = () => {
   const envelope = sampleData as unknown as MessageEnvelope;
@@ -29,7 +29,7 @@ export const MessageTemplate: React.FC = () => {
     delivered,
     msgTime,
     buttons,
-  } = useGetMessageTemplateData(envelope);
+  } = useGetMessageData(envelope);
 
   return (
     <View style={[chatStyles.flexRowAlEnd]}>

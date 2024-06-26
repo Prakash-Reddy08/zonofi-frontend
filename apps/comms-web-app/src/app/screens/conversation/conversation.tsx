@@ -5,6 +5,7 @@ import {
   MessageInput,
   MessageList,
   ThreadFooter,
+  ChatHeader,
 } from '@zonofi/communication-chats-stack';
 import _ from 'lodash';
 import {
@@ -12,7 +13,6 @@ import {
   useAppSelector,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { ChatHeader } from '@zonofi/chats';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -46,7 +46,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   return (
     <Chat>
       {!_.isEmpty(currentChannelId) && (
-        <ChatHeader onOpenDetails={() => setDetailsDrawer(true)} />
+        <ChatHeader openDetailsDrawer={() => setDetailsDrawer(true)} />
       )}
       <MessageList addCustomerModal={addCustomerModal} />
       <MessageInput hidden={!canType} />

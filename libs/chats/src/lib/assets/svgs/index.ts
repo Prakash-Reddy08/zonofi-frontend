@@ -7,6 +7,8 @@ import { ReactComponent as InfoIconWeb } from './info.svg';
 import InfoIconNative from './info.svg';
 import { ReactComponent as EyeWeb } from './eye.svg';
 import EyeNative from './eye.svg';
+import { ReactComponent as CloseWeb } from './close.svg';
+import CloseNative from './eye.svg';
 
 export const ChatSVGS = {
   WhatsappIcon,
@@ -14,4 +16,5 @@ export const ChatSVGS = {
   BackIcon,
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   Eye: isWeb() ? EyeWeb : EyeNative,
+  Close: isWeb() ? CloseWeb : CloseNative,
 };

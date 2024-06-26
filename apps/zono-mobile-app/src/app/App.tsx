@@ -24,7 +24,6 @@ import SpInAppUpdates, {
 } from 'sp-react-native-in-app-updates';
 // import Config from 'react-native-ultimate-config';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { MessageTemplate } from '@zonofi/chats';
 
 const theme = {
   ...DefaultTheme,
@@ -195,10 +194,7 @@ const App = () => {
             androidStatusBarVisible={Platform.OS === 'android'}
           >
             <ThemeProvider theme={theme}>
-              {/* <RootNavigator /> */}
-              <View style={{ margin: 20 }}>
-                <MessageTemplate />
-              </View>
+              <RootNavigator />
             </ThemeProvider>
           </CopilotProvider>
         </SafeAreaProvider>

@@ -13,14 +13,13 @@ import { chatHeaderStyles } from './chat-header.styles';
 import { ChatHeaderProps } from './chat-header-common';
 import { theme, titleTruncate } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
-import { useGetChatHeaderData } from '../hooks';
+import { useGetCurrentChannelData } from '../hooks';
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onGoBack,
   onOpenDetails,
 }) => {
-  const ACTUAL_WIDTH = Dimensions.get('screen').width;
-  const { channelName, description } = useGetChatHeaderData();
+  const { channelName, description } = useGetCurrentChannelData();
 
   return (
     <ImageBackground source={ChatPNGS.BlurryBackground} resizeMode="stretch">
@@ -38,12 +37,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <ChatSVGS.BackIcon />
           </TouchableOpacity>
           <View>
-            <Text
-              style={[
-                chatStyles.fontSemiBold20,
-                { color: theme.text.primary, maxWidth: ACTUAL_WIDTH * 0.5 },
-              ]}
-            >
+            <Text style={[chatStyles.fontSemiBold20, chatHeaderStyles.title]}>
               {titleTruncate(startCase(camelCase(channelName)), 30)}
             </Text>
             {description && (

@@ -6,13 +6,14 @@ import {
   ChannelTypeEnum,
   store,
 } from '@zonofi/seller-rtk-store';
-import { isNull } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
+import { useMemo } from 'react';
 
-export const useGetChatHeaderData = () => {
+export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const uuid = getUserData(store.getState()).id;
   const {
-    id: channelId,
+    id: channelId = '',
     channelName,
     companyTeamMembers = [],
     customers = [],
@@ -21,7 +22,7 @@ export const useGetChatHeaderData = () => {
     type,
     ownerId,
     isActive,
-  } = channel;
+  } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
     ?.filter((x) => x?.inviteType !== 'teamowner');
@@ -46,5 +47,27 @@ export const useGetChatHeaderData = () => {
   const description = isWeb() ? descWeb : descNative;
   const isApp = type === ChannelTypeEnum.APP;
   const isMyIssue = type === ChannelTypeEnum.ISSUETHREAD && uuid === ownerId;
-  return { channelId, channelName, description, isApp, isMyIssue, isActive };
+
+  const isClosedThread = type === ChannelTypeEnum.ISSUETHREAD && !isActive;
+
+  const hideInput = useMemo(
+    () =>
+      isEmpty(channelId) ||
+      isClosedThread ||
+      ([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [type]
+  );
+
+  return {
+    channelId,
+    channelName,
+    description,
+    isApp,
+    isMyIssue,
+    isActive,
+    isClosedThread,
+    hideInput,
+  };
 };

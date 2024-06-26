@@ -10,7 +10,7 @@ export const avatarSizes: AvatarSizeDimensions = {
   mini: 20,
   small: 36,
   medium: 43,
-  large: 68,
+  large: 80,
 };
 
 export const fontSizeRatios: AvatarSizeDimensions = {
