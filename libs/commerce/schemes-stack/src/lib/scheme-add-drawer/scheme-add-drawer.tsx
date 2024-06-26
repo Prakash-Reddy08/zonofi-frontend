@@ -21,6 +21,26 @@ import { SchemeAddDrawerProducts } from './views/products';
 import { SchemeAddDrawerConfigs } from './views/configs';
 import { ActiveView, SchemeDetails, Slab } from './model';
 
+const initialSchemeState: SchemeDetails = {
+  name: '',
+  code: '',
+  type: '',
+  product: null,
+  cfas: [],
+  startDate: '',
+  endDate: '',
+  slabs: [
+    {
+      minOrderQty: '',
+      maxOrderQty: '',
+      freeQty: '',
+      discount: '',
+    },
+  ],
+  customerCodes: [],
+  stateCodes: [],
+};
+
 export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: isOpenDrawerProps) => any;
@@ -43,23 +63,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
   const [activeView, setActiveView] = useState<ActiveView>('details');
   const [isHovered, setIsHovered] = useState(false);
-  const [schemeDetails, setSchemeDetails] = useState<SchemeDetails>({
-    name: '',
-    code: '',
-    type: '',
-    product: null,
-    cfas: [],
-    startDate: '',
-    endDate: '',
-    slabs: [
-      {
-        minOrderQty: '',
-        maxOrderQty: '',
-        freeQty: '',
-        discount: '',
-      },
-    ],
-  });
+  const [schemeDetails, setSchemeDetails] =
+    useState<SchemeDetails>(initialSchemeState);
 
   const isLoading = useMemo(() => {
     return (
@@ -73,6 +78,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onCloseDrawer = () => {
+    setSchemeDetails(initialSchemeState);
+    setActiveView('details');
+    setViewBlocks(['name']);
     setIsOpenDrawer({
       open: false,
       type: 'new',
@@ -100,9 +108,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       });
       cfaDivisionCodes?.push(...temp);
     });
-    if (schemeDetails?.cfas?.length === 0) {
-      cfaDivisionCodes?.push('All');
-    }
 
     console.log('cfaDivisionCodes: ', cfaDivisionCodes);
 
@@ -115,8 +120,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: ['All'],
-        stateCodes: ['All'],
+        customerCodes: schemeDetails?.customerCodes,
+        stateCodes: schemeDetails?.stateCodes,
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
             qtyXFrom: slab?.minOrderQty,
@@ -137,8 +142,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: ['All'],
-        stateCodes: ['All'],
+        customerCodes: schemeDetails?.customerCodes,
+        stateCodes: schemeDetails?.stateCodes,
         skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
