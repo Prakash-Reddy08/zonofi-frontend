@@ -51,7 +51,7 @@ export const ThreadsListLeftContainer: React.FC<{
 }> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
 
 
   const isUUID = (str: string) => {
@@ -106,7 +106,7 @@ export const ThreadsListLeftContainer: React.FC<{
         selectedIds={selectedIds}
       />
       <ThreadsTabNavigator />
-      {selectedIds?.length > 0  && (
+      {selectedIds?.length > 0  && (isTagsApplied || isTeamMemberApplied) && (
         <ThreadSidePanelClearFilter
           numOfFilters={appliedFiltersCount}
           clearFilters={() => {

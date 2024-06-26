@@ -18,6 +18,7 @@ import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
 import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
@@ -205,7 +206,9 @@ export const AddOrderDiscountModal = React.forwardRef(
           <View style={globalStyles.gap4}>
             {estimate
               .filter((_) =>
-                orderDiscountType === OrderDiscountLevel.ORDER ? _.level !== 'item' : true
+                orderDiscountType === OrderDiscountLevel.ORDER
+                  ? _.level !== 'item'
+                  : true
               )
               .map((item) => (
                 <>
@@ -241,12 +244,14 @@ export const AddOrderDiscountModal = React.forwardRef(
         </View>
       );
     };
+    const insets = useSafeAreaInsets();
     return (
       <BottomSheetModalWrapper
         ref={ref}
         hasBlur={false}
         snapPoints={snapPoints}
         containerStyle={globalStyles.blurBackgroundStyle}
+        topInset={insets.top}
       >
         <View
           style={[
@@ -302,7 +307,9 @@ export const AddOrderDiscountModal = React.forwardRef(
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {Strings.DISCOUNT_INFO_LABEL}
+                  {discountType === DiscountType.PERCENT
+                    ? Strings.DISCOUNT_INFO_LABEL_PERCENT
+                    : Strings.DISCOUNT_INFO_LABEL_VALUE}
                 </Text>
                 <View
                   style={[
