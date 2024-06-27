@@ -1,0 +1,42 @@
+.product-list {
+  &-paddingRow {
+    padding: 6px 12px 8px;
+    &:hover {
+      background-color: #4481B41F;
+    }
+  }
+
+  &-ptsWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 0;
+  }
+
+  &-strikedText {
+    font-size: 12px;
+    text-decoration-line: line-through;
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  &-notStrikedText {
+    font-size: 12px;
+    margin-left: 3px;
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  &-popupContainer {
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.29);
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #C9CCD6;
+    border-radius: 4px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    min-width: 100px;
+  }
+}
