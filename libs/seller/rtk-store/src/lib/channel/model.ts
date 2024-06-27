@@ -142,6 +142,7 @@ export enum OrderAction {
   toBeInvoiced = 'To Be Invoiced',
   sendPaymentRequest = 'Send Payment Request',
   paymentReceived = 'Payment Received',
+  submittedbycustomer = 'submittedbycustomer',
 }
 
 export enum Enquiry {

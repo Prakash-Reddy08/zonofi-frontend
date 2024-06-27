@@ -37,6 +37,7 @@ import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
 export const orderTags = [
+  OrderAction.submittedbycustomer,
   OrderAction.orderToBeApproved,
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
@@ -70,8 +71,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     React.useState(false);
   const tabs = ['Tags', 'Team Members'];
 
-
-
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
@@ -92,7 +91,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     });
     const tagsData = orderTags.map((x) => ({
       id: x,
-      text: x,
+      text: x === OrderAction.submittedbycustomer ? 'Draft' : x,
     }));
     setTagsList(tagsData);
   }, []);
