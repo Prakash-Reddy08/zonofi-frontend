@@ -786,7 +786,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       customModalTypeStyles={{
         height: '100%',
         top: 0,
-        left: '64%',
+        left: 'auto',
       }}
       customModalStyle={{
         minWidth: 500,
