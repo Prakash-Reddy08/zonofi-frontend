@@ -14,7 +14,7 @@ export const principalOrderDetailsDefaultConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
@@ -93,11 +93,11 @@ export const principalOrderDetailsDefaultConfig: Record<
     isAdditional: true,
     isVisible: false,
   },
-  scheme: {
-    name: 'Scheme',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // scheme: {
+  //   name: 'Scheme',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   division: {
     name: 'Division',
     isAdditional: true,

@@ -6,7 +6,7 @@ export const cfaOrderDetailsUploadConfig: Record<
 > = {
   sequence: {
     name: 'Sequence',
-    sortField: 'sequence', 
+    sortField: 'sequence',
     alignment: 'flex-end',
     field: 'checkboxNavigate',
     isCheckboxField: true,
@@ -17,11 +17,11 @@ export const cfaOrderDetailsUploadConfig: Record<
   },
   dtProductTitle: {
     name: 'DT Product Title',
-    isComponent: true
+    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   orderedQty: {
@@ -108,11 +108,11 @@ export const cfaOrderDetailsUploadConfig: Record<
     isAdditional: true,
     isVisible: false,
   },
-  scheme: {
-    name: 'Scheme',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // scheme: {
+  //   name: 'Scheme',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   division: {
     name: 'Division',
     isAdditional: true,
