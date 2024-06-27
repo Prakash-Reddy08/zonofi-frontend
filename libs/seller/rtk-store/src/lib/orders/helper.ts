@@ -3,6 +3,7 @@ import {
   ComOrderData,
   ComOrderDataLine,
   CreateOrderResponse,
+  POLines,
   PoOrderDetailsResponse,
 } from './model';
 import { OrderStatusEnum } from '../helpers';
@@ -193,4 +194,56 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
   };
 };
 
-export { extractDataFromOrder, extractDataFromPO };
+const extractOrderLineFromPO = (data: POLines): ComOrderDataLine => {
+  const {
+    productVariant,
+    MOQ,
+    unitPrice,
+    quantity,
+    linePriceWithTax,
+    orderId,
+    orderLineId,
+    poFileLineId,
+    distributorProductName,
+    uploadedQty,
+    discountedUnitPrice,
+    discountedLinePriceWithTax,
+    promotionIds,
+    packSize,
+    promotionNames,
+    lineDiscount,
+    lineTax,
+    linePrice,
+  } = data;
+
+  return {
+    sequence: data?.sequence || '',
+    skuCode: productVariant?.sku || '-',
+    title: productVariant?.translations?.[0]?.name || '',
+    moq: MOQ || productVariant?.MOQ || 1,
+    price: Number(unitPrice),
+    newPrice: Number(discountedUnitPrice),
+    quantity: Number(quantity),
+    total: Number(linePriceWithTax),
+    orderId,
+    orderLineId,
+    poFileLineId,
+    promotionNames: promotionNames || [],
+    newQty: Number(quantity),
+    productVariantId: Number(productVariant?.productVariantId),
+    deleted: false,
+    isEdited: false,
+    uploadedProductName: distributorProductName,
+    uploadedQty,
+    discountedPrice: Number(discountedUnitPrice),
+    discountedTotal: Number(discountedLinePriceWithTax),
+    promotionIds: promotionIds || [],
+    packSize,
+    uploadedQuantity: uploadedQty,
+    lineDiscount,
+    lineTax,
+    linePrice,
+  };
+};
+
+export { extractDataFromOrder, extractDataFromPO, extractOrderLineFromPO };
