@@ -48,6 +48,7 @@ import {
   updateSelectedChipCategory,
   updateSubCategoriesChipList,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
@@ -63,7 +64,11 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isSales = loggedInUserType === 'sales';
+  
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -228,6 +233,7 @@ export const HomeScreen: React.FC<
     </View>
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
+
   return (
     <View
       style={[
@@ -241,7 +247,7 @@ export const HomeScreen: React.FC<
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={
-          isSalesRoleEnabled
+          isSalesOrPricipal
             ? selectedAssignedCustomer?.physicalAddress?.address1
             : SubHeader
         }
@@ -250,7 +256,7 @@ export const HomeScreen: React.FC<
         }}
         onCartClick={navigateToCart}
         onWhatsAppClick={
-          isSalesRoleEnabled
+          isSalesOrPricipal
             ? false
             : () =>
                 Linking.openURL(
@@ -267,7 +273,7 @@ export const HomeScreen: React.FC<
             }
           }}
         >
-          {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
+          {isSales && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />

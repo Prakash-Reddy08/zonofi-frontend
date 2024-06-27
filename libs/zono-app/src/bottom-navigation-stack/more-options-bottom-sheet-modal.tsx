@@ -6,6 +6,7 @@ import {
   getBottomTabBarHeight,
   getUserData,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -46,7 +47,10 @@ export const MoreOptionBottomSheetModal = forwardRef(
     }, [backdrop]);
 
     const userData = useAppSelector(getUserData);
-    const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+    // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+    const loggedInUserType = useGetLoggedInUserType();
+    const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
     const moreOptions = [
       {
         key: ['sales'],
@@ -96,7 +100,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
     ];
 
     const filteredMoreOptions = moreOptions.filter((item) =>
-      isSalesRoleEnabled
+      isSalesOrPricipal
         ? item.key.includes('sales')
         : item.key.includes('distributor')
     );

@@ -10,8 +10,8 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
-  useGetInvoicesMutation,
   useListOrdersMutation,
+  useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
@@ -47,9 +47,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   const latestReturn = useAppSelector(getLatestReturn);
 
   const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
-  const [fetchLatestReturn, fetchLatestReturnResponse] =
-    useGetReturnsMutation();
-  const [fetchInvoice, invoiceResponse] = useGetInvoicesMutation();
+  const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
 
   const [downloadType, setDownloadType] = useState<
     'order' | 'return' | 'invoice'

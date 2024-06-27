@@ -28,13 +28,13 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   getUnreadMesssageCount,
-  getUserData,
   getWorkspace,
   store,
   upsertChannel,
   useAppSelector,
   ChannelDetails,
   ChannelMetadata,
+  useGetLoggedInUserType,
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
@@ -58,20 +58,22 @@ export const ThreadsScreen: React.FC<
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
-  const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+
   const firmNameWithLabel = React.useMemo(() => {
     const firmName = getFormattedName(workspace?.spaceName || '');
-    return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
-  }, [isSalesRoleEnabled, workspace]);
+    return isSalesOrPricipal ? `Sales Rep · ${firmName}` : firmName;
+  }, [isSalesOrPricipal, workspace]);
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
+    isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -90,7 +92,7 @@ export const ThreadsScreen: React.FC<
   };
 
   useEffect(() => {
-    if (isSalesRoleEnabled) {
+    if (isSalesOrPricipal) {
       dispatch(upsertChannel(channelMetadata));
     } else {
       const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
@@ -127,7 +129,7 @@ export const ThreadsScreen: React.FC<
   }, [channelMetadata]);
 
   useEffect(() => {
-    if (!isSalesRoleEnabled) {
+    if (!isSalesOrPricipal) {
       const principals = workspace.principal;
       allThreads
         .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
@@ -300,7 +302,7 @@ export const ThreadsScreen: React.FC<
         onFilterClick={showFilter}
       />
 
-      {isSalesRoleEnabled && (
+      {isSalesOrPricipal && (
         <>
           <TabView
             selectedTab={selectedTab}
@@ -334,7 +336,7 @@ export const ThreadsScreen: React.FC<
           </PagerView>
         </>
       )}
-      {!isSalesRoleEnabled && (
+      {!isSalesOrPricipal && (
         <>
           <SectionList
             estimatedItemSize={90}
@@ -379,7 +381,7 @@ export const ThreadsScreen: React.FC<
       )}
       <ThreadsModalGroup
         ref={ref}
-        isSales={isSalesRoleEnabled}
+        isSales={isSalesOrPricipal}
         navigation={navigation}
       />
     </View>
