@@ -215,7 +215,7 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
           : '',
         amountCleared: item?.amountCleared ? item?.amountCleared : '',
         dueDate: item?.dueDate ?? '',
-        rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+        erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
         actions: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
             {/* <TouchableOpacity

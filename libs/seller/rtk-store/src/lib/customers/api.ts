@@ -497,6 +497,7 @@ export const customersApi = Api.injectEndpoints({
           body: params,
         };
       },
+      invalidatesTags: ['teamMemberList'],
     }),
     deleteTeamMemberOrCustomer: builder.mutation<
       any,
@@ -509,6 +510,7 @@ export const customersApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['teamMemberList'],
     }),
   }),
 });
