@@ -3,6 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
 import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
+import { ImportSourceEnum } from '../types';
 
 interface ProductInfoProps {
   name: string;
@@ -12,7 +13,10 @@ interface ProductInfoProps {
   isPercentDiscount?: boolean;
   showAddDiscount: boolean;
   onRemove?: () => void;
+  selectedOrder?: any;
   showLoader?: boolean;
+  isMapped: boolean;
+  loggedInUserType?: string;
 }
 
 export const ProductInfo: React.FC<ProductInfoProps> = ({
@@ -23,10 +27,11 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
   isPercentDiscount,
   showAddDiscount,
   onRemove,
+  selectedOrder,
   showLoader,
+  isMapped,
+  loggedInUserType,
 }) => {
-  const isMapped = isEmpty(_.startCase(_.camelCase(name)));
-
   return (
     <View>
       <Text
@@ -89,7 +94,9 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             {getCalculatedAmount(discountAmount)}
           </Text>
 
-          {!showAddDiscount &&
+          {loggedInUserType?.toLowerCase() !== 'distributor' &&
+            selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL &&
+            !showAddDiscount &&
             (showLoader ? (
               <ActivityIndicator
                 color={colors['lightTheme'].red70Opacity}

@@ -16,6 +16,8 @@ interface OrderSummaryProps {
   onInfoModalOpenPress?: () => void;
   onOpenDiscountModal: () => void;
   showAddDiscount?: boolean;
+  isMapped: boolean;
+  loggedInUserType?: string;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -28,8 +30,9 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   onInfoModalOpenPress,
   onOpenDiscountModal,
   showAddDiscount,
+  isMapped,
+  loggedInUserType,
 }) => {
-  const isMapped = false;
 
   return (
     <>
@@ -153,25 +156,27 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           )}
         </View>
       </View>
-      {showAddDiscount && (
-        <View style={globalStyles.alignSelfFlexEnd}>
-          <TouchableOpacity activeOpacity={0.7} onPress={onOpenDiscountModal}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mT14,
-                globalStyles.mR6,
-                globalStyles.textUnderline,
-                {
-                  color: colors['lightTheme'].brandiesBlue,
-                },
-              ]}
-            >
-              {Strings.ADD_DISCOUNT}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      {loggedInUserType?.toLowerCase() !== 'distributor' &&
+        selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL &&
+        showAddDiscount && (
+          <View style={globalStyles.alignSelfFlexEnd}>
+            <TouchableOpacity activeOpacity={0.7} onPress={onOpenDiscountModal}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.mT14,
+                  globalStyles.mR6,
+                  globalStyles.textUnderline,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                  },
+                ]}
+              >
+                {Strings.ADD_DISCOUNT}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
     </>
   );
 };

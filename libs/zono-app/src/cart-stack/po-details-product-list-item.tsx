@@ -14,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ImportSourceEnum, OrderDiscountLevel } from '../types';
-import { DiscountBadge } from './po-discount-badge';
 import { DeleteButton } from './po-cross-icon';
 import { ProductInfo } from './po-product-info';
 import { OrderSummary } from './po-order-summary';
@@ -79,7 +78,11 @@ export const PoDetailsProductListItem: React.FC<
   const width = Dimensions.get('window').width;
   const [deleteLine] = useDeleteFromActiveOrderMutation();
   const [loading, setLoading] = useState(false);
+  const isMapped = isEmpty(_.startCase(_.camelCase(name)));
   const loggedInUserType = useGetLoggedInUserType();
+  const orderDiscountModalRef = useRef<BottomSheetModal>(null);
+  const [selectedLine, setSelectedLine] = useState<ComOrderDataLine>();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   useEffect(() => {
     if (promotionId && !_.isNil(promotionId)) {
@@ -109,9 +112,6 @@ export const PoDetailsProductListItem: React.FC<
       setLoading(false);
     });
   }, [deleteLine, selectedPrincipal]);
-  const orderDiscountModalRef = useRef<BottomSheetModal>(null);
-  const [selectedLine, setSelectedLine] = useState<ComOrderDataLine>();
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const onOpenDiscountModal = () => {
     let selectedLineData = extractOrderLineFromPO(item);
@@ -150,7 +150,8 @@ export const PoDetailsProductListItem: React.FC<
         {/* Component 1 */}
         <View
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
+            promotionNames?.length > 0 &&
+              globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.height20,
           ]}
         >
@@ -167,7 +168,9 @@ export const PoDetailsProductListItem: React.FC<
               textColor={colors['lightTheme'].lightPurple}
             />
           ))}
-          <DeleteButton loading={loading} onDeleteRequest={deleteRequest} />
+          <View style={[globalStyles.alignSelfFlexEnd]}>
+            <DeleteButton loading={loading} onDeleteRequest={deleteRequest} />
+          </View>
         </View>
 
         {/* Component 2 */}
@@ -179,7 +182,10 @@ export const PoDetailsProductListItem: React.FC<
           isPercentDiscount={isPercentDiscount}
           showAddDiscount={isEmpty(lineDiscount)}
           onRemove={onRemove}
+          selectedOrder={selectedOrder}
           showLoader={editOrderResponse.isLoading}
+          isMapped={isMapped}
+          loggedInUserType={loggedInUserType}
         />
 
         {/* Component 3 */}
@@ -193,11 +199,9 @@ export const PoDetailsProductListItem: React.FC<
           onInfoModalOpenPress={onInfoModalOpenPress}
           onOpenDiscountModal={onOpenDiscountModal}
           showAddDiscount={isEmpty(lineDiscount)}
+          isMapped={isMapped}
+          loggedInUserType={loggedInUserType}
         />
-
-        {/* {loggedInUserType?.toLowerCase() !== 'distributor' &&
-          selectedOrder?.importSource !== ImportSourceEnum.MANUAL && (
-          )} */}
 
         <AddOrderDiscountModal
           ref={orderDiscountModalRef}
