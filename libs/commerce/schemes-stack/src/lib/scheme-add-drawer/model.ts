@@ -10,6 +10,7 @@ export interface Slab {
 }
 
 export interface SchemeDetails {
+  id?: number;
   name: string;
   code: string;
   type: 'freeProduct' | 'discount' | '';

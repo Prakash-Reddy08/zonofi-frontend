@@ -6,6 +6,7 @@ import {
   Location,
   Product,
   Scheme,
+  SchemeTypes,
   dispatch,
   getWorkspaceId,
   isOpenDrawerProps,
@@ -258,6 +259,55 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       );
     }
   }, [createSchemeDiscountResponse]);
+
+  useEffect(() => {
+    if (schemeDetailsResponse?.id) {
+      setSchemeDetails({
+        id: schemeDetailsResponse?.id,
+        name: schemeDetailsResponse?.name,
+        code: schemeDetailsResponse?.promotionCode || '',
+        type:
+          schemeDetailsResponse?.promotionType === SchemeTypes.BUYXGETY
+            ? 'freeProduct'
+            : 'discount',
+        product: null,
+        cfas: [],
+        startDate: schemeDetailsResponse?.startsAt,
+        endDate: schemeDetailsResponse?.endsAt,
+        slabs: schemeDetailsResponse?.slabs?.map((slab) => {
+          const res = {
+            minOrderQty: '',
+            maxOrderQty: '',
+            freeQty: '',
+            discount: '',
+          };
+          slab?.args?.forEach((arg) => {
+            if (arg?.name === 'minimumQty' || arg?.name === 'qtyXFrom') {
+              res.minOrderQty = arg?.value?.toString();
+            }
+            if (arg?.name === 'maximumQty' || arg?.name === 'qtyXTo') {
+              res.maxOrderQty = arg?.value?.toString();
+            }
+            if (arg?.name === 'qtyY') {
+              res.freeQty = arg?.value?.toString();
+            }
+            if (arg?.name === 'discount') {
+              res.discount = arg?.value?.toString();
+            }
+          });
+          return res;
+          // return {
+          //   minOrderQty: ,
+          //   maxOrderQty: schemeDetailsResponse?.name,
+          //   freeQty: schemeDetailsResponse?.name,
+          //   discount: schemeDetailsResponse?.name,
+          // };
+        }),
+        customerCodes: [],
+        stateCodes: [],
+      });
+    }
+  }, [schemeDetailsResponse]);
 
   console.log('schemeDetails: ', schemeDetails);
 
