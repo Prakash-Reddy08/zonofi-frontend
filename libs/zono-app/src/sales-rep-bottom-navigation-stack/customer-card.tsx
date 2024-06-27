@@ -1,15 +1,11 @@
 import {
   CustomerAssignedDetail,
   dispatch,
-  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
-  getVisitedCustomers,
   store,
   updateSelectedAssignedCustomer,
-  updateSelectedCustomerDetails,
   updateSelectedPrincipal,
-  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
@@ -28,6 +24,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
+import { formatAddress } from '../helpers';
 
 interface Props {
   index?: number;
@@ -47,7 +44,6 @@ export const CustomerCard: React.FC<Props> = ({
   const { workspaceId } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
-  // const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
@@ -90,6 +86,20 @@ export const CustomerCard: React.FC<Props> = ({
     onPressHandle && onPressHandle?.();
   };
 
+  const CustomerStatus = () => {
+    if (data?.status === 'A') {
+      return <SVGS.Verified />;
+    } else if (data?.status === 'P') {
+      return (
+        <Icon
+          type={'entypo'}
+          name={'back-in-time'}
+          color={colors['lightTheme'].pumpkinOrange}
+          size={14}
+        />
+      );
+    }
+  };
   return (
     <TouchableOpacity
       onPress={onCardPress}
@@ -108,10 +118,10 @@ export const CustomerCard: React.FC<Props> = ({
         <View>
           <Avatar
             profileUrl=""
-            title={data?.name}
+            title={isPrincipal ? data?.companyName : data?.name}
             styles={[globalStyles.mR12]}
           />
-          {!data?.isActive && (
+          {!Boolean(data?.isActive) && (
             <View
               style={[
                 globalStyles.flexColAlCenterJcCenter,
@@ -125,59 +135,106 @@ export const CustomerCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.gap2]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].primaryTextBlack },
-            ]}
-          >
-            {startCase(camelCase(data?.name))}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              {
-                color: colors['lightTheme'].deepIndigo,
-                maxWidth: ACTUAL_WIDTH * 0.6,
-              },
-            ]}
-          >
-            {!isEmpty(data?.physicalAddress) &&
-              startCase(
-                camelCase(Object.values(data?.physicalAddress).join(', '))
+        <View style={[globalStyles.gap2, globalStyles.justifyContentCenter]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.mR4,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {isEmpty(data?.companyName && data?.name)
+                ? 'NA'
+                : startCase(
+                    camelCase(isPrincipal ? data?.companyName : data?.name)
+                  )}
+            </Text>
+            <CustomerStatus />
+          </View>
+
+          {isPrincipal && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+            >
+              {`+91 ${data?.phone.slice(3)}`}
+            </Text>
+          )}
+
+          {!isEmpty(data?.physicalAddress) &&
+            (() => {
+              const address = JSON.parse(data?.physicalAddress);
+              return address.address1 || address.address2;
+            })() && (
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {isPrincipal && (
+                  <Icon
+                    type={'feather'}
+                    name={'map-pin'}
+                    color={colors['lightTheme'].textPrimaryGrey}
+                    style={[globalStyles.mR3]}
+                    size={13}
+                  />
+                )}
+
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: isPrincipal
+                        ? colors['lightTheme'].textPrimaryGrey
+                        : colors['lightTheme'].deepIndigo,
+                      maxWidth: ACTUAL_WIDTH * 0.6,
+                    },
+                  ]}
+                >
+                  {formatAddress(
+                    JSON.parse(data?.physicalAddress),
+                    data.cityName
+                  )}
+                </Text>
+              </View>
+            )}
+
+          {isSales && (
+            <View>
+              {data?.DueAmount > 0 && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textPrimaryGrey },
+                  ]}
+                >{`${Strings.RUPEE_X.replace(
+                  'X',
+                  data?.DueAmount.toLocaleString()
+                )} Outstanding`}</Text>
               )}
-          </Text>
-          {data?.DueAmount > 0 && (
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey },
-              ]}
-            >{`${Strings.RUPEE_X.replace(
-              'X',
-              data?.DueAmount.toLocaleString()
-            )} Outstanding`}</Text>
-          )}
-          {data?.latestOrderDate && (
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].lightPurple },
-              ]}
-            >
-              {getLatestOrderMessage(data?.latestOrderDate)}
-            </Text>
-          )}
-          {!data?.isActive && (
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].danger },
-              ]}
-            >
-              {Strings.USER_LOCKED}
-            </Text>
+              {data?.latestOrderDate && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {getLatestOrderMessage(data?.latestOrderDate)}
+                </Text>
+              )}
+              {!data?.isActive && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].danger },
+                  ]}
+                >
+                  {Strings.USER_LOCKED}
+                </Text>
+              )}
+            </View>
           )}
         </View>
       </View>
@@ -185,7 +242,11 @@ export const CustomerCard: React.FC<Props> = ({
         type="entypo"
         name="chevron-thin-right"
         size={20}
-        color={colors['lightTheme'].textFour}
+        color={
+          isPrincipal
+            ? colors['lightTheme'].textPrimaryGrey
+            : colors['lightTheme'].textFour
+        }
       />
     </TouchableOpacity>
   );

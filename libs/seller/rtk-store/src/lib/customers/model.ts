@@ -894,9 +894,12 @@ export interface CustomerAssignedDetail {
     address1: string;
     address2: string;
   };
+  cityName: string;
   isActive: boolean;
   latestOrderDate: string | null;
   status: string;
+  phone: string;
+  companyName: string;
 }
 export interface AllCustomersAssignedParams {
   workspaceId: string;
