@@ -773,5 +773,9 @@
   "ACCEPT_": "Accept",
   "CHANNEL_WELCOME": " to access the channel. Welcome aboard!",
   "LINK_COPIED": "Link has been successfully copied",
-  "ACCEPT_ORDER": "Accept Order"
+  "ACCEPT_ORDER": "Accept Order",
+  "AMOUNT_TOTAL": "Total Amount",
+  "MODIFY": "Modify",
+  "OFFER_APPLY": "Offer applied!",
+  "WORTH": "worth"
 }
