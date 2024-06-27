@@ -13,7 +13,7 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ImportSourceEnum, OrderDiscountLevel } from '../types';
+import { DiscountType, ImportSourceEnum, OrderDiscountLevel } from '../types';
 import { DeleteButton } from './po-cross-icon';
 import { ProductInfo } from './po-product-info';
 import { OrderSummary } from './po-order-summary';
@@ -137,6 +137,29 @@ export const PoDetailsProductListItem: React.FC<
     });
   };
 
+  const onApplyDiscount = (
+    line: ComOrderDataLine,
+    discountType: DiscountType,
+    discount: number,
+    orderDiscountType: OrderDiscountLevel
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: String(line?.newQty),
+            productVariantId: line?.productVariantId,
+            discount: Number(discount),
+            discountType: discountType,
+          },
+        ],
+        orderId: String(line?.orderId),
+      },
+    });
+  };
+
   return (
     <View
       style={[
@@ -205,9 +228,7 @@ export const PoDetailsProductListItem: React.FC<
 
         <AddOrderDiscountModal
           ref={orderDiscountModalRef}
-          onApply={() => {
-            console.log('i am here');
-          }}
+          onApply={onApplyDiscount}
           data={selectedLine}
           orderDiscountType={OrderDiscountLevel.ITEM}
           orderSummary={orderSummary}
