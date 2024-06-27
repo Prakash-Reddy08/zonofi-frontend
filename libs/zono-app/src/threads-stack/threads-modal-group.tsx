@@ -122,11 +122,11 @@ export const ThreadsModalGroup = forwardRef(
 
     const listInputItemOptions = isSales
       ? [
-          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.threadActionsTags,
           ListInputItemOptions.teamMember,
         ]
       : [
-          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.threadActionsTags,
           ListInputItemOptions.principal,
         ];
 
