@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getConfigByTableKey,
@@ -10,8 +10,11 @@ import {
   showToast,
   useLazyGetAllStatesQuery,
   CfaFormDetails,
-  useGetLoggedInUserType,
   isOpenDrawerProps,
+  addListInputItems,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -76,7 +79,13 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const searchText = useAppSelector(getSearchKey);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const [editableData, setEditableData] = useState<CfaUpload[]>([]);
+
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
+  const [searchedData, setSearchedData] = useState<CfaUpload[]>([]);
 
   const [currentEdit, setCurrentEdit] = useState<CfaFormDetails>({
     name: '',
@@ -103,9 +112,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
 
   const [successModal, setSuccessModal] = useState<boolean>(false);
 
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
-
   const [stateOptions, setStateOptions] = useState<
     {
       value: string;
@@ -119,15 +125,8 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   });
 
   const [isSearchShow, setIsSearchShow] = useState(false);
-  const textStyle: TextStyle = {
-    fontSize: 16,
-    color: theme.text.primary,
-    fontFamily: theme.fontConfig.regular.fontFamily,
-    // @ts-ignore
-    textWrap: 'nowrap',
-  };
+
   const workspaceDetails = useAppSelector(getWorkspace);
-  const loggedInUserType = useGetLoggedInUserType();
   const companyCode = workspaceDetails?.code;
 
   const navigate = useNavigate();
@@ -139,6 +138,9 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const handleNavigate = () => {
     // navigate(-1);
   };
+
+  const getSelectedIds = (key: any) =>
+    getSelectedFilterIds(appliedFilters, key);
 
   const columns = useReactTableCell(
     selectedConfig,
@@ -180,6 +182,74 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   }, [convertedData, stateOptions?.length]);
 
   useEffect(() => {
+    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
+      data?.map((x: any) => ({
+        id: x[idKey],
+        value: x[valueKey],
+        selected: false,
+      }));
+
+    const stateInputItems = mapDataToInputItems(
+      getStatesAPIResponse?.data,
+      'id',
+      'name'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: stateInputItems,
+        key: ListInputItemOptions?.states,
+      })
+    );
+  }, [getStatesAPIResponse?.data]);
+
+  useEffect(() => {
+    let filteredData = [...editableData];
+
+    const statesFilter = getSelectedIds(ListInputItemOptions?.states);
+
+    if (statesFilter?.length > 0) {
+      const filteredDivs = getStatesAPIResponse?.data
+        ?.filter((i) => {
+          return statesFilter?.includes(i?.id);
+        })
+        ?.map((i) => {
+          return i?.name?.toLowerCase();
+        });
+
+      if (filteredDivs) {
+        filteredData = filteredData?.filter((i: any) =>
+          filteredDivs?.includes(i?.state?.label?.toLowerCase())
+        );
+      }
+    }
+
+    if (searchText) {
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.mobileNumber
+            ?.toLowerCase()
+            ?.includes(searchText?.toLowerCase()) ||
+          data?.cfaCode?.toLowerCase().includes(searchText?.toLowerCase()) ||
+          data?.cfaName?.toLowerCase()?.includes(searchText?.toLowerCase())
+      );
+    }
+    if (
+      (searchText?.length || statesFilter?.length) &&
+      filteredData?.length === 0
+    ) {
+      setFilterEmpty(true);
+    } else {
+      setFilterEmpty(false);
+      setSearchedData(filteredData);
+    }
+  }, [
+    editableData,
+    searchText,
+    mobileNumber,
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.states],
+  ]);
+
+  useEffect(() => {
     setProceedModal(false);
     if (cfasResponse?.isSuccess) {
       setSuccessModal(true);
@@ -196,30 +266,9 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     return;
   };
 
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerSearchList('keyEnter');
-    // buildData()
-  };
-
   React.useEffect(() => {
-    setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
   }, [searchText]);
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
 
   const handleEdit = (data: CfaUpload) => {
     const newData = editableData?.map((i: any, index: any) => {
@@ -439,8 +488,8 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           left={['heading', 'other']}
           right={['search', 'filter']}
           heading={{
-            text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'CFAs' : 'CFA'
+            text: `Imported ${convertedData?.length} ${
+              convertedData?.length > 1 ? 'CFAs' : 'CFA'
             }`,
           }}
           headingStyle={{
@@ -448,33 +497,57 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
           filter={{
-            listInputItemOptions: [],
+            listInputItemOptions: [ListInputItemOptions?.states],
           }}
           search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchData ?? [],
-            showSearchCard: showSearchCard,
+            handleKeyEnter: () => {},
+            renderSearchCard: () => <></>,
+            searchData: searchedData ?? [],
+            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
-      {getStatesAPIResponse?.isFetching ? (
+      {getStatesAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
+      ) : filterEmpty ? (
+        <EmptyView
+          minHeight={'85.5vh'}
+          image={SVGS.NoProducts}
+          header={'No Cfas available.'}
+          subHeader={''}
+        />
       ) : (
         <View
           // @ts-ignore
-          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
+          style={{ height: '100%', maxHeight: '78vh' }}
         >
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(editableData ?? []) ?? []}
+            data={
+              getRowCellDataMap(
+                searchedData?.length > 0 ? searchedData : editableData ?? []
+              ) ?? []
+            }
             wrapperClassName="fixActionColumn"
           />
-          <View style={{ marginTop: 5, marginRight: 5, alignSelf: 'flex-end' }}>
+          <View
+            style={{
+              marginRight: 5,
+              alignSelf: 'flex-end',
+              marginBottom: 10,
+            }}
+          >
             <Button
               variant={'gradient'}
-              text={`Upload ${editableData?.length} Cfas`}
+              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
+                editableData?.length
+              } ${
+                editableData?.length > 1 || editableData?.length === 0
+                  ? 'CFAs'
+                  : 'CFA'
+              }`}
               onPress={() => postCfas()}
               outerStyle={{ width: 180 }}
               disabled={editableData?.length === 0}
