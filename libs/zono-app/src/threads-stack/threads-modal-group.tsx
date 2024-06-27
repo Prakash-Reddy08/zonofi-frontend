@@ -10,6 +10,7 @@ import {
   addListInputItems,
   addSearchListInputItems,
   dispatch,
+  getUserData,
   getWorkspaceId,
   store,
   updateSearchListInputItem,
@@ -34,8 +35,8 @@ export const ThreadsModalGroup = forwardRef(
     const [fetchCustomers] = useLazyGetCustomerListSearchQuery();
     const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
       useFilterCustomerThreadMutation();
+    const userData = getUserData(store.getState());
     const workspaceId = getWorkspaceId(store.getState());
-
     const getCustomerFilterData = async (searchKey?: string) => {
       const customerFilters = await fetchCustomers({
         workspaceId,
