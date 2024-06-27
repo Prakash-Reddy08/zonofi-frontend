@@ -896,6 +896,7 @@ export interface CustomerAssignedDetail {
   };
   isActive: boolean;
   latestOrderDate: string | null;
+  status: string;
 }
 export interface AllCustomersAssignedParams {
   workspaceId: string;

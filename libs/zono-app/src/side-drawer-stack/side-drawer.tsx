@@ -35,14 +35,17 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = useAppSelector(getUserData);
-  const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
+  // const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
+
   const workspace = getWorkspace(store.getState());
   const workspaceName = workspace?.spaceName;
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
   const firmNameWithLabel = `${
-    isSalesRoleEnabled ? 'Sales Rep · ' : ''
+    isSalesOrPricipal ? 'Sales Rep · ' : ''
   }${getFormattedName(workspaceName || '')}`;
 
   const onLayoutChange = (event: LayoutChangeEvent) => {

@@ -6,7 +6,9 @@ import {
   getSearchKey,
   getUserData,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomerCard } from './customer-card';
 import { View } from 'react-native';
@@ -24,7 +26,13 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
   const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === 'sales';
+  const isPrincipal = loggedInUserType === 'principal';
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
+  const [fetchCustomers, fetchCustomersResponse] =
+    useLazyGetCustomerListQuery();
+
   const onOpenCheckInModal = () => {
     onClose?.();
     onOpenCheckInModal?.();
@@ -32,11 +40,18 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
 
   React.useEffect(() => {
     if (searchTerm.length > 2) {
-      fetch({
-        workspaceId: workspaceId,
-        teamMemberId: inviteId,
-        searchKey: searchTerm,
-      });
+      if (isSales) {
+        fetch({
+          workspaceId: workspaceId,
+          teamMemberId: inviteId,
+          searchKey: searchTerm,
+        });
+      } else if (isPrincipal) {
+        fetchCustomers({
+          workspaceId: workspaceId,
+          searchKey: searchTerm,
+        });
+      }
     }
   }, [workspaceId, inviteId, searchTerm]);
 
@@ -49,13 +64,23 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
           globalStyles.pT10,
         ]}
       >
-        <AnimatedSearchBar onPress={onClose} placeholder={Strings.SEARCH} />
+        <AnimatedSearchBar
+          onPress={onClose}
+          placeholder={Strings.SEARCH}
+          recentSearchType={RecentSearchTypes.CUTOMERS}
+        />
       </View>
       <SearchView<CustomerAssignedDetail>
         recentSearchType={RecentSearchTypes.CUTOMERS}
-        searchedResponseItems={response.data?.data}
-        isLoading={response.isLoading}
-        recordsFound={response?.data?.data?.length}
+        searchedResponseItems={
+          isSales ? response.data?.data : fetchCustomersResponse.data?.customers
+        }
+        isLoading={response.isLoading || fetchCustomersResponse.isLoading}
+        recordsFound={
+          isSales
+            ? response?.data?.data?.length
+            : fetchCustomersResponse.data?.customers?.length
+        }
         searchListElement={(item: CustomerAssignedDetail, index) => (
           <View
             key={index}
