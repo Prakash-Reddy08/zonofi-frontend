@@ -152,6 +152,7 @@ export enum OrderStatus {
   SUBMITTED_BY_SALES = 'SubmittedBySales',
   APPROVED = 'Approved',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
 }
 

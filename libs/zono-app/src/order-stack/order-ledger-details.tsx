@@ -29,11 +29,10 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
   dividerStyle,
 }) => {
   return (
-    <View>
+    <View style={[globalStyles.gap20]}>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.pV20,
           { color: colors['lightTheme'].textPrimary },
           headerTextStyle,
         ]}
@@ -41,7 +40,13 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
         {Strings.ORDER_SUMMARY}
       </Text>
       <ThreeVerticalSectionsCard
-        containerStyles={[globalStyles.gap16]}
+        isShowDefaultContainerStyle={false}
+        containerStyles={[
+          globalStyles.gap16,
+          {
+            marginVertical: 0,
+          },
+        ]}
         firstSection={
           <View style={[globalStyles.flexRow]}>
             <HeaderWithSub
