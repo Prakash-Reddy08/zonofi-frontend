@@ -2,12 +2,12 @@ import { TouchableOpacity, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 
-interface DeleteButtonProps {
+interface POCrossIconProps {
   loading: boolean;
   onDeleteRequest: () => void;
 }
 
-export const DeleteButton: React.FC<DeleteButtonProps> = ({
+export const POCrossIcon: React.FC<POCrossIconProps> = ({
   loading,
   onDeleteRequest,
 }) => {

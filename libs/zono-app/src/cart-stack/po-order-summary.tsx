@@ -4,15 +4,14 @@ import { colors, globalStyles } from '../styles';
 import { getFormattedAmount } from '@zonofi/common';
 import { ImportSourceEnum } from '../types';
 import { CartActionButton } from './cart-action-button';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 
-interface OrderSummaryProps {
+interface POOrderSummaryProps {
   orderedAmt?: number;
   pts: number;
   lineStatus?: string;
   selectedOrder?: any;
   freshDeskTicketId?: number;
-  width: number;
   onInfoModalOpenPress?: () => void;
   onOpenDiscountModal: () => void;
   showAddDiscount?: boolean;
@@ -20,20 +19,18 @@ interface OrderSummaryProps {
   loggedInUserType?: string;
 }
 
-export const OrderSummary: React.FC<OrderSummaryProps> = ({
+export const POOrderSummary: React.FC<POOrderSummaryProps> = ({
   orderedAmt,
   pts,
   lineStatus,
   selectedOrder,
   freshDeskTicketId,
-  width,
   onInfoModalOpenPress,
   onOpenDiscountModal,
   showAddDiscount,
   isMapped,
   loggedInUserType,
 }) => {
-
   return (
     <>
       <View style={[globalStyles.flexRow, globalStyles.mT20]}>
@@ -41,8 +38,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           style={{
             width:
               selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
-                ? width / 3.4
-                : width / 3.8,
+                ? ACTUAL_WIDTH / 3.4
+                : ACTUAL_WIDTH / 3.8,
           }}
         >
           <Text
@@ -87,8 +84,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           style={{
             width:
               selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
-                ? width / 3.7
-                : width / 4.2,
+                ? ACTUAL_WIDTH / 3.7
+                : ACTUAL_WIDTH / 4.2,
           }}
         >
           <Text
@@ -118,8 +115,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           style={{
             width:
               selectedOrder?.modeOfOrder == ImportSourceEnum.MANUAL
-                ? width / 3.6
-                : width / 4,
+                ? ACTUAL_WIDTH / 3.6
+                : ACTUAL_WIDTH / 4,
           }}
         >
           <Text

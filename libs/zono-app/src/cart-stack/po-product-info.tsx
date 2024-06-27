@@ -5,7 +5,7 @@ import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
 import { ImportSourceEnum } from '../types';
 
-interface ProductInfoProps {
+interface POProductInfoProps {
   name: string;
   uploadedProductName?: string;
   lineDiscount: any;
@@ -19,7 +19,7 @@ interface ProductInfoProps {
   loggedInUserType?: string;
 }
 
-export const ProductInfo: React.FC<ProductInfoProps> = ({
+export const POProductInfo: React.FC<POProductInfoProps> = ({
   name,
   uploadedProductName,
   lineDiscount,
