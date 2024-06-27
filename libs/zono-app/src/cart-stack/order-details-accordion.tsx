@@ -1,18 +1,8 @@
-import { Text, View } from 'react-native';
-import { AccordionT, AccordionTouchable, GradientButton } from '../common';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
-import Animated, {
-  Easing,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useDerivedValue,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
-import { mix } from '@shopify/react-native-skia';
 import { getFormattedAmount } from '@zonofi/common';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
@@ -42,25 +32,15 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
   legderData,
   onPress,
 }) => {
-  const animatedRef = useAnimatedRef();
-  const open = useSharedValue(false);
+  const [isOpen, setIsOpen] = React.useState(false);
   const [more, setMore] = React.useState(true);
-  const progress = useDerivedValue(() =>
-    open.value
-      ? withSpring(1)
-      : withTiming(0, { duration: 400, easing: Easing.linear })
-  );
-  const height = useSharedValue(0);
-  const animatedStyle = {
-    //@ts-ignore
-    icon: useAnimatedStyle(() => {
-      return {
-        transform: [{ rotateZ: `${mix(progress.value, 0, Math.PI)}rad` }],
-      };
-    }),
-  };
 
   const netOrderValue = getFormattedAmount(legderData.netOrderValue).split('.');
+
+  const handleToggle = () => {
+    setIsOpen(!isOpen);
+    setMore(!more);
+  };
 
   return (
     <>
@@ -93,14 +73,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               </Text>
             </Text>
           </View>
-          <AccordionTouchable
-            animatedRef={animatedRef}
-            height={height}
-            open={open}
-            touchableStyle={[globalStyles.flexRowAlCenter, globalStyles.mB2]}
-            sideEffects={() => {
-              setMore(!more);
-            }}
+          <TouchableOpacity
+            onPress={handleToggle}
+            style={[globalStyles.flexRowAlCenter]}
           >
             <Text
               style={[
@@ -112,22 +87,19 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             >
               {`·  ${Strings.VIEW_BREAKUP}`}
             </Text>
-            <Animated.View style={[animatedStyle.icon, globalStyles.mL2]}>
+            <View style={[globalStyles.mL2]}>
               <Icon
                 name="down"
                 type="antdesign"
-                color={
-                  UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-                    ? colors['lightTheme'].crayolaBlue
-                    : colors['lightTheme'].textFour
-                }
+                color={colors['lightTheme'].textFour}
                 size={12}
+                style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}
               />
-            </Animated.View>
-          </AccordionTouchable>
+            </View>
+          </TouchableOpacity>
         </View>
       </View>
-      <AccordionT animatedRef={animatedRef} height={height} open={open}>
+      {isOpen && (
         <View style={[globalStyles.pH12, globalStyles.pB2]}>
           <Divider style={[globalStyles.divider, globalStyles.mV5]} />
           <LedgerEntry
@@ -170,7 +142,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             ]}
           />
         </View>
-      </AccordionT>
+      )}
       <View style={[globalStyles.pB10, globalStyles.flexRowAlCenterJcCenter]}>
         <CheckoutButton onPress={onPress} />
       </View>

@@ -72,6 +72,7 @@ export const useGetAllChannelsMetaData = (
                   description: channelCustom['description'] as string,
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
+                  action: channelCustom['action'] as string,
                   hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
                   hasLatestPayment: channelCustom[
                     'hasLatestPayment'
@@ -79,9 +80,6 @@ export const useGetAllChannelsMetaData = (
                   hasPriceListEnquiry: channelCustom[
                     'hasPriceListEnquiry'
                   ] as boolean,
-                  latestTransactionMessage: channelCustom[
-                    'latestTransactionMessage'
-                  ] as string,
                   latestMessageTimeToken: channelCustom[
                     'latestMessageTimeToken'
                   ] as string,

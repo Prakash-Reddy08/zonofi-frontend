@@ -689,6 +689,7 @@ export const SchemesScreen: React.FC = () => {
         // getProducts={getProducts}
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
+        refreshList={() => setSchemeFilters()}
         // productDetailsResponse={productDetailsAPIResponse?.data?.products}
         // productDetailsDivisionSummary={
         //   productDetailsAPIResponse?.data?.divisionSummary[0]

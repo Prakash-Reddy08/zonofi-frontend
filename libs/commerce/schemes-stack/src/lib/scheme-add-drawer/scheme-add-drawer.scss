@@ -24,32 +24,32 @@
     color: white;
   }
 
-  .scheme-progress-step-circle-1 {
-    background-color: #6bbe4d;
-  }
-
-  .scheme-progress-step-circle-2 {
+  .scheme-progress-step-circle-inactive {
     background-color: #9295a5;
   }
 
-  .scheme-progress-active-circle {
+  .scheme-progress-step-circle-active {
     background-color: black;
-    font-size: 14px;
   }
 
-  .scheme-progress-step-text-1 {
-    color: #6bbe4d;
+  .scheme-progress-step-circle-completed {
+    background-color: #6bbe4d;
   }
-  .scheme-progress-step-text-2 {
+
+  .scheme-progress-step-text-inactive {
     color: #9295a5;
   }
 
-  .scheme-progress-active-text {
+  .scheme-progress-step-text-active {
     color: black;
   }
 
+  .scheme-progress-step-text-completed {
+    color: #6bbe4d;
+  }
+
   .scheme-progress-step-divider {
-    width: 100px;
+    width: 40px;
     height: 1px;
     background-color: #9295a5;
   }
@@ -102,7 +102,7 @@
 
   .scheme-add-drawer-footer-btn {
     background: var(--chat--light__hover--1);
-    border-radius: 54px;
+    border-radius: 30px;
     padding: 8px 28px;
     color: var(--chat--light__background--1);
     display: flex;
@@ -120,6 +120,8 @@
   .scheme-drawer-add-slab-btn {
     color: #33a7e8;
     cursor: pointer;
+    align-self: center;
+    margin-right: 5px;
   }
 
   .scheme-drawer-remove-slab {
@@ -147,5 +149,62 @@
 
   .scheme-drawer-back-img {
     transform: rotate(90deg);
+  }
+
+  .scheme-add-input-wrapper {
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 15px;
+  }
+
+  .scheme-add-input-label {
+    margin-left: 5px;
+    margin-right: 5px;
+    margin-bottom: 12px;
+  }
+
+  .scheme-add-inputs {
+    display: flex;
+  }
+
+  .scheme-add-inputs-btn {
+    background: var(--chat--light__hover--1);
+    border-radius: 30px;
+    padding: 10px 28px;
+    color: var(--chat--light__background--1);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .scheme-add-input-radio-wrapper {
+    display: flex;
+    align-items: start;
+    cursor: pointer;
+  }
+
+  .scheme-add-radio-text {
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scheme-add-radio-subtext {
+    color: #626f86;
+    font-size: 12px;
+  }
+
+  .scheme-add-inputs-next-btn {
+    margin-left: 5px;
+    align-self: center;
+    cursor: pointer;
+  }
+
+  .scheme-add-inputs-next-btn:hover {
+    text-decoration: underline;
   }
 }

@@ -106,6 +106,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             <Icon
               type={'entypo'}
               name={'chevron-thin-right'}
+              color={colors['lightTheme'].textSecondaryGRey}
               size={18}
               style={[globalStyles.mT2, globalStyles.mL3]}
             />

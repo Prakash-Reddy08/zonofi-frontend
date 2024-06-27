@@ -337,6 +337,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
+      params: {
+      isThread: true
+      }
     });
   };
 

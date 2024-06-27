@@ -77,7 +77,7 @@ export const schemesApi = Api.injectEndpoints({
     createBuyXGetY: builder.mutation<Scheme, CreateBuyXGetYRequest>({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/buyXgetYfree/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `hub/commerce-v2/scheme/v2/buyXgetYfree/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
           body: arg,
         };
@@ -89,7 +89,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/productdiscount/${arg?.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `hub/commerce-v2/scheme/v2/productdiscount/${arg?.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
           body: arg,
         };

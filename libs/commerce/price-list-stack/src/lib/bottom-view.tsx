@@ -20,7 +20,7 @@ interface BottomViewProps {
  * Bottom view of the price list module
  */
 export const BottomView = (props: BottomViewProps) => {
-  const { onContinue, page, bottomData, } = props;
+  const { onContinue, page, bottomData } = props;
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false);
   const currentTheme = useContext(ThemeContext); // theme context
@@ -33,7 +33,12 @@ export const BottomView = (props: BottomViewProps) => {
 
   useEffect(() => {
     if (page === 1) {
-      const disable = !(code && !codeErr && name && (cfaIds.length !== 0 || customerIds.length !==0 ));
+      const disable = !(
+        code &&
+        !codeErr &&
+        name &&
+        (cfaIds.length !== 0 || customerIds.length !== 0)
+      );
       setDisableButton(disable);
     }
   }, [cfaIds, code, name, page, codeErr]);
@@ -59,16 +64,36 @@ export const BottomView = (props: BottomViewProps) => {
   return (
     <div className="footer">
       {page > 1 && (
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#414854',
-            fontSize: '14px',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {bottomData} Products based on criteria
-        </span>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#414854',
+              fontSize: '14px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {bottomData} Products based on criteria
+          </span>
+          <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+            <Icon
+              type={'material-community'}
+              name={'pencil'}
+              size={14}
+              color="#414854"
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '14px',
+                color: '#414854',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {modifiedList.length} Modified
+            </span>
+          </div>
+        </div>
       )}
       <div className="right-side">
         {/* {page === 2 && (
@@ -176,7 +201,7 @@ export const BottomView = (props: BottomViewProps) => {
           onPress={() => onContinue()}
           plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={page === 3 ? "Create Rule" : 'Continue'}
+          text={page === 3 ? 'Create Rule' : 'Continue'}
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

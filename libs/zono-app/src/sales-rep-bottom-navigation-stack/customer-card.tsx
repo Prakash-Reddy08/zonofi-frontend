@@ -45,7 +45,6 @@ export const CustomerCard: React.FC<Props> = ({
   containerStyle,
 }) => {
   const { workspaceId } = getUserData(store.getState());
-  // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   // const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
@@ -88,7 +87,7 @@ export const CustomerCard: React.FC<Props> = ({
     ) {
       handleUpdateAndNavigate();
     }
-    onPressHandle && onPressHandle();
+    onPressHandle && onPressHandle?.();
   };
 
   return (
@@ -100,7 +99,7 @@ export const CustomerCard: React.FC<Props> = ({
       }
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH24,
+        globalStyles.pH16,
         containerStyle,
         index === 0 && globalStyles.pT10,
       ]}

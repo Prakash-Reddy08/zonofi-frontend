@@ -63,7 +63,7 @@ export const RecentOrdersReport: React.FC = () => {
             type="button"
             className="recent-id"
           >
-            {item?.orderid}
+            {item?.refordernumber}
           </button>
         ),
         orderDate: item?.orderdate,
