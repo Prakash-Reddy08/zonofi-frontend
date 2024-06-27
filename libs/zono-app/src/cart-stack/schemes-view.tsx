@@ -162,7 +162,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <>
-      <StatusBar translucent backgroundColor={'transparent'} />
+      <StatusBar translucent backgroundColor={colors['lightTheme'].white} />
       <RNAnimated.FlatList
         data={schemesList}
         style={[globalStyles.mH12]}

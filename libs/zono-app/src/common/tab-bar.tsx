@@ -135,9 +135,11 @@ export const TabBar = forwardRef(
             globalStyles.flexRow,
             globalStyles.pH16,
             globalStyles.gap16,
+            globalStyles.pT4,
             globalStyles.borderSolidBottomWidth1,
             {
               borderBottomColor: colors['lightTheme'].grey50Opacity,
+              backgroundColor: colors['lightTheme'].white,
             },
             containerStyle,
           ]}
