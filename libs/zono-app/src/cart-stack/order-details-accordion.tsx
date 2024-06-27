@@ -21,7 +21,6 @@ import _ from 'lodash';
 import { AppName, ImportSourceEnum } from '../types';
 import {
   getActivePoOrderFiles,
-  getCurrentPOFile,
   getSelectedPos,
   getTabsCurrentIndex,
   useAppSelector,
@@ -62,7 +61,6 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
   };
 
   const netOrderValue = getFormattedAmount(legderData.netOrderValue).split('.');
-  const poFile = useAppSelector(getCurrentPOFile);
 
   return (
     <>
