@@ -23,6 +23,7 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { titleTruncate } from '@zonofi/common';
+import { orderTags } from './threads-side-panel-header';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -115,6 +116,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
 
   const renderColor = (action: string) => {
     switch (action) {
+      case OrderAction.submittedbycustomer:
+        return '#F1F2F4';
       case OrderAction.orderToBeApproved:
         return '#fac4b7';
       case OrderAction.paymentReceived:
@@ -126,12 +129,14 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       case Enquiry.priceEnquiry:
         return '#ffe7b6';
       default:
-        return '#4500FF';
+        return '#5F81C4';
     }
   };
 
   const renderTextColor = (action: string) => {
     switch (action) {
+      case OrderAction.submittedbycustomer:
+        return '#626F86';
       case OrderAction.orderToBeApproved:
         return '#7b3826';
       case OrderAction.paymentReceived:
@@ -266,18 +271,21 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         {'Payment'}
                       </div>
                     )} */}
-                    {tab?.action && (
-                      <div
-                        style={{
-                          ...styles.tag,
-                          marginRight: 4,
-                          backgroundColor: renderColor(tab?.action),
-                          color: renderTextColor(tab?.action)
-                        }}
-                      >
-                        {tab?.action}
-                      </div>
-                    )}
+                    {tab?.action &&
+                      orderTags?.includes(tab?.action as OrderAction) && (
+                        <div
+                          style={{
+                            ...styles.tag,
+                            marginRight: 4,
+                            backgroundColor: renderColor(tab?.action),
+                            color: renderTextColor(tab?.action),
+                          }}
+                        >
+                          {tab?.action === OrderAction.submittedbycustomer
+                            ? 'Draft'
+                            : tab?.action}
+                        </div>
+                      )}
                     {tab?.hasPriceListEnquiry && (
                       <div
                         style={{

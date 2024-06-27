@@ -857,29 +857,29 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = [];
-  // {
-  //   icon: SHARED_SVGS.Order,
-  //   name: 'Order',
-  //   action: () => {
-  //     setSelectedTab(SelectedTabEnum.ORDERS);
-  //   },
-  // },
-  // {
-  //   icon: SHARED_SVGS.Invoice,
-  //   name: 'Invoices',
-  //   action: () => {
-  //     setSelectedTab(SelectedTabEnum.INVOICES);
-  //   },
-  // },
-  // {
-  //   icon: SHARED_SVGS.Payment,
-  //   name: 'Payments',
-  //   action: () => {
-  //     setSelectedTab(SelectedTabEnum.PAYMENTS);
-  //   },
-  // },
-  // ];
+  const topListItems = [
+  {
+    icon: SHARED_SVGS.Order,
+    name: 'Order',
+    action: () => {
+      setSelectedTab(SelectedTabEnum.ORDERS);
+    },
+  },
+  {
+    icon: SHARED_SVGS.Invoice,
+    name: 'Invoices',
+    action: () => {
+      setSelectedTab(SelectedTabEnum.INVOICES);
+    },
+  },
+  {
+    icon: SHARED_SVGS.Payment,
+    name: 'Payments',
+    action: () => {
+      setSelectedTab(SelectedTabEnum.PAYMENTS);
+    },
+  },
+  ];
 
   const bottomListItems = [
     {

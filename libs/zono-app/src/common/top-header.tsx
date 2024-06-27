@@ -122,7 +122,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       source={blurryBackground ? PNGS.HeaderBackgroundSmall : ''}
       resizeMode="stretch"
     >
-      <StatusBar translucent backgroundColor={'transparent'} />
+      <StatusBar
+        translucent
+        backgroundColor={'transparent'}
+        barStyle={'dark-content'}
+      />
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,

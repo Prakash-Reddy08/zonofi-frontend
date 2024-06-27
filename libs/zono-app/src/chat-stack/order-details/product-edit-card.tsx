@@ -43,12 +43,16 @@ export const ProductEditCard: React.FC<Props> = ({
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const loggedInUser = useGetLoggedInUserType();
-  //for price and discount
-  const isEditingAllowed =
+
+  const isPriceEdit =
     isEditable &&
     !['sales', 'distributor'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
 
+  const isDiscountEdit =
+    isEditable &&
+    !['distributor'].includes(loggedInUser) &&
+    Boolean(data.productVariantId);
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -152,7 +156,7 @@ export const ProductEditCard: React.FC<Props> = ({
               {data?.productVariantId && data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   data={data}
-                  isEdit={isEditingAllowed}
+                  isEdit={isDiscountEdit}
                   onRemoveDiscount={() => {
                     onSave({
                       ...data,
@@ -183,17 +187,12 @@ export const ProductEditCard: React.FC<Props> = ({
         secondSection={
           <View
             style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.flexRowAlStartJcSpaceBetn,
               globalStyles.mT12,
               globalStyles.gap8,
             ]}
           >
-            <View
-              style={[
-                globalStyles.flex1,
-                isEditingAllowed && globalStyles.mB12,
-              ]}
-            >
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -227,7 +226,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               </TouchableOpacity>
             </View>
-            <View style={[globalStyles.flex1]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -236,7 +235,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.PTS}
               </Text>
-              {isEditingAllowed ? (
+              {isPriceEdit ? (
                 <TextInput
                   style={[
                     globalStyles.flex1,
@@ -272,7 +271,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <View style={[globalStyles.flex1]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,

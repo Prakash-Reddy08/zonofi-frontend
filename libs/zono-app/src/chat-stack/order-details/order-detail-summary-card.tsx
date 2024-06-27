@@ -103,7 +103,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
           />
         )}
       </View>
-      <Divider style={[globalStyles.divider, globalStyles.mT20]} />
+      <Divider style={[globalStyles.divider, globalStyles.mV16]} />
       <OrderLedgerDetails
         legderData={{
           totalOrderValue: Number(data?.total) + Number(data?.discount),

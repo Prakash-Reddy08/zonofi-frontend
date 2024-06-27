@@ -32,3 +32,4 @@ export * from './check-object-data';
 export * from './useFetchChannelDetails';
 export * from './get-url-ids';
 export * from './useMemberInvite';
+export * from './get-formatted-number';

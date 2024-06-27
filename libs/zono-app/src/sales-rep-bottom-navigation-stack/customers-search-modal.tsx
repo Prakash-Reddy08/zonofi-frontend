@@ -3,7 +3,6 @@ import React from 'react';
 import { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper } from '../common';
 import {
-  CustomerAssignedDetail,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
