@@ -81,7 +81,7 @@ const extractDataFromOrder = (
   });
 
   return {
-    skuCount: skucount?.toString(),
+    skuCount: skucount?.toString() || '',
     discount: Number(discount),
     totalWithTax: Number(totalWithTax),
     invoiceNumber: '-',

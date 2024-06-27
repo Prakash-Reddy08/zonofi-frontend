@@ -27,6 +27,7 @@ import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
 import UltimateConfig from 'react-native-ultimate-config';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -38,9 +39,11 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isSalesRoleEnabled =
     getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
-  React.useEffect(() => {
-    getData();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      getData();
+    }, [])
+  );
 
   const navigateToPrincipalSelectionScreen = () => {
     //@ts-ignore
