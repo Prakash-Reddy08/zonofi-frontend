@@ -870,6 +870,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     icon: SHARED_SVGS.Invoice,
     name: 'Invoices',
     action: () => {
+  
       setSelectedTab(SelectedTabEnum.INVOICES);
     },
   },
