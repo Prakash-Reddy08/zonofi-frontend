@@ -9,7 +9,7 @@ export enum ListInputItemOptions {
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
   cities = 'Cities',
-  criteria = "Criteria",
+  criteria = 'Criteria',
   distributors = 'Distributors',
   outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
@@ -49,7 +49,7 @@ export enum ListInputItemOptions {
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
   categories = 'Categories',
-  threadTransactionTags = 'Tags',
+  threadActionsTags = 'Tags',
   principal = 'Principal',
 }
 
