@@ -238,6 +238,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   useEffect(() => {
     getCustomerDivisions();
   }, []);
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -268,21 +269,24 @@ export const CustomersScreen = ({ navigation, route }) => {
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.pV8,
-            globalStyles.pH16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              backgroundColor: colors['lightTheme'].textSecondaryGRey,
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-            },
-          ]}
-        >
-          {Strings.SElECT_CUSTOMER_TEXT}
-        </Text>
+        {isSales && (
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.pV8,
+              globalStyles.pH16,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+                backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+              },
+            ]}
+          >
+            {Strings.SElECT_CUSTOMER_TEXT}
+          </Text>
+        )}
+
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (

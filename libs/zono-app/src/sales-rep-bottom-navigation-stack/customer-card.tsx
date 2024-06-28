@@ -62,14 +62,23 @@ export const CustomerCard: React.FC<Props> = ({
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipal,
-        customerName: startCase(camelCase(data?.name)),
+        customerName: startCase(
+          camelCase(isPrincipal ? data?.companyName : data?.name)
+        ),
         inviteId: data?.id,
         principalWorkspaceId: workspaceId,
-        spaceName: startCase(camelCase(data?.name)),
+        spaceName: startCase(
+          camelCase(isPrincipal ? data?.companyName : data?.name)
+        ),
         workspaceId: workspaceId,
         referenceNumber: 0,
         profilePic: '',
         customerCode: '',
+        address: formatAddress(
+          JSON.parse(data?.physicalAddress),
+          data.cityName
+        ),
+        phone: `+91 ${data?.phone.slice(3)}`,
       })
     );
     // @ts-ignore
@@ -82,6 +91,11 @@ export const CustomerCard: React.FC<Props> = ({
       isSales
     ) {
       handleUpdateAndNavigate();
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.THREAD_DETAILS,
+      });
     }
     onPressHandle && onPressHandle?.();
   };
@@ -100,18 +114,16 @@ export const CustomerCard: React.FC<Props> = ({
       );
     }
   };
+
   return (
     <TouchableOpacity
       onPress={onCardPress}
-      disabled={
-        (isPrincipal && data?.status !== 'A') ||
-        (isSales && !Boolean(data?.isActive))
-      }
+      disabled={isSales && !Boolean(data?.isActive)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
         containerStyle,
-        index === 0 && globalStyles.pT10,
+        index === 0 && globalStyles.pT14,
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
@@ -150,7 +162,7 @@ export const CustomerCard: React.FC<Props> = ({
                     camelCase(isPrincipal ? data?.companyName : data?.name)
                   )}
             </Text>
-            <CustomerStatus />
+            {isPrincipal && <CustomerStatus />}
           </View>
 
           {isPrincipal && (

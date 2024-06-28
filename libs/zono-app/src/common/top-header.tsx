@@ -47,6 +47,7 @@ export interface TopHeaderProps {
   onCheckIconClick?: (() => void) | false;
   onClikInfoIcon?: () => void;
   onAddIconClick?: (() => void) | false;
+  onshowCallClick?: (() => void) | false;
 
   // Display options
   showSearch?: boolean;
@@ -56,6 +57,8 @@ export interface TopHeaderProps {
   showCalender?: boolean;
   showEditIcon?: boolean;
   showCheckIcon?: boolean;
+  showCallIcon?: boolean;
+
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
   blurryBackground?: boolean;
@@ -80,6 +83,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onReorderClick,
   onClikInfoIcon,
   onAddIconClick,
+  onshowCallClick,
 
   showFilter = false,
   showSearch = false,
@@ -88,6 +92,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showCalender = false,
   showEditIcon = false,
   showCheckIcon = false,
+  showCallIcon = false,
+  
   onCheckIconClick,
   containerStyles,
   blurryBackground = true,
@@ -173,6 +179,21 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         </View>
         {/* right section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {showCallIcon && (
+            <TouchableOpacity
+              style={[
+                globalStyles.p8,
+                globalStyles.borderWidth1,
+                globalStyles.borderRd100,
+                {
+                  borderColor:colors['lightTheme'].grey50Opacity,
+                },
+              ]}
+              onPress={() => onshowCallClick && onshowCallClick?.()}
+            >
+              <SVGS.PhoneBlack />
+            </TouchableOpacity>
+          )}
           {showEditIcon && (
             <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
               <Icon

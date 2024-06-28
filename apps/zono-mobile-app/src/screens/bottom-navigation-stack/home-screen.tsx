@@ -64,11 +64,9 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
-  // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUserType === 'sales';
-  
+  const isPrincipal = loggedInUserType === 'principal';
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -234,35 +232,49 @@ export const HomeScreen: React.FC<
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
 
+  const subHeaderText = () => {
+    if (isPrincipal) {
+      return selectedPrincipalAccount.address;
+    } else if (isSales) {
+      return selectedAssignedCustomer?.physicalAddress?.address1;
+    } else {
+      return SubHeader;
+    }
+  };
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        // globalStyles.mT24,
-        // globalStyles.mB24,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={
-          isSalesOrPricipal
-            ? selectedAssignedCustomer?.physicalAddress?.address1
-            : SubHeader
-        }
+        subHeaderText={subHeaderText()}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartClick={navigateToCart}
+        onCartClick={isPrincipal ? false : navigateToCart}
         onWhatsAppClick={
-          isSalesOrPricipal
-            ? false
-            : () =>
-                Linking.openURL(
-                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-                )
+          !(isSales || isPrincipal) &&
+          (() =>
+            Linking.openURL(
+              `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+            ))
         }
+        showInfoIcon={isPrincipal && true}
+        showCallIcon={isPrincipal && true}
+        onClikInfoIcon={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.THREAD_DETAILS,
+          });
+        }}
+        onshowCallClick={() => {
+          Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+        }}
       />
       <ScrollView>
         <View
