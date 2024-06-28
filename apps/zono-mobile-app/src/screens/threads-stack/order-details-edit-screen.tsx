@@ -40,6 +40,7 @@ import {
   Toast,
   TopHeader,
   colors,
+  getFormattedNumber,
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
@@ -371,7 +372,6 @@ export const OrderDetailsEditScreen: React.FC<
         discountType: discountType,
       };
     }
-
     editOrder({
       workspaceId: sellerWorkspaceId,
       body,
@@ -594,7 +594,9 @@ export const OrderDetailsEditScreen: React.FC<
           },
         ]}
       >
-        {`${data?.lines?.length || 0} ${Strings.PRODUCTS_ORDERED}`}
+        {`${getFormattedNumber(data?.lines?.length || 0)} ${
+          Strings.PRODUCTS_ORDERED
+        }`}
       </Text>
     </View>
   );

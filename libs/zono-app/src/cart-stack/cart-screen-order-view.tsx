@@ -36,6 +36,7 @@ interface CartScreenOrderViewProps {
   getCartList: () => void;
   importSource: ImportSourceEnum;
   headerTransparentOnScroll?: RNAnimated.Value;
+  onInfoModalOpenPress?: (item: any) => void;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -45,6 +46,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   getCartList,
   importSource,
   headerTransparentOnScroll,
+  onInfoModalOpenPress,
 }) => {
   const cartData = getActivePoOrderFiles(store.getState());
 
@@ -197,7 +199,10 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
             bottomSheetModalRef?.current?.close();
           }}
         />
-        <PoDetails poId={poFileId} />
+        <PoDetails
+          poId={poFileId}
+          onInfoModalOpenPress={onInfoModalOpenPress}
+        />
       </BottomSheetModalWrapper>
       <CartScreenModalGroup
         navigation={navigation}

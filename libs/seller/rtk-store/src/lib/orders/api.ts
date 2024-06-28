@@ -346,7 +346,7 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `hub/commerce-v2/poFiles/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'GET',
-        params: args.body,
+        params: { ...args.body, random: Math.random() },
       }),
       providesTags: ['ActiveOrder'],
 

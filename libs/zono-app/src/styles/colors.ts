@@ -187,7 +187,18 @@ const common = {
   teal: '#589981',
   green10: '#DEF8ED',
   red10: '#FDE0D9',
-  dandelion:'#FFD25F'
+  dandelion: '#FFD25F',
+  threadTags: {
+    background: [
+      '#fac4b7',
+      '#bcf0db',
+      '#e8d8ff',
+      '#dbe9ff',
+      '#ffe7b6',
+      '#4500FF1A',
+    ],
+    text: ['#7b3826', '#377058', '#654594', '#34568b', '#826222', '#4500FF'],
+  },
 };
 
 const zonoDigitalColors = {

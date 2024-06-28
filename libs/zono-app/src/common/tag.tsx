@@ -26,11 +26,10 @@ export const Tag: React.FC<TagProps> = ({
   return (
     <View
       style={[
-        variant === 'small'
-          ? [globalStyles.pV1, globalStyles.borderRd4]
-          : [globalStyles.pV2, globalStyles.borderRd8],
+        variant === 'small' ? [globalStyles.pV1] : [globalStyles.pV2],
         globalStyles.pH4,
         globalStyles.flexRowAlCenter,
+        globalStyles.borderRd4,
         { backgroundColor: backgroundColor },
         containerStyle,
       ]}

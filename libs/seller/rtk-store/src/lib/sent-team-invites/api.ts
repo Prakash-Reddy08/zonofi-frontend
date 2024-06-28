@@ -33,14 +33,14 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       query: (args) => ({
         url: `teams/list/${
           args.workspaceId
-        }?includeCustomerGroups=${true}&&includePendingInvites=${
+        }?includeTeamCustomersMapping=${true}&&includePendingInvites=${
           args.includePendingInvites !== undefined
             ? args.includePendingInvites
             : true
         }`,
         method: 'GET',
       }),
-      providesTags: ['TeamInvites'],
+      providesTags: ['TeamInvites', 'teamMemberList'],
 
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
