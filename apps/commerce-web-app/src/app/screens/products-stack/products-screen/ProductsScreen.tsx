@@ -995,17 +995,6 @@ export const ProductsScreen: React.FC = () => {
 };
 
 const styles = EStyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
   buttonText: {
     color: colors.white.color,
     fontSize: 16,
@@ -1015,31 +1004,5 @@ const styles = EStyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
     paddingHorizontal: 15,
-  },
-  headerContainer: {
-    marginVertical: 10,
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
-  buttonStyle: {
-    flexDirection: 'row',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 38,
-    width: 135,
-    borderWidth: 1,
-    borderRadius: 4,
-    borderStyle: 'solid',
   },
 });
