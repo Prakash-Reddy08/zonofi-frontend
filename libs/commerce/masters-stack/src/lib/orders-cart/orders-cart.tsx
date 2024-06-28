@@ -293,7 +293,8 @@ export const OrdersCart: React.FC = () => {
             ? `${getFormattedAmount(Number(line?.discountedUnitPrice))}`
             : '-',
         tax: `${getFormattedAmount(
-          Number(line.linePriceWithTax) - Number(line.linePrice)
+          Number(line.linePrice) *
+            (Number(line?.taxCategory?.split('-')[1] ?? 0) / 100)
         )} ${
           line?.taxCategory?.includes('-')
             ? `(${line.taxCategory.split('-')[1]}%)`

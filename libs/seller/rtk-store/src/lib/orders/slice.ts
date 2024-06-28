@@ -19,6 +19,7 @@ import {
   MappingEventData,
 } from './model';
 import _ from 'lodash';
+import { getFormattedAmount } from '@zonofi/shared';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
@@ -281,6 +282,10 @@ export const ordersSlice = createSlice({
             orderLineId: x?.orderLineId ?? 1,
             productVariantId: x?.productVariantId ?? 1,
             linePrice: x?.linePrice ?? '',
+            tax: getFormattedAmount(
+              Number(x?.linePrice) *
+                (Number(x?.taxLines?.[0]?.taxCategory?.split('-')[1] ?? 0) / 100)
+            ),
             linePriceWithTax: x?.linePriceWithTax ?? '',
             discountedLinePrice: x?.discountedLinePrice ?? '',
             discountedLinePriceWithTax: x?.discountedLinePriceWithTax ?? '',
