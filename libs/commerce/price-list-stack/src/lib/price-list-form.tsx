@@ -16,6 +16,7 @@ import {
   useLazyValidatePriceListQuery,
   getEditPriceListDetails,
   getWorkspaceId,
+  useLazyPincodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -65,6 +66,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
     msg: '',
   });
 
+  //API for Pincode
+  const [getPincodeReq, pincodeRes] = useLazyPincodeQuery();
   // API for CFA
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
@@ -79,7 +82,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
   const { priceList } = editPriceListData;
 
   useEffect(() => {
-    if ( !priceList[0]?.code && formDetails.code !== '') {
+    if (!priceList[0]?.code && formDetails.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal,
         priceListCode: parseInt(formDetails.code),
@@ -120,8 +123,20 @@ export const PriceListForm = (props: PriceListFormProps) => {
     });
   };
 
+  //setting the option list for pincode
+  useEffect(() => {
+    if (pincodeRes.isSuccess) {
+      const pincodeData = pincodeRes.data.postalCodes.map((item, index) => ({
+        id: index.toString(),
+        name: item,
+      }));
+      setPincodeOptions(pincodeData);
+    }
+  }, [pincodeRes]);
+
   // Api call for the CFA and Customer
   useEffect(() => {
+    getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
 
@@ -146,6 +161,12 @@ export const PriceListForm = (props: PriceListFormProps) => {
       setCustomerValue(getCustomerArr);
     }
   }, []);
+
+  // Api call for the customer based on the pincode
+  useEffect(() => {
+    const pincodeData = pincodeValue.map((pincode) => pincode.name);
+    customerRequest({ workspaceId: selectedPrincipal, pincode: pincodeData });
+  }, [pincodeValue]);
 
   // Api call for the customer based on the CFA id
   useEffect(() => {
@@ -294,7 +315,9 @@ export const PriceListForm = (props: PriceListFormProps) => {
               disabled: priceList[0]?.code ? true : false,
             }}
             onChange={(e) => onInputChange(e)}
-            helperText={validateCode.err ? validateCode.msg : 'Provide Unique Code'}
+            helperText={
+              validateCode.err ? validateCode.msg : 'Provide Unique Code'
+            }
             textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
               style: {
@@ -341,7 +364,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
           placeholder={cfaValue.length === 0 ? 'Search Pincode' : ''}
           value={pincodeValue}
           onSelectValue={(val) => setPincodeValue(val)}
-          options={cfaOptions} // Todo change to pincode options
+          options={pinCodeOptions}
           setAvatar={
             <img
               alt="location"
