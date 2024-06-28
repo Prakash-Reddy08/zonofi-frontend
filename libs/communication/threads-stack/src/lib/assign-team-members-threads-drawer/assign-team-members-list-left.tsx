@@ -27,12 +27,14 @@ export const AssignTeamMembersListLeft: React.FC<{
   return (
     <div className="sync-wapp-groups-list">
       <div className="sync-wapp-groups-section">
-        <span
-          className="sync-wapp-groups-heading comms-font-size-small"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          Members
-        </span>
+        {teamMembers.length > 0 && (
+          <span
+            className="sync-wapp-groups-heading comms-font-size-small"
+            style={{ ...theme.fontConfig.regular }}
+          >
+            Members
+          </span>
+        )}
         {isLoading ? (
           <div
             style={{

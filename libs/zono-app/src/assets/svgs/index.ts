@@ -235,6 +235,9 @@ import FirmAddress from './firm_address.svg';
 import FirmCST from './firm_cst.svg';
 import FirmDL from './firm_dl.svg';
 import FirmGST from './firm_gst.svg';
+import ZoAiTransparent from './zoai_transparent.svg';
+import TVOrange from './tv.svg';
+import RevenuePurple from './revenue.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -465,4 +468,7 @@ export const SVGS = {
   Replace: Replace,
   PromotionPurple: PromotionPurple,
   PhoneBlack: PhoneBlack,
+  ZoAiTransparent: ZoAiTransparent,
+  TVOrange: TVOrange,
+  RevenuePurple: RevenuePurple,
 };

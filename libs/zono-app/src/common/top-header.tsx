@@ -5,9 +5,9 @@ import {
   updateFiltersActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
-  ImageBackground,
   StatusBar,
   StyleProp,
   Text,
@@ -16,13 +16,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { PNGS, SVGS } from '../assets';
+import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
-import { colors, fonts, globalStyles } from '../styles';
-import { camelCase, startCase } from 'lodash';
 import { titleTruncate } from '../helpers';
+import { colors, globalStyles } from '../styles';
 
 export interface TopHeaderProps {
   // Navigation
@@ -124,9 +123,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <ImageBackground
-      source={blurryBackground ? PNGS.HeaderBackgroundSmall : ''}
-      resizeMode="stretch"
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH16,
+        globalStyles.pV20,
+        blurryBackground && globalStyles.pT50,
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
+        containerStyles,
+      ]}
     >
       <StatusBar
         translucent
@@ -299,6 +306,106 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           )}
         </View>
       </View>
-    </ImageBackground>
+      {/* right section */}
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+        {showEditIcon && (
+          <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
+            <Icon
+              name="pencil"
+              type="octicon"
+              size={22}
+              color={colors['lightTheme'].black}
+            />
+          </TouchableOpacity>
+        )}
+        {showCheckIcon && (
+          <TouchableOpacity
+            onPress={() => onCheckIconClick && onCheckIconClick?.()}
+          >
+            <Icon
+              name="check"
+              type="feather"
+              size={26}
+              color={colors['lightTheme'].black}
+            />
+          </TouchableOpacity>
+        )}
+        {showInfoIcon && (
+          <TouchableOpacity
+            onPress={() => {
+              onClikInfoIcon();
+            }}
+          >
+            <SVGS.InfoIcon />
+          </TouchableOpacity>
+        )}
+        {onWhatsAppClick && (
+          <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
+            <SVGS.WhatsAppIcon />
+          </TouchableOpacity>
+        )}
+        {showSearch && (
+          <TouchableOpacity onPress={() => onSearchClick && onSearchClick?.()}>
+            <SVGS.SearchIconBold />
+          </TouchableOpacity>
+        )}
+        {showAddIcon && (
+          <TouchableOpacity
+            onPress={() => onAddIconClick && onAddIconClick?.()}
+          >
+            <SVGS.PlusIconBlack />
+          </TouchableOpacity>
+        )}
+        {showCalender && (
+          <TouchableOpacity
+            onPress={() => onCalendarClick && onCalendarClick?.()}
+          >
+            <Icon
+              name="calendar"
+              type="antdesign"
+              size={25}
+              color={colors['lightTheme'].black}
+            />
+          </TouchableOpacity>
+        )}
+        {showFilter && (
+          <TouchableOpacity onPress={() => onFilterClick && onFilterClick?.()}>
+            {showAppliedFilter && <View style={globalStyles.filterActive} />}
+            <SVGS.FilterIconBold />
+          </TouchableOpacity>
+        )}
+        {showReorder && (
+          <TouchableOpacity
+            onPress={() => onReorderClick && onReorderClick?.()}
+          >
+            <SVGS.Reorder />
+          </TouchableOpacity>
+        )}
+        {showMenuOptions && (
+          <TouchableOpacity
+            onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
+          >
+            <SVGS.MenuList />
+          </TouchableOpacity>
+        )}
+        {onCartClick && <CartCountButton onCartPress={() => onCartClick?.()} />}
+        {onDownloadClick && (
+          <TouchableOpacity onPress={onDownloadClick}>
+            <Icon
+              name="download"
+              type="feather"
+              size={28}
+              color={colors['lightTheme'].black}
+            />
+          </TouchableOpacity>
+        )}
+        {onNavigateToFeeds && (
+          <NofiticationBell
+            onPress={() => onNavigateToFeeds?.()}
+            selectedPrincipalAccount={selectedPrincipalAccount}
+          />
+        )}
+      </View>
+    </View>
   );
 };

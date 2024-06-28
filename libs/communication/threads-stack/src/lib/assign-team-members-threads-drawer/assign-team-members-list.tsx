@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { TableSkeleton } from '@zonofi/shared';
 import {
   AssignedCustomer,
+  CustomerListResponse,
   NotificationTypeEnum,
   PreviewWhatsAppSyncCustomer,
   PreviewWhatsAppSyncGroup,
@@ -12,6 +13,7 @@ import {
   useAppSelector,
   useCheckWhatsAppSyncStatusMutation,
   useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetCustomerListQuery,
   useLazyPreviewWhatsAppSyncQuery,
   useSyncWhatsAppGroupsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -22,8 +24,6 @@ import { AssignTeamMembersTable } from './assign-team-members-table';
 // import { PreviewHeader } from './preview-header';
 // import { PreviewList } from './preview-list';
 // import { PreviewTable } from './preview-table';
-import { isUndefined } from 'lodash';
-import { triggerToast } from '@zonofi/seller-design-system';
 
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -33,9 +33,12 @@ export const AssignTeamMembersList: React.FC = () => {
   const [selectedCustomers, setSelectedCustomers] = React.useState<
     AssignedCustomer[]
   >([]);
-
+  const [pageNo, setPageNo] = useState(1);
+  const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [fetchCustomerList, fetchCustomerListResponse] =
+    useLazyGetCustomerListQuery();
 
   const fetchTeams = () => {
     fetchTeamMembers({
@@ -46,11 +49,51 @@ export const AssignTeamMembersList: React.FC = () => {
     });
   };
 
+  const fetchCustomers = () => {
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: pageNo + 1,
+      pageSize: 20,
+    };
+    setPageNo(pageNo + 1);
+    fetchCustomerList(payloadObj);
+  };
+
+  useEffect(() => {
+    if (teamMembersResponse?.isSuccess && selectedTeamMember) {
+      const findTM = teamMembersResponse?.data?.find(
+        (item) => item.id === selectedTeamMember?.id
+      );
+      findTM && setSelectedTeamMember(findTM);
+    }
+  }, [teamMembersResponse]);
+
+  useEffect(() => {
+    if (fetchCustomerListResponse?.isSuccess) {
+      const convertDataToAssignedCustomer: AssignedCustomer[] =
+        fetchCustomerListResponse?.data.customers?.map((item) => ({
+          customerCode: item?.customerCode || '',
+          id: item?.id || '',
+          name: item?.name || '',
+          phone: item?.phone || '',
+          state: item?.stateName || '',
+          teamMemberId: '',
+        })) || [];
+      setCustomerData([...customerData, ...convertDataToAssignedCustomer]);
+    }
+  }, [fetchCustomerListResponse]);
+
   React.useEffect(() => {
     fetchTeams();
   }, []);
 
-  //   useEffect(() => {
+  React.useEffect(() => {
+    fetchCustomers();
+  }, []);
+
   //     if (
   //       fetchWhatsAppSyncPreviewResponse?.isSuccess &&
   //       fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0
@@ -190,8 +233,22 @@ export const AssignTeamMembersList: React.FC = () => {
             teamMembers={teamMembersResponse?.data || []}
             isReassignAPILoading={false}
             selectedTeamMemberId={selectedTeamMember?.id || ''}
+            customerData={
+              customerData.filter(
+                (item) =>
+                  !selectedTeamMember?.teamCustomers
+                    ?.map((item) => item.id)
+                    ?.includes(item?.id)
+              ) ?? []
+            }
             updateName={() => {}}
             onSubmit={() => {}}
+            handleLoadMoreCustomers={() => {
+              fetchCustomers();
+            }}
+            isFetchingCustomers={fetchCustomerListResponse?.isLoading}
+            fetchCustomersResponseData={fetchCustomerListResponse?.data}
+            hasMoreCustomers={true}
           />
           {/* )} */}
         </div>

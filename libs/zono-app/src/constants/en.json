@@ -182,6 +182,7 @@
   "GO_TO_CART": "Go to Cart",
   "REORDERED_SKU": "Re-order of X SKU’s has been added to cart successfully. Go to cart and place order from there.",
   "TOTAL_ORDER_VAL": "Total Order Value",
+  "TOTAL_ORDERS": "Total Orders",
   "TOTAL_INVD_VAL": "Total Invoiced Value",
   "SCHEME_SAV": "Scheme Savings",
   "GROSS_AMOUNT": "Gross Amount",
@@ -788,5 +789,12 @@
   "FIRM_ZOTOK_ACCOUNT": "is used by the customer to login into their ZöTok account.",
   "EDIT_FOTHER": "Edit Other Details",
   "EDIT_FDETAILS": "Edit Firm Details",
-  "EDIT_FADDRESS": "Edit Firm Address"
+  "EDIT_FADDRESS": "Edit Firm Address",
+  "INSIGHTS": "Insights",
+  "ORDERS_PENDING_APPROVAL": "Orders Pending Approval",
+  "ORDERS_INVOICED": "Orders to be Invoiced",
+  "REVENUE_METRICS": "REVENUE METRICS",
+  "AOV": "Average Order Value",
+  "REVENUE": "Revenue",
+  "THIS_MONTH": "This Month"
 }
