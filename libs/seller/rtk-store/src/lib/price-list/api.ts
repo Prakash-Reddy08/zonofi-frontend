@@ -2,7 +2,7 @@ import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
-import { store } from '../root/store';
+import { store } from '../root';
 import {
   PriceListResponse,
   PriceListRequest,
