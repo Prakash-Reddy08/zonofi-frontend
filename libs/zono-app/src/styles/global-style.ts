@@ -1410,6 +1410,7 @@ export const globalStyles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
+  textAlignLeft: { textAlign: 'left' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
     shadowColor: '#000',

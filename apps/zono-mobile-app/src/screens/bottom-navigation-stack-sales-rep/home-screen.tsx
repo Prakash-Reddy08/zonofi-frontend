@@ -1,22 +1,4 @@
-import { ScrollView, StatusBar, View } from 'react-native';
-import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import {
-  AllCustomersChartCard,
-  AsyncStorageKeys,
-  CustomersByOrderValueCard,
-  DateRange,
-  FeedsModal,
-  MemberInviteModal,
-  MetricsCard,
-  SalesLeaderBoard,
-  TeamInviteWelcomeModal,
-  TopHeader,
-  colors,
-  getFormattedName,
-  globalStyles,
-  storeDataInAsyncStorage,
-  useMemberInvite,
-} from '@zonofi/zono-app';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
   EntityType,
@@ -28,15 +10,33 @@ import {
   store,
   updateUser,
   useAppSelector,
-  useGetLoggedInUserType,
+  useGetLoggedInUserType
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect } from 'react';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DatePickerModal } from 'react-native-paper-dates';
-import moment from 'moment';
-import { en, registerTranslation } from 'react-native-paper-dates';
-import { RefreshControl } from 'react-native';
+import {
+  AllCustomersChartCard,
+  AsyncStorageKeys,
+  CustomersByOrderValueCard,
+  DateRange,
+  FeedsModal,
+  MemberInviteModal,
+  RevenueMetricsCard,
+  SalesLeaderBoard,
+  SalesMetricsCard,
+  TeamInviteWelcomeModal,
+  TopHeader,
+  ZoAiInsightsCard,
+  colors,
+  getFormattedName,
+  globalStyles,
+  storeDataInAsyncStorage,
+  useMemberInvite
+} from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
+import moment from 'moment';
+import React, { useEffect } from 'react';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { DatePickerModal, en, registerTranslation } from 'react-native-paper-dates';
+import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
@@ -160,7 +160,8 @@ export const SalesRepHomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.m16,
+          globalStyles.mV16,
+          // globalStyles.m16,
           globalStyles.gap16,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
@@ -172,22 +173,26 @@ export const SalesRepHomeScreen: React.FC<
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <MetricsCard dateRange={dateRange} isRefetch={refreshing} />
-        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
-        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
-        <CustomersByOrderValueCard
-          key="top"
-          chartType={'top'}
-          dateRange={dateRange}
-          isRefetch={refreshing}
-        />
+        <RevenueMetricsCard isRefetch={refreshing} />
+        <View style={[globalStyles.gap16, globalStyles.mH16]}>
+          <ZoAiInsightsCard isRefetch={refreshing} />
+          <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+          <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
+          <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+          <CustomersByOrderValueCard
+            key="top"
+            chartType={'top'}
+            dateRange={dateRange}
+            isRefetch={refreshing}
+          />
 
-        <CustomersByOrderValueCard
-          key="bottom"
-          chartType={'bottom'}
-          dateRange={dateRange}
-          isRefetch={refreshing}
-        />
+          <CustomersByOrderValueCard
+            key="bottom"
+            chartType={'bottom'}
+            dateRange={dateRange}
+            isRefetch={refreshing}
+          />
+        </View>
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}
