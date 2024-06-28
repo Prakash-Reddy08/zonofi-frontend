@@ -178,13 +178,19 @@ export const SalesRepHomeScreen: React.FC<
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <RevenueMetricsCard isRefetch={refreshing} />
-        <QuickLinksGroup
-          navigation={navigation}
-          containerStyle={globalStyles.mT0}
-        />
+        {loggedInUser === 'principal' && (
+          <RevenueMetricsCard isRefetch={refreshing} />
+        )}
+        {loggedInUser === 'principal' && (
+          <QuickLinksGroup
+            navigation={navigation}
+            containerStyle={globalStyles.mT0}
+          />
+        )}
         <View style={[globalStyles.gap16, globalStyles.mH16]}>
-          <ZoAiInsightsCard isRefetch={refreshing} />
+          {loggedInUser === 'principal' && (
+            <ZoAiInsightsCard isRefetch={refreshing} />
+          )}
           <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
           <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
           <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
