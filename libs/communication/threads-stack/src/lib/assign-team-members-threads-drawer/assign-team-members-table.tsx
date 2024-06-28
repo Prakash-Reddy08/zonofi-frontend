@@ -311,9 +311,11 @@ export const AssignTeamMembersTable: React.FC<{
                   setSelectedTMToReplace(e.target.value);
                 }}
               >
-                {teamMembers?.map((item) => (
-                  <MenuItem value={item?.id}> {item?.name} </MenuItem>
-                ))}
+                {teamMembers
+                  ?.filter((item) => item.id !== selectedTeamMemberId)
+                  .map((item) => (
+                    <MenuItem value={item?.id}> {item?.name} </MenuItem>
+                  ))}
               </Select>
             </FormControl>
           </span>

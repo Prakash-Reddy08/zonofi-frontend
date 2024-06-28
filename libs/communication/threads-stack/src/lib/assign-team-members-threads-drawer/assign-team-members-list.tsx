@@ -63,6 +63,15 @@ export const AssignTeamMembersList: React.FC = () => {
   };
 
   useEffect(() => {
+    if (teamMembersResponse?.isSuccess && selectedTeamMember) {
+      const findTM = teamMembersResponse?.data?.find(
+        (item) => item.id === selectedTeamMember?.id
+      );
+      findTM && setSelectedTeamMember(findTM);
+    }
+  }, [teamMembersResponse]);
+
+  useEffect(() => {
     if (fetchCustomerListResponse?.isSuccess) {
       const convertDataToAssignedCustomer: AssignedCustomer[] =
         fetchCustomerListResponse?.data.customers?.map((item) => ({
