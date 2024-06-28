@@ -29,7 +29,7 @@ import {
   Tab,
   Tabs,
 } from '@mui/material';
-import InfiniteScroll from 'react-infinite-scroll-component';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
   customersList: AssignedCustomer[];
@@ -211,7 +211,7 @@ export const AssignTeamMembersTable: React.FC<{
     });
   };
 
-  return (
+  return !_.isEmpty(selectedTeamMemberId) ? (
     <>
       <span
         style={{
@@ -354,6 +354,21 @@ export const AssignTeamMembersTable: React.FC<{
         </div>
       </div>
     </>
+  ) : (
+    <span
+      className="comms-font-size-medium"
+      style={{
+        color: 'grey',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+      }}
+    >
+      {' '}
+      <InfoOutlinedIcon />
+      <div> Select a team member to view and assign customer </div>
+    </span>
   );
 };
 
