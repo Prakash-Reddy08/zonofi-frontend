@@ -150,7 +150,10 @@ export const AssignTeamMembersList: React.FC = () => {
     <div className="sync-wapp-groups-main">
       <AssignTeamMembersHeader
         isLoading={false}
-        selectedTeamMember={{ name: 'Test', customerCount: 23 }}
+        selectedTeamMember={{
+          name: selectedTeamMember?.name || '',
+          customerCount: selectedTeamMember?.teamCustomers?.length || 0,
+        }}
         teamMemberCount={2}
       />
       <div className="sync-wapp-groups-main-content">
@@ -164,6 +167,10 @@ export const AssignTeamMembersList: React.FC = () => {
             teamMembersResponse?.data?.filter(
               (tm) => tm.userType === 'Member'
             ) || []
+          }
+          cfas={
+            teamMembersResponse?.data?.filter((tm) => tm.userType === 'CFA') ||
+            []
           }
           selectedMemberId={selectedTeamMember?.id || ''}
           isLoading={teamMembersResponse?.isLoading}
@@ -182,7 +189,7 @@ export const AssignTeamMembersList: React.FC = () => {
             setSelectedCustomers={setSelectedCustomers}
             teamMembers={teamMembersResponse?.data || []}
             isReassignAPILoading={false}
-            selectedTeamMemberId={selectedTeamMember?.id}
+            selectedTeamMemberId={selectedTeamMember?.id || ''}
             updateName={() => {}}
             onSubmit={() => {}}
           />

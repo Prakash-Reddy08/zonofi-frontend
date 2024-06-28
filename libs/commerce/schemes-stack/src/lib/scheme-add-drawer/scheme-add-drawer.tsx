@@ -5,6 +5,8 @@ import {
   ErrorVariants,
   Location,
   Product,
+  Scheme,
+  SchemeTypes,
   dispatch,
   getWorkspaceId,
   isOpenDrawerProps,
@@ -12,14 +14,16 @@ import {
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SchemeAddDrawerDetails } from './views/details';
 import { SchemeAddDrawerSlabs } from './views/slabs';
 import './scheme-add-drawer.scss';
 import { SchemeAddDrawerProducts } from './views/products';
 import { SchemeAddDrawerConfigs } from './views/configs';
 import { ActiveView, SchemeDetails, Slab } from './model';
+import dayjs from 'dayjs';
 
 const initialSchemeState: SchemeDetails = {
   name: '',
@@ -45,12 +49,16 @@ export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: isOpenDrawerProps) => any;
   refreshList: () => any;
+  schemeDetailsResponse: Scheme;
+  schemeDetailsResponseIsLoading: boolean;
 }
 
 export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
   refreshList,
+  schemeDetailsResponse,
+  schemeDetailsResponseIsLoading,
 }) => {
   const workspaceId: string = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
@@ -59,6 +67,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     useCreateBuyXGetYMutation();
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
+  const [fetchProductDetailsAPI] = useGetProductsListMutation();
 
   const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
   const [activeView, setActiveView] = useState<ActiveView>('details');
@@ -116,8 +125,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate,
-        endsAt: schemeDetails?.endDate,
+        startsAt: schemeDetails?.startDate?.toString(),
+        endsAt: schemeDetails?.endDate?.toString(),
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: schemeDetails?.customerCodes,
@@ -138,8 +147,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate,
-        endsAt: schemeDetails?.endDate,
+        startsAt: schemeDetails?.startDate?.toString(),
+        endsAt: schemeDetails?.endDate?.toString(),
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: schemeDetails?.customerCodes,
@@ -227,7 +236,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       refreshList();
       dispatch(
         showToast({
-          message: 'Scheme created successfully!',
+          message: schemeDetailsResponse?.id
+            ? 'Scheme updated successfully!'
+            : 'Scheme created successfully!',
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -254,6 +265,88 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     }
   }, [createSchemeDiscountResponse]);
 
+  useEffect(() => {
+    if (schemeDetailsResponse?.id) {
+      let selectedProduct;
+      let variantId;
+      if (
+        schemeDetailsResponse?.productVariantIds ||
+        schemeDetailsResponse?.variantIdsX
+      ) {
+        variantId = JSON.parse(
+          schemeDetailsResponse?.productVariantIds ||
+            schemeDetailsResponse?.variantIdsX
+        )?.[0];
+        (async () => {
+          selectedProduct = await fetchProductDetailsAPI({
+            workspaceId: workspaceId,
+            body: {
+              includeFacets: true,
+              includeDivisions: true,
+              includeCfas: true,
+              productVariantId: variantId,
+            },
+            params: {
+              pageNo: 1,
+              pageSize: 10,
+            },
+          })
+            ?.unwrap()
+            ?.then((res) => {
+              return res.products?.[0];
+            });
+
+          setViewBlocks(['details', 'code', 'type', 'dates']);
+          setSchemeDetails({
+            id: schemeDetailsResponse?.id,
+            name: schemeDetailsResponse?.name,
+            code: schemeDetailsResponse?.promotionCode || '',
+            type:
+              schemeDetailsResponse?.promotionType === SchemeTypes.BUYXGETY
+                ? 'freeProduct'
+                : 'discount',
+            product: selectedProduct || null,
+            cfas: [],
+            startDate: dayjs(schemeDetailsResponse?.startsAt),
+            endDate: dayjs(schemeDetailsResponse?.endsAt),
+            slabs: schemeDetailsResponse?.slabs?.map((slab) => {
+              const res = {
+                minOrderQty: '',
+                maxOrderQty: '',
+                freeQty: '',
+                discount: '',
+              };
+              slab?.args?.forEach((arg) => {
+                if (arg?.name === 'minimumQty' || arg?.name === 'qtyXFrom') {
+                  res.minOrderQty = arg?.value?.toString();
+                }
+                if (arg?.name === 'maximumQty' || arg?.name === 'qtyXTo') {
+                  res.maxOrderQty = arg?.value?.toString();
+                }
+                if (arg?.name === 'qtyY') {
+                  res.freeQty = arg?.value?.toString();
+                }
+                if (arg?.name === 'discount') {
+                  res.discount = arg?.value?.toString();
+                }
+              });
+              return res;
+              // return {
+              //   minOrderQty: ,
+              //   maxOrderQty: schemeDetailsResponse?.name,
+              //   freeQty: schemeDetailsResponse?.name,
+              //   discount: schemeDetailsResponse?.name,
+              // };
+            }),
+            customerCodes: [],
+            stateCodes: [],
+          });
+        })();
+        console.log('selectedProduct: ', selectedProduct);
+      }
+    }
+  }, [isOpenDrawer?.open, schemeDetailsResponse?.id]);
+
   console.log('schemeDetails: ', schemeDetails);
 
   return (
@@ -278,9 +371,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             ...theme.fontConfig.semiBold,
           }}
         >
-          Add Scheme
+          {schemeDetailsResponseIsLoading || schemeDetailsResponse?.id
+            ? 'Edit Scheme'
+            : 'Add Scheme'}
         </span>
-        {renderProgress()}
+        {schemeDetailsResponseIsLoading ? null : renderProgress()}
         {isHovered ? (
           <img
             src={SHARED_SVGS.HoverActive}
@@ -300,7 +395,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         )}
       </div>
       <div className="scheme-add-drawer-body">
-        {activeView === 'details' ? (
+        {schemeDetailsResponseIsLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : activeView === 'details' ? (
           <SchemeAddDrawerDetails
             onChange={onChange}
             schemeDetails={schemeDetails}
@@ -339,7 +436,11 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             className="scheme-add-drawer-footer-btn"
             disabled={isLoading}
           >
-            {isLoading ? 'Please wait...' : 'Create Scheme'}
+            {isLoading
+              ? 'Please wait...'
+              : schemeDetailsResponse?.id
+              ? 'Save'
+              : 'Create Scheme'}
           </button>
         </div>
       )}
