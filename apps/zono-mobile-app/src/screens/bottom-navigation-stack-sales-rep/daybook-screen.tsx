@@ -4,6 +4,8 @@ import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   InitialSortValues,
+  InvoiceSearchModal,
+  InvoiceView,
   OrdersScreenSearchModal,
   OrdersView,
   RNSmartFilter,
@@ -25,7 +27,9 @@ import {
   getUserData,
   store,
   updateSearchKey,
+  updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 import moment from 'moment';
@@ -35,6 +39,7 @@ import { DatePickerModal } from 'react-native-paper-dates';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
+
 export const DayBookScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
@@ -64,6 +69,10 @@ export const DayBookScreen: React.FC<
     ordersScreenSearchFilterBottomSheetModalRef.current?.present();
   };
 
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === 'sales';
+  const isPrincipal = loggedInUserType === 'principal';
+
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -86,6 +95,15 @@ export const DayBookScreen: React.FC<
       return () => {
         dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
+        dispatch(
+          updateSelectedPrincipal({
+            principalWorkspaceId: '',
+            inviteId: '',
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
       };
     }, [])
   );
@@ -118,7 +136,7 @@ export const DayBookScreen: React.FC<
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
-  const FirstRoute = (props) => (
+  const FirstRoute = (props: { absoluteHeaderHeight: number }) => (
     <OrdersView
       paddingTop={props?.absoluteHeaderHeight}
       navigate={navigateToOrderDetails}
@@ -130,31 +148,66 @@ export const DayBookScreen: React.FC<
     />
   );
 
-  const SecondRoute = (props) => (
-    // <TrackPOView navigate={navigateToPODetails} dateRange={dateRange} />
-    <CheckInsView
-      navigate={(id) => {}}
-      paddingTop={props?.absoluteHeaderHeight}
-      headerTransparentOnScroll={headerTransparentOnScroll}
-      dateRange={dateRange}
-    />
-  );
+  const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
+    if (isPrincipal) {
+      return (
+        <InvoiceView
+          paddingTop={props?.absoluteHeaderHeight}
+          dateRange={dateRange}
+        />
+      );
+    } else if (isSales) {
+      return (
+        <CheckInsView
+          navigate={(id) => {}}
+          paddingTop={props?.absoluteHeaderHeight}
+          headerTransparentOnScroll={headerTransparentOnScroll}
+          dateRange={dateRange}
+        />
+      );
+    }
+  };
 
-  const renderScene = SceneMap({
+  const ThirdRoute = () => {
+    return <></>;
+  };
+
+  let renderScene: any;
+  const commonRoutes = {
     first: FirstRoute,
     second: SecondRoute,
-  });
+  };
 
-  const sceneList: Route[] = [
-    { key: 'first', title: Strings.ORDERS },
-    { key: 'second', title: Strings.CHECKINS },
-  ];
+  if (isPrincipal) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+      third: ThirdRoute,
+    });
+  } else if (isSales) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+    });
+  }
+
+  let salesSceneList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+  if (isSales) {
+    salesSceneList = [
+      ...salesSceneList,
+      { key: 'second', title: Strings.CHECKINS },
+    ];
+  } else if (isPrincipal) {
+    salesSceneList = [
+      ...salesSceneList,
+      { key: 'second', title: Strings.INVOICES },
+      { key: 'third', title: Strings.PAYMENTS },
+    ];
+  }
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'red' }}>
+    <View style={{ flex: 1 }}>
       <TabView
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-        SceneList={sceneList}
+        SceneList={salesSceneList}
         renderScene={renderScene}
         tabBarConfig={{
           height: SLIDER_HEIGHT,
@@ -171,11 +224,6 @@ export const DayBookScreen: React.FC<
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           internalItemPaddingHorizontal: 20,
-          // tabSliderBackgroundColor: colors['lightTheme'].red,
-          // belowTabBarComponent: belowTabBarComponent,
-          // appliedFilterComponent: appliedFilterComponent,
-          // aboveTabBarComponent: AboveTabBarComponent,
-          // showBack: true,
           showHeader: true,
           handlePresentModalPress,
           handlePresentSearchModalPress,
@@ -183,8 +231,12 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter: currentTabIndex === 0,
-          showSearch: currentTabIndex === 0,
+          showFilter:
+            (isSales && currentTabIndex === 0) ||
+            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
+          showSearch:
+            (isSales && currentTabIndex === 0) ||
+            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
           showCalender: true,
           showMenuDrawer: true,
           subHeaderText: userName,
@@ -193,32 +245,49 @@ export const DayBookScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />
+
       {currentTabIndex === 0 && (
-        <OrdersScreenSearchModal
-          ref={ordersScreenSearchFilterBottomSheetModalRef}
-          navigateToOrderDetails={navigateToOrderDetails}
-          navigateToPoDetails={navigateToPODetails}
-          placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
-          parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-        />
+        <>
+          <OrdersScreenSearchModal
+            ref={ordersScreenSearchFilterBottomSheetModalRef}
+            navigateToOrderDetails={navigateToOrderDetails}
+            navigateToPoDetails={navigateToPODetails}
+            placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
+            parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+          />
+          <RNSmartFilter
+            ref={filterModalRef}
+            listInputItemOptions={[
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.headDivision,
+              ListInputItemOptions.orderStatus,
+            ]}
+            sortFilters={[
+              SortFilters.orderDateFilter,
+              SortFilters.skuCountFilter,
+              SortFilters.orderAmountFilter,
+              SortFilters.orderSavingsFilter,
+            ]}
+            initialSortField={InitialSortValues.initialOrderSort}
+          />
+        </>
       )}
-      {currentTabIndex === 0 && (
-        <RNSmartFilter
-          ref={filterModalRef}
-          listInputItemOptions={[
-            ListInputItemOptions.cfa,
-            ListInputItemOptions.headDivision,
-            ListInputItemOptions.orderStatus,
-          ]}
-          sortFilters={[
-            SortFilters.orderDateFilter,
-            SortFilters.skuCountFilter,
-            SortFilters.orderAmountFilter,
-            SortFilters.orderSavingsFilter,
-          ]}
-          initialSortField={InitialSortValues.initialOrderSort}
-        />
+      {isPrincipal && currentTabIndex === 1 && (
+        <>
+          <InvoiceSearchModal
+            ref={ordersScreenSearchFilterBottomSheetModalRef}
+            dateRange={dateRange}
+          />
+          <RNSmartFilter
+            ref={filterModalRef}
+            listInputItemOptions={[
+              ListInputItemOptions.invoiceStatus,
+              ListInputItemOptions.cfaPrincipalCustomers,
+            ]}
+          />
+        </>
       )}
+
       <DatePickerModal
         locale="en"
         mode="range"

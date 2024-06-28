@@ -27,6 +27,7 @@ import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
+import { orderTags } from './threads-side-panel-header';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -130,7 +131,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       case Enquiry.priceEnquiry:
         return '#ffe7b6';
       default:
-        return '#4500FF';
+        return '#5F81C4';
     }
   };
 
@@ -150,6 +151,31 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
         return '#4500FF';
     }
   };
+
+  const convertToCamelCase = (snakeCase: string) => {
+    return snakeCase
+      .toLowerCase()
+      .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
+  };
+  
+  const convertCamelCaseToRegularCase = (name: string) => {
+    let value;
+    let name__ = name;
+
+    if (name.includes('-')) {
+      name__ = convertToCamelCase(name);
+    }
+    if (name__.includes('_')) {
+      value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+        c ? c.toUpperCase() : ' ' + d.toUpperCase()
+      );
+    } else {
+      const name_ = name__?.replace(/([A-Z])/g, ' $1');
+      value = name_.charAt(0).toUpperCase() + name_.slice(1);
+    }
+    return value;
+  };
+  
 
   const onPress = () => {
     const threadId = tab.id;
@@ -270,18 +296,21 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         {'Payment'}
                       </div>
                     )} */}
-                    {tab?.action && (
-                      <div
-                        style={{
-                          ...styles.tag,
-                          marginRight: 4,
-                          backgroundColor: renderColor(tab?.action),
-                          color: renderTextColor(tab?.action)
-                        }}
-                      >
-                        {tab?.action}
-                      </div>
-                    )}
+                    {tab?.action &&
+                      orderTags?.includes(tab?.action as OrderAction) && (
+                        <div
+                          style={{
+                            ...styles.tag,
+                            marginRight: 4,
+                            backgroundColor: renderColor(tab?.action),
+                            color: renderTextColor(tab?.action),
+                          }}
+                        >
+                          {tab?.action === OrderAction.orderToBeApproved
+                            ? 'Order To Be Accepted'
+                            : convertCamelCaseToRegularCase(tab?.action)}
+                        </div>
+                      )}
                     {tab?.hasPriceListEnquiry && (
                       <div
                         style={{

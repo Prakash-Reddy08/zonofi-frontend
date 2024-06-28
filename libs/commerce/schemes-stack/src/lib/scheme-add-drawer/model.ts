@@ -1,4 +1,5 @@
 import { Location, Product } from '@zonofi/seller-rtk-store';
+import { Dayjs } from 'dayjs';
 
 export type ActiveView = 'details' | 'products' | 'slabs' | 'configs';
 
@@ -10,6 +11,7 @@ export interface Slab {
 }
 
 export interface SchemeDetails {
+  id?: number;
   name: string;
   code: string;
   type: 'freeProduct' | 'discount' | '';

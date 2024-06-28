@@ -34,7 +34,6 @@ const theme = {
 };
 
 // const fridaIndicator = 'frida-server';
-
 export const emitter = mitt();
 
 const App = () => {
@@ -43,7 +42,6 @@ const App = () => {
     onAppBootstrap,
     onAppOpenedInitialiNotification,
     onNotificationListener,
-    onMessagingInitialNotification,
   } = useNotificationServices();
   // const [riskDetected, setRiskDetected] = useState(false);
   // const [risk, setRisk] = useState('');
@@ -102,7 +100,7 @@ const App = () => {
 
   React.useEffect(() => {
     onAppBootstrap();
-    onMessagingInitialNotification();
+    onAppOpenedInitialiNotification();
     const unsubforegroundEventListener = foregroundEventListener();
     const unsubNotificationListener = onNotificationListener();
 

@@ -869,13 +869,13 @@ export interface AssignedMemberListRequest {
 
 export interface AssignTeamMemberOrCustomerRequest {
   workspaceId: string;
-  customerId: string;
-  teamMemberId: string;
+  customerIds: string[];
+  teamMemberIds: string[];
 }
 
 export interface DeleteTeamMemberOrCustomerRequest {
-  customerId: string;
-  teamMemberId: string;
+  customerIds: string[];
+  teamMemberIds: string[];
   workspaceId: string;
 }
 
@@ -896,6 +896,7 @@ export interface CustomerAssignedDetail {
   };
   isActive: boolean;
   latestOrderDate: string | null;
+  status: string;
 }
 export interface AllCustomersAssignedParams {
   workspaceId: string;
