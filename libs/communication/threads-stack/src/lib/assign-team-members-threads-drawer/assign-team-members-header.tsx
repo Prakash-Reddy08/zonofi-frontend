@@ -30,7 +30,7 @@ export const AssignTeamMembersHeader: React.FC<{
               width={60}
             />
           ) : (
-            `${teamMemberCount} Team members`
+            `Your Team members`
           )}
         </span>
       </div>
