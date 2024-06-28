@@ -120,8 +120,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
 
   const renderColor = (action: string) => {
     switch (action) {
-      case OrderAction.submittedbycustomer:
-        return '#F1F2F4';
       case OrderAction.orderToBeApproved:
         return '#fac4b7';
       case OrderAction.paymentReceived:
@@ -139,8 +137,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
 
   const renderTextColor = (action: string) => {
     switch (action) {
-      case OrderAction.submittedbycustomer:
-        return '#626F86';
       case OrderAction.orderToBeApproved:
         return '#7b3826';
       case OrderAction.paymentReceived:
@@ -155,6 +151,31 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
         return '#4500FF';
     }
   };
+
+  const convertToCamelCase = (snakeCase: string) => {
+    return snakeCase
+      .toLowerCase()
+      .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
+  };
+  
+  const convertCamelCaseToRegularCase = (name: string) => {
+    let value;
+    let name__ = name;
+
+    if (name.includes('-')) {
+      name__ = convertToCamelCase(name);
+    }
+    if (name__.includes('_')) {
+      value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+        c ? c.toUpperCase() : ' ' + d.toUpperCase()
+      );
+    } else {
+      const name_ = name__?.replace(/([A-Z])/g, ' $1');
+      value = name_.charAt(0).toUpperCase() + name_.slice(1);
+    }
+    return value;
+  };
+  
 
   const onPress = () => {
     const threadId = tab.id;
@@ -285,9 +306,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                             color: renderTextColor(tab?.action),
                           }}
                         >
-                          {tab?.action === OrderAction.submittedbycustomer
-                            ? 'Draft'
-                            : tab?.action}
+                          {tab?.action === OrderAction.orderToBeApproved
+                            ? 'Order To Be Accepted'
+                            : convertCamelCaseToRegularCase(tab?.action)}
                         </div>
                       )}
                     {tab?.hasPriceListEnquiry && (
