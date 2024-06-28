@@ -225,6 +225,7 @@ import PhoneBlue from './phoneBlue.svg';
 import ThreadBlue from './threadBlue.svg';
 import Replace from './replace.svg';
 import PromotionPurple from './promotionPurple.svg';
+import ZoAiTransparent from './zoai_transparent.svg';
 
 export const SVGS = {
   InfoIcon: InfoIcon,
@@ -445,4 +446,5 @@ export const SVGS = {
   ThreadBlue: ThreadBlue,
   Replace: Replace,
   PromotionPurple: PromotionPurple,
+  ZoAiTransparent: ZoAiTransparent,
 };

@@ -28,6 +28,7 @@ import {
   store,
   updateUser,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -45,10 +46,18 @@ export const SalesRepHomeScreen: React.FC<
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
+  const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
-  const firmNameWithLabel = `Sales Rep · ${getFormattedName(
-    workspace?.spaceName || ''
-  )}`;
+  const firmNameWithLabel = React.useMemo(() => {
+    let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
+    if (loggedInUser === 'sales') {
+      firmName = 'Sales Rep' + firmName;
+    } else {
+      firmName = 'Seller Admin' + firmName;
+    }
+    return firmName;
+  }, [workspace?.spaceName]);
+
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
