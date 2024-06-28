@@ -804,7 +804,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       console.log('establishing connection');
       try {
         await fetchEventSource(
-          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          getConfigValue('API_ENDPOINT') +
+            'hub/communication-v2/api/sse/listen' +
+            '&sellerWorkspaceId=' +
+            selectedPrincipal?.sellerId,
           {
             headers: {
               Accept: 'text/event-stream',

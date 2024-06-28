@@ -16,6 +16,8 @@ import {
   RecommendedProducts,
   ProductLockRequest,
   CollectionData,
+  DownloadProductListRequest,
+  DownloadProductListResponse,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
@@ -299,6 +301,16 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadProductList: builder.mutation<
+      DownloadProductListResponse,
+      DownloadProductListRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -314,4 +326,5 @@ export const {
   useUpdateRecommendedProductMutation,
   useUpdateProductLockByCfaMutation,
   useLazyCollectionListQuery,
+  useDownloadProductListMutation,
 } = productsApi;
