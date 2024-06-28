@@ -44,6 +44,8 @@ import {
   updateSearchActiveScreen,
   isOpenDrawerProps,
   useDownloadProductListMutation,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -622,6 +624,37 @@ export const ProductsScreen: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={downloadProductList}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Download Products
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
@@ -765,7 +798,7 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
-  const downloadList = () => {
+  const downloadProductList = () => {
     downloadListAPI({
       workspaceId: workspaceId,
       body: {
@@ -775,7 +808,7 @@ export const ProductsScreen: React.FC = () => {
         includeCfas: true,
         includeCategoryCodesList: true,
         skuCode: '',
-        sortDirection: '',
+        sortDirection: 'ASC',
         sortBy: '',
         inventoryFilter: '',
         stockFilter: '',
@@ -786,10 +819,7 @@ export const ProductsScreen: React.FC = () => {
         collectionIds: [],
       },
     });
-  };
-
-  const downloadProductBtn = () => {
-    return <button onClick={downloadList}>Download Products List</button>;
+    setPopup(false);
   };
 
   const renderSearchCard = (
@@ -902,6 +932,25 @@ export const ProductsScreen: React.FC = () => {
     };
   }, [selectedTab]);
 
+  useEffect(() => {
+    if (downloadListAPIResponse?.isSuccess) {
+      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+    } else if (
+      downloadListAPIResponse?.isError &&
+      downloadListAPIResponse?.error
+    ) {
+      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadListAPIResponse]);
+
   return (
     <>
       <LinearGradientCard
@@ -987,7 +1036,7 @@ export const ProductsScreen: React.FC = () => {
                 isZonoDigital &&
                 userType !== 'distributor' &&
                 isUserPermittedToCreateProducts
-                  ? [downloadProductBtn(), createProductDropdown()]
+                  ? [createProductDropdown()]
                   : []
               }
             />

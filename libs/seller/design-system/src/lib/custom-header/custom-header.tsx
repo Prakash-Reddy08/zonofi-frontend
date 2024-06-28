@@ -127,6 +127,10 @@ export interface CustomHeaderProps {
   listItemsDropDownData?: ListItemsDropDown;
   toggleEdit?: () => void;
   editEnable?: boolean;
+  download?: {
+    icon: any;
+    onClick: () => any;
+  };
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -152,6 +156,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   textJsxElement,
   toggleEdit,
   editEnable,
+  download,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -346,6 +351,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             iconSize={iconSize}
           />
         </View>
+      ) : null,
+    },
+    {
+      id: 'download',
+      content: download ? (
+        <div>
+          {download.icon}
+        </div>
       ) : null,
     },
     {
