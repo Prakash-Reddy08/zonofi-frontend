@@ -16,6 +16,7 @@ import {
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useGetTrackPODetailsMutation,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
@@ -25,12 +26,7 @@ import React, {
   useMemo,
   useEffect,
 } from 'react';
-import {
-  Environment,
-  OrderImportSourceEnum,
-  ThemeContext,
-  highlight,
-} from '@zonofi/shared';
+import { ThemeContext, highlight } from '@zonofi/shared';
 import { View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import EStyleSheet from 'react-native-extended-stylesheet';

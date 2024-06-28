@@ -1,10 +1,4 @@
-import {
-  AllInclusiveTable,
-  ChartSkeleton,
-  OrderStatus,
-  ThemeContext,
-  getOrderStatusText,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -20,6 +14,7 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getOrderStatusText } from '@zonofi/commerce-common';
 
 export const RecentOrdersReport: React.FC = () => {
   const navigate = useNavigate();

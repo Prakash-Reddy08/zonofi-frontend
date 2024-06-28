@@ -6,17 +6,17 @@ import {
   showToast,
   useUpdateBankDetailsMutation,
   useAppSelector,
+  ErrorVariants,
+  KYCStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   bankAccountNumberValidate,
   bankIFSCValidate,
   colors,
-  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
   InputKeyboardType,
-  KYCStatus,
   Strings,
   valueRequired,
 } from '@zonofi/shared';

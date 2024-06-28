@@ -23,6 +23,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   isOpenDrawerProps,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -30,7 +31,6 @@ import {
   Button,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
-  ErrorVariants,
   ThemeContext,
   colors,
   expiryBeforeAfterOptions,

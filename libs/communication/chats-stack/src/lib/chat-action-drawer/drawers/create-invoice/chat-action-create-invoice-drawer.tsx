@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  ErrorVariants,
   FileUploadOutput,
   Strings,
   ThemeContext,
@@ -12,6 +11,7 @@ import {
   ItemList,
   LineData,
   closeChatActionDrawer,
+  ErrorVariants,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,

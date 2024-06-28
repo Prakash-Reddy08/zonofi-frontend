@@ -9,18 +9,18 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  MessageType,
   SHARED_SVGS,
-  SchemeTypes,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  MessageType,
   ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
   closeChatActionDrawer,
+  SchemeTypes,
   dispatch,
   getAppliedFilters,
   getChatActionDrawer,

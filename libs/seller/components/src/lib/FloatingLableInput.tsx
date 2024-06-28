@@ -21,13 +21,8 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { InputKeyboardType } from '@zonofi/shared';
 
-export enum InputKeyboardType {
-  TEXT = 'default',
-  NUMBER = 'numeric',
-  EMAIL = 'email-address',
-  PHONE = 'phone-pad',
-}
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
   mode?: string;

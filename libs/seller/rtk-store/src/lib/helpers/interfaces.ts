@@ -1,4 +1,3 @@
-import { InputKeyboardType } from './enum';
 import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
@@ -28,28 +27,6 @@ export interface FormValue {
 }
 
 export type ValidationRule = (value: string) => ValidationResult;
-
-export interface Inputs {
-  title?: string;
-  validationRules?: ValidationRule[];
-  initialValue?: string;
-  mask?: string;
-  maskType?: string;
-  label: string;
-  mode?: string;
-  key?: string;
-  placeholder?: string;
-  errorStrings?: string[];
-  inputKeyBoardType?: InputKeyboardType;
-  prefixText?: string;
-  outlineColor?: string;
-  maxLength?: number;
-  disabled?: boolean;
-  autoCapitalized?: boolean;
-  pasteDisabled?: boolean;
-  backgroundColor?: string;
-  cursorHidden?: boolean;
-}
 
 export interface ShimmerTextRefObject {
   show: () => void;

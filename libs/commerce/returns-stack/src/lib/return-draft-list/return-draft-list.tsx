@@ -10,6 +10,8 @@ import {
   useAppSelector,
   ColumnConfig,
   ColumnKey,
+  CategoryEnum,
+  ReturnOrderLineStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
@@ -21,9 +23,7 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  CategoryEnum,
   CustomSvg,
-  ReturnOrderLineStatusEnum,
   ReturnTypeEnum,
   ThemeContext,
   colors,

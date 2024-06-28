@@ -1,12 +1,7 @@
 import React, { useContext } from 'react';
 import Clipboard from '@react-native-clipboard/clipboard';
-import {
-  MultiToast,
-  ThemeContext,
-  actionToastContent,
-  colors,
-} from '@zonofi/shared';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { Z_SVGS, MultiToast } from '@zonofi/seller-design-system';
 import {
   MultiToastType,
   dispatch,
@@ -14,6 +9,7 @@ import {
   updateActionToastData,
   updateActionToastDataVisibility,
   useAppSelector,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 
 interface ClipBoardLine {

@@ -23,10 +23,10 @@ import {
   getCustomerInvite,
   OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
-import { AppType } from '@zonofi/shared';
 
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import { AppType } from '@zonofi/zono-money-helpers';
 const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {
