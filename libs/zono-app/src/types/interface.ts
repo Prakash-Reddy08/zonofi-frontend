@@ -5,13 +5,12 @@ import {
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
-  LineDiscount,
   POLineData,
+  POLines,
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
-import { DiscountType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -85,6 +84,7 @@ export interface CartScreenModalGroupRefObject {
   onDeletePoFile: (id: string) => void;
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
+  showOrderLineDetailModal: (data: POLines) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {

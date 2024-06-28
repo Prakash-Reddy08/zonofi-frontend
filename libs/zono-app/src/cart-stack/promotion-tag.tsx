@@ -48,7 +48,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
     );
   return (
     <Tag
-      containerStyle={[containerStyle, { paddingVertical: 2 }]}
+      containerStyle={[containerStyle]}
       backgroundColor={backgroundColor}
       textColor={textColor}
       text={text}

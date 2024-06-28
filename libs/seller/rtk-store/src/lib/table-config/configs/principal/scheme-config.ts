@@ -5,6 +5,9 @@ export const principalSchemeConfig: Record<
   ColumnConfig
 > = {
   schemeCode: { name: 'Scheme Code', isHyperlink: true },
+  schemeName: {
+    name: 'Scheme Name',
+  },
   status: { name: 'Status', field: 'toolTip' },
   skuCode: { name: 'SKU Code' },
   schemeTitle: { name: 'Title' },
@@ -28,5 +31,9 @@ export const principalSchemeConfig: Record<
     name: 'Discount',
     sortField: 'discount',
     alignment: 'flex-end',
+  },
+  action: {
+    name: '',
+    field: 'component',
   },
 };

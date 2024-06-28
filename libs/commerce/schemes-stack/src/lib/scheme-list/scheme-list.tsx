@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
   SchemeTypes,
@@ -6,6 +6,7 @@ import {
   scrollToItem,
   KeyboardAction,
   SHARED_SVGS,
+  ThemeContext,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -20,9 +21,11 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import { Image } from 'react-native';
+import { Image, Text, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -38,6 +41,7 @@ interface SchemeListProps {
   isFilterSelected: boolean;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
+  onClickEdit?: (id: number) => any;
 }
 
 export const SchemesList: React.FC<SchemeListProps> = ({
@@ -53,7 +57,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   setSelectedRows,
   handleNavigate,
   selectedRows,
+  onClickEdit,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
@@ -186,9 +192,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
       return {
         id: item?.id,
-        schemeCode: item?.id,
+        schemeName: item?.name || '-',
+        schemeCode: item?.promotionCode,
         customerSchemeCode: {
-          title: item?.id,
+          title: item?.promotionCode,
           image: (
             <ProtectedTouchableOpacity
               permissions={['order_write']}
@@ -267,6 +274,69 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             : item.maximumQty ?? 100,
           packSize: item?.packSize ?? '1',
         },
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Popup
+              trigger={
+                <span
+                  style={{
+                    color: '#9295a5',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                  }}
+                >
+                  &#8942;
+                </span>
+              }
+              position={['bottom right']}
+              on={['click']}
+              closeOnDocumentClick
+              nested
+            >
+              <div
+                style={{
+                  boxShadow: '0px 4px 12px  rgba(0,0,0,0.3)',
+                  backgroundColor: '#fff',
+                  borderWidth: 1,
+                  borderColor: '#C9CCD680',
+                  borderRadius: 4,
+                  paddingTop: 6,
+                  paddingBottom: 6,
+                  minWidth: 100,
+                }}
+              >
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          paddingLeft: 8,
+                          paddingVertical: 6,
+                          paddingRight: 12,
+                        },
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(item?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </div>
+            </Popup>
+          </div>
+        ),
       };
     });
   };

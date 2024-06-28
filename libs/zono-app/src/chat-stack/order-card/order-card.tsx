@@ -26,6 +26,7 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
+import { InviteUserType } from '../../types';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -59,7 +60,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
+  // const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
   const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
@@ -77,8 +81,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         inviteId: customerId,
-        principalWorkspaceId: isSalesRoleEnabled ? workspace.id : sId,
-        spaceName: isSalesRoleEnabled ? workspace.spaceName : channelName,
+        principalWorkspaceId: isSalesOrPricipal ? workspace.id : sId,
+        spaceName: isSalesOrPricipal ? workspace.spaceName : channelName,
       })
     );
   };
@@ -87,6 +91,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     switch (buttonId) {
       case 'viewOrder': {
         onUpdateSelectedPrincipal();
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN,
           params: {
@@ -99,6 +104,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       }
       case 'viewInvoice': {
         onUpdateSelectedPrincipal();
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
           params: { id: invoice?.invoiceId },
