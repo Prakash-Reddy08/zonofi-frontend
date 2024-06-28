@@ -6,13 +6,20 @@ import {
   FirmDetailsStatus,
   InputField,
   InputKeyboardType,
+  RowInputFields,
+  SVGS,
   Strings,
   Toast,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import {
+  SafeAreaView,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   PhysicalAddress,
@@ -28,6 +35,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { lowerCase, isEmpty } from 'lodash';
 import moment from 'moment';
+import CustomEditButton from 'libs/zono-app/src/auth-stack/custom-edit-button';
 
 interface FirmDetails {
   gstin: string | null;
@@ -43,6 +51,10 @@ interface FirmDetails {
   dlExpiry: string;
   formatted?: string;
   physicalAddress?: PhysicalAddress;
+  customerCode?: string;
+  companyPhone1?: string;
+  companyPhone2?: string;
+  cstnumber?: string;
 }
 
 export const FirmDetailsScreen: React.FC<
@@ -192,11 +204,13 @@ export const FirmDetailsScreen: React.FC<
       dlNumber:
         workSpaceDetails?.principal?.length > 0
           ? workSpaceDetails?.principal[0]?.dlNumber
-          : '',
+          : 'N.A',
       dlExpiry: workSpaceDetails?.principal?.[0]?.dlExpiry
         ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
-        : '',
+        : 'N.A',
       physicalAddress: workSpaceDetails?.businessDetails?.physicalAddress,
+      customerCode: workSpaceDetails?.code,
+      companyPhone1: workSpaceDetails?.businessDetails?.mobile || 'N.A',
     };
     setDetails(firmData);
   }, [workSpaceDetails]);
@@ -272,96 +286,79 @@ export const FirmDetailsScreen: React.FC<
 
   const nonEditableFields = [Strings.GST_NO, Strings.COUNTRY];
 
-  const firmDetails = edit
-    ? [
-        {
-          label: Strings.GST_NO,
-          value: details?.gstin ?? '',
-          field: Strings.GST_IN,
-        },
-        {
-          label: Strings.FIRM_NAME,
-          value: details?.companyName || '',
-          field: Strings.COMPANY_NAME,
-        },
-        {
-          label: Strings.FIRM_SHORT_NAME,
-          value: details?.spaceName || '',
-          field: Strings.SPACE_NAME,
-        },
-        {
-          label: Strings.FIRM_EMAIL_ID,
-          value: details?.companyEmail ?? '',
-          field: Strings.COMPANY_EMAIL,
-        },
-        {
-          label: Strings.ADDRESS,
-          value: details?.address,
-          field: lowerCase(Strings.ADDRESS),
-        },
-        {
-          label: Strings.PIN_CODE,
-          value: details?.postcode,
-          field: lowerCase(Strings.POST_CODE),
-        },
-        {
-          label: Strings.CITY,
-          value: details?.city,
-          field: lowerCase(Strings.CITY),
-        },
-        {
-          label: Strings.STATE,
-          value: details?.state,
-          field: lowerCase(Strings.STATE),
-        },
-        {
-          label: Strings.COUNTRY,
-          value: Strings.INDIA,
-          field: lowerCase(Strings.COUNTRY),
-        },
-      ]
-    : [
-        {
-          label: Strings.GST_NO,
-          value: details?.gstin ?? '',
-          field: Strings.GST_IN,
-        },
-        {
-          label: Strings.FIRM_NAME,
-          value: details?.companyName || '',
-          field: Strings.COMPANY_NAME,
-        },
-        {
-          label: Strings.FIRM_SHORT_NAME,
-          value: details?.spaceName || '',
-          field: Strings.SPACE_NAME,
-        },
-        {
-          label: Strings.FIRM_EMAIL_ID,
-          value: details?.companyEmail ?? '',
-          field: Strings.COMPANY_EMAIL,
-        },
-        {
-          label: Strings.FIRM_ADRESS,
-          value: firmAddress(),
-          field: lowerCase(Strings.ADDRESS),
-        },
-      ];
-
-  const firmLicenseDetails = [
+  const firmDetails = [
     {
-      label: Strings.DRUG_LICENSE_NO,
-      value:
-        workSpaceDetails?.principal?.length > 0
-          ? workSpaceDetails?.principal[0]?.dlNumber
-          : '',
+      icon: <SVGS.FirmName />,
+      label: Strings.FIRM_NAME,
+      value: details?.companyName || '',
+      field: Strings.COMPANY_NAME,
+    },
+    {
+      icon: <SVGS.FormCode />,
+      label: Strings.CUSTOMER_CODE,
+      value: details?.customerCode || '',
+      field: Strings.CUSTOMER_CODE,
+    },
+    {
+      icon: <SVGS.FirmMail />,
+      label: Strings.EMAIL_ID,
+      value: details?.companyEmail ?? '',
+      field: Strings.COMPANY_EMAIL,
+    },
+    {
+      icon: <SVGS.FirmCall />,
+      label: Strings.PHONE_NUMBER,
+      value: details?.companyPhone1 ?? '',
+      field: Strings.COMPANY_PHONE,
+    },
+  ];
+
+  const firmAddresDetails = [
+    {
+      icon: <SVGS.FirmAddress />,
+      label: Strings.FIRM_ADRESS,
+      value: details?.address || '',
+      field: Strings.FIRM_ADRESS,
+    },
+    {
+      label: Strings.PIN_CODE,
+      value: details?.postcode || '',
+      field: Strings.PIN_CODE,
+    },
+    {
+      label: Strings.CITY,
+      value: details?.city ?? '',
+      field: Strings.CITY,
+    },
+    {
+      label: Strings.STATE,
+      value: details?.state ?? '',
+      field: Strings.STATE,
+    },
+  ];
+
+  const firmOtherDetails = [
+    {
+      icon: <SVGS.FirmGST />,
+      label: Strings.GST_NO,
+      value: details?.gstin || '',
+      field: Strings.GST_NO,
+    },
+    {
+      icon: <SVGS.FirmCST />,
+      label: Strings.CST_NUMBER,
+      value: details?.cstnumber || 'N.A',
+      field: Strings.PIN_CODE,
+    },
+    {
+      icon: <SVGS.FirmDL />,
+      label: Strings.DL_NUMBER,
+      value: details?.dlNumber,
       field: Strings.DL_NUMBER,
     },
     {
-      label: Strings.EXPIRY_DATE,
-      value: workSpaceDetails?.principal?.[0]?.dlExpiry
-        ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
-        : '',
+      label: Strings.DL_EXPIRY,
+      value: details?.dlExpiry,
       field: Strings.DL_EXPIRY,
     },
   ];
@@ -376,21 +373,20 @@ export const FirmDetailsScreen: React.FC<
       <TopHeader
         headerText={Strings.FIRM_DETAILS}
         onGoBack={() => navigation.goBack()}
-        showEditIcon={!edit}
-        onEditClick={() => setEdit(true)}
         showCheckIcon={edit}
         onCheckIconClick={() => saveFirmDetails()}
       />
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ paddingBottom: 50 }}>
         <Text
           style={[
             { color: colors['lightTheme'].charcoal },
-            globalStyles.poppinSemiBold12,
+            globalStyles.ttHovesDemiBold10,
             globalStyles.mH16,
-            globalStyles.mV6,
+            globalStyles.mT20,
+            globalStyles.mB12,
           ]}
         >
-          {Strings.FIRM_DETAILS}
+          {Strings.FIRM_DETAILS.toUpperCase()}
         </Text>
         <View
           style={[
@@ -400,88 +396,109 @@ export const FirmDetailsScreen: React.FC<
             globalStyles.shadowLight,
           ]}
         >
-          {firmDetails.map((option, index) =>
-            edit ? (
-              <>
-                {option?.label === Strings?.ADDRESS && (
-                  <Text
-                    style={[
-                      { color: colors['lightTheme'].charcoal },
-                      globalStyles.ttHovesDemiBold12,
-                      globalStyles.mH16,
-                      globalStyles.mT20,
-                    ]}
-                  >
-                    {Strings.FIRM_ADRESS}
-                  </Text>
-                )}
-                <View
-                  style={[
-                    globalStyles.p20,
-                    globalStyles.pB10,
-                    index === firmDetails?.length - 1 && globalStyles.pB30,
-                  ]}
-                >
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={!nonEditableFields?.includes(option.label)}
-                    value={option.value}
-                    label={option.label}
-                    onChangeText={(text) => {
-                      setDetails({ ...details, [option.field]: text });
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
-                </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
-                    <View style={[globalStyles.pH20]}>
-                      <Text
-                        style={[
-                          { color: colors['lightTheme'].danger },
-                          globalStyles.ttHovesMedium14,
-                        ]}
-                      >
-                        {fieldError[option.field]?.msg}
-                      </Text>
-                    </View>
-                  )}
-              </>
-            ) : (
+          {firmDetails.map((option, index) => {
+            const nextHasIcon = firmDetails[index + 1]?.icon != null;
+            return (
               <InputField
                 key={index}
+                icon={option.icon}
                 label={option.label}
                 value={option.value}
+                nextHasIcon={nextHasIcon}
+                isLastItem={index === firmDetails.length - 1}
               />
-            )
-          )}
+            );
+          })}
+          <CustomEditButton text={Strings.EDIT_FDETAILS} onPress={() => {}} />
         </View>
+
         <Text
           style={[
             { color: colors['lightTheme'].charcoal },
-            globalStyles.poppinSemiBold12,
+            globalStyles.ttHovesDemiBold10,
             globalStyles.mH16,
-            globalStyles.mB6,
             globalStyles.mT20,
+            globalStyles.mB12,
           ]}
         >
-          {Strings.FIRM_LICENSE_DETAILS}
+          {Strings.FIRM_ADRESS.toUpperCase()}
         </Text>
         <View
           style={[
             { backgroundColor: colors['lightTheme'].white },
             globalStyles.mH16,
-            globalStyles.mB10,
             globalStyles.borderRd8,
             globalStyles.shadowLight,
           ]}
         >
-          {firmLicenseDetails.map((option) => (
-            <InputField label={option.label} value={option.value} />
-          ))}
+          {firmAddresDetails.map((option, index) => {
+            if (
+              option.label === Strings.PIN_CODE ||
+              option.label === Strings.CITY
+            ) {
+              if (index === 1) {
+                return (
+                  <RowInputFields
+                    key={index}
+                    fields={[
+                      firmAddresDetails[index],
+                      firmAddresDetails[index + 1],
+                    ]}
+                  />
+                );
+              }
+              return null;
+            } else {
+              const nextHasIcon = firmAddresDetails[index + 1]?.icon != null;
+              return (
+                <InputField
+                  key={index}
+                  icon={option.icon}
+                  label={option.label}
+                  value={option.value}
+                  nextHasIcon={nextHasIcon}
+                  isLastItem={index === firmAddresDetails.length - 1}
+                />
+              );
+            }
+          })}
+
+          <CustomEditButton text={Strings.EDIT_FADDRESS} onPress={() => {}} />
+        </View>
+
+        <Text
+          style={[
+            { color: colors['lightTheme'].charcoal },
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.mH16,
+            globalStyles.mT20,
+            globalStyles.mB12,
+          ]}
+        >
+          {Strings.OTHER_DETAILS.toUpperCase()}
+        </Text>
+        <View
+          style={[
+            { backgroundColor: colors['lightTheme'].white },
+            globalStyles.mH16,
+            globalStyles.borderRd8,
+            globalStyles.shadowLight,
+          ]}
+        >
+          {firmOtherDetails.map((option, index) => {
+            const nextHasIcon = firmOtherDetails[index + 1]?.icon != null;
+            return (
+              <InputField
+                key={index}
+                icon={option.icon}
+                label={option.label}
+                value={option.value}
+                nextHasIcon={nextHasIcon}
+                isLastItem={index === firmOtherDetails.length - 1}
+              />
+            );
+          })}
+          <CustomEditButton text={Strings.EDIT_FOTHER} onPress={() => {}} />
         </View>
       </ScrollView>
       <Toast position={{ top: 40 }} />

@@ -226,8 +226,26 @@ import ThreadBlue from './threadBlue.svg';
 import Replace from './replace.svg';
 import PromotionPurple from './promotionPurple.svg';
 import PhoneBlack from './phoneBlack.svg';
+import FirmEdit from './firm_edit.svg';
+import FirmName from './firm_name.svg';
+import FirmMail from './firm_mail.svg';
+import FormCode from './firm_code.svg';
+import FirmCall from './firm_call.svg';
+import FirmAddress from './firm_address.svg';
+import FirmCST from './firm_cst.svg';
+import FirmDL from './firm_dl.svg';
+import FirmGST from './firm_gst.svg';
 
 export const SVGS = {
+  FirmEdit: FirmEdit,
+  FirmName: FirmName,
+  FirmMail: FirmMail,
+  FormCode: FormCode,
+  FirmCall: FirmCall,
+  FirmAddress: FirmAddress,
+  FirmCST: FirmCST,
+  FirmDL: FirmDL,
+  FirmGST: FirmGST,
   InfoIcon: InfoIcon,
   OrderIcon: OrderIcon,
   MediaThread: MediaThread,

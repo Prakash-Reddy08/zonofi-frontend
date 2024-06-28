@@ -110,6 +110,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
   },
+  flexRowJcSpaceBetn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   flexColAlCenterJcSpaceEve: {
     flexDirection: 'column',
     justifyContent: 'space-evenly',
@@ -304,6 +308,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL10: {
     marginLeft: 10,
+  },
+  mL15: {
+    marginLeft: 15,
   },
   mL22: {
     marginLeft: 22,
