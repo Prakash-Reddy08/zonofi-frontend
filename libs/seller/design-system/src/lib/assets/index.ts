@@ -172,7 +172,7 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
-import DownloadFile from './svgs/downloadFile.svg';
+import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,

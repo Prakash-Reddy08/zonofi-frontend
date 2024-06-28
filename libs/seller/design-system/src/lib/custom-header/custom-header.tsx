@@ -49,7 +49,8 @@ export type HeaderFeatures =
   | 'msg'
   | 'customComponent'
   | 'allDivisions'
-  | 'text';
+  | 'text'
+  | 'download';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -128,7 +129,6 @@ export interface CustomHeaderProps {
   toggleEdit?: () => void;
   editEnable?: boolean;
   download?: {
-    icon: any;
     onClick: () => any;
   };
 }
@@ -355,11 +355,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'download',
-      content: download ? (
-        <div>
-          {download.icon}
+      content: (
+        <div
+          onClick={download?.onClick}
+          style={{ paddingRight: 5, paddingLeft: 5 }}
+        >
+          <CustomSvg
+            svg={Z_SVGS.DownloadFile}
+            colors={{}}
+            height={32}
+            width={32}
+          />
         </div>
-      ) : null,
+      ),
     },
     {
       id: 'edit',

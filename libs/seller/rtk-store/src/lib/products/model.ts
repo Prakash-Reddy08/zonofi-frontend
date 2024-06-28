@@ -801,3 +801,7 @@ export interface DownloadProductListRequest {
     collectionIds: any[];
   };
 }
+
+export interface DownloadProductListResponse {
+  message: string;
+}

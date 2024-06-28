@@ -17,6 +17,7 @@ import {
   ProductLockRequest,
   CollectionData,
   DownloadProductListRequest,
+  DownloadProductListResponse,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
@@ -300,7 +301,10 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
-    downloadProductList: builder.mutation<any, DownloadProductListRequest>({
+    downloadProductList: builder.mutation<
+      DownloadProductListResponse,
+      DownloadProductListRequest
+    >({
       query: (args) => ({
         url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
