@@ -118,15 +118,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       cfaDivisionCodes?.push(...temp);
     });
 
-    console.log('cfaDivisionCodes: ', cfaDivisionCodes);
-
     if (schemeDetails?.type === 'freeProduct') {
       createSchemeFreeProduct({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate?.toString(),
-        endsAt: schemeDetails?.endDate?.toString(),
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: schemeDetails?.customerCodes,
@@ -147,8 +145,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate?.toString(),
-        endsAt: schemeDetails?.endDate?.toString(),
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: schemeDetails?.customerCodes,
@@ -307,8 +305,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 : 'discount',
             product: selectedProduct || null,
             cfas: [],
-            startDate: dayjs(schemeDetailsResponse?.startsAt),
-            endDate: dayjs(schemeDetailsResponse?.endsAt),
+            startDate: schemeDetailsResponse?.startsAt,
+            endDate: schemeDetailsResponse?.endsAt,
             slabs: schemeDetailsResponse?.slabs?.map((slab) => {
               const res = {
                 minOrderQty: '',
@@ -401,7 +399,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           <SchemeAddDrawerDetails
             onChange={onChange}
             schemeDetails={schemeDetails}
-            onContinue={() => setActiveView('products')}
+            onContinue={() => onSubmit()}
             viewBlocks={viewBlocks}
             addViewBlock={addViewBlock}
           />
