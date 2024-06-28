@@ -7,6 +7,7 @@ import {
 import {
   AssignedCustomer,
   ColumnConfig,
+  CustomerListResponse,
   PreviewWhatsAppSyncCustomer,
   TeamMember,
   WhatsAppSyncCustomerStatus,
@@ -20,7 +21,15 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TailSpin } from 'react-loader-spinner';
 import _, { isUndefined } from 'lodash';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Tab,
+  Tabs,
+} from '@mui/material';
+import InfiniteScroll from 'react-infinite-scroll-component';
 
 export const AssignTeamMembersTable: React.FC<{
   customersList: AssignedCustomer[];
@@ -31,6 +40,11 @@ export const AssignTeamMembersTable: React.FC<{
   isReassignAPILoading: boolean;
   teamMembers: TeamMember[];
   selectedTeamMemberId: string;
+  customerData: AssignedCustomer[];
+  handleLoadMoreCustomers: () => void;
+  hasMoreCustomers: boolean;
+  isFetchingCustomers: boolean;
+  fetchCustomersResponseData: CustomerListResponse | undefined;
 }> = ({
   onSubmit,
   updateName,
@@ -40,6 +54,11 @@ export const AssignTeamMembersTable: React.FC<{
   isReassignAPILoading,
   teamMembers,
   selectedTeamMemberId,
+  customerData,
+  handleLoadMoreCustomers,
+  hasMoreCustomers,
+  isFetchingCustomers,
+  fetchCustomersResponseData,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedTMToReplace, setSelectedTMToReplace] = useState('');
@@ -48,6 +67,9 @@ export const AssignTeamMembersTable: React.FC<{
   const [deleteTeamMemberAPI, deleteTeamMemberResponse] =
     useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [tabValue, setTabValue] = useState<'assigned' | 'unassigned'>(
+    'assigned'
+  );
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -191,34 +213,110 @@ export const AssignTeamMembersTable: React.FC<{
 
   return (
     <>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(customersList ?? [])}
-      />
+      <span
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          height: '90%',
+        }}
+      >
+        <Tabs
+          value={tabValue}
+          onChange={(e, val) => {
+            setSelectedCustomers([]);
+            setTabValue(val);
+          }}
+        >
+          <Tab
+            value="assigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Assigned Customers
+              </span>
+            }
+          />
+
+          <Tab
+            value="unassigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Unassigned Customers
+              </span>
+            }
+          />
+        </Tabs>
+        {tabValue === 'assigned' ? (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(customersList ?? [])}
+          />
+        ) : (
+          <>
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(customerData ?? [])}
+            />
+            {!isFetchingCustomers &&
+            customerData?.length !== 0 &&
+            fetchCustomersResponseData?.totalCount !== customerData?.length ? (
+              <div className="zoey-empty-page">
+                <span
+                  onClick={() =>
+                    !isFetchingCustomers && handleLoadMoreCustomers()
+                  }
+                  style={theme.fontConfig.regular}
+                  className="zoey-page-load-more comms-font-size-small"
+                >
+                  {isFetchingCustomers ? 'Loading...' : 'Load More'}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
+      </span>
       <div className="sync-wapp-action-footer">
         <div className="sync-wapp-action-bar">
           <span
-            className="sync-wapp-selected-text comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+            }}
           >
-            {`${selectedCustomers?.length} Customers Selected`}
-          </span>
-          <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-            <InputLabel id="demo-select-small-label">Assign to</InputLabel>
-            <Select
-              labelId="demo-select-small-label"
-              id="demo-select-small"
-              value={selectedTMToReplace}
-              label="Assign to "
-              onChange={(e) => {
-                setSelectedTMToReplace(e.target.value);
-              }}
+            <span
+              className="sync-wapp-selected-text comms-font-size-regular"
+              style={theme.fontConfig.semiBold}
             >
-              {teamMembers?.map((item) => (
-                <MenuItem value={item?.id}> {item?.name} </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+              {`${selectedCustomers?.length} Customers Selected`}
+            </span>
+            <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+              <InputLabel id="demo-select-small-label">Transfer to</InputLabel>
+              <Select
+                labelId="demo-select-small-label"
+                id="demo-select-small"
+                value={selectedTMToReplace}
+                label="Transfer to "
+                onChange={(e) => {
+                  setSelectedTMToReplace(e.target.value);
+                }}
+              >
+                {teamMembers?.map((item) => (
+                  <MenuItem value={item?.id}> {item?.name} </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </span>
           <button
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
@@ -250,7 +348,7 @@ export const AssignTeamMembersTable: React.FC<{
                 strokeWidth={2.6}
               />
             ) : (
-              `Assign`
+              `Transfer`
             )}
           </button>
         </div>
