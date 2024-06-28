@@ -90,7 +90,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     });
     const tagsData = orderTags.map((x) => ({
       id: x,
-      text: x
+      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
     }));
     setTagsList(tagsData);
   }, []);
