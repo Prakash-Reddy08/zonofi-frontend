@@ -10,7 +10,7 @@ import {
   store,
   updateUser,
   useAppSelector,
-  useGetLoggedInUserType
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
@@ -19,6 +19,7 @@ import {
   DateRange,
   FeedsModal,
   MemberInviteModal,
+  QuickLinksGroup,
   RevenueMetricsCard,
   SalesLeaderBoard,
   SalesMetricsCard,
@@ -29,13 +30,17 @@ import {
   getFormattedName,
   globalStyles,
   storeDataInAsyncStorage,
-  useMemberInvite
+  useMemberInvite,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
-import { DatePickerModal, en, registerTranslation } from 'react-native-paper-dates';
+import {
+  DatePickerModal,
+  en,
+  registerTranslation,
+} from 'react-native-paper-dates';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 
 export const SalesRepHomeScreen: React.FC<
@@ -174,6 +179,10 @@ export const SalesRepHomeScreen: React.FC<
         }
       >
         <RevenueMetricsCard isRefetch={refreshing} />
+        <QuickLinksGroup
+          navigation={navigation}
+          containerStyle={globalStyles.mT0}
+        />
         <View style={[globalStyles.gap16, globalStyles.mH16]}>
           <ZoAiInsightsCard isRefetch={refreshing} />
           <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
