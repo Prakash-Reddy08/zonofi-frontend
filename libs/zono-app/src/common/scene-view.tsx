@@ -19,9 +19,7 @@ export function SceneView<T extends Route>({
   const currentIndex = useAppSelector(getTabsCurrentIndex);
   const focused = currentIndex[screenName] === index;
   return (
-    <View style={[styles.route, StyleSheet.absoluteFill, style]}>
-      {focused ? children() : null}
-    </View>
+    <View style={[styles.route, style]}>{focused ? children() : null}</View>
   );
 }
 

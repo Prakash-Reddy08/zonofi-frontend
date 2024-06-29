@@ -149,7 +149,6 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
         data={data}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{
-          paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 110,
           paddingHorizontal: globalStyles.pH6.paddingHorizontal,
         }}
         ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}

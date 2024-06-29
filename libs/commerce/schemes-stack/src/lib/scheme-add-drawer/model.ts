@@ -17,8 +17,8 @@ export interface SchemeDetails {
   type: 'freeProduct' | 'discount' | '';
   product: Product | null;
   cfas: Location[];
-  startDate: string | Dayjs;
-  endDate: string | Dayjs;
+  startDate: string;
+  endDate: string;
   slabs: Slab[];
   customerCodes: string[];
   stateCodes: string[];

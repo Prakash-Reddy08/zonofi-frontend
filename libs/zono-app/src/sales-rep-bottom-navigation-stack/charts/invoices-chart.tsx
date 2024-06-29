@@ -130,7 +130,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {data?.invoicesRaised}
+            {data?.invoicesRaised || '0'}
           </Text>
           <Text
             style={[
