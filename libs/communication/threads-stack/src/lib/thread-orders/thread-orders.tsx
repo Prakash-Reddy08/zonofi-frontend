@@ -4,6 +4,7 @@ import {
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 
@@ -16,7 +17,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
 }) => {
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
+  const { theme } = React.useContext(ThemeContext);
   useEffect(() => {
     const params: ListOrderRequest = {
       params: {
