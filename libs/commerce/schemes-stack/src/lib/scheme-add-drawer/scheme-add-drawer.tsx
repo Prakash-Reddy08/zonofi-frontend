@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
-  CfaDivisionCode,
+  CustomerData,
   ErrorVariants,
   Location,
   Product,
@@ -23,7 +23,6 @@ import './scheme-add-drawer.scss';
 import { SchemeAddDrawerProducts } from './views/products';
 import { SchemeAddDrawerConfigs } from './views/configs';
 import { ActiveView, SchemeDetails, Slab } from './model';
-import dayjs from 'dayjs';
 
 const initialSchemeState: SchemeDetails = {
   name: '',
@@ -41,7 +40,7 @@ const initialSchemeState: SchemeDetails = {
       discount: '',
     },
   ],
-  customerCodes: [],
+  customers: [],
   stateCodes: [],
 };
 
@@ -97,7 +96,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onChange = (
-    val: string | Product | Location[] | Slab[] | null,
+    val: string | Product | Location[] | Slab[] | CustomerData[] | null,
     key: string
   ) => {
     setSchemeDetails({
@@ -127,7 +126,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customerCodes,
+        customerCodes: schemeDetails?.customers?.map(
+          (customer) => customer?.id
+        ),
         stateCodes: schemeDetails?.stateCodes,
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
@@ -149,7 +150,9 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customerCodes,
+        customerCodes: schemeDetails?.customers?.map(
+          (customer) => customer?.id
+        ),
         stateCodes: schemeDetails?.stateCodes,
         skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
         slabs: schemeDetails?.slabs?.map((slab) => {
@@ -329,14 +332,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 }
               });
               return res;
-              // return {
-              //   minOrderQty: ,
-              //   maxOrderQty: schemeDetailsResponse?.name,
-              //   freeQty: schemeDetailsResponse?.name,
-              //   discount: schemeDetailsResponse?.name,
-              // };
             }),
-            customerCodes: [],
+            customers: [],
             stateCodes: [],
           });
         })();
@@ -399,7 +396,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           <SchemeAddDrawerDetails
             onChange={onChange}
             schemeDetails={schemeDetails}
-            onContinue={() => onSubmit()}
+            onContinue={() => setActiveView('products')}
             viewBlocks={viewBlocks}
             addViewBlock={addViewBlock}
           />

@@ -47,10 +47,11 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: 8,
-    marginBottom: 8,
+    marginTop: 7,
+    marginBottom: 7,
     marginLeft: 10,
-    boxShadow: 'rgba(0 0 0 / 0.1) -20px 0px 20px 20px',
+    // boxShadow: 'rgba(0 0 0 / 0.1) -20px 0px 20px 20px',
+    border: '1px solid #dfe0e0',
     borderRadius: 6,
     display: 'flex',
     flexDirection: 'row',
