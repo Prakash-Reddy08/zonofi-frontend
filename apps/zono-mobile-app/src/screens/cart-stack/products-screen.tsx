@@ -58,14 +58,12 @@ export const ProductsScreen: React.FC<
       <ProductsView
         navigation={navigation}
         headerTransparentOnScroll={forceRender}
-        absoluteHeaderHeight={props?.absoluteHeaderHeight}
       />
     );
   };
   const SecondRoute = (props) => (
     <SchemesView
       navigation={navigation}
-      absoluteHeaderHeight={props?.absoluteHeaderHeight}
       headerTransparentOnScroll={forceRender}
     />
   );
@@ -89,67 +87,6 @@ export const ProductsScreen: React.FC<
   const handlePresentSearchModalPress = React.useCallback(() => {
     productsScreenSearchFilterBottomSheetModalRef?.current?.present();
   }, []);
-
-  const BelowTabBarComponent = () => {
-    const tabBarConfig = useAppSelector(getTabsCurrentIndex);
-
-    return (
-      tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] !== 2 && (
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.pV12,
-            globalStyles.mH12,
-            globalStyles.mB12,
-            globalStyles.shadowGrey90Effect,
-            globalStyles.borderRd8,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <TouchableOpacity
-            style={[
-              globalStyles.flex1,
-              globalStyles.flexRowAlCenter,
-              globalStyles.flexAlignBase,
-            ]}
-            onPress={() => {
-              productsScreenSearchFilterBottomSheetModalRef?.current?.present();
-            }}
-          >
-            <Icon
-              type="evilicon"
-              name="search"
-              size={25}
-              style={[globalStyles.mH12, globalStyles.pT5]}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
-                ? Strings.SEARCH_SCHEMES
-                : Strings.SEARCH_PRODUCTS}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handlePresentModalPress}>
-            <Icon
-              name="sliders"
-              type="font-awesome"
-              size={25}
-              color={
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? colors['lightTheme'].secondary
-                  : colors['lightTheme'].grey
-              }
-              style={[globalStyles.mH12]}
-            />
-          </TouchableOpacity>
-        </View>
-      )
-    );
-  };
 
   const CategoryComponent = () => {
     return <CategoriesComponent />;

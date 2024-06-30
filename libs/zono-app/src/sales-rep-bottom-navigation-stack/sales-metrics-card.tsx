@@ -22,7 +22,7 @@ interface Props {
   isRefetch: boolean;
 }
 
-export const MetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
+export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
 
   const [fetchAmountCollected, amountCollectedRes] =

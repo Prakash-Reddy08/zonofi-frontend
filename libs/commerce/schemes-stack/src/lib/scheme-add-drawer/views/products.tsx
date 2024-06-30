@@ -222,7 +222,7 @@ export const SchemeAddDrawerProducts: React.FC<
           />
         </div>
         {schemeDetails?.product && (
-          <div style={{ zIndex: -1 }}>
+          <div className="scheme-drawer-block" style={{ zIndex: -1 }}>
             <AllInclusiveTable
               columns={columns}
               data={getData(schemeDetails?.product)}

@@ -42,8 +42,17 @@ import {
   updateSearchKey,
   updateSearchActiveScreen,
   isOpenDrawerProps,
+  useDownloadProductListMutation,
+  showToast,
+  ErrorVariants,
+  getToken,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter, DropDownItem, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  DropDownItem,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -67,6 +76,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface TostMsg {
   toast: boolean;
@@ -81,6 +91,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [downloadListAPI, downloadListAPIResponse] =
+    useDownloadProductListMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
@@ -99,6 +111,7 @@ export const ProductsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
+  const accessToken = useAppSelector(getToken);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -134,6 +147,7 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
+  const loggedInUserType = useGetLoggedInUserType();
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
@@ -500,6 +514,13 @@ export const ProductsScreen: React.FC = () => {
                 size: '24px',
               }}
             />
+            <DropDownItem
+              name="Download Products"
+              onClick={downloadProductList}
+              svgIcon={{
+                svg: SVGS.Download,
+              }}
+            />
           </div>
         )}
       </div>
@@ -641,7 +662,29 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
-  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+  const downloadProductList = () => {
+    downloadListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+      },
+    });
+    setPopup(false);
+  };
 
   const renderSearchCard = (
     item: any,
@@ -737,7 +780,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'other', 'break', 'pagination'];
+      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
 
   const isUserPermittedToCreateProducts = useGetIsUserPermitted([
     'product_write',
@@ -752,6 +795,111 @@ export const ProductsScreen: React.FC = () => {
       dispatch(updateSearchActiveScreen(''));
     };
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (downloadListAPIResponse?.isSuccess) {
+      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: downloadListAPIResponse?.data?.message,
+        title: 'Product download has been initiated!',
+      });
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    } else if (
+      downloadListAPIResponse?.isError &&
+      downloadListAPIResponse?.error
+    ) {
+      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadListAPIResponse]);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'hub/communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: any = JSON.parse(event?.data);
+                const eventData = eventResponse?.data;
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      downloadListAPIResponse?.isSuccess &&
+      downloadListAPIResponse?.data?.message
+    ) {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [downloadListAPIResponse]);
 
   return (
     <>
