@@ -1,0 +1,438 @@
+import React, { useContext, useState } from 'react';
+import {
+  AllInclusiveTable,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
+import {
+  AssignedCustomer,
+  ColumnConfig,
+  CustomerListResponse,
+  PreviewWhatsAppSyncCustomer,
+  TeamMember,
+  WhatsAppSyncCustomerStatus,
+  WhatsAppSyncCustomerType,
+  getWorkspaceId,
+  useAppSelector,
+  useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { TailSpin } from 'react-loader-spinner';
+import _, { isUndefined } from 'lodash';
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Tab,
+  Tabs,
+} from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+
+export const AssignTeamMembersTable: React.FC<{
+  customersList: AssignedCustomer[];
+  selectedCustomers: AssignedCustomer[];
+  setSelectedCustomers: (val: AssignedCustomer[]) => any;
+  onSubmit: () => any;
+  updateName: (name: string, rowIndex: number) => void;
+  isReassignAPILoading: boolean;
+  teamMembers: TeamMember[];
+  selectedTeamMemberId: string;
+  customerData: AssignedCustomer[];
+  handleLoadMoreCustomers: () => void;
+  hasMoreCustomers: boolean;
+  isFetchingCustomers: boolean;
+  fetchCustomersResponseData: CustomerListResponse | undefined;
+}> = ({
+  onSubmit,
+  updateName,
+  customersList,
+  selectedCustomers,
+  setSelectedCustomers,
+  isReassignAPILoading,
+  teamMembers,
+  selectedTeamMemberId,
+  customerData,
+  handleLoadMoreCustomers,
+  hasMoreCustomers,
+  isFetchingCustomers,
+  fetchCustomersResponseData,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const [selectedTMToReplace, setSelectedTMToReplace] = useState('');
+  const [assignTeamMemberAPI, assignTeamMemberResponse] =
+    useAssignTeamMemberOrCustomerMutation();
+  const [deleteTeamMemberAPI, deleteTeamMemberResponse] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [tabValue, setTabValue] = useState<'assigned' | 'unassigned'>(
+    'assigned'
+  );
+
+  const columnConfig: Record<any, ColumnConfig> = {
+    sNo: {
+      name: 'S.No.',
+      field: 'checkboxNavigate',
+      isCheckboxField: true,
+    },
+    customerName: {
+      name: 'Customer Name',
+      isComponent: true,
+    },
+    mobileNumber: {
+      name: 'Phone',
+    },
+    location: {
+      name: 'Location',
+    },
+    // status: {
+    //   name: 'Group Status',
+    // },
+  };
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedCustomers?.length === customersList?.length
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : selectedCustomers?.length > 0
+        ? COMMS_SVGS.CheckboxNeutralSVG
+        : COMMS_SVGS.CheckboxUncheckedSVG,
+    handleCheckboxClick: () => {
+      if (selectedCustomers?.length > 0) {
+        setSelectedCustomers([]);
+      } else {
+        setSelectedCustomers(customersList ?? []);
+      }
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
+
+  const getRowCellDataMap = (data: AssignedCustomer[]) => {
+    return data?.map((item, index) => {
+      const isSelected = selectedCustomers?.find(
+        (user) => user?.id === item?.id
+      );
+      const statusColor = () => {
+        // if (item?.type === WhatsAppSyncCustomerType.TEAM) {
+        //   return '#626F86';
+        // }
+        // if (
+        //   item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
+        //   item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
+        // ) {
+        //   return '#2ABB7F';
+        // }
+        // if (item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) {
+        //   return '#626F86';
+        // }
+        // if (item?.status === 'To Be Removed') {
+        //   return '#DD360C';
+        // }
+        return '#626F86';
+      };
+
+      const statusText = () => {
+        // if (
+        //   item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
+        //   item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
+        // ) {
+        //   return (
+        //     <>
+        //       <COMMS_SVGS.GreenCircle /> <span>To Be Added</span>
+        //     </>
+        //   );
+        // }
+        // if (item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) {
+        //   return (
+        //     <>
+        //       <COMMS_SVGS.GreyTick /> <span>Existing</span>
+        //     </>
+        //   );
+        // }
+        return item?.name;
+      };
+
+      return {
+        sNo: {
+          title: (index + 1)?.toString(),
+          image: (
+            <div
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              {isSelected ? (
+                <COMMS_SVGS.CheckboxChecked
+                  onClick={() =>
+                    setSelectedCustomers(
+                      selectedCustomers.filter((sc) => sc.id !== item.id)
+                    )
+                  }
+                  style={{
+                    marginRight: 10,
+                    cursor: 'pointer',
+                    color: theme.secondary,
+                  }}
+                />
+              ) : (
+                <COMMS_SVGS.CheckboxUnchecked
+                  onClick={() =>
+                    setSelectedCustomers([...selectedCustomers, item])
+                  }
+                  style={{
+                    marginRight: 10,
+                    cursor: 'pointer',
+                    color: theme.secondary,
+                    opacity: isUndefined(item?.name) ? 0.3 : 1,
+                  }}
+                />
+              )}
+            </div>
+          ),
+          isHyperLink: false,
+          navigate: () => {},
+        },
+        customerName: item?.name || '-',
+        mobileNumber: item?.phone ? `+${item?.phone}` : '-',
+        location: item?.state || '-',
+      };
+    });
+  };
+
+  return !_.isEmpty(selectedTeamMemberId) ? (
+    <>
+      <span
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          height: '90%',
+        }}
+      >
+        <Tabs
+          value={tabValue}
+          onChange={(e, val) => {
+            setSelectedCustomers([]);
+            setTabValue(val);
+          }}
+        >
+          <Tab
+            value="assigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Assigned Customers
+              </span>
+            }
+          />
+
+          <Tab
+            value="unassigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Unassigned Customers
+              </span>
+            }
+          />
+        </Tabs>
+        {tabValue === 'assigned' ? (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(customersList ?? [])}
+          />
+        ) : (
+          <>
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(customerData ?? [])}
+            />
+            {!isFetchingCustomers &&
+            customerData?.length !== 0 &&
+            fetchCustomersResponseData?.totalCount !== customerData?.length ? (
+              <div className="zoey-empty-page">
+                <span
+                  onClick={() =>
+                    !isFetchingCustomers && handleLoadMoreCustomers()
+                  }
+                  style={theme.fontConfig.regular}
+                  className="zoey-page-load-more comms-font-size-small"
+                >
+                  {isFetchingCustomers ? 'Loading...' : 'Load More'}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
+      </span>
+      <div className="sync-wapp-action-footer">
+        <div className="sync-wapp-action-bar">
+          <span
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+            }}
+          >
+            <span
+              className="sync-wapp-selected-text comms-font-size-regular"
+              style={theme.fontConfig.semiBold}
+            >
+              {`${selectedCustomers?.length} Customers Selected`}
+            </span>
+            <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+              <InputLabel id="demo-select-small-label">Transfer to</InputLabel>
+              <Select
+                labelId="demo-select-small-label"
+                id="demo-select-small"
+                value={selectedTMToReplace}
+                label="Transfer to "
+                onChange={(e) => {
+                  setSelectedTMToReplace(e.target.value);
+                }}
+              >
+                {teamMembers
+                  ?.filter((item) => item.id !== selectedTeamMemberId)
+                  .map((item) => (
+                    <MenuItem value={item?.id}> {item?.name} </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
+          </span>
+          <button
+            className="comms-font-size-regular"
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              const assignCustomerIds = selectedCustomers?.map(
+                (item) => item.id
+              );
+              const assignTeamMemberIds = [selectedTMToReplace];
+              const deletedTeamMemberIds = [selectedTeamMemberId];
+              assignTeamMemberAPI({
+                customerIds: assignCustomerIds,
+                teamMemberIds: assignTeamMemberIds,
+                workspaceId,
+              });
+              deleteTeamMemberAPI({
+                customerIds: assignCustomerIds,
+                teamMemberIds: deletedTeamMemberIds,
+                workspaceId,
+              });
+            }}
+            disabled={_.isEmpty(selectedTMToReplace)}
+          >
+            {assignTeamMemberResponse?.isLoading ||
+            deleteTeamMemberResponse?.isLoading ? (
+              <TailSpin
+                height={18}
+                width={18}
+                color={'#ffffff'}
+                strokeWidth={2.6}
+              />
+            ) : (
+              `Transfer`
+            )}
+          </button>
+        </div>
+      </div>
+    </>
+  ) : (
+    <span
+      className="comms-font-size-medium"
+      style={{
+        color: 'grey',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+      }}
+    >
+      {' '}
+      <InfoOutlinedIcon />
+      <div> Select a team member to view and assign customer </div>
+    </span>
+  );
+};
+
+const Input = ({
+  theme,
+  updateName,
+}: {
+  theme: any;
+  updateName: (val: string) => any;
+}) => {
+  const [val, setVal] = useState('');
+  const [showInput, setShowInput] = useState(false);
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: 10,
+      }}
+    >
+      {showInput ? (
+        <>
+          <input
+            style={{
+              border: '1px solid #d0cfcf',
+              borderRadius: 6,
+              width: '100%',
+              background: 'inherit',
+              padding: 4,
+              paddingTop: 2,
+              paddingBottom: 2,
+            }}
+            className="comms-font-size-small"
+            onChange={(e) => {
+              setVal(e?.target.value);
+            }}
+            value={val}
+          />
+          <COMMS_SVGS.DoneTick
+            width={18}
+            onClick={() => updateName(val)}
+            style={{ cursor: 'pointer' }}
+          />
+          <COMMS_SVGS.CloseCross
+            width={15}
+            onClick={() => setShowInput(false)}
+            style={{ cursor: 'pointer' }}
+          />
+        </>
+      ) : (
+        <span
+          className="comms-font-size-regular "
+          style={{
+            ...theme.fontConfig.regular,
+            color: '#34a7e8',
+            cursor: 'pointer',
+            textDecorationLine: 'underline',
+          }}
+          onClick={() => setShowInput(true)}
+        >
+          Add Name
+        </span>
+      )}
+    </div>
+  );
+};

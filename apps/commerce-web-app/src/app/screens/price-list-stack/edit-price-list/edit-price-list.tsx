@@ -18,7 +18,8 @@ import {
   addEditPriceListDetails,
   dispatch,
   getConfigByTableKey,
-  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
   useLazyGetPriceListQuery,
@@ -45,7 +46,9 @@ interface EditColumnData {
 export const EditPriceList = () => {
   const navigate = useNavigate();
   const [cfaNames, setCfaNames] = useState([]);
-  const [tableData, setTableData] = useState([]);
+  const [tableData, setTableData] = useState<EditColumnData[]>([]);
+  const [disableEdit, setDisableEdit] = useState(true);
+  const [filteredData, setFilteredData] = useState(tableData);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [customerNames, setCustomerNames] = useState([]);
@@ -65,8 +68,8 @@ export const EditPriceList = () => {
   const [editPirceListReq, editPriceListRes] = useLazyGetPriceListQuery();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
@@ -79,28 +82,36 @@ export const EditPriceList = () => {
     SHARED_SVGS.SortIcon
   );
 
+  useEffect(() => {
+    if (searchKey.length > 2) {
+      const tempData = tableData.filter(
+        (item) =>
+          item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
+          item.skuCode.toLowerCase().includes(searchKey.toLowerCase())
+      );
+      setFilteredData(tempData);
+    } else {
+      setFilteredData(tableData);
+    }
+  }, [searchKey, tableData]);
+
   const priceListId = useLocation().state.id;
 
   useEffect(() => {
     editPirceListReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
+      sellerWorkspaceId: selectedPrincipal,
       priceListId: priceListId,
     });
-  }, [editPirceListReq, priceListId, selectedPrincipal.sellerId]);
+  }, [priceListId, selectedPrincipal]);
 
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
-      console.log(editPriceListRes.data);
-      const getCfaArr = Array.isArray(editPriceListRes?.data?.priceList[0].cfa)
-        ? editPriceListRes?.data?.priceList[0].cfa
-        : [];
-      const getCustomerArr = Array.isArray(
-        editPriceListRes?.data?.priceList[0].customers
-      )
-        ? editPriceListRes?.data?.priceList[0].customers
-        : [];
-      const allCfalNames = getCfaArr.map((item) => item.cfaName);
-      const allCustomerNames = getCustomerArr.map((item) => item.name);
+      const allCfalNames = editPriceListRes?.data?.priceList[0].cfas.map(
+        (item) => item.cfaName
+      );
+      const allCustomerNames = editPriceListRes.data.priceList[0].customers.map(
+        (item) => item.customerName
+      );
       setDetails({
         name: editPriceListRes?.data?.priceList[0].name,
         code: editPriceListRes?.data?.priceList[0].code,
@@ -108,7 +119,7 @@ export const EditPriceList = () => {
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
 
-      const data = editPriceListRes.data?.getPriceListProducts
+      const data: any = editPriceListRes.data?.getPriceListProducts
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           return {
@@ -126,10 +137,11 @@ export const EditPriceList = () => {
         });
 
       setTableData(data);
+      setDisableEdit(false);
 
       dispatch(
         addEditPriceListDetails({
-          priceList: editPriceListRes?.data?.priceList[0],
+          priceList: editPriceListRes?.data?.priceList,
           getPriceListProducts: editPriceListRes?.data?.getPriceListProducts,
         })
       );
@@ -175,7 +187,7 @@ export const EditPriceList = () => {
         );
       }
     }
-    tempData = tempData.map((item,index)=>({...item, sNo:index+1}))
+    tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 
@@ -211,7 +223,7 @@ export const EditPriceList = () => {
   };
 
   const getRowData = useCallback(() => {
-    return tableData.map((item: EditColumnData, index) => ({
+    return filteredData.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
       newBuyingPrice: getFormattedAmount(Number(item.newSellingPrice)),
@@ -238,7 +250,7 @@ export const EditPriceList = () => {
         />
       ),
     }));
-  }, [tableData]);
+  }, [filteredData]);
   return (
     <div className="price-list-upload">
       <div className="edit-header">
@@ -263,7 +275,10 @@ export const EditPriceList = () => {
         </div>
         <div
           className="header-right"
-          onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
+          onClick={() =>
+            !disableEdit && navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
+          }
+          style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
         >
           <CustomSvg
             svg={Z_SVGS.PencilLarge}
@@ -306,11 +321,7 @@ export const EditPriceList = () => {
           right={['search', 'other']}
           heading={{ text: 'Price List' }}
           search={{
-            handleKeyEnter: () => {},
-            // renderSearchCard: renderSearchCard,
-            // searchData: SearchResponse?.data?.cfas,
-            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-            showSearchCard: false,
+            placeholderText: 'Search by SKU Code and Product Title',
           }}
         />
         <AllInclusiveTable

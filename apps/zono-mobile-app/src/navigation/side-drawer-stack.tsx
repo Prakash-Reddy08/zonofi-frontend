@@ -16,6 +16,7 @@ import {
   store,
   updateUnreadMessageCount,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { usePubNub } from 'pubnub-react';
@@ -27,8 +28,11 @@ import {
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
-  const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  
+  // const isSalesRoleEnabled =
+  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
@@ -86,13 +90,13 @@ export const SideDrawerStack: React.FC = () => {
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}
     >
-      {!isSalesRoleEnabled && (
+      {!isSalesOrPricipal && (
         <Drawer.Screen
           name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
           component={ZonoDistributorBottomNavigationStack}
         />
       )}
-      {isSalesRoleEnabled && (
+      {isSalesOrPricipal && (
         <Drawer.Screen
           name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
           component={BottomNavigationSalesRepStack}

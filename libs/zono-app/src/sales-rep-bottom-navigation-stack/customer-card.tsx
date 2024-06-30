@@ -10,8 +10,9 @@ import {
   updateSelectedCustomerDetails,
   updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   StyleProp,
   StyleSheet,
@@ -44,14 +45,13 @@ export const CustomerCard: React.FC<Props> = ({
   containerStyle,
 }) => {
   const { workspaceId } = getUserData(store.getState());
-  // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   // const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
-  const visitedCustomers = useAppSelector(getVisitedCustomers);
-  // const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
-  //   (visitedCustomer) => visitedCustomer?.customerId === data?.id
-  // );
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === 'sales';
+  const isPrincipal = loggedInUserType === 'principal';
 
   const getLatestOrderMessage = (date: string) => {
     const value = moment().diff(moment(date), 'days');
@@ -61,34 +61,45 @@ export const CustomerCard: React.FC<Props> = ({
     return `Ordered ${value} days ago`;
   };
 
+  const handleUpdateAndNavigate = () => {
+    dispatch(updateSelectedAssignedCustomer(data));
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        customerName: startCase(camelCase(data?.name)),
+        inviteId: data?.id,
+        principalWorkspaceId: workspaceId,
+        spaceName: startCase(camelCase(data?.name)),
+        workspaceId: workspaceId,
+        referenceNumber: 0,
+        profilePic: '',
+        customerCode: '',
+      })
+    );
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
+  };
+
+  const onCardPress = () => {
+    if (
+      (isPrincipal && data?.status === 'A' && Boolean(data.isActive)) ||
+      isSales
+    ) {
+      handleUpdateAndNavigate();
+    }
+    onPressHandle && onPressHandle?.();
+  };
+
   return (
     <TouchableOpacity
-      onPress={() => {
-        dispatch(updateSelectedAssignedCustomer(data));
-        dispatch(
-          updateSelectedPrincipal({
-            ...selectedPrincipal,
-            customerName: startCase(camelCase(data.name)),
-            inviteId: data.id,
-            principalWorkspaceId: workspaceId,
-            spaceName: startCase(camelCase(data.name)),
-            workspaceId: workspaceId,
-            referenceNumber: 0,
-            profilePic: '',
-            customerCode: '',
-          })
-        );
-        // if (foundCurrentCustomerInVisitedCustomersList) {
-        navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
-        // } else {
-        //   onOpenCheckInModal();
-        // }
-        onPressHandle && onPressHandle?.();
-      }}
-      disabled={!data.isActive}
+      onPress={onCardPress}
+      disabled={
+        (isPrincipal && data?.status !== 'A') ||
+        (isSales && !Boolean(data?.isActive))
+      }
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH24,
+        globalStyles.pH16,
         containerStyle,
         index === 0 && globalStyles.pT10,
       ]}
@@ -97,10 +108,10 @@ export const CustomerCard: React.FC<Props> = ({
         <View>
           <Avatar
             profileUrl=""
-            title={data.name}
+            title={data?.name}
             styles={[globalStyles.mR12]}
           />
-          {!data.isActive && (
+          {!data?.isActive && (
             <View
               style={[
                 globalStyles.flexColAlCenterJcCenter,
@@ -121,7 +132,7 @@ export const CustomerCard: React.FC<Props> = ({
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {startCase(camelCase(data.name))}
+            {startCase(camelCase(data?.name))}
           </Text>
           <Text
             style={[
@@ -132,11 +143,12 @@ export const CustomerCard: React.FC<Props> = ({
               },
             ]}
           >
-            {startCase(
-              camelCase(Object.values(data.physicalAddress).join(', '))
-            )}
+            {!isEmpty(data?.physicalAddress) &&
+              startCase(
+                camelCase(Object.values(data?.physicalAddress).join(', '))
+              )}
           </Text>
-          {data.DueAmount > 0 && (
+          {data?.DueAmount > 0 && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -144,20 +156,20 @@ export const CustomerCard: React.FC<Props> = ({
               ]}
             >{`${Strings.RUPEE_X.replace(
               'X',
-              data.DueAmount.toLocaleString()
+              data?.DueAmount.toLocaleString()
             )} Outstanding`}</Text>
           )}
-          {data.latestOrderDate && (
+          {data?.latestOrderDate && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].lightPurple },
               ]}
             >
-              {getLatestOrderMessage(data.latestOrderDate)}
+              {getLatestOrderMessage(data?.latestOrderDate)}
             </Text>
           )}
-          {!data.isActive && (
+          {!data?.isActive && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,

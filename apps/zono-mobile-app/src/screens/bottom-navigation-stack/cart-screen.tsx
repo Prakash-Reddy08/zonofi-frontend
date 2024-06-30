@@ -26,9 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
-import {
-  Animated as RNAnimated,
-} from 'react-native';
+import { Animated as RNAnimated } from 'react-native';
 import UltimateConfig from 'react-native-ultimate-config';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -37,8 +35,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
 
   const getCartList = () => {
     if (
@@ -90,8 +86,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const FirstRoute = () => (
     <ManualOrderView
       onDeletePress={onDeletePress}
-      headerTransparentOnScroll={headerTransparentOnScroll}
       paddingTop={globalStyles.pT120.paddingTop}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -100,7 +98,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
       importSource={ImportSourceEnum.UPLOAD}
-      headerTransparentOnScroll={headerTransparentOnScroll}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -113,7 +113,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           ? ImportSourceEnum.EMAIL
           : ImportSourceEnum.WHATSAPP
       }
-      headerTransparentOnScroll={headerTransparentOnScroll}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -157,16 +159,11 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: true,
-          ...(UltimateConfig.APP === AppName.PHARMCONNECT
-            ? { belowTabBarComponent }
-            : {}),
         }}
         headerProps={{
           headerText: Strings.CART,
           showNavigator: true,
         }}
-        // bottomInsets={route?.params?.bottomInsets}
-        headerTransparentOnScroll={headerTransparentOnScroll}
       />
 
       <CartScreenModalGroup

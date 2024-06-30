@@ -4,12 +4,12 @@ import {
   RecentSearchTypes,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
-  useGetInvoicesMutation,
+  useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
-import moment from 'moment';
 import { DateRange } from '../types';
 import { InvoiceInfoCard } from './invoice-info-card';
 
@@ -20,19 +20,16 @@ interface InvoiceSearchViewProps {
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
 }) => {
-  const [fetch, response] = useGetInvoicesMutation();
+  const [fetchInvoice, fetchInvoiceInvoiceResponse] =
+    useLazyGetInvoiceListQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const searchKey = useAppSelector(getSearchKey);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
     if (searchKey?.length > 2) {
-      fetch({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        inviteId: selectedPrincipal?.inviteId,
-        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-        pageNo: 1,
-        pageSize: 20,
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         searchKey: searchKey,
       });
     }
@@ -41,9 +38,12 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   return (
     <SearchView<Invoice>
       recentSearchType={RecentSearchTypes.Invoice}
-      searchedResponseItems={response?.data?.invoices}
-      isLoading={response?.isLoading}
-      recordsFound={response?.data?.invoices?.length}
+      searchedResponseItems={fetchInvoiceInvoiceResponse?.data?.invoices}
+      isLoading={
+        fetchInvoiceInvoiceResponse?.isLoading ||
+        fetchInvoiceInvoiceResponse.isFetching
+      }
+      recordsFound={fetchInvoiceInvoiceResponse?.data?.invoices?.length}
       searchListElement={(item: Invoice) => <InvoiceInfoCard item={item} />}
     />
   );

@@ -1,5 +1,13 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View } from 'react-native';
+import {
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  View,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
 import { CopilotStep } from 'react-native-copilot';
@@ -11,9 +19,11 @@ import UltimateConfig from 'react-native-ultimate-config';
 
 interface QuickLinksGroupProps {
   navigation: any;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
   navigation,
+  containerStyle,
 }) => {
   const quickLinks: {
     name: string;
@@ -80,7 +90,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     },
   ];
   return (
-    <View style={[globalStyles.mT12]}>
+    <View style={[globalStyles.mT12, containerStyle]}>
       <Text
         style={[
           globalStyles.poppinSemiBold10,

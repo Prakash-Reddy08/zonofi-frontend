@@ -35,7 +35,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   headerColor = colors['lightTheme'].textSecondary,
   subColor = colors['lightTheme'].textPrimary,
   headerFontStyle = globalStyles.ttHovesMedium12,
-  subFontStyle = globalStyles.ttHovesMedium16,
+  subFontStyle = globalStyles.ttHovesDemiBold16,
   containerStyle,
   toolTipIcon,
   toolTipContent,

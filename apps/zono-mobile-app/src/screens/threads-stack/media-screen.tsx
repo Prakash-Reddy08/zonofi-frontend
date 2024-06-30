@@ -166,7 +166,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         />
         <ScrollView>
           {docsList?.length ? (
-            <ThreadDetailSection items={docsList} key={2} />
+            <ThreadDetailSection showAll={'always'} items={docsList} key={2} />
           ) : (
             <EmptyStateView
               headerText={Strings.NO_DOC_FOUND}

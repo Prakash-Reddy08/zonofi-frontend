@@ -16,6 +16,7 @@ import {
   useGetProductsListMutation,
   useListOrdersMutation,
   getSelectedFilterIds,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import UltimateConfig from 'react-native-ultimate-config';
@@ -36,9 +37,11 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isSalesRoleEnabled =
-    useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
-
+  // const isSalesRoleEnabled =
+  //   useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.headDivision
@@ -59,10 +62,10 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
 
   const messsage = React.useMemo(
     () =>
-      isSalesRoleEnabled
+      isSalesOrPricipal
         ? Strings.SALES_PLACE_FIRST_ODR
         : Strings.PLACE_FIRST_ODR,
-    [isSalesRoleEnabled]
+    [isSalesOrPricipal]
   );
 
   useFocusEffect(
@@ -162,7 +165,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
               </Text>
               <GradientButton
                 text={
-                  isSalesRoleEnabled
+                  isSalesOrPricipal
                     ? Strings.PLACE_ORDER_NOW
                     : Strings.BROWSE_PRODUCTS
                 }

@@ -20,6 +20,7 @@ import {
   updateCategoriesChipList,
   useAppSelector,
   useGetCfaProductsListMutation,
+  useGetLoggedInUserType,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyCollectionListQuery,
@@ -67,8 +68,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const isSalesRoleEnabled =
-    getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
+  // const isSalesRoleEnabled =
+  //   getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
@@ -81,10 +86,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
-  const FetchProducts = isSalesRoleEnabled
+  const FetchProducts = isSalesOrPricipal
     ? fetchProductsByTeamMember
     : fetchProducts;
-  const FetchProductsResponse = isSalesRoleEnabled
+  const FetchProductsResponse = isSalesOrPricipal
     ? productsByTeamMemberResponse
     : fetchProductsResponse;
 
@@ -115,7 +120,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       const tree =
         !isUndefined(FetchProductsResponse?.data?.categoryTree) &&
         FetchProductsResponse?.data?.categoryTree?.length > 0
-          ? [...FetchProductsResponse.data.categoryTree]
+          ? FetchProductsResponse?.data?.categoryTree
           : [];
 
       let allCategories = [

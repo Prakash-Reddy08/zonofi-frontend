@@ -118,10 +118,12 @@ export interface ChannelMetadata {
   latestWaMessageTimeToken?: string;
   sellerWorkspaceId?: string;
   profilePic?: string;
+  action?: string;
 }
 
 export interface ThreadListItem extends ChannelMetadata {
   unreadCount: number;
+  action?: string;
 }
 
 export interface UnreadMessageCount {

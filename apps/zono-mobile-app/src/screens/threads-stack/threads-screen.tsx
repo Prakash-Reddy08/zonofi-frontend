@@ -28,19 +28,20 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   getUnreadMesssageCount,
-  getUserData,
   getWorkspace,
   store,
   upsertChannel,
   useAppSelector,
   ChannelDetails,
   ChannelMetadata,
+  useGetLoggedInUserType,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import { ThreadItem } from 'libs/zono-app/src/threads-stack/thread-item';
-import { isEmpty, upperCase } from 'lodash';
+import { camelCase, isEmpty, isUndefined, uniq, upperCase } from 'lodash';
 import { Divider } from 'react-native-paper';
 
 export const ThreadsScreen: React.FC<
@@ -57,20 +58,22 @@ export const ThreadsScreen: React.FC<
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
-  const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+
   const firmNameWithLabel = React.useMemo(() => {
     const firmName = getFormattedName(workspace?.spaceName || '');
-    return isSalesRoleEnabled ? `Sales Rep · ${firmName}` : firmName;
-  }, [isSalesRoleEnabled, workspace]);
+    return isSalesOrPricipal ? `Sales Rep · ${firmName}` : firmName;
+  }, [isSalesOrPricipal, workspace]);
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    isSalesRoleEnabled ? workspace.id : principalWorkspaceIds
+    isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -89,7 +92,7 @@ export const ThreadsScreen: React.FC<
   };
 
   useEffect(() => {
-    if (isSalesRoleEnabled) {
+    if (isSalesOrPricipal) {
       dispatch(upsertChannel(channelMetadata));
     } else {
       const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
@@ -107,10 +110,26 @@ export const ThreadsScreen: React.FC<
       }
       dispatch(upsertChannel(updatedChannelMetaData));
     }
+    const avaiableActions = uniq(
+      Object.values(channelMetadata)
+        .filter((x) => !isUndefined(x.action))
+        .map((x) => x.action)
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.threadActionsTags,
+        inputItems: avaiableActions.map((x) => ({
+          id: camelCase(x),
+          value: x,
+          selected: false,
+          eitherOr: true,
+        })),
+      })
+    );
   }, [channelMetadata]);
 
   useEffect(() => {
-    if (!isSalesRoleEnabled) {
+    if (!isSalesOrPricipal) {
       const principals = workspace.principal;
       allThreads
         .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
@@ -136,9 +155,9 @@ export const ThreadsScreen: React.FC<
         appliedFilters?.booleanInputItem?.[
           BooleanInputItemOptions.UnreadMessages
         ];
-      const transactionTagFilter = appliedFilters?.listInputItem?.[
-        ListInputItemOptions.threadTransactionTags
-      ].find((f) => f?.selected)?.id;
+      const threadTagFilters = appliedFilters?.listInputItem?.[
+        ListInputItemOptions.threadActionsTags
+      ].find((f) => f?.selected)?.value;
 
       const principals =
         getSelectedFilterIds(appliedFilters, ListInputItemOptions.principal) ||
@@ -154,14 +173,7 @@ export const ThreadsScreen: React.FC<
       );
 
       const unread = unreadFilter ? thread.unreadCount > 0 : true;
-      const tag =
-        transactionTagFilter === 'order'
-          ? thread.hasLatestOrder
-          : transactionTagFilter === 'payment'
-          ? thread.hasLatestPayment
-          : transactionTagFilter === 'priceEnquiry'
-          ? thread.hasPriceListEnquiry
-          : true;
+      const tag = threadTagFilters ? threadTagFilters === thread.action : true;
       const principal = isEmpty(principals)
         ? true
         : principals.includes(thread?.sellerWorkspaceId);
@@ -190,6 +202,7 @@ export const ThreadsScreen: React.FC<
           hasLatestOrder: thread.hasLatestOrder,
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
         }))
         .filter(filterThreads)
         .sort(
@@ -216,7 +229,6 @@ export const ThreadsScreen: React.FC<
     [threadData]
   );
 
-  const stickyHeaderIndices = [0, customerThreads.length + 1];
   const distributorThreadListData = useMemo(
     () => [
       ...(customerThreads.length
@@ -290,7 +302,7 @@ export const ThreadsScreen: React.FC<
         onFilterClick={showFilter}
       />
 
-      {isSalesRoleEnabled && (
+      {isSalesOrPricipal && (
         <>
           <TabView
             selectedTab={selectedTab}
@@ -324,7 +336,7 @@ export const ThreadsScreen: React.FC<
           </PagerView>
         </>
       )}
-      {!isSalesRoleEnabled && (
+      {!isSalesOrPricipal && (
         <>
           <SectionList
             estimatedItemSize={90}
@@ -364,13 +376,12 @@ export const ThreadsScreen: React.FC<
                 headerText="No Thread Found!"
               />
             }
-            // stickyHeaderIndices={stickyHeaderIndices}
           />
         </>
       )}
       <ThreadsModalGroup
         ref={ref}
-        isSales={isSalesRoleEnabled}
+        isSales={isSalesOrPricipal}
         navigation={navigation}
       />
     </View>
@@ -388,7 +399,13 @@ const TabView: React.FC<TabViewProps> = ({
   tabBarData,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mH16]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
       {tabBarData.map(({ headerText, unreadCount }, index) => (
         <View
           key={index}

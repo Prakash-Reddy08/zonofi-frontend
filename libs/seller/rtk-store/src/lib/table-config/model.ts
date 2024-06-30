@@ -361,6 +361,7 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
+  | 'schemeName'
   | 'schemeCode'
   | 'status'
   | 'skuCode'
@@ -369,7 +370,8 @@ export type PrincipalSchemesColumnKey =
   | 'pts'
   | 'minQty'
   | 'freeQty'
-  | 'discount';
+  | 'discount'
+  | 'action';
 
 export type CFASchemesColumnKey =
   | 'schemeCode'
@@ -383,6 +385,7 @@ export type CFASchemesColumnKey =
   | 'discount';
 
 export type CustomerSchemesColumnKey =
+  | 'schemeName'
   | 'customerSchemeCode'
   | 'status'
   | 'skuCode'

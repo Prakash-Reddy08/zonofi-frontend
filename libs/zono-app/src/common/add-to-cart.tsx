@@ -53,7 +53,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
-
+  const [type, setType] = useState('');
   if (selectedOrder?.poFile) {
     orderLines = _.flatMap(selectedOrder?.poFileRes?.files, 'lines');
   }
@@ -192,6 +192,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       if (action === CartAction.remove) {
         deleteRequest();
       } else {
+        setType(quantity > product.quantity ? 'add' : 'minus');
         sendPostRequest(quantity);
       }
     },
@@ -308,22 +309,15 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           : styles(variant).alignment
       }
     >
-      {variant === AddToCartVariant.CART && <DeleteButton />}
       <View
         style={[
           styles(variant).alignment,
           variant === AddToCartVariant.DETAILS && globalStyles.flex1,
         ]}
       >
-        {isLoading && (
-          <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
-        )}
-        {variant !== AddToCartVariant.CART && <DeleteButton />}
-
         <View
           style={[
             styles(variant).alignment,
-            globalStyles.mL10,
             variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             {
               borderWidth: 1.5,
@@ -333,12 +327,21 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             },
           ]}
         >
-          <QuantityButton
-            type={'minus'}
-            isMoq={product.quantity === minOrderQty}
-            isLoading={isLoading}
-            onPress={() => changeQuantityToCart(CartAction.delete)}
-          />
+          {isLoading && type === 'minus' ? (
+            <ActivityIndicator
+              style={[globalStyles.pH9]}
+              color={colors['lightTheme'].grey}
+              size={20}
+            />
+          ) : (
+            <QuantityButton
+              type={'minus'}
+              isMoq={product.quantity === minOrderQty}
+              isLoading={isLoading}
+              onPress={() => changeQuantityToCart(CartAction.delete)}
+            />
+          )}
+
           <View
             style={[
               globalStyles.pH2,
@@ -371,12 +374,20 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               keyboardType={InputKeyboardType.NUMBER}
             />
           </View>
-          <QuantityButton
-            type={'plus'}
-            isMoq={false}
-            isLoading={isLoading}
-            onPress={() => changeQuantityToCart(CartAction.add)}
-          />
+          {isLoading && type === 'add' ? (
+            <ActivityIndicator
+              style={[globalStyles.pH9]}
+              color={colors['lightTheme'].grey}
+              size={20}
+            />
+          ) : (
+            <QuantityButton
+              type={'plus'}
+              isMoq={false}
+              isLoading={isLoading}
+              onPress={() => changeQuantityToCart(CartAction.add)}
+            />
+          )}
         </View>
       </View>
     </View>
@@ -409,14 +420,14 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
               ? colors['lightTheme'].silverSand
               : colors['lightTheme'].black
           }
-          size={22}
+          size={21}
         />
       }
       containerStyle={[
         globalStyles.padding7,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
-        globalStyles.pV5,
+        globalStyles.pV3,
         {
           borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,
