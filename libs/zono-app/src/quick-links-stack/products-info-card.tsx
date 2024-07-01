@@ -3,7 +3,12 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  ProductVariants,
+  getCategoriesList,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
@@ -37,6 +42,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemapProduct,
   isRemap,
 }) => {
+  const CategoryList = useAppSelector(getCategoriesList);
+
   return (
     <ThreeVerticalSectionsCard
       border={true}
@@ -44,7 +51,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       containerStyles={[
         globalStyles.pV12,
         globalStyles.mV6,
-        index === 0 && globalStyles.mT14,
+        index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
       ]}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
