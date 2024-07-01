@@ -407,6 +407,10 @@ export type QuickLinksStackParamList = {
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
   FAQScreen: undefined;
+  CustomerSelectionScreen: {
+    headerText: string;
+    navigationScreen: string;
+  };
 };
 
 /**

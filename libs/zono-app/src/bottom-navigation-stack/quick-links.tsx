@@ -63,9 +63,18 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.LEDGER,
       iconName: 'LedgerIcon',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.LEDGER_SCREEN,
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.LEDGER_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN,
+            params: {
+              navigationScreen: 'ledger',
+            },
+          });
+        }
       },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
