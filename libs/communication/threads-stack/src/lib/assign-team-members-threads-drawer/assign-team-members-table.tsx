@@ -8,11 +8,15 @@ import {
   AssignedCustomer,
   ColumnConfig,
   CustomerListResponse,
+  MultiToastType,
   PreviewWhatsAppSyncCustomer,
   TeamMember,
   WhatsAppSyncCustomerStatus,
   WhatsAppSyncCustomerType,
+  actionToastContent,
+  dispatch,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
@@ -22,8 +26,12 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TailSpin } from 'react-loader-spinner';
 import _, { isUndefined } from 'lodash';
 import {
+  Box,
+  Checkbox,
+  Chip,
   FormControl,
   InputLabel,
+  ListItemText,
   MenuItem,
   Select,
   Tab,
@@ -45,6 +53,7 @@ export const AssignTeamMembersTable: React.FC<{
   hasMoreCustomers: boolean;
   isFetchingCustomers: boolean;
   fetchCustomersResponseData: CustomerListResponse | undefined;
+  customerAssignedTeamMembersMap: any;
 }> = ({
   onSubmit,
   updateName,
@@ -59,9 +68,12 @@ export const AssignTeamMembersTable: React.FC<{
   hasMoreCustomers,
   isFetchingCustomers,
   fetchCustomersResponseData,
+  customerAssignedTeamMembersMap,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTMToReplace, setSelectedTMToReplace] = useState('');
+  const [selectedTMToReplace, setSelectedTMToReplace] = useState<
+    Array<string> | string
+  >([]);
   const [assignTeamMemberAPI, assignTeamMemberResponse] =
     useAssignTeamMemberOrCustomerMutation();
   const [deleteTeamMemberAPI, deleteTeamMemberResponse] =
@@ -73,7 +85,28 @@ export const AssignTeamMembersTable: React.FC<{
 
   React.useEffect(() => {
     setSelectedCustomers([]);
+    // setSelectedTMToReplace([selectedTeamMemberId]);
   }, [selectedTeamMemberId]);
+
+  React.useEffect(() => {
+    if (selectedCustomers?.length > 0) {
+      console.log(
+        selectedCustomers,
+        customerAssignedTeamMembersMap,
+        selectedTeamMemberId,
+        'DEBUG HOJAAA'
+      );
+      //@ts-ignore
+      const tmArray = customerAssignedTeamMembersMap[
+        selectedCustomers[0]?.id
+      ]?.map((item) => item.id);
+      setSelectedTMToReplace(tmArray);
+    }
+
+    if (selectedCustomers?.length === 0) {
+      setSelectedTMToReplace([]);
+    }
+  }, [selectedCustomers, customerAssignedTeamMembersMap, selectedTeamMemberId]);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -193,14 +226,24 @@ export const AssignTeamMembersTable: React.FC<{
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked
                   onClick={() =>
+                    selectedCustomers.length !== 1 &&
                     setSelectedCustomers([...selectedCustomers, item])
                   }
-                  style={{
-                    marginRight: 10,
-                    cursor: 'pointer',
-                    color: theme.secondary,
-                    opacity: isUndefined(item?.name) ? 0.3 : 1,
-                  }}
+                  style={
+                    selectedCustomers.length === 1
+                      ? {
+                          marginRight: 10,
+                          cursor: 'not-allowed',
+                          color: theme.secondary,
+                          opacity: 0.3,
+                        }
+                      : {
+                          marginRight: 10,
+                          cursor: 'pointer',
+                          color: theme.secondary,
+                          opacity: isUndefined(item?.name) ? 0.3 : 1,
+                        }
+                  }
                 />
               )}
             </div>
@@ -314,15 +357,69 @@ export const AssignTeamMembersTable: React.FC<{
                   labelId="demo-select-small-label"
                   id="demo-select-small"
                   value={selectedTMToReplace}
+                  multiple
+                  sx={{ width: 300 }}
                   label="Transfer to "
+                  renderValue={(selected) => (
+                    <>
+                      {console.log(
+                        selected,
+                        'SELECTED ++++==================================>'
+                      )}
+
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {
+                          //@ts-ignore
+                          selected.map((value) => (
+                            <Chip
+                              label={
+                                //@ts-ignore
+                                teamMembers.find((item) => item?.id === value)
+                                  ?.name
+                              }
+                            />
+                          ))
+                        }
+                      </Box>
+                    </>
+                  )}
                   onChange={(e) => {
-                    setSelectedTMToReplace(e.target.value);
+                    const {
+                      target: { value },
+                    } = e;
+                    console.log(value, 'VALUE OF SELECT ============>');
+                    setSelectedTMToReplace(
+                      // On autofill we get a stringified value.
+                      //@ts-ignore
+                      typeof value === 'string' ? value.split(',') : value
+                    );
                   }}
                 >
+                  <MenuItem value={selectedTeamMemberId}>
+                    {' '}
+                    <Checkbox
+                      checked={selectedTMToReplace.includes(
+                        selectedTeamMemberId
+                      )}
+                    />{' '}
+                    <ListItemText
+                      primary={
+                        teamMembers?.find(
+                          (item) => item.id === selectedTeamMemberId
+                        )?.name
+                      }
+                    />{' '}
+                  </MenuItem>
                   {teamMembers
                     ?.filter((item) => item.id !== selectedTeamMemberId)
                     .map((item) => (
-                      <MenuItem value={item?.id}> {item?.name} </MenuItem>
+                      <MenuItem value={item?.id}>
+                        {' '}
+                        <Checkbox
+                          checked={selectedTMToReplace.includes(item?.id)}
+                        />{' '}
+                        <ListItemText primary={item?.name} />{' '}
+                      </MenuItem>
                     ))}
                 </Select>
               </FormControl>
@@ -335,16 +432,35 @@ export const AssignTeamMembersTable: React.FC<{
               const assignCustomerIds = selectedCustomers?.map(
                 (item) => item.id
               );
-              const assignTeamMemberIds = [selectedTMToReplace];
-              const deletedTeamMemberIds = [selectedTeamMemberId];
+              const assignTeamMemberIds = selectedTMToReplace;
+
+              const existingAssignedTMsForCustomer =
+                customerAssignedTeamMembersMap[selectedCustomers[0]?.id].map(
+                  (item) => item?.id
+                );
+              const deletedTeamMemberIds: any = [];
+              existingAssignedTMsForCustomer.map((item) => {
+                if (!assignTeamMemberIds.includes(item)) {
+                  deletedTeamMemberIds.push(item);
+                }
+              });
+
               if (tabValue === 'assigned') {
+                console.log(
+                  assignCustomerIds,
+                  assignTeamMemberIds,
+                  deletedTeamMemberIds,
+                  'FINAL PAYLOAD ==============>'
+                );
                 assignTeamMemberAPI({
                   customerIds: assignCustomerIds,
+                  //@ts-ignore
                   teamMemberIds: assignTeamMemberIds,
                   workspaceId,
                 });
                 deleteTeamMemberAPI({
                   customerIds: assignCustomerIds,
+                  //@ts-ignore
                   teamMemberIds: deletedTeamMemberIds,
                   workspaceId,
                 });

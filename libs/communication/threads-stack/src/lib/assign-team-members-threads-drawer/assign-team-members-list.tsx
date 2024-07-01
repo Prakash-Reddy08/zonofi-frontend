@@ -40,6 +40,8 @@ export const AssignTeamMembersList: React.FC = () => {
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomerList, fetchCustomerListResponse] =
     useLazyGetCustomerListQuery();
+  const [customerAssignedTeamMembersMap, setCustomerAssignedTeamMembersMap] =
+    useState({});
 
   const fetchTeams = () => {
     fetchTeamMembers({
@@ -69,6 +71,30 @@ export const AssignTeamMembersList: React.FC = () => {
         (item) => item.id === selectedTeamMember?.id
       );
       findTM && setSelectedTeamMember(findTM);
+    }
+    if (teamMembersResponse?.isSuccess) {
+      let map = customerAssignedTeamMembersMap;
+      teamMembersResponse?.data?.map((tm) => {
+        if (tm?.teamCustomers) {
+          tm?.teamCustomers?.map((tCustomer) => {
+            //@ts-ignore
+            if (!map[tCustomer?.id]) {
+              //@ts-ignore
+              map[tCustomer?.id] = [{ id: tm?.id, name: tm?.name }];
+            } else {
+              //@ts-ignore
+              console.log('im here', map, tCustomer, tm);
+              //@ts-ignore
+              const newTeamMembersArray = map[tCustomer?.id];
+              newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+              //@ts-ignore
+              map[tCustomer?.id] = newTeamMembersArray;
+            }
+          });
+        }
+      });
+      console.log(map, 'mai hu map');
+      setCustomerAssignedTeamMembersMap(map);
     }
   }, [teamMembersResponse]);
 
@@ -263,6 +289,8 @@ export const AssignTeamMembersList: React.FC = () => {
             isFetchingCustomers={fetchCustomerListResponse?.isLoading}
             fetchCustomersResponseData={fetchCustomerListResponse?.data}
             hasMoreCustomers={hasMoreCustomers}
+            //@ts-ignore
+            customerAssignedTeamMembersMap={customerAssignedTeamMembersMap}
           />
           {/* )} */}
         </div>
