@@ -18,6 +18,8 @@ import {
   CollectionData,
   DownloadProductListRequest,
   DownloadProductListResponse,
+  DownloadedProductsHistoryRequest,
+  DownloadedProductsHistoryResponse,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
@@ -311,6 +313,15 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    downloadedProductsHistory: builder.query<
+      DownloadedProductsHistoryResponse[],
+      DownloadedProductsHistoryRequest
+    >({
+      query: (arg) => ({
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=products`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -327,4 +338,5 @@ export const {
   useUpdateProductLockByCfaMutation,
   useLazyCollectionListQuery,
   useDownloadProductListMutation,
+  useLazyDownloadedProductsHistoryQuery,
 } = productsApi;

@@ -805,3 +805,15 @@ export interface DownloadProductListRequest {
 export interface DownloadProductListResponse {
   message: string;
 }
+
+export interface DownloadedProductsHistoryRequest {
+  workspaceId: string;
+}
+
+export interface DownloadedProductsHistoryResponse {
+  Key: string;
+  LastModified: string;
+  ETag: string;
+  Size: number;
+  StorageClass: string;
+}

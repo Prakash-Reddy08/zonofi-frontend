@@ -1,11 +1,20 @@
 import { Drawer } from '@mui/material';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyDownloadedProductsHistoryQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  DrawerTab,
   LoadingSpinner,
   SHARED_SVGS,
+  TabBarItem,
   TabNavigator,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 interface DownloadProductsDrawerProps {
   isOpen: boolean;
@@ -17,7 +26,13 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
   onClose,
 }) => {
   const { theme } = useContext(ThemeContext);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [isHovered, setIsHovered] = useState(false);
+
+  const [listDownloadedHistory, listDownloadedHistoryResponse] =
+    useLazyDownloadedProductsHistoryQuery();
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -26,6 +41,48 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
   const handlePressOut = () => {
     setIsHovered(false);
   };
+
+  const tabs: TabBarItem[] = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="In-progress"
+          icon={
+            focus ? (
+              <CustomSvg svg={SVGS.DownloadInprogress} colors={{}} />
+            ) : (
+              <CustomSvg svg={SVGS.DownloadInprogress} colors={{}} />
+            )
+          }
+        />
+      ),
+      tabView: <></>,
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="History"
+          icon={
+            focus ? (
+              <CustomSvg svg={SVGS.TimeLine} colors={{}} />
+            ) : (
+              <CustomSvg svg={SVGS.TimeLine} colors={{}} />
+            )
+          }
+        />
+      ),
+      tabView: <></>,
+    },
+  ];
+
+  useEffect(() => {
+    listDownloadedHistory({
+      workspaceId,
+    });
+  }, [isOpen]);
+
   return (
     <Drawer
       open={isOpen}
@@ -74,9 +131,9 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
           />
         )}
       </div>
-      {false ? (
+      {listDownloadedHistoryResponse?.isFetching ? (
         <LoadingSpinner customStyle={{ flex: 1 }} size={'large'} />
-      ) : false ? (
+      ) : listDownloadedHistoryResponse?.isError ? (
         <span
           style={{
             flex: 1,
@@ -89,8 +146,7 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
           Something went wrong!
         </span>
       ) : (
-        // <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} />
-        <></>
+        <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} />
       )}
     </Drawer>
   );

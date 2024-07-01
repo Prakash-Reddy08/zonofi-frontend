@@ -144,6 +144,7 @@ import DropDownRight from './svgs/dropdownRight.svg';
 import DropDownBottom from './svgs/dropdownBottom.svg';
 import DataList from './svgs/dataList.svg';
 import CheckBoxGrey from './svgs/checkboxGrey.svg';
+import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -284,6 +285,7 @@ export const SVGS = {
   DropDownBottom: DropDownBottom,
   DataList: DataList,
   CheckBoxGrey: CheckBoxGrey,
+  DownloadInprogress,
 };
 
 export const PNGS = {
