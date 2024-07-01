@@ -51,12 +51,11 @@ export const ProductsScreen: React.FC<
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
 
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
-
   const FirstRoute = (props) => {
     return (
       <ProductsView
         navigation={navigation}
+        route={route}
         headerTransparentOnScroll={forceRender}
       />
     );
@@ -187,6 +186,7 @@ export const ProductsScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
+        route={route}
       />
       <Toast position={{ top: 140 }} />
     </React.Fragment>

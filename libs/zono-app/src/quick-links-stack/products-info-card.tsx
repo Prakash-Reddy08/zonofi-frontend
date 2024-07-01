@@ -24,6 +24,7 @@ interface ProductsInfoCardProps {
   onAddNewProduct?: (item: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
   isRemap?: boolean;
+  isHideAddToCartOrOrder?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -36,6 +37,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onAddNewProduct,
   onRemapProduct,
   isRemap,
+  isHideAddToCartOrOrder = false,
 }) => {
   return (
     <ThreeVerticalSectionsCard
@@ -171,10 +173,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 {getFormattedAmount((item.price ?? 0) / 100)}
               </Text>
             </View>
-            {type === ProductCardType.PRODUCT && (
+            {!isHideAddToCartOrOrder && type === ProductCardType.PRODUCT && (
               <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
             )}
-            {type === ProductCardType.ORDER && (
+            {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
               <AddToOrder
                 data={orderLine}
                 product={item}

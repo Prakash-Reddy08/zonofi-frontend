@@ -178,9 +178,9 @@ export interface ReceivedOrdersReportRequest {
 
 export interface ReceivedOrdersReportResponse {
   order_date_range: string;
-  cfaOrderValue: number;
-  customerOrderValue: number;
-  salesmenOrdersValue: number;
+  cfaOrderCount: number;
+  customerOrderCount: number;
+  salesmenOrdersCount: number;
 }
 
 export interface RevenueReportRequest {
