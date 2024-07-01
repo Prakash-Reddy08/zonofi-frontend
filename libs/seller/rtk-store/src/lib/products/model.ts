@@ -817,3 +817,17 @@ export interface DownloadedProductsHistoryResponse {
   Size: number;
   StorageClass: string;
 }
+
+export interface DownloadGeneratedProductListRequest {
+  workspaceId: string;
+  key: string;
+}
+
+export interface DownloadGeneratedProductListResponse {
+  userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}

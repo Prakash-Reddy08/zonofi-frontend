@@ -43,7 +43,7 @@ import {
   updateSearchKey,
   updateSearchActiveScreen,
   isOpenDrawerProps,
-  useDownloadProductListMutation,
+  useInitiateProductListDownloadMutation,
   showToast,
   ErrorVariants,
   getToken,
@@ -91,7 +91,7 @@ export const ProductsScreen: React.FC = () => {
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [downloadListAPI, downloadListAPIResponse] =
-    useDownloadProductListMutation();
+    useInitiateProductListDownloadMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
