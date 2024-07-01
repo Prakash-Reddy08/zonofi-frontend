@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   Button,
   ButtonVariants,
@@ -13,15 +13,12 @@ import {
 import {
   getCustomerInvite,
   getPaymentState,
-  PaymentDetails,
-  Toast,
   store,
   useCreatePaymentWithOutTokenMutation,
   getPaymentDetails,
   showToast,
 } from '@zonofi/zono-money-store';
 
-import { ShimmerPlaceHolder } from '@zonofi/zono-money-design-system';
 import { useDispatch, useSelector } from 'react-redux';
 export interface PayNowButtonProps {
   amountToPay?: number;

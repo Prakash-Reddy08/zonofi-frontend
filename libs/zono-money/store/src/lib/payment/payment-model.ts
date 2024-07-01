@@ -505,3 +505,14 @@ export interface PaymentSettings {
   netBanking: number;
   wallet: number;
 }
+
+export interface FormValue {
+  value?: any;
+  key: string;
+  isValid?: boolean;
+}
+
+export enum ManualTabs {
+  CHQ = 'Cheque',
+  CASH = 'Cash',
+}

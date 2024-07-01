@@ -78,13 +78,6 @@ export enum PaymentMode {
   none = 'none',
 }
 
-export enum SelectedUPIApp {
-  GPAY = 'gpay',
-  PHONEPE = 'phonepe',
-  PAYTM = 'paytm',
-  OTHERS = 'others',
-}
-
 export enum PaymentProvider {
   CASHFREE = 'CF',
   CFAUTOCOLLECT = 'CFAUTOCOLLECT',
@@ -128,17 +121,6 @@ export enum RecordPaymentInputFormKeys {
   CHQDAY = 'cheque-day',
   BANK_BRANCH_NAME = 'bank-branch-name',
   NOTES = 'Notes',
-}
-
-export enum ManualTabs {
-  CHQ = 'Cheque',
-  CASH = 'Cash',
-}
-
-export enum AppType {
-  ZONOFI = 'zonofi',
-  FIELD_COLLECTION = 'fc',
-  SELLER = 'seller',
 }
 
 export enum PaymentType {
