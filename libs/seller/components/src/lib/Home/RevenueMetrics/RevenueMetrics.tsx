@@ -19,7 +19,7 @@ export const RevenueMetrics: React.FC<any> = () => {
   const [fetchRevenueReport, fetchRevenueReportResponse] =
     useRevenueReportMutation();
 
-  const cfaId = useAppSelector(getUserData).inviteId;
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
 
