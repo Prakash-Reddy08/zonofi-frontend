@@ -127,9 +127,12 @@ export const AssignTeamMembersTable: React.FC<{
         'DEBUG HOJAAA'
       );
       //@ts-ignore
-      const tmArray = customerAssignedTeamMembersMap[
+      let tmArray = customerAssignedTeamMembersMap[
         selectedCustomers[0]?.id
       ]?.map((item) => item.id);
+      tmArray = tmArray.filter(
+        (obj1, i, arr) => arr.findIndex((obj2) => obj2.id === obj1.id) === i
+      );
       setSelectedTMToReplace(tmArray);
     }
 
