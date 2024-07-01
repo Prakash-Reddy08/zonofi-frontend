@@ -71,6 +71,10 @@ export const AssignTeamMembersTable: React.FC<{
     'assigned'
   );
 
+  React.useEffect(() => {
+    setSelectedCustomers([]);
+  }, [selectedTeamMemberId]);
+
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
       name: 'S.No.',
