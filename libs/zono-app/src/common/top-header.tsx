@@ -22,6 +22,7 @@ import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { titleTruncate } from '../helpers';
 import { colors, globalStyles } from '../styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface TopHeaderProps {
   // Navigation
@@ -57,7 +58,6 @@ export interface TopHeaderProps {
   showCheckIcon?: boolean;
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
-  blurryBackground?: boolean;
   showInfoIcon?: boolean;
   showAddIcon?: boolean;
 }
@@ -89,13 +89,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showCheckIcon = false,
   onCheckIconClick,
   containerStyles,
-  blurryBackground = true,
   showInfoIcon = false,
   showAddIcon = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
-
+  const insets = useSafeAreaInsets();
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -121,9 +120,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        globalStyles.pV20,
-        blurryBackground && globalStyles.pT50,
+        globalStyles.pT16,
+        globalStyles.pB20,
         {
+          marginTop: insets.top,
           backgroundColor: colors['lightTheme'].white,
         },
         containerStyles,
@@ -131,7 +131,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     >
       <StatusBar
         translucent
-        backgroundColor={'transparent'}
+        backgroundColor={colors['lightTheme'].white}
         barStyle={'dark-content'}
       />
       {/* left section */}
