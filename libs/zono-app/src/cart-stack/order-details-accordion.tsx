@@ -81,7 +81,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               style={[
                 globalStyles.ttHovesMedium10,
                 {
-                  color: colors['lightTheme'].textFour,
+                  color: colors['lightTheme'].brandiesBlue,
                 },
               ]}
             >
