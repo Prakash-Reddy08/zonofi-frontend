@@ -90,6 +90,7 @@ export const AssignTeamMembersTable: React.FC<{
 
   React.useEffect(() => {
     if (assignTeamMemberResponse?.isSuccess) {
+      setSelectedTMToReplace([]);
       triggerToast({
         title: `${assignedCount} Team Members Assigned Successfully`,
         body: `${assignedCount} Team Members have been successfully assigned to ${selectedCustomers[0]?.name}`,
@@ -105,6 +106,7 @@ export const AssignTeamMembersTable: React.FC<{
 
   React.useEffect(() => {
     if (deleteTeamMemberResponse?.isSuccess) {
+      setSelectedTMToReplace([]);
       triggerToast({
         title: `${removedCount} Team Members Removed Successfully`,
         body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
@@ -130,9 +132,9 @@ export const AssignTeamMembersTable: React.FC<{
       let tmArray = customerAssignedTeamMembersMap[
         selectedCustomers[0]?.id
       ]?.map((item) => item.id);
-      tmArray = tmArray.filter(
-        (obj1, i, arr) => arr.findIndex((obj2) => obj2.id === obj1.id) === i
-      );
+      // tmArray = tmArray.filter(
+      //   (obj1, i, arr) => arr.findIndex((obj2) => obj2.id === obj1.id) === i
+      // );
       setSelectedTMToReplace(tmArray);
     }
 
