@@ -49,7 +49,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       <OrdersBarChart
         key="first"
         isLoading={
-          salesOrdersReportRes.isLoading || salesOrdersReportRes.isError
+          salesOrdersReportRes.isLoading 
         }
         data={salesOrdersReportRes?.data}
       />
@@ -60,9 +60,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     () => (
       <PaymentBarChart
         key="second"
-        isLoading={
-          salesPaymentsReportRes.isLoading || salesPaymentsReportRes.isError
-        }
+        isLoading={salesPaymentsReportRes.isLoading}
         data={salesPaymentsReportRes?.data}
       />
     ),
@@ -72,9 +70,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     () => (
       <InvoicesBarChart
         key="third"
-        isLoading={
-          salesInvoicesReportRes.isLoading || salesInvoicesReportRes.isError
-        }
+        isLoading={salesInvoicesReportRes.isLoading}
         data={salesInvoicesReportRes?.data}
       />
     ),
@@ -99,7 +95,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     fetchSalesInvoicesReport(payload);
     fetchPaymentsOrderReport(payload);
   };
-  
+
   React.useEffect(() => {
     getData();
   }, [dateRange]);

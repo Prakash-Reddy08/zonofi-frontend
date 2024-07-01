@@ -220,7 +220,6 @@ export const DayBookScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           internalItemPaddingHorizontal: 20,

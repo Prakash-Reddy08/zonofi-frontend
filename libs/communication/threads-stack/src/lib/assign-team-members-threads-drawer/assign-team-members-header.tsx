@@ -31,7 +31,23 @@ export const AssignTeamMembersHeader: React.FC<{
               width={60}
             />
           ) : (
-            `Your Team members`
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+              }}
+            >
+              Your Team members
+              {_.isEmpty(selectedTeamMember?.name) && (
+                <span
+                  className="comms-font-size-regular"
+                  style={{ color: 'grey' }}
+                >
+                  Select a team member to view customers
+                </span>
+              )}
+            </span>
           )}
         </span>
       </div>

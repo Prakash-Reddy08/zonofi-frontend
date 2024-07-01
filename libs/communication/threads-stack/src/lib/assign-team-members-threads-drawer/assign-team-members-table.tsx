@@ -64,6 +64,10 @@ export const AssignTeamMembersTable: React.FC<{
     'assigned'
   );
 
+  React.useEffect(() => {
+    setSelectedCustomers([]);
+  }, [selectedTeamMemberId]);
+
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
       name: 'S.No.',
@@ -260,7 +264,8 @@ export const AssignTeamMembersTable: React.FC<{
               columns={columns}
               data={getRowCellDataMap(customerData ?? [])}
             />
-            {!isFetchingCustomers &&
+            {hasMoreCustomers &&
+            !isFetchingCustomers &&
             customerData?.length !== 0 &&
             fetchCustomersResponseData?.totalCount !== customerData?.length ? (
               <div className="zoey-empty-page">
@@ -293,24 +298,28 @@ export const AssignTeamMembersTable: React.FC<{
             >
               {`${selectedCustomers?.length} Customers Selected`}
             </span>
-            <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-              <InputLabel id="demo-select-small-label">Transfer to</InputLabel>
-              <Select
-                labelId="demo-select-small-label"
-                id="demo-select-small"
-                value={selectedTMToReplace}
-                label="Transfer to "
-                onChange={(e) => {
-                  setSelectedTMToReplace(e.target.value);
-                }}
-              >
-                {teamMembers
-                  ?.filter((item) => item.id !== selectedTeamMemberId)
-                  .map((item) => (
-                    <MenuItem value={item?.id}> {item?.name} </MenuItem>
-                  ))}
-              </Select>
-            </FormControl>
+            {tabValue === 'assigned' && (
+              <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+                <InputLabel id="demo-select-small-label">
+                  Transfer to
+                </InputLabel>
+                <Select
+                  labelId="demo-select-small-label"
+                  id="demo-select-small"
+                  value={selectedTMToReplace}
+                  label="Transfer to "
+                  onChange={(e) => {
+                    setSelectedTMToReplace(e.target.value);
+                  }}
+                >
+                  {teamMembers
+                    ?.filter((item) => item.id !== selectedTeamMemberId)
+                    .map((item) => (
+                      <MenuItem value={item?.id}> {item?.name} </MenuItem>
+                    ))}
+                </Select>
+              </FormControl>
+            )}
           </span>
           <button
             className="comms-font-size-regular"
@@ -321,18 +330,30 @@ export const AssignTeamMembersTable: React.FC<{
               );
               const assignTeamMemberIds = [selectedTMToReplace];
               const deletedTeamMemberIds = [selectedTeamMemberId];
-              assignTeamMemberAPI({
-                customerIds: assignCustomerIds,
-                teamMemberIds: assignTeamMemberIds,
-                workspaceId,
-              });
-              deleteTeamMemberAPI({
-                customerIds: assignCustomerIds,
-                teamMemberIds: deletedTeamMemberIds,
-                workspaceId,
-              });
+              if (tabValue === 'assigned') {
+                assignTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  teamMemberIds: assignTeamMemberIds,
+                  workspaceId,
+                });
+                deleteTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  teamMemberIds: deletedTeamMemberIds,
+                  workspaceId,
+                });
+              } else {
+                assignTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  teamMemberIds: [selectedTeamMemberId],
+                  workspaceId,
+                });
+              }
             }}
-            disabled={_.isEmpty(selectedTMToReplace)}
+            disabled={
+              tabValue === 'assigned'
+                ? _.isEmpty(selectedTMToReplace)
+                : selectedCustomers?.length === 0
+            }
           >
             {assignTeamMemberResponse?.isLoading ||
             deleteTeamMemberResponse?.isLoading ? (
@@ -342,8 +363,10 @@ export const AssignTeamMembersTable: React.FC<{
                 color={'#ffffff'}
                 strokeWidth={2.6}
               />
-            ) : (
+            ) : tabValue === 'assigned' ? (
               `Transfer`
+            ) : (
+              'Assign'
             )}
           </button>
         </div>

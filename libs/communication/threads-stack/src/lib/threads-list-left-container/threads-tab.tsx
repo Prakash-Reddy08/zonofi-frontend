@@ -19,6 +19,7 @@ import {
   ThreadListItem,
   OrderAction,
   Enquiry,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -115,6 +116,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [selectedRow, setSelectedRow] = React.useState(-1);
 
@@ -296,7 +298,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         {'Payment'}
                       </div>
                     )} */}
-                    {tab?.action &&
+
+                    {loggedInUserType === 'principal' && tab?.action &&
                       orderTags?.includes(tab?.action as OrderAction) && (
                         <div
                           style={{

@@ -546,8 +546,10 @@ export const OrdersCart: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication/listen?userId=' +
-            userId,
+            'hub/communication-v2/api/sse/listen?userId=' +
+            userId +
+            '&sellerWorkspaceId=' +
+            workspaceId,
           {
             headers: {
               Accept: 'text/event-stream',
