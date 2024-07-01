@@ -6,8 +6,9 @@ import {
   getToast,
   hideToast,
   useAppSelector,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
-import { ErrorVariants, Strings, colors, fontConfig } from '@zonofi/shared';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { isWeb } from '@zonofi/common';
 

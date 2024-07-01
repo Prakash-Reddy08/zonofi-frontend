@@ -1,7 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants } from '@zonofi/shared';
 import { RootState } from '../root/ReduxStore.store';
-import { Toast } from './toast-model';
+import { ErrorVariants, Toast } from './toast-model';
 
 export const TOAST_FEATURE_KEY = 'toast';
 

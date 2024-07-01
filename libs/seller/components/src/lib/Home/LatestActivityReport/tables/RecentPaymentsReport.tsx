@@ -9,6 +9,8 @@ import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   RecentPaymentsReportResponse,
+  getUserData,
+  useGetLoggedInUserType,
   useLazyRecentPaymentReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
@@ -22,7 +24,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 export const RecentPaymentsReport: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
     useLazyRecentPaymentReportQuery();
 
@@ -56,11 +62,13 @@ export const RecentPaymentsReport: React.FC = () => {
       return {
         paymentId: (
           <button
-            onClick={() => navigate(`/admin/payments/details/${item?.paymentid}`, {
-              state: {
-                paymentId: item?.paymentid,
-              }, 
-            })}
+            onClick={() =>
+              navigate(`/admin/payments/details/${item?.paymentid}`, {
+                state: {
+                  paymentId: item?.paymentid,
+                },
+              })
+            }
             type="button"
             className="recent-id"
           >
@@ -88,9 +96,16 @@ export const RecentPaymentsReport: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    fetchPaymentsOrders({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchPaymentsOrders({
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchPaymentsOrders({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (

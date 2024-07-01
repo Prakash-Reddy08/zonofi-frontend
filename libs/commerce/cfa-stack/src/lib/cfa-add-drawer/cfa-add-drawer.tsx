@@ -13,14 +13,10 @@ import {
   useAppSelector,
   useCreateCfaMutation,
   useLazyGetAllStatesQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import {
-  AllInclusiveDrawer,
-  ErrorVariants,
-  ThemeContext,
-  WarningModal,
-} from '@zonofi/shared';
+import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;

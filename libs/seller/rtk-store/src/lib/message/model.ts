@@ -1,6 +1,5 @@
 import { OrderLine } from '../orders';
 import {
-  ChatActionType,
   MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
@@ -383,4 +382,25 @@ export interface BotMessage {
   inviteId: string;
   workspaceId: string;
   text: string;
+}
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
+  REVIEW_PAYMENT_INVOICE = 'Review Invoices',
+  CREATE_INVOICE = 'Upload Invoice',
+  CREATE_INVOICE_ACTION = 'Upload Invoice Action',
+  VIEW_ORDER = 'View Order',
+  DETAILS = 'Details',
+  DOWNLOAD_INVOICE = 'Download Invoice',
+  VIEW_INVOICE = 'View Invoice',
+  PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
+  PRODUCT_DETAILS = 'Product Details',
+  ACCEPT_CUSTOMER = 'Accept and create Customer',
+  SEND_TEMPLATE = 'Send Template',
 }

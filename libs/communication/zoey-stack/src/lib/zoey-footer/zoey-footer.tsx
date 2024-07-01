@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { MessageType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './zoey-footer.scss';
 import uuid from 'react-native-uuid';
@@ -16,6 +16,7 @@ import {
   getUserData,
   getZoeyChannel,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/pubnub-common';

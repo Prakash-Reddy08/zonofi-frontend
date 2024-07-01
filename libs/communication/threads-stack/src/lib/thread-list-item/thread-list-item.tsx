@@ -36,8 +36,6 @@ import {
   fontConfig,
   Avatar as AvatarNew,
   SelectedTabEnum,
-  MultiToast,
-  CustomSvg,
 } from '@zonofi/shared';
 
 import { ThemeContext, globalStyles, titleTruncate } from '@zonofi/shared';
@@ -47,7 +45,7 @@ import './styles.scss';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
-import { ToastType } from '@zonofi/seller-design-system';
+import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export interface TostMsg {
