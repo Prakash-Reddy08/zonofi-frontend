@@ -267,7 +267,8 @@ export const AssignTeamMembersTable: React.FC<{
               columns={columns}
               data={getRowCellDataMap(customerData ?? [])}
             />
-            {!isFetchingCustomers &&
+            {hasMoreCustomers &&
+            !isFetchingCustomers &&
             customerData?.length !== 0 &&
             fetchCustomersResponseData?.totalCount !== customerData?.length ? (
               <div className="zoey-empty-page">

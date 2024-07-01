@@ -34,6 +34,7 @@ export const AssignTeamMembersList: React.FC = () => {
     AssignedCustomer[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
+  const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
   const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
@@ -55,7 +56,7 @@ export const AssignTeamMembersList: React.FC = () => {
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       includeTeamCustomersMapping: true,
-      pageNo: pageNo + 1,
+      pageNo: pageNo,
       pageSize: 20,
     };
     setPageNo(pageNo + 1);
@@ -72,7 +73,13 @@ export const AssignTeamMembersList: React.FC = () => {
   }, [teamMembersResponse]);
 
   useEffect(() => {
-    if (fetchCustomerListResponse?.isSuccess) {
+    if (fetchCustomerListResponse?.data?.customers?.length === 0) {
+      setHasMoreCustomers(false);
+    }
+    if (
+      fetchCustomerListResponse?.isSuccess &&
+      fetchCustomerListResponse?.status === 'fulfilled'
+    ) {
       const convertDataToAssignedCustomer: AssignedCustomer[] =
         fetchCustomerListResponse?.data.customers?.map((item) => ({
           customerCode: item?.customerCode || '',
@@ -82,6 +89,13 @@ export const AssignTeamMembersList: React.FC = () => {
           state: item?.stateName || '',
           teamMemberId: '',
         })) || [];
+      console.log(
+        fetchCustomerListResponse,
+        customerData,
+        convertDataToAssignedCustomer,
+        'DEBUG CUSTOMERS'
+      );
+
       setCustomerData([...customerData, ...convertDataToAssignedCustomer]);
     }
   }, [fetchCustomerListResponse]);
@@ -248,7 +262,7 @@ export const AssignTeamMembersList: React.FC = () => {
             }}
             isFetchingCustomers={fetchCustomerListResponse?.isLoading}
             fetchCustomersResponseData={fetchCustomerListResponse?.data}
-            hasMoreCustomers={true}
+            hasMoreCustomers={hasMoreCustomers}
           />
           {/* )} */}
         </div>
