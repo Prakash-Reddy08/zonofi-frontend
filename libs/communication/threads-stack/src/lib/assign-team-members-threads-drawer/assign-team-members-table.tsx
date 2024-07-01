@@ -11,12 +11,12 @@ import {
   WhatsAppSyncCustomerType,
   actionToastContent,
   dispatch,
-  TeamMember,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -34,6 +34,7 @@ import {
   Tab,
   Tabs,
 } from '@mui/material';
+import { triggerToast } from '@zonofi/seller-design-system';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
@@ -103,6 +104,16 @@ export const AssignTeamMembersTable: React.FC<{
     if (selectedCustomers?.length === 0) {
       setSelectedTMToReplace([]);
     }
+    // triggerToast({
+    //   title: 'Hi',
+    //   body: 'hello',
+    //   orderId: undefined,
+    //   inviteId: undefined,
+    //   notificationType: NotificationTypeEnum.TEXT,
+    //   channelId: undefined,
+    //   poFileId: undefined,
+    //   orderType: undefined,
+    // });
   }, [selectedCustomers, customerAssignedTeamMembersMap, selectedTeamMemberId]);
 
   const columnConfig: Record<any, ColumnConfig> = {
