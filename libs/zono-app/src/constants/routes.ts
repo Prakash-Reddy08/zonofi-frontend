@@ -67,4 +67,5 @@ export const ZONOAPPROUTES = {
   MEDIA_SCREEN: 'MediaScreen',
   ORDER_DETAILS_EDIT_SCREEN: 'OrderDetailsEditScreen',
   MEMBER_INFO_SCREEN: 'MmemberViewInfoScreen',
+  SELLER_CUSTOMER_SCREEN:'SellerCustomerDetailScreen'
 } as const;

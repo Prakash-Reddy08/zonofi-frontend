@@ -194,6 +194,7 @@ const common = {
   fieryRed87Opacity: '#BD2D09DE',
   dandelion: '#FFD25F',
   pumpkinOrange: '#F39C26',
+  raddishOrange: '#dd360c1a',
   threadTags: {
     background: [
       '#fac4b7',

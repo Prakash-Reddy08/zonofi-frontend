@@ -16,6 +16,7 @@ import {
   SchemeDetailsScreen,
   ZonoMoneyScreen,
   InvoiceDetailsScreen,
+  SellerCustomerDetailScreen,
 } from '../screens';
 import {
   AppName,
@@ -152,6 +153,11 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           options={{ headerShown: false }}
         />
       )}
+      <Stack.Screen
+        name={ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN}
+        component={SellerCustomerDetailScreen}
+        options={{ headerShown: false }}
+      />
     </Stack.Navigator>
   );
 };

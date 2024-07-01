@@ -54,3 +54,4 @@ export * from './more-option-tooltip';
 export * from './modal-wrapper'
 export * from './thread-toast'
 export * from './row-input-fields'
+export * from './contact-button'

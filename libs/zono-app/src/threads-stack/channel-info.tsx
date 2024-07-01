@@ -3,6 +3,9 @@ import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
+import { isEmpty } from 'lodash';
+import { SVGS } from '../assets';
+import Icon from 'react-native-easy-icon';
 
 interface ChannelInfoProps {
   channelName: string;
@@ -11,7 +14,48 @@ interface ChannelInfoProps {
   membersCount?: number;
   role?: string;
   teamMember?: boolean;
+  address?: string;
+  userStatus?: string;
+  isActive?: boolean;
 }
+
+const CustomerStatus = ({ status }) => {
+  const statusText = {
+    A: Strings.INVITE_ACCEPTED,
+    P: Strings.INVITE_NOT_ACCEPTED,
+    N: Strings.NOT_INVITED,
+  }[status];
+
+  if (!statusText) return null;
+
+  const statusIcon = {
+    A: <SVGS.Verified />,
+    P: (
+      <Icon
+        type={'entypo'}
+        name={'back-in-time'}
+        color={colors['lightTheme'].pumpkinOrange}
+        size={14}
+      />
+    ),
+    N: null,
+  }[status];
+
+  return (
+    <View style={[globalStyles.flexRowAlCenter]}>
+      {statusIcon}
+      <Text
+        style={[
+          globalStyles.ttHovesRegular16,
+          globalStyles.mL5,
+          { color: colors['lightTheme'].darkGrey },
+        ]}
+      >
+        {statusText}
+      </Text>
+    </View>
+  );
+};
 
 export const ChannelInfo: React.FC<ChannelInfoProps> = ({
   channelName,
@@ -20,62 +64,111 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
   membersCount,
   role,
   teamMember,
-}) => {
-  return (
-    <View
+  address,
+  userStatus,
+  isActive,
+}) => (
+  <View
+    style={[
+      globalStyles.flexColAlCenterJcCenter,
+      globalStyles.mB20,
+      globalStyles.mT10,
+    ]}
+  >
+    <Avatar
+      size={100}
+      title={channelName}
+      labelStyles={[globalStyles.ttHovesDemiBold34]}
+      profileUrl={profilePic}
+    />
+    <Text
       style={[
-        globalStyles.flexColAlCenterJcCenter,
-        globalStyles.mB20,
-        globalStyles.mT10,
+        globalStyles.ttHovesDemiBold20,
+        globalStyles.mT12,
+        { color: colors['lightTheme'].primaryTextBlack },
       ]}
     >
-      <Avatar
-        size={100}
-        title={channelName}
-        labelStyles={[globalStyles.ttHovesDemiBold34]}
-        profileUrl={profilePic}
-      />
+      {channelName}
+    </Text>
+    {!isEmpty(distributorCode) && (
+      <View style={globalStyles.flexRowAlCenter}>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.mT8,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {distributorCode}
+        </Text>
+        {!isEmpty(membersCount) && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.mT8,
+              { color: colors['lightTheme'].darkGrey },
+            ]}
+          >
+            {` ${Strings.DOT_SEPERATOR_M} ${membersCount} ${Strings.MEMBERS2}`}
+          </Text>
+        )}
+        {!isEmpty(address) && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.mT8,
+              { color: colors['lightTheme'].darkGrey },
+            ]}
+          >
+            {` ${Strings.DOT_SEPERATOR_M} ${address}`}
+          </Text>
+        )}
+      </View>
+    )}
+    {teamMember && (
       <Text
         style={[
-          globalStyles.ttHovesDemiBold20,
-          globalStyles.mT12,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-          },
+          globalStyles.ttHovesRegular16,
+          globalStyles.mT8,
+          { color: colors['lightTheme'].darkGrey },
         ]}
       >
-        {channelName}
+        {`${Strings.TEAM_MEMBER} • ${role}`}
       </Text>
-      {!!distributorCode && (
-        <Text
-          style={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.mT8,
-            {
-              color: colors['lightTheme'].darkGrey,
-            },
-          ]}
-        >
-          {`${
-            distributorCode
-              ? distributorCode + ' ' + Strings.DOT_SEPERATOR_M + ' '
-              : ''
-          }${membersCount} ${Strings.MEMBERS2}`}
-        </Text>
-      )}
-      {teamMember && (
-        <Text
-          style={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.mT8,
-            {
-              color: colors['lightTheme'].darkGrey,
-            },
-          ]}
-        >
-          {`${Strings.TEAM_MEMBER} • ${role}`}
-        </Text>
-      )}
-    </View>
-  );
-};
+    )}
+    {!isEmpty(userStatus) && (
+      <View style={[globalStyles.flexRow, globalStyles.alignSelfCenter]}>
+        <CustomerStatus status={userStatus} />
+        {isActive && (
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
+            <View
+              style={[
+                globalStyles.WH16,
+                globalStyles.borderRd100,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
+                {
+                  backgroundColor: colors['lightTheme'].raddishOrange,
+                },
+              ]}
+            >
+              <SVGS.LockIcon />
+            </View>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.mL5,
+                { color: colors['lightTheme'].darkGrey },
+              ]}
+            >
+              {` ${Strings.USER_LOCK}`}
+            </Text>
+          </View>
+        )}
+      </View>
+    )}
+  </View>
+);
+
+export default ChannelInfo;

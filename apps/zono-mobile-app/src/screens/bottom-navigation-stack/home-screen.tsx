@@ -46,9 +46,11 @@ import {
   store,
   updateCategoriesChipList,
   updateSelectedChipCategory,
+  updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
@@ -241,6 +243,24 @@ export const HomeScreen: React.FC<
       return SubHeader;
     }
   };
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const onClickInfo = () => {
+    getCustomerDetails({
+      workspaceId: selectedPrincipalAccount?.workspaceId,
+      inviteId: String(selectedPrincipalAccount?.inviteId),
+      includeInactive: true,
+      includeCFA: true,
+    })
+      .unwrap()
+      .then((data) => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN,
+        });
+        dispatch(updateSellerCustomerDetails(data));
+      });
+  };
 
   return (
     <View
@@ -266,12 +286,7 @@ export const HomeScreen: React.FC<
         }
         showInfoIcon={isPrincipal && true}
         showCallIcon={isPrincipal && true}
-        onClikInfoIcon={() => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.THREAD_DETAILS,
-          });
-        }}
+        onClikInfoIcon={onClickInfo}
         onshowCallClick={() => {
           Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
         }}

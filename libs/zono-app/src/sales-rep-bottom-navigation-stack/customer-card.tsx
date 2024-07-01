@@ -6,7 +6,9 @@ import {
   store,
   updateSelectedAssignedCustomer,
   updateSelectedPrincipal,
+  updateSellerCustomerDetails,
   useGetLoggedInUserType,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
@@ -44,6 +46,8 @@ export const CustomerCard: React.FC<Props> = ({
   const { workspaceId } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
@@ -92,10 +96,20 @@ export const CustomerCard: React.FC<Props> = ({
     ) {
       handleUpdateAndNavigate();
     } else {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.THREAD_DETAILS,
-      });
+      getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: String(data?.id),
+        includeInactive: true,
+        includeCFA: true,
+      })
+        .unwrap()
+        .then((data) => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN,
+          });
+          dispatch(updateSellerCustomerDetails(data));
+        });
     }
     onPressHandle && onPressHandle?.();
   };

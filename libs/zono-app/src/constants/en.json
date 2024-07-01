@@ -796,5 +796,12 @@
   "REVENUE_METRICS": "REVENUE METRICS",
   "AOV": "Average Order Value",
   "REVENUE": "Revenue",
-  "THIS_MONTH": "This Month"
+  "THIS_MONTH": "This Month",
+  "CUSTOMER_DETAILS": "Customer Details",
+  "INVITE_ACCEPTED": "Invite Accepted",
+  "INVITE_NOT_ACCEPTED": "Invite Not Accepted",
+  "NOT_INVITED": "Not Invited",
+  "USER_LOCK": "User Locked",
+  "SEND_THREAD": "Send Thread",
+  "LOCK_USER": "Lock User"
 }
