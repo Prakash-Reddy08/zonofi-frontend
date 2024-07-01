@@ -1,12 +1,8 @@
 import React, { useContext, useState } from 'react';
-import {
-  AllInclusiveTable,
-  ReturnOrderLineStatusEnum,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
 import {
+  ReturnOrderLineStatusEnum,
   CreateReturnData,
   ColumnConfig,
   ColumnKey,

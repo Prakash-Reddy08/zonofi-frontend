@@ -1,10 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  AllInclusiveTable,
-  ErrorVariants,
-  RowData,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { AllInclusiveTable, RowData, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
@@ -14,6 +9,7 @@ import {
   ColumnKey,
   CartPOFileDisplayData,
   ConfigModule,
+  ErrorVariants,
   OrderSplitBy,
   POLineData,
   PoFile,

@@ -86,6 +86,7 @@ export const ConversationScreen: React.FC = () => {
             navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
           }
           onGoBack={onGoBack}
+          showBorderBottom={true}
         />
 
         <View style={[globalStyles.flex1]}>

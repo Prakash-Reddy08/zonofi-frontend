@@ -4,6 +4,7 @@ import {
   getCurrentChannel,
   updateReplyingToMessage,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext, useRef, useState } from 'react';
 import './message-item.scss';
@@ -14,7 +15,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
-import { MessageType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import Icon from 'react-native-easy-icon';

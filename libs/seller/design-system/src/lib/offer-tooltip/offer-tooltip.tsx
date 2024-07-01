@@ -2,7 +2,6 @@ import {
   CustomPopUp,
   DetailsItem,
   LoadingSpinner,
-  SchemeTypes,
   Tag,
   ThemeContext,
   colors,
@@ -14,6 +13,7 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyGetSchemeQuery,
   useAppSelector,
+  SchemeTypes,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
 import _ from 'lodash';

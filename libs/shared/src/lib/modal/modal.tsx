@@ -12,8 +12,13 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 import MuiModal from '@mui/material/Modal';
 import { colors } from '../colors/colors';
-import { ModalType } from '../types';
 import { SxProps, Theme } from '@mui/material';
+
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
 export interface ModalProps {
   open: boolean;
   onClickClose: () => void;

@@ -14,7 +14,6 @@ import {
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
-  SchemeTypes,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -28,6 +27,7 @@ import {
   getSearchKey,
   getSearchActive,
   useUpdateActiveOrderItemMutation,
+  SchemeTypes,
   POLineData,
   getActiveManualPOOrderLines,
   getNavigateFunctions,
@@ -35,6 +35,8 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   isOpenDrawerProps,
+  useGetLoggedInUserType,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
@@ -84,13 +86,14 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const cfaView = pricipalWorkspaceDetails.isCfa;
+  const loggedInUserType = useGetLoggedInUserType();
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
+  const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
@@ -104,6 +107,17 @@ export const SchemesScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const columnConfig = UseTableConfigSelector('Schemes');
+
+  const onClickEdit = (selectedSchemeId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    schemeDetailsAPI({
+      principalWorkspaceId: sellerWorkspaceId,
+      id: selectedSchemeId,
+    });
+  };
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -402,13 +416,15 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
-    'promotion_write',
-  ]);
+  const isUserPermittedToCreateSchemes = loggedInUserType === 'principal';
+  // const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
+  //   'promotion_write',
+  // ]);
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'calendar', 'pagination']
-    : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
+  const headerRight: HeaderFeatures[] =
+    loggedInUserType === 'cfa'
+      ? ['search', 'filter', 'calendar', 'pagination']
+      : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -595,9 +611,7 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isZonoDigital && isUserPermittedToCreateSchemes
-                ? [<CreateSchemeDropdown />]
-                : []
+              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -634,6 +648,7 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
+              onClickEdit={onClickEdit}
             />
           ) : (
             <EmptyView
@@ -686,15 +701,11 @@ export const SchemesScreen: React.FC = () => {
         schemeId={selectedId}
       />
       <SchemeAddDrawer
-        // getProducts={getProducts}
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         refreshList={() => setSchemeFilters()}
-        // productDetailsResponse={productDetailsAPIResponse?.data?.products}
-        // productDetailsDivisionSummary={
-        //   productDetailsAPIResponse?.data?.divisionSummary[0]
-        // }
-        // productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+        schemeDetailsResponse={schemeDetailsAPIResponse?.data}
+        schemeDetailsResponseIsLoading={schemeDetailsAPIResponse?.isFetching}
       />
     </>
   );

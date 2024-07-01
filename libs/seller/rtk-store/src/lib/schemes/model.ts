@@ -217,10 +217,28 @@ export interface GetScheme {
   slabs: Slab[];
 }
 
+type FreeProductNames =
+  | 'qtyXFrom'
+  | 'qtyXTo'
+  | 'type'
+  | 'variantIdsX'
+  | 'qtyY'
+  | 'variantIdsY'
+  | 'entity';
+
+type DiscountNames =
+  | 'minimumQty'
+  | 'maximumQty'
+  | 'productVariantIds'
+  | 'entity'
+  | 'discount'
+  | 'stateCodes'
+  | 'customerCodes';
+
 export interface Slab {
   code: string;
   args: {
-    name: string;
+    name: FreeProductNames | DiscountNames;
     value: number | string;
   }[];
 }

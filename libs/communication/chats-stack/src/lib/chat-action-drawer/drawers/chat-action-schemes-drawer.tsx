@@ -1,13 +1,13 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  MessageType,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  MessageType,
   SchemeListMessageItem,
   getWorkspaceId,
   useAppSelector,

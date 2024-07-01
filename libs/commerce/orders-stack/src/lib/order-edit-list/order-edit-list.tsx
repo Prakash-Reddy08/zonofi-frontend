@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
-  BeforeConfirmedOrderStatuses,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
@@ -13,6 +12,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   EditLineData,
+  BeforeConfirmedOrderStatuses,
   ColumnConfig,
   ColumnKey,
   useEditOrderMutation,

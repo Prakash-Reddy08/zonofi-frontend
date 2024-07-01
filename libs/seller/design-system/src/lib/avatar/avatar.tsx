@@ -4,9 +4,13 @@ import { colors } from '../colors/colors';
 import { Avatar } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { AvatarSizeVariants, fontConfig } from '@zonofi/shared';
-import { hash } from '@zonofi/common';
-/* eslint-disable-next-line */
+import { fontConfig, hash } from '@zonofi/shared';
+
+enum AvatarSizeVariants {
+  SMALL = 'small',
+  LARGE = 'large',
+}
+
 export interface AvatarIconProps {
   title: string;
   variant?: AvatarSizeVariants;

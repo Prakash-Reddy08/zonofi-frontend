@@ -3,14 +3,19 @@ import { HomeCard } from '../../HomeCard/HomeCard';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../../../Assets';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useZoaiReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 
 export const ZoaiReport: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchZoAiReport, fetchZoAiReportResponse] = useZoaiReportMutation();
@@ -21,10 +26,18 @@ export const ZoaiReport: React.FC = () => {
   );
 
   useEffect(() => {
-    fetchZoAiReport({
-      dueDate: new Date()?.toISOString(),
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchZoAiReport({
+        dueDate: new Date()?.toISOString(),
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchZoAiReport({
+        dueDate: new Date()?.toISOString(),
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (

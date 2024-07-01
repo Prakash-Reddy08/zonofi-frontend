@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
@@ -7,7 +7,6 @@ import { DivisionAddDrawer } from '@zonofi/commerce-divisions-stack';
 import {
   dispatch,
   getConfigByTableKey,
-  updateHeaderVisible,
   useAppSelector,
   getWorkspaceId,
   getWorkspace,
@@ -18,8 +17,8 @@ import {
   useLazyGetHeadDivisionsQuery,
   getPrincipalWorkspaceDetails,
   useBulkUploadMutation,
-  useGetLoggedInUserType,
   isOpenDrawerProps,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -28,7 +27,6 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
-  ErrorVariants,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -84,6 +82,10 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
 
   const [editableData, setEditableData] = useState<DivisionUpload[]>([]);
 
+  const [searchedData, setSearchedData] = useState<DivisionUpload[]>([]);
+
+  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
+
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
 
@@ -125,15 +127,9 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const [isSearchShow, setIsSearchShow] = useState(false);
 
   const workspaceDetails = useAppSelector(getWorkspace);
-  const loggedInUserType = useGetLoggedInUserType();
   const companyCode = workspaceDetails?.code;
 
   const navigate = useNavigate();
-
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-  };
 
   const [sortDirection, setSortDirection] = useState('ASC');
 
@@ -157,6 +153,30 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   useEffect(() => {
     listHeadDivisionAPI(selectedPrincipal?.sellerId);
   }, []);
+
+  useEffect(() => {
+    let filteredData = [...editableData];
+
+    if (searchText) {
+      const nameKey =
+        screen === 'Divisions' ? 'divisionName' : 'headDivisionName';
+      const codeKey =
+        screen === 'Divisions' ? 'divisionCode' : 'headDivisionCode';
+
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.[nameKey]?.toLowerCase()?.includes(searchText?.toLowerCase()) ||
+          data?.[codeKey]?.toLowerCase().includes(searchText?.toLowerCase())
+      );
+    }
+
+    if (searchText?.length && filteredData?.length === 0) {
+      setFilterEmpty(true);
+    } else {
+      setFilterEmpty(false);
+      setSearchedData(filteredData);
+    }
+  }, [editableData, searchText]);
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
@@ -250,7 +270,11 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         return i;
       }
     });
-    parseData(newData);
+    if (screen === 'Divisions') {
+      parseData(newData);
+    } else {
+      setEditableData(newData);
+    }
   };
 
   const handleDelete = (ind: number) => {
@@ -440,58 +464,82 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter']}
+          right={['search']}
           heading={{
-            text: `Imported ${convertedData?.length} ${screen}`,
+            text: `Imported ${convertedData?.length} ${
+              screen === 'Divisions' ? 'Division' : 'Head Division'
+            }${convertedData?.length > 1 ? 's' : ''}`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-          filter={{
-            listInputItemOptions: [],
-          }}
           search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchData ?? [],
-            showSearchCard: showSearchCard,
+            handleKeyEnter: () => {},
+            renderSearchCard: () => <></>,
+            searchData: searchedData,
+            placeholderText:
+              screen === 'Divisions'
+                ? 'Search by Division Name, Division Code'
+                : 'Search by Head Division Name, Head Division Code',
+            showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
-      <View
-        // @ts-ignore
-        style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
-      >
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(editableData ?? []) ?? []}
-          wrapperClassName="fixActionColumn"
+      {filterEmpty ? (
+        <EmptyView
+          minHeight={'85.5vh'}
+          image={SVGS.NoProducts}
+          header={`No ${screen} available.`}
+          subHeader={''}
         />
-        <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
-          <Button
-            variant={'gradient'}
-            text={`Upload ${editableData?.length} ${screen}`}
-            onPress={() => postDivisions()}
-            disabled={editableData?.length === 0}
-            outerStyle={{ width: 180 }}
-            gradientColors={
-              editableData?.length === 0
-                ? [colors.grey.color, colors.grey.color]
-                : Object?.values(theme.gradientButton)
+      ) : (
+        <View
+          // @ts-ignore
+          style={{ height: '100%', maxHeight: '80vh' }}
+        >
+          <AllInclusiveTable
+            columns={columns}
+            data={
+              getRowCellDataMap(
+                searchedData?.length > 0 ? searchedData : editableData ?? []
+              ) ?? []
             }
-            plainColor={theme.disabledButton.background}
-            textStyle={[
-              theme.fontConfig.bold,
-              {
-                textAlign: 'center',
-                color: colors.white.color,
-              },
-            ]}
+            wrapperClassName="fixActionColumn"
           />
+          <View
+            style={{ marginRight: 5, alignSelf: 'flex-end', marginBottom: 10 }}
+          >
+            <Button
+              variant={'gradient'}
+              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
+                editableData?.length
+              } ${screen === 'Divisions' ? 'Division' : 'Head Division'}${
+                editableData?.length > 1 || editableData?.length === 0
+                  ? 's'
+                  : ''
+              }`}
+              onPress={() => postDivisions()}
+              disabled={editableData?.length === 0}
+              outerStyle={{ width: 180 }}
+              gradientColors={
+                editableData?.length === 0
+                  ? [colors.grey.color, colors.grey.color]
+                  : Object?.values(theme.gradientButton)
+              }
+              plainColor={theme.disabledButton.background}
+              textStyle={[
+                theme.fontConfig.bold,
+                {
+                  textAlign: 'center',
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </View>
         </View>
-      </View>
+      )}
       <DivisionAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}

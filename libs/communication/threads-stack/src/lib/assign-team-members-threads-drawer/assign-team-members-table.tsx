@@ -1,26 +1,41 @@
 import React, { useContext, useState } from 'react';
-import {
-  AllInclusiveTable,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import {
   AssignedCustomer,
   ColumnConfig,
+  CustomerListResponse,
+  MultiToastType,
   PreviewWhatsAppSyncCustomer,
   TeamMember,
   WhatsAppSyncCustomerStatus,
   WhatsAppSyncCustomerType,
+  actionToastContent,
+  dispatch,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TailSpin } from 'react-loader-spinner';
 import _, { isUndefined } from 'lodash';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import {
+  Box,
+  Checkbox,
+  Chip,
+  FormControl,
+  InputLabel,
+  ListItemText,
+  MenuItem,
+  Select,
+  Tab,
+  Tabs,
+} from '@mui/material';
+import { triggerToast } from '@zonofi/seller-design-system';
+// import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
   customersList: AssignedCustomer[];
@@ -31,6 +46,12 @@ export const AssignTeamMembersTable: React.FC<{
   isReassignAPILoading: boolean;
   teamMembers: TeamMember[];
   selectedTeamMemberId: string;
+  customerData: AssignedCustomer[];
+  handleLoadMoreCustomers: () => void;
+  hasMoreCustomers: boolean;
+  isFetchingCustomers: boolean;
+  fetchCustomersResponseData: CustomerListResponse | undefined;
+  customerAssignedTeamMembersMap: any;
 }> = ({
   onSubmit,
   updateName,
@@ -40,14 +61,87 @@ export const AssignTeamMembersTable: React.FC<{
   isReassignAPILoading,
   teamMembers,
   selectedTeamMemberId,
+  customerData,
+  handleLoadMoreCustomers,
+  hasMoreCustomers,
+  isFetchingCustomers,
+  fetchCustomersResponseData,
+  customerAssignedTeamMembersMap,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTMToReplace, setSelectedTMToReplace] = useState('');
+  const [selectedTMToReplace, setSelectedTMToReplace] = useState<
+    Array<string> | string
+  >([]);
   const [assignTeamMemberAPI, assignTeamMemberResponse] =
     useAssignTeamMemberOrCustomerMutation();
   const [deleteTeamMemberAPI, deleteTeamMemberResponse] =
     useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [tabValue, setTabValue] = useState<'assigned' | 'unassigned'>(
+    'assigned'
+  );
+  const [assignedCount, setAssignedCount] = useState(0);
+  const [removedCount, setRemovedCount] = useState(0);
+
+  React.useEffect(() => {
+    setSelectedCustomers([]);
+    // setSelectedTMToReplace([selectedTeamMemberId]);
+  }, [selectedTeamMemberId]);
+
+  React.useEffect(() => {
+    if (assignTeamMemberResponse?.isSuccess) {
+      setSelectedTMToReplace([]);
+      triggerToast({
+        title: `${assignedCount} Team Members Assigned Successfully`,
+        body: `${assignedCount} Team Members have been successfully assigned to ${selectedCustomers[0]?.name}`,
+        orderId: undefined,
+        inviteId: undefined,
+        notificationType: NotificationTypeEnum?.TEXT,
+        channelId: undefined,
+        poFileId: undefined,
+        orderType: undefined,
+      });
+    }
+  }, [assignTeamMemberResponse]);
+
+  React.useEffect(() => {
+    if (deleteTeamMemberResponse?.isSuccess) {
+      setSelectedTMToReplace([]);
+      triggerToast({
+        title: `${removedCount} Team Members Removed Successfully`,
+        body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
+        orderId: undefined,
+        inviteId: undefined,
+        notificationType: NotificationTypeEnum?.TEXT,
+        channelId: undefined,
+        poFileId: undefined,
+        orderType: undefined,
+      });
+    }
+  }, [deleteTeamMemberResponse]);
+
+  React.useEffect(() => {
+    if (selectedCustomers?.length > 0) {
+      console.log(
+        selectedCustomers,
+        customerAssignedTeamMembersMap,
+        selectedTeamMemberId,
+        'DEBUG HOJAAA'
+      );
+      //@ts-ignore
+      let tmArray = customerAssignedTeamMembersMap[
+        selectedCustomers[0]?.id
+      ]?.map((item) => item.id);
+      // tmArray = tmArray.filter(
+      //   (obj1, i, arr) => arr.findIndex((obj2) => obj2.id === obj1.id) === i
+      // );
+      setSelectedTMToReplace(tmArray);
+    }
+
+    if (selectedCustomers?.length === 0) {
+      setSelectedTMToReplace([]);
+    }
+  }, [selectedCustomers, customerAssignedTeamMembersMap, selectedTeamMemberId]);
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -167,14 +261,24 @@ export const AssignTeamMembersTable: React.FC<{
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked
                   onClick={() =>
+                    selectedCustomers.length !== 1 &&
                     setSelectedCustomers([...selectedCustomers, item])
                   }
-                  style={{
-                    marginRight: 10,
-                    cursor: 'pointer',
-                    color: theme.secondary,
-                    opacity: isUndefined(item?.name) ? 0.3 : 1,
-                  }}
+                  style={
+                    selectedCustomers.length === 1
+                      ? {
+                          marginRight: 10,
+                          cursor: 'not-allowed',
+                          color: theme.secondary,
+                          opacity: 0.3,
+                        }
+                      : {
+                          marginRight: 10,
+                          cursor: 'pointer',
+                          color: theme.secondary,
+                          opacity: isUndefined(item?.name) ? 0.3 : 1,
+                        }
+                  }
                 />
               )}
             </div>
@@ -189,36 +293,173 @@ export const AssignTeamMembersTable: React.FC<{
     });
   };
 
-  return (
+  return !_.isEmpty(selectedTeamMemberId) ? (
     <>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(customersList ?? [])}
-      />
+      <span
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          height: '90%',
+        }}
+      >
+        <Tabs
+          value={tabValue}
+          onChange={(e, val) => {
+            setSelectedCustomers([]);
+            setTabValue(val);
+          }}
+        >
+          <Tab
+            value="assigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Assigned Customers
+              </span>
+            }
+          />
+
+          <Tab
+            value="unassigned"
+            className="comms-font-size-medium"
+            label={
+              <span
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                Unassigned Customers
+              </span>
+            }
+          />
+        </Tabs>
+        {tabValue === 'assigned' ? (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(customersList ?? [])}
+          />
+        ) : (
+          <>
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(customerData ?? [])}
+            />
+            {hasMoreCustomers &&
+            !isFetchingCustomers &&
+            customerData?.length !== 0 &&
+            fetchCustomersResponseData?.totalCount !== customerData?.length ? (
+              <div className="zoey-empty-page">
+                <span
+                  onClick={() =>
+                    !isFetchingCustomers && handleLoadMoreCustomers()
+                  }
+                  style={theme.fontConfig.regular}
+                  className="zoey-page-load-more comms-font-size-small"
+                >
+                  {isFetchingCustomers ? 'Loading...' : 'Load More'}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
+      </span>
       <div className="sync-wapp-action-footer">
         <div className="sync-wapp-action-bar">
           <span
-            className="sync-wapp-selected-text comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+            }}
           >
-            {`${selectedCustomers?.length} Customers Selected`}
-          </span>
-          <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-            <InputLabel id="demo-select-small-label">Assign to</InputLabel>
-            <Select
-              labelId="demo-select-small-label"
-              id="demo-select-small"
-              value={selectedTMToReplace}
-              label="Assign to "
-              onChange={(e) => {
-                setSelectedTMToReplace(e.target.value);
-              }}
+            <span
+              className="sync-wapp-selected-text comms-font-size-regular"
+              style={theme.fontConfig.semiBold}
             >
-              {teamMembers?.map((item) => (
-                <MenuItem value={item?.id}> {item?.name} </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+              {`${selectedCustomers?.length} Customers Selected`}
+            </span>
+            {tabValue === 'assigned' && (
+              <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+                <InputLabel id="demo-select-small-label">
+                  Transfer to
+                </InputLabel>
+                <Select
+                  labelId="demo-select-small-label"
+                  id="demo-select-small"
+                  value={selectedTMToReplace}
+                  multiple
+                  sx={{ width: 300 }}
+                  label="Transfer to "
+                  renderValue={(selected) => (
+                    <>
+                      {console.log(
+                        selected,
+                        'SELECTED ++++==================================>'
+                      )}
+
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {
+                          //@ts-ignore
+                          selected.map((value) => (
+                            <Chip
+                              label={
+                                //@ts-ignore
+                                teamMembers.find((item) => item?.id === value)
+                                  ?.name
+                              }
+                            />
+                          ))
+                        }
+                      </Box>
+                    </>
+                  )}
+                  onChange={(e) => {
+                    const {
+                      target: { value },
+                    } = e;
+                    console.log(value, 'VALUE OF SELECT ============>');
+                    setSelectedTMToReplace(
+                      // On autofill we get a stringified value.
+                      //@ts-ignore
+                      typeof value === 'string' ? value.split(',') : value
+                    );
+                  }}
+                >
+                  <MenuItem value={selectedTeamMemberId}>
+                    {' '}
+                    <Checkbox
+                      checked={selectedTMToReplace.includes(
+                        selectedTeamMemberId
+                      )}
+                    />{' '}
+                    <ListItemText
+                      primary={
+                        teamMembers?.find(
+                          (item) => item.id === selectedTeamMemberId
+                        )?.name
+                      }
+                    />{' '}
+                  </MenuItem>
+                  {teamMembers
+                    ?.filter((item) => item.id !== selectedTeamMemberId)
+                    .map((item) => (
+                      <MenuItem value={item?.id}>
+                        {' '}
+                        <Checkbox
+                          checked={selectedTMToReplace.includes(item?.id)}
+                        />{' '}
+                        <ListItemText primary={item?.name} />{' '}
+                      </MenuItem>
+                    ))}
+                </Select>
+              </FormControl>
+            )}
+          </span>
           <button
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
@@ -226,20 +467,48 @@ export const AssignTeamMembersTable: React.FC<{
               const assignCustomerIds = selectedCustomers?.map(
                 (item) => item.id
               );
-              const assignTeamMemberIds = [selectedTMToReplace];
-              const deletedTeamMemberIds = [selectedTeamMemberId];
-              assignTeamMemberAPI({
-                customerIds: assignCustomerIds,
-                teamMemberIds: assignTeamMemberIds,
-                workspaceId,
+              const assignTeamMemberIds = selectedTMToReplace;
+
+              const existingAssignedTMsForCustomer =
+                customerAssignedTeamMembersMap[selectedCustomers[0]?.id].map(
+                  (item) => item?.id
+                );
+              const deletedTeamMemberIds: any = [];
+              existingAssignedTMsForCustomer.map((item) => {
+                if (!assignTeamMemberIds.includes(item)) {
+                  deletedTeamMemberIds.push(item);
+                }
               });
-              deleteTeamMemberAPI({
-                customerIds: assignCustomerIds,
-                teamMemberIds: deletedTeamMemberIds,
-                workspaceId,
-              });
+
+              if (tabValue === 'assigned') {
+                assignTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  //@ts-ignore
+                  teamMemberIds: assignTeamMemberIds,
+                  workspaceId,
+                });
+                deleteTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  //@ts-ignore
+                  teamMemberIds: deletedTeamMemberIds,
+                  workspaceId,
+                });
+                setAssignedCount(assignTeamMemberIds.length);
+                setRemovedCount(deletedTeamMemberIds.length);
+              } else {
+                assignTeamMemberAPI({
+                  customerIds: assignCustomerIds,
+                  teamMemberIds: [selectedTeamMemberId],
+                  workspaceId,
+                });
+                setAssignedCount(1);
+              }
             }}
-            disabled={_.isEmpty(selectedTMToReplace)}
+            disabled={
+              tabValue === 'assigned'
+                ? _.isEmpty(selectedTMToReplace)
+                : selectedCustomers?.length === 0
+            }
           >
             {assignTeamMemberResponse?.isLoading ||
             deleteTeamMemberResponse?.isLoading ? (
@@ -249,13 +518,30 @@ export const AssignTeamMembersTable: React.FC<{
                 color={'#ffffff'}
                 strokeWidth={2.6}
               />
+            ) : tabValue === 'assigned' ? (
+              `Transfer`
             ) : (
-              `Assign`
+              'Assign'
             )}
           </button>
         </div>
       </div>
     </>
+  ) : (
+    <span
+      className="comms-font-size-medium"
+      style={{
+        color: 'grey',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+      }}
+    >
+      {' '}
+      {/* <InfoOutlinedIcon /> */}
+      <div> Select a team member to view and assign customer </div>
+    </span>
   );
 };
 

@@ -16,6 +16,12 @@ import {
   RecommendedProducts,
   ProductLockRequest,
   CollectionData,
+  DownloadProductListRequest,
+  DownloadProductListResponse,
+  DownloadedProductsHistoryRequest,
+  DownloadedProductsHistoryResponse,
+  DownloadGeneratedProductListRequest,
+  DownloadGeneratedProductListResponse,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
@@ -299,6 +305,34 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    initiateProductListDownload: builder.mutation<
+      DownloadProductListResponse,
+      DownloadProductListRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    downloadedProductsHistory: builder.query<
+      DownloadedProductsHistoryResponse[],
+      DownloadedProductsHistoryRequest
+    >({
+      query: (arg) => ({
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=products`,
+        method: 'GET',
+      }),
+    }),
+    downloadGeneratedProductList: builder.query<
+      DownloadGeneratedProductListResponse,
+      DownloadGeneratedProductListRequest
+    >({
+      query: (arg) => ({
+        url: `downloadTasks/download-s3-file/${arg?.workspaceId}?entity=products&key=${arg?.key}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -314,4 +348,7 @@ export const {
   useUpdateRecommendedProductMutation,
   useUpdateProductLockByCfaMutation,
   useLazyCollectionListQuery,
+  useInitiateProductListDownloadMutation,
+  useLazyDownloadedProductsHistoryQuery,
+  useLazyDownloadGeneratedProductListQuery,
 } = productsApi;

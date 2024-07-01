@@ -12,6 +12,17 @@ import {
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
+
+export interface InputValueResult {
+  isValid: boolean;
+  result: ValidationResult[];
+  value: string;
+}
+
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
   onBlur: () => void;

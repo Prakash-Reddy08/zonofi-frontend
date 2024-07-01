@@ -2,8 +2,9 @@ import {
   CreateOrderResponse,
   DiscountType,
   useGetLoggedInUserType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, OrderStatusEnum } from '@zonofi/shared';
+import { ThemeContext, DetailsItem } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';

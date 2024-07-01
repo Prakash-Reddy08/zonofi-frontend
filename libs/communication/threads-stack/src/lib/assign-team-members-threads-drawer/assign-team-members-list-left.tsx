@@ -11,6 +11,7 @@ export const AssignTeamMembersListLeft: React.FC<{
   isLoading: boolean;
   teamMembers: TeamMember[];
   salesMembers: TeamMember[];
+  cfas: TeamMember[];
   selectedMemberId: string;
   onGroupSelected: (val: any) => any;
 }> = ({
@@ -19,18 +20,21 @@ export const AssignTeamMembersListLeft: React.FC<{
   salesMembers,
   selectedMemberId,
   onGroupSelected,
+  cfas,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   return (
     <div className="sync-wapp-groups-list">
       <div className="sync-wapp-groups-section">
-        <span
-          className="sync-wapp-groups-heading comms-font-size-small"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          Members
-        </span>
+        {teamMembers.length > 0 && (
+          <span
+            className="sync-wapp-groups-heading comms-font-size-small"
+            style={{ ...theme.fontConfig.regular }}
+          >
+            Members
+          </span>
+        )}
         {isLoading ? (
           <div
             style={{
@@ -41,6 +45,50 @@ export const AssignTeamMembersListLeft: React.FC<{
           </div>
         ) : (
           teamMembers?.map((tM) => {
+            return (
+              <div
+                className={`sync-wapp-groups-list-item ${
+                  tM?.id === selectedMemberId ? 'selected-group' : ''
+                }`}
+                onClick={() => onGroupSelected(tM)}
+              >
+                <Avatar title={tM?.name} />
+                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span
+                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    {tM?.name}
+                  </span>
+                  <span
+                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    {tM?.teamCustomers?.length || 0} Customers
+                  </span>
+                </span>
+              </div>
+            );
+          })
+        )}
+      </div>
+      <div className="sync-wapp-groups-section">
+        <span
+          className="sync-wapp-groups-heading comms-font-size-small"
+          style={{ ...theme.fontConfig.regular }}
+        >
+          CFAs
+        </span>
+        {isLoading ? (
+          <div
+            style={{
+              padding: 15,
+            }}
+          >
+            <ListSkeleton rows={3} />
+          </div>
+        ) : (
+          cfas?.map((tM) => {
             return (
               <div
                 className={`sync-wapp-groups-list-item ${

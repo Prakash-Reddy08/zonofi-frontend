@@ -37,7 +37,6 @@ import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
 export const orderTags = [
-  OrderAction.submittedbycustomer,
   OrderAction.orderToBeApproved,
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
@@ -91,7 +90,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     });
     const tagsData = orderTags.map((x) => ({
       id: x,
-      text: x === OrderAction.submittedbycustomer ? 'Draft' : x,
+      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
     }));
     setTagsList(tagsData);
   }, []);
@@ -180,7 +179,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           setSelectedTab,
         }}
       />
-      {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
+      {loggedInUserType !== 'distributor' ? (
         <div className="thread-left-panel-zoey-btn-container">
           <Button
             className="thread-left-panel-zoey-btn comms-font-size-regular"

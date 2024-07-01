@@ -26,10 +26,10 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
-  OrderStatusEnum,
   Tag,
   ThemeContext,
   colors,
@@ -549,8 +549,10 @@ export const OrdersCart: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication/listen?userId=' +
-            userId,
+            'communication-v2/api/sse/listen?userId=' +
+            userId +
+            '&sellerWorkspaceId=' +
+            workspaceId,
           {
             headers: {
               Accept: 'text/event-stream',

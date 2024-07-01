@@ -1,16 +1,12 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  CategoryEnum,
   CustomSvg,
-  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
-  OrderStatusTags,
 } from '@zonofi/shared';
 import React, {
   useContext,
@@ -20,12 +16,14 @@ import React, {
   FunctionComponent,
   SVGProps,
 } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   getPrincipalWorkspaceDetails,
   useCreateReturnMutation,
   useAppSelector,
+  ErrorVariants,
+  CategoryEnum,
   useDeleteReturnMutation,
   useSubmitReturnByCustomerMutation,
   CreateReturnData,
@@ -38,7 +36,6 @@ import {
   ReturnOrderLine,
   FetchReturnOrderDetailsResponse,
   updateSelectedCustomerDetails,
-  getNavigateFunctions,
   CreateReturnRequest,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -52,6 +49,7 @@ import {
   DeleteWarningModal,
   SuccessModal,
   ConfirmationModal,
+  OrderStatusTags,
 } from '@zonofi/commerce-common';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
 

@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
-import { MessageType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
   ChatActionType,
@@ -10,6 +10,7 @@ import {
   MessagePayload,
   dispatch,
   updateSelectedMessageData,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 
 interface TextMessageProps {

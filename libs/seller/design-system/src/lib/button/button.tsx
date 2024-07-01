@@ -1,4 +1,4 @@
-import { SellerButtonVariants, ThemeContext } from '@zonofi/shared';
+import { ButtonVariants, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import {
@@ -46,7 +46,7 @@ export const Button: React.FC<ButtonProps> = ({
   const { theme } = currentTheme;
 
   switch (variant) {
-    case SellerButtonVariants.GRADIENT:
+    case ButtonVariants.GRADIENT:
       return (
         <TouchableOpacity
           onPress={onPress}
@@ -75,7 +75,7 @@ export const Button: React.FC<ButtonProps> = ({
           </LinearGradient>
         </TouchableOpacity>
       );
-    case SellerButtonVariants.PLAIN:
+    case ButtonVariants.PLAIN:
       return (
         <TouchableOpacity
           onPress={onPress}

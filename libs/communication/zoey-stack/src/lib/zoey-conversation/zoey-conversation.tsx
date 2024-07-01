@@ -18,13 +18,13 @@ import {
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
   PendingSubmittedOrders,
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
-import { MessageType } from '@zonofi/shared';
 import moment from 'moment';
 import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
 

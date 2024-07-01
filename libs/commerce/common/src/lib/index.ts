@@ -11,3 +11,4 @@ export * from './order-type-tag/order-type-tag';
 export * from './success-modal/success-modal';
 export * from './summary-card/summary-card';
 export * from './summary-card-header/summary-card-header';
+export * from './order-status-tags/order-status-tags';
