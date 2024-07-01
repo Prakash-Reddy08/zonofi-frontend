@@ -242,9 +242,7 @@ export const TabView: React.FC<TabViewProps> = ({
               pagerRef?.current?.setPage(index);
             }}
           />
-          <View
-            style={[activeTab === 1 && globalStyles.pV8, globalStyles.pH10]}
-          >
+          <View>
             <AppliedFilterComponent />
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (

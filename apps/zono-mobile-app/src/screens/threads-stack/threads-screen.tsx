@@ -403,7 +403,11 @@ const TabView: React.FC<TabViewProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.borderBWith1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: colors['lightTheme'].background,
+        },
       ]}
     >
       {tabBarData.map(({ headerText, unreadCount }, index) => (

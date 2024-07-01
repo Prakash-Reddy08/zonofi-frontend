@@ -56,10 +56,12 @@ export interface TopHeaderProps {
   showCalender?: boolean;
   showEditIcon?: boolean;
   showCheckIcon?: boolean;
-  // Additional styles
-  containerStyles?: StyleProp<ViewStyle>;
   showInfoIcon?: boolean;
   showAddIcon?: boolean;
+
+  // Additional styles
+  containerStyles?: StyleProp<ViewStyle>;
+  showBorderBottom?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -79,6 +81,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onReorderClick,
   onClikInfoIcon,
   onAddIconClick,
+  onCheckIconClick,
 
   showFilter = false,
   showSearch = false,
@@ -87,10 +90,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showCalender = false,
   showEditIcon = false,
   showCheckIcon = false,
-  onCheckIconClick,
-  containerStyles,
   showInfoIcon = false,
   showAddIcon = false,
+
+  containerStyles,
+  showBorderBottom = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -122,9 +126,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         globalStyles.pH16,
         globalStyles.pT16,
         globalStyles.pB20,
+        showBorderBottom && globalStyles.borderBWith1,
         {
           marginTop: insets.top,
           backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: colors['lightTheme'].background,
         },
         containerStyles,
       ]}
