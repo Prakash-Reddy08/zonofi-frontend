@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
-  TeamMember,
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
   useAppSelector,
   useAddChannelMemberMutation,
-  useLazyGetChannelMembersSentInviteQuery,
   getSelectedPrincipalAccount,
   useChangeChannelMemberRoleMutation,
   useLeaveChannelMutation,
@@ -25,6 +23,8 @@ import {
   MultiToastType,
   getActionToastData,
   updateActionToastDataVisibility,
+  useLazyTeamsSearchQuery,
+  teamsSearchResponse,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -83,6 +83,14 @@ interface Member {
   onClick: () => void;
 }
 
+interface TeamMember {
+  id: string;
+  name: string;
+  mobile: string;
+  userRole: string;
+  profilePic: string;
+}
+
 interface warningModal {
   warningMsg: any;
   action: () => void;
@@ -105,8 +113,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   // const { id, emojiId, ownerId, customers, teamMembers } = channel;
-  const [fetchTeamMember, teamMemberResponse] =
-    useLazyGetChannelMembersSentInviteQuery();
+
+  const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningModal, setWarningModal] = useState<warningModal>({
     warningMsg: '',
@@ -149,6 +157,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         id: id,
         role: 'member',
       })),
+      showToast: false,
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
     });
   };
@@ -161,6 +170,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       memberIds: [teamMemberId],
       customerIds: [],
       inviteId: userData?.inviteId,
+      showToast: false,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     };
     deleteTeamMember(removePayload);
@@ -296,7 +306,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
     const alreadyAdded = channel?.teamMembers?.some(
-      (item) => item?.userId === teamMember?.userId
+      (item) => item?.inviteId === teamMember?.id
     );
     return (
       <div className="team-member-list-item">
@@ -355,38 +365,50 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   React.useEffect(() => {
     if (isAllowAddTeamMember) {
       fetchTeamMember({
-        workspaceId: workspaceId,
-        includeInactive: false,
-        includePendingInvites: false,
+        key: '',
+        channel: channel.id,
+        invite: userData?.inviteId ?? '',
       });
     }
   }, [channel]);
 
+  const getSortedData = (data: teamsSearchResponse[]) => {
+    return data?.map((x) => ({
+      id: x?.id,
+      mobile: x?.mobile ?? '-',
+      userRole: x?.userType,
+      name: x?.name,
+      profilePic: x?.profilePic,
+    }));
+  };
+
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const data = teamMemberResponse?.data?.filter((i) => i?.userId !== uuid);
+      const data = getSortedData(
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid)
+      );
       setFilteredTeamMembers(data);
     }
   }, [teamMemberResponse?.isSuccess]);
 
   React.useEffect(() => {
     if (searchInput && searchInput?.length > 0) {
-      const data = teamMemberResponse?.data?.filter((i) => i?.userId !== uuid);
+      const data = getSortedData(
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+      );
       const filteredList = searchInput
         ? data?.filter(
             (x) =>
-              x.name
-                .toLowerCase()
-                .includes(searchInput.toLowerCase().replace(' ', '')) ||
-              x.mobile
-                .toLowerCase()
-                .includes(searchInput.toLowerCase().replace(' ', ''))
+              x?.name?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
+              x?.mobile?.toLowerCase()?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
           )
         : data;
       setFilteredTeamMembers(filteredList ?? []);
     } else {
       const data =
-        teamMemberResponse?.data?.filter((i) => i?.userId !== uuid) || [];
+        getSortedData(
+          teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+        ) || [];
       setFilteredTeamMembers(data ?? []);
     }
   }, [searchInput]);
@@ -426,6 +448,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           userId: uuid,
           inviteId: userData?.inviteId,
           customerIds: [],
+          showToast: false,
           sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           members: [{ id, role: rest }],
         });
@@ -859,27 +882,27 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   );
 
   const topListItems = [
-  {
-    icon: SHARED_SVGS.Order,
-    name: 'Order',
-    action: () => {
-      setSelectedTab(SelectedTabEnum.ORDERS);
+    {
+      icon: SHARED_SVGS.Order,
+      name: 'Order',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS);
+      },
     },
-  },
-  {
-    icon: SHARED_SVGS.Invoice,
-    name: 'Invoices',
-    action: () => {
-      setSelectedTab(SelectedTabEnum.INVOICES);
+    {
+      icon: SHARED_SVGS.Invoice,
+      name: 'Invoices',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES);
+      },
     },
-  },
-  {
-    icon: SHARED_SVGS.Payment,
-    name: 'Payments',
-    action: () => {
-      setSelectedTab(SelectedTabEnum.PAYMENTS);
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
     },
-  },
   ];
 
   const bottomListItems = [
@@ -1169,3 +1192,4 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     </div>
   );
 };
+
