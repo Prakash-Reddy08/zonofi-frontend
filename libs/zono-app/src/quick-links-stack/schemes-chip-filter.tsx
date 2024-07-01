@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 
 import React from 'react';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { IconTextChip } from './icon-text-chip';
 import { SVGS } from '../assets';
 import {
@@ -42,7 +42,14 @@ export const SchemeChipsComponent = () => {
   };
 
   return (
-    <View style={[{ height: 'auto' }]}>
+    <View
+      style={[
+        { height: 'auto', backgroundColor: colors['lightTheme'].background },
+        globalStyles.pH12,
+        globalStyles.pV10,
+        globalStyles.pT12,
+      ]}
+    >
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
