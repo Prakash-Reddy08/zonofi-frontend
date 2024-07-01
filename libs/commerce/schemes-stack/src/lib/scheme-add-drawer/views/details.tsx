@@ -87,7 +87,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
               }}
               error={false}
             />
-            {viewBlocks?.length === 1 && (
+            {viewBlocks?.length === 1 && schemeDetails?.name?.length !== 0 && (
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
@@ -137,7 +137,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 }}
                 error={false}
               />
-              {viewBlocks?.length === 2 && (
+              {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
                 <span
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -305,18 +305,20 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
               </div>
             </div>
           </div>
-          <div>
-            <button
-              style={{
-                ...theme.fontConfig.semiBold,
-                marginLeft: 5,
-              }}
-              onClick={onContinue}
-              className="scheme-add-inputs-btn"
-            >
-              Continue
-            </button>
-          </div>
+          {schemeDetails?.startDate && schemeDetails?.endDate && (
+            <div>
+              <button
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  marginLeft: 5,
+                }}
+                onClick={onContinue}
+                className="scheme-add-inputs-btn"
+              >
+                Continue
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>
