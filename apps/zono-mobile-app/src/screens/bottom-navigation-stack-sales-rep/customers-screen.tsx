@@ -264,7 +264,7 @@ export const CustomersScreen = ({ navigation, route }) => {
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.mH16,
+          globalStyles.m16,
           globalStyles.borderRd16,
           { backgroundColor: colors['lightTheme'].white },
         ]}

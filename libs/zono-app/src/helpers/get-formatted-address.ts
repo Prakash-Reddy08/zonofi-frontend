@@ -5,12 +5,17 @@ interface PhysicalAddress {
 
 export function formatAddress(
   physicalAddress: PhysicalAddress,
-  cityName: string
+  cityName?: string
 ) {
+  const capitalizeFirstLetter = (str: string | undefined) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   const addressParts: string[] = [
-    physicalAddress?.address1 || '',
-    physicalAddress?.address2 || '',
-    cityName,
+    capitalizeFirstLetter(physicalAddress?.address1),
+    capitalizeFirstLetter(physicalAddress?.address2),
+    cityName ? capitalizeFirstLetter(cityName) : '',
   ].filter((part) => part);
 
   return addressParts.join(', ');

@@ -74,11 +74,11 @@ export const CustomerCard: React.FC<Props> = ({
         referenceNumber: 0,
         profilePic: '',
         customerCode: '',
-        address: formatAddress(
-          JSON.parse(data?.physicalAddress),
-          data.cityName
-        ),
-        phone: `+91 ${data?.phone.slice(3)}`,
+        address: isPrincipal
+          ? //@ts-ignore
+            formatAddress(JSON.parse(data?.physicalAddress), data.cityName)
+          : formatAddress(data?.physicalAddress),
+        phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
       })
     );
     // @ts-ignore
@@ -156,12 +156,17 @@ export const CustomerCard: React.FC<Props> = ({
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
-              {isEmpty(data?.companyName && data?.name)
-                ? 'NA'
-                : startCase(
-                    camelCase(isPrincipal ? data?.companyName : data?.name)
-                  )}
+              {(() => {
+                if (isSales && !isEmpty(data?.name)) {
+                  return startCase(camelCase(data?.name));
+                }
+                if (isPrincipal && !isEmpty(data?.companyName)) {
+                  return startCase(camelCase(data?.companyName));
+                }
+                return 'NA';
+              })()}
             </Text>
+
             {isPrincipal && <CustomerStatus />}
           </View>
 
@@ -178,22 +183,21 @@ export const CustomerCard: React.FC<Props> = ({
             </Text>
           )}
 
-          {!isEmpty(data?.physicalAddress) &&
+          {isPrincipal &&
+            !isEmpty(data?.physicalAddress) &&
             (() => {
+              //@ts-ignore
               const address = JSON.parse(data?.physicalAddress);
               return address.address1 || address.address2;
             })() && (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {isPrincipal && (
-                  <Icon
-                    type={'feather'}
-                    name={'map-pin'}
-                    color={colors['lightTheme'].textPrimaryGrey}
-                    style={[globalStyles.mR3]}
-                    size={13}
-                  />
-                )}
-
+                <Icon
+                  type={'feather'}
+                  name={'map-pin'}
+                  color={colors['lightTheme'].textPrimaryGrey}
+                  style={[globalStyles.mR3]}
+                  size={13}
+                />
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
@@ -206,12 +210,27 @@ export const CustomerCard: React.FC<Props> = ({
                   ]}
                 >
                   {formatAddress(
+                    //@ts-ignore
                     JSON.parse(data?.physicalAddress),
                     data.cityName
                   )}
                 </Text>
               </View>
             )}
+
+          {isSales && !isEmpty(data?.physicalAddress) && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].deepIndigo,
+                  maxWidth: ACTUAL_WIDTH * 0.6,
+                },
+              ]}
+            >
+              {formatAddress(data?.physicalAddress)}
+            </Text>
+          )}
 
           {isSales && (
             <View>

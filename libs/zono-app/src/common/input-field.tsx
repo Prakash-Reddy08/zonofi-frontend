@@ -56,7 +56,7 @@ export const InputField: React.FC<InputField> = ({
                 style={[
                   globalStyles.ttHovesRegular12,
                   globalStyles.mR10,
-                  globalStyles.mT6,
+                  globalStyles.mT4,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >

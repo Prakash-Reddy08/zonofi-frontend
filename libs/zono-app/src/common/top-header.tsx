@@ -92,7 +92,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showEditIcon = false,
   showCheckIcon = false,
   showCallIcon = false,
-  
+
   onCheckIconClick,
   containerStyles,
   blurryBackground = true,
@@ -140,174 +140,55 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         backgroundColor={'transparent'}
         barStyle={'dark-content'}
       />
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pH16,
-          globalStyles.pV20,
-          blurryBackground && globalStyles.pT50,
-          {
-            backgroundColor: colors['lightTheme'].transparent,
-          },
-          containerStyles,
-        ]}
-      >
-        {/* left section */}
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
-          {onOpenMenuDrawer && (
-            <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
-              <SVGS.MenuDrawerIcon />
-            </TouchableOpacity>
-          )}
-          {onGoBack && (
-            <TouchableOpacity
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onGoBack?.();
-              }}
-            >
-              <SVGS.BackIcon />
-            </TouchableOpacity>
-          )}
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold20,
-                {
-                  color: colors['lightTheme'].textPrimary,
-                  maxWidth: ACTUAL_WIDTH * 0.5,
-                },
-              ]}
-            >
-              {titleTruncate(startCase(camelCase(headerText)), 30)}
-            </Text>
-            {getSubHeaderText()}
-          </View>
-        </View>
-        {/* right section */}
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-          {showCallIcon && (
-            <TouchableOpacity
-              style={[
-                globalStyles.p8,
-                globalStyles.borderWidth1,
-                globalStyles.borderRd100,
-                {
-                  borderColor:colors['lightTheme'].grey50Opacity,
-                },
-              ]}
-              onPress={() => onshowCallClick && onshowCallClick?.()}
-            >
-              <SVGS.PhoneBlack />
-            </TouchableOpacity>
-          )}
-          {showEditIcon && (
-            <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
-              <Icon
-                name="pencil"
-                type="octicon"
-                size={22}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showCheckIcon && (
-            <TouchableOpacity
-              onPress={() => onCheckIconClick && onCheckIconClick?.()}
-            >
-              <Icon
-                name="check"
-                type="feather"
-                size={26}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showInfoIcon && (
-            <TouchableOpacity
-              onPress={() => {
-                onClikInfoIcon();
-              }}
-            >
-              <SVGS.InfoIcon />
-            </TouchableOpacity>
-          )}
-          {onWhatsAppClick && (
-            <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
-              <SVGS.WhatsAppIcon />
-            </TouchableOpacity>
-          )}
-          {showSearch && (
-            <TouchableOpacity
-              onPress={() => onSearchClick && onSearchClick?.()}
-            >
-              <SVGS.SearchIconBold />
-            </TouchableOpacity>
-          )}
-          {showAddIcon && (
-            <TouchableOpacity
-              onPress={() => onAddIconClick && onAddIconClick?.()}
-            >
-              <SVGS.PlusIconBlack />
-            </TouchableOpacity>
-          )}
-          {showCalender && (
-            <TouchableOpacity
-              onPress={() => onCalendarClick && onCalendarClick?.()}
-            >
-              <Icon
-                name="calendar"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {showFilter && (
-            <TouchableOpacity
-              onPress={() => onFilterClick && onFilterClick?.()}
-            >
-              {showAppliedFilter && <View style={globalStyles.filterActive} />}
-              <SVGS.FilterIconBold />
-            </TouchableOpacity>
-          )}
-          {showReorder && (
-            <TouchableOpacity
-              onPress={() => onReorderClick && onReorderClick?.()}
-            >
-              <SVGS.Reorder />
-            </TouchableOpacity>
-          )}
-          {showMenuOptions && (
-            <TouchableOpacity
-              onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
-            >
-              <SVGS.MenuList />
-            </TouchableOpacity>
-          )}
-          {onCartClick && (
-            <CartCountButton onCartPress={() => onCartClick?.()} />
-          )}
-          {onDownloadClick && (
-            <TouchableOpacity onPress={onDownloadClick}>
-              <Icon
-                name="download"
-                type="feather"
-                size={28}
-                color={colors['lightTheme'].black}
-              />
-            </TouchableOpacity>
-          )}
-          {onNavigateToFeeds && (
-            <NofiticationBell
-              onPress={() => onNavigateToFeeds?.()}
-              selectedPrincipalAccount={selectedPrincipalAccount}
-            />
-          )}
+      {/* left section */}
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+        {onOpenMenuDrawer && (
+          <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
+            <SVGS.MenuDrawerIcon />
+          </TouchableOpacity>
+        )}
+        {onGoBack && (
+          <TouchableOpacity
+            onPress={() => {
+              dispatch(updateFiltersActive(false));
+              onGoBack?.();
+            }}
+          >
+            <SVGS.BackIcon />
+          </TouchableOpacity>
+        )}
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold20,
+              {
+                color: colors['lightTheme'].textPrimary,
+                maxWidth: ACTUAL_WIDTH * 0.5,
+              },
+            ]}
+          >
+            {titleTruncate(startCase(camelCase(headerText)), 30)}
+          </Text>
+          {getSubHeaderText()}
         </View>
       </View>
       {/* right section */}
       <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+        {showCallIcon && (
+          <TouchableOpacity
+            style={[
+              globalStyles.p8,
+              globalStyles.borderWidth1,
+              globalStyles.borderRd100,
+              {
+                borderColor: colors['lightTheme'].grey50Opacity,
+              },
+            ]}
+            onPress={() => onshowCallClick && onshowCallClick?.()}
+          >
+            <SVGS.PhoneBlack />
+          </TouchableOpacity>
+        )}
         {showEditIcon && (
           <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
             <Icon
