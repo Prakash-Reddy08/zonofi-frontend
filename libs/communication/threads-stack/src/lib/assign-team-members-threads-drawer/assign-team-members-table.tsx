@@ -80,11 +80,43 @@ export const AssignTeamMembersTable: React.FC<{
   const [tabValue, setTabValue] = useState<'assigned' | 'unassigned'>(
     'assigned'
   );
+  const [assignedCount, setAssignedCount] = useState(0);
+  const [removedCount, setRemovedCount] = useState(0);
 
   React.useEffect(() => {
     setSelectedCustomers([]);
     // setSelectedTMToReplace([selectedTeamMemberId]);
   }, [selectedTeamMemberId]);
+
+  React.useEffect(() => {
+    if (assignTeamMemberResponse?.isSuccess) {
+      triggerToast({
+        title: `${assignedCount} Team Members Assigned Successfully`,
+        body: `${assignedCount} Team Members have been successfully assigned to ${selectedCustomers[0]?.name}`,
+        orderId: undefined,
+        inviteId: undefined,
+        notificationType: NotificationTypeEnum?.TEXT,
+        channelId: undefined,
+        poFileId: undefined,
+        orderType: undefined,
+      });
+    }
+  }, [assignTeamMemberResponse]);
+
+  React.useEffect(() => {
+    if (deleteTeamMemberResponse?.isSuccess) {
+      triggerToast({
+        title: `${removedCount} Team Members Removed Successfully`,
+        body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
+        orderId: undefined,
+        inviteId: undefined,
+        notificationType: NotificationTypeEnum?.TEXT,
+        channelId: undefined,
+        poFileId: undefined,
+        orderType: undefined,
+      });
+    }
+  }, [deleteTeamMemberResponse]);
 
   React.useEffect(() => {
     if (selectedCustomers?.length > 0) {
@@ -104,16 +136,6 @@ export const AssignTeamMembersTable: React.FC<{
     if (selectedCustomers?.length === 0) {
       setSelectedTMToReplace([]);
     }
-    // triggerToast({
-    //   title: 'Hi',
-    //   body: 'hello',
-    //   orderId: undefined,
-    //   inviteId: undefined,
-    //   notificationType: NotificationTypeEnum.TEXT,
-    //   channelId: undefined,
-    //   poFileId: undefined,
-    //   orderType: undefined,
-    // });
   }, [selectedCustomers, customerAssignedTeamMembersMap, selectedTeamMemberId]);
 
   const columnConfig: Record<any, ColumnConfig> = {
@@ -454,12 +476,6 @@ export const AssignTeamMembersTable: React.FC<{
               });
 
               if (tabValue === 'assigned') {
-                console.log(
-                  assignCustomerIds,
-                  assignTeamMemberIds,
-                  deletedTeamMemberIds,
-                  'FINAL PAYLOAD ==============>'
-                );
                 assignTeamMemberAPI({
                   customerIds: assignCustomerIds,
                   //@ts-ignore
@@ -472,12 +488,15 @@ export const AssignTeamMembersTable: React.FC<{
                   teamMemberIds: deletedTeamMemberIds,
                   workspaceId,
                 });
+                setAssignedCount(assignTeamMemberIds.length);
+                setRemovedCount(deletedTeamMemberIds.length);
               } else {
                 assignTeamMemberAPI({
                   customerIds: assignCustomerIds,
                   teamMemberIds: [selectedTeamMemberId],
                   workspaceId,
                 });
+                setAssignedCount(1);
               }
             }}
             disabled={
