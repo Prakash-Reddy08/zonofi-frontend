@@ -1,14 +1,11 @@
 import {
   CustomPopUp,
   CustomSvg,
-  ErrorVariants,
   Strings,
   ThemeContext,
   colors,
   Tag,
   DetailsItem,
-  OrderStatusEnum,
-  OrderStatusTags,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,13 +15,15 @@ import _ from 'lodash';
 import {
   PoFile,
   dispatch,
+  ErrorVariants,
+  OrderStatusEnum,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
   useAppSelector,
   useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { DeleteWarningModal } from '@zonofi/commerce-common';
+import { OrderStatusTags, DeleteWarningModal } from '@zonofi/commerce-common';
 import './cart-order-title.css';
 
 /* eslint-disable-next-line */

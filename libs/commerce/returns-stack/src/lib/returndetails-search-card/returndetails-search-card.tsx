@@ -1,10 +1,11 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { ThemeContext, OrderStatusTags } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export interface ReturndetailsSearchCardProps {
   id: string;

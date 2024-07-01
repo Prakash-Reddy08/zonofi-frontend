@@ -1,7 +1,8 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { Button, ErrorVariants, ThemeContext, colors } from '@zonofi/shared';
+import { Button, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import {
+  ErrorVariants,
   RecommendedProducts,
   dispatch,
   getPrincipalWorkspaceDetails,

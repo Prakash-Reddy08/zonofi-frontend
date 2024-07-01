@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
   AllInclusiveDrawer,
-  ErrorVariants,
   ThemeContext,
   WarningModal,
   colors,
@@ -25,6 +24,7 @@ import {
   ProductFormDetails,
   ProductVariantList,
   dispatch,
+  ErrorVariants,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   showToast,

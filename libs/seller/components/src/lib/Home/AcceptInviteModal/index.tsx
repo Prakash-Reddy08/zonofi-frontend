@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ALL_ROUTES, ErrorVariants, Modal, Strings } from '@zonofi/shared';
+import { ALL_ROUTES, Modal, Strings } from '@zonofi/shared';
 import { InviteDetails } from './InviteDetails';
 import { InviteSuccess } from './InviteSuccess';
 import { InviteVerifyContact } from './InviteVerifyContact';
@@ -12,6 +12,7 @@ import {
   useSendOTPMutation,
   dispatch,
   showToast,
+  ErrorVariants,
   useMergeWorkspacesByGSTMutation,
 } from '@zonofi/seller-rtk-store';
 

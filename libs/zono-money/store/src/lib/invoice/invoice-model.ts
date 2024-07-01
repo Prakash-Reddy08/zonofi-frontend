@@ -1,4 +1,4 @@
-import { SelectedUPIApp } from '@zonofi/shared';
+import { SelectedUPIApp } from '@zonofi/zono-money-helpers';
 import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {

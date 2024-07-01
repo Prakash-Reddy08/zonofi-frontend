@@ -3,7 +3,7 @@ import {
   updateUserCreationValid,
 } from '@zonofi/seller-rtk-store';
 import { InputFormValuesUserCreation } from '@zonofi/seller-utilities';
-import { InputForm } from '@zonofi/shared';
+// import { InputForm } from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
 import React from 'react';
 import { View } from 'react-native';
@@ -18,7 +18,7 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = () => {
 
   return (
     <View style={{ paddingVertical: hp(3) }}>
-      <InputForm
+      {/* <InputForm
         inputs={InputFormValuesUserCreation}
         onValuesChanged={(values) => {
           dispatch(updateUserCreationFormValues(cloneDeep(values)));
@@ -30,7 +30,7 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = () => {
             )
           );
         }}
-      />
+      /> */}
     </View>
   );
 };
