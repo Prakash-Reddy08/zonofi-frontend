@@ -1,6 +1,7 @@
 import {
   ReceivedOrdersReportResponse,
   SalesOrdersReportRes,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
@@ -18,60 +19,27 @@ import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
+import { OrderChartData } from '../../types';
 interface Props {
-  isLoading: boolean;
-  data: ReceivedOrdersReportResponse[];
+  data: OrderChartData;
 }
 
-const mockData = [
-  {
-    order_date_range: '14-04-2024 - 14-04-2024',
-    totalOrdersBySalesman: 0,
-    totalOrderByCustomer: 0,
-  },
-  {
-    order_date_range: '15-04-2024 - 15-04-2024',
-    totalOrdersBySalesman: 3,
-    totalOrderByCustomer: 5,
-  },
-  {
-    order_date_range: '16-04-2024 - 16-04-2024',
-    totalOrdersBySalesman: 9,
-    totalOrderByCustomer: 11,
-  },
-  {
-    order_date_range: '17-04-2024 - 17-04-2024',
-    totalOrdersBySalesman: 5,
-    totalOrderByCustomer: 8,
-  },
-  {
-    order_date_range: '18-04-2024 - 18-04-2024',
-    totalOrdersBySalesman: 2,
-    totalOrderByCustomer: 6,
-  },
-  {
-    order_date_range: '19-04-2024 - 19-04-2024',
-    totalOrdersBySalesman: 0,
-    totalOrderByCustomer: 4,
-  },
-];
-
-export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
+export const OrdersBarChart: React.FC<Props> = ({ data }) => {
+  const loggedInUser = useGetLoggedInUserType();
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
     React.useState(true);
   const orderSummary = React.useMemo(
     () => ({
-      totalOrdersBySalesman: sumBy(data, 'salesmenOrdersCount') || 0,
-      totalOrderByCustomer: sumBy(data, 'customerOrderCount') || 0,
+      totalOrdersBySalesman: sumBy(data.data, 'salesmenOrdersCount') || 0,
+      totalOrderByCustomer: sumBy(data.data, 'customerOrderCount') || 0,
     }),
     [data]
   );
   const chartData = React.useMemo(
     () =>
-      data?.map((item) => {
+      data?.data?.map((item) => {
         const dateRange = item.order_date_range.split(' - ');
         return {
-          ...item,
           totalOrdersBySalesman: item.salesmenOrdersCount || 0,
           totalOrderByCustomer: item.customerOrderCount || 0,
           totalOrderByCfa: item.cfaOrderCount || 0,
@@ -97,7 +65,10 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   const headingData = React.useMemo(
     () => [
       {
-        label: 'Total Your Orders',
+        label: Strings.TOTAl_X_ORDERS.replace(
+          'X',
+          loggedInUser === 'sales' ? 'Your' : 'Salesmen'
+        ),
         value: orderSummary.totalOrdersBySalesman,
       },
       {
@@ -111,7 +82,10 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   const chartLegendData = [
     {
       boxFillColor: colors['lightTheme'].brandiesBlue,
-      label: Strings.YOUR_ORDERS,
+      label: Strings.X_ORDERS.replace(
+        'X',
+        loggedInUser === 'sales' ? 'Your' : 'Salesmen'
+      ),
     },
     {
       boxFillColor: colors['lightTheme'].limeGreen,
@@ -122,7 +96,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   React.useEffect(() => {
     if (!isEmpty(data)) {
       setIsAllDatesOfCurrentYear(
-        data.every((item) => {
+        data.data?.every((item) => {
           const dateRange = item.order_date_range.split(' - ');
           return (
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
@@ -167,7 +141,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </View>
         ))}
       </View>
-      {isLoading ? (
+      {data.isLoading ? (
         <LoadingChartView />
       ) : maxOrders <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
@@ -245,7 +219,9 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </VictoryGroup>
         </VictoryChart>
       )}
-      {!isLoading && maxOrders > 0 && <ChartLegend data={chartLegendData} />}
+      {!data?.isLoading && maxOrders > 0 && (
+        <ChartLegend data={chartLegendData} />
+      )}
     </View>
   );
 };

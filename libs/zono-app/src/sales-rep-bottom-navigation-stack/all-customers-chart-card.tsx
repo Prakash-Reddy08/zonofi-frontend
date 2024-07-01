@@ -1,6 +1,9 @@
 import {
   getUserData,
   useAppSelector,
+  useDailyInvoicesReportMutation,
+  useDailyPaymentsReportMutation,
+  useGetLoggedInUserType,
   useGetSalesInvoicesReportMutation,
   useGetSalesOrdersReportMutation,
   useGetSalesPaymentsReportMutation,
@@ -19,7 +22,12 @@ import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
-import { DateRange } from '../types';
+import {
+  DateRange,
+  InvoiceChartData,
+  OrderChartData,
+  PaymentsChartData,
+} from '../types';
 
 interface Props {
   dateRange: DateRange;
@@ -30,14 +38,24 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   dateRange,
   isRefetch,
 }) => {
+  // sales apis
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
-  const [fetchReceivedOrders, receivedOrdersRes] =
-    useReceivedOrdersReportMutation();
   const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
     useGetSalesInvoicesReportMutation();
   const [fetchPaymentsOrderReport, salesPaymentsReportRes] =
     useGetSalesPaymentsReportMutation();
+
+  // principal apis
+  const [fetchReceivedOrders, receivedOrdersRes] =
+    useReceivedOrdersReportMutation();
+  const [fetchDailyPayments, dailyPaymentsRes] =
+    useDailyPaymentsReportMutation();
+  const [fetchDailyInvoices, dailyInvoicesRes] =
+    useDailyInvoicesReportMutation();
+
+  // local or store data
+  const loggedInUser = useGetLoggedInUserType();
   const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
     useAppSelector(getUserData);
   const [index, setIndex] = React.useState(0);
@@ -47,35 +65,81 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     { key: 'third', title: Strings.INVOICES },
   ]);
 
+  const getOrderData = React.useCallback((): OrderChartData => {
+    if (loggedInUser === 'sales') {
+      return {
+        isLoading: salesOrdersReportRes.isLoading,
+        isError: salesOrdersReportRes.isError,
+        data:
+          salesOrdersReportRes?.data?.map((item) => ({
+            order_date_range: item.order_date_range,
+            cfaOrderCount: 0,
+            customerOrderCount: item.totalOrderByCustomer,
+            salesmenOrdersCount: item.totalOrdersBySalesman,
+          })) || [],
+      };
+    }
+
+    return {
+      isLoading: receivedOrdersRes.isLoading,
+      isError: receivedOrdersRes.isError,
+      data: receivedOrdersRes?.data,
+    };
+  }, [salesOrdersReportRes, receivedOrdersRes]);
+
+  const getPaymentData = React.useCallback((): PaymentsChartData => {
+    if (loggedInUser === 'sales') {
+      return {
+        isLoading: salesPaymentsReportRes.isLoading,
+        isError: salesPaymentsReportRes.isError,
+        paymentsMade: salesPaymentsReportRes.data?.paymentsMade,
+        data: salesPaymentsReportRes.data?.data,
+      };
+    } else {
+      return {
+        isLoading: dailyPaymentsRes.isLoading,
+        isError: dailyPaymentsRes.isError,
+        paymentsMade: dailyPaymentsRes.data?.paymentCount,
+        data: dailyPaymentsRes.data?.data?.map((item) => ({
+          payments_date_range: item.payment_date_range,
+          paymentsMade: item.paymentCount,
+        })),
+      };
+    }
+  }, [dailyPaymentsRes, salesPaymentsReportRes]);
+
+  const getInvoiceData = React.useCallback((): InvoiceChartData => {
+    if (loggedInUser === 'sales') {
+      return {
+        isLoading: salesInvoicesReportRes.isLoading,
+        isError: salesInvoicesReportRes.isError,
+        invoicesRaised: salesInvoicesReportRes.data?.invoicesRaised,
+        data: salesInvoicesReportRes.data?.data,
+      };
+    } else {
+      return {
+        isLoading: dailyInvoicesRes.isLoading,
+        isError: dailyInvoicesRes.isError,
+        invoicesRaised: dailyInvoicesRes.data?.invoiceCount,
+        data: dailyInvoicesRes.data?.data?.map((item) => ({
+          invoice_date_range: item.invoice_date_range,
+          invoicesRaised: item.invoiceCount,
+        })),
+      };
+    }
+  }, [salesInvoicesReportRes, dailyInvoicesRes]);
+
   const FirstRoute = React.useCallback(
-    () => (
-      <OrdersBarChart
-        key="first"
-        isLoading={receivedOrdersRes.isLoading}
-        data={receivedOrdersRes?.data}
-      />
-    ),
-    [receivedOrdersRes]
+    () => <OrdersBarChart key="first" data={getOrderData()} />,
+    [getOrderData]
   );
   const SecondRoute = React.useCallback(
-    () => (
-      <PaymentBarChart
-        key="second"
-        isLoading={salesPaymentsReportRes.isLoading}
-        data={salesPaymentsReportRes?.data}
-      />
-    ),
-    [salesPaymentsReportRes]
+    () => <PaymentBarChart key="second" data={getPaymentData()} />,
+    [getPaymentData]
   );
   const ThirdRoute = React.useCallback(
-    () => (
-      <InvoicesBarChart
-        key="third"
-        isLoading={salesInvoicesReportRes.isLoading}
-        data={salesInvoicesReportRes?.data}
-      />
-    ),
-    [salesInvoicesReportRes]
+    () => <InvoicesBarChart key="third" data={getInvoiceData()} />,
+    [getInvoiceData]
   );
 
   const renderScene = SceneMap({
@@ -91,10 +155,15 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       teamMemberId,
       sellerWorkspaceId,
     };
-    fetchReceivedOrders({ ...payload, viewField: 'count' });
-    fetchSalesOrderReport(payload);
-    fetchSalesInvoicesReport(payload);
-    fetchPaymentsOrderReport(payload);
+    if (loggedInUser === 'principal') {
+      fetchReceivedOrders({ ...payload, viewField: 'count' });
+      fetchDailyPayments(payload);
+      fetchDailyInvoices(payload);
+    } else {
+      fetchSalesOrderReport(payload);
+      fetchSalesInvoicesReport(payload);
+      fetchPaymentsOrderReport(payload);
+    }
   };
 
   React.useEffect(() => {
@@ -116,8 +185,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <SalesChartHeader headerText={Strings.ALL_CUSTOMER} />
-
+      <SalesChartHeader headerText={Strings.SUMMARY} />
       <TabView
         renderTabBar={(props) => <TabBar {...props} />}
         navigationState={{ index, routes }}
