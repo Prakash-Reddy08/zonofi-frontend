@@ -396,7 +396,7 @@ export type QuickLinksStackParamList = {
   LedgerScreen: undefined;
   LedgerDetailsScreen: { id: number; docNumber: string };
   ChannelsScreen: undefined;
-  ProductsScreen: { id: number };
+  ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
     isThread?: boolean;

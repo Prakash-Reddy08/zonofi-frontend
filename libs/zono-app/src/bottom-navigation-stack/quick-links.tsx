@@ -35,9 +35,18 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.CATALOG,
       iconName: 'CatalogIcon',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            params: {
+              isHideAddToCartOrOrder: true,
+            },
+          });
+        }
       },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
