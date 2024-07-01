@@ -196,7 +196,6 @@ export const TabView: React.FC<TabViewProps> = ({
     onFilterClick: tabBarConfig?.handlePresentModalPress,
     onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
     onCalendarClick: tabBarConfig?.onCalendarClick,
-    blurryBackground: false,
   };
   return (
     <View
@@ -204,7 +203,6 @@ export const TabView: React.FC<TabViewProps> = ({
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
-          marginTop: insets.top,
         },
       ]}
     >
@@ -244,9 +242,7 @@ export const TabView: React.FC<TabViewProps> = ({
               pagerRef?.current?.setPage(index);
             }}
           />
-          <View
-            style={[activeTab === 1 && globalStyles.pV8, globalStyles.pH10]}
-          >
+          <View>
             <AppliedFilterComponent />
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (

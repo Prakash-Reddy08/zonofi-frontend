@@ -98,7 +98,7 @@ export const ProductDetailsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV10],
+          tabContainerStyle: [globalStyles.mT10],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: false,
