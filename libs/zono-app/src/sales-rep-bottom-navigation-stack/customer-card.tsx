@@ -33,6 +33,7 @@ interface Props {
   data: CustomerAssignedDetail;
   onOpenCheckInModal: () => void;
   onPressHandle?: () => void;
+  navigationScreen?: string;
   containerStyle?: StyleProp<ViewStyle>;
 }
 
@@ -42,6 +43,7 @@ export const CustomerCard: React.FC<Props> = ({
   onOpenCheckInModal,
   onPressHandle,
   containerStyle,
+  navigationScreen,
 }) => {
   const { workspaceId } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -85,8 +87,16 @@ export const CustomerCard: React.FC<Props> = ({
         phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
       })
     );
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
+
+    if (navigationScreen) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: navigationScreen,
+      });
+    } else {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
+    }
   };
 
   const onCardPress = () => {

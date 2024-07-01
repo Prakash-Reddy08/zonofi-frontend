@@ -14,13 +14,9 @@ import {
   updateSelectedInvoiceItems,
   useCreatePaymentWithOutTokenMutation,
   PaymentMode,
-} from '@zonofi/seller-rtk-store';
-import {
-  areNil,
   ErrorVariants,
-  PaymentProvider,
-  Strings,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { areNil, PaymentProvider, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useDispatch } from 'react-redux';

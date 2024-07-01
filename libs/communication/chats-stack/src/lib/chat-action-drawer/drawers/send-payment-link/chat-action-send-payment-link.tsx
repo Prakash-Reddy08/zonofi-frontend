@@ -7,11 +7,12 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';

@@ -1,11 +1,7 @@
-import {
-  LinearBackgroundWrapper,
-  ToastComponent,
-} from '@zonofi/zono-money-design-system';
-import { ErrorVariants } from '@zonofi/zono-money-helpers';
-import { downloadRecieptOnWeb, Toast } from '@zonofi/zono-money-store';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import { downloadRecieptOnWeb } from '@zonofi/zono-money-store';
 import { Receipt } from '@zonofi/zono-money-vendor-stack';
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView } from 'react-native';
 import { useParams } from 'react-router-dom';
 

@@ -1,4 +1,3 @@
-import { SelectedUPIApp } from '@zonofi/shared';
 import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {
@@ -498,4 +497,11 @@ export interface InvoiceRequest {
   invoiceStatus?: string;
   searchKey?: string;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
+}
+
+export enum SelectedUPIApp {
+  GPAY = 'gpay',
+  PHONEPE = 'phonepe',
+  PAYTM = 'paytm',
+  OTHERS = 'others',
 }

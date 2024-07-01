@@ -22,6 +22,7 @@ export const ZONOAPPROUTES = {
   SALES_REP_PRINCIPAL_DETIALS_SCREEN: 'SalesRepPrincipalDetailsScreen',
   ROUTES_SCREEN: 'RoutesScreen',
   CUSTOMERS_SCREEN: 'CustomersScreen',
+  CUSTOMERS_SELECTION_SCREEN: 'CustomerSelectionScreen',
   DAYBOOK_SCREEN: 'DayBookScreen',
   CART_SCREEN: 'CartScreen',
   MORE_OPTIONS_SCREEN: 'MoreOptionsScreen',

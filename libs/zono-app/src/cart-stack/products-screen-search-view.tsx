@@ -13,12 +13,13 @@ import { ZONOAPPROUTES } from '../constants';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
+  route?: any;
   closeSearch: () => void;
   fromCart?: boolean;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
-> = ({ navigation, closeSearch, fromCart = false }) => {
+> = ({ navigation, route, closeSearch, fromCart = false }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -49,6 +50,7 @@ export const ProductsScreenSearchView: React.FC<
               });
           }}
           item={item}
+          isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
         />
       )}
     />

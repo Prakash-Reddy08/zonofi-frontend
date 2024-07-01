@@ -22,6 +22,7 @@ import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { titleTruncate } from '../helpers';
 import { colors, globalStyles } from '../styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface TopHeaderProps {
   // Navigation
@@ -63,6 +64,7 @@ export interface TopHeaderProps {
   blurryBackground?: boolean;
   showInfoIcon?: boolean;
   showAddIcon?: boolean;
+  showBorderBottom?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -82,8 +84,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onReorderClick,
   onClikInfoIcon,
   onAddIconClick,
+  onCheckIconClick,
   onshowCallClick,
-
+  
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
@@ -93,15 +96,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showCheckIcon = false,
   showCallIcon = false,
 
-  onCheckIconClick,
   containerStyles,
   blurryBackground = true,
   showInfoIcon = false,
   showAddIcon = false,
+  showBorderBottom = false,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
-
+  const insets = useSafeAreaInsets();
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -127,17 +130,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        globalStyles.pV20,
-        blurryBackground && globalStyles.pT50,
+        globalStyles.pT16,
+        globalStyles.pB20,
+        showBorderBottom && globalStyles.borderBWith1,
         {
+          marginTop: insets.top,
           backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: colors['lightTheme'].background,
         },
         containerStyles,
       ]}
     >
       <StatusBar
         translucent
-        backgroundColor={'transparent'}
+        backgroundColor={colors['lightTheme'].white}
         barStyle={'dark-content'}
       />
       {/* left section */}

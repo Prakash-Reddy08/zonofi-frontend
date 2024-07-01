@@ -12,6 +12,17 @@ import {
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
+
+export interface InputValueResult {
+  isValid: boolean;
+  result: ValidationResult[];
+  value: string;
+}
+
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
   onBlur: () => void;
@@ -217,4 +228,33 @@ export interface RouteDataType {
   workSpaceId: string;
   customerSelected?: ChannelCustomer;
   memberSelected?: ChannelTeamMember;
+}
+export interface OrderChartData {
+  isLoading: boolean;
+  isError: boolean;
+  data: {
+    order_date_range: string;
+    cfaOrderCount: number;
+    customerOrderCount: number;
+    salesmenOrdersCount: number;
+  }[];
+}
+
+export interface InvoiceChartData {
+  isLoading: boolean;
+  isError: boolean;
+  invoicesRaised: number;
+  data: {
+    invoice_date_range: string;
+    invoicesRaised: number;
+  }[];
+}
+export interface PaymentsChartData {
+  isLoading: boolean;
+  isError: boolean;
+  paymentsMade: number;
+  data: {
+    payments_date_range: string;
+    paymentsMade: number;
+  }[];
 }

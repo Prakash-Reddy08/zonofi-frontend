@@ -3,18 +3,18 @@ import {
   getActionToastData,
   updateActionToastData,
   updateActionToastDataVisibility,
+  actionToastContent,
   useAppSelector,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import {
-  MultiToast,
-  MultiToastType,
   SHARED_SVGS,
   ThemeContext,
-  actionToastContent,
   colors,
   globalStyles,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 interface ClientModalProps {
   clientId: string;

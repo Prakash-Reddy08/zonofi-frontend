@@ -7,7 +7,6 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-
 import {
   store,
   getToken,
@@ -22,9 +21,8 @@ import {
   isGuestAuthenticated,
   getCustomerInvite,
   OnGuestUserAuthenticated,
+  AppType,
 } from '@zonofi/zono-money-store';
-import { AppType } from '@zonofi/shared';
-
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 const REDUCER_PATH_ZONO_API = 'zonoAPI';

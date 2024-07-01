@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -9,8 +9,9 @@ import {
   useAppSelector,
   useBottomCustomersByOrderValueMutation,
   CustomersByOrderValueResponse,
+  useGetLoggedInUserType,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
 
 export const BottomCustomers: React.FC<{
@@ -18,11 +19,13 @@ export const BottomCustomers: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerByOrderValue, customerByOrderValueResponse] =
     useBottomCustomersByOrderValueMutation();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -57,14 +60,26 @@ export const BottomCustomers: React.FC<{
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    customerByOrderValue({
-      sellerWorkspaceId: workspaceId,
-      startDate: startDate,
-      endDate: endDate,
-      sortDirection: SortDirection.ASCENDING,
-      pageNo: 1,
-      pageSize: 10,
-    });
+    if (loggedInUserType === 'cfa') {
+      customerByOrderValue({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.ASCENDING,
+        pageNo: 1,
+        pageSize: 10,
+        cfaId: cfaId,
+      });
+    } else {
+      customerByOrderValue({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.ASCENDING,
+        pageNo: 1,
+        pageSize: 10,
+      });
+    }
   }, [startDate, endDate]);
 
   return (

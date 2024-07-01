@@ -6,9 +6,10 @@ import {
   updateAmountToPay,
   updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
-import { ErrorVariants, usePagination } from '@zonofi/shared';
+import { usePagination } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';

@@ -68,9 +68,15 @@ export const ThreadsScreen: React.FC<
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
   const firmNameWithLabel = React.useMemo(() => {
-    const firmName = getFormattedName(workspace?.spaceName || '');
-    return isSalesOrPricipal ? `Sales Rep · ${firmName}` : firmName;
-  }, [isSalesOrPricipal, workspace]);
+    let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
+    if (loggedInUserType === 'sales') {
+      firmName = 'Sales Rep' + firmName;
+    } else if (loggedInUserType === 'principal') {
+      firmName = 'Seller Admin' + firmName;
+    }
+    return firmName;
+  }, [workspace?.spaceName]);
+
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
@@ -403,7 +409,11 @@ const TabView: React.FC<TabViewProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.borderBWith1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: colors['lightTheme'].background,
+        },
       ]}
     >
       {tabBarData.map(({ headerText, unreadCount }, index) => (

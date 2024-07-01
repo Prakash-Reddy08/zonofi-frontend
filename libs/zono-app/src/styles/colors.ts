@@ -210,7 +210,7 @@ const common = {
 
 const zonoDigitalColors = {
   primary: '#34A7E8',
-  header: '#F8F8F8',
+  header: '#FFFFFF',
   headerSecondary: common.white,
   background: '#F4F5F7',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',

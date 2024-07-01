@@ -1,7 +1,6 @@
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
 import {
   LoadingSpinner,
-  SchemeTypes,
   ThemeContext,
   colors,
   globalStyles,

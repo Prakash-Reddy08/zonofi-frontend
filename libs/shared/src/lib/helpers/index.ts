@@ -17,7 +17,6 @@ export * from './get-query-params';
 export * from './connectivity';
 export * from './text-highlight';
 export * from './formatted-strings';
-export * from './date-filter';
 export * from './is-null-or-undefined';
 export * from './load-facebook-sdk';
 export * from './get-config-based-header-text';

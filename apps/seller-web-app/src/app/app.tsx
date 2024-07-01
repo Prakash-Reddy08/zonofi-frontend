@@ -8,11 +8,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
-import {
-  SharedDataProvider,
-  ThemeContextProvider,
-  loadFacebookSDK,
-} from '@zonofi/shared';
+import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -46,31 +42,29 @@ export default () => {
   }, []);
 
   return (
-    <SharedDataProvider>
-      <Suspense fallback={null}>
-        <SafeAreaProvider>
-          <SafeAreaView
-            // @ts-ignore
-            style={{
-              height: isWeb() ? '100vh' : '100%',
-            }}
-          >
-            {/* <style type="text/css">{fonts}</style> */}
-            <ReduxProvider store={store}>
-              <PersistGate loading={null} persistor={persistor}>
-                <ThemeContextProvider>
-                  <PaperProvider>
-                    <Router>
-                      <Routes />
-                    </Router>
-                  </PaperProvider>
-                </ThemeContextProvider>
-                <ToastComponent />
-              </PersistGate>
-            </ReduxProvider>
-          </SafeAreaView>
-        </SafeAreaProvider>
-      </Suspense>
-    </SharedDataProvider>
+    <Suspense fallback={null}>
+      <SafeAreaProvider>
+        <SafeAreaView
+          // @ts-ignore
+          style={{
+            height: isWeb() ? '100vh' : '100%',
+          }}
+        >
+          {/* <style type="text/css">{fonts}</style> */}
+          <ReduxProvider store={store}>
+            <PersistGate loading={null} persistor={persistor}>
+              <ThemeContextProvider>
+                <PaperProvider>
+                  <Router>
+                    <Routes />
+                  </Router>
+                </PaperProvider>
+              </ThemeContextProvider>
+              <ToastComponent />
+            </PersistGate>
+          </ReduxProvider>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </Suspense>
   );
 };

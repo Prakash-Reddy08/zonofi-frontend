@@ -12,13 +12,12 @@ import {
   Avatar,
   Header,
   heightPercentageToDPBoundsViewPort as hvp,
-  LoadingSpinner,
   requestPermission,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { ErrorVariants, Strings } from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import {
   getLedgerDateRange,
@@ -27,6 +26,7 @@ import {
   showToast,
   updateLedgerFilter,
   updateLedgerSearchKey,
+  ErrorVariants,
   updateLedgerSearchView,
   useGetLedgerDownloadQuery,
   useGetLedgerSignUrlMutation,

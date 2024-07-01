@@ -5,12 +5,12 @@ import {
   useLazyGetKycDetailsQuery,
   useSubmitKycMutation,
   useAppSelector,
+  KYCStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
-  KYCStatus,
   Strings,
 } from '@zonofi/shared';
 import React, { useEffect } from 'react';

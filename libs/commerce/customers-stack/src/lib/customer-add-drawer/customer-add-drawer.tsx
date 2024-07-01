@@ -1,12 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import {
-  AllInclusiveDrawer,
-  ErrorVariants,
-  ThemeContext,
-  WarningModal,
-} from '@zonofi/shared';
+import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
+  ErrorVariants,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CreateCustomerRequest,
@@ -443,7 +439,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
-      phone2: '091' + customerDetails?.mobile2 ,
+      phone2: '091' + customerDetails?.mobile2,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -750,4 +746,4 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       />
     </div>
   );
-};;
+};
