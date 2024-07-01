@@ -43,7 +43,7 @@ import {
   updateSearchKey,
   updateSearchActiveScreen,
   isOpenDrawerProps,
-  useDownloadProductListMutation,
+  useInitiateProductListDownloadMutation,
   showToast,
   ErrorVariants,
   getToken,
@@ -64,6 +64,7 @@ import {
   ProductSearchCard,
   ProductAddDrawer,
   ProductCategoryMap,
+  DownloadProductsDrawer,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -90,7 +91,7 @@ export const ProductsScreen: React.FC = () => {
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [downloadListAPI, downloadListAPIResponse] =
-    useDownloadProductListMutation();
+    useInitiateProductListDownloadMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
@@ -115,6 +116,7 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
@@ -976,7 +978,7 @@ export const ProductsScreen: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'hub/communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
             workspaceId,
           {
             headers: {
@@ -1122,6 +1124,9 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
+              download={{
+                onClick: () => setIsOpenDownloads(true),
+              }}
               extraJSXElements={
                 isZonoDigital &&
                 userType !== 'distributor' &&
@@ -1268,6 +1273,10 @@ export const ProductsScreen: React.FC = () => {
           productDetailsAPIResponse?.data?.divisionSummary[0]
         }
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+      />
+      <DownloadProductsDrawer
+        isOpen={isOpenDownloads}
+        onClose={() => setIsOpenDownloads(false)}
       />
       <Toast
         open={toastMsg.toast}

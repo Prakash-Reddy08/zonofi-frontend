@@ -805,7 +805,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'hub/communication-v2/api/sse/listen' +
+            'communication-v2/api/sse/listen' +
             '&sellerWorkspaceId=' +
             selectedPrincipal?.sellerId,
           {
