@@ -3,17 +3,20 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
   ThreadHeader,
   TostMsg,
+  ThreadOrders,
+  ThreadMediaLinkDoc,
 } from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
-import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface threadDetailsScreenProps {
@@ -26,6 +29,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -33,6 +37,9 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     title: '',
     msg: '',
   });
+
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
 
   const channel = useAppSelector(getCurrentChannel);
 
@@ -42,14 +49,24 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
 
+  React.useEffect(() => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: '',
+      inviteIds: [channel?.customerId],
+    };
+    fetchCustomerSearchList(payloadObj);
+  }, []);
 
   useEffect(() => {
     if (toastMsg) {
       setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-      },5000)
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
     }
-  },[channel])  
+  }, [channel]);
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
@@ -86,13 +103,21 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel]); 
+  }, [channel]);
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
       case SelectedTabEnum.MEDIA_LINKS_DOCS:
         return (
           <ThreadMediaLinkDoc
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.ORDERS:
+        return (
+          <ThreadOrders
+            customerData={customerSearchListRes?.data?.customers?.[0]}
+            channel={channel}
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
