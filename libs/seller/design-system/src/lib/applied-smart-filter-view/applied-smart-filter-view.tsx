@@ -27,7 +27,16 @@ interface DropDown {
   isOpen: boolean;
 }
 
-export const AppliedSmartFilterView: React.FC = () => {
+interface AppliedSmartFilterViewProps {
+  extraJSXElements?: {
+    left?: any[];
+    right?: any[];
+  };
+}
+
+export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
+  extraJSXElements,
+}) => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -458,17 +467,19 @@ export const AppliedSmartFilterView: React.FC = () => {
           },
         ]}
       >
-        <Text
-          style={[
-            styles.regularText,
-            {
-              ...theme.fontConfig.bold,
-              color: theme.text.primary,
-            },
-          ]}
-        >
-          Applied Filters
-        </Text>
+        <div>
+          <Text
+            style={[
+              styles.regularText,
+              {
+                ...theme.fontConfig.bold,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Applied Filters
+          </Text>
+        </div>
         {filterInputs &&
           Object.keys(filterInputs)
             .filter((k) => k !== 'sortField')
@@ -477,13 +488,13 @@ export const AppliedSmartFilterView: React.FC = () => {
             })}
         <TouchableOpacity
           onPress={() => dispatch(clearAppliedFilter())}
-          style={{ position: 'absolute', right: 20 }}
+          style={{}}
         >
           <Text
             style={{
               color: theme.enableEdit ? colors.white.color : '#6BBE4D',
               fontSize: 12,
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
           >
             Clear All Filters
@@ -496,6 +507,7 @@ export const AppliedSmartFilterView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
+    justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: 44,

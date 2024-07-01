@@ -47,6 +47,8 @@ import {
   showToast,
   ErrorVariants,
   getToken,
+  GeneratedProductListEventResponse,
+  useLazyDownloadGeneratedProductListQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -82,6 +84,7 @@ interface TostMsg {
   toastType: ToastType;
   msg: string;
   title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -97,6 +100,9 @@ export const ProductsScreen: React.FC = () => {
     useGetProductsListMutation();
   const [disableEnableProduct, disableEnableProductResponse] =
     usePostProductDetailsMutation();
+
+  const [downloadProductsListFile, downloadProductsListFileResponse] =
+    useLazyDownloadGeneratedProductListQuery();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -132,6 +138,7 @@ export const ProductsScreen: React.FC = () => {
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
+    extraComponents: null,
   });
   const [skuCode, setSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
@@ -1001,8 +1008,54 @@ export const ProductsScreen: React.FC = () => {
               console.log('received event');
               console.log('event: ', event);
               if (event?.data !== '') {
-                const eventResponse: any = JSON.parse(event?.data);
+                const eventResponse: GeneratedProductListEventResponse =
+                  JSON.parse(event?.data);
                 const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Product list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
               }
             },
             onclose() {
@@ -1286,6 +1339,7 @@ export const ProductsScreen: React.FC = () => {
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
     </>
   );
