@@ -6,12 +6,12 @@ import {
   useAppSelector,
   useUpdateRecommendedProductMutation,
   ColumnConfig,
+  ErrorVariants,
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   DropDownOptions,
-  ErrorVariants,
   SHARED_SVGS,
   Strings,
   ThemeContext,

@@ -131,7 +131,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   return (
     <div className="add-to-order">
-      {Number(value) !== 0 ? (
+      {Number(orderline?.newQty) !== 0 ? (
         <div className="update">
           <div className="icon" onClick={onDecrement}>
             <Icon type="antdesign" name="minus" color="#34a7e8" size={16} />

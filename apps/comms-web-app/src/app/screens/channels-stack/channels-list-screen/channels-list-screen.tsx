@@ -1,4 +1,4 @@
-import { MultiToastType, MultiToast, colors } from '@zonofi/shared';
+import { colors } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
 import { Conversation } from '../../conversation/conversation';
@@ -15,7 +15,9 @@ import {
   useAppSelector,
   getInviteChannelData,
   updateInviteChannelData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 const getStyles = (): Record<string, React.CSSProperties> => ({
   container: {

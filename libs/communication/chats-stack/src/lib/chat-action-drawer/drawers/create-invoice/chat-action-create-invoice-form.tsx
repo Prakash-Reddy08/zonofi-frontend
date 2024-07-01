@@ -4,9 +4,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
-  FileUploadOutput,
   LoadingSpinner,
-  OrderStatusEnum,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -19,10 +17,11 @@ import {
   getChatActionDrawer,
   getWorkspaceId,
   useAppSelector,
+  OrderStatusEnum,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, FileUploadOutput } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;

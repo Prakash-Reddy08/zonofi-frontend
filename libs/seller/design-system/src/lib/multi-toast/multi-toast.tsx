@@ -2,10 +2,8 @@ import React, { useEffect } from 'react';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { MultiToastType } from '../types';
-import { ThemeContext } from '../contexts/ThemeContext';
-import { colors } from '../colors/colors';
-import { LinearGradientCard } from '../linear-gradient-card/linear-gradient-card';
+import { MultiToastType } from '@zonofi/seller-rtk-store';
+import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
 
 export interface MultiToastProps {
   toastsInfoList: ToastsInfoList[];

@@ -15,13 +15,10 @@ import {
   useCreateHeadDivisionMutation,
   useCreateOrUpdateDivisionMutation,
   useLazyGetHeadDivisionsQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import {
-  AllInclusiveDrawer,
-  ErrorVariants,
-  WarningModal,
-} from '@zonofi/shared';
+import { AllInclusiveDrawer, WarningModal } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 
 interface DivisionAddDrawerProps {

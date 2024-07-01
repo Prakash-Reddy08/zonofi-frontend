@@ -1,10 +1,11 @@
 import React, { useContext, useMemo } from 'react';
-import { ThemeContext, DetailsItem, OrderStatusEnum } from '@zonofi/shared';
+import { ThemeContext, DetailsItem } from '@zonofi/shared';
 import { Text, View } from 'react-native';
 import {
   DiscountType,
   PoDetailsSummaryData,
   useGetLoggedInUserType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isFinite } from 'lodash';

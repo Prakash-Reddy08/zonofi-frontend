@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '../types/enum';
 
 export const getOrderCardVariant = (status: string) => {
   switch (status) {

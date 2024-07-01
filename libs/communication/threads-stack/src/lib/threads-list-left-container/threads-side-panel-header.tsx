@@ -179,7 +179,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           setSelectedTab,
         }}
       />
-      {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
+      {loggedInUserType !== 'distributor' ? (
         <div className="thread-left-panel-zoey-btn-container">
           <Button
             className="thread-left-panel-zoey-btn comms-font-size-regular"

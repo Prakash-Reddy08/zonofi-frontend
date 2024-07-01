@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { Button } from '@mui/material';
 import {
   LoadingSpinner,
-  MessageType,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -10,6 +9,7 @@ import {
 import uuid from 'react-native-uuid';
 import { Avatar } from '../../../avatar';
 import {
+  MessageType,
   MessagePayload,
   TemplateFormat,
   WhatsappTemplateData,
@@ -457,7 +457,7 @@ export const ChatDrawerForSendTemplate: React.FC<
         lName: userDetails?.lastName,
         fName: userDetails?.firstName,
         mbl: userDetails?.mobile,
-        email: userDetails?.email||'',
+        email: userDetails?.email || '',
         id: userDetails?.id,
       },
       chnType: channel?.channelType,

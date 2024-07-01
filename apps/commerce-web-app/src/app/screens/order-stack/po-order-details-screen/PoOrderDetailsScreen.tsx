@@ -6,16 +6,16 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   Modal,
   Button,
   colors,
   SHARED_SVGS,
-  OrderStatusEnum,
   CustomSvg,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
+  ErrorVariants,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
   TableKey,
   getSelectedFilterIds,
   ListInputItemOptions,
@@ -1099,7 +1099,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'hub/communication-v2/api/sse/listen?userId=' +
+            'communication-v2/api/sse/listen?userId=' +
             response?.data?.customerId +
             '&sellerWorkspaceId=' +
             workspaceId,

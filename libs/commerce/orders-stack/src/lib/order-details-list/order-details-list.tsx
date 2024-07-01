@@ -3,21 +3,20 @@ import {
   AllInclusiveTable,
   colors,
   ThemeContext,
-  Environment,
   LoadingSpinner,
   Theme,
   CustomSvg,
   SHARED_SVGS,
-  OrderStatusEnum,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
+  BeforeConfirmedOrderStatuses,
   EditLineData,
   LineData,
   useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -28,7 +27,6 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
-import { ReplaceProduct } from '../replace-product/replace-product';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
@@ -355,8 +353,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     return orderItems.map((item, index) => {
-
-
       const orderLine: EditLineData = {
         ...getFilteredObj(item),
         newQty:

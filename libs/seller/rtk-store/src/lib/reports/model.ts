@@ -82,6 +82,7 @@ export interface DailyOrdersReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyOrdersReportResponse {
@@ -99,6 +100,7 @@ export interface DailyPaymentsReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyPaymentsReportResponse {
@@ -116,6 +118,7 @@ export interface DailyInvoicesReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyInvoicesReportResponse {
@@ -136,6 +139,7 @@ export interface CustomersByOrderValueRequest {
   pageNo: number;
   pageSize: number;
   sortDirection: string;
+  cfaId?: string;
 }
 
 export interface CustomersByOrderValueResponse {
@@ -151,6 +155,7 @@ export interface ProductsByQuantitySoldRequest {
   pageNo: number;
   pageSize: number;
   sortDirection: string;
+  cfaId?: string;
 }
 
 export interface ProductsByQuantitySoldResponse {
@@ -168,6 +173,7 @@ export interface ReceivedOrdersReportRequest {
   startDate: string;
   endDate: string;
   viewField: string;
+  cfaId?: string;
 }
 
 export interface ReceivedOrdersReportResponse {
@@ -180,6 +186,7 @@ export interface ReceivedOrdersReportResponse {
 export interface RevenueReportRequest {
   sellerWorkspaceId: string;
   revenueDate: string;
+  cfaId?: string;
 }
 
 export interface RevenueReportResponse {
@@ -214,6 +221,7 @@ export interface SalesLeaderboardRequest {
   startDate: string;
   endDate: string;
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface SalesLeaderBoardResponse {
@@ -237,14 +245,17 @@ interface TeamMember {
 
 export interface RecentOrdersReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentInvoicesReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentPaymentsReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentOrdersReportResponse {
@@ -284,6 +295,7 @@ export interface RecentPaymentsReportResponse {
 export interface ZoAiReportRequest {
   dueDate: string;
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface ZoAiReportResponse {
