@@ -267,7 +267,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   }, [createSchemeDiscountResponse]);
 
   useEffect(() => {
-    if (schemeDetailsResponse?.id) {
+    if (isOpenDrawer?.type === 'edit' && schemeDetailsResponse?.id) {
       let selectedProduct;
       let variantId;
       if (
