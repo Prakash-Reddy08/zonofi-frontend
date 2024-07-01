@@ -10,7 +10,9 @@ import {
 } from 'victory';
 import {
   getUserData,
+  getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useReceivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { getChartDateLabel } from './helpers';
@@ -22,11 +24,13 @@ export const ReceivedOrdersChart: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchReceivedOrders, fetchReceivedOrdersResponse] =
     useReceivedOrdersReportMutation();
-  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
-    useAppSelector(getUserData);
 
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
@@ -63,12 +67,22 @@ export const ReceivedOrdersChart: React.FC<{
   );
 
   useEffect(() => {
-    fetchReceivedOrders({
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: sellerWorkspaceId,
-      viewField: 'count',
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchReceivedOrders({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+        viewField: 'count',
+        cfaId: cfaId,
+      });
+    } else {
+      fetchReceivedOrders({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+        viewField: 'count',
+      });
+    }
   }, [startDate, endDate]);
 
   return (
@@ -221,7 +235,13 @@ export const ReceivedOrdersChart: React.FC<{
       <div>
         {fetchReceivedOrdersResponse?.isLoading ||
         fetchReceivedOrdersResponse?.isError ? null : (
-          <ChartLegend data={chartLegendData} />
+          <ChartLegend
+            data={
+              loggedInUserType === 'cfa'
+                ? chartLegendData?.slice(1)
+                : chartLegendData
+            }
+          />
         )}
       </div>
     </HomeCard>

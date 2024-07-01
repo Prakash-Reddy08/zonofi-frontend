@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -6,11 +6,12 @@ import {
   ColumnConfig,
   ProductsByQuantitySoldResponse,
   SortDirection,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useTopProductsByQuantitySoldMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 
 export const BottomProducts: React.FC<{
@@ -18,11 +19,13 @@ export const BottomProducts: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [productsByQuantityOrdered, productsByQuantityOrderedResponse] =
     useTopProductsByQuantitySoldMutation();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig: Record<any, ColumnConfig> = {
     name: {
@@ -61,14 +64,26 @@ export const BottomProducts: React.FC<{
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    productsByQuantityOrdered({
-      sellerWorkspaceId: workspaceId,
-      startDate: startDate,
-      endDate: endDate,
-      sortDirection: SortDirection.ASCENDING,
-      pageNo: 1,
-      pageSize: 10,
-    });
+    if (loggedInUserType === 'cfa') {
+      productsByQuantityOrdered({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.ASCENDING,
+        pageNo: 1,
+        pageSize: 10,
+        cfaId: cfaId,
+      });
+    } else {
+      productsByQuantityOrdered({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.ASCENDING,
+        pageNo: 1,
+        pageSize: 10,
+      });
+    }
   }, [startDate, endDate]);
 
   return (

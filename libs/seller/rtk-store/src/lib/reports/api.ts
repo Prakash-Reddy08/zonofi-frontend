@@ -205,7 +205,7 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/reports/api/v2/recent-orders?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          url: `/hub/reports/api/v2/recent-orders?sellerWorkspaceId=${arg?.sellerWorkspaceId}&cfaId=${arg?.cfaId}`,
           method: 'GET',
         };
       },
@@ -216,7 +216,7 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/reports/api/v2/recent-invoices?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          url: `/hub/reports/api/v2/recent-invoices?sellerWorkspaceId=${arg?.sellerWorkspaceId}&cfaId=${arg?.cfaId}`,
           method: 'GET',
         };
       },
@@ -227,7 +227,7 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          url: `/hub/reports/api/v2/recent-payments?sellerWorkspaceId=${arg?.sellerWorkspaceId}&cfaId=${arg?.cfaId}`,
           method: 'GET',
         };
       },

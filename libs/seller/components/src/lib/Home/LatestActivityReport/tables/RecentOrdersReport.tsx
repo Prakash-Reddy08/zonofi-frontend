@@ -9,8 +9,10 @@ import {
   ColumnConfig,
   OrderStatusEnum,
   RecentOrdersReportResponse,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -19,7 +21,11 @@ import { getOrderStatusText } from '@zonofi/commerce-common';
 export const RecentOrdersReport: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fetchRecentOrders, fetchRecentOrdersResponse] =
     useLazyRecentOrdersReportQuery();
 
@@ -84,9 +90,16 @@ export const RecentOrdersReport: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    fetchRecentOrders({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRecentOrders({
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRecentOrders({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (
