@@ -4,6 +4,7 @@ import {
   useGetSalesInvoicesReportMutation,
   useGetSalesOrdersReportMutation,
   useGetSalesPaymentsReportMutation,
+  useReceivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
@@ -31,6 +32,8 @@ export const AllCustomersChartCard: React.FC<Props> = ({
 }) => {
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
+  const [fetchReceivedOrders, receivedOrdersRes] =
+    useReceivedOrdersReportMutation();
   const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
     useGetSalesInvoicesReportMutation();
   const [fetchPaymentsOrderReport, salesPaymentsReportRes] =
@@ -48,13 +51,11 @@ export const AllCustomersChartCard: React.FC<Props> = ({
     () => (
       <OrdersBarChart
         key="first"
-        isLoading={
-          salesOrdersReportRes.isLoading 
-        }
-        data={salesOrdersReportRes?.data}
+        isLoading={receivedOrdersRes.isLoading}
+        data={receivedOrdersRes?.data}
       />
     ),
-    [salesOrdersReportRes]
+    [receivedOrdersRes]
   );
   const SecondRoute = React.useCallback(
     () => (
@@ -90,7 +91,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       teamMemberId,
       sellerWorkspaceId,
     };
-
+    fetchReceivedOrders({ ...payload, viewField: 'count' });
     fetchSalesOrderReport(payload);
     fetchSalesInvoicesReport(payload);
     fetchPaymentsOrderReport(payload);

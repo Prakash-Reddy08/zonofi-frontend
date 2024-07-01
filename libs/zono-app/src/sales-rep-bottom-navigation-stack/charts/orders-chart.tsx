@@ -1,4 +1,7 @@
-import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
+import {
+  ReceivedOrdersReportResponse,
+  SalesOrdersReportRes,
+} from '@zonofi/seller-rtk-store';
 import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -17,7 +20,7 @@ import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
 interface Props {
   isLoading: boolean;
-  data: SalesOrdersReportRes;
+  data: ReceivedOrdersReportResponse[];
 }
 
 const mockData = [
@@ -58,8 +61,8 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
     React.useState(true);
   const orderSummary = React.useMemo(
     () => ({
-      totalOrdersBySalesman: sumBy(data, 'totalOrdersBySalesman') || 0,
-      totalOrderByCustomer: sumBy(data, 'totalOrderByCustomer') || 0,
+      totalOrdersBySalesman: sumBy(data, 'salesmenOrdersCount') || 0,
+      totalOrderByCustomer: sumBy(data, 'customerOrderCount') || 0,
     }),
     [data]
   );
@@ -69,6 +72,9 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         const dateRange = item.order_date_range.split(' - ');
         return {
           ...item,
+          totalOrdersBySalesman: item.salesmenOrdersCount || 0,
+          totalOrderByCustomer: item.customerOrderCount || 0,
+          totalOrderByCfa: item.cfaOrderCount || 0,
           order_date_range: getChartDateLabel(
             dateRange[0],
             dateRange[1],

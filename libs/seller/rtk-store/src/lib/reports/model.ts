@@ -172,9 +172,9 @@ export interface ReceivedOrdersReportRequest {
 
 export interface ReceivedOrdersReportResponse {
   order_date_range: string;
-  cfaOrderValue: number;
-  customerOrderValue: number;
-  salesmenOrdersValue: number;
+  cfaOrderCount: number;
+  customerOrderCount: number;
+  salesmenOrdersCount: number;
 }
 
 export interface RevenueReportRequest {
@@ -250,8 +250,8 @@ export interface RecentPaymentsReportRequest {
 export interface RecentOrdersReportResponse {
   numproducts: string;
   customername: string;
-  customerid:string;
-  refordernumber:string;
+  customerid: string;
+  refordernumber: string;
   orderdate: string;
   orderid: string;
   totalvalue: string;
@@ -263,8 +263,8 @@ export interface RecentInvoicesReportResponse {
   qty: string;
   customername: string;
   invoicedate: string;
-  inviteid:string;
-  docnumber:string;
+  inviteid: string;
+  docnumber: string;
   invoiceid: string;
   totalvalue: string;
   sellerworkspaceid: string;
@@ -276,7 +276,7 @@ export interface RecentPaymentsReportResponse {
   paymentdate: string;
   paymentid: string;
   totalvalue: string;
-  paymentcode:string;
+  paymentcode: string;
   sellerworkspaceid: string;
   status: string;
 }

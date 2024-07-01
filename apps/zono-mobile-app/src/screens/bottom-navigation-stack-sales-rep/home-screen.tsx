@@ -183,6 +183,7 @@ export const SalesRepHomeScreen: React.FC<
         {loggedInUser === 'principal' && (
           <QuickLinksGroup
             navigation={navigation}
+            isDistributorFlow={false}
             containerStyle={globalStyles.mT0}
           />
         )}
