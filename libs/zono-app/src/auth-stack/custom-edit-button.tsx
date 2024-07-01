@@ -5,30 +5,60 @@ import {
   StyleSheet,
   TextStyle,
   ViewStyle,
+  ActivityIndicator,
+  View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
+import Icon from 'react-native-easy-icon';
 
 interface CustomEditButtonProps {
   text: string;
-  onPress: () => void;
+  onEditPress: () => void;
   textStyle?: TextStyle;
   buttonStyle?: ViewStyle;
+  edit?: boolean;
+  onSavePress?: () => void;
+  loader?: boolean;
 }
 
 const CustomEditButton: React.FC<CustomEditButtonProps> = ({
   text,
-  onPress,
+  onEditPress,
   textStyle,
   buttonStyle,
+  edit,
+  onSavePress,
+  loader,
 }) => {
+  if (loader) {
+    return (
+      <View style={[styles.button, { marginLeft: 14 }]}>
+        <ActivityIndicator
+          size="small"
+          color={colors['lightTheme'].brandiesBlue}
+        />
+      </View>
+    );
+  }
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       style={[styles.button, buttonStyle]}
-      onPress={onPress}
+      onPress={!edit ? onEditPress : onSavePress}
     >
-      <SVGS.FirmEdit />
+      {!edit ? (
+        <SVGS.FirmEdit />
+      ) : (
+        <Icon
+          type={'feather'}
+          name={'check'}
+          size={22}
+          color={colors['lightTheme'].brandiesBlue}
+        />
+      )}
+
       <Text
         style={[
           globalStyles.mL14,
