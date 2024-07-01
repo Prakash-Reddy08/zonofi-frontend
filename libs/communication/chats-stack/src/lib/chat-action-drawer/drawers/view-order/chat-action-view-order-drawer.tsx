@@ -14,15 +14,11 @@ import {
   OrderLine,
   showToast,
   UpdateOrderRequest,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
   ErrorVariants,
+  useGetLoggedInUserType,
   OrderStatusEnum,
-  TableSkeleton,
-  ThemeContext,
-  WarningModal,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';

@@ -1,27 +1,18 @@
-import {
-  DrawerHeader,
-  SelectDropDown,
-  SelectDynamicDropDown,
-} from '@zonofi/commerce-design-system';
+import { DrawerHeader } from '@zonofi/commerce-design-system';
 import {
   colors,
-  ErrorVariants,
-  fontConfig,
   Strings,
   ThemeContext,
   Button,
-  TableSkeleton,
   Modal,
+  ModalType,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
-import Icon from 'react-native-easy-icon';
-import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { v4 } from 'uuid';
 import {
   FormControl,
-  FormHelperText,
   InputLabel,
   ListItemText,
   MenuItem,
@@ -29,21 +20,13 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import {
-  ActivityIndicator,
-  Dimensions,
-  // Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
 import {
   ConfigSetting,
+  ErrorVariants,
   ConfigModule,
   useLazyGetConfigSchemaQuery,
   useLazyGetConfigDetailsQuery,
@@ -56,10 +39,8 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
-  ModalType,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import LinearGradient from 'react-native-linear-gradient';
 
 interface Details {
   id: string;
@@ -412,7 +393,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       if (Number(value)) {
         value = Number(value);
       } else if (['True', 'False'].includes(value)) {
-      const regexPattern = new RegExp('true');
+        const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
         if (module === ConfigModule.CATALOGUE) {

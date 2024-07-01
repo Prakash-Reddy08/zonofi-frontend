@@ -1,6 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import {
-  OrderImportSourceEnum,
   ThemeContext,
   CustomSvg,
   TagStyle,

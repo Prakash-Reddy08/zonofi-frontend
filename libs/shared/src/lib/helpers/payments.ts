@@ -1,29 +1,41 @@
-import { PaymentModeCode, PaymentMode } from "../types";
+import { PaymentModeCode } from '../types';
+
+enum PaymentMode {
+  OfflineCash = 'Cash',
+  OfflineCheque = 'Cheque',
+  Online = 'Online',
+  offlineDD = 'Demand Draft',
+  OfflineBankTransfer = 'Bank Transfer',
+  Upi = 'UPI',
+  Wallet = 'Wallet',
+  NetBanking = 'Net Banking',
+  creditCard = 'Credit Card',
+  CreditNote = 'Credit Note',
+}
 
 export const getMapOfPaymentsModeCode = (code: string) => {
-    switch (code) {
-      case PaymentModeCode.OfflineCash:
-        return PaymentMode.OfflineCash;
-      case PaymentModeCode.OfflineCheque:
-        return PaymentMode.OfflineCheque;
-      case PaymentModeCode.Online:
-        return PaymentMode.Online;
-      case PaymentModeCode.NetBanking:
-        return PaymentMode.NetBanking;
-      case PaymentModeCode.OfflineBankTransfer:
-        return PaymentMode.OfflineBankTransfer;
-      case PaymentModeCode.UPI:
-        return PaymentMode.Upi;
-      case PaymentModeCode.Wallet:
-        return PaymentMode.Wallet;
-      case PaymentModeCode.offlineDD:
-        return PaymentMode.offlineDD;
-      case PaymentModeCode.creditCard:
-        return PaymentMode.creditCard;
-      case PaymentModeCode.CreditNote:
-        return PaymentMode.CreditNote;
-      default:
-        return null;
-    }
-  };
-  
+  switch (code) {
+    case PaymentModeCode.OfflineCash:
+      return PaymentMode.OfflineCash;
+    case PaymentModeCode.OfflineCheque:
+      return PaymentMode.OfflineCheque;
+    case PaymentModeCode.Online:
+      return PaymentMode.Online;
+    case PaymentModeCode.NetBanking:
+      return PaymentMode.NetBanking;
+    case PaymentModeCode.OfflineBankTransfer:
+      return PaymentMode.OfflineBankTransfer;
+    case PaymentModeCode.UPI:
+      return PaymentMode.Upi;
+    case PaymentModeCode.Wallet:
+      return PaymentMode.Wallet;
+    case PaymentModeCode.offlineDD:
+      return PaymentMode.offlineDD;
+    case PaymentModeCode.creditCard:
+      return PaymentMode.creditCard;
+    case PaymentModeCode.CreditNote:
+      return PaymentMode.CreditNote;
+    default:
+      return null;
+  }
+};

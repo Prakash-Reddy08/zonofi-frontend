@@ -19,20 +19,20 @@ import { Text } from 'react-native';
 import _, { min } from 'lodash';
 import { Modal } from 'react-bootstrap';
 import {
-  CategoryEnum,
   DropDownOptions,
-  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   textInputValidate,
 } from '@zonofi/shared';
 import {
+  CategoryEnum,
   BatchSearchRequest,
   BatchSearchResponse,
   ReturnOrderLine,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,
+  ErrorVariants,
   useAppSelector,
   useBatchSearchMutation,
   useCreateReturnMutation,

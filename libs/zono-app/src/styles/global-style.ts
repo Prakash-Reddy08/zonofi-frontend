@@ -845,6 +845,9 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderBWith1: {
+    borderBottomWidth: 1,
+  },
   borderWidth1: {
     borderWidth: 1,
   },

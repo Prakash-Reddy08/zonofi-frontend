@@ -8,14 +8,12 @@ import {
   getWorkspaceId,
   useAppSelector,
   ChannelTypeEnum,
+  MultiToastType,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Emoji } from 'emoji-picker-react';
-import {
-  MultiToastType,
-  actionToastContent,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;

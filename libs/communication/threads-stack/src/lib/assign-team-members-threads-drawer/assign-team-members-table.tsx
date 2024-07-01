@@ -1,9 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {
-  AllInclusiveTable,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import {
   AssignedCustomer,
   ColumnConfig,
@@ -15,6 +11,7 @@ import {
   WhatsAppSyncCustomerType,
   actionToastContent,
   dispatch,
+  TeamMember,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
@@ -37,7 +34,7 @@ import {
   Tab,
   Tabs,
 } from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+// import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
   customersList: AssignedCustomer[];
@@ -507,7 +504,7 @@ export const AssignTeamMembersTable: React.FC<{
       }}
     >
       {' '}
-      <InfoOutlinedIcon />
+      {/* <InfoOutlinedIcon /> */}
       <div> Select a team member to view and assign customer </div>
     </span>
   );

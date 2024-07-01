@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
-  SchemeTypes,
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
@@ -12,6 +11,7 @@ import {
   ColumnConfig,
   ColumnKey,
   Scheme,
+  SchemeTypes,
   useAppSelector,
   getSearchActive,
   useGetLoggedInUserType,

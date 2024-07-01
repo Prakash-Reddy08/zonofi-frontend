@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { Strings } from '../constants';
 import { colors } from '../styles';
-import { OrderStatusEnum } from '../types';
+import { OrderStatusEnum } from '@zonofi/seller-rtk-store';
 
 export const getOrderStatus = (status: string) => {
   switch (status) {

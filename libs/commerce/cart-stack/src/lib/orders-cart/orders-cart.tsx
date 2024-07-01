@@ -26,10 +26,10 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
-  OrderStatusEnum,
   Tag,
   ThemeContext,
   colors,

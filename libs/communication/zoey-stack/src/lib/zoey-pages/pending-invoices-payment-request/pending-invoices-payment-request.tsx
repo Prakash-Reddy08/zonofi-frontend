@@ -6,17 +6,17 @@ import {
   useAppSelector,
   updateZoeyScreen,
   SignedUrlResponse,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import './send-payment-request.scss';
-import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
-import { width } from '@mui/system';
 import moment from 'moment';
 
 interface SendPaymentRequestItem {

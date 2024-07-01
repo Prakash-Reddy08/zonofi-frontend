@@ -15,6 +15,7 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   ListInputItemOptions,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -23,20 +24,18 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
-  ErrorVariants,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { CfaAddDrawer } from '@zonofi/commerce-cfa-stack';
 import { isObject } from 'lodash';
 import { getConfigValue } from '@zonofi/common';

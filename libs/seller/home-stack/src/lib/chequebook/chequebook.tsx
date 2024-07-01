@@ -1,11 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { fontConfig, colors } from '@zonofi/seller-design-system';
 import {
   StyleSheet,
   Text,
   View,
-  FlatList,
-  ActivityIndicator,
   BackHandler,
   Animated,
   TouchableOpacity,
@@ -16,28 +13,24 @@ import {
   getSelectedPrincipal,
   getToken,
   getWorkspaceId,
-  QueryParams,
-  Record,
   SearchChequeBookRequest,
   showToast,
   useDownloadChequeBookReportsMutation,
   useGetChequeDownloadQuery,
   useGetChequeSignUrlMutation,
   useLazyGetChequeBookReportsQuery,
-  useLazyGetChequeDownloadQuery,
   useLazySearchChequeBookReportsQuery,
+  ErrorVariants,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ChequeBookListItem } from '../chequebook-list-item/chequebook-list-item';
 import moment from 'moment';
 import ChequeBookHeader from '../cheque-book-header/cheque-book-header';
 import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-view';
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { shareFile } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useDispatch } from 'react-redux';
-import { ErrorVariants, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const statusType = [
   { name: 'Active', type: 'A' },

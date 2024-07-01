@@ -1,6 +1,5 @@
 import {
   CustomPopUp,
-  OrderImportSourceEnum,
   CustomSvg,
   Strings,
   ThemeContext,
@@ -13,6 +12,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import {
+  OrderImportSourceEnum,
   PoFile,
   RecommendedProducts,
   cartSummary,
