@@ -356,7 +356,11 @@ export const AssignTeamMembersTable: React.FC<{
                 });
               }
             }}
-            disabled={_.isEmpty(selectedTMToReplace)}
+            disabled={
+              tabValue === 'assigned'
+                ? _.isEmpty(selectedTMToReplace)
+                : selectedCustomers?.length === 0
+            }
           >
             {assignTeamMemberResponse?.isLoading ||
             deleteTeamMemberResponse?.isLoading ? (
