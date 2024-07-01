@@ -7,8 +7,9 @@ import {
   useCreateUserMutation,
   useAppSelector,
   ErrorVariants,
+  FormValue,
 } from '@zonofi/seller-rtk-store';
-import { FormValue, Strings, UserCreationInfoFormKeys } from '@zonofi/shared';
+import { Strings, UserCreationInfoFormKeys } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';

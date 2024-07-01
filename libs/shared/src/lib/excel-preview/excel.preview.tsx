@@ -12,8 +12,17 @@ import {
 } from 'react-native';
 import { TexWithTruncate } from '../text-with-truncate/text-with-truncate';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { DocumentMimeTypes } from '../types';
 import { SHARED_SVGS } from '../assets';
+
+enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
+}
 interface FileData {
   uri: string;
   type: string;
@@ -180,7 +189,7 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
           width="100%"
           height="100%"
           title="Example Iframe"
-          className=''
+          className=""
           style={{ margin: 0, borderWidth: 0 }}
         ></iframe>
       </View>

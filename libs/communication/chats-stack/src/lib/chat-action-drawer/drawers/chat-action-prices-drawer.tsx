@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionNoteOption,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -49,6 +48,10 @@ interface ProductsList extends ProductVariants {
   newPrice?: string;
 }
 
+interface ChatActionNoteOption {
+  id: string;
+  label: string;
+}
 interface ChatActionPricesDrawerProps {
   publishMessage: (
     type: MessageType,

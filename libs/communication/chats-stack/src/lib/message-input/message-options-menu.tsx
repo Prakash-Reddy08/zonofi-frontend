@@ -1,3 +1,4 @@
+import { FileUploadOutput } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ChatActionType,
@@ -7,11 +8,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  FileUploadOutput,
-  ThemeContext,
-  getDocumentAsync,
-} from '@zonofi/shared';
+import { ThemeContext, getDocumentAsync } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
@@ -93,7 +90,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-        openActionDrawer(ChatActionType.SEND_LEDGER)
+        openActionDrawer(ChatActionType.SEND_LEDGER);
       },
     },
     sendPaymentRequest: {
@@ -163,9 +160,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     >
       <div className="options-menu" style={{ marginBottom: 8 }}>
         {OPTIONS.map(({ image, onPress, text }, index) => {
-          const isOptionDisabled = ['Send Schemes'].includes(
-            text
-          );
+          const isOptionDisabled = ['Send Schemes'].includes(text);
 
           return (
             <div
@@ -184,7 +179,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
               <span
                 className="comms-font-size-regular text"
                 style={
-                  ['Send Schemes',].includes(text)
+                  ['Send Schemes'].includes(text)
                     ? {
                         ...theme.fontConfig.regular,
                         color: 'gray',

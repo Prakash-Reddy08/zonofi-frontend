@@ -15,7 +15,7 @@ import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
-import { FileUploadOutput, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
 import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
@@ -24,6 +24,7 @@ import {
   useMessageInputCore,
 } from '@zonofi/pubnub-common';
 import { MessageType } from '@zonofi/seller-rtk-store';
+import { FileUploadOutput } from '@zonofi/common';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
