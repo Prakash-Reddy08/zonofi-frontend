@@ -3,7 +3,7 @@ import _ from 'lodash';
 import { fieldCollectionUserApi } from './user-api';
 import { SendOTPResponse, UserToken, VerifyOTPResponse } from './user-model';
 import { RootState } from '../root/ReduxStore.store';
-import { AppType } from '@zonofi/zono-money-helpers';
+import { AppType } from '../user-auth';
 
 const FIELD_COLLECTION_USER_AUTH_FEATURE_KEY = 'field-collection-user-Auth';
 
