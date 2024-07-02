@@ -159,6 +159,24 @@ export interface Scheme {
   ptr: number;
   mrp: number;
   productInCart: number;
+  cfaResponse?: {
+    cfaCode: string;
+    cfaId: string;
+    supplierName: string;
+    minOrderQty: number;
+  }[];
+  divisionResponse?: {
+    divisionCode: string;
+    divisionId: string;
+    name: string;
+    headDivisionId: string;
+    headDivision: {
+      id: string;
+      code: string;
+      name: string;
+    };
+  }[];
+  customerCodes?: string[];
 }
 
 export interface Schemes {
