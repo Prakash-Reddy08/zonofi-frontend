@@ -117,6 +117,10 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       cfaDivisionCodes?.push(...temp);
     });
 
+    const customerCodes = schemeDetails?.customers?.map(
+      (customer) => customer?.distributorCode
+    );
+
     if (schemeDetails?.type === 'freeProduct') {
       createSchemeFreeProduct({
         workspaceId: workspaceId,
@@ -126,9 +130,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customers?.map(
-          (customer) => customer?.id
-        ),
+        customerCodes: customerCodes,
         stateCodes: schemeDetails?.stateCodes,
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
@@ -150,9 +152,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customers?.map(
-          (customer) => customer?.id
-        ),
+        customerCodes: customerCodes,
         stateCodes: schemeDetails?.stateCodes,
         skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
         slabs: schemeDetails?.slabs?.map((slab) => {
@@ -168,7 +168,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const renderProgress = () => {
-    const steps = ['Details', 'Products', 'Slabs', 'Configs'];
+    const steps = ['Details', 'Configs', 'Products', 'Slabs'];
 
     return (
       <div
@@ -230,10 +230,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 
   useEffect(() => {
     if (createSchemeFreeProductResponse?.isSuccess) {
-      setIsOpenDrawer({
-        open: false,
-        type: 'new',
-      });
+      onCloseDrawer();
       refreshList();
       dispatch(
         showToast({
@@ -250,10 +247,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 
   useEffect(() => {
     if (createSchemeDiscountResponse?.isSuccess) {
-      setIsOpenDrawer({
-        open: false,
-        type: 'new',
-      });
+      onCloseDrawer();
       refreshList();
       dispatch(
         showToast({

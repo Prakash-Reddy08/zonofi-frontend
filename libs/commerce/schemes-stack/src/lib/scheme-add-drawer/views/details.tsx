@@ -1,25 +1,11 @@
-import React, { useContext, useMemo, useState } from 'react';
-import {
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
-  TextField,
-} from '@mui/material';
-import {
-  Location,
-  Product,
-  getWorkspaceId,
-  useAppSelector,
-  useGetProductsListMutation,
-  useLazyGetAllLocationsQuery,
-} from '@zonofi/seller-rtk-store';
-import { RadioButton, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { Radio, TextField } from '@mui/material';
+import { Location, Product } from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { SchemeDetails } from '../model';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
+import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
+import moment, { Moment } from 'moment';
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
@@ -136,6 +122,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
                 error={false}
+                disabled={schemeDetails?.id ? true : false}
               />
               {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
                 <span
@@ -169,6 +156,9 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 className="scheme-add-input-radio-wrapper"
                 style={theme.fontConfig.regular}
                 onClick={(e) => {
+                  if (schemeDetails?.id) {
+                    return;
+                  }
                   onChange('freeProduct', 'type');
                   addViewBlock('dates');
                 }}
@@ -182,6 +172,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   value={'freeProduct'}
                   name="scheme-add-type"
                   inputProps={{ 'aria-label': 'free product' }}
+                  disabled={schemeDetails?.id ? true : false}
                 />
                 <span className="scheme-add-radio-text">
                   <span>Free Product</span>
@@ -196,6 +187,9 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 className="scheme-add-input-radio-wrapper"
                 style={theme.fontConfig.regular}
                 onClick={(e) => {
+                  if (schemeDetails?.id) {
+                    return;
+                  }
                   onChange('discount', 'type');
                   addViewBlock('dates');
                 }}
@@ -209,6 +203,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   value={'discount'}
                   name="scheme-add-type"
                   inputProps={{ 'aria-label': 'discount' }}
+                  disabled={schemeDetails?.id ? true : false}
                 />
                 <span className="scheme-add-radio-text">
                   <span>Offer % Discount</span>
@@ -234,17 +229,20 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 When would you like this scheme to become active?
               </span>
               <div className="scheme-add-inputs">
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
                     label={'Start Date'}
                     value={
                       schemeDetails?.startDate
-                        ? dayjs(schemeDetails?.startDate, 'DD/MM/YYYY')
+                        ? moment(schemeDetails?.startDate)
                         : null
                     }
                     format="DD/MM/YYYY"
-                    onChange={(e: any) => {
-                      onChange(e, 'startDate');
+                    onChange={(e: Moment | null) => {
+                      if (e) {
+                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        onChange(val, 'startDate');
+                      }
                     }}
                     sx={{
                       marginLeft: '5px',
@@ -268,17 +266,20 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                     }}
                   />
                 </LocalizationProvider>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
                     label={'End Date'}
                     value={
                       schemeDetails?.endDate
-                        ? dayjs(schemeDetails?.endDate, 'DD/MM/YYYY')
+                        ? moment(schemeDetails?.endDate)
                         : null
                     }
                     format="DD/MM/YYYY"
                     onChange={(e: any) => {
-                      onChange(e, 'endDate');
+                      if (e) {
+                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        onChange(val, 'endDate');
+                      }
                     }}
                     sx={{
                       marginLeft: '5px',
