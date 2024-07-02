@@ -6,5 +6,6 @@ export * from './invoice-details-screen';
 export * from './help-screen';
 export * from './faq-screen';
 export * from './ledger-details-screen';
-export * from './seller-customer-details-screen'
+export * from './seller-customer-details-screen';
 export * from './customer-selection-screen';
+export * from './customer-firm-details-screen';

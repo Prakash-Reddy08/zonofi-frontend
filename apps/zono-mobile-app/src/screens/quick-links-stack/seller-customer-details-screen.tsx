@@ -1,8 +1,13 @@
-import React from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, View, Text, Linking } from 'react-native';
 import {
+  dispatch,
   getSellerCustomerDetail,
+  getWorkspaceId,
+  updateSellerCustomerDetails,
   useAppSelector,
+  useInActiveCustomerMutation,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -12,6 +17,7 @@ import {
   Strings,
   ThreadDetailSection,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   formatAddress,
   globalStyles,
@@ -27,21 +33,39 @@ export const SellerCustomerDetailScreen: React.FC<
   SellerCustomerDetailScreenProps
 > = ({ navigation }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [fetchCustomerStatus, fetchCustomerStatusRes] =
+    useInActiveCustomerMutation();
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  useEffect(() => {
+    setIsEnabled(!getSellerCustomer?.invite?.isActive);
+  }, [getSellerCustomer]);
 
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
   };
-
   const options = ['call', 'message'];
 
   const FirmDetailsObj = [
     {
       leftIcon: <SVGS.FirmName />,
       descText: Strings.FIRM_DETAILS,
-      onPress: () => {},
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
+        });
+      },
       showRightIcon: true,
     },
   ];
+
+  const fetchCustomerStatusApi = () => {
+    fetchCustomerStatus({
+      workspaceId: getSellerCustomer?.inviteId,
+      isActive: isEnabled,
+    }).unwrap();
+  };
 
   const BottomOptionObj = [
     {
@@ -54,19 +78,39 @@ export const SellerCustomerDetailScreen: React.FC<
         />
       ),
       descText: Strings.LOCK_USER,
-      onPress: () => {},
+      onPress: () => {
+        fetchCustomerStatusApi();
+      },
       showRightIcon: false,
+      showRightSwiper: true,
+      isEnabled: isEnabled,
+      onSwitchChange: () => {
+        fetchCustomerStatusApi();
+      },
     },
   ];
 
+  useEffect(() => {
+    if (fetchCustomerStatusRes.isSuccess) {
+      setIsEnabled(!isEnabled);
+      getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: String(getSellerCustomer?.inviteId),
+        includeInactive: true,
+        includeCFA: true,
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateSellerCustomerDetails(data));
+        });
+    }
+  }, [fetchCustomerStatusRes]);
+
   const CfsDivisions =
-    !isEmpty(getSellerCustomer.cfa) &&
-    !isEmpty(getSellerCustomer.cfa[0]) &&
-    !isEmpty(getSellerCustomer.cfa[0].divisions)
-      ? getSellerCustomer.cfa[0].divisions.map((division) => ({
-          code: `#${division.code}`,
+    !isEmpty(getSellerCustomer?.cfa) && !isEmpty(getSellerCustomer?.cfa[0])
+      ? getSellerCustomer?.cfa?.map((division) => ({
+          code: `#${division.cfaCode}` ?? 'N.A',
           id: division.id,
-          isActive: division.isActive,
           name: division.name,
         }))
       : [];
@@ -85,6 +129,10 @@ export const SellerCustomerDetailScreen: React.FC<
     showRightIcon: false,
   }));
 
+  const openDailPaid = () => {
+    Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -97,7 +145,7 @@ export const SellerCustomerDetailScreen: React.FC<
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.mT10]}
+        contentContainerStyle={[globalStyles.pV10]}
       >
         <ChannelInfo
           channelName={getSellerCustomer?.companyName}
@@ -107,31 +155,49 @@ export const SellerCustomerDetailScreen: React.FC<
           userStatus={getSellerCustomer?.invite?.status}
           isActive={getSellerCustomer?.invite?.isActive}
         />
-
-        <ContactButton
-          //@ts-ignore
-          options={options}
-          onPressCall={() => {}}
-          onPressMessage={() => {}}
-        />
-        <ThreadDetailSection items={FirmDetailsObj} />
-        {!isEmpty(mappedCfsDivisions) && (
+        {isEmpty(getSellerCustomer) ? (
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold18,
+              {
+                color: colors['lightTheme'].secondaryBlack,
+                textAlign: 'center',
+              },
+            ]}
+          >
+            {Strings.NO_CUSTOMER_DETAILS}
+          </Text>
+        ) : (
           <>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                globalStyles.mT24,
-                {
-                  color: colors['lightTheme'].secondaryBlack,
-                },
-              ]}
-            >
-              {"ASSIGNED CFA'S"}
-            </Text>
-            <ThreadDetailSection items={mappedCfsDivisions} />
+            <ContactButton
+              //@ts-ignore
+              options={options}
+              onPressCall={openDailPaid}
+              onPressMessage={() => {}}
+            />
+            <ThreadDetailSection items={FirmDetailsObj} />
+            {!isEmpty(mappedCfsDivisions) && (
+              <>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.mT24,
+                    {
+                      color: colors['lightTheme'].secondaryBlack,
+                    },
+                  ]}
+                >
+                  {Strings.ASSIGNED_CFA}
+                </Text>
+                <ThreadDetailSection
+                  items={mappedCfsDivisions}
+                  showAll={'always'}
+                />
+              </>
+            )}
+            <ThreadDetailSection items={BottomOptionObj} />
           </>
         )}
-        <ThreadDetailSection items={BottomOptionObj} />
       </ScrollView>
     </View>
   );

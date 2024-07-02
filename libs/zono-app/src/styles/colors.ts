@@ -32,6 +32,9 @@ const common = {
   aliceBlue: '#EDF1FF',
   selectedFilterGrey: '#e1e4e8',
   cocoaBrown: '#5E2D0D',
+  transparentBlack: '#00000033',
+  midnightBlue: '#0E1723',
+  vividBlue: '#0100ff',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',

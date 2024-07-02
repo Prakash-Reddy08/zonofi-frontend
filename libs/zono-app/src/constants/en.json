@@ -807,5 +807,8 @@
   "USER_LOCK": "User Locked",
   "SEND_THREAD": "Send Thread",
   "LOCK_USER": "Lock User",
-  "SUMMARY": "Summary"
+  "SUMMARY": "Summary",
+  "ASSIGNED_CFA": "ASSIGNED CFA'S",
+  "NO_CUSTOMER_DETAILS": "No customer details available.",
+  "CUSTOMER_FIRM_DETAILS": "Customer Firm Details"
 }

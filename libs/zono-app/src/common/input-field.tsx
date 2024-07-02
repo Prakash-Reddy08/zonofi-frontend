@@ -9,6 +9,7 @@ interface InputField {
   value: string;
   nextHasIcon?: boolean;
   isLastItem?: boolean;
+  isCustomer?: boolean;
 }
 
 export const InputField: React.FC<InputField> = ({
@@ -17,6 +18,7 @@ export const InputField: React.FC<InputField> = ({
   value,
   nextHasIcon,
   isLastItem,
+  isCustomer = false,
 }) => {
   return (
     <>
@@ -50,23 +52,24 @@ export const InputField: React.FC<InputField> = ({
               {value}
             </Text>
 
-            {(label === `${Strings.EMAIL_ID}` ||
-              label === `${Strings.PHONE_NUMBER}`) && (
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  globalStyles.mR10,
-                  globalStyles.mT4,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {`${Strings.THIS} ${
-                  label === Strings.EMAIL_ID
-                    ? Strings.FIRM_EMAIL
-                    : Strings.FIRM_MOBILE
-                } ${Strings.FIRM_ZOTOK_ACCOUNT}`}
-              </Text>
-            )}
+            {isCustomer &&
+              (label === `${Strings.EMAIL_ID}` ||
+                label === `${Strings.PHONE_NUMBER}`) && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    globalStyles.mR10,
+                    globalStyles.mT4,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {`${Strings.THIS} ${
+                    label === Strings.EMAIL_ID
+                      ? Strings.FIRM_EMAIL
+                      : Strings.FIRM_MOBILE
+                  } ${Strings.FIRM_ZOTOK_ACCOUNT}`}
+                </Text>
+              )}
           </View>
           {(nextHasIcon || !icon || isLastItem) && (
             <Divider style={[globalStyles.divider, globalStyles.mL12]} />

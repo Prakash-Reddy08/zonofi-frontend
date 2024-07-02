@@ -70,7 +70,7 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
 }) => (
   <View
     style={[
-      globalStyles.flexColAlCenterJcCenter,
+      globalStyles.alignItemsCenter,
       globalStyles.mB20,
       globalStyles.mT10,
     ]}
@@ -91,7 +91,14 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
       {channelName}
     </Text>
     {!isEmpty(distributorCode) && (
-      <View style={globalStyles.flexRowAlCenter}>
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcCenter,
+          {
+            width: '70%',
+          },
+        ]}
+      >
         <Text
           style={[
             globalStyles.ttHovesRegular16,
@@ -117,7 +124,7 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
             style={[
               globalStyles.ttHovesRegular16,
               globalStyles.mT8,
-              { color: colors['lightTheme'].darkGrey },
+              { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
             ]}
           >
             {` ${Strings.DOT_SEPERATOR_M} ${address}`}
@@ -139,7 +146,7 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
     {!isEmpty(userStatus) && (
       <View style={[globalStyles.flexRow, globalStyles.alignSelfCenter]}>
         <CustomerStatus status={userStatus} />
-        {isActive && (
+        {!isActive && (
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
             <View
@@ -170,5 +177,3 @@ export const ChannelInfo: React.FC<ChannelInfoProps> = ({
     )}
   </View>
 );
-
-export default ChannelInfo;

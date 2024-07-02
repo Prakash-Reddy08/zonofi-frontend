@@ -408,6 +408,7 @@ export type QuickLinksStackParamList = {
   HelpScreen: undefined;
   FAQScreen: undefined;
   SellerCustomerDetailScreen: undefined;
+  CustomerFirmDetailsScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;

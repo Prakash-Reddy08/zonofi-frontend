@@ -696,6 +696,7 @@ export interface CustomerSearchResponse {
     pincode: string;
     city: string;
     state: string;
+    countryCode: string;
   };
   token: string;
   cityId: string;
