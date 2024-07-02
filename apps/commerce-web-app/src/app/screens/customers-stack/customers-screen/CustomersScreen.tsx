@@ -53,6 +53,7 @@ import {
   useInitiateCustomerListDownloadMutation,
   showToast,
   ErrorVariants,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -75,6 +76,7 @@ import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -111,6 +113,7 @@ const Customers: React.FC = () => {
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -291,6 +294,27 @@ const Customers: React.FC = () => {
     };
   }, []);
 
+  const getOnBoardingStatus = () => {
+    const onBoardingStatus: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+
+    const status = onBoardingStatus?.map((x) => {
+      if (x.value === 'Not Invited') {
+        return 'N';
+      } else if (x.value === 'Invited') {
+        return 'P';
+      } else if (x.value === 'Accepted') {
+        return 'A';
+      }
+      return '';
+    });
+
+    return status;
+  };
+
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -341,21 +365,7 @@ const Customers: React.FC = () => {
         statusArray = [...statusArray, false];
       }
     });
-    const onBoardingStatus: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.onboardingStatus
-      ]?.filter((x) => x.selected);
-    let onboardingStatus;
-    onBoardingStatus?.forEach((x) => {
-      if (x.value === 'Not Invited') {
-        onboardingStatus = 'N';
-      } else if (x.value === 'Invited') {
-        onboardingStatus = 'P';
-      } else if (x.value === 'Accepted') {
-        onboardingStatus = 'A';
-      }
-    });
+
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
@@ -389,8 +399,10 @@ const Customers: React.FC = () => {
     if (statusArray?.length > 0) {
       payloadObj = { ...payloadObj, isActive };
     }
-    if (onboardingStatus) {
-      payloadObj = { ...payloadObj, onboardingStatus };
+
+    const onBoardingStatus = getOnBoardingStatus();
+    if (onBoardingStatus) {
+      payloadObj = { ...payloadObj, onBoardingStatus };
     }
     if (sortBy) {
       payloadObj = {
@@ -542,6 +554,7 @@ const Customers: React.FC = () => {
         categoryCodes: [],
         statusFilter: '',
         collectionIds: [],
+        onboardingStatus: '',
       },
     });
     setPopup(false);
@@ -750,6 +763,57 @@ const Customers: React.FC = () => {
       ? customHeaderRightOptions
       : customHeaderRightOptions?.filter((item) => item !== 'download');
 
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+
+  const onDownloadClick = () => {
+    downloadListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+        onboardingStatus: getOnBoardingStatus()[0],
+      },
+    });
+  };
+
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onDownloadClick()}
+        style={{
+          fontFamily: 'Helvetica Neue',
+          fontSize: '14px',
+          fontWeight: '500',
+          color: '#33A7E8',
+          cursor: 'pointer',
+        }}
+      >
+        Download Products
+      </span>
+    );
+  };
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -873,7 +937,14 @@ const Customers: React.FC = () => {
                 : []
             }
           />
-          <AppliedSmartFilterView />
+          <AppliedSmartFilterView
+            extraJSXElements={{
+              left:
+                customerSearchListRes?.data?.customers?.length === 0
+                  ? null
+                  : [filterDownloadProduct()],
+            }}
+          />
         </View>
         {response?.isFetching ? (
           <View

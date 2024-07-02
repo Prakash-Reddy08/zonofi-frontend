@@ -533,7 +533,7 @@ export const customersApi = Api.injectEndpoints({
       DownloadedCustomersHistoryRequest
     >({
       query: (arg) => ({
-        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=customers`,
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=customers&maxKeys=10`,
         method: 'GET',
       }),
     }),

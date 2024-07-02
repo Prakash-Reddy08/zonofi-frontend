@@ -811,6 +811,13 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+
   const downloadProductList = () => {
     downloadListAPI({
       workspaceId: workspaceId,
@@ -835,6 +842,31 @@ export const ProductsScreen: React.FC = () => {
     setPopup(false);
   };
 
+  const onDownloadClick = () => {
+    downloadListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+      },
+    });
+  };
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -1096,6 +1128,23 @@ export const ProductsScreen: React.FC = () => {
     };
   }, [downloadListAPIResponse]);
 
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onDownloadClick()}
+        style={{
+          fontFamily: 'Helvetica Neue',
+          fontSize: '14px',
+          fontWeight: '500',
+          color: '#33A7E8',
+          cursor: 'pointer',
+        }}
+      >
+        Download Products
+      </span>
+    );
+  };
+
   return (
     <>
       <LinearGradientCard
@@ -1192,7 +1241,14 @@ export const ProductsScreen: React.FC = () => {
                   : []
               }
             />
-            <AppliedSmartFilterView />
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left:
+                  productsResponse?.data?.products?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
+            />
           </View>
         )}
 
