@@ -4,12 +4,15 @@ import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   dispatch,
+  getReOrderCustomerId,
   getReOrderProductsList,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   showToast,
   updateReOrderProductList,
   useAppSelector,
+  useGetLoggedInUserType,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { OrderedProductsInfoCard } from './ordered-product-card-info';
@@ -27,8 +30,10 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
   const productList = useAppSelector(getReOrderProductsList);
+  const reOrderCustomerId = useAppSelector(getReOrderCustomerId);
   const productsCount = productList?.filter((i) => i?.selected)?.length;
-
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const isSalesOrPrincipal = useGetLoggedInUserType() !== 'distributor';
   const navigation = useNavigation();
 
   const searchedKey = useAppSelector(getSearchKey);
@@ -49,11 +54,15 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       addToCartAPI({
         body: {
           source: 'manual',
-          customerId: principalWorkspaceDetails?.inviteId,
-          sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+          customerId: reOrderCustomerId || principalWorkspaceDetails?.inviteId,
+          sellerWorkspaceId: isSalesOrPrincipal
+            ? workspaceId
+            : principalWorkspaceDetails?.principalWorkspaceId,
           lines: lines,
         },
-        sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+        sellerWorkspaceId: isSalesOrPrincipal
+          ? workspaceId
+          : principalWorkspaceDetails?.principalWorkspaceId,
       });
     }
   };

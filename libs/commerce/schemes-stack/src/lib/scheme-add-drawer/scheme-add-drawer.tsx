@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
   CustomerData,
+  DivisionDaum,
   ErrorVariants,
   Location,
   Product,
@@ -15,6 +16,8 @@ import {
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
+  useLazyGetAllLocationsQuery,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SchemeAddDrawerDetails } from './views/details';
@@ -69,6 +72,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
   const [fetchProductDetailsAPI] = useGetProductsListMutation();
+  const [fetchCfas] = useLazyGetAllLocationsQuery();
+  const [fetchCustomers] = useLazyGetCustomerListQuery();
 
   const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
   const [activeView, setActiveView] = useState<ActiveView>('details');
@@ -110,7 +115,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const onSubmit = () => {
     let cfaDivisionCodes: any[] = [];
     schemeDetails?.cfas?.forEach((cfa) => {
-      const temp = cfa?.divisionData?.map((division) => {
+      const temp = cfa?.divisionData?.map((division: DivisionDaum) => {
         return {
           cfaCode: cfa?.fulfillmentLocationCode,
           divisionCode: division?.code,
@@ -293,6 +298,41 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
               return res.products?.[0];
             });
 
+          const cfas: Location[] = [];
+          const customers: CustomerData[] = [];
+
+          if (schemeDetailsResponseData?.cfaResponse?.length !== 0) {
+            schemeDetailsResponseData?.cfaResponse?.map(async (cfa) => {
+              let cfaInfo = await fetchCfas({
+                workspaceId: workspaceId,
+                pageNo: 1,
+                pageSize: 10,
+                searchKey: cfa?.cfaCode,
+              })
+                ?.unwrap()
+                ?.then((res) => {
+                  return res?.cfas?.[0];
+                });
+              cfas.push(cfaInfo);
+            });
+          }
+
+          if (schemeDetailsResponseData?.customerCodes?.length !== 0) {
+            schemeDetailsResponseData?.customerCodes?.map(async (customer) => {
+              let customerInfo = await fetchCustomers({
+                workspaceId: workspaceId,
+                pageNo: 1,
+                pageSize: 10,
+                searchKey: customer,
+              })
+                ?.unwrap()
+                ?.then((res) => {
+                  return res?.customers?.[0];
+                });
+              customerInfo && customers.push(customerInfo);
+            });
+          }
+
           setViewBlocks(['details', 'code', 'type', 'dates']);
           setSchemeDetails({
             id: schemeDetailsResponseData?.id,
@@ -303,7 +343,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 ? 'freeProduct'
                 : 'discount',
             product: selectedProduct || null,
-            cfas: [],
+            cfas: cfas,
             startDate: schemeDetailsResponseData?.startsAt,
             endDate: schemeDetailsResponseData?.endsAt,
             slabs: schemeDetailsResponseData?.slabs?.map((slab) => {
@@ -329,7 +369,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
               });
               return res;
             }),
-            customers: [],
+            customers: customers,
             stateCodes: [],
           });
         })();

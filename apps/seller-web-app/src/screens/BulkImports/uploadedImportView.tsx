@@ -523,8 +523,14 @@ export const UploadedBulkFileView: React.FC = () => {
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
-        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate,
-        expiryDate: item?.productVariants?.[0]?.expiryDate,
+        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate
+          ? moment(item?.productVariants?.[0]?.manufacturingDate).format(
+              'DD-MM-YYYY'
+            )
+          : '',
+        expiryDate: item?.productVariants?.[0]?.expiryDate
+          ? moment(item?.productVariants?.[0]?.expiryDate).format('DD-MM-YYYY')
+          : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
         buyerPrice: item?.productVariants?.[0]?.price / 100,
