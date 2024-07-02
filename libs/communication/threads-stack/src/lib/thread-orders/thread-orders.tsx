@@ -10,11 +10,13 @@ import {
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
+import { TailSpin } from 'react-loader-spinner';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import { OrderCard } from '@zonofi/communication-chats-stack';
 import _ from 'lodash';
+import './styles.scss';
 
 interface ThreadOrdersProps {
   customerData: CustomerData;
@@ -30,7 +32,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { theme } = React.useContext(ThemeContext);
-  const [ordersData, setOrdersData] = React.useState<OrderMessage[]>([]);
+  const [ordersData, setOrdersData] = React.useState<any>();
   useEffect(() => {
     const params: ListOrderRequest = {
       params: {
@@ -55,7 +57,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
         endDate: moment(new Date(moment().format())).format().toString(),
         searchKeyword: '',
         filterModel: {
-          customerIds: [customerData.inviteId ?? ''],
+          customerIds: [channel.customerId ?? ''],
         },
         includeProductInfo: true,
         includeCFA: true,
@@ -66,6 +68,16 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
 
     fetch(params);
   }, []);
+
+  const formatTime = (inputDateString: string) => {
+    const inputDate = new Date(inputDateString);
+    const formattedTime = inputDate.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+    return formattedTime;
+  };
 
   useEffect(() => {
     if (response?.data?.order) {
@@ -128,7 +140,31 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
           isModified: false,
         })
       );
-      setOrdersData(filteredList);
+      const data = filteredList
+        ?.sort(
+          (a, b) =>
+            new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime() ||
+            parseInt(b.orderDate.slice(-3)) - parseInt(a.orderDate.slice(-3))
+        )
+        .map((c) => ({
+          ...c,
+          date: moment(new Date(c?.orderDate))
+            .format('Do MMM, YYYY')
+            ?.toUpperCase(),
+          time: formatTime(c?.orderDate),
+        }));
+
+      const groupedOrderData = data.reduce((acc: any, current) => {
+        const date = current.date;
+        if (!acc[date]) {
+          acc[date] = [];
+        }
+        acc[date].push(current);
+        return acc;
+      }, {});
+
+      console.log('groupedOrderData', groupedOrderData);
+      setOrdersData(groupedOrderData);
     }
   }, [response]);
 
@@ -155,14 +191,48 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
         </div>
       </div>
 
-      <div className="thread-orders-item-container">
-        {ordersData?.map((data) => (
-          <OrderCard
-            data={data as OrderMessage}
-            isOwn={false}
-            isReply={false}
-          />
-        ))}
+      <div className="thread-orders-items-list-container">
+        {response?.isLoading ? (
+          <div
+            style={{
+              ...globalStyles.flexRowAlCenterJcCenter,
+              height: '85vh',
+              width: '100%',
+              ...globalStyles.displayFlex,
+            }}
+          >
+            <TailSpin
+              height={40}
+              width={40}
+              color={'#6ABE4D'}
+              strokeWidth={2.6}
+              // ariaLabel="loading"
+            />
+          </div>
+        ) : (
+          !_.isUndefined(ordersData) &&
+          Object.keys(ordersData)?.map((x) => (
+            <div
+              style={{ ...globalStyles.flexRow, ...globalStyles.flexColumn }}
+            >
+              <p
+                style={theme.fontConfig.semiBold}
+                className="comms-font-size-semiBold thread-order-time-stamp-text"
+              >
+                {x ?? ''}
+              </p>
+              {ordersData?.[x]?.map((y: OrderMessage) => (
+                <div style={{ ...globalStyles.mB15 }}>
+                  <OrderCard
+                    data={y as OrderMessage}
+                    isOwn={false}
+                    isReply={false}
+                  />
+                </div>
+              ))}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
