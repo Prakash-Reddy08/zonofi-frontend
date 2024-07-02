@@ -202,6 +202,28 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             aria-expanded={open ? 'true' : undefined}
             aria-haspopup="true"
             onClick={handleToggle}
+            sx={
+              open
+                ? {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+                : {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+            }
           >
             <MoreVertIcon />
           </Button>
@@ -235,7 +257,19 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           handleClose(e);
                           setAsssignTeamMembersDrawerOpen(true);
                         }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                        }}
                       >
+                        <img
+                          src={SHARED_SVGS.AssignTeamMemberIcon}
+                          width={27}
+                          height={27}
+                          style={{ marginRight: 6 }}
+                        />{' '}
                         Assign Team Members
                       </MenuItem>
                       <MenuItem
@@ -243,11 +277,18 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           handleClose(e);
                           setOpenModal(true);
                         }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                        }}
                       >
                         <img
                           src={SHARED_SVGS.WhatsAppIcon}
                           width={27}
                           height={27}
+                          style={{ marginRight: 6 }}
                         />{' '}
                         Invite Customers
                       </MenuItem>

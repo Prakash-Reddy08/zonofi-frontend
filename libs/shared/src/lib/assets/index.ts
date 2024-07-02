@@ -125,6 +125,8 @@ import DiscountIcon from './svgs/discountIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
+import AssignTeamMember from './svgs/assign-team-member.svg';
+import InfoIcon from './svgs/info-icon.svg';
 
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -298,5 +300,7 @@ export const SHARED_SVGS = {
   DiscountIcon,
   PlusIcon,
   FilterNew,
-  NoSearchResults
+  NoSearchResults,
+  AssignTeamMemberIcon: AssignTeamMember,
+  InfoIcon,
 };
