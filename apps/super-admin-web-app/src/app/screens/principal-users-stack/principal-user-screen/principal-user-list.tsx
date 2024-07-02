@@ -89,18 +89,17 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
     const isWorkspaceAuthExist =
       workspaceAuthRes?.data?.responseStatus === 'SUCCESS' &&
       !_.isNull(workspaceAuthRes?.data?.workspacesDetails);
-
     return (
       <div style={{ height: 'auto' }}>
         {workspaceAuthRes?.isLoading ? (
           <LoadingSpinner size={'small'} color={colors.white.color} />
-        ) : isWorkspaceAuthExist ? (
+        ) : isWorkspaceAuthExist && !_.isEmpty(workspaceAuthRes?.data?.workspacesDetails) ? (
           <ClientModal
             clientId={
-              workspaceAuthRes?.data?.workspacesDetails?.clientId ?? '-'
+              workspaceAuthRes?.data?.workspacesDetails?.[0]?.clientId ?? '-'
             }
             clientSecret={
-              workspaceAuthRes?.data?.workspacesDetails?.clientSecret ?? '-'
+              workspaceAuthRes?.data?.workspacesDetails?.[0]?.clientSecret ?? '-'
             }
           />
         ) : (

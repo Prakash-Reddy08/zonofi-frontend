@@ -413,7 +413,7 @@ interface workspacesDetails {
 }
 
 export interface WorkspaceAutResponse {
-  workspacesDetails: workspacesDetails;
+  workspacesDetails: workspacesDetails[];
   statusCode: number;
   responseStatus: string;
 }
