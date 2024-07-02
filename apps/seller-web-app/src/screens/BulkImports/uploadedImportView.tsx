@@ -162,13 +162,17 @@ export const UploadedBulkFileView: React.FC = () => {
               `"${i?.divisionCFACodes
                 ?.map((i) => i?.divisionCode)
                 ?.join(',')}"` ?? '',
-            manufacturingDate: i?.manufacturingDate ?? '',
-            expiryDate: i?.expiryDate ?? '',
+            manufacturingDate: i?.manufacturingDate
+              ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
+              : '',
+            expiryDate: i?.expiryDate
+              ? moment(i?.expiryDate).format('DD-MM-YYYY')
+              : '',
             expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
             expiryPeriod: i?.bestAfter ?? '',
-            buyerPrice: i?.listPrice ?? '',
-            sellerPrice: i?.PTR ?? '',
-            mrp: i?.MRP ?? '',
+            buyerPrice: i?.listPrice / 100 ?? '',
+            sellerPrice: i?.PTR / 100 ?? '',
+            mrp: i?.MRP / 100 ?? '',
             taxCategory: i?.taxCategoryCode ?? '',
             minOrderQuantity: i?.minOrderQty ?? '',
             maxOrderQuantity: i?.maxOrderQty ?? '',
