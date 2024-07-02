@@ -167,7 +167,9 @@ export const ZonoDistributorHomeScreen: React.FC<
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,
-      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
+      !isEmpty(channelMemberInviteUrl?.channelId)
+        ? channelMemberInviteUrl?.channelId
+        : '',
       selectedPrincipal?.inviteId,
       workspaceId,
       sellerWorkspaceId,
@@ -184,7 +186,10 @@ export const ZonoDistributorHomeScreen: React.FC<
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
       />
       <StatusBar translucent backgroundColor={'transparent'} />

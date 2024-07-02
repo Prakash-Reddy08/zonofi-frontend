@@ -87,7 +87,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showFilterModal = () => filterRef?.current?.present();
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
-    const showReorderHistory = () => reorderRef?.current?.present();
+    const showReorderModal = () => reorderRef?.current?.present();
     const showAddProductModal = () =>
       addProductToOrderModalRef?.current?.present();
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
@@ -99,7 +99,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showFilterModal,
       showSearchModal,
       showStatusHistory,
-      showReorderHistory,
+      showReorderModal,
       showAddProductModal,
       showDiscountModal,
       showOrderLineDetailModal,
