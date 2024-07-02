@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   AllInclusiveTable,
-  MessageType,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  MessageType,
   useAppSelector,
   dispatch,
   getChatActionDrawer,

@@ -13,15 +13,12 @@ import {
   TextInput,
   ActivityIndicator,
   StyleSheet,
-  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   CustomSvg,
-  ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
-  OrderStatusEnum,
   Strings,
   ThemeContext,
   TogglePopUp,
@@ -32,6 +29,7 @@ import {
   dispatch,
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
+  ErrorVariants,
   getSelectedCustomerDetails,
   showToast,
   useAppSelector,

@@ -18,11 +18,13 @@ import { Strings } from '../constants';
 interface OrdersSearchViewProps {
   onClose: () => void;
   onCheckInModalPress: () => void;
+  navigationScreen?: string;
 }
 
 export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   onClose,
   onCheckInModalPress,
+  navigationScreen,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
   const { workspaceId, inviteId } = useAppSelector(getUserData);
@@ -97,6 +99,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
               onOpenCheckInModal={onOpenCheckInModal}
               onPressHandle={onClose}
               containerStyle={[globalStyles.pV12]}
+              navigationScreen={navigationScreen}
             />
           </View>
         )}

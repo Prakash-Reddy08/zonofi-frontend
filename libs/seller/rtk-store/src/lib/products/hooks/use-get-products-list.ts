@@ -16,6 +16,7 @@ import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getUserData } from '../../auth';
 import { getSelectedChipCategory } from '../slice';
 import { useGetLoggedInUserType } from '../../helpers';
+import { getWorkspaceId } from '../../workspace';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -34,6 +35,7 @@ export const useGetProductsList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   // const isSalesRoleEnabled =
   //   useAppSelector(getUserData).inviteUserType === 'Sales';
@@ -58,7 +60,9 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      workspaceId: isSalesOrPricipal
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,

@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
-  CfaDivisionCode,
+  CustomerData,
   ErrorVariants,
   Location,
   Product,
@@ -23,7 +23,6 @@ import './scheme-add-drawer.scss';
 import { SchemeAddDrawerProducts } from './views/products';
 import { SchemeAddDrawerConfigs } from './views/configs';
 import { ActiveView, SchemeDetails, Slab } from './model';
-import dayjs from 'dayjs';
 
 const initialSchemeState: SchemeDetails = {
   name: '',
@@ -41,7 +40,7 @@ const initialSchemeState: SchemeDetails = {
       discount: '',
     },
   ],
-  customerCodes: [],
+  customers: [],
   stateCodes: [],
 };
 
@@ -97,7 +96,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const onChange = (
-    val: string | Product | Location[] | Slab[] | null,
+    val: string | Product | Location[] | Slab[] | CustomerData[] | null,
     key: string
   ) => {
     setSchemeDetails({
@@ -118,18 +117,18 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       cfaDivisionCodes?.push(...temp);
     });
 
-    console.log('cfaDivisionCodes: ', cfaDivisionCodes);
-
     if (schemeDetails?.type === 'freeProduct') {
       createSchemeFreeProduct({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate?.toString(),
-        endsAt: schemeDetails?.endDate?.toString(),
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customerCodes,
+        customerCodes: schemeDetails?.customers?.map(
+          (customer) => customer?.id
+        ),
         stateCodes: schemeDetails?.stateCodes,
         slabs: schemeDetails?.slabs?.map((slab) => {
           return {
@@ -147,11 +146,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         workspaceId: workspaceId,
         name: schemeDetails?.name,
         enabled: true,
-        startsAt: schemeDetails?.startDate?.toString(),
-        endsAt: schemeDetails?.endDate?.toString(),
+        startsAt: schemeDetails?.startDate,
+        endsAt: schemeDetails?.endDate,
         promotionCode: schemeDetails?.code,
         cfaDivisionCodes: cfaDivisionCodes,
-        customerCodes: schemeDetails?.customerCodes,
+        customerCodes: schemeDetails?.customers?.map(
+          (customer) => customer?.id
+        ),
         stateCodes: schemeDetails?.stateCodes,
         skus: [schemeDetails?.product?.productVariants?.[0]?.sku || ''],
         slabs: schemeDetails?.slabs?.map((slab) => {
@@ -266,7 +267,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   }, [createSchemeDiscountResponse]);
 
   useEffect(() => {
-    if (schemeDetailsResponse?.id) {
+    if (isOpenDrawer?.type === 'edit' && schemeDetailsResponse?.id) {
       let selectedProduct;
       let variantId;
       if (
@@ -307,8 +308,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 : 'discount',
             product: selectedProduct || null,
             cfas: [],
-            startDate: dayjs(schemeDetailsResponse?.startsAt),
-            endDate: dayjs(schemeDetailsResponse?.endsAt),
+            startDate: schemeDetailsResponse?.startsAt,
+            endDate: schemeDetailsResponse?.endsAt,
             slabs: schemeDetailsResponse?.slabs?.map((slab) => {
               const res = {
                 minOrderQty: '',
@@ -331,14 +332,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
                 }
               });
               return res;
-              // return {
-              //   minOrderQty: ,
-              //   maxOrderQty: schemeDetailsResponse?.name,
-              //   freeQty: schemeDetailsResponse?.name,
-              //   discount: schemeDetailsResponse?.name,
-              // };
             }),
-            customerCodes: [],
+            customers: [],
             stateCodes: [],
           });
         })();

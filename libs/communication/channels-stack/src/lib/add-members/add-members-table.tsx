@@ -164,6 +164,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
       userId: userId,
       customerIds: [],
       members: [],
+      showToast: false,
       inviteId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     };

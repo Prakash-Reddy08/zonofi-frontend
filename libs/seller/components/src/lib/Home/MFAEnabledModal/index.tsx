@@ -1,12 +1,5 @@
 import React, { useContext, useEffect } from 'react';
-import {
-  Button,
-  ErrorVariants,
-  Modal,
-  Strings,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, Modal, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'react-native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
@@ -20,6 +13,7 @@ import {
   showToast,
   useAppSelector,
   useCreateConfigSettingsMutation,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 
 export interface MFAEnabledModalProps {

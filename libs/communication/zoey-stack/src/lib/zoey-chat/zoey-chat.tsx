@@ -12,9 +12,9 @@ export const ZoeyChat: React.FC = () => {
     <div className="zoey-chat">
       <ZoeyHeader />
       <ZoeyConversation />
-      {zoeyActiveScreen === 'chat' || zoeyActiveScreen === 'welcome' ? (
+      {/* {zoeyActiveScreen === 'chat' || zoeyActiveScreen === 'welcome' ? (
         <ZoeyFooter />
-      ) : null}
+      ) : null} */}
     </div>
   );
 };

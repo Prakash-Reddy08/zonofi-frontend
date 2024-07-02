@@ -7,13 +7,13 @@ import {
   getWorkspace,
   getSearchKey,
   showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   TableSkeleton,
   ThemeContext,
   colors,

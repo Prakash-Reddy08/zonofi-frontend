@@ -37,7 +37,6 @@ import { MoreVertIcon } from '@zonofi/seller-components';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
 export const orderTags = [
-  OrderAction.submittedbycustomer,
   OrderAction.orderToBeApproved,
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
@@ -91,7 +90,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     });
     const tagsData = orderTags.map((x) => ({
       id: x,
-      text: x === OrderAction.submittedbycustomer ? 'Draft' : x,
+      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
     }));
     setTagsList(tagsData);
   }, []);
@@ -160,112 +159,119 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
-        ...globalStyles.alignItemsCenter,
       }}
     >
       <ThreadsSidePanelSearch />
-      <CustomFilters
-        multiSelection={true}
-        options={selectedTab === 0 ? tagsList : teamsList}
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-        searchInput={{
-          isSearchIncludes: selectedTab === 1,
-          placeholderText: selectedTab === 1 ? 'Search team member' : '',
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.alignItemsCenter,
         }}
-        textWithImage={selectedTab === 1}
-        tabs={{
-          tabs,
-          selectedTab,
-          setSelectedTab,
-        }}
-      />
-      {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
-        <div className="thread-left-panel-zoey-btn-container">
-          <Button
-            className="thread-left-panel-zoey-btn comms-font-size-regular"
-            variant="contained"
-            onClick={onClick}
-            style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
-          >
-            <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            ZöAI
-          </Button>
-        </div>
-      ) : null}
+      >
+        <CustomFilters
+          multiSelection={true}
+          options={selectedTab === 0 ? tagsList : teamsList}
+          setSelectedIds={setSelectedIds}
+          selectedIds={selectedIds}
+          searchInput={{
+            isSearchIncludes: selectedTab === 1,
+            placeholderText: selectedTab === 1 ? 'Search team member' : '',
+          }}
+          textWithImage={selectedTab === 1}
+          tabs={{
+            tabs,
+            selectedTab,
+            setSelectedTab,
+          }}
+        />
+        {loggedInUserType !== 'distributor' ? (
+          <div className="thread-left-panel-zoey-btn-container">
+            <Button
+              className="thread-left-panel-zoey-btn comms-font-size-regular"
+              variant="contained"
+              onClick={onClick}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+            >
+              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI
+            </Button>
+          </div>
+        ) : null}
 
-      {loggedInUserType === 'principal' && (
-        <>
-          <Button
-            ref={anchorRef}
-            id="composition-button"
-            aria-controls={open ? 'composition-menu' : undefined}
-            aria-expanded={open ? 'true' : undefined}
-            aria-haspopup="true"
-            onClick={handleToggle}
-          >
-            <MoreVertIcon />
-          </Button>
-          <Popper
-            open={open}
-            anchorEl={anchorRef.current}
-            role={undefined}
-            placement="bottom-start"
-            transition
-            disablePortal
-            sx={{ zIndex: 9999999 }}
-          >
-            {({ TransitionProps, placement }) => (
-              <Grow
-                {...TransitionProps}
-                style={{
-                  transformOrigin:
-                    placement === 'bottom-start' ? 'left top' : 'left bottom',
-                }}
-              >
-                <Paper>
-                  <ClickAwayListener onClickAway={handleClose}>
-                    <MenuList
-                      autoFocusItem={open}
-                      id="composition-menu"
-                      aria-labelledby="composition-button"
-                      onKeyDown={handleListKeyDown}
-                    >
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          setAsssignTeamMembersDrawerOpen(true);
-                        }}
+        {loggedInUserType === 'principal' && (
+          <>
+            <Button
+              ref={anchorRef}
+              id="composition-button"
+              aria-controls={open ? 'composition-menu' : undefined}
+              aria-expanded={open ? 'true' : undefined}
+              aria-haspopup="true"
+              onClick={handleToggle}
+              style={{ minWidth: 'unset' }}
+            >
+              <MoreVertIcon />
+            </Button>
+            <Popper
+              open={open}
+              anchorEl={anchorRef.current}
+              role={undefined}
+              placement="bottom-start"
+              transition
+              disablePortal
+              sx={{ zIndex: 9999999 }}
+            >
+              {({ TransitionProps, placement }) => (
+                <Grow
+                  {...TransitionProps}
+                  style={{
+                    transformOrigin:
+                      placement === 'bottom-start' ? 'left top' : 'left bottom',
+                  }}
+                >
+                  <Paper>
+                    <ClickAwayListener onClickAway={handleClose}>
+                      <MenuList
+                        autoFocusItem={open}
+                        id="composition-menu"
+                        aria-labelledby="composition-button"
+                        onKeyDown={handleListKeyDown}
                       >
-                        Assign Team Members
-                      </MenuItem>
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          setOpenModal(true);
-                        }}
-                      >
-                        <img
-                          src={SHARED_SVGS.WhatsAppIcon}
-                          width={27}
-                          height={27}
-                        />{' '}
-                        Invite Customers
-                      </MenuItem>
-                    </MenuList>
-                  </ClickAwayListener>
-                </Paper>
-              </Grow>
-            )}
-          </Popper>
-        </>
-        // <div
-        //   className="thread-left-wapp-container"
-        //   onClick={() => setOpenModal(true)}
-        // >
-        //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-        // </div>
-      )}
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setAsssignTeamMembersDrawerOpen(true);
+                          }}
+                        >
+                          Assign Team Members
+                        </MenuItem>
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setOpenModal(true);
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.WhatsAppIcon}
+                            width={27}
+                            height={27}
+                          />{' '}
+                          Invite Customers
+                        </MenuItem>
+                      </MenuList>
+                    </ClickAwayListener>
+                  </Paper>
+                </Grow>
+              )}
+            </Popper>
+          </>
+          // <div
+          //   className="thread-left-wapp-container"
+          //   onClick={() => setOpenModal(true)}
+          // >
+          //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+          // </div>
+        )}
+      </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}

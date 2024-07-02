@@ -9,6 +9,8 @@ import {
   useAppSelector,
   useTopCustomersByOrderValueMutation,
   CustomersByOrderValueResponse,
+  useGetLoggedInUserType,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -18,11 +20,13 @@ export const TopCustomers: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerByOrderValue, customerByOrderValueResponse] =
     useTopCustomersByOrderValueMutation();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig: Record<any, ColumnConfig> = {
     customerName: {
@@ -57,14 +61,26 @@ export const TopCustomers: React.FC<{
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    customerByOrderValue({
-      sellerWorkspaceId: workspaceId,
-      startDate: startDate,
-      endDate: endDate,
-      sortDirection: SortDirection.DESCENDING,
-      pageNo: 1,
-      pageSize: 10,
-    });
+    if (loggedInUserType === 'cfa') {
+      customerByOrderValue({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.DESCENDING,
+        pageNo: 1,
+        pageSize: 10,
+        cfaId: cfaId,
+      });
+    } else {
+      customerByOrderValue({
+        sellerWorkspaceId: workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        sortDirection: SortDirection.DESCENDING,
+        pageNo: 1,
+        pageSize: 10,
+      });
+    }
   }, [startDate, endDate]);
 
   return (

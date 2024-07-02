@@ -61,8 +61,8 @@ export const AssignTeamMembersListLeft: React.FC<{
                     {tM?.name}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
                   </span>
@@ -105,8 +105,8 @@ export const AssignTeamMembersListLeft: React.FC<{
                     {tM?.name}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
                   </span>
@@ -149,8 +149,8 @@ export const AssignTeamMembersListLeft: React.FC<{
                     {sM?.name}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {sM?.teamCustomers?.length || 0} Customers
                   </span>

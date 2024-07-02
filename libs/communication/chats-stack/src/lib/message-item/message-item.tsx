@@ -2,12 +2,12 @@ import {
   MessageEnvelope,
   getCurrentChannel,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
 import { setMessageSeen } from '@zonofi/communication-components';
-import { MessageType } from '@zonofi/shared';
 import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from './message-content';

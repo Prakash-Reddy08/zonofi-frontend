@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   colors,
-  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   InputKeyboardType,
@@ -16,12 +15,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useDispatch } from 'react-redux';
 import {
   getWorkspaceId,
   showToast,
+  ErrorVariants,
+  useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   useSendTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
