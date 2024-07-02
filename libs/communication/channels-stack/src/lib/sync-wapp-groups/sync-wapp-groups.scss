@@ -34,13 +34,18 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding-left: 56px;
+  padding-right: 56px;
+  justify-self: flex-start;
   align-items: center;
   background-color: #fff;
   border: 1px solid #dfe0e0;
   border-radius: 6px;
   flex: 1;
+  width: 561px;
   overflow: hidden;
   gap: 20px;
+  align-self: center;
 }
 
 .sync-wapp-groups-main-header {
@@ -195,8 +200,23 @@ background: #E0F2FF 0% 0% no-repeat padding-box;}
   flex-direction: column;
   justify-content: center;
   gap: 12px;
+  align-self: flex-start;
+  padding-left: 10px;
+  margin: 0px;
 }
 
-.sync-wapp-groups-steps-icon {
-  width: 350px;
+.sync-wapp-groups-steps-icon-1 {
+  height: 161px;
+  width: 252px;
+}
+
+.sync-wapp-groups-sub-header {
+   font-size: 17px; 
+   align-Self: flex-start; 
+   margin: -5px;
+   margin-bottom: -10px;
+   font-size: 14px!important;
+}
+.sync-wapp-groups-list-item-1 {
+  font-size: 14px!important;
 }
