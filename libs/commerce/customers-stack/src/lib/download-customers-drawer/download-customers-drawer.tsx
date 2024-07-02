@@ -3,15 +3,14 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { HistoryTab } from './tabs/history-tab';
 
-interface DownloadProductsDrawerProps {
+interface DownloadCustomersDrawerProps {
   isOpen: boolean;
   onClose: () => any;
 }
 
-export const DownloadCustomersDrawer: React.FC<DownloadProductsDrawerProps> = ({
-  isOpen,
-  onClose,
-}) => {
+export const DownloadCustomersDrawer: React.FC<
+  DownloadCustomersDrawerProps
+> = ({ isOpen, onClose }) => {
   const { theme } = useContext(ThemeContext);
 
   const [isHovered, setIsHovered] = useState(false);
@@ -72,7 +71,6 @@ export const DownloadCustomersDrawer: React.FC<DownloadProductsDrawerProps> = ({
           />
         )}
       </div>
-      {/* <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} /> */}
       <HistoryTab />
     </Drawer>
   );

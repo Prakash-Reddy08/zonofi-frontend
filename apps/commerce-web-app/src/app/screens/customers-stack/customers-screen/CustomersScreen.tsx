@@ -16,6 +16,7 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -202,7 +203,7 @@ const Customers: React.FC = () => {
         toast: true,
         toastType: ToastType.SUCCESS,
         msg: downloadListAPIResponse?.data?.message,
-        title: 'Product download has been initiated!',
+        title: 'Customer download has been initiated!',
       });
       setTimeout(() => {
         setToastMsg({
@@ -522,7 +523,7 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadLedgers();
   };
 
-  const downloadProductList = () => {
+  const downloadCustomerList = () => {
     downloadListAPI({
       workspaceId: workspaceId,
       body: {
@@ -662,7 +663,7 @@ const Customers: React.FC = () => {
                 <Hoverable>
                   {({ hovered }) => (
                     <Pressable
-                      onPress={downloadProductList}
+                      onPress={downloadCustomerList}
                       style={{
                         backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                         borderColor: hovered ? '#78c4ef' : 'transparent',
@@ -735,6 +736,20 @@ const Customers: React.FC = () => {
     'customer_write',
   ]);
 
+  let customHeaderRightOptions: HeaderFeatures[] = [
+    'search',
+    'filter',
+    'download',
+    'other',
+    'break',
+    'pagination',
+  ];
+
+  customHeaderRightOptions =
+    loggedInUser === 'principal'
+      ? customHeaderRightOptions
+      : customHeaderRightOptions?.filter((item) => item !== 'download');
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -769,14 +784,7 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={[
-              'search',
-              'filter',
-              'download',
-              'other',
-              'break',
-              'pagination',
-            ]}
+            right={customHeaderRightOptions}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
