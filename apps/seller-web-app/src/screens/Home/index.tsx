@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState, useRef } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
 import {
   dispatch,
@@ -14,7 +14,7 @@ import {
   AppName,
   DevicePlatform,
 } from '@zonofi/seller-rtk-store';
-import { Environment } from '@zonofi/shared';
+import { Environment, Sounds } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/common';
 
@@ -47,10 +47,18 @@ export const HomeLayout = () => {
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const audioRef = useRef(null);
 
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
-  const { getClientToken, addMessageListener } = usePushNotificationService();
+
+  const playSound = () => {
+    if (audioRef.current) {
+      audioRef.current.play();
+    }
+  };
+  const { getClientToken, addMessageListener } =
+    usePushNotificationService(playSound);
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
@@ -128,6 +136,7 @@ export const HomeLayout = () => {
         onDeny={() => setShowRequestPopUp(false)}
         onAllow={onAllow}
       />
+      <audio ref={audioRef} src={Sounds.notificationSound} preload="auto" />
     </Suspense>
   );
 };

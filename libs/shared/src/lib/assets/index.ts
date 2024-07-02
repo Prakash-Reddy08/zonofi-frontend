@@ -126,7 +126,6 @@ import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 
-
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -151,9 +150,13 @@ import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
 import DefaultSize from './pngs/default-size.png';
 
+import { Sounds as notificationSounds } from './notifications.js';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
+
+export const Sounds = notificationSounds;
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -298,5 +301,5 @@ export const SHARED_SVGS = {
   DiscountIcon,
   PlusIcon,
   FilterNew,
-  NoSearchResults
+  NoSearchResults,
 };

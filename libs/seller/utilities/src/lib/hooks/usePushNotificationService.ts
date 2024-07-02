@@ -51,7 +51,7 @@ interface CustomData {
   orderType: string;
 }
 
-export const usePushNotificationService = () => {
+export const usePushNotificationService = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const getClientToken = async (messaging: Messaging) => {
@@ -84,9 +84,10 @@ export const usePushNotificationService = () => {
 
   const addMessageListener = (messaging: Messaging) => {
     if (messaging) {
+      
       onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
         console.log(payload);
-
+        props?.playSound()
         payload?.notification?.body &&
           payload?.notification?.title &&
           triggerToast({

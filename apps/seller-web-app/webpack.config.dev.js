@@ -60,6 +60,16 @@ module.exports = composePlugins(
         },
       },
       {
+        test: /\.mp3$/,
+        use: {
+          loader: 'file-loader',
+          options: {
+            name: '[name].[ext]',
+            outputPath: 'sounds/',
+          },
+        },
+      },
+      {
         test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
@@ -79,6 +89,7 @@ module.exports = composePlugins(
             !/\/react-native-easy-icon\//.test(content)
           );
         },
+        
         // include: function (content) {
         //   return (
         //     // !/\/react-native-easy-icon\//.test(content)
