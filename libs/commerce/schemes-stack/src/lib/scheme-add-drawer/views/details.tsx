@@ -234,13 +234,13 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                     label={'Start Date'}
                     value={
                       schemeDetails?.startDate
-                        ? moment(schemeDetails?.startDate)
+                        ? moment(schemeDetails?.startDate).utc()
                         : null
                     }
                     format="DD/MM/YYYY"
                     onChange={(e: Moment | null) => {
                       if (e) {
-                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        let val = e.format('YYYY-MM-DD');
                         onChange(val, 'startDate');
                       }
                     }}
@@ -271,13 +271,13 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                     label={'End Date'}
                     value={
                       schemeDetails?.endDate
-                        ? moment(schemeDetails?.endDate)
+                        ? moment(schemeDetails?.endDate).utc()
                         : null
                     }
                     format="DD/MM/YYYY"
                     onChange={(e: any) => {
                       if (e) {
-                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        let val = e.format('YYYY-MM-DD');
                         onChange(val, 'endDate');
                       }
                     }}
