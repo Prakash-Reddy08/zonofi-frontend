@@ -1,106 +1,7 @@
-import { InputKeyboardType } from './enum';
-import { StyleProp, TextStyle } from 'react-native';
-
-export interface ValidationResult {
-  error?: string;
-  success: boolean;
-}
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
-
-export interface SharedContext {
-  route: string;
-  orderId: number;
-}
-
-export interface PaymentErrorBottomSheetModalRef {
-  showBottomSheetModal: () => void;
-}
-
 export interface FormValue {
   value?: any;
   key: string;
   isValid?: boolean;
-}
-
-export type ValidationRule = (value: string) => ValidationResult;
-
-export interface Inputs {
-  title?: string;
-  validationRules?: ValidationRule[];
-  initialValue?: string;
-  mask?: string;
-  maskType?: string;
-  label: string;
-  mode?: string;
-  key?: string;
-  placeholder?: string;
-  errorStrings?: string[];
-  inputKeyBoardType?: InputKeyboardType;
-  prefixText?: string;
-  outlineColor?: string;
-  maxLength?: number;
-  disabled?: boolean;
-  autoCapitalized?: boolean;
-  pasteDisabled?: boolean;
-  backgroundColor?: string;
-  cursorHidden?: boolean;
-}
-
-export interface ShimmerTextRefObject {
-  show: () => void;
-  hide: () => void;
-}
-
-export interface ShimmerRefObject {
-  show: () => void;
-  hide: () => void;
-}
-export interface CalendarCarouselObject {
-  date: string;
-  day: string;
-}
-
-export interface CollectionListItem {
-  amount: string;
-  name: string;
-  lastPaidDate: string;
-  dueDate: string;
-}
-
-export interface RoutesListItem {
-  address: string;
-  id: string;
-}
-export interface UnpaidItemInvoice {
-  id: string;
-  amount: number;
-  invoiceNumber: string;
-  date: string;
-  days: string;
-}
-
-export interface DropDownOptions {
-  mainText: any;
-  subText?: string;
-  icon?: React.ReactNode;
-  id: string;
-  slug?: any;
-  textStyle?: StyleProp<TextStyle>;
-}
-
-export interface FileUploadOutput {
-  uri: string | null | ArrayBuffer;
-  name: string;
-  file: File;
-  lastModified: number;
-  size: number;
-  data: any;
-  type?: string;
 }
 
 export interface ChannelMetadata {
@@ -129,9 +30,4 @@ export interface ThreadListItem extends ChannelMetadata {
 export interface UnreadMessageCount {
   type: string;
   count: number;
-}
-
-export interface ChatActionNoteOption {
-  id: string;
-  label: string;
 }

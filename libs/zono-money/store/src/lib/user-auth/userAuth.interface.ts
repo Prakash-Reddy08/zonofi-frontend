@@ -1,5 +1,8 @@
-import { AppType } from '@zonofi/shared';
-import { store } from '../root/ReduxStore.store';
+export enum AppType {
+  ZONOFI = 'zonofi',
+  FIELD_COLLECTION = 'fc',
+  SELLER = 'seller',
+}
 
 export interface UserAuthResponse {
   address: string;

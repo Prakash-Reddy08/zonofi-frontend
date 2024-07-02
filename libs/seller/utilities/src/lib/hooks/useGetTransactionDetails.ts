@@ -7,10 +7,20 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
   PaymentMode as Mode,
   Customer,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '../hooks/useReduxHook';
 import { areNil } from '../assits';
-import { PaymentMode } from '../types';
+
+enum PaymentMode {
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+  none = 'none',
+  cash = 'cash',
+  cheque = 'chq',
+  CHEQUE = 'Cheque',
+}
 interface TransactionConfig {
   paymentMode: PaymentMode;
   cardNetwork?: string;

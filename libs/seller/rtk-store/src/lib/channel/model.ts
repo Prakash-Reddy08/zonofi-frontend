@@ -10,6 +10,7 @@ export interface AddChannelMemberRequest {
   sellerWorkspaceId: string;
   employeeName?: string;
   numOfMember?: number;
+  showToast: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -21,6 +22,7 @@ export interface RemoveChannelMemberRequest {
   inviteId: string | undefined;
   sellerWorkspaceId: string;
   employeeName?: string;
+  showToast: boolean;
 }
 
 export interface CreateChannelRequest {
@@ -142,7 +144,6 @@ export enum OrderAction {
   toBeInvoiced = 'To Be Invoiced',
   sendPaymentRequest = 'Send Payment Request',
   paymentReceived = 'Payment Received',
-  submittedbycustomer = 'submittedbycustomer',
 }
 
 export enum Enquiry {

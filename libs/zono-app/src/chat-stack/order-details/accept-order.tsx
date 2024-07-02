@@ -4,13 +4,14 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import { OrderDiscountLevel } from '../../types';
 
 interface AcceptOrderProps {
   netOrderValue: string;
   onAcceptOrder: () => void;
   onOpenDiscountModal: (
     line: ComOrderDataLine | undefined,
-    discountType: string
+    discountType: OrderDiscountLevel
   ) => void;
   disabled?: boolean;
 }
@@ -76,7 +77,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
         </Text> */}
         <TouchableOpacity
           onPress={() => {
-            onOpenDiscountModal(undefined, 'orderLevel');
+            onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER);
           }}
         >
           <Text

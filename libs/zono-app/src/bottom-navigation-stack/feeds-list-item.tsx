@@ -6,7 +6,7 @@ import {
   dispatch,
   getSelectedPrincipalAccount,
   store,
-  updateSelectedPrincipal
+  updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -41,6 +41,8 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
     }
     return sub;
   };
+
+  const refOrderNo = getSubTitle(item.entity);
   const onPress = () => {
     if (item.entity === 'order') {
       const orderData = item.addInfo as OrderAddInfo;
@@ -61,7 +63,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
           customerId: orderData.inviteId,
         },
       });
-      onClose();
+      // onClose();
     }
   };
   return (
@@ -118,9 +120,9 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {`${_.startCase(_.camelCase(item.userName))} | ${getSubTitle(
-            item.entity
-          )}`}
+          {`${_.startCase(_.camelCase(item.userName))} ${
+            refOrderNo ? '| ' + refOrderNo : ''
+          }`}
         </Text>
         <Text
           style={[

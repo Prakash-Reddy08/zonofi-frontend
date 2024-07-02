@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import {
   Button,
-  MessageType,
-  MultiToastType,
   Strings,
   ThemeContext,
-  actionToastContent,
   colors,
   getDocumentAsync,
   getFileSize,
@@ -14,6 +11,9 @@ import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
+  actionToastContent,
+  MultiToastType,
+  MessageType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -21,8 +21,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
-import { createUUID } from '@zonofi/seller-utilities';
-import { usePublishMessage } from '@zonofi/pubnub-common';
+import uuid from 'react-native-uuid';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
@@ -315,7 +314,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             'activity',
             JSON.stringify({
               type: 'order',
-              conversation: { id: createUUID() },
+              conversation: { id: uuid.v4() },
               channelId: currentChannel?.id,
               inviteId: currentChannel?.customerId,
               workspaceId: sellerWorkspaceId,

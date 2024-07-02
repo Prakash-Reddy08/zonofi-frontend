@@ -5,7 +5,6 @@ import {
   fontConfig,
   getFormattedDate,
   heightPercentageToDPBoundsViewPort as hvp,
-  KYCStatus,
   panNumberValidate,
   Strings,
   valueRequired,
@@ -28,6 +27,7 @@ import {
   PanImage,
   showToast,
   updatePanImage,
+  KYCStatus,
   useUpdatePanDetailsMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';

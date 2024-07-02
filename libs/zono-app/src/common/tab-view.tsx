@@ -51,8 +51,6 @@ interface TabViewProps {
     tabContainerStyle?: StyleProp<ViewStyle>;
     tabItemInternalPadding?: number;
     internalItemPaddingHorizontal?: number;
-    belowTabBarComponent?: () => React.ReactNode;
-    aboveTabBarComponent?: () => React.ReactNode;
     appliedFilterComponent?: () => React.ReactNode;
     categoryComponent?: () => React.ReactNode;
     SchemeFilterComponent?: () => React.ReactNode;
@@ -120,7 +118,7 @@ export const TabView: React.FC<TabViewProps> = ({
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store.getState());
   const [activeTab, setActiveTab] = React.useState(0);
-
+  const insets = useSafeAreaInsets();
   const activeTabHandle = (index) => {
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
@@ -155,14 +153,6 @@ export const TabView: React.FC<TabViewProps> = ({
       scrollListener.value = true;
     }
   };
-
-  const BelowTabBarComponent = React.memo(() =>
-    tabBarConfig?.belowTabBarComponent?.()
-  );
-  const AboveTabBarComponent = React.memo(() =>
-    tabBarConfig?.aboveTabBarComponent?.()
-  );
-
   const AppliedFilterComponent = React.memo(() =>
     tabBarConfig?.appliedFilterComponent?.()
   );
@@ -184,11 +174,7 @@ export const TabView: React.FC<TabViewProps> = ({
     subHeaderText: headerProps?.subHeaderText
       ? headerProps?.subHeaderText
       : selectedPrincipalAccount?.spaceName,
-    onGoBack: headerProps?.showNavigator
-      ? () => {
-          navigation?.canGoBack && navigation?.goBack();
-        }
-      : false,
+    onGoBack: headerProps?.showNavigator ? goBack : false,
     onCartClick: headerProps?.showCart ? navigateToCart : false,
     containerStyles: {
       ...globalStyles.pB2,
@@ -210,76 +196,30 @@ export const TabView: React.FC<TabViewProps> = ({
     onFilterClick: tabBarConfig?.handlePresentModalPress,
     onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
     onCalendarClick: tabBarConfig?.onCalendarClick,
-    blurryBackground: false,
   };
   return (
-    <SafeAreaView
+    <View
       style={[
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
-          marginBottom: bottomInsets,
         },
       ]}
     >
-      <AnimatedPagerView
-        initialPage={initialPagePosition}
-        onPageScroll={handler}
-        onPageScrollStateChanged={handlePageStateScrollChanged}
-        onPageSelected={(e) => {
-          tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
-          activeTabHandle(e.nativeEvent.position);
-        }}
-        style={[globalStyles.flex1]}
-        ref={pagerRef}
-      >
-        {SceneList.map((route, i) => {
-          return (
-            <SceneView screenName={currScreenName} index={i} key={route.key}>
-              {() => renderScene(route, height)}
-            </SceneView>
-          );
-        })}
-      </AnimatedPagerView>
       <View
         onLayout={(event) => {
           if (event.nativeEvent.layout.height !== height) {
-            setHeight(event.nativeEvent.layout.height);
+            // setHeight(event.nativeEvent.layout.height);
           }
         }}
         style={[
-          globalStyles.posAbsolute,
-          globalStyles.width100,
           {
-            backgroundColor: colors['lightTheme'].background,
-            top: top,
+            backgroundColor: colors['lightTheme'].white,
           },
         ]}
       >
-        <ImageBackground
-          source={PNGS.HeaderBackgroundSmall}
-          resizeMode="stretch"
-          style={{
-            height: tabBarConfig?.height + 120,
-            width: ACTUAL_WIDTH,
-            position: 'absolute',
-            top: -StatusBar.currentHeight,
-          }}
-        ></ImageBackground>
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
-        <View
-          style={[
-            {
-              backgroundColor:
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? tabBarBackgroundColor
-                  : colors['lightTheme'].transparent,
-            },
-            globalStyles.bottomBorderR12,
-            globalStyles.mT5,
-          ]}
-        >
-          <AboveTabBarComponent />
+        <View style={[globalStyles.bottomBorderR12]}>
           <TabBar
             currScreenName={currScreenName}
             ref={tabBarRef}
@@ -302,9 +242,7 @@ export const TabView: React.FC<TabViewProps> = ({
               pagerRef?.current?.setPage(index);
             }}
           />
-          <View
-            style={[activeTab === 1 && globalStyles.pV8, globalStyles.pH10]}
-          >
+          <View>
             <AppliedFilterComponent />
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (
@@ -313,11 +251,30 @@ export const TabView: React.FC<TabViewProps> = ({
                 <SchemeFilterComponent />
               )
             ) : null}
-            <BelowTabBarComponent />
           </View>
         </View>
       </View>
-    </SafeAreaView>
+      <AnimatedPagerView
+        initialPage={initialPagePosition}
+        onPageScroll={handler}
+        onPageScrollStateChanged={handlePageStateScrollChanged}
+        onPageSelected={(e) => {
+          tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
+          activeTabHandle(e.nativeEvent.position);
+        }}
+        style={[globalStyles.flex1, globalStyles.mT0, globalStyles.pT1]}
+        ref={pagerRef}
+        useNext={false}
+      >
+        {SceneList.map((route, i) => {
+          return (
+            <SceneView screenName={currScreenName} index={i} key={route.key}>
+              {() => renderScene(route, height)}
+            </SceneView>
+          );
+        })}
+      </AnimatedPagerView>
+    </View>
   );
 };
 

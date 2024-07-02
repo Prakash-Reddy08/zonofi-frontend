@@ -2,11 +2,18 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
@@ -15,8 +22,9 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import { DateRange } from '../types';
+import Icon from 'react-native-easy-icon';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
@@ -26,7 +34,7 @@ interface Props {
 export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+  const loggedInUser = useGetLoggedInUserType();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
 
@@ -53,6 +61,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
       });
     }
   }, [isRefetch]);
+  const isShowBottomRadius = isEmpty(salesLeaderBoardRes.data?.teamMember);
 
   return (
     <View>
@@ -61,6 +70,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           globalStyles.p16,
           globalStyles.gap24,
           globalStyles.topBorderR16,
+          isShowBottomRadius && globalStyles.borderRdBottom16,
           { backgroundColor: colors['lightTheme'].frenchPassBlue },
         ]}
       >
@@ -129,51 +139,79 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               ))
           )}
         </View>
-      </View>
-      {salesLeaderBoardRes.data?.teamMember && (
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH20,
-            globalStyles.pV16,
-            globalStyles.bottomBorderR16,
-            { backgroundColor: '#00445D' },
-          ]}
-        >
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-            <StarView value={salesLeaderBoardRes.data?.teamMember?.position} />
-            <Avatar
-              title={salesLeaderBoardRes.data?.teamMember?.name}
-              labelStyles={[globalStyles.ttHovesDemiBold16]}
+        {loggedInUser === 'principal' && (
+          <TouchableOpacity
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.alignSelfCenter,
+              globalStyles.flexRow,
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].tertiaryTextBlack },
+                globalStyles.textUnderline,
+              ]}
+            >
+              {Strings.VIEW_ALL}
+            </Text>
+            <Icon
+              type={'antdesign'}
+              name={'right'}
+              color={colors['lightTheme'].tertiaryTextBlack}
+              size={14}
             />
-            <View style={[globalStyles.gap4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].white },
-                ]}
-              >
-                {startCase(
-                  camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
-                )}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].white },
-                ]}
-              >
-                {getCalculatedAmount(
-                  String(
-                    Number(
-                      salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
-                    ) / 100
-                  )
-                )}
-              </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      {!isEmpty(salesLeaderBoardRes.data?.teamMember) &&
+        loggedInUser === 'sales' && (
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH20,
+              globalStyles.pV16,
+              globalStyles.bottomBorderR16,
+              { backgroundColor: '#00445D' },
+            ]}
+          >
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+              <StarView
+                value={salesLeaderBoardRes.data?.teamMember?.position}
+              />
+              <Avatar
+                title={salesLeaderBoardRes.data?.teamMember?.name}
+                labelStyles={[globalStyles.ttHovesDemiBold16]}
+              />
+              <View style={[globalStyles.gap4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].white },
+                  ]}
+                >
+                  {startCase(
+                    camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
+                  )}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].white },
+                  ]}
+                >
+                  {getCalculatedAmount(
+                    String(
+                      Number(
+                        salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
+                      ) / 100
+                    )
+                  )}
+                </Text>
+              </View>
             </View>
-          </View>
-          {/* <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+            {/* <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
@@ -189,8 +227,8 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               size={18}
             />
           </View> */}
-        </View>
-      )}
+          </View>
+        )}
     </View>
   );
 };

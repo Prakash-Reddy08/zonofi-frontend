@@ -300,7 +300,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 6,
   },
   mL8: {
-    marginLeft: 4,
+    marginLeft: 8,
   },
   mL10: {
     marginLeft: 10,
@@ -435,8 +435,10 @@ export const globalStyles = StyleSheet.create({
   mT30: { marginTop: 30 },
   mT32: { marginTop: 32 },
   mT36: { marginTop: 36 },
+  mH0: { marginHorizontal: 0 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
+  mH6: { marginHorizontal: 6 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
   mH20: { marginHorizontal: 20 },
@@ -453,6 +455,9 @@ export const globalStyles = StyleSheet.create({
   },
   padding1: {
     padding: 1,
+  },
+  padding6: {
+    padding: 6,
   },
   padding7: {
     padding: 7,
@@ -594,6 +599,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH8: {
     paddingHorizontal: 8,
+  },
+  pH9: {
+    paddingHorizontal: 9,
   },
   pH13: {
     paddingHorizontal: 13,
@@ -821,6 +829,9 @@ export const globalStyles = StyleSheet.create({
   gap16: {
     gap: 16,
   },
+  gap20: {
+    gap: 20,
+  },
   gap24: {
     gap: 24,
   },
@@ -834,8 +845,14 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderBWith1: {
+    borderBottomWidth: 1,
+  },
   borderWidth1: {
     borderWidth: 1,
+  },
+  borderWidth1plus: {
+    borderWidth: 1.5,
   },
   borderWidth2: {
     borderWidth: 2,
@@ -950,6 +967,14 @@ export const globalStyles = StyleSheet.create({
   topBorderR24: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+  },
+  borderLeftRd16: {
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
+  },
+  borderRightRd16: {
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
   },
   borderSolid: {
     borderStyle: 'solid',
@@ -1358,8 +1383,14 @@ export const globalStyles = StyleSheet.create({
   height25: {
     height: 25,
   },
+  height20: {
+    height: 20,
+  },
   height1: {
     height: 1,
+  },
+  height35: {
+    height: 35,
   },
   height32: {
     height: 32,
@@ -1382,6 +1413,7 @@ export const globalStyles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
+  textAlignLeft: { textAlign: 'left' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
     shadowColor: '#000',

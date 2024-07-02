@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import { Avatar } from '../avatar/avatar';
+import _ from 'lodash';
 
 export interface SelectedTeamMemberAssignCustomer {
   name: string;
@@ -30,7 +31,23 @@ export const AssignTeamMembersHeader: React.FC<{
               width={60}
             />
           ) : (
-            `${teamMemberCount} Team members`
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+              }}
+            >
+              Your Team members
+              {_.isEmpty(selectedTeamMember?.name) && (
+                <span
+                  className="comms-font-size-regular"
+                  style={{ color: 'grey' }}
+                >
+                  Select a team member to view customers
+                </span>
+              )}
+            </span>
           )}
         </span>
       </div>
@@ -53,27 +70,31 @@ export const AssignTeamMembersHeader: React.FC<{
         ) : (
           <>
             <div className="sync-wapp-groups-details-title">
-              <Avatar title={selectedTeamMember?.name} />
-              <div className="sync-wapp-groups-details-title-name">
-                <span
-                  className="comms-font-size-medium"
-                  style={{
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  {selectedTeamMember?.name}
-                </span>
-                <div
-                  className="sync-wapp-groups-details-title-status comms-font-size-small"
-                  style={{
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  {selectedTeamMember?.customerCount ? (
-                    <span>{`${selectedTeamMember?.customerCount}  Customers`}</span>
-                  ) : null}
-                </div>
-              </div>
+              {!_.isEmpty(selectedTeamMember?.name) && (
+                <>
+                  <Avatar title={selectedTeamMember?.name} />
+                  <div className="sync-wapp-groups-details-title-name">
+                    <span
+                      className="comms-font-size-medium"
+                      style={{
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      {selectedTeamMember?.name}
+                    </span>
+                    <div
+                      className="sync-wapp-groups-details-title-status comms-font-size-small"
+                      style={{
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      {selectedTeamMember?.customerCount ? (
+                        <span>{`${selectedTeamMember?.customerCount}  Customers`}</span>
+                      ) : null}
+                    </div>
+                  </div>{' '}
+                </>
+              )}
             </div>
             <div></div>
           </>

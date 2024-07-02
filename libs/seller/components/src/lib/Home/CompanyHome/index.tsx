@@ -2,37 +2,20 @@ import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ConsolidatedDataStrip } from './consolidated-data-strip';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
-
-import {
-  getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
-  getWorkspace,
-  useAppSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import './CompanyHome.scss';
+import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
 import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
 import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
 import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
 import moment from 'moment';
 import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
 import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
-import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
+import './CompanyHome.scss';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
-
-  const workspaceData = useAppSelector(getWorkspace);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
 
   const [view, setView] = useState<'dashboard' | 'daybook'>('dashboard');
   const [dateRange, setDateRange] = useState({
@@ -63,11 +46,7 @@ export const CompanyHome: React.FC = () => {
         )}
         contentInsetAdjustmentBehavior="automatic"
       >
-        {loggedInUserType === 'principal' ? (
-          <RevenueMetrics />
-        ) : (
-          <ConsolidatedDataStrip />
-        )}
+        <RevenueMetrics />
 
         <div
           className="company-home-report-tabs"
@@ -105,8 +84,7 @@ export const CompanyHome: React.FC = () => {
           </div>
         )}
 
-        {view === 'dashboard' &&
-        (loggedInUserType === 'sales' || loggedInUserType === 'principal') ? (
+        {view === 'dashboard' ? (
           <>
             <div className="company-home-report">
               <div className="company-home-report-header">
@@ -158,46 +136,6 @@ export const CompanyHome: React.FC = () => {
             </div>
           </>
         ) : null}
-        {/*
-        <View>
-          <Text
-            style={[
-              theme.fontConfig.bold,
-              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
-            ]}
-          >
-            Metricss
-          </Text>
-          <View style={styles.gap20}>
-            <View
-              style={[
-                // @ts-ignore
-                {
-                  display: 'flex',
-                  flexDirection: 'row',
-                  maxWidth: '110vw',
-                  justifyContent: 'flex-start',
-                  flexWrap: 'wrap',
-                },
-                styles.gap20,
-              ]}
-            >
-              <SalesReportChart minWidth={420} />
-              <OTIFChart companyName={companyName} minWidth={420} />
-              <TopSellingItems
-                headerText="Top 5 Moving Products"
-                data={mockDataProducts}
-                columnConfig={productcolumnConfig}
-              />
-              <TopSellingItems
-                headerText="Top 5 Schemes"
-                data={mockDataSchemes}
-                columnConfig={schemeColumnConfig}
-              />
-            </View>
-            {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
-        {/*</View>
-        </View> */}
       </Animated.ScrollView>
     </LinearGradient>
   );

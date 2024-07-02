@@ -5,6 +5,8 @@ import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   RecentInvoicesReportResponse,
+  getUserData,
+  useGetLoggedInUserType,
   useLazyRecentInvoiceReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
@@ -19,7 +21,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 export const RecentInvoicesReport: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fetchRecentInvoice, fetchRecentInvoiceResponse] =
     useLazyRecentInvoiceReportQuery();
 
@@ -31,7 +37,7 @@ export const RecentInvoicesReport: React.FC = () => {
     date: {
       name: 'Date',
     },
-    
+
     value: {
       name: 'Value',
     },
@@ -54,7 +60,11 @@ export const RecentInvoicesReport: React.FC = () => {
       return {
         invoiceId: (
           <button
-            onClick={() => navigate(`/admin/invoices/details?id=${item?.invoiceid}&inviteId=${item.inviteid}`)}
+            onClick={() =>
+              navigate(
+                `/admin/invoices/details?id=${item?.invoiceid}&inviteId=${item.inviteid}`
+              )
+            }
             type="button"
             className="recent-id"
           >
@@ -84,9 +94,16 @@ export const RecentInvoicesReport: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    fetchRecentInvoice({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRecentInvoice({
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRecentInvoice({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (
@@ -94,7 +111,7 @@ export const RecentInvoicesReport: React.FC = () => {
       title="Recent Invoices"
       headerBtnText="Go to Invoices Page"
       onClickTitleBtn={() => {
-        navigate('/admin/Invoices');
+        navigate('/admin/invoices');
       }}
     >
       {fetchRecentInvoiceResponse?.isLoading ? (

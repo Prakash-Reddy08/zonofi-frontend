@@ -15,6 +15,8 @@ import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getUserData } from '../../auth';
 import { getSelectedChipCategory } from '../slice';
+import { useGetLoggedInUserType } from '../../helpers';
+import { getWorkspaceId } from '../../workspace';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -33,9 +35,12 @@ export const useGetProductsList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const isSalesRoleEnabled =
-    useAppSelector(getUserData).inviteUserType === 'Sales';
+  // const isSalesRoleEnabled =
+  //   useAppSelector(getUserData).inviteUserType === 'Sales';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== 'distributor';
 
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
@@ -55,11 +60,13 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      workspaceId: isSalesOrPricipal
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesRoleEnabled
+        ...(!isSalesOrPricipal
           ? { customerId: selectedPrincipal.inviteId || '' }
           : {}),
       },
@@ -72,7 +79,7 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSalesRoleEnabled
+        ...(isSalesOrPricipal
           ? { customerId: selectedPrincipal.inviteId || '' }
           : {}),
         ...filter,
@@ -90,7 +97,7 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesRoleEnabled
+        ...(!isSalesOrPricipal
           ? { customerId: selectedPrincipal.inviteId || '' }
           : {}),
       },
@@ -104,7 +111,7 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSalesRoleEnabled
+        ...(isSalesOrPricipal
           ? { customerId: selectedPrincipal.inviteId || '' }
           : {}),
       },

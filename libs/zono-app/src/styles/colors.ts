@@ -108,7 +108,10 @@ const common = {
   boysenBerry: '#853071',
   classicRose: '#EED3E9',
   classicPurple: '#E8D6FE',
+  royalPurple: '#4600AA',
   middleGreen: '#4F9E52',
+  tropicteal: '#249F6C',
+  tropicteal87Opacity: '#249f6cde',
   champagnePink: '#F6DDD4',
   milkChocolate: '#8D532F',
   milkChocolateOpacity20: '#8D532F33',
@@ -187,6 +190,8 @@ const common = {
   teal: '#589981',
   green10: '#DEF8ED',
   red10: '#FDE0D9',
+  fieryRed: '#BD2D09',
+  fieryRed87Opacity: '#BD2D09DE',
   dandelion: '#FFD25F',
   threadTags: {
     background: [
@@ -203,7 +208,7 @@ const common = {
 
 const zonoDigitalColors = {
   primary: '#34A7E8',
-  header: '#F8F8F8',
+  header: '#FFFFFF',
   headerSecondary: common.white,
   background: '#F4F5F7',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',

@@ -81,34 +81,6 @@ export const ProductDetailsScreen: React.FC<
     second: SecondRoute,
   });
 
-  const AboveTabBarComponent = () => {
-    return (
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
-        <TouchableOpacity
-          onPress={() => {
-            navigation.canGoBack() && navigation.goBack();
-          }}
-          style={[globalStyles.mH4, globalStyles.pB4]}
-        >
-          <Icon
-            name="left"
-            type="antdesign"
-            size={25}
-            color={colors['lightTheme'].iconThree}
-          />
-        </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.poppinSemiBold18,
-            { color: colors['lightTheme'].textFive },
-          ]}
-        >
-          {Strings.PRODUCT_DETAILS}
-        </Text>
-      </View>
-    );
-  };
-
   return (
     <React.Fragment>
       <TabView
@@ -126,7 +98,7 @@ export const ProductDetailsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV10],
+          tabContainerStyle: [globalStyles.mT10],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: false,
