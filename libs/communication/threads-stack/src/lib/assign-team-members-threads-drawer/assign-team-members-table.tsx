@@ -261,12 +261,15 @@ export const AssignTeamMembersTable: React.FC<{
                 />
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked
-                  onClick={() =>
-                    selectedCustomers.length !== 1 &&
-                    setSelectedCustomers([...selectedCustomers, item])
-                  }
+                  onClick={() => {
+                    tabValue === 'assigned' &&
+                      selectedCustomers.length !== 1 &&
+                      setSelectedCustomers([...selectedCustomers, item]);
+                    tabValue === 'unassigned' &&
+                      setSelectedCustomers([...selectedCustomers, item]);
+                  }}
                   style={
-                    selectedCustomers.length === 1
+                    selectedCustomers.length === 1 && tabValue === 'assigned'
                       ? {
                           marginRight: 10,
                           cursor: 'not-allowed',
