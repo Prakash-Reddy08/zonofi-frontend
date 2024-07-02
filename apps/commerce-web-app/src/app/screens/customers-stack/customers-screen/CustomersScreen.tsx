@@ -4,6 +4,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CustomerAddDrawer,
+  DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import {
   Pressable,
@@ -15,8 +16,14 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
+import {
+  EmptyView,
+  PNGS,
+  SVGS,
+  ToastType,
+} from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -42,6 +49,9 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   isOpenDrawerProps,
+  useInitiateCustomerListDownloadMutation,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -75,6 +85,13 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+}
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 const Customers: React.FC = () => {
@@ -117,7 +134,6 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
@@ -167,6 +183,49 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+
+  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
+  const [popup, setPopup] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const [downloadListAPI, downloadListAPIResponse] =
+    useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    if (downloadListAPIResponse?.isSuccess) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: downloadListAPIResponse?.data?.message,
+        title: 'Product download has been initiated!',
+      });
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    } else if (
+      downloadListAPIResponse?.isError &&
+      downloadListAPIResponse?.error
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadListAPIResponse]);
 
   const toggleAssignedTeamMemberAction = () => {
     setAssignedTeamMembers((prev) => ({
@@ -455,6 +514,7 @@ const Customers: React.FC = () => {
   }
 
   const goToUploadOrder = () => {
+    setPopup(false);
     return navigateFunctions.navigateToUploadCustomers();
   };
 
@@ -462,11 +522,38 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadLedgers();
   };
 
+  const downloadProductList = () => {
+    downloadListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+      },
+    });
+    setPopup(false);
+  };
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
             icon={
               <View
                 style={{
@@ -523,7 +610,10 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Pressable
-                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
@@ -569,6 +659,37 @@ const Customers: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={downloadProductList}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
@@ -648,7 +769,14 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'other', 'break', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'download',
+              'other',
+              'break',
+              'pagination',
+            ]}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
@@ -689,6 +817,9 @@ const Customers: React.FC = () => {
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
+            }}
+            download={{
+              onClick: () => setIsOpenDownloads(true),
             }}
             extraJSXElements={
               isZonoDigital &&
@@ -814,6 +945,19 @@ const Customers: React.FC = () => {
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
+      />
+      <DownloadCustomersDrawer
+        isOpen={isOpenDownloads}
+        onClose={() => setIsOpenDownloads(false)}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
       <CfaSelectionModal
         open={openSelectionModal}
