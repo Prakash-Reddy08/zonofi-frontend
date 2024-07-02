@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   AssignedCustomer,
   ColumnConfig,
@@ -649,18 +649,32 @@ export const AssignTeamMembersTable: React.FC<{
     </>
   ) : (
     <span
-      className="comms-font-size-medium"
       style={{
         color: 'grey',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
+        flexDirection: 'column',
       }}
     >
       {' '}
       {/* <InfoOutlinedIcon /> */}
-      <div> Select a team member to view and assign customer </div>
+      <img
+        src={SHARED_SVGS.InfoIcon}
+        style={{ width: '24px', height: '24px' }}
+      ></img>
+      <div
+        className="comms-font-size-medium"
+        style={{
+          ...theme.fontConfig.regular,
+          textAlign: 'center',
+          marginTop: 8,
+        }}
+      >
+        {' '}
+        Select a team member to view <br /> assign customer{' '}
+      </div>
     </span>
   );
 };

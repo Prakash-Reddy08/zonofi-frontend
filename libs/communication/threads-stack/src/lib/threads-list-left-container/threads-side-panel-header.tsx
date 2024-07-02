@@ -153,6 +153,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     prevOpen.current = open;
   }, [open]);
 
+
   return (
     <div
       style={{
@@ -262,6 +263,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           '&.MuiMenuItem-root:hover': {
                             background: '#DCF0FB 0% 0% no-repeat padding-box',
                           },
+                          ...theme.fontConfig.regular,
                         }}
                       >
                         <img
@@ -282,6 +284,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           '&.MuiMenuItem-root:hover': {
                             background: '#DCF0FB 0% 0% no-repeat padding-box',
                           },
+                          ...theme.fontConfig.regular,
                         }}
                       >
                         <img
