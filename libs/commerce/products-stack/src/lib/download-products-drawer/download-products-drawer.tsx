@@ -24,61 +24,6 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
     setIsHovered(false);
   };
 
-  // const tabs: TabBarItem[] = [
-  //   {
-  //     tabOption: (focus: boolean) => (
-  //       <DrawerTab
-  //         focused={focus}
-  //         text="History"
-  //         icon={
-  //           focus ? (
-  //             <CustomSvg
-  //               svg={SVGS.TimeLine}
-  //               colors={{ fill: '#34a7e8', stroke: '#34a7e8' }}
-  //               width={26}
-  //               height={26}
-  //             />
-  //           ) : (
-  //             <CustomSvg
-  //               svg={SVGS.TimeLine}
-  //               colors={{}}
-  //               width={26}
-  //               height={26}
-  //             />
-  //           )
-  //         }
-  //       />
-  //     ),
-  //     tabView: <HistoryTab />,
-  //   },
-  //   {
-  //     tabOption: (focus: boolean) => (
-  //       <DrawerTab
-  //         focused={focus}
-  //         text="In-progress"
-  //         icon={
-  //           focus ? (
-  //             <CustomSvg
-  //               svg={SVGS.DownloadInprogress}
-  //               colors={{ fill: '#34a7e8', stroke: '#34a7e8' }}
-  //               width={28}
-  //               height={28}
-  //             />
-  //           ) : (
-  //             <CustomSvg
-  //               svg={SVGS.DownloadInprogress}
-  //               colors={{}}
-  //               width={28}
-  //               height={28}
-  //             />
-  //           )
-  //         }
-  //       />
-  //     ),
-  //     tabView: <></>,
-  //   },
-  // ];
-
   return (
     <Drawer
       open={isOpen}

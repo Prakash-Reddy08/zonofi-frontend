@@ -1069,7 +1069,11 @@ export const ProductsScreen: React.FC = () => {
                   ? ['heading']
                   : ['heading', 'newTabs']
               }
-              right={headerRight}
+              right={
+                loggedInUserType !== 'principal'
+                  ? headerRight?.filter((item) => item !== 'download')
+                  : headerRight
+              }
               heading={{ text: userType === 'distributor' ? 'Products' : '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
