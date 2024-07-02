@@ -153,45 +153,51 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     prevOpen.current = open;
   }, [open]);
 
+
   return (
     <div
       style={{
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
-        ...globalStyles.alignItemsCenter,
       }}
     >
       <ThreadsSidePanelSearch />
-      <CustomFilters
-        multiSelection={true}
-        options={selectedTab === 0 ? tagsList : teamsList}
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-        searchInput={{
-          isSearchIncludes: selectedTab === 1,
-          placeholderText: selectedTab === 1 ? 'Search team member' : '',
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.alignItemsCenter,
         }}
-        textWithImage={selectedTab === 1}
-        tabs={{
-          tabs,
-          selectedTab,
-          setSelectedTab,
-        }}
-      />
-      {loggedInUserType !== 'distributor' ? (
-        <div className="thread-left-panel-zoey-btn-container">
-          <Button
-            className="thread-left-panel-zoey-btn comms-font-size-regular"
-            variant="contained"
-            onClick={onClick}
-            style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
-          >
-            <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            ZöAI
-          </Button>
-        </div>
-      ) : null}
+      >
+        <CustomFilters
+          multiSelection={true}
+          options={selectedTab === 0 ? tagsList : teamsList}
+          setSelectedIds={setSelectedIds}
+          selectedIds={selectedIds}
+          searchInput={{
+            isSearchIncludes: selectedTab === 1,
+            placeholderText: selectedTab === 1 ? 'Search team member' : '',
+          }}
+          textWithImage={selectedTab === 1}
+          tabs={{
+            tabs,
+            selectedTab,
+            setSelectedTab,
+          }}
+        />
+        {loggedInUserType !== 'distributor' ? (
+          <div className="thread-left-panel-zoey-btn-container">
+            <Button
+              className="thread-left-panel-zoey-btn comms-font-size-regular"
+              variant="contained"
+              onClick={onClick}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+            >
+              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI
+            </Button>
+          </div>
+        ) : null}
 
       {loggedInUserType === 'principal' && (
         <>
@@ -201,7 +207,31 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             aria-controls={open ? 'composition-menu' : undefined}
             aria-expanded={open ? 'true' : undefined}
             aria-haspopup="true"
-            onClick={handleToggle}
+        onClick={handleToggle}
+                      style={{ minWidth: 'unset' }}
+
+            sx={
+              open
+                ? {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+                : {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+            }
           >
             <MoreVertIcon />
           </Button>
@@ -235,7 +265,20 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           handleClose(e);
                           setAsssignTeamMembersDrawerOpen(true);
                         }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
                       >
+                        <img
+                          src={SHARED_SVGS.AssignTeamMemberIcon}
+                          width={27}
+                          height={27}
+                          style={{ marginRight: 6 }}
+                        />{' '}
                         Assign Team Members
                       </MenuItem>
                       <MenuItem
@@ -243,11 +286,19 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                           handleClose(e);
                           setOpenModal(true);
                         }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
                       >
                         <img
                           src={SHARED_SVGS.WhatsAppIcon}
                           width={27}
                           height={27}
+                          style={{ marginRight: 6 }}
                         />{' '}
                         Invite Customers
                       </MenuItem>
@@ -264,7 +315,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         // >
         //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
         // </div>
-      )}
+        )}
+        </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}

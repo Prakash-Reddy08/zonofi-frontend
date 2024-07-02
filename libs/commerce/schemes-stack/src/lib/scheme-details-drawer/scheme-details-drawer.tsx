@@ -186,6 +186,18 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           >
             <LoadingSpinner size={'large'} />
           </View>
+        ) : response?.isError ? (
+          <span
+            style={{
+              flex: 1,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Something went wrong!
+          </span>
         ) : (
           <>
             <SchemeDrawerHeader
