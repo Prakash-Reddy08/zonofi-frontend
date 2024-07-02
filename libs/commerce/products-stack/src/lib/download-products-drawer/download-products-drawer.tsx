@@ -52,7 +52,7 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
             ...theme.fontConfig.semiBold,
           }}
         >
-          Download Products
+          Download History
         </span>
         {isHovered ? (
           <img

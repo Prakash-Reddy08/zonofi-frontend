@@ -523,7 +523,7 @@ export const customersApi = Api.injectEndpoints({
       DownloadCustomerListRequest
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/customers/catalogue/download/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -587,5 +587,5 @@ export const {
   useDeleteTeamMemberOrCustomerMutation,
   useInitiateCustomerListDownloadMutation,
   useLazyDownloadedCustomersHistoryQuery,
-  useLazyDownloadGeneratedCustomerListQuery
+  useLazyDownloadGeneratedCustomerListQuery,
 } = customersApi;

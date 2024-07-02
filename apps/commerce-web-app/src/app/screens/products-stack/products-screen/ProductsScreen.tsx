@@ -93,7 +93,7 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [downloadListAPI, downloadListAPIResponse] =
+  const [downloadCatalogListAPI, downloadCatalogListAPIResponse] =
     useInitiateProductListDownloadMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
@@ -819,7 +819,7 @@ export const ProductsScreen: React.FC = () => {
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
   const downloadProductList = () => {
-    downloadListAPI({
+    downloadCatalogListAPI({
       workspaceId: workspaceId,
       body: {
         searchKey: '',
@@ -843,7 +843,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   const onDownloadClick = () => {
-    downloadListAPI({
+    downloadCatalogListAPI({
       workspaceId: workspaceId,
       body: {
         searchKey: '',
@@ -978,12 +978,11 @@ export const ProductsScreen: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    if (downloadListAPIResponse?.isSuccess) {
-      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+    if (downloadCatalogListAPIResponse?.isSuccess) {
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: downloadListAPIResponse?.data?.message,
+        msg: downloadCatalogListAPIResponse?.data?.message,
         title: 'Product download has been initiated!',
       });
       setTimeout(() => {
@@ -995,20 +994,19 @@ export const ProductsScreen: React.FC = () => {
         });
       }, 3000);
     } else if (
-      downloadListAPIResponse?.isError &&
-      downloadListAPIResponse?.error
+      downloadCatalogListAPIResponse?.isError &&
+      downloadCatalogListAPIResponse?.error
     ) {
-      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
       dispatch(
         showToast({
           canDisplay: true,
-          message: (downloadListAPIResponse?.error as any)?.error,
+          message: (downloadCatalogListAPIResponse?.error as any)?.error,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [downloadListAPIResponse]);
+  }, [downloadCatalogListAPIResponse]);
 
   useEffect(() => {
     console.log('useEffect running');
@@ -1116,8 +1114,8 @@ export const ProductsScreen: React.FC = () => {
 
     if (
       (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
-      downloadListAPIResponse?.isSuccess &&
-      downloadListAPIResponse?.data?.message
+      downloadCatalogListAPIResponse?.isSuccess &&
+      downloadCatalogListAPIResponse?.data?.message
     ) {
       fetchData();
     }
@@ -1126,18 +1124,17 @@ export const ProductsScreen: React.FC = () => {
       console.log('aborting connection');
       ctrl.abort();
     };
-  }, [downloadListAPIResponse]);
+  }, [downloadCatalogListAPIResponse]);
 
   const filterDownloadProduct = () => {
     return (
       <span
         onClick={() => onDownloadClick()}
         style={{
-          fontFamily: 'Helvetica Neue',
-          fontSize: '14px',
-          fontWeight: '500',
+          fontSize: 12,
           color: '#33A7E8',
           cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
         }}
       >
         Download Products

@@ -197,15 +197,15 @@ const Customers: React.FC = () => {
     msg: '',
   });
 
-  const [downloadListAPI, downloadListAPIResponse] =
+  const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
 
   useEffect(() => {
-    if (downloadListAPIResponse?.isSuccess) {
+    if (downloadCustomerListAPIResponse?.isSuccess) {
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: downloadListAPIResponse?.data?.message,
+        msg: downloadCustomerListAPIResponse?.data?.message,
         title: 'Customer download has been initiated!',
       });
       setTimeout(() => {
@@ -217,19 +217,19 @@ const Customers: React.FC = () => {
         });
       }, 3000);
     } else if (
-      downloadListAPIResponse?.isError &&
-      downloadListAPIResponse?.error
+      downloadCustomerListAPIResponse?.isError &&
+      downloadCustomerListAPIResponse?.error
     ) {
       dispatch(
         showToast({
           canDisplay: true,
-          message: (downloadListAPIResponse?.error as any)?.error,
+          message: (downloadCustomerListAPIResponse?.error as any)?.error,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [downloadListAPIResponse]);
+  }, [downloadCustomerListAPIResponse]);
 
   const toggleAssignedTeamMemberAction = () => {
     setAssignedTeamMembers((prev) => ({
@@ -536,7 +536,7 @@ const Customers: React.FC = () => {
   };
 
   const downloadCustomerList = () => {
-    downloadListAPI({
+    downloadCustomerListAPI({
       workspaceId: workspaceId,
       body: {
         searchKey: '',
@@ -771,7 +771,7 @@ const Customers: React.FC = () => {
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
   const onDownloadClick = () => {
-    downloadListAPI({
+    downloadCustomerListAPI({
       workspaceId: workspaceId,
       body: {
         searchKey: '',
@@ -802,14 +802,13 @@ const Customers: React.FC = () => {
       <span
         onClick={() => onDownloadClick()}
         style={{
-          fontFamily: 'Helvetica Neue',
-          fontSize: '14px',
-          fontWeight: '500',
+          fontSize: 12,
           color: '#33A7E8',
           cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
         }}
       >
-        Download Products
+        Download Customers
       </span>
     );
   };
