@@ -411,6 +411,8 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  FeedsScreen: undefined;
+  SalesLeaderboardScreen: undefined;
 };
 
 /**

@@ -8,3 +8,4 @@ export * from './faq-screen';
 export * from './ledger-details-screen';
 export * from './customer-selection-screen';
 export * from './feeds-screen';
+export * from './sales-leaderboard-screen';
