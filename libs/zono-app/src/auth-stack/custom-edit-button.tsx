@@ -22,7 +22,7 @@ interface CustomEditButtonProps {
   loader?: boolean;
 }
 
-const CustomEditButton: React.FC<CustomEditButtonProps> = ({
+export const CustomEditButton: React.FC<CustomEditButtonProps> = ({
   text,
   onEditPress,
   textStyle,
@@ -81,5 +81,3 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-
-export default CustomEditButton;

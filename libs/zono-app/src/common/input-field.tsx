@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 
 interface InputField {
   icon: any;
@@ -60,7 +60,10 @@ export const InputField: React.FC<InputField> = ({
                     globalStyles.ttHovesRegular12,
                     globalStyles.mR10,
                     globalStyles.mT4,
-                    { color: colors['lightTheme'].textSecondary },
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                      maxWidth: ACTUAL_WIDTH * 0.7,
+                    },
                   ]}
                 >
                   {`${Strings.THIS} ${

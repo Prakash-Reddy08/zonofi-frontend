@@ -811,5 +811,6 @@
   "ASSIGNED_CFA": "ASSIGNED CFA'S",
   "NO_CUSTOMER_DETAILS": "No customer details available.",
   "CUSTOMER_FIRM_DETAILS": "Customer Firm Details",
-  "CFA_DIVISION": "CFA / Division"
+  "CFA_DIVISION": "CFA / Division",
+  "LICENCSE_DETAILS": "License Details"
 }

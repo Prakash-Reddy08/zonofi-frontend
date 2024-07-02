@@ -65,6 +65,7 @@ export interface TopHeaderProps {
   showInfoIcon?: boolean;
   showAddIcon?: boolean;
   showBorderBottom?: boolean;
+  headerTextWidth?: number;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -86,7 +87,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onAddIconClick,
   onCheckIconClick,
   onshowCallClick,
-  
+
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
@@ -101,6 +102,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showInfoIcon = false,
   showAddIcon = false,
   showBorderBottom = false,
+  headerTextWidth,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -169,7 +171,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               globalStyles.ttHovesDemiBold20,
               {
                 color: colors['lightTheme'].textPrimary,
-                maxWidth: ACTUAL_WIDTH * 0.5,
+                maxWidth: headerTextWidth ? headerTextWidth : ACTUAL_WIDTH * 0.5,
               },
             ]}
           >
