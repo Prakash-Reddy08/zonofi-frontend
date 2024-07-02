@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   CustomerData,
@@ -81,6 +81,12 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
       searchKey: val,
     });
   };
+
+  useEffect(() => {
+    onChange([], 'customers');
+    onChange([], 'cfas');
+    onChange([], 'stateCodes');
+  }, [configFor]);
 
   return (
     <div className="scheme-add-drawer-details">

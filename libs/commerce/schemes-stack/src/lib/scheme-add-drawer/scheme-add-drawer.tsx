@@ -48,16 +48,18 @@ export interface SchemeAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: isOpenDrawerProps) => any;
   refreshList: () => any;
-  schemeDetailsResponse: Scheme;
+  schemeDetailsResponseData: Scheme;
   schemeDetailsResponseIsLoading: boolean;
+  schemeDetailsResponseIsError: boolean;
 }
 
 export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
   refreshList,
-  schemeDetailsResponse,
+  schemeDetailsResponseData,
   schemeDetailsResponseIsLoading,
+  schemeDetailsResponseIsError,
 }) => {
   const workspaceId: string = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
@@ -168,7 +170,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   };
 
   const renderProgress = () => {
-    const steps = ['Details', 'Configs', 'Products', 'Slabs'];
+    const steps = ['Details', 'Products', 'Slabs', 'Configs'];
 
     return (
       <div
@@ -234,7 +236,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
       refreshList();
       dispatch(
         showToast({
-          message: schemeDetailsResponse?.id
+          message: schemeDetailsResponseData?.id
             ? 'Scheme updated successfully!'
             : 'Scheme created successfully!',
           type: ErrorVariants.SUCCESS,
@@ -261,16 +263,16 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   }, [createSchemeDiscountResponse]);
 
   useEffect(() => {
-    if (isOpenDrawer?.type === 'edit' && schemeDetailsResponse?.id) {
+    if (isOpenDrawer?.type === 'edit' && schemeDetailsResponseData?.id) {
       let selectedProduct;
       let variantId;
       if (
-        schemeDetailsResponse?.productVariantIds ||
-        schemeDetailsResponse?.variantIdsX
+        schemeDetailsResponseData?.productVariantIds ||
+        schemeDetailsResponseData?.variantIdsX
       ) {
         variantId = JSON.parse(
-          schemeDetailsResponse?.productVariantIds ||
-            schemeDetailsResponse?.variantIdsX
+          schemeDetailsResponseData?.productVariantIds ||
+            schemeDetailsResponseData?.variantIdsX
         )?.[0];
         (async () => {
           selectedProduct = await fetchProductDetailsAPI({
@@ -293,18 +295,18 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
 
           setViewBlocks(['details', 'code', 'type', 'dates']);
           setSchemeDetails({
-            id: schemeDetailsResponse?.id,
-            name: schemeDetailsResponse?.name,
-            code: schemeDetailsResponse?.promotionCode || '',
+            id: schemeDetailsResponseData?.id,
+            name: schemeDetailsResponseData?.name,
+            code: schemeDetailsResponseData?.promotionCode || '',
             type:
-              schemeDetailsResponse?.promotionType === SchemeTypes.BUYXGETY
+              schemeDetailsResponseData?.promotionType === SchemeTypes.BUYXGETY
                 ? 'freeProduct'
                 : 'discount',
             product: selectedProduct || null,
             cfas: [],
-            startDate: schemeDetailsResponse?.startsAt,
-            endDate: schemeDetailsResponse?.endsAt,
-            slabs: schemeDetailsResponse?.slabs?.map((slab) => {
+            startDate: schemeDetailsResponseData?.startsAt,
+            endDate: schemeDetailsResponseData?.endsAt,
+            slabs: schemeDetailsResponseData?.slabs?.map((slab) => {
               const res = {
                 minOrderQty: '',
                 maxOrderQty: '',
@@ -334,7 +336,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
         console.log('selectedProduct: ', selectedProduct);
       }
     }
-  }, [isOpenDrawer?.open, schemeDetailsResponse?.id]);
+  }, [isOpenDrawer?.open, schemeDetailsResponseData?.id]);
 
   console.log('schemeDetails: ', schemeDetails);
 
@@ -360,11 +362,13 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             ...theme.fontConfig.semiBold,
           }}
         >
-          {schemeDetailsResponseIsLoading || schemeDetailsResponse?.id
+          {schemeDetailsResponseIsLoading || schemeDetailsResponseData?.id
             ? 'Edit Scheme'
             : 'Add Scheme'}
         </span>
-        {schemeDetailsResponseIsLoading ? null : renderProgress()}
+        {schemeDetailsResponseIsLoading || schemeDetailsResponseIsError
+          ? null
+          : renderProgress()}
         {isHovered ? (
           <img
             src={SHARED_SVGS.HoverActive}
@@ -383,39 +387,53 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           />
         )}
       </div>
-      <div className="scheme-add-drawer-body">
-        {schemeDetailsResponseIsLoading ? (
-          <LoadingSpinner size={'large'} />
-        ) : activeView === 'details' ? (
-          <SchemeAddDrawerDetails
-            onChange={onChange}
-            schemeDetails={schemeDetails}
-            onContinue={() => setActiveView('products')}
-            viewBlocks={viewBlocks}
-            addViewBlock={addViewBlock}
-          />
-        ) : activeView === 'products' ? (
-          <SchemeAddDrawerProducts
-            onChange={onChange}
-            schemeDetails={schemeDetails}
-            onBack={() => setActiveView('details')}
-            onContinue={() => setActiveView('slabs')}
-          />
-        ) : activeView === 'slabs' ? (
-          <SchemeAddDrawerSlabs
-            onChange={onChange}
-            schemeDetails={schemeDetails}
-            onBack={() => setActiveView('products')}
-            onContinue={() => setActiveView('configs')}
-          />
-        ) : (
-          <SchemeAddDrawerConfigs
-            onChange={onChange}
-            schemeDetails={schemeDetails}
-            onBack={() => setActiveView('slabs')}
-          />
-        )}
-      </div>
+      {schemeDetailsResponseIsError ? (
+        <span
+          style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            ...theme.fontConfig.regular,
+          }}
+        >
+          Something went wrong!
+        </span>
+      ) : (
+        <div className="scheme-add-drawer-body">
+          {schemeDetailsResponseIsLoading ? (
+            <LoadingSpinner size={'large'} />
+          ) : activeView === 'details' ? (
+            <SchemeAddDrawerDetails
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onContinue={() => setActiveView('products')}
+              viewBlocks={viewBlocks}
+              addViewBlock={addViewBlock}
+            />
+          ) : activeView === 'products' ? (
+            <SchemeAddDrawerProducts
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onBack={() => setActiveView('details')}
+              onContinue={() => setActiveView('slabs')}
+            />
+          ) : activeView === 'slabs' ? (
+            <SchemeAddDrawerSlabs
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onBack={() => setActiveView('products')}
+              onContinue={() => setActiveView('configs')}
+            />
+          ) : (
+            <SchemeAddDrawerConfigs
+              onChange={onChange}
+              schemeDetails={schemeDetails}
+              onBack={() => setActiveView('slabs')}
+            />
+          )}
+        </div>
+      )}
       {activeView === 'configs' && (
         <div className="scheme-add-drawer-footer">
           <div></div>
@@ -427,7 +445,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           >
             {isLoading
               ? 'Please wait...'
-              : schemeDetailsResponse?.id
+              : schemeDetailsResponseData?.id
               ? 'Save'
               : 'Create Scheme'}
           </button>
