@@ -61,9 +61,9 @@ export const SalesRepHomeScreen: React.FC<
   const subHeaderText = React.useMemo(() => {
     let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
     if (loggedInUser === 'sales') {
-      firmName = 'Sales Rep' + firmName;
+      firmName = 'Sales Rep · ' + firmName;
     } else {
-      firmName = 'Seller Admin' + userName;
+      firmName = 'Seller Admin · ' + userName;
     }
     return firmName;
   }, [workspace?.spaceName]);
