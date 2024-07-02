@@ -1,4 +1,4 @@
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -48,39 +48,41 @@ export const CompanyHome: React.FC = () => {
       >
         <RevenueMetrics />
 
-        <div
-          className="company-home-report-tabs"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          <div
-            className={`company-home-report-tab ${
-              view === 'dashboard' && 'tab-active'
-            }`}
-            onClick={() => setView('dashboard')}
-          >
-            Dashboard
-          </div>
-          <div
-            className={`company-home-report-tab ${
-              view === 'daybook' && 'tab-active'
-            }`}
-            onClick={() => setView('daybook')}
-          >
-            DayBook
-          </div>
-        </div>
-
         {view === 'daybook' && (
-          <div className="company-home-report">
-            <div className="company-home-report-header">
-              <span
-                className="company-home-report-title"
-                style={{ ...theme.fontConfig.bold }}
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <div
+              className="company-home-report-tabs"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              <div
+                className={`company-home-report-tab`}
+                onClick={() => setView('dashboard')}
               >
-                Latest Activity
-              </span>
+                Dashboard
+              </div>
+              <div
+                className={`company-home-report-tab tab-active`}
+                onClick={() => setView('daybook')}
+              >
+                DayBook
+              </div>
             </div>
-            <LatestActivityReport />
+            <div className="company-home-report">
+              <div className="company-home-report-header">
+                <span
+                  className="company-home-report-title"
+                  style={{ ...theme.fontConfig.bold }}
+                >
+                  Latest Activity
+                </span>
+              </div>
+              <LatestActivityReport />
+            </div>
           </div>
         )}
 
@@ -88,12 +90,29 @@ export const CompanyHome: React.FC = () => {
           <>
             <div className="company-home-report">
               <div className="company-home-report-header">
-                <span
+                {/* <span
                   className="company-home-report-title"
                   style={{ ...theme.fontConfig.bold }}
                 >
                   Sales Team Report
-                </span>
+                </span> */}
+                <div
+                  className="company-home-report-tabs"
+                  style={{ ...theme.fontConfig.regular }}
+                >
+                  <div
+                    className={`company-home-report-tab tab-active`}
+                    onClick={() => setView('dashboard')}
+                  >
+                    Dashboard
+                  </div>
+                  <div
+                    className={`company-home-report-tab`}
+                    onClick={() => setView('daybook')}
+                  >
+                    DayBook
+                  </div>
+                </div>
                 <ReportsDateRangeSelector
                   dateRange={dateRange}
                   setDateRange={setDateRange}

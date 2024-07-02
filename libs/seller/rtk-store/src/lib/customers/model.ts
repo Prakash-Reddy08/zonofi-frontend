@@ -903,3 +903,54 @@ export interface AllCustomersAssignedParams {
   teamMemberId: string;
   searchKey?: string;
 }
+
+export interface DownloadCustomerListRequest {
+  workspaceId: string;
+  body: {
+    searchKey: string;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    includeCategoryCodesList: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    inventoryFilter: string;
+    stockFilter: string;
+    divisionIds: any[];
+    cfaIds: any[];
+    categoryCodes: any[];
+    statusFilter: string;
+    collectionIds: any[];
+  };
+}
+
+export interface DownloadCustomerListResponse {
+  message: string;
+}
+
+export interface DownloadedCustomersHistoryRequest {
+  workspaceId: string;
+}
+
+export interface DownloadedCustomersHistoryResponse {
+  Key: string;
+  LastModified: string;
+  ETag: string;
+  Size: number;
+  StorageClass: string;
+}
+
+export interface DownloadGeneratedCustomerListRequest {
+  workspaceId: string;
+  key: string;
+}
+
+export interface DownloadGeneratedCustomerListResponse {
+  userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}

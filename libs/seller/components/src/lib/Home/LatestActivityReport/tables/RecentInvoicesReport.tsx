@@ -111,7 +111,7 @@ export const RecentInvoicesReport: React.FC = () => {
       title="Recent Invoices"
       headerBtnText="Go to Invoices Page"
       onClickTitleBtn={() => {
-        navigate('/admin/Invoices');
+        navigate('/admin/invoices');
       }}
     >
       {fetchRecentInvoiceResponse?.isLoading ? (

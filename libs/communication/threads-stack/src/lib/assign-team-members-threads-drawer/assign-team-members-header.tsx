@@ -36,17 +36,16 @@ export const AssignTeamMembersHeader: React.FC<{
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-start',
+                ...theme.fontConfig.semiBold,
               }}
             >
               Your Team members
-              {_.isEmpty(selectedTeamMember?.name) && (
-                <span
-                  className="comms-font-size-regular"
-                  style={{ color: 'grey' }}
-                >
-                  Select a team member to view customers
-                </span>
-              )}
+              <span
+                className="comms-font-size-regular"
+                style={{ color: '#758195', ...theme.fontConfig.regular }}
+              >
+                Select a team member to view customers
+              </span>
             </span>
           )}
         </span>

@@ -33,6 +33,12 @@ import {
   DeleteTeamMemberOrCustomerRequest,
   AllCustomersAssignedResponse,
   AllCustomersAssignedParams,
+  DownloadCustomerListResponse,
+  DownloadCustomerListRequest,
+  DownloadedCustomersHistoryResponse,
+  DownloadedCustomersHistoryRequest,
+  DownloadGeneratedCustomerListResponse,
+  DownloadGeneratedCustomerListRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -512,6 +518,34 @@ export const customersApi = Api.injectEndpoints({
       },
       invalidatesTags: ['teamMemberList'],
     }),
+    initiateCustomerListDownload: builder.mutation<
+      DownloadCustomerListResponse,
+      DownloadCustomerListRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    downloadedCustomersHistory: builder.query<
+      DownloadedCustomersHistoryResponse[],
+      DownloadedCustomersHistoryRequest
+    >({
+      query: (arg) => ({
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=customers`,
+        method: 'GET',
+      }),
+    }),
+    downloadGeneratedCustomerList: builder.query<
+      DownloadGeneratedCustomerListResponse,
+      DownloadGeneratedCustomerListRequest
+    >({
+      query: (arg) => ({
+        url: `downloadTasks/download-s3-file/${arg?.workspaceId}?entity=customers&key=${arg?.key}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -551,4 +585,7 @@ export const {
   useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  useInitiateCustomerListDownloadMutation,
+  useLazyDownloadedCustomersHistoryQuery,
+  useLazyDownloadGeneratedCustomerListQuery
 } = customersApi;
