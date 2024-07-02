@@ -24,18 +24,26 @@ import { TailSpin } from 'react-loader-spinner';
 import _, { isUndefined } from 'lodash';
 import {
   Box,
+  Button,
   Checkbox,
   Chip,
+  ClickAwayListener,
   FormControl,
+  Grow,
   InputLabel,
   ListItemText,
   MenuItem,
+  MenuList,
+  Paper,
+  Popover,
+  Popper,
   Select,
   Tab,
   Tabs,
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
+import Popup from 'reactjs-popup';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
@@ -154,11 +162,12 @@ export const AssignTeamMembersTable: React.FC<{
       name: 'Customer Name',
       isComponent: true,
     },
-    mobileNumber: {
-      name: 'Phone',
-    },
+
     location: {
       name: 'Location',
+    },
+    assignedTo: {
+      name: 'Assigned to',
     },
     // status: {
     //   name: 'Group Status',
@@ -174,9 +183,9 @@ export const AssignTeamMembersTable: React.FC<{
         : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
       if (selectedCustomers?.length > 0) {
-        setSelectedCustomers([]);
+        tabValue === 'unassigned' && setSelectedCustomers([]);
       } else {
-        setSelectedCustomers(customersList ?? []);
+        tabValue === 'unassigned' && setSelectedCustomers(customerData ?? []);
       }
     },
   };
@@ -191,54 +200,62 @@ export const AssignTeamMembersTable: React.FC<{
     checkboxData
   );
 
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+
+  const handleClose = (event: Event | React.SyntheticEvent) => {
+    if (
+      anchorRef.current &&
+      anchorRef.current.contains(event.target as HTMLElement)
+    ) {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  function handleListKeyDown(event: React.KeyboardEvent) {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  }
+
+  // return focus to the button when we transitioned from !open -> open
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
+
   const getRowCellDataMap = (data: AssignedCustomer[]) => {
     return data?.map((item, index) => {
       const isSelected = selectedCustomers?.find(
         (user) => user?.id === item?.id
       );
-      const statusColor = () => {
-        // if (item?.type === WhatsAppSyncCustomerType.TEAM) {
-        //   return '#626F86';
-        // }
-        // if (
-        //   item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
-        //   item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
-        // ) {
-        //   return '#2ABB7F';
-        // }
-        // if (item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) {
-        //   return '#626F86';
-        // }
-        // if (item?.status === 'To Be Removed') {
-        //   return '#DD360C';
-        // }
-        return '#626F86';
-      };
 
-      const statusText = () => {
-        // if (
-        //   item?.status === WhatsAppSyncCustomerStatus.NEW_USER ||
-        //   item?.status === WhatsAppSyncCustomerStatus.NOT_IN_GROUP
-        // ) {
-        //   return (
-        //     <>
-        //       <COMMS_SVGS.GreenCircle /> <span>To Be Added</span>
-        //     </>
-        //   );
-        // }
-        // if (item?.status === WhatsAppSyncCustomerStatus.ALREADY_IN_GROUP) {
-        //   return (
-        //     <>
-        //       <COMMS_SVGS.GreyTick /> <span>Existing</span>
-        //     </>
-        //   );
-        // }
-        return item?.name;
-      };
+      const currentCustomerAlreadyAssignedTeamMembers =
+        customerAssignedTeamMembersMap[item?.id] || [];
 
       return {
         sNo: {
-          title: (index + 1)?.toString(),
+          title: (
+            <span
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.regular, color: '#1D1D22' }}
+            >
+              {(index + 1)?.toString()}
+            </span>
+          ),
           image: (
             <div
               style={{
@@ -290,9 +307,135 @@ export const AssignTeamMembersTable: React.FC<{
           isHyperLink: false,
           navigate: () => {},
         },
-        customerName: item?.name || '-',
-        mobileNumber: item?.phone ? `+${item?.phone}` : '-',
-        location: item?.state || '-',
+        customerName: (
+          <span style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.regular, color: '#1D1D22' }}
+            >
+              {item?.name || '-'}
+            </span>
+            <span
+              className="comms-font-size-small"
+              style={{ ...theme.fontConfig.regular, color: 'grey' }}
+            >
+              {item?.phone ? `+91-${item?.phone.substring(3)}` : '-'}
+            </span>
+          </span>
+        ),
+        mobileNumber: (
+          <span
+            className="comms-font-size-regular"
+            style={{ ...theme.fontConfig.regular, color: '#1D1D22' }}
+          >
+            {item?.phone ? `+${item?.phone}` : '-'}
+          </span>
+        ),
+        location: (
+          <span
+            className="comms-font-size-regular"
+            style={{ ...theme.fontConfig.regular, color: '#1D1D22' }}
+          >
+            {item?.state ? `${item?.state}` : '-'}
+          </span>
+        ),
+        assignedTo: currentCustomerAlreadyAssignedTeamMembers.length ? (
+          <span
+            className="comms-font-size-regular"
+            style={{ ...theme.fontConfig.regular }}
+          >
+            {currentCustomerAlreadyAssignedTeamMembers.length <= 1
+              ? `${currentCustomerAlreadyAssignedTeamMembers[0]?.name}`
+              : `${currentCustomerAlreadyAssignedTeamMembers[0]?.name}, `}
+            {currentCustomerAlreadyAssignedTeamMembers.length > 1 && (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: '#32A7E8',
+                }}
+              >
+                <span
+                  onClick={handleToggle}
+                  ref={anchorRef}
+                  key={item.id}
+                  style={{ textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                  +{currentCustomerAlreadyAssignedTeamMembers.length - 1}{' '}
+                </span>
+
+                {/* <Popover
+                  id={item?.id}
+                  open={open}
+                  anchorEl={anchorRef?.current}
+                  onClose={() => {}}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left',
+                  }}
+                >
+                  This is a test
+                </Popover> */}
+                {/* <Popper
+                  open={open}
+                  anchorEl={anchorRef.current}
+                  role={undefined}
+                  placement="bottom-start"
+                  transition
+                  disablePortal
+                  style={{ zIndex: 999999999999999999999 }}
+                >
+                  {({ TransitionProps, placement }) => (
+                    <Grow
+                      {...TransitionProps}
+                      style={{
+                        transformOrigin:
+                          placement === 'bottom-start'
+                            ? 'left top'
+                            : 'left bottom',
+                      }}
+                    >
+                      <Paper>
+                        <ClickAwayListener onClickAway={handleClose}>
+                          <MenuList
+                            autoFocusItem={open}
+                            id="composition-menu"
+                            aria-labelledby="composition-button"
+                            onKeyDown={handleListKeyDown}
+                          >
+                            {currentCustomerAlreadyAssignedTeamMembers
+                              ?.filter((item, index) => index !== 0)
+                              ?.map((item) => {
+                                return (
+                                  <MenuItem
+                                    onClick={(e) => {
+                                      // handleClose(e);
+                                    }}
+                                    className="comms-font-size-regular"
+                                    sx={{
+                                      '&.MuiMenuItem-root:hover': {
+                                        background:
+                                          '#DCF0FB 0% 0% no-repeat padding-box',
+                                      },
+                                      ...theme.fontConfig.regular,
+                                    }}
+                                  >
+                                    {item.name}
+                                    {console.log('IS MY POPUP OPEN', open)}
+                                  </MenuItem>
+                                );
+                              })}
+                          </MenuList>
+                        </ClickAwayListener>
+                      </Paper>
+                    </Grow>
+                  )}
+                </Popper> */}
+              </span>
+            )}
+          </span>
+        ) : (
+          <span>-</span>
+        ),
       };
     });
   };
@@ -313,14 +456,26 @@ export const AssignTeamMembersTable: React.FC<{
             setSelectedCustomers([]);
             setTabValue(val);
           }}
+          TabIndicatorProps={{
+            sx: {
+              color: '#32A7E8',
+              backgroundColor: '#32A7E8',
+            },
+          }}
         >
           <Tab
             value="assigned"
             className="comms-font-size-medium"
+            sx={{
+              '&.MuiTab-root.Mui-selected': {
+                color: '#32A7E8',
+              },
+            }}
             label={
               <span
                 style={{
                   textTransform: 'none',
+                  ...theme.fontConfig.semiBold,
                 }}
               >
                 Assigned Customers
@@ -331,10 +486,16 @@ export const AssignTeamMembersTable: React.FC<{
           <Tab
             value="unassigned"
             className="comms-font-size-medium"
+            sx={{
+              '&.MuiTab-root.Mui-selected': {
+                color: '#32A7E8',
+              },
+            }}
             label={
               <span
                 style={{
                   textTransform: 'none',
+                  ...theme.fontConfig.semiBold,
                 }}
               >
                 Unassigned Customers
