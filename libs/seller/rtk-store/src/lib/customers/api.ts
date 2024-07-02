@@ -523,7 +523,7 @@ export const customersApi = Api.injectEndpoints({
       DownloadCustomerListRequest
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/products/catalogue/download/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/customers/catalogue/download/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -533,7 +533,7 @@ export const customersApi = Api.injectEndpoints({
       DownloadedCustomersHistoryRequest
     >({
       query: (arg) => ({
-        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=customers`,
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=customers&maxKeys=10`,
         method: 'GET',
       }),
     }),
@@ -587,5 +587,5 @@ export const {
   useDeleteTeamMemberOrCustomerMutation,
   useInitiateCustomerListDownloadMutation,
   useLazyDownloadedCustomersHistoryQuery,
-  useLazyDownloadGeneratedCustomerListQuery
+  useLazyDownloadGeneratedCustomerListQuery,
 } = customersApi;

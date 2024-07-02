@@ -922,6 +922,7 @@ export interface DownloadCustomerListRequest {
     categoryCodes: any[];
     statusFilter: string;
     collectionIds: any[];
+    onboardingStatus?: string;
   };
 }
 
