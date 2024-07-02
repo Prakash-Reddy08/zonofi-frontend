@@ -26,7 +26,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       sellerWorkspaceId: workspaceId,
     });
   };
-  
+
   useFocusEffect(
     React.useCallback(() => {
       getData();
@@ -64,6 +64,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         globalStyles.pV24,
         globalStyles.borderRd12,
         globalStyles.gap24,
+        globalStyles.mH16,
         {
           backgroundColor: colors['lightTheme'].royalPurple,
         },

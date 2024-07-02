@@ -186,7 +186,7 @@ export interface OrderDetailsEditModalGroupRefObject {
   showFilterModal: () => void;
   showDownloadModal: () => void;
   showStatusHistory: () => void;
-  showReorderHistory: () => void;
+  showReorderModal: () => void;
   showAddProductModal: () => void;
   showDiscountModal: () => void;
   showOrderLineDetailModal: () => void;
