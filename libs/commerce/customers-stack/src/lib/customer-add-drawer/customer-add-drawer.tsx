@@ -406,16 +406,16 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    if (
-      customerDetails?.division?.length === 0 ||
-      customerDetails?.cfa?.length === 0
-    ) {
-      setErrorModal({
-        show: true,
-        message: 'CFA and Division are required fields',
-      });
-      return;
-    }
+    // if (
+    //   customerDetails?.division?.length === 0 ||
+    //   customerDetails?.cfa?.length === 0
+    // ) {
+    //   setErrorModal({
+    //     show: true,
+    //     message: 'CFA and Division are required fields',
+    //   });
+    //   return;
+    // }
 
     const divisions: CreateCustomerDivisionCode[] =
       customerDetails?.division?.map((selectedVal) => {
