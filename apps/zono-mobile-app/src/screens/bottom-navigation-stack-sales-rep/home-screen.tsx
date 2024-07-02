@@ -25,6 +25,7 @@ import {
   SalesMetricsCard,
   TeamInviteWelcomeModal,
   TopHeader,
+  ZONOAPPROUTES,
   ZoAiInsightsCard,
   colors,
   getFormattedName,
@@ -53,12 +54,16 @@ export const SalesRepHomeScreen: React.FC<
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
-  const firmNameWithLabel = React.useMemo(() => {
+  const headerText =
+    loggedInUser === 'principal'
+      ? getFormattedName(workspace?.spaceName || '')
+      : userName;
+  const subHeaderText = React.useMemo(() => {
     let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
     if (loggedInUser === 'sales') {
       firmName = 'Sales Rep' + firmName;
     } else {
-      firmName = 'Seller Admin' + firmName;
+      firmName = 'Seller Admin' + userName;
     }
     return firmName;
   }, [workspace?.spaceName]);
@@ -153,10 +158,13 @@ export const SalesRepHomeScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        headerText={userName}
-        subHeaderText={firmNameWithLabel}
+        headerText={headerText}
+        subHeaderText={subHeaderText}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onCalendarClick={onOpenDatePicker}
         showCalender={true}
@@ -181,6 +189,9 @@ export const SalesRepHomeScreen: React.FC<
           <RevenueMetricsCard isRefetch={refreshing} />
         )}
         {loggedInUser === 'principal' && (
+          <ZoAiInsightsCard isRefetch={refreshing} />
+        )}
+        {loggedInUser === 'principal' && (
           <QuickLinksGroup
             navigation={navigation}
             isDistributorFlow={false}
@@ -188,9 +199,6 @@ export const SalesRepHomeScreen: React.FC<
           />
         )}
         <View style={[globalStyles.gap16, globalStyles.mH16]}>
-          {loggedInUser === 'principal' && (
-            <ZoAiInsightsCard isRefetch={refreshing} />
-          )}
           {loggedInUser === 'sales' && (
             <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
           )}
