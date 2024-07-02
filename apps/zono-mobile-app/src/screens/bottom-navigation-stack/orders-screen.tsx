@@ -192,6 +192,9 @@ export const OrdersScreen: React.FC<
             showBack: true,
           }}
           bottomInsets={route?.params?.bottomInsets}
+          headerProps={{
+            subHeaderText: selectedPrincipalAccount.spaceName,
+          }}
         />
       ) : (
         <View

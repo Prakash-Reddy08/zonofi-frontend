@@ -810,5 +810,6 @@
   "SUMMARY": "Summary",
   "ASSIGNED_CFA": "ASSIGNED CFA'S",
   "NO_CUSTOMER_DETAILS": "No customer details available.",
-  "CUSTOMER_FIRM_DETAILS": "Customer Firm Details"
+  "CUSTOMER_FIRM_DETAILS": "Customer Firm Details",
+  "CFA_DIVISION": "CFA / Division"
 }

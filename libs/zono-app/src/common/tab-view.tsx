@@ -171,9 +171,9 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
-    subHeaderText: headerProps?.subHeaderText
-      ? headerProps?.subHeaderText
-      : selectedPrincipalAccount?.spaceName,
+    ...(headerProps.subHeaderText
+      ? { subHeaderText: headerProps?.subHeaderText }
+      : {}),
     onGoBack: headerProps?.showNavigator ? goBack : false,
     onCartClick: headerProps?.showCart ? navigateToCart : false,
     containerStyles: {
