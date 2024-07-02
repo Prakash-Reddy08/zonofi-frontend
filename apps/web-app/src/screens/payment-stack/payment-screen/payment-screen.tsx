@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { ErrorVariants, WEBROUTES } from '@zonofi/zono-money-helpers';
-import {
-  ToastComponent,
-  LinearBackgroundWrapper,
-} from '@zonofi/zono-money-design-system';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

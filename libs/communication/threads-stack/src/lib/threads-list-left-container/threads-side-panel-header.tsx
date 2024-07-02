@@ -160,39 +160,44 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
-        ...globalStyles.alignItemsCenter,
       }}
     >
       <ThreadsSidePanelSearch />
-      <CustomFilters
-        multiSelection={true}
-        options={selectedTab === 0 ? tagsList : teamsList}
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-        searchInput={{
-          isSearchIncludes: selectedTab === 1,
-          placeholderText: selectedTab === 1 ? 'Search team member' : '',
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.alignItemsCenter,
         }}
-        textWithImage={selectedTab === 1}
-        tabs={{
-          tabs,
-          selectedTab,
-          setSelectedTab,
-        }}
-      />
-      {loggedInUserType !== 'distributor' ? (
-        <div className="thread-left-panel-zoey-btn-container">
-          <Button
-            className="thread-left-panel-zoey-btn comms-font-size-regular"
-            variant="contained"
-            onClick={onClick}
-            style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
-          >
-            <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            ZöAI
-          </Button>
-        </div>
-      ) : null}
+      >
+        <CustomFilters
+          multiSelection={true}
+          options={selectedTab === 0 ? tagsList : teamsList}
+          setSelectedIds={setSelectedIds}
+          selectedIds={selectedIds}
+          searchInput={{
+            isSearchIncludes: selectedTab === 1,
+            placeholderText: selectedTab === 1 ? 'Search team member' : '',
+          }}
+          textWithImage={selectedTab === 1}
+          tabs={{
+            tabs,
+            selectedTab,
+            setSelectedTab,
+          }}
+        />
+        {loggedInUserType !== 'distributor' ? (
+          <div className="thread-left-panel-zoey-btn-container">
+            <Button
+              className="thread-left-panel-zoey-btn comms-font-size-regular"
+              variant="contained"
+              onClick={onClick}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+            >
+              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI
+            </Button>
+          </div>
+        ) : null}
 
       {loggedInUserType === 'principal' && (
         <>
@@ -202,7 +207,9 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             aria-controls={open ? 'composition-menu' : undefined}
             aria-expanded={open ? 'true' : undefined}
             aria-haspopup="true"
-            onClick={handleToggle}
+        onClick={handleToggle}
+                      style={{ minWidth: 'unset' }}
+
             sx={
               open
                 ? {
@@ -308,7 +315,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         // >
         //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
         // </div>
-      )}
+        )}
+        </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}

@@ -1,12 +1,13 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { FormValue, CheckOutType } from '@zonofi/shared';
+import { CheckOutType } from '@zonofi/shared';
 import { RootState } from '../root/ReduxStore.store';
 import {
   FieldCollectionPayments,
+  FormValue,
+  ManualTabs,
   OfflinePaymentDetails,
   PaymentSlice,
 } from './payment-model';
-import { ManualTabs } from '@zonofi/zono-money-helpers';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 

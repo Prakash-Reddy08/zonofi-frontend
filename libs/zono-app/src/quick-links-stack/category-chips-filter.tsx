@@ -12,7 +12,7 @@ import {
 import CategoryChip from './category-chip';
 import React, { useEffect, useRef } from 'react';
 import SubCategoryChips from './sub-category-chip';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 
 export const CategoriesComponent = () => {
   const CategoryList = useAppSelector(getCategoriesList);
@@ -74,7 +74,13 @@ export const CategoriesComponent = () => {
   };
 
   return (
-    <View style={[{ height: 'auto' }]}>
+    <View
+      style={[
+        { height: 'auto', backgroundColor: colors['lightTheme'].background },
+        globalStyles.pH12,
+        globalStyles.pT4,
+      ]}
+    >
       <ScrollView
         ref={scrollRef}
         horizontal

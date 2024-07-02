@@ -32,12 +32,9 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   };
 
   const getPercentage = (value: string | number, type: 'Month' | 'Year') => {
-    value = Number(value);
-    if (isNaN(value) || !value) {
-      return null;
-    }
+    const percentValue = Number(value);
 
-    const isUp = value > 0 ? true : false;
+    const isUp = percentValue > 0 ? true : false;
     const getStyle = (isUp: boolean) => {
       const upStyle = {
         textColor: colors['lightTheme'].tropicteal87Opacity,
@@ -81,7 +78,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
             { color: getStyle(isUp).textColor },
           ]}
         >
-          {Math.abs(value)?.toFixed(1)}%
+          {Math.abs(percentValue || 0)?.toFixed(1)}%
         </Text>
         <Text
           style={[

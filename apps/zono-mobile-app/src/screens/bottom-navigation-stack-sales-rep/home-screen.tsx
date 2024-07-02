@@ -165,8 +165,7 @@ export const SalesRepHomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.mV16,
-          // globalStyles.m16,
+          globalStyles.pV16,
           globalStyles.gap16,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
@@ -184,6 +183,7 @@ export const SalesRepHomeScreen: React.FC<
         {loggedInUser === 'principal' && (
           <QuickLinksGroup
             navigation={navigation}
+            isDistributorFlow={false}
             containerStyle={globalStyles.mT0}
           />
         )}
@@ -191,7 +191,9 @@ export const SalesRepHomeScreen: React.FC<
           {loggedInUser === 'principal' && (
             <ZoAiInsightsCard isRefetch={refreshing} />
           )}
-          <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+          {loggedInUser === 'sales' && (
+            <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+          )}
           <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
           <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
           <CustomersByOrderValueCard
@@ -200,7 +202,6 @@ export const SalesRepHomeScreen: React.FC<
             dateRange={dateRange}
             isRefetch={refreshing}
           />
-
           <CustomersByOrderValueCard
             key="bottom"
             chartType={'bottom'}

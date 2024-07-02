@@ -117,14 +117,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 8,
     padding: 16,
-     marginLeft: 10,
+    marginLeft: 10,
     minWidth: ACTUAL_WIDTH * 0.4,
   },
   header: {
     lineHeight: 18,
     flexWrap: 'wrap',
     flexShrink: 1,
-    maxWidth: '50%',
+    // maxWidth: '50%',
   },
   subText: { ...fonts.ttHovesBold, fontSize: 24 },
 });

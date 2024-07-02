@@ -181,6 +181,11 @@
     cursor: pointer;
   }
 
+  .scheme-add-inputs-btn-disabled {
+    background: #dddddd;
+    color: #909090;
+  }
+
   .scheme-add-input-radio-wrapper {
     display: flex;
     align-items: start;

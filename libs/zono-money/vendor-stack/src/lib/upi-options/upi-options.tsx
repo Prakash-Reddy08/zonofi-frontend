@@ -1,9 +1,7 @@
 import { UPI } from '@zonofi/zono-money-payment-stack';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ItemUpiOptions } from '@zonofi/zono-money-vendor-stack';
+import { View, Text, StyleSheet } from 'react-native';
 import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
 import {
   BrowserType,
@@ -11,38 +9,31 @@ import {
   getBrowserType,
   isWeb,
   PaymentProvider,
-  SelectedUPIApp,
   Strings,
   UPIValidate,
-  UrlParamKeys,
   valueRequired,
-  WEBROUTES,
 } from '@zonofi/zono-money-helpers';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   Button,
   ButtonVariants,
   colors,
   FloatingLabelInput,
   fontConfig,
-  SvgAsset,
   SVGS,
 } from '@zonofi/zono-money-design-system';
 import {
+  SelectedUPIApp,
   getCustomerInvite,
   getPaymentDetails,
   showToast,
   store,
   updateSelectedUPIApp,
   useCreateCFOrderMutation,
-  useCreatePaymentMutation,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/zono-money-store';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { ItemUpiOptions } from '../item-upi-options/item-upi-options';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {

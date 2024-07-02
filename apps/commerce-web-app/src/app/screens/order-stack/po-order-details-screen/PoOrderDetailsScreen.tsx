@@ -1099,7 +1099,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'hub/communication-v2/api/sse/listen?userId=' +
+            'communication-v2/api/sse/listen?userId=' +
             response?.data?.customerId +
             '&sellerWorkspaceId=' +
             workspaceId,

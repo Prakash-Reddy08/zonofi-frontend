@@ -9,10 +9,7 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  AddProductToOrderModalType,
-  ProductCardType,
-} from '../../types';
+import { AddProductToOrderModalType, ProductCardType } from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';

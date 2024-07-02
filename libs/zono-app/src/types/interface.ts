@@ -229,3 +229,32 @@ export interface RouteDataType {
   customerSelected?: ChannelCustomer;
   memberSelected?: ChannelTeamMember;
 }
+export interface OrderChartData {
+  isLoading: boolean;
+  isError: boolean;
+  data: {
+    order_date_range: string;
+    cfaOrderCount: number;
+    customerOrderCount: number;
+    salesmenOrdersCount: number;
+  }[];
+}
+
+export interface InvoiceChartData {
+  isLoading: boolean;
+  isError: boolean;
+  invoicesRaised: number;
+  data: {
+    invoice_date_range: string;
+    invoicesRaised: number;
+  }[];
+}
+export interface PaymentsChartData {
+  isLoading: boolean;
+  isError: boolean;
+  paymentsMade: number;
+  data: {
+    payments_date_range: string;
+    paymentsMade: number;
+  }[];
+}
