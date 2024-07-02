@@ -29,12 +29,14 @@ export interface FilterBy {
 
 interface Cfa {
   id: string;
+  cfaId: string;
   cfaName: string;
   cfaCount?: number
 }
 
 interface Customer {
   id: string;
+  customerId: string
   customerName: string;
   customerCount:number;
 }

@@ -6,10 +6,11 @@ import { Chip } from '@mui/material';
 interface CriteriaProps {
   cfaNames?: string[];
   customerNames?: string[];
+  pincodes?: string[];
 }
 
 export const Criteria = (props: CriteriaProps) => {
-  const { cfaNames, customerNames } = props;
+  const { cfaNames, customerNames, pincodes } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
@@ -43,7 +44,7 @@ export const Criteria = (props: CriteriaProps) => {
               gap: '4px',
             }}
           >
-            {cfaNames?.map((item) => {
+            {pincodes?.map((item) => {
               return (
                 <Chip
                   avatar={<Avatar cfa={true} title={'title'} size={16} />}

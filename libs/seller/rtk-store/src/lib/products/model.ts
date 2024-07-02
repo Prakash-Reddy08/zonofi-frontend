@@ -297,6 +297,7 @@ export interface ProductsRequestBody {
   cfaIds?: string[];
   customerIds?: string[];
   schemeType?: string[];
+  pincode?: string[];
 }
 
 export interface ProductsRequestParams {

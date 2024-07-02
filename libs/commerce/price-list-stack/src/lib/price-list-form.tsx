@@ -147,24 +147,33 @@ export const PriceListForm = (props: PriceListFormProps) => {
       });
       const getCfaArr = Array.isArray(priceList[0]?.cfas)
         ? priceList[0]?.cfas.map((item) => ({
-            id: item.id,
+            id: item.cfaId,
             name: item.cfaName,
           }))
         : [];
       const getCustomerArr = Array.isArray(priceList[0]?.customers)
         ? priceList[0]?.customers.map((item) => ({
-            id: item.id,
+            id: item.customerId,
             name: item.customerName,
           }))
         : [];
       setCfaValue(getCfaArr);
       setCustomerValue(getCustomerArr);
+      dispatch(
+        addCfaCustomerId({
+          cfaIds: getCfaArr.map((item) => item.id),
+          customerIds: getCustomerArr.map((item) => item.id),
+          cfaName: getCfaArr.map((item) => item.name),
+          customerName: getCustomerArr.map((item) => item.name),
+        })
+      );
     }
   }, []);
 
   // Api call for the customer based on the pincode
   useEffect(() => {
     const pincodeData = pincodeValue.map((pincode) => pincode.name);
+    cfaRequest({ workspaceId: selectedPrincipal, pincode: pincodeData });
     customerRequest({ workspaceId: selectedPrincipal, pincode: pincodeData });
   }, [pincodeValue]);
 
@@ -228,12 +237,12 @@ export const PriceListForm = (props: PriceListFormProps) => {
       addCfaCustomerId({
         cfaIds: cfaValue.map((item: Option) => item.id) || [],
         customerIds: customerValue.map((item) => item.id) || [],
-        pincode: pincodeValue.map((item) => item.name),
+        pincode: pincodeValue.map((item) => item.name) || [],
         cfaName: cfaValue.map((item: Option) => item.name),
         customerName: customerValue.map((item: Option) => item.name),
       })
     );
-  }, [cfaValue, customerValue]);
+  }, [cfaValue, customerValue, pincodeValue]);
 
   useEffect(() => {
     dispatch(
@@ -361,7 +370,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
         <MultiInputDropDwon
           required={true}
           title="Pincode*"
-          placeholder={cfaValue.length === 0 ? 'Search Pincode' : ''}
+          placeholder={pincodeValue.length === 0 ? 'Search Pincode' : ''}
           value={pincodeValue}
           onSelectValue={(val) => setPincodeValue(val)}
           options={pinCodeOptions}
