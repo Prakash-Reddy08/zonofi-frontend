@@ -7,6 +7,7 @@ import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import moment, { Moment } from 'moment';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { isUndefined } from 'lodash';
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
@@ -33,7 +34,10 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
   };
 
   const disableStartDate = useMemo(() => {
-    return new Date(schemeDetails?.startDate) < new Date();
+    return (
+      new Date(schemeDetails?.startDate) < new Date() &&
+      !isUndefined(schemeDetails?.id)
+    );
   }, [schemeDetails]);
 
   return (
@@ -135,96 +139,100 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
         </div>
       </div>
       {viewBlocks?.includes('type') && (
-        <div className="scheme-drawer-block">
-          <div className="scheme-add-input-wrapper fade-in-bottom">
-            <span
-              className="scheme-add-input-label"
-              style={{ ...theme.fontConfig.semiBold }}
-            >
-              What type of scheme would you like to create?
-            </span>
-            <div className="scheme-add-inputs">
-              <div
-                className="scheme-add-input-radio-wrapper"
-                style={theme.fontConfig.regular}
-                onClick={(e) => {
-                  if (schemeDetails?.id) {
-                    return;
-                  }
-                  onChange('freeProduct', 'type');
-                  addViewBlock('dates');
-                }}
+        <>
+          <div className="scheme-divider" />
+          <div className="scheme-drawer-block">
+            <div className="scheme-add-input-wrapper fade-in-bottom">
+              <span
+                className="scheme-add-input-label"
+                style={{ ...theme.fontConfig.semiBold }}
               >
-                <Radio
-                  checked={schemeDetails?.type === 'freeProduct'}
-                  onChange={(e) => {
-                    onChange((e?.target as HTMLInputElement).value, 'type');
+                What type of scheme would you like to create?
+              </span>
+              <div className="scheme-add-inputs">
+                <div
+                  className="scheme-add-input-radio-wrapper"
+                  style={theme.fontConfig.regular}
+                  onClick={(e) => {
+                    if (schemeDetails?.id) {
+                      return;
+                    }
+                    onChange('freeProduct', 'type');
                     addViewBlock('dates');
                   }}
-                  value={'freeProduct'}
-                  name="scheme-add-type"
-                  inputProps={{ 'aria-label': 'free product' }}
-                  disabled={schemeDetails?.id ? true : false}
-                />
-                <span className="scheme-add-radio-text">
-                  <span
-                    className="scheme-add-radio-head-text"
-                    style={{ ...theme.fontConfig.semiBold }}
-                  >
-                    <img src={SVGS.SchemeFreeProduct} />
-                    Free Product
+                >
+                  <Radio
+                    checked={schemeDetails?.type === 'freeProduct'}
+                    onChange={(e) => {
+                      onChange((e?.target as HTMLInputElement).value, 'type');
+                      addViewBlock('dates');
+                    }}
+                    value={'freeProduct'}
+                    name="scheme-add-type"
+                    inputProps={{ 'aria-label': 'free product' }}
+                    disabled={schemeDetails?.id ? true : false}
+                  />
+                  <span className="scheme-add-radio-text">
+                    <span
+                      className="scheme-add-radio-head-text"
+                      style={{ ...theme.fontConfig.semiBold }}
+                    >
+                      <img src={SVGS.SchemeFreeProduct} />
+                      Free Product
+                    </span>
+                    <span className="scheme-add-radio-subtext">
+                      <b>Buy X Get Y</b> offers extra products (Y) free or
+                      discounted when you purchase a specified number (X). For
+                      example, <b>Buy 2, Get 1 Free</b> gives one extra item
+                      free with two purchases.
+                    </span>
                   </span>
-                  <span className="scheme-add-radio-subtext">
-                    <b>Buy X Get Y</b> offers extra products (Y) free or
-                    discounted when you purchase a specified number (X). For
-                    example, <b>Buy 2, Get 1 Free</b> gives one extra item free
-                    with two purchases.
-                  </span>
-                </span>
-              </div>
-              <div
-                className="scheme-add-input-radio-wrapper"
-                style={theme.fontConfig.regular}
-                onClick={(e) => {
-                  if (schemeDetails?.id) {
-                    return;
-                  }
-                  onChange('discount', 'type');
-                  addViewBlock('dates');
-                }}
-              >
-                <Radio
-                  checked={schemeDetails?.type === 'discount'}
-                  onChange={(e) => {
-                    onChange((e?.target as HTMLInputElement).value, 'type');
+                </div>
+                <div
+                  className="scheme-add-input-radio-wrapper"
+                  style={theme.fontConfig.regular}
+                  onClick={(e) => {
+                    if (schemeDetails?.id) {
+                      return;
+                    }
+                    onChange('discount', 'type');
                     addViewBlock('dates');
                   }}
-                  value={'discount'}
-                  name="scheme-add-type"
-                  inputProps={{ 'aria-label': 'discount' }}
-                  disabled={schemeDetails?.id ? true : false}
-                />
-                <span className="scheme-add-radio-text">
-                  <span
-                    className="scheme-add-radio-head-text"
-                    style={{ ...theme.fontConfig.semiBold }}
-                  >
-                    <img src={SVGS.SchemeDiscount} />
-                    Offer % Discount
+                >
+                  <Radio
+                    checked={schemeDetails?.type === 'discount'}
+                    onChange={(e) => {
+                      onChange((e?.target as HTMLInputElement).value, 'type');
+                      addViewBlock('dates');
+                    }}
+                    value={'discount'}
+                    name="scheme-add-type"
+                    inputProps={{ 'aria-label': 'discount' }}
+                    disabled={schemeDetails?.id ? true : false}
+                  />
+                  <span className="scheme-add-radio-text">
+                    <span
+                      className="scheme-add-radio-head-text"
+                      style={{ ...theme.fontConfig.semiBold }}
+                    >
+                      <img src={SVGS.SchemeDiscount} />
+                      Offer % Discount
+                    </span>
+                    <span className="scheme-add-radio-subtext">
+                      <b>Offer % Discount</b> gives a percentage off the
+                      original price. For example, a 20% discount on a ₹50 item
+                      reduces the price to ₹40.
+                    </span>
                   </span>
-                  <span className="scheme-add-radio-subtext">
-                    <b>Offer % Discount</b> gives a percentage off the original
-                    price. For example, a 20% discount on a ₹50 item reduces the
-                    price to ₹40.
-                  </span>
-                </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </>
       )}
       {viewBlocks?.includes('dates') && (
         <>
+          <div className="scheme-divider" />
           <div className="scheme-drawer-block">
             <div className="scheme-add-input-wrapper fade-in-bottom">
               <span
