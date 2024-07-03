@@ -41,7 +41,7 @@ export const useGetProductsList = ({
   //   useAppSelector(getUserData).inviteUserType === 'Sales';
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== 'distributor';
-
+  const isSales = loggedInUserType === 'sales';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
   const selectedCategory = useAppSelector(getSelectedChipCategory);
@@ -66,9 +66,7 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesOrPricipal
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
       },
       body: {
         searchKey: searchKey,
@@ -79,9 +77,7 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSalesOrPricipal
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
         ...filter,
       },
       dispatchFilter:
@@ -97,9 +93,7 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesOrPricipal
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
       },
       body: {
         searchKey: searchKey,
@@ -111,9 +105,7 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSalesOrPricipal
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
       },
       dispatchFilter: false,
     });

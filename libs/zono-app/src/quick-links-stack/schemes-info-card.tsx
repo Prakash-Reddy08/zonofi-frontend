@@ -16,11 +16,13 @@ import Divider from '../common/divider';
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
   onPress: (id: number) => void;
+  isHideAddToCartOrOrder?: boolean;
 }
 
 export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   schemeItem,
   onPress,
+  isHideAddToCartOrOrder,
 }) => {
   const { dates } = getSchemeStartEndDates(
     schemeItem?.startsAt,
@@ -215,14 +217,16 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   : '-'}
               </Text>
             </View>
-            <AddToCart
-              selectedOrder={cartProduct}
-              isDisabled={
-                moment(schemeItem.endsAt).isBefore(moment()) ||
-                moment(schemeItem.startsAt).isAfter(moment())
-              }
-              variant="list"
-            />
+            {!isHideAddToCartOrOrder && (
+              <AddToCart
+                selectedOrder={cartProduct}
+                isDisabled={
+                  moment(schemeItem.endsAt).isBefore(moment()) ||
+                  moment(schemeItem.startsAt).isAfter(moment())
+                }
+                variant="list"
+              />
+            )}
           </View>
         </>
       }
