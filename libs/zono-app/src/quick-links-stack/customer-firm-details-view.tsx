@@ -1,8 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import { useEffect, useRef, useState } from 'react';
 import { AnimatedTextInput, InputField } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
@@ -30,21 +30,19 @@ interface FirmLicense {
 
 export const CustomerFirmDetailsView = () => {
   const inputRef = useRef<AnimatedTextInputRef>();
+  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
   const [firmLicenseState, setFirmLicense] = useState<FirmLicense>();
 
   const [editfirmDetails, setEditfirmDetails] = useState(false);
   const [editfirmLicense, setEditfirmLicense] = useState(false);
 
-  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-
   const [fieldError, setFieldError] = useState({
-    address: { isShow: false, msg: '' },
-    postcode: { isShow: false, msg: '' },
-    city: { isShow: false, msg: '' },
-    companyEmail: { isShow: false, msg: '' },
-    state: { isShow: false, msg: '' },
     companyName: { isShow: false, msg: '' },
+    customerCode: { isShow: false, msg: '' },
+    companyEmail: { isShow: false, msg: '' },
+    companyPhone1: { isShow: false, msg: '' },
   });
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -57,23 +55,26 @@ export const CustomerFirmDetailsView = () => {
 
   useEffect(() => {
     const firmData = {
-      companyName: getSellerCustomer?.name ?? 'N.A',
-      spaceName: getSellerCustomer?.name ?? 'N.A',
-      companyEmail: getSellerCustomer?.email ?? 'N.A',
-      customerCode: getSellerCustomer?.distributorCode ?? 'N.A',
-      companyPhone1:
-        `+91 ${getSellerCustomer?.invite?.phone.slice(3)}` ?? 'N.A',
-      companyPhone2: !!getSellerCustomer?.invite?.phone2
-        ? `+91 ${getSellerCustomer?.invite?.phone2.slice(3)}`
+      companyName: getSellerCustomer?.name || 'N.A',
+      spaceName: getSellerCustomer?.name || 'N.A',
+      companyEmail: getSellerCustomer?.email || 'N.A',
+      customerCode: getSellerCustomer?.distributorCode || 'N.A',
+      companyPhone1: getSellerCustomer?.invite?.phone
+        ? `+91 ${getSellerCustomer.invite.phone.slice(3)}`
+        : 'N.A',
+      companyPhone2: getSellerCustomer?.invite?.phone2
+        ? `+91 ${getSellerCustomer.invite.phone2.slice(3)}`
         : 'N.A',
     };
     setFirmdetails(firmData);
 
     const firmOtherDetails = {
-      gstin: getSellerCustomer?.gstin,
-      cstnumber: getSellerCustomer?.CSTNumber ?? 'N.A',
-      dlNumber: getSellerCustomer?.dlNumber ?? 'N.A',
-      dlExpiry: moment(getSellerCustomer?.dlExpiry).format('DD/MM/YYYY'),
+      gstin: getSellerCustomer?.gstin || 'N.A',
+      cstnumber: getSellerCustomer?.CSTNumber || 'N.A',
+      dlNumber: getSellerCustomer?.dlNumber || 'N.A',
+      dlExpiry: getSellerCustomer?.dlExpiry
+        ? moment(getSellerCustomer.dlExpiry).format('DD/MM/YYYY')
+        : 'N.A',
     };
     setFirmLicense(firmOtherDetails);
   }, [getSellerCustomer]);
@@ -82,30 +83,30 @@ export const CustomerFirmDetailsView = () => {
     {
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
-      value: firmDetailsState?.companyName || '',
+      value: firmDetailsState?.companyName,
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_CODE,
-      value: firmDetailsState?.customerCode || '',
+      value: firmDetailsState?.customerCode,
       field: Strings.CUSTOMER_CODE,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail ?? '',
+      value: firmDetailsState?.companyEmail,
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1 ?? '',
+      value: firmDetailsState?.companyPhone1,
       field: Strings.COMPANY_PHONE,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
-      value: firmDetailsState?.companyPhone2 ?? '',
+      value: firmDetailsState?.companyPhone2,
       field: `${Strings.COMPANY_PHONE} 2`,
     },
   ];
@@ -114,27 +115,29 @@ export const CustomerFirmDetailsView = () => {
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmLicenseState?.gstin || 'N.A',
+      value: firmLicenseState?.gstin,
       field: Strings.GST_NO,
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
-      value: firmLicenseState?.cstnumber || 'N.A',
+      value: firmLicenseState?.cstnumber,
       field: Strings.PIN_CODE,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.DL_NUMBER,
-      value: firmLicenseState?.dlNumber || 'N.A',
+      value: firmLicenseState?.dlNumber,
       field: Strings.DL_NUMBER,
     },
     {
       label: Strings.DL_EXPIRY,
-      value: firmLicenseState?.dlExpiry || 'N.A',
+      value: firmLicenseState?.dlExpiry,
       field: Strings.DL_EXPIRY,
     },
   ];
+
+  const onSaveDetails = () => {};
 
   return (
     <View>
@@ -219,7 +222,7 @@ export const CustomerFirmDetailsView = () => {
               setEditfirmDetails(true);
             }}
             edit={editfirmDetails}
-            onSavePress={() => {}}
+            onSavePress={onSaveDetails}
             loader={false}
           />
         </View>
@@ -300,7 +303,7 @@ export const CustomerFirmDetailsView = () => {
               setEditfirmLicense(true);
             }}
             edit={editfirmLicense}
-            onSavePress={() => {}}
+            onSavePress={onSaveDetails}
             loader={false}
           />
         </View>

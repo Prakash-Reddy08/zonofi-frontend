@@ -21,7 +21,7 @@ export const RowInputFields: React.FC<RowInputFieldsProps> = ({ fields }) => {
       ]}
     >
       {fields.map((field, index) => (
-        <View key={index}>
+        <View key={index} style={{ marginRight: '24%' }}>
           <Text
             style={[
               globalStyles.ttHovesMedium12,

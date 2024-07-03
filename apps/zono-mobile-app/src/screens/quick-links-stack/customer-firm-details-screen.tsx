@@ -2,6 +2,7 @@ import React from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
+  CustomerFirmAddressView,
   CustomerFirmDetailsView,
   Strings,
   TabView,
@@ -31,7 +32,7 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   const SecondRoute = () => {
-    return <></>;
+    return <CustomerFirmAddressView />;
   };
 
   const ThirdRoute = () => {

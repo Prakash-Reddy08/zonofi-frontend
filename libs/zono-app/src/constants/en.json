@@ -813,5 +813,8 @@
   "NO_CUSTOMER_DETAILS": "No customer details available.",
   "CUSTOMER_FIRM_DETAILS": "Customer Firm Details",
   "CFA_DIVISION": "CFA / Division",
-  "LICENCSE_DETAILS": "License Details"
+  "LICENCSE_DETAILS": "License Details",
+  "PHYSICAL_ADDRESS": "Physical Address",
+  "SHIPPING_ADDRESS": "Shipping Address",
+  "SHIPPING_SAME_AS_PHYSICAL": "Shipping address is same as physical address."
 }
