@@ -94,3 +94,4 @@ export * from './lib/chart-skeleton/chart-skeleton';
 export * from './lib/list-skeleton/list-skeleton';
 export * from './lib/InputText/InputText';
 export * from './lib/custom-filters/custom-filters';
+export * from './lib/success-modal/success-modal';
