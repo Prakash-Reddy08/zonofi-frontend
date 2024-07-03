@@ -101,6 +101,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(tM)}
+                style={{ padding: '8px 16px' }}
               >
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
