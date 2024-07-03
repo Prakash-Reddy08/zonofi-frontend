@@ -40,6 +40,10 @@ import {
   Select,
   Tab,
   Tabs,
+  Tooltip,
+  TooltipProps,
+  styled,
+  tooltipClasses,
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
@@ -246,6 +250,16 @@ export const AssignTeamMembersTable: React.FC<{
       const currentCustomerAlreadyAssignedTeamMembers =
         customerAssignedTeamMembersMap[item?.id] || [];
 
+      const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
+        <Tooltip {...props} classes={{ popper: className }} />
+      ))(({ theme }) => ({
+        [`& .${tooltipClasses.tooltip}`]: {
+          backgroundColor: theme.palette.common.white,
+          color: 'black',
+          boxShadow: theme.shadows[1],
+        },
+      }));
+
       return {
         sNo: {
           title: (
@@ -354,14 +368,36 @@ export const AssignTeamMembersTable: React.FC<{
                   color: '#32A7E8',
                 }}
               >
-                <span
-                  onClick={handleToggle}
-                  ref={anchorRef}
-                  key={item.id}
-                  style={{ textDecoration: 'underline', cursor: 'pointer' }}
+                <LightTooltip
+                  sx={{ backgroundColor: 'white' }}
+                  style={{ backgroundColor: 'white' }}
+                  title={
+                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                      {currentCustomerAlreadyAssignedTeamMembers
+                        ?.filter((item, index) => index !== 0)
+                        ?.map((item) => (
+                          <span
+                            style={{
+                              ...theme.fontConfig.regular,
+                              color: '#000000',
+                            }}
+                            className="comms-font-size-small"
+                          >
+                            {item.name}
+                          </span>
+                        ))}
+                    </span>
+                  }
                 >
-                  +{currentCustomerAlreadyAssignedTeamMembers.length - 1}{' '}
-                </span>
+                  <span
+                    onClick={handleToggle}
+                    ref={anchorRef}
+                    key={item.id}
+                    style={{ textDecoration: 'underline', cursor: 'pointer' }}
+                  >
+                    +{currentCustomerAlreadyAssignedTeamMembers.length - 1}{' '}
+                  </span>
+                </LightTooltip>
 
                 {/* <Popover
                   id={item?.id}
