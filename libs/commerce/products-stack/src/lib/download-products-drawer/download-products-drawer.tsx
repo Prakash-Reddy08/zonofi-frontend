@@ -72,7 +72,6 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
           />
         )}
       </div>
-      {/* <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} /> */}
       <HistoryTab />
     </Drawer>
   );
