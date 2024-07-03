@@ -377,6 +377,7 @@ export interface ActionDrawer {
 
 export interface BotMessage {
   type: string;
+  intent?: string;
   conversation: { id: string };
   channelId: string;
   inviteId: string;
