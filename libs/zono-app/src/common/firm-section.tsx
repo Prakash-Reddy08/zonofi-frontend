@@ -6,6 +6,7 @@ import { AnimatedTextInput, InputField, RowInputFields } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
 
 interface FirmSectionProps {
   data: any[];
@@ -13,16 +14,17 @@ interface FirmSectionProps {
   setEditMode: (editMode: boolean) => void;
   onSave: (updatedData: any) => void;
   fieldError: any;
-  setFieldError: (error: any) => void;
   setFieldState: (state: any) => void;
+  setErrorMessage: (key: string, msg: string) => void;
   state: any;
   title: string;
-  buttonTitle: string;
+  buttonTitle?: string;
   isCustomer?: boolean;
   condition?: string[];
   requireCheck?: boolean;
   isAddressSame?: boolean;
   onCheckPress?: () => void;
+  nonEditableFields?: any;
 }
 
 export const FirmSection = ({
@@ -31,8 +33,8 @@ export const FirmSection = ({
   setEditMode,
   onSave,
   fieldError,
-  setFieldError,
   setFieldState,
+  setErrorMessage,
   state,
   title,
   buttonTitle,
@@ -41,15 +43,9 @@ export const FirmSection = ({
   requireCheck = false,
   onCheckPress,
   isAddressSame,
+  nonEditableFields,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
-  const setErrorMessage = (key: string, msg: string) => {
-    setFieldError((prev: any) => ({
-      ...prev,
-      [key]: { msg: msg, isShow: true },
-    }));
-    return false;
-  };
 
   const handleSave = () => {
     onSave(state);
@@ -119,7 +115,13 @@ export const FirmSection = ({
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
                   <AnimatedTextInput
                     ref={inputRef}
-                    editable={isAddressSame ? false : true}
+                    editable={
+                      isAddressSame
+                        ? false
+                        : !isEmpty(nonEditableFields)
+                        ? !nonEditableFields?.includes(option.label)
+                        : true
+                    }
                     value={option.value}
                     label={` ${option.label} `}
                     onChangeText={(text) => {
@@ -172,19 +174,21 @@ export const FirmSection = ({
             }
           }
         })}
-        <CustomEditButton
-          text={
-            editMode
-              ? `${Strings.SAVE} ${buttonTitle}`
-              : `${Strings.EDIT} ${buttonTitle}`
-          }
-          onEditPress={() => {
-            setEditMode(true);
-          }}
-          edit={editMode}
-          onSavePress={handleSave}
-          loader={false}
-        />
+        {!!buttonTitle && (
+          <CustomEditButton
+            text={
+              editMode
+                ? `${Strings.SAVE} ${buttonTitle}`
+                : `${Strings.EDIT} ${buttonTitle}`
+            }
+            onEditPress={() => {
+              setEditMode(true);
+            }}
+            edit={editMode}
+            onSavePress={handleSave}
+            loader={false}
+          />
+        )}
       </View>
     </View>
   );

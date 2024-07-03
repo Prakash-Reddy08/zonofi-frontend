@@ -45,6 +45,14 @@ export const CustomerFirmDetailsView = () => {
     dlExpiry: { isShow: false, msg: '' },
   });
 
+  const setErrorMessage = (key: string, msg: string) => {
+    setFieldError({
+      ...fieldError,
+      [key]: { msg: msg, isShow: true },
+    });
+    return false;
+  };
+
   useEffect(() => {
     const firmData = {
       companyName: getSellerCustomer?.name || 'N.A',
@@ -174,16 +182,17 @@ export const CustomerFirmDetailsView = () => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
+        showsVerticalScrollIndicator={false}
       >
         {firmSections.map((section, index) => (
           <FirmSection
             key={index}
             data={section.data}
             editMode={section.editMode}
+            setErrorMessage={setErrorMessage}
             setEditMode={section.setEditMode}
             onSave={onSaveDetails}
             fieldError={fieldError}
-            setFieldError={setFieldError}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}

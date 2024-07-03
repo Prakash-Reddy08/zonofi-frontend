@@ -3,6 +3,7 @@ import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CustomerFirmAddressView,
+  CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
   Strings,
   TabView,
@@ -36,7 +37,7 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <></>;
+    return <CustomerFirmCFAsDivisionView />;
   };
 
   const renderFirm = (route: { key: any }) => {

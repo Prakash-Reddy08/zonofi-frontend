@@ -41,6 +41,14 @@ export const CustomerFirmAddressView = () => {
     state: { isShow: false, msg: '' },
   });
 
+  const setErrorMessage = (key: string, msg: string) => {
+    setFieldError({
+      ...fieldError,
+      [key]: { msg: msg, isShow: true },
+    });
+    return false;
+  };
+
   useEffect(() => {
     const physicalAddress = {
       address: formatAddress(getSellerCustomer?.physicalAddress) || 'N.A',
@@ -134,7 +142,7 @@ export const CustomerFirmAddressView = () => {
       editMode: editPhysicalAddress,
       setEditMode: setEditPhysicalAddress,
       setFieldState: setPhysicalAddressState,
-      title: Strings.PHYSICAL_ADDRESS.toUpperCase(),
+      title: Strings.PHYSICAL_ADDRESS,
       buttonTitle: 'Physical Address',
       state: physicalAddressState,
       requireCheck: false,
@@ -144,7 +152,7 @@ export const CustomerFirmAddressView = () => {
       editMode: editShippingAddress,
       setEditMode: setEditShippingAddress,
       setFieldState: setShippingAddressState,
-      title: Strings.SHIPPING_ADDRESS.toUpperCase(),
+      title: Strings.SHIPPING_ADDRESS,
       buttonTitle: 'Shipping Address',
       state: shippingAddressState,
       requireCheck: true,
@@ -157,6 +165,7 @@ export const CustomerFirmAddressView = () => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
+        showsVerticalScrollIndicator={false}
       >
         {firmSections.map((section, index) => (
           <FirmSection
@@ -166,7 +175,7 @@ export const CustomerFirmAddressView = () => {
             setEditMode={section.setEditMode}
             onSave={onSaveDetails}
             fieldError={fieldError}
-            setFieldError={setFieldError}
+            setErrorMessage={setErrorMessage}
             setFieldState={section.setFieldState}
             title={section.title}
             buttonTitle={section.buttonTitle}
