@@ -60,7 +60,7 @@ export const AddAction: React.FC<AddActionProps> = ({
       }}
       onClick={onPress}
     >
-      
+
       <div
         onMouseEnter={handlePressIn}
         onMouseLeave={handlePressOut}
@@ -86,6 +86,7 @@ export const AddAction: React.FC<AddActionProps> = ({
               color: theme.secondary,
               ...theme.fontConfig.medium,
               fontSize: 14,
+              marginTop: -1.8,
             },
           ]}
         >
