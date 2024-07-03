@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { useEffect, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import { AnimatedTextInput, InputField } from '../common';
-import { AnimatedTextInputRef, InputKeyboardType } from '../types';
-import { CustomEditButton } from '../auth-stack';
+import { FirmSection } from '../common';
 import {
   getSellerCustomerDetail,
   useAppSelector,
@@ -29,7 +26,6 @@ interface FirmLicense {
 }
 
 export const CustomerFirmDetailsView = () => {
-  const inputRef = useRef<AnimatedTextInputRef>();
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -43,15 +39,11 @@ export const CustomerFirmDetailsView = () => {
     customerCode: { isShow: false, msg: '' },
     companyEmail: { isShow: false, msg: '' },
     companyPhone1: { isShow: false, msg: '' },
+    gstin: { isShow: false, msg: '' },
+    cstnumber: { isShow: false, msg: '' },
+    dlNumber: { isShow: false, msg: '' },
+    dlExpiry: { isShow: false, msg: '' },
   });
-
-  const setErrorMessage = (key: string, msg: string) => {
-    setFieldError({
-      ...fieldError,
-      [key]: { msg: msg, isShow: true },
-    });
-    return false;
-  };
 
   useEffect(() => {
     const firmData = {
@@ -90,7 +82,7 @@ export const CustomerFirmDetailsView = () => {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
-      field: Strings.CUSTOMER_CODE,
+      field: Strings.CUSTOMER_DETAILCODE,
     },
     {
       icon: <SVGS.FirmMail />,
@@ -102,12 +94,12 @@ export const CustomerFirmDetailsView = () => {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
-      field: Strings.COMPANY_PHONE,
+      field: Strings.COMPANY_PHONE1,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
       value: firmDetailsState?.companyPhone2,
-      field: `${Strings.COMPANY_PHONE} 2`,
+      field: Strings.COMPANY_PHONE2,
     },
   ];
 
@@ -116,28 +108,66 @@ export const CustomerFirmDetailsView = () => {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
-      field: Strings.GST_NO,
+      field: Strings.GST_IN,
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
       value: firmLicenseState?.cstnumber,
-      field: Strings.PIN_CODE,
+      field: Strings.CSTNUMBER,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.DL_NUMBER,
       value: firmLicenseState?.dlNumber,
-      field: Strings.DL_NUMBER,
+      field: Strings.DLNUMBER,
     },
     {
       label: Strings.DL_EXPIRY,
       value: firmLicenseState?.dlExpiry,
-      field: Strings.DL_EXPIRY,
+      field: Strings.DLEXPIRY,
     },
   ];
 
-  const onSaveDetails = () => {};
+  const formSections = [
+    {
+      data: firmDetails,
+      editMode: editfirmDetails,
+      setEditMode: setEditfirmDetails,
+      setFieldState: setFirmdetails,
+      title: Strings.FIRM_DETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
+      state: firmDetailsState,
+    },
+    {
+      data: firmLicenseDetails,
+      editMode: editfirmLicense,
+      setEditMode: setEditfirmLicense,
+      setFieldState: setFirmLicense,
+      title: Strings.LICENCSE_DETAILS,
+      buttonTitle: Strings.EDIT_FLICENSE,
+      state: firmLicenseState,
+    },
+  ];
+
+  const onSaveDetails = (updatedData: any) => {
+    setFirmdetails((prevState) => ({
+      ...prevState,
+      companyName: updatedData.companyName,
+      customerCode: updatedData.customerCode,
+      companyEmail: updatedData.companyEmail,
+      companyPhone1: updatedData.companyPhone1,
+      companyPhone2: updatedData.companyPhone2,
+    }));
+
+    setFirmLicense((prevState) => ({
+      ...prevState,
+      gstin: updatedData.gstin,
+      cstnumber: updatedData.cstnumber,
+      dlNumber: updatedData.dlNumber,
+      dlExpiry: updatedData.dlExpiry,
+    }));
+  };
 
   return (
     <View>
@@ -145,168 +175,21 @@ export const CustomerFirmDetailsView = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
       >
-        <Text
-          style={[
-            { color: colors['lightTheme'].charcoal },
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.mH16,
-            globalStyles.mT20,
-            globalStyles.mB12,
-          ]}
-        >
-          {Strings.FIRM_DETAILS.toUpperCase()}
-        </Text>
-
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.mH16,
-            globalStyles.borderRd8,
-            globalStyles.shadowLight,
-          ]}
-        >
-          {firmDetails.map((option, index) =>
-            editfirmDetails ? (
-              <>
-                <View style={[globalStyles.p20, globalStyles.pB10]}>
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={true}
-                    value={option.value}
-                    label={` ${option.label} `}
-                    onChangeText={(text) => {
-                      setFirmdetails({
-                        ...firmDetailsState,
-                        [option.field]: text,
-                      });
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
-                </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
-                    <View style={[globalStyles.pH20]}>
-                      <Text
-                        style={[
-                          { color: colors['lightTheme'].danger },
-                          globalStyles.ttHovesMedium14,
-                        ]}
-                      >
-                        {fieldError[option.field]?.msg}
-                      </Text>
-                    </View>
-                  )}
-              </>
-            ) : (
-              <InputField
-                key={index}
-                icon={option.icon}
-                label={option.label}
-                value={option.value}
-                nextHasIcon={firmDetails[index + 1]?.icon != null}
-                isLastItem={index === firmDetails.length - 1}
-                isCustomer={true}
-              />
-            )
-          )}
-          <CustomEditButton
-            text={
-              editfirmDetails
-                ? `${Strings.SAVE} ${Strings.EDIT_FDETAILS}`
-                : `${Strings.EDIT} ${Strings.EDIT_FDETAILS}`
-            }
-            onEditPress={() => {
-              setEditfirmDetails(true);
-            }}
-            edit={editfirmDetails}
-            onSavePress={onSaveDetails}
-            loader={false}
+        {formSections.map((section, index) => (
+          <FirmSection
+            key={index}
+            data={section.data}
+            editMode={section.editMode}
+            setEditMode={section.setEditMode}
+            onSave={onSaveDetails}
+            fieldError={fieldError}
+            setFieldError={setFieldError}
+            setFieldState={section.setFieldState}
+            title={section.title}
+            buttonTitle={section.buttonTitle}
+            state={section.state}
           />
-        </View>
-
-        <Text
-          style={[
-            { color: colors['lightTheme'].charcoal },
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.mH16,
-            globalStyles.mT20,
-            globalStyles.mB12,
-          ]}
-        >
-          {Strings.LICENCSE_DETAILS.toUpperCase()}
-        </Text>
-
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.mH16,
-            globalStyles.borderRd8,
-            globalStyles.shadowLight,
-          ]}
-        >
-          {firmLicenseDetails.map((option, index) =>
-            editfirmLicense ? (
-              <>
-                <View style={[globalStyles.p20]}>
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={true}
-                    value={option.value}
-                    label={` ${option.label} `}
-                    onChangeText={(text) => {
-                      setFirmLicense({
-                        ...firmLicenseState,
-                        [option.field]: text,
-                      });
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
-                </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
-                    <View style={[globalStyles.pH20]}>
-                      <Text
-                        style={[
-                          { color: colors['lightTheme'].danger },
-                          globalStyles.ttHovesMedium14,
-                        ]}
-                      >
-                        {fieldError[option.field]?.msg}
-                      </Text>
-                    </View>
-                  )}
-              </>
-            ) : (
-              <InputField
-                key={index}
-                icon={option.icon}
-                label={option.label}
-                value={option.value}
-                nextHasIcon={firmLicenseDetails[index + 1]?.icon != null}
-                isLastItem={index === firmLicenseDetails.length - 1}
-              />
-            )
-          )}
-          <CustomEditButton
-            text={
-              editfirmLicense
-                ? `${Strings.SAVE} ${Strings.EDIT_FOTHER}`
-                : `${Strings.EDIT} ${Strings.EDIT_FOTHER}`
-            }
-            onEditPress={() => {
-              setEditfirmLicense(true);
-            }}
-            edit={editfirmLicense}
-            onSavePress={onSaveDetails}
-            loader={false}
-          />
-        </View>
+        ))}
       </ScrollView>
     </View>
   );

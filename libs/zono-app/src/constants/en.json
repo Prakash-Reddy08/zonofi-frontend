@@ -173,6 +173,8 @@
   "SPACE_NAME": "spaceName",
   "COMPANY_EMAIL": "companyEmail",
   "COMPANY_PHONE": "companyPhone",
+  "COMPANY_PHONE1": "companyPhone1",
+  "COMPANY_PHONE2": "companyPhone2",
   "POST_CODE": "postcode",
   "DL_NUMBER": "DL Number",
   "DL_EXPIRY": "DL Expiry",
@@ -794,6 +796,7 @@
   "EDIT_FOTHER": "Other Details",
   "EDIT_FDETAILS": "Firm Details",
   "EDIT_FADDRESS": "Firm Address",
+  "EDIT_FLICENSE": "License Details",
   "INSIGHTS": "Insights",
   "ORDERS_PENDING_APPROVAL": "Orders Pending Approval",
   "ORDERS_INVOICED": "Orders to be Invoiced",
@@ -816,5 +819,9 @@
   "LICENCSE_DETAILS": "License Details",
   "PHYSICAL_ADDRESS": "Physical Address",
   "SHIPPING_ADDRESS": "Shipping Address",
-  "SHIPPING_SAME_AS_PHYSICAL": "Shipping address is same as physical address."
+  "SHIPPING_SAME_AS_PHYSICAL": "Shipping address is same as physical address.",
+  "CUSTOMER_DETAILCODE": "customerCode",
+  "CSTNUMBER": "cstnumber",
+  "DLNUMBER": "dlNumber",
+  "DLEXPIRY": "dlExpiry"
 }

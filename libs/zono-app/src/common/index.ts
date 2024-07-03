@@ -56,3 +56,4 @@ export * from './thread-toast';
 export * from './row-input-fields';
 export * from './contact-button';
 export * from './animated-switch';
+export * from './firm-section';
