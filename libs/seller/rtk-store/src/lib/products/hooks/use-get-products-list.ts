@@ -24,6 +24,7 @@ interface useGetProductsListProps {
   pageNo: number;
   resetPageNo: () => void;
   searchKey?: string;
+  customerId?: string;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -31,6 +32,7 @@ export const useGetProductsList = ({
   pageNo,
   resetPageNo,
   searchKey = '',
+  customerId,
 }: useGetProductsListProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
@@ -93,7 +95,9 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        ...(!isSales
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
+          : {}),
       },
       body: {
         searchKey: searchKey,
@@ -105,7 +109,9 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        ...(isSales
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
+          : {}),
       },
       dispatchFilter: false,
     });
