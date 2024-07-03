@@ -296,7 +296,7 @@ export const MessageCard = (
       ],
     },
     sendPaymentRequest: {
-      header: 'Sent Payment Request',
+      header: 'Payment Request',
       image: image,
       title: '💳 Payment Request:',
       data:
