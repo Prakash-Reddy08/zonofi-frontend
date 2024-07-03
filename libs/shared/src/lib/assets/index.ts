@@ -127,7 +127,7 @@ import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import AssignTeamMember from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
-
+import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -303,4 +303,5 @@ export const SHARED_SVGS = {
   NoSearchResults,
   AssignTeamMemberIcon: AssignTeamMember,
   InfoIcon,
+  KebabMenuIcon2,
 };
