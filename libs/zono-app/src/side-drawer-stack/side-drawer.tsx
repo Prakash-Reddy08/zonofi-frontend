@@ -23,7 +23,7 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName } from '../helpers';
+import { getFormattedName, titleTruncate } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 import { InviteUserType } from '../types';
@@ -167,7 +167,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   },
                 ]}
               >
-                {getFormattedName(user?.firstName)}
+                {titleTruncate(getFormattedName(user?.firstName), 20)}
               </Text>
               {profilePicTag && (
                 <Text
