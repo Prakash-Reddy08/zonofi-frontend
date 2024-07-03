@@ -907,21 +907,21 @@ export interface AllCustomersAssignedParams {
 export interface DownloadCustomerListRequest {
   workspaceId: string;
   body: {
-    searchKey: string;
-    includeFacets: boolean;
-    includeDivisions: boolean;
-    includeCfas: boolean;
-    includeCategoryCodesList: boolean;
-    skuCode: string;
-    sortDirection: string;
-    sortBy: string;
-    inventoryFilter: string;
-    stockFilter: string;
-    divisionIds: any[];
-    cfaIds: any[];
-    categoryCodes: any[];
-    statusFilter: string;
-    collectionIds: any[];
+    searchKey?: string;
+    includeFacets?: boolean;
+    includeDivisions?: boolean;
+    includeCfas?: boolean;
+    includeCategoryCodesList?: boolean;
+    skuCode?: string;
+    sortDirection?: string;
+    sortBy?: string;
+    inventoryFilter?: string;
+    stockFilter?: string;
+    divisionIds?: any[];
+    cfaIds?: any[];
+    categoryCodes?: any[];
+    statusFilter?: string;
+    collectionIds?: any[];
     onboardingStatus?: string;
   };
 }

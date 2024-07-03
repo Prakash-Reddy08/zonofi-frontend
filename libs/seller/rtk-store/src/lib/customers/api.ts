@@ -523,9 +523,9 @@ export const customersApi = Api.injectEndpoints({
       DownloadCustomerListRequest
     >({
       query: (args) => ({
-        url: `hub/customers/catalogue/download/${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
+        url: `customers/catalogue/download/${args.workspaceId}`,
+        method: 'GET',
+        params: args.body,
       }),
     }),
     downloadedCustomersHistory: builder.query<

@@ -49,6 +49,7 @@ import {
   getToken,
   GeneratedProductListEventResponse,
   useLazyDownloadGeneratedProductListQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -117,6 +118,7 @@ export const ProductsScreen: React.FC = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
   const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -1016,7 +1018,9 @@ export const ProductsScreen: React.FC = () => {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
             'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId,
+            workspaceId +
+            '&userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',
