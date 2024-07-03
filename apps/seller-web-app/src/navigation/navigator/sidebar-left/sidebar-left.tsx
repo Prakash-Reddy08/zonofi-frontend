@@ -429,7 +429,7 @@ const WorkspaceList = ({ setIsOpen }) => {
               {IconText('Profile', '#091E42', Z_SVGS.Profile, onProfileClick)}
               <div className="side-bar-profile-divider" />
               {IconText(
-                'Logout of Zono Workspace',
+                'Logout of ZöTok Workspace',
                 '#DD360C',
                 Z_SVGS.LogoutCircleRed,
                 onLogoutClick
