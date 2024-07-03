@@ -2,7 +2,7 @@ import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerSelection: {
-    name: 'Customer Name',
+    name: 'Firm Name',
     field: 'checkboxText',
     isCheckboxField: true,
   },
@@ -19,16 +19,16 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Mobile Number',
   },
   numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
-  dlNumber: {
-    name: 'DL Number',
-  },
-  gstNumber: {
-    name: 'GST Number',
-  },
-  groups: {
-    name: 'Groups',
-    field: 'customerGroups',
-  },
+  // dlNumber: {
+  //   name: 'DL Number',
+  // },
+  // gstNumber: {
+  //   name: 'GST Number',
+  // },
+  // groups: {
+  //   name: 'Groups',
+  //   field: 'customerGroups',
+  // },
   teamMember: {
     name: 'Team Member',
     field: 'addAction',

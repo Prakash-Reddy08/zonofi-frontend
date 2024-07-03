@@ -4,6 +4,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CustomerAddDrawer,
+  DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import {
   Pressable,
@@ -15,8 +16,15 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
+  Toast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
+import {
+  EmptyView,
+  PNGS,
+  SVGS,
+  ToastType,
+} from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -42,6 +50,10 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   isOpenDrawerProps,
+  useInitiateCustomerListDownloadMutation,
+  showToast,
+  ErrorVariants,
+  getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -64,6 +76,7 @@ import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -75,6 +88,13 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+}
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 const Customers: React.FC = () => {
@@ -93,6 +113,7 @@ const Customers: React.FC = () => {
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -117,7 +138,6 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
@@ -167,6 +187,49 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+
+  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
+  const [popup, setPopup] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
+    useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    if (downloadCustomerListAPIResponse?.isSuccess) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: downloadCustomerListAPIResponse?.data?.message,
+        title: 'Customer download has been initiated!',
+      });
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    } else if (
+      downloadCustomerListAPIResponse?.isError &&
+      downloadCustomerListAPIResponse?.error
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadCustomerListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadCustomerListAPIResponse]);
 
   const toggleAssignedTeamMemberAction = () => {
     setAssignedTeamMembers((prev) => ({
@@ -231,6 +294,27 @@ const Customers: React.FC = () => {
     };
   }, []);
 
+  const getOnBoardingStatus = () => {
+    const onBoardingStatus: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+
+    const status = onBoardingStatus?.map((x) => {
+      if (x.value === 'Not Invited') {
+        return 'N';
+      } else if (x.value === 'Invited') {
+        return 'P';
+      } else if (x.value === 'Accepted') {
+        return 'A';
+      }
+      return '';
+    });
+
+    return status;
+  };
+
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -281,21 +365,7 @@ const Customers: React.FC = () => {
         statusArray = [...statusArray, false];
       }
     });
-    const onBoardingStatus: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.onboardingStatus
-      ]?.filter((x) => x.selected);
-    let onboardingStatus;
-    onBoardingStatus?.forEach((x) => {
-      if (x.value === 'Not Invited') {
-        onboardingStatus = 'N';
-      } else if (x.value === 'Invited') {
-        onboardingStatus = 'P';
-      } else if (x.value === 'Accepted') {
-        onboardingStatus = 'A';
-      }
-    });
+
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
@@ -329,8 +399,10 @@ const Customers: React.FC = () => {
     if (statusArray?.length > 0) {
       payloadObj = { ...payloadObj, isActive };
     }
-    if (onboardingStatus) {
-      payloadObj = { ...payloadObj, onboardingStatus };
+
+    const onBoardingStatus = getOnBoardingStatus();
+    if (onBoardingStatus) {
+      payloadObj = { ...payloadObj, onBoardingStatus };
     }
     if (sortBy) {
       payloadObj = {
@@ -455,6 +527,7 @@ const Customers: React.FC = () => {
   }
 
   const goToUploadOrder = () => {
+    setPopup(false);
     return navigateFunctions.navigateToUploadCustomers();
   };
 
@@ -462,11 +535,39 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadLedgers();
   };
 
+  const downloadCustomerList = () => {
+    downloadCustomerListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+        onboardingStatus: '',
+      },
+    });
+    setPopup(false);
+  };
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
             icon={
               <View
                 style={{
@@ -523,7 +624,10 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Pressable
-                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
@@ -569,6 +673,37 @@ const Customers: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={downloadCustomerList}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
@@ -614,6 +749,70 @@ const Customers: React.FC = () => {
     'customer_write',
   ]);
 
+  let customHeaderRightOptions: HeaderFeatures[] = [
+    'search',
+    'filter',
+    'download',
+    'other',
+    'break',
+    'pagination',
+  ];
+
+  customHeaderRightOptions =
+    loggedInUser === 'principal'
+      ? customHeaderRightOptions
+      : customHeaderRightOptions?.filter((item) => item !== 'download');
+
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+
+  const onDownloadClick = () => {
+    downloadCustomerListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+        onboardingStatus: getOnBoardingStatus()[0],
+      },
+    });
+  };
+
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onDownloadClick()}
+        style={{
+          fontSize: 12,
+          color: '#33A7E8',
+          cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
+        }}
+      >
+        Download Customers
+      </span>
+    );
+  };
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -648,7 +847,7 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'other', 'break', 'pagination']}
+            right={customHeaderRightOptions}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
@@ -689,6 +888,9 @@ const Customers: React.FC = () => {
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
+            }}
+            download={{
+              onClick: () => setIsOpenDownloads(true),
             }}
             extraJSXElements={
               isZonoDigital &&
@@ -734,7 +936,14 @@ const Customers: React.FC = () => {
                 : []
             }
           />
-          <AppliedSmartFilterView />
+          <AppliedSmartFilterView
+            extraJSXElements={{
+              left:
+                customerSearchListRes?.data?.customers?.length === 0
+                  ? null
+                  : [filterDownloadProduct()],
+            }}
+          />
         </View>
         {response?.isFetching ? (
           <View
@@ -814,6 +1023,19 @@ const Customers: React.FC = () => {
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
+      />
+      <DownloadCustomersDrawer
+        isOpen={isOpenDownloads}
+        onClose={() => setIsOpenDownloads(false)}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
       <CfaSelectionModal
         open={openSelectionModal}

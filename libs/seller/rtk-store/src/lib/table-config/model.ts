@@ -431,11 +431,11 @@ export type CustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'numberOfDivisions'
-  | 'dlNumber'
-  | 'groups'
+  // | 'dlNumber'
+  // | 'groups'
   | 'teamMember'
-  | 'action'
-  | 'gstNumber';
+  | 'action';
+  // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -443,7 +443,7 @@ export type CfaCustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'cfaAction'
-  | 'gstNumber'
+  // | 'gstNumber'
   | 'inCart';
 
 export type BulkImportsColumnKey =
