@@ -1,29 +1,43 @@
-import { CustomAvatar } from '@zonofi/seller-components';
+import { AccountIcon, CustomAvatar, SVGS } from '@zonofi/seller-components';
 import {
   Workspace,
   clearAllMessageData,
   clearAppliedFilter,
   clearSession,
+  clearWorkspaceData,
   closeChatActionDrawer,
   dispatch,
+  getEvents,
+  getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspace,
   getWorkspaceId,
   getWorkspaces,
+  logOut,
   removeEvents,
   selectWorkspace,
+  switchUserDataToSupperUserData,
   updateCurrentChannel,
+  updateHomePageLastRefreshedDateTime,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetDocumentsQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  ALL_ROUTES,
   colors,
   CustomSvg,
   Environment,
   imageTitle,
   SHARED_SVGS,
+  Strings,
+  SUPPORT_USER_ROUTES,
+  Tag,
   ThemeContext,
 } from '@zonofi/shared';
 import React, {
@@ -31,6 +45,9 @@ import React, {
   MutableRefObject,
   SVGProps,
   useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -40,8 +57,15 @@ import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 import { sideBar } from '../sidebar/sideBar';
 import _ from 'lodash';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/common';
+import './side-bar.scss';
+import { FeedDrawer } from 'libs/seller/components/src/lib/Feeds/FeedDrawer';
+import moment from 'moment';
+import { Popover, Tooltip, tooltipClasses } from '@mui/material';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;
@@ -58,12 +82,363 @@ interface SideBarButtonProps {
   ref?: MutableRefObject<any>;
 }
 
-const WorkspaceList = () => {
+const WorkspaceList = ({ setIsOpen }) => {
+  const navigate = useNavigate();
+  const { theme } = useContext(ThemeContext);
+  const [openHelp, setOpenHelp] = useState(true);
+  const user = useAppSelector(getUserData);
+  const userWorkspace = useAppSelector(getWorkspace);
+  const loggedInUserType = useGetLoggedInUserType();
+  const [logout] = useLogoutMutation();
+  const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const workspaces = useAppSelector(getWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  const onOpenFeed = () => {
+    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+    setIsOpen(true);
+  };
+
+  const events = useAppSelector(getEvents);
+
+  const fetchProfile = () => {
+    getProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: userWorkspace.id,
+      workspaceId: userWorkspace.id,
+      documentType: 'customer',
+    });
+  };
+
+  useEffect(() => {
+    if (!['support', 'super-admin'].includes(loggedInUserType)) {
+      fetchProfile();
+    }
+  }, []);
+
+  const unreadNotifications = useMemo(
+    () => events.some(({ isRead }) => isRead),
+    [events]
+  );
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [profileAnchorEl, setProfileAnchorEl] = useState(null);
+  const handleTooltipOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handlePopoverClose = () => {
+    setAnchorEl(null);
+  };
+  const open = Boolean(anchorEl);
+  const profileOpen = Boolean(profileAnchorEl);
+  const handleCopy = async (text: string) => {
+    navigator.clipboard.writeText(text);
+  };
+
+  const renderCopy = (text) => (
+    <div
+      onClick={() => handleCopy(text)}
+      style={{
+        height: '20px',
+        width: '20px',
+        marginLeft: '5px',
+        marginTop: '5px',
+        cursor: 'pointer',
+      }}
+    >
+      <Image source={{ uri: Z_SVGS.Copy, width: 13, height: 16 }} />
+    </div>
+  );
+
+  const IconText = (text, textColor, svgIcon, onClick) => {
+    return (
+      <div className="side-bar-icon-text" onClick={() => onClick()}>
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: textColor,
+          }}
+        >
+          {text}
+        </span>
+        <img alt="logout" src={svgIcon} width={'20px'} height={'20px'} />
+      </div>
+    );
+  };
+
+  const onLogoutClick = () => {
+    if (!isLoggedInOnBehalf) {
+      logout();
+
+      dispatch(logOut());
+
+      navigate('/login');
+    } else {
+      dispatch(clearWorkspaceData());
+      dispatch(switchUserDataToSupperUserData());
+      navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+    }
+  };
+
+  const onProfileClick = () => {
+    setProfileAnchorEl(null);
+    navigate(ALL_ROUTES['FIRM_DETAILS'].path);
+  };
+
   return (
-    <>
-      {workspaces?.map((workspace: Workspace, key) => {
+    <div className="side-bar-icons-con">
+      <>
+        <Tooltip
+          slotProps={{
+            popper: {
+              sx: {
+                [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginLeft: '0px',
+                  },
+              },
+            },
+          }}
+          placement="right"
+          title="Help"
+        >
+          <Z_SVGS.Help
+            onClick={handleTooltipOpen}
+            color="#DCDFE4"
+            height={'24px'}
+            width={'24px'}
+          />
+        </Tooltip>
+        <Popover
+          id={open ? 'simple-popover' : undefined}
+          anchorEl={anchorEl}
+          anchorOrigin={{
+            vertical: 'center',
+            horizontal: 'right',
+          }}
+          transformOrigin={{
+            vertical: 'center',
+            horizontal: 'left',
+          }}
+          open={open}
+          onClose={handlePopoverClose}
+        >
+          <div className="side-bar-help-icon-con">
+            <span
+              style={{
+                color: theme.text.primary,
+                fontSize: '16px',
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              Contact us:
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                gap: '4px',
+                alignItems: 'center',
+              }}
+            >
+              <span
+                style={{
+                  color: theme.text.primary,
+                  fontSize: '14px',
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                Email:
+              </span>
+              <span
+                style={{
+                  color: theme.text.primary,
+                  fontSize: '14px',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                {Strings.ZONO_DIGITAL_EMAIL}
+              </span>
+              {renderCopy(Strings.ZONO_DIGITAL_EMAIL)}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span
+                style={{
+                  color: theme.text.primary,
+                  fontSize: '14px',
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                Phone:
+              </span>
+              <span
+                style={{
+                  color: theme.text.primary,
+                  fontSize: '14px',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                {Strings.ZONO_DIGITAL_CONTACT}
+              </span>
+              {renderCopy(Strings.ZONO_DIGITAL_CONTACT)}
+            </div>
+          </div>
+        </Popover>
+      </>
+      <Tooltip
+        placement="right"
+        title="Feeds"
+        slotProps={{
+          popper: {
+            sx: {
+              [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                {
+                  marginLeft: '0px',
+                },
+            },
+          },
+        }}
+      >
+        {unreadNotifications ? (
+          <SVGS.NotificationUnread
+            onClick={() => onOpenFeed()}
+            color="#DCDFE4"
+            height={'24px'}
+            width={'24px'}
+          />
+        ) : (
+          <SVGS.Notification
+            onClick={() => onOpenFeed()}
+            color="#DCDFE4"
+            height={'24px'}
+            width={'24px'}
+          />
+        )}
+      </Tooltip>
+
+      <Tooltip
+        title="Profile"
+        slotProps={{
+          popper: {
+            sx: {
+              [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                {
+                  marginLeft: '0px',
+                },
+            },
+          },
+        }}
+      >
+        <>
+          <div onClick={(e) => setProfileAnchorEl(e.currentTarget)}>
+            {!_.isEmpty(profileResponse?.data) ? (
+              <img
+                alt="profilePhoto"
+                src={profileResponse?.data[0]?.url}
+                width={'24px'}
+                height={'24px'}
+                style={{ border: '1px solid white', borderRadius: '50%' }}
+              />
+            ) : (
+              <AccountIcon height={24} width={24} activeColor={'#DCDFE4'} />
+            )}
+          </div>
+          <Popover
+            id={open ? 'simple-popover' : undefined}
+            anchorEl={profileAnchorEl}
+            anchorOrigin={{
+              vertical: 'center',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'center',
+              horizontal: 'left',
+            }}
+            open={profileOpen}
+            onClose={(e) => setProfileAnchorEl(null)}
+          >
+            <div className="side-bar-help-icon-con">
+              <div className="side-bar-user-icon">
+                {!_.isEmpty(profileResponse?.data) && (
+                  <img
+                    alt="profilePhoto"
+                    src={profileResponse?.data[0]?.url}
+                    width={'34px'}
+                    height={'34px'}
+                    style={{
+                      border: '1px solid white',
+                      borderRadius: '50%',
+                    }}
+                  />
+                )}
+                <div className="side-bar-user-info">
+                  <span
+                    style={{
+                      color: '#414854',
+                      fontSize: '14px',
+                      ...theme.fontConfig.medium,
+                    }}
+                  >
+                    {user?.firstName || userWorkspace?.spaceName}
+                  </span>
+                  <span
+                    style={{
+                      color: '#758195',
+                      fontSize: '14px',
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
+                  </span>
+                  <div style={{width: 'fit-content' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#DFFBEF',
+                        borderColor: 'transparent',
+                        borderRadius: '4px',
+                        padding: '2px 4px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          ...theme.fontConfig.bold,
+                          fontSize: '12px',
+                          color: '#249F6C',
+                        }}
+                      >
+                        {user?.workspaceRoles?.length > 1 &&
+                        loggedInUserType === 'cfa'
+                          ? user?.workspaceRoles[0] === 'adm'
+                            ? `Admin/${user.workspaceRoles[1]}`
+                            : user.workspaceRoles[1]
+                          : user?.workspaceRoles?.length > 0 &&
+                            user?.workspaceRoles[0] === 'adm'
+                          ? 'ADMIN'
+                          : !_.isEmpty(user?.workspaceRoles)
+                          ? user?.workspaceRoles[0]
+                          : ''}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="side-bar-profile-divider" />
+              {IconText('Profile', '#091E42', Z_SVGS.Profile, onProfileClick)}
+              <div className="side-bar-profile-divider" />
+              {IconText(
+                'Logout of Zono Workspace',
+                '#DD360C',
+                Z_SVGS.LogoutCircleRed,
+                onLogoutClick
+              )}
+            </div>
+          </Popover>
+        </>
+      </Tooltip>
+      {/* {workspaces?.map((workspace: Workspace, key) => {
         return (
           <TouchableOpacity
             key={key}
@@ -100,8 +475,8 @@ const WorkspaceList = () => {
             />
           </TouchableOpacity>
         );
-      })}
-    </>
+      })} */}
+    </div>
   );
 };
 
@@ -115,6 +490,8 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSideBarKey = useGetSelectedSidebarKey();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const [isOpen, setIsOpen] = useState(false);
 
   const renderAppSideBar = () => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs, isPharmConnect);
@@ -443,9 +820,10 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
       {!['super-admin', 'support'].includes(loggedInUser) && (
         <View style={styles.sideBarBottom}>
-          <WorkspaceList />
+          <WorkspaceList setIsOpen={setIsOpen} />
         </View>
       )}
+      <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
     </View>
   );
 };

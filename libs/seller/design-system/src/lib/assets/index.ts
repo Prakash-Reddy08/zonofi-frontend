@@ -146,6 +146,8 @@ import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
+import LogoutCircleRed from './svgs/logout-circle-red.svg'
+import Profile from './svgs/profile.svg'
 import ActionNeeded from './svgs/action_needed.svg';
 import BilledOrders from './svgs/billed_orders.svg';
 import ReturnsCreditNote from './svgs/cn_returns.svg';
@@ -322,6 +324,8 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  LogoutCircleRed: LogoutCircleRed,
+  Profile: Profile,
   LogoutCircle: LogoutCircle,
   ActionNeeded: ActionNeeded,
   BilledOrders: BilledOrders,
