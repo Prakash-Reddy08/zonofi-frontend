@@ -48,6 +48,7 @@ import {
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
 import Popup from 'reactjs-popup';
+import { borderColor } from '@mui/system';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const AssignTeamMembersTable: React.FC<{
@@ -559,7 +560,10 @@ export const AssignTeamMembersTable: React.FC<{
                   onClick={() =>
                     !isFetchingCustomers && handleLoadMoreCustomers()
                   }
-                  style={theme.fontConfig.regular}
+                  style={{
+                    ...theme.fontConfig.regular,
+                    borderColor: '#32A7E8',
+                  }}
                   className="zoey-page-load-more comms-font-size-small"
                 >
                   {isFetchingCustomers ? 'Loading...' : 'Load More'}
@@ -582,40 +586,62 @@ export const AssignTeamMembersTable: React.FC<{
               className="sync-wapp-selected-text comms-font-size-regular"
               style={theme.fontConfig.semiBold}
             >
-              {`${selectedCustomers?.length} Customers Selected`}
+              {tabValue === 'assigned'
+                ? `Transfer ${selectedCustomers?.length} Customer to `
+                : `Assign ${selectedCustomers?.length} Customer to `}
             </span>
             {tabValue === 'assigned' && (
               <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
                 <InputLabel id="demo-select-small-label">
-                  Transfer to
+                  Select team members
                 </InputLabel>
                 <Select
                   labelId="demo-select-small-label"
                   id="demo-select-small"
                   value={selectedTMToReplace}
                   multiple
-                  sx={{ width: 300 }}
-                  label="Transfer to "
+                  disabled={selectedCustomers.length === 0}
+                  sx={
+                    selectedCustomers?.length === 0
+                      ? { cursor: 'not-allowed', width: 300 }
+                      : { width: 300 }
+                  }
+                  label="Select team members"
                   renderValue={(selected) => (
                     <>
-                      {console.log(
-                        selected,
-                        'SELECTED ++++==================================>'
-                      )}
-
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {
-                          //@ts-ignore
-                          selected.map((value) => (
-                            <Chip
-                              label={
-                                //@ts-ignore
-                                teamMembers.find((item) => item?.id === value)
-                                  ?.name
-                              }
-                            />
-                          ))
-                        }
+                        {selected[0] && (
+                          <Chip
+                            label={
+                              //@ts-ignore
+                              teamMembers.find(
+                                (item) => item?.id === selected[0]
+                              )?.name
+                            }
+                          />
+                        )}
+                        {selected[1] && (
+                          <Chip
+                            label={
+                              //@ts-ignore
+                              teamMembers.find(
+                                (item) => item?.id === selected[1]
+                              )?.name
+                            }
+                          />
+                        )}
+                        {selected[2] && (
+                          <span
+                            className="comms-font-size-regular"
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              ...theme.fontConfig.regular,
+                            }}
+                          >
+                            +{selected.length - 2}
+                          </span>
+                        )}
                       </Box>
                     </>
                   )}
@@ -631,12 +657,17 @@ export const AssignTeamMembersTable: React.FC<{
                   }}
                 >
                   <MenuItem value={selectedTeamMemberId}>
-                    {' '}
-                    <Checkbox
-                      checked={selectedTMToReplace.includes(
-                        selectedTeamMemberId
-                      )}
-                    />{' '}
+                    {selectedTMToReplace.includes(selectedTeamMemberId) ? (
+                      <img
+                        style={{ marginRight: 12 }}
+                        src={COMMS_SVGS.CheckboxCheckedSVG}
+                      />
+                    ) : (
+                      <img
+                        style={{ marginRight: 12 }}
+                        src={COMMS_SVGS.CheckboxUncheckedSVG}
+                      />
+                    )}
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <Avatar
                         title={
@@ -653,8 +684,11 @@ export const AssignTeamMembersTable: React.FC<{
                         }}
                       >
                         <span
-                          className="comms-font-size-medium"
-                          style={{ ...theme.fontConfig.regular }}
+                          className="comms-font-size-regular"
+                          style={{
+                            ...theme.fontConfig.regular,
+                            color: '#414854',
+                          }}
                         >
                           {
                             teamMembers?.find(
@@ -664,10 +698,10 @@ export const AssignTeamMembersTable: React.FC<{
                         </span>
                         {selectedTMToReplace?.includes(selectedTeamMemberId) ? (
                           <span
-                            className="comms-font-size-regular"
+                            className="comms-font-size-small"
                             style={{
                               ...theme.fontConfig.regular,
-                              color: 'grey',
+                              color: '#8590A2',
                             }}
                           >
                             {teamMembers?.find(
@@ -677,7 +711,7 @@ export const AssignTeamMembersTable: React.FC<{
                           </span>
                         ) : (
                           <span
-                            className="comms-font-size-regular"
+                            className="comms-font-size-small"
                             style={{
                               ...theme.fontConfig.regular,
                               color: 'red',
@@ -713,9 +747,17 @@ export const AssignTeamMembersTable: React.FC<{
                       return (
                         <MenuItem value={item?.id}>
                           {' '}
-                          <Checkbox
-                            checked={selectedTMToReplace.includes(item?.id)}
-                          />{' '}
+                          {selectedTMToReplace.includes(item?.id) ? (
+                            <img
+                              style={{ marginRight: 12 }}
+                              src={COMMS_SVGS.CheckboxCheckedSVG}
+                            />
+                          ) : (
+                            <img
+                              style={{ marginRight: 12 }}
+                              src={COMMS_SVGS.CheckboxUncheckedSVG}
+                            />
+                          )}
                           <div
                             style={{ display: 'flex', alignItems: 'center' }}
                           >
@@ -728,14 +770,17 @@ export const AssignTeamMembersTable: React.FC<{
                               }}
                             >
                               <span
-                                className="comms-font-size-medium"
-                                style={{ ...theme.fontConfig.regular }}
+                                className="comms-font-size-regular"
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  color: '#414854',
+                                }}
                               >
                                 {item?.name}
                               </span>
                               {isRemoving ? (
                                 <span
-                                  className="comms-font-size-regular"
+                                  className="comms-font-size-small"
                                   style={{
                                     ...theme.fontConfig.regular,
                                     color: 'red',
@@ -746,7 +791,7 @@ export const AssignTeamMembersTable: React.FC<{
                                 </span>
                               ) : isAdding ? (
                                 <span
-                                  className="comms-font-size-regular"
+                                  className="comms-font-size-small"
                                   style={{
                                     ...theme.fontConfig.regular,
                                     color: 'green',
@@ -757,14 +802,22 @@ export const AssignTeamMembersTable: React.FC<{
                                 </span>
                               ) : (
                                 <span
-                                  className="comms-font-size-regular"
+                                  className="comms-font-size-small"
                                   style={{
                                     ...theme.fontConfig.regular,
-                                    color: 'grey',
                                     alignItems: 'center',
+                                    color: '#8590A2',
                                   }}
                                 >
-                                  {item?.userType} .{' '}
+                                  {item?.userType}{' '}
+                                  <span
+                                    style={{
+                                      marginRight: 4,
+                                      fontWeight: '800',
+                                    }}
+                                  >
+                                    &#183;
+                                  </span>
                                   {item?.teamCustomers?.length || 0} Assigned
                                 </span>
                               )}
