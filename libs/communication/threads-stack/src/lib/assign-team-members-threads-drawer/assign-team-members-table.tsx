@@ -376,9 +376,15 @@ export const AssignTeamMembersTable: React.FC<{
                 }}
               >
                 <LightTooltip
-                  sx={{ minWidth: 150, padding: 8 }}
+                  sx={{ minWidth: 100 }}
                   title={
-                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        padding: 8,
+                      }}
+                    >
                       {currentCustomerAlreadyAssignedTeamMembers
                         ?.filter((item, index) => index !== 0)
                         ?.map((item) => (
