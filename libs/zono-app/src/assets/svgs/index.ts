@@ -238,6 +238,7 @@ import FirmGST from './firm_gst.svg';
 import ZoAiTransparent from './zoai_transparent.svg';
 import TVOrange from './tv.svg';
 import RevenuePurple from './revenue.svg';
+import CFASLocation from './cfas_logo.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -471,4 +472,5 @@ export const SVGS = {
   ZoAiTransparent: ZoAiTransparent,
   TVOrange: TVOrange,
   RevenuePurple: RevenuePurple,
+  CFASLocation: CFASLocation,
 };

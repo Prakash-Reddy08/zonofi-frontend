@@ -21,6 +21,7 @@ import {
   colors,
   formatAddress,
   globalStyles,
+  hash,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
@@ -32,12 +33,17 @@ interface SellerCustomerDetailScreenProps {
 export const SellerCustomerDetailScreen: React.FC<
   SellerCustomerDetailScreenProps
 > = ({ navigation }) => {
+  const backGrounds = colors.lightTheme.avatarRandomColors;
+  const bgColor = backGrounds[hash('', backGrounds.length)];
+
+  const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-  const [isEnabled, setIsEnabled] = useState(false);
   const [fetchCustomerStatus, fetchCustomerStatusRes] =
     useInActiveCustomerMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [isEnabled, setIsEnabled] = useState(false);
+
   useEffect(() => {
     setIsEnabled(!getSellerCustomer?.invite?.isActive);
   }, [getSellerCustomer]);
@@ -117,11 +123,18 @@ export const SellerCustomerDetailScreen: React.FC<
 
   const mappedCfsDivisions = CfsDivisions.map((division) => ({
     leftIcon: (
-      <Avatar
-        size={42}
-        title={division.name}
-        styles={{ marginHorizontal: 0 }}
-      />
+      <View
+        style={[
+          globalStyles.borderRd100,
+          globalStyles.alCentJcCenter,
+          globalStyles.WH36,
+          {
+            backgroundColor: bgColor,
+          },
+        ]}
+      >
+        <SVGS.CFASLocation />
+      </View>
     ),
     descText: division.name,
     subDescText: division.code ?? '',
