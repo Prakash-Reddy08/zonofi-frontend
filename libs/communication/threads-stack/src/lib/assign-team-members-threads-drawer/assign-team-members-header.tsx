@@ -41,7 +41,7 @@ export const AssignTeamMembersHeader: React.FC<{
             >
               Your Team members
               <span
-                className="comms-font-size-regular"
+                className="comms-font-size-small"
                 style={{ color: '#758195', ...theme.fontConfig.regular }}
               >
                 Select a team member to view customers

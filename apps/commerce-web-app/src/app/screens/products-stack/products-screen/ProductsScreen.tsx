@@ -49,6 +49,7 @@ import {
   getToken,
   GeneratedProductListEventResponse,
   useLazyDownloadGeneratedProductListQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -117,6 +118,7 @@ export const ProductsScreen: React.FC = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
   const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -428,30 +430,40 @@ export const ProductsScreen: React.FC = () => {
             onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 140,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Products&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
-                    }}
-                  />
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add Products
                 </Text>
               </View>
             }
@@ -470,7 +482,7 @@ export const ProductsScreen: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom center']}
+            position={['bottom left', 'bottom right']}
             content={
               <View
                 style={{
@@ -649,8 +661,10 @@ export const ProductsScreen: React.FC = () => {
                       <View style={[styles.listItem]}>
                         <CustomSvg
                           svg={SVGS.Download}
+                          height={18.5}
+                          width={18.5}
                           colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                            fill: hovered ? '#33A7E8' : '#3E3C3C',
                           }}
                         />
                         <Text
@@ -1016,7 +1030,9 @@ export const ProductsScreen: React.FC = () => {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
             'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId,
+            workspaceId +
+            '&userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',

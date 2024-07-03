@@ -3,15 +3,12 @@ import { Drawer } from '@mui/material';
 import {
   CustomerData,
   DivisionDaum,
-  ErrorVariants,
   Location,
   Product,
   Scheme,
   SchemeTypes,
-  dispatch,
   getWorkspaceId,
   isOpenDrawerProps,
-  showToast,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
@@ -239,16 +236,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     if (createSchemeFreeProductResponse?.isSuccess) {
       onCloseDrawer();
       refreshList();
-      dispatch(
-        showToast({
-          message: schemeDetailsResponseData?.id
-            ? 'Scheme updated successfully!'
-            : 'Scheme created successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
     }
   }, [createSchemeFreeProductResponse]);
 
@@ -256,14 +243,6 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
     if (createSchemeDiscountResponse?.isSuccess) {
       onCloseDrawer();
       refreshList();
-      dispatch(
-        showToast({
-          message: 'Scheme created successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
     }
   }, [createSchemeDiscountResponse]);
 

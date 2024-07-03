@@ -345,6 +345,13 @@ export interface CustomerGroups {
   workspaceId: string;
 }
 
+export enum CustomerActions {
+  AddCustomer = 'Add Customer',
+  BulkUpload = 'Bulk Upload',
+  BulkInvite = 'Bulk Invite',
+  DownloadCustomers = 'Download Customers'
+}
+
 export interface CustomerData {
   teamMemberId?: string;
   id: string;
@@ -911,21 +918,21 @@ export interface AllCustomersAssignedParams {
 export interface DownloadCustomerListRequest {
   workspaceId: string;
   body: {
-    searchKey: string;
-    includeFacets: boolean;
-    includeDivisions: boolean;
-    includeCfas: boolean;
-    includeCategoryCodesList: boolean;
-    skuCode: string;
-    sortDirection: string;
-    sortBy: string;
-    inventoryFilter: string;
-    stockFilter: string;
-    divisionIds: any[];
-    cfaIds: any[];
-    categoryCodes: any[];
-    statusFilter: string;
-    collectionIds: any[];
+    searchKey?: string;
+    includeFacets?: boolean;
+    includeDivisions?: boolean;
+    includeCfas?: boolean;
+    includeCategoryCodesList?: boolean;
+    skuCode?: string;
+    sortDirection?: string;
+    sortBy?: string;
+    inventoryFilter?: string;
+    stockFilter?: string;
+    divisionIds?: any[];
+    cfaIds?: any[];
+    categoryCodes?: any[];
+    statusFilter?: string;
+    collectionIds?: any[];
     onboardingStatus?: string;
   };
 }
