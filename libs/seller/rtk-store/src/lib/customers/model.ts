@@ -821,7 +821,7 @@ export interface CreateCustomerDetails {
   CSTNumber: string;
   gstin: string;
   dlNumber?: string;
-  dlExpiry: string;
+  dlExpiry?: string;
   distributorChannel?: string;
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
