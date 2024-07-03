@@ -563,30 +563,40 @@ const Customers: React.FC = () => {
             onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 140,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Customer&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
-                    }}
-                  />
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add Customer
                 </Text>
               </View>
             }
@@ -601,11 +611,11 @@ const Customers: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '' : 'inherit',
+              backgroundColor: 'inherit',
             }}
             event="click"
             arrow={false}
-            position={['bottom center']}
+            position={['bottom left', 'bottom right']}
             content={
               <View
                 style={{
@@ -630,7 +640,6 @@ const Customers: React.FC = () => {
                       size={18}
                       style={{
                         marginTop: 2,
-                        marginLeft: 3,
                         fontWeight: 'bold',
                       }}
                     />
@@ -659,6 +668,7 @@ const Customers: React.FC = () => {
                         {
                           color: theme.text.primary,
                           fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
                         },
                       ]}
                     >
@@ -678,8 +688,10 @@ const Customers: React.FC = () => {
                       <View style={[styles.listItem]}>
                         <CustomSvg
                           svg={SVGS.Download}
+                          height={18.5}
+                          width={18.5}
                           colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                            fill: hovered ? '#33A7E8' : '#3E3C3C',
                           }}
                         />
                         <Text
@@ -1134,11 +1146,7 @@ const Customers: React.FC = () => {
       </LinearGradient>
       <AddActionModal
         isOpen={openAddActionModal}
-        headerText={
-          assignedTeamMembers.actionType === 'Assign'
-            ? 'Assign team members'
-            : 'Remove team members'
-        }
+        headerText={'Assign team members'}
         subHeader={<AddActionSubHeader />}
         onClose={() => setOpenAddActionModal(false)}
       >
@@ -1215,6 +1223,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     gap: 4,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1.2,
+    borderRadius: 4,
+    borderStyle: 'solid',
   },
 });
 
