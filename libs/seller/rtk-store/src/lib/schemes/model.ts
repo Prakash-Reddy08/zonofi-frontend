@@ -159,12 +159,7 @@ export interface Scheme {
   ptr: number;
   mrp: number;
   productInCart: number;
-  cfaResponse?: {
-    cfaCode: string;
-    cfaId: string;
-    supplierName: string;
-    minOrderQty: number;
-  }[];
+  cfaResponse?: SchemeCfaData[];
   divisionResponse?: {
     divisionCode: string;
     divisionId: string;
@@ -177,6 +172,13 @@ export interface Scheme {
     };
   }[];
   customerCodes?: string[];
+}
+
+export interface SchemeCfaData {
+  cfaCode: string;
+  cfaId: string;
+  supplierName: string;
+  minOrderQty: number;
 }
 
 export interface Schemes {
@@ -228,7 +230,7 @@ export interface GetScheme {
   upc: any;
   maximumQty: number | string;
   freeQty?: string;
-  cfaDetails: SchemeCfa[];
+  cfaDetails: SchemeCfaData[];
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
