@@ -17,6 +17,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentInvoicesReport: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +30,92 @@ export const RecentInvoicesReport: React.FC = () => {
   const [fetchRecentInvoice, fetchRecentInvoiceResponse] =
     useLazyRecentInvoiceReportQuery();
 
+  enum PaymentCodes {
+    All_Payments = '',
+    Pending = 'P',
+    PartiallyPaid = 'PP',
+    Paid = 'PD',
+    Cancelled = 'C',
+    OverDue = 'OD',
+    UnPaid = 'UD',
+  }
+
+  const getTag = (mainText: string, background: string, color: string) => (
+    <div
+      style={{
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingLeft: 5,
+        paddingRight: 5,
+        marginBottom: 3,
+      }}
+    >
+      <span
+        style={{
+          color: color,
+          fontSize: 12,
+          ...theme.fontConfig.regular,
+        }}
+      >
+        {mainText}
+      </span>
+    </div>
+  );
+
+  const getStatus = (status: string, theme: any) => {
+    switch (status) {
+      case PaymentCodes.All_Payments:
+        return getTag(
+          'All PAYMENTS',
+          theme.orderStatusTags.submitted.backgroundColor,
+          theme.orderStatusTags.submitted.text
+        );
+      case PaymentCodes.Cancelled:
+        return getTag(
+          'CANCELLED',
+          theme.orderStatusTags.cancelled.backgroundColor,
+          theme.orderStatusTags.cancelled.text
+        );
+      case PaymentCodes.PartiallyPaid:
+        return getTag(
+          'PARTIALLY PAID',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      case PaymentCodes.OverDue:
+        return getTag(
+          'OVER DUE',
+          theme.orderStatusTags.cancelled.backgroundColor,
+          theme.orderStatusTags.cancelled.text
+        );
+      case PaymentCodes.Paid:
+        return getTag(
+          'PAID',
+          theme.orderStatusTags.submitted.backgroundColor,
+          theme.orderStatusTags.submitted.text
+        );
+      case PaymentCodes.Pending:
+        return getTag(
+          'PENDING',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      case PaymentCodes.UnPaid:
+        return getTag(
+          'UN PAID',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      default:
+        return null;
+    }
+  };
+
   const columnConfig: Record<any, ColumnConfig> = {
     invoiceId: {
       name: 'Invoice ID',
@@ -40,6 +127,7 @@ export const RecentInvoicesReport: React.FC = () => {
 
     value: {
       name: 'Value',
+      alignment: 'flex-end',
     },
     customer: {
       name: 'Customer',
@@ -72,21 +160,10 @@ export const RecentInvoicesReport: React.FC = () => {
           </button>
         ),
         date: item?.invoicedate,
-        qty: item?.qty,
-        value: item?.totalvalue,
+        qty: item?.qty || 0,
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: item?.customername,
-        status: (
-          <span
-            style={{
-              background: isSubmitted,
-              padding: '8px',
-              color: 'black',
-              borderRadius: '4px',
-            }}
-          >
-            {item?.status}
-          </span>
-        ),
+        status: getStatus(item?.status, theme),
       };
     });
   };
