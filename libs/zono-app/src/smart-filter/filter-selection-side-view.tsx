@@ -18,6 +18,7 @@ interface FilterSelectionSideViewProps {
   searchListInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   hideSort?: boolean;
+  hideFilter?: boolean;
   onPressOption: (index: number) => void;
 }
 export const FilterSelectionSideView: React.FC<
@@ -27,6 +28,7 @@ export const FilterSelectionSideView: React.FC<
   searchListInputItemOptions,
   stringInputItemOptions = [],
   hideSort = false,
+  hideFilter = false,
   onPressOption,
 }) => {
   const filterInputs = getFilters(store.getState());
@@ -76,7 +78,7 @@ export const FilterSelectionSideView: React.FC<
   );
 
   return (
-    <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
+    <View style={[globalStyles.flexColumn, globalStyles.flex45Percent]}>
       {!hideSort && (
         <FilterSelectionSortItem
           onPressOption={onPressOption}
@@ -86,17 +88,20 @@ export const FilterSelectionSideView: React.FC<
           }}
         />
       )}
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.mV16,
-          globalStyles.pH18,
-          globalStyles.letterSpaceOneAndtwoTenth,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {Strings.FILTERS.toUpperCase()}
-      </Text>
+      {!hideFilter && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.mV16,
+            globalStyles.pH18,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.FILTERS.toUpperCase()}
+        </Text>
+      )}
+
       <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
     </View>
   );

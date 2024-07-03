@@ -51,6 +51,7 @@ export enum ListInputItemOptions {
   categories = 'Categories',
   threadActionsTags = 'Tags',
   principal = 'Principal',
+  ledgerAmount = 'Amount',
 }
 
 export enum StringInputItemOptions {

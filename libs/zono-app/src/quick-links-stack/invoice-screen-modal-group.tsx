@@ -1,9 +1,9 @@
 import React, { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DateRange, ScreenHeaderModalGroupRefObject } from '../types';
 import { InvoiceSearchModal } from './invoice-search-modal';
+import { SortFilters } from '../constants';
 
 interface InvoiceScreenModalGroupProps {
   dateRange: DateRange;
@@ -37,7 +37,13 @@ export const InvoiceScreenModalGroup = forwardRef(
         <InvoiceSearchModal ref={searchRef} dateRange={dateRange} />
         <RNSmartFilter
           ref={filterRef}
-          listInputItemOptions={[ListInputItemOptions.invoiceStatus]}
+          hideFilter={true}
+          sortFilters={[
+            SortFilters.invoiceDate,
+            SortFilters.dueDate,
+            SortFilters.invoiceAmount,
+            SortFilters.amountPaid,
+          ]}
         />
       </React.Fragment>
     );
