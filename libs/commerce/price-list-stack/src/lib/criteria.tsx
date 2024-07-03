@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import './list.scss';
 import { Avatar, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Chip } from '@mui/material';
+import { SVGS } from '@zonofi/seller-components';
 
 interface CriteriaProps {
   cfaNames?: string[];
@@ -47,7 +48,14 @@ export const Criteria = (props: CriteriaProps) => {
             {pincodes?.map((item) => {
               return (
                 <Chip
-                  avatar={<Avatar cfa={true} title={'title'} size={16} />}
+                  avatar={
+                    <img
+                      alt="location"
+                      src={SVGS.Location}
+                      width={'16px'}
+                      height={'16px'}
+                    />
+                  }
                   label={item}
                   style={{
                     border: '0.5px solid #CFD3D8',
