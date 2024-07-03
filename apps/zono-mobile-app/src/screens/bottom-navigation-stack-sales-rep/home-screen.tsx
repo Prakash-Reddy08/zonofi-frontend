@@ -1,7 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
-  EntityType,
   dispatch,
   getChannelMemberInvite,
   getSelectedPrincipalAccount,
@@ -10,14 +9,13 @@ import {
   store,
   updateUser,
   useAppSelector,
-  useGetLoggedInUserType,
+  useGetLoggedInUserType
 } from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
   AsyncStorageKeys,
   CustomersByOrderValueCard,
   DateRange,
-  FeedsModal,
   MemberInviteModal,
   QuickLinksGroup,
   RevenueMetricsCard,
@@ -31,7 +29,8 @@ import {
   getFormattedName,
   globalStyles,
   storeDataInAsyncStorage,
-  useMemberInvite,
+  useGetHeaderText,
+  useMemberInvite
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -54,17 +53,7 @@ export const SalesRepHomeScreen: React.FC<
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
-  const headerText =
-    loggedInUser === 'principal'
-      ? getFormattedName(workspace?.spaceName || '')
-      : userName;
-  const subHeaderText = React.useMemo(() => {
-    let firmName = getFormattedName(workspace?.spaceName || '');
-    if (loggedInUser === 'sales') {
-      return 'Sales Rep · ' + firmName;
-    }
-    return 'Seller Admin · ' + userName;
-  }, [workspace?.spaceName]);
+  const { headerText, subHeaderText } = useGetHeaderText();
 
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -84,11 +73,6 @@ export const SalesRepHomeScreen: React.FC<
       true,
       ''
     );
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
-
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
@@ -263,11 +247,6 @@ export const SalesRepHomeScreen: React.FC<
           .filter((card) => card.isVisible.includes(loggedInUser))
           .map((card) => card.element)}
       </ScrollView>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-        navigation={navigation}
-      />
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}
         userName={userName}

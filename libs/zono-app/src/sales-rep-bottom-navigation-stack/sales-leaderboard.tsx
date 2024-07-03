@@ -68,7 +68,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
       });
     }
   }, [isRefetch]);
-  const isShowBottomRadius = isEmpty(salesLeaderBoardRes.data?.teamMember);
+  const isTeamMemberPresent = !isEmpty(salesLeaderBoardRes.data?.teamMember);
 
   const onPressViewAll = () => {
     // @ts-ignore
@@ -84,7 +84,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           globalStyles.p16,
           globalStyles.gap24,
           globalStyles.topBorderR16,
-          isShowBottomRadius && globalStyles.borderRdBottom16,
+          !isTeamMemberPresent && globalStyles.borderRdBottom16,
           { backgroundColor: colors['lightTheme'].frenchPassBlue },
         ]}
       >
@@ -153,7 +153,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               ))
           )}
         </View>
-        {loggedInUser === 'principal' && (
+        {!isTeamMemberPresent && (
           <TouchableOpacity
             style={[
               globalStyles.flexRowAlCenter,
@@ -180,73 +180,70 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           </TouchableOpacity>
         )}
       </View>
-      {!isEmpty(salesLeaderBoardRes.data?.teamMember) &&
-        loggedInUser === 'sales' && (
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH20,
-              globalStyles.pV16,
-              globalStyles.bottomBorderR16,
-              { backgroundColor: '#00445D' },
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-              <StarView
-                value={salesLeaderBoardRes.data?.teamMember?.position}
-              />
-              <Avatar
-                title={salesLeaderBoardRes.data?.teamMember?.name}
-                labelStyles={[globalStyles.ttHovesDemiBold16]}
-              />
-              <View style={[globalStyles.gap4]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].white },
-                  ]}
-                >
-                  {startCase(
-                    camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
-                  )}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].white },
-                  ]}
-                >
-                  {getCalculatedAmount(
-                    String(
-                      Number(
-                        salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
-                      ) / 100
-                    )
-                  )}
-                </Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
-              onPress={onPressViewAll}
-            >
+      {isTeamMemberPresent && (
+        <View
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pH20,
+            globalStyles.pV16,
+            globalStyles.bottomBorderR16,
+            { backgroundColor: '#00445D' },
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+            <StarView value={salesLeaderBoardRes.data?.teamMember?.position} />
+            <Avatar
+              title={salesLeaderBoardRes.data?.teamMember?.name}
+              labelStyles={[globalStyles.ttHovesDemiBold16]}
+            />
+            <View style={[globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].orange },
+                  { color: colors['lightTheme'].white },
                 ]}
               >
-                {Strings.VIEW_ALL}
+                {startCase(
+                  camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
+                )}
               </Text>
-              <Icon
-                type={'antdesign'}
-                name={'right'}
-                color={colors['lightTheme'].orange}
-                size={18}
-              />
-            </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].white },
+                ]}
+              >
+                {getCalculatedAmount(
+                  String(
+                    Number(
+                      salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
+                    ) / 100
+                  )
+                )}
+              </Text>
+            </View>
           </View>
-        )}
+          <TouchableOpacity
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
+            onPress={onPressViewAll}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].orange },
+              ]}
+            >
+              {Strings.VIEW_ALL}
+            </Text>
+            <Icon
+              type={'antdesign'}
+              name={'right'}
+              color={colors['lightTheme'].orange}
+              size={18}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
