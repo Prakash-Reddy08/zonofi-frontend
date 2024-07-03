@@ -654,7 +654,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
           </div>
         ) : fetchOrderDetailsResponse?.isError ? (
           <div style={{ padding: 24 }}>
-            <span style={{ ...theme.fontConfig.regular }} Upload Invoice>
+            <span style={{ ...theme.fontConfig.regular }}>
               Something went wrong!
             </span>
           </div>
