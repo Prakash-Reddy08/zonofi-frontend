@@ -91,10 +91,6 @@ export const SchemeAddDrawerProducts: React.FC<
     packSize: {
       name: 'Pack Size',
     },
-    action: {
-      name: '',
-      isComponent: true,
-    },
   };
 
   const columns = useReactTableCell(columnConfig);
@@ -108,31 +104,9 @@ export const SchemeAddDrawerProducts: React.FC<
         pts: getFormattedAmount(product?.productVariants?.[0]?.price),
         ptr: getFormattedAmount(product?.productVariants?.[0]?.PTR),
         packSize: product?.productVariants?.[0]?.minOrderQty,
-        action: (
-          <div onClick={() => onChange(null, 'product')}>
-            <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
-          </div>
-        ),
       },
     ];
   };
-
-  useEffect(() => {
-    fetchProductsList({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCategoryCodesList: true,
-      },
-    });
-  }, []);
 
   return (
     <div className="scheme-add-drawer-details">
