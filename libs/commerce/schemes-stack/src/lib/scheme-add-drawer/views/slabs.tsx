@@ -202,17 +202,18 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
                   error={false}
                 />
               )}
-              <div className="">
+              <div
+                className="scheme-drawer-remove-slab-btn-wrapper"
+                onClick={() => onRemoveSlab(index)}
+              >
                 {index !== 0 && (
-                  <span
+                  <CustomSvg
+                    svg={SVGS.DeleteIcon}
                     className="scheme-drawer-remove-slab-btn"
-                    style={{
-                      ...theme.fontConfig.semiBold,
+                    colors={{
+                      fill: 'red',
                     }}
-                    onClick={() => onRemoveSlab(index)}
-                  >
-                    - Remove
-                  </span>
+                  />
                 )}
               </div>
             </div>
@@ -221,19 +222,9 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
       })}
       <div className="scheme-drawer-section">
         <div className="scheme-drawer-block">
-          <span
-            className="scheme-drawer-add-slab-btn"
-            style={{
-              ...theme.fontConfig.semiBold,
-            }}
-            onClick={onAddSlab}
-          >
-            + Add Slab
-          </span>
           <button
             style={{
               ...theme.fontConfig.semiBold,
-              marginLeft: 5,
             }}
             onClick={onContinue}
             className={`scheme-add-inputs-btn ${
@@ -243,6 +234,15 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
           >
             Continue
           </button>
+          <span
+            className="scheme-drawer-add-slab-btn"
+            style={{
+              ...theme.fontConfig.semiBold,
+            }}
+            onClick={onAddSlab}
+          >
+            Add More
+          </span>
         </div>
       </div>
     </div>
