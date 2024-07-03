@@ -153,6 +153,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     prevOpen.current = open;
   }, [open]);
 
+
   return (
     <div
       style={{
@@ -198,80 +199,124 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           </div>
         ) : null}
 
-        {loggedInUserType === 'principal' && (
-          <>
-            <Button
-              ref={anchorRef}
-              id="composition-button"
-              aria-controls={open ? 'composition-menu' : undefined}
-              aria-expanded={open ? 'true' : undefined}
-              aria-haspopup="true"
-              onClick={handleToggle}
-              style={{ minWidth: 'unset' }}
-            >
-              <MoreVertIcon />
-            </Button>
-            <Popper
-              open={open}
-              anchorEl={anchorRef.current}
-              role={undefined}
-              placement="bottom-start"
-              transition
-              disablePortal
-              sx={{ zIndex: 9999999 }}
-            >
-              {({ TransitionProps, placement }) => (
-                <Grow
-                  {...TransitionProps}
-                  style={{
-                    transformOrigin:
-                      placement === 'bottom-start' ? 'left top' : 'left bottom',
-                  }}
-                >
-                  <Paper>
-                    <ClickAwayListener onClickAway={handleClose}>
-                      <MenuList
-                        autoFocusItem={open}
-                        id="composition-menu"
-                        aria-labelledby="composition-button"
-                        onKeyDown={handleListKeyDown}
+      {loggedInUserType === 'principal' && (
+        <>
+          <Button
+            ref={anchorRef}
+            id="composition-button"
+            aria-controls={open ? 'composition-menu' : undefined}
+            aria-expanded={open ? 'true' : undefined}
+            aria-haspopup="true"
+        onClick={handleToggle}
+                      style={{ minWidth: 'unset' }}
+
+            sx={
+              open
+                ? {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+                : {
+                    '&.MuiButton-root:hover': {
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                    },
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    minWidth: '32px',
+                    marginRight: '12px',
+                  }
+            }
+          >
+            <MoreVertIcon />
+          </Button>
+          <Popper
+            open={open}
+            anchorEl={anchorRef.current}
+            role={undefined}
+            placement="bottom-start"
+            transition
+            disablePortal
+            sx={{ zIndex: 9999999 }}
+          >
+            {({ TransitionProps, placement }) => (
+              <Grow
+                {...TransitionProps}
+                style={{
+                  transformOrigin:
+                    placement === 'bottom-start' ? 'left top' : 'left bottom',
+                }}
+              >
+                <Paper>
+                  <ClickAwayListener onClickAway={handleClose}>
+                    <MenuList
+                      autoFocusItem={open}
+                      id="composition-menu"
+                      aria-labelledby="composition-button"
+                      onKeyDown={handleListKeyDown}
+                    >
+                      <MenuItem
+                        onClick={(e) => {
+                          handleClose(e);
+                          setAsssignTeamMembersDrawerOpen(true);
+                        }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
                       >
-                        <MenuItem
-                          onClick={(e) => {
-                            handleClose(e);
-                            setAsssignTeamMembersDrawerOpen(true);
-                          }}
-                        >
-                          Assign Team Members
-                        </MenuItem>
-                        <MenuItem
-                          onClick={(e) => {
-                            handleClose(e);
-                            setOpenModal(true);
-                          }}
-                        >
-                          <img
-                            src={SHARED_SVGS.WhatsAppIcon}
-                            width={27}
-                            height={27}
-                          />{' '}
-                          Invite Customers
-                        </MenuItem>
-                      </MenuList>
-                    </ClickAwayListener>
-                  </Paper>
-                </Grow>
-              )}
-            </Popper>
-          </>
-          // <div
-          //   className="thread-left-wapp-container"
-          //   onClick={() => setOpenModal(true)}
-          // >
-          //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-          // </div>
+                        <img
+                          src={SHARED_SVGS.AssignTeamMemberIcon}
+                          width={27}
+                          height={27}
+                          style={{ marginRight: 6 }}
+                        />{' '}
+                        Assign Team Members
+                      </MenuItem>
+                      <MenuItem
+                        onClick={(e) => {
+                          handleClose(e);
+                          setOpenModal(true);
+                        }}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.WhatsAppIcon}
+                          width={27}
+                          height={27}
+                          style={{ marginRight: 6 }}
+                        />{' '}
+                        Invite Customers
+                      </MenuItem>
+                    </MenuList>
+                  </ClickAwayListener>
+                </Paper>
+              </Grow>
+            )}
+          </Popper>
+        </>
+        // <div
+        //   className="thread-left-wapp-container"
+        //   onClick={() => setOpenModal(true)}
+        // >
+        //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+        // </div>
         )}
-      </div>
+        </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}

@@ -7,6 +7,12 @@ import React, { useContext } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ListSkeleton, ThemeContext } from '@zonofi/shared';
 
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
+
 export const AssignTeamMembersListLeft: React.FC<{
   isLoading: boolean;
   teamMembers: TeamMember[];
@@ -29,8 +35,8 @@ export const AssignTeamMembersListLeft: React.FC<{
       <div className="sync-wapp-groups-section">
         {teamMembers.length > 0 && (
           <span
-            className="sync-wapp-groups-heading comms-font-size-small"
-            style={{ ...theme.fontConfig.regular }}
+            className="sync-wapp-groups-heading comms-font-size-regular"
+            style={{ ...theme.fontConfig.regular, color: '#808285' }}
           >
             Members
           </span>
@@ -55,13 +61,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
-                    {tM?.name}
+                    {toTitleCase(tM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="sync-wapp-groups-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
@@ -74,8 +80,8 @@ export const AssignTeamMembersListLeft: React.FC<{
       </div>
       <div className="sync-wapp-groups-section">
         <span
-          className="sync-wapp-groups-heading comms-font-size-small"
-          style={{ ...theme.fontConfig.regular }}
+          className="sync-wapp-groups-heading comms-font-size-regular"
+          style={{ ...theme.fontConfig.regular, color: '#808285' }}
         >
           CFAs
         </span>
@@ -99,13 +105,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
-                    {tM?.name}
+                    {toTitleCase(tM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="sync-wapp-groups-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {tM?.teamCustomers?.length || 0} Customers
@@ -118,8 +124,8 @@ export const AssignTeamMembersListLeft: React.FC<{
       </div>
       <div className="sync-wapp-groups-section">
         <span
-          className="sync-wapp-groups-heading"
-          style={{ ...theme.fontConfig.regular }}
+          className="sync-wapp-groups-heading comms-font-size-regular"
+          style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
         >
           Sales Reps
         </span>
@@ -143,13 +149,13 @@ export const AssignTeamMembersListLeft: React.FC<{
                 <Avatar title={sM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-medium"
-                    style={{ ...theme.fontConfig.regular }}
+                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular, color: '#091E42' }}
                   >
-                    {sM?.name}
+                    {toTitleCase(sM?.name?.toLowerCase())}
                   </span>
                   <span
-                    className="sync-wapp-groups-list-item-name comms-font-size-regular"
+                    className="sync-wapp-groups-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
                     {sM?.teamCustomers?.length || 0} Customers

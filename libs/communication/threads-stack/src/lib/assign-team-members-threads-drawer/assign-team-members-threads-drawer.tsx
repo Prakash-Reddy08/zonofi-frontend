@@ -55,7 +55,7 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
       onClose={onClose}
       anchor="right"
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '70%', overflowX: 'hidden', zIndex: 1 },
       }}
       style={{
         backdropFilter: 'blur(8px)',
