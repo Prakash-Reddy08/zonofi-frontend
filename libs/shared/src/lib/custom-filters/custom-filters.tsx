@@ -162,7 +162,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                 title={option.avatarName ?? ''}
                 cfa={true}
                 profileUrl={option.avatarUrl ?? ''}
-                size={28}
+                size={20}
               />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -339,8 +339,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           </ScrollView>
           <View
             style={{
-              paddingHorizontal: 8,
-              paddingTop: 5,
+              paddingHorizontal: 3,
               justifyContent: 'center',
             }}
           >
@@ -445,7 +444,6 @@ const styles = StyleSheet.create({
   listItem: {
     width: '100%',
     minHeight: 38,
-    marginBottom: 8,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
@@ -455,9 +453,8 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     height: 248,
-    marginBottom: 12,
     overflow: 'hidden',
     paddingTop: 10,
-    paddingLeft: 2,
+    paddingLeft: 4,
   },
 });
