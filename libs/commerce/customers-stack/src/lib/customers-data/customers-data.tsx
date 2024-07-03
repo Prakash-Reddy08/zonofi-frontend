@@ -366,7 +366,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             >
               <Image
                 source={{
-                  uri: selectedRows?.includes(item)
+                  uri: !notInvited
+                    ? SVGS.CheckBoxGrey
+                    : selectedRows?.includes(item)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -375,7 +377,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     height: 15,
                     width: 15,
                   },
-                  !notInvited && { backgroundColor: 'rgba(0,0,0,0.1)' },
                 ]}
               />
             </TouchableOpacity>
@@ -409,7 +410,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               assignActionHandler({
                 customerId: item.id,
                 actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
-                name: item.companyName,
+                name: item?.companyName,
                 memberList: item?.teamCustomers ?? [],
               });
           },

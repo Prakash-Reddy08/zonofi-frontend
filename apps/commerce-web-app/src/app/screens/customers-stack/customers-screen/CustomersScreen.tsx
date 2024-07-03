@@ -4,6 +4,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CustomerAddDrawer,
+  DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import {
   Pressable,
@@ -15,8 +16,15 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
+  Toast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
+import {
+  EmptyView,
+  PNGS,
+  SVGS,
+  ToastType,
+} from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -42,10 +50,19 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   isOpenDrawerProps,
+  useInitiateCustomerListDownloadMutation,
+  showToast,
+  ErrorVariants,
+  getSelectedFilterIds,
+  getToken,
+  getUserData,
+  DownloadCustomerListRequest,
+  DownloadGeneratedCustomerListResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
   Avatar,
+  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -64,6 +81,8 @@ import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface SortBy {
   sortBy: string;
@@ -75,6 +94,14 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+}
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 const Customers: React.FC = () => {
@@ -93,6 +120,7 @@ const Customers: React.FC = () => {
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -117,7 +145,6 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
@@ -126,6 +153,8 @@ const Customers: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
+  const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -167,6 +196,50 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+
+  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
+  const [popup, setPopup] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
+
+  const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
+    useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    if (downloadCustomerListAPIResponse?.isSuccess) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: downloadCustomerListAPIResponse?.data?.message,
+        title: 'Customer download has been initiated!',
+      });
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    } else if (
+      downloadCustomerListAPIResponse?.isError &&
+      downloadCustomerListAPIResponse?.error
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadCustomerListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadCustomerListAPIResponse]);
 
   const toggleAssignedTeamMemberAction = () => {
     setAssignedTeamMembers((prev) => ({
@@ -231,6 +304,27 @@ const Customers: React.FC = () => {
     };
   }, []);
 
+  const getOnBoardingStatus = () => {
+    const onBoardingStatus: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+
+    const status = onBoardingStatus?.map((x) => {
+      if (x.value === 'Not Invited') {
+        return 'N';
+      } else if (x.value === 'Invited') {
+        return 'P';
+      } else if (x.value === 'Accepted') {
+        return 'A';
+      }
+      return '';
+    });
+
+    return status;
+  };
+
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -281,21 +375,7 @@ const Customers: React.FC = () => {
         statusArray = [...statusArray, false];
       }
     });
-    const onBoardingStatus: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.onboardingStatus
-      ]?.filter((x) => x.selected);
-    let onboardingStatus;
-    onBoardingStatus?.forEach((x) => {
-      if (x.value === 'Not Invited') {
-        onboardingStatus = 'N';
-      } else if (x.value === 'Invited') {
-        onboardingStatus = 'P';
-      } else if (x.value === 'Accepted') {
-        onboardingStatus = 'A';
-      }
-    });
+
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
@@ -329,8 +409,10 @@ const Customers: React.FC = () => {
     if (statusArray?.length > 0) {
       payloadObj = { ...payloadObj, isActive };
     }
-    if (onboardingStatus) {
-      payloadObj = { ...payloadObj, onboardingStatus };
+
+    const onBoardingStatus = getOnBoardingStatus();
+    if (onBoardingStatus) {
+      payloadObj = { ...payloadObj, onBoardingStatus };
     }
     if (sortBy) {
       payloadObj = {
@@ -455,6 +537,7 @@ const Customers: React.FC = () => {
   }
 
   const goToUploadOrder = () => {
+    setPopup(false);
     return navigateFunctions.navigateToUploadCustomers();
   };
 
@@ -462,37 +545,58 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadLedgers();
   };
 
+  const downloadCustomerList = () => {
+    downloadCustomerListAPI({
+      workspaceId: workspaceId,
+      body: {},
+    });
+    setPopup(false);
+  };
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 140,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Customer&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
-                    }}
-                  />
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add Customer
                 </Text>
               </View>
             }
@@ -507,11 +611,11 @@ const Customers: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '' : 'inherit',
+              backgroundColor: 'inherit',
             }}
             event="click"
             arrow={false}
-            position={['bottom center']}
+            position={['bottom left', 'bottom right']}
             content={
               <View
                 style={{
@@ -523,7 +627,10 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Pressable
-                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
@@ -533,7 +640,6 @@ const Customers: React.FC = () => {
                       size={18}
                       style={{
                         marginTop: 2,
-                        marginLeft: 3,
                         fontWeight: 'bold',
                       }}
                     />
@@ -562,6 +668,7 @@ const Customers: React.FC = () => {
                         {
                           color: theme.text.primary,
                           fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
                         },
                       ]}
                     >
@@ -569,6 +676,39 @@ const Customers: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={downloadCustomerList}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          height={18.5}
+                          width={18.5}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : '#3E3C3C',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Download Customers
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
@@ -614,6 +754,210 @@ const Customers: React.FC = () => {
     'customer_write',
   ]);
 
+  const isCustomersPage = location.pathname.includes(
+    CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST
+  );
+
+  let customHeaderRightOptions: HeaderFeatures[] = [
+    'search',
+    'filter',
+    'download',
+    'other',
+    'break',
+    'pagination',
+  ];
+
+  customHeaderRightOptions =
+    loggedInUser === 'principal' && isCustomersPage
+      ? customHeaderRightOptions
+      : customHeaderRightOptions?.filter((item) => item !== 'download');
+
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+
+  const onClickFilteredDownload = () => {
+    let payload: DownloadCustomerListRequest = {
+      workspaceId: workspaceId,
+      body: {},
+    };
+    if (getSelectedIds(ListInputItemOptions.divisions)?.length !== 0) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        },
+      };
+    }
+    if (getOnBoardingStatus()[0]?.length !== 0) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          onboardingStatus: getOnBoardingStatus()[0],
+        },
+      };
+    }
+    if (
+      selectedStatus
+        ?.filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString()?.length !== 0
+    ) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          statusFilter: selectedStatus
+            ?.filter((x) => x.selected)
+            .map((x) => x.id)
+            .toString(),
+        },
+      };
+    }
+    downloadCustomerListAPI(payload);
+  };
+
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onClickFilteredDownload()}
+        style={{
+          fontSize: 12,
+          color: '#33A7E8',
+          cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
+        }}
+      >
+        Download Customers
+      </span>
+    );
+  };
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId +
+            '&userId=' +
+            userId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: DownloadGeneratedCustomerListResponse =
+                  JSON.parse(event?.data);
+                const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Customer list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (
+      (loggedInUser === 'cfa' || loggedInUser === 'principal') &&
+      downloadCustomerListAPIResponse?.isSuccess &&
+      downloadCustomerListAPIResponse?.data?.message
+    ) {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [downloadCustomerListAPIResponse]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -648,7 +992,7 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'other', 'break', 'pagination']}
+            right={customHeaderRightOptions}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
@@ -689,6 +1033,9 @@ const Customers: React.FC = () => {
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
+            }}
+            download={{
+              onClick: () => setIsOpenDownloads(true),
             }}
             extraJSXElements={
               isZonoDigital &&
@@ -734,7 +1081,14 @@ const Customers: React.FC = () => {
                 : []
             }
           />
-          <AppliedSmartFilterView />
+          <AppliedSmartFilterView
+            extraJSXElements={{
+              left:
+                customerSearchListRes?.data?.customers?.length === 0
+                  ? null
+                  : [filterDownloadProduct()],
+            }}
+          />
         </View>
         {response?.isFetching ? (
           <View
@@ -792,11 +1146,7 @@ const Customers: React.FC = () => {
       </LinearGradient>
       <AddActionModal
         isOpen={openAddActionModal}
-        headerText={
-          assignedTeamMembers.actionType === 'Assign'
-            ? 'Assign team members'
-            : 'Remove team members'
-        }
+        headerText={'Assign team members'}
         subHeader={<AddActionSubHeader />}
         onClose={() => setOpenAddActionModal(false)}
       >
@@ -814,6 +1164,20 @@ const Customers: React.FC = () => {
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
+      />
+      <DownloadCustomersDrawer
+        isOpen={isOpenDownloads}
+        onClose={() => setIsOpenDownloads(false)}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
       <CfaSelectionModal
         open={openSelectionModal}
@@ -859,6 +1223,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     gap: 4,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1.2,
+    borderRadius: 4,
+    borderStyle: 'solid',
   },
 });
 

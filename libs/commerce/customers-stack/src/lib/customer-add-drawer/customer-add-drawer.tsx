@@ -25,6 +25,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
+import _ from 'lodash';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface CustomerAddDrawerProps {
@@ -447,10 +448,18 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
         gstin: customerDetails?.gst,
-        dlNumber: customerDetails?.dlNumber,
-        dlExpiry: customerDetails?.dlExpiry
-          ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
-          : '',
+        ...(!_.isEmpty(customerDetails?.dlNumber)
+          ? { dlNumber: customerDetails?.dlNumber }
+          : {}),
+        ...(!_.isEmpty(customerDetails?.dlExpiry) &&
+        !_.isNull(customerDetails?.dlExpiry) &&
+        !_.isUndefined(customerDetails?.dlExpiry)
+          ? {
+              dlExpiry: dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format(
+                'YYYY-MM-DD'
+              ),
+            }
+          : {}),
         distributorCode: customerDetails?.code,
         physicalAddress: {
           address1: customerDetails?.address1,

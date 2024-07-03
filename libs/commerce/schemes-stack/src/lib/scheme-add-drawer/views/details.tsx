@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Radio, TextField } from '@mui/material';
 import { Location, Product } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -30,6 +30,10 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
   ) => {
     onChange(val, key);
   };
+
+  const disableStartDate = useMemo(() => {
+    return new Date(schemeDetails?.startDate) < new Date();
+  }, [schemeDetails]);
 
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">
@@ -232,15 +236,16 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
                     label={'Start Date'}
+                    disablePast={!disableStartDate}
                     value={
                       schemeDetails?.startDate
-                        ? moment(schemeDetails?.startDate)
+                        ? moment(schemeDetails?.startDate).utc()
                         : null
                     }
                     format="DD/MM/YYYY"
                     onChange={(e: Moment | null) => {
                       if (e) {
-                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        let val = e.format('YYYY-MM-DD');
                         onChange(val, 'startDate');
                       }
                     }}
@@ -264,20 +269,22 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                         required: false,
                       },
                     }}
+                    disabled={disableStartDate}
                   />
                 </LocalizationProvider>
                 <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
                     label={'End Date'}
+                    disablePast
                     value={
                       schemeDetails?.endDate
-                        ? moment(schemeDetails?.endDate)
+                        ? moment(schemeDetails?.endDate).utc()
                         : null
                     }
                     format="DD/MM/YYYY"
                     onChange={(e: any) => {
                       if (e) {
-                        let val = e.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+                        let val = e.format('YYYY-MM-DD');
                         onChange(val, 'endDate');
                       }
                     }}

@@ -98,8 +98,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions:
-              data?.invoice?.map(({ id, invoiceId }) => id ?? invoiceId) || [],
+            suggestions: data?.invoice?.map(({ docNumber }) => docNumber) || [],
             customerId: customerId || '',
           })
         );

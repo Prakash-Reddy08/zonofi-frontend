@@ -41,6 +41,7 @@ interface LedgerUpload {
   invoiceReferenceNumber: string;
   clearingDocNumber: string;
   clearingDate: string;
+  docNumberAmountClearedList?: any[];
   chequeReferenceNumber: string;
   amountCleared: string;
   dueDate: string;
@@ -237,6 +238,7 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
             chequeReferenceNumber: item?.chequeReferenceNumber
               ? item?.chequeReferenceNumber
               : '',
+            docNumber: item?.docNumber ? item?.docNumber : '',
             docNumberAmountClearedList: [
               {
                 docNumber: item?.docNumber ? item?.docNumber : '',

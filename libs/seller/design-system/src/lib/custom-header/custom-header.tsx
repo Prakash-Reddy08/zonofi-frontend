@@ -31,6 +31,7 @@ import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
+import { Tooltip } from '@mui/material';
 
 export type HeaderFeatures =
   | 'heading'
@@ -356,17 +357,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'download',
       content: (
-        <div
-          onClick={download?.onClick}
-          style={{ paddingRight: 5, paddingLeft: 5 }}
-        >
-          <CustomSvg
-            svg={Z_SVGS.DownloadFile}
-            colors={{}}
-            height={32}
-            width={32}
-          />
-        </div>
+        <Tooltip title="Download History">
+          <div
+            onClick={download?.onClick}
+            style={{ paddingRight: 5, paddingLeft: 5 }}
+          >
+            <CustomSvg
+              svg={Z_SVGS.DownloadFile}
+              colors={{}}
+              height={32}
+              width={32}
+            />
+          </div>
+        </Tooltip>
       ),
     },
     {

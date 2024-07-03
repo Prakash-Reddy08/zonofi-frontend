@@ -1,4 +1,4 @@
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -48,25 +48,35 @@ export const CompanyHome: React.FC = () => {
       >
         <RevenueMetrics />
 
-        <div
-          className="company-home-report-tabs"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          <div
-            className={`company-home-report-tab ${
-              view === 'dashboard' && 'tab-active'
-            }`}
-            onClick={() => setView('dashboard')}
-          >
-            Dashboard
-          </div>
-          <div
-            className={`company-home-report-tab ${
-              view === 'daybook' && 'tab-active'
-            }`}
-            onClick={() => setView('daybook')}
-          >
-            DayBook
+        <div className="company-home-report">
+          <div className="company-home-report-header">
+            <div
+              className="company-home-report-tabs"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              <div
+                className={`company-home-report-tab ${
+                  view === 'dashboard' && ' tab-active'
+                }`}
+                onClick={() => setView('dashboard')}
+              >
+                Dashboard
+              </div>
+              <div
+                className={`company-home-report-tab  ${
+                  view === 'daybook' && ' tab-active'
+                }`}
+                onClick={() => setView('daybook')}
+              >
+                DayBook
+              </div>
+            </div>
+            {view === 'dashboard' && (
+              <ReportsDateRangeSelector
+                dateRange={dateRange}
+                setDateRange={setDateRange}
+              />
+            )}
           </div>
         </div>
 
@@ -87,19 +97,6 @@ export const CompanyHome: React.FC = () => {
         {view === 'dashboard' ? (
           <>
             <div className="company-home-report">
-              <div className="company-home-report-header">
-                <span
-                  className="company-home-report-title"
-                  style={{ ...theme.fontConfig.bold }}
-                >
-                  Sales Team Report
-                </span>
-                <ReportsDateRangeSelector
-                  dateRange={dateRange}
-                  setDateRange={setDateRange}
-                />
-              </div>
-
               <SalesTeamReport
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
@@ -140,10 +137,3 @@ export const CompanyHome: React.FC = () => {
     </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({
-  gap20: {
-    // @ts-ignore
-    gap: 20,
-  },
-});

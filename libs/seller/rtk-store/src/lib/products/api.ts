@@ -320,7 +320,7 @@ export const productsApi = Api.injectEndpoints({
       DownloadedProductsHistoryRequest
     >({
       query: (arg) => ({
-        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=products`,
+        url: `downloadTasks/list-s3-contents/${arg?.workspaceId}?entity=products&maxKeys=10`,
         method: 'GET',
       }),
     }),

@@ -704,8 +704,9 @@ export const SchemesScreen: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         refreshList={() => setSchemeFilters()}
-        schemeDetailsResponse={schemeDetailsAPIResponse?.data}
+        schemeDetailsResponseData={schemeDetailsAPIResponse?.data}
         schemeDetailsResponseIsLoading={schemeDetailsAPIResponse?.isFetching}
+        schemeDetailsResponseIsError={schemeDetailsAPIResponse?.isError}
       />
     </>
   );

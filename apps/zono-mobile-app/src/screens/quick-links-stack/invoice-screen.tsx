@@ -135,9 +135,13 @@ export const InvoiceScreen: React.FC<
         onPress={() => {
           setOpenDateRange(true);
         }}
-        containerStyle={[globalStyles.alignSelfFlexStart, globalStyles.mH12]}
+        containerStyle={[
+          globalStyles.alignSelfFlexStart,
+          globalStyles.mH12,
+          globalStyles.mT12,
+        ]}
       />
-      <View style={[globalStyles.mV6]}>
+      <View style={[globalStyles.mV12]}>
         <InvoiceSummary dateRange={dateRange} />
       </View>
       <InvoiceView dateRange={dateRange} />

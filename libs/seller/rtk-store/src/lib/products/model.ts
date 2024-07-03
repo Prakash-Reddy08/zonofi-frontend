@@ -831,3 +831,11 @@ export interface DownloadGeneratedProductListResponse {
     };
   };
 }
+
+export interface GeneratedProductListEventResponse {
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}

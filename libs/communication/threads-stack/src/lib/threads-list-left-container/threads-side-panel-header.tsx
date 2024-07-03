@@ -42,7 +42,6 @@ export const orderTags = [
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
   OrderAction.paymentReceived,
-  Enquiry.priceEnquiry,
 ];
 
 interface ThreadsSidePanelHeaderProps {
@@ -169,22 +168,25 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           ...globalStyles.alignItemsCenter,
         }}
       >
-        <CustomFilters
-          multiSelection={true}
-          options={selectedTab === 0 ? tagsList : teamsList}
-          setSelectedIds={setSelectedIds}
-          selectedIds={selectedIds}
-          searchInput={{
-            isSearchIncludes: selectedTab === 1,
-            placeholderText: selectedTab === 1 ? 'Search team member' : '',
-          }}
-          textWithImage={selectedTab === 1}
-          tabs={{
-            tabs,
-            selectedTab,
-            setSelectedTab,
-          }}
-        />
+        {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
+          <CustomFilters
+            multiSelection={true}
+            options={selectedTab === 0 ? tagsList : teamsList}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            searchInput={{
+              isSearchIncludes: selectedTab === 1,
+              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+            }}
+            textWithImage={selectedTab === 1}
+            tabs={{
+              tabs,
+              selectedTab,
+              setSelectedTab,
+            }}
+          />
+        )}
+
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
             <Button
