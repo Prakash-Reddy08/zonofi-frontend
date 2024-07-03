@@ -110,16 +110,19 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
   const onModalAction = async () => {
     let intent;
+    let type;
     if (modalData?.actionType === 'confirmPaymentReceived') {
-      intent = 'paymentConfirmation';
+      type = 'confirm';
+      intent = 'payment';
     } else if (modalData?.actionType === 'PaymentNotReceived') {
-      intent = 'paymentConfirmation';
+      type = 'reject';
+      intent = 'payment';
     }
     const botMsgData: PaymentActionMessage = {
-      type: modalData?.actionType,
+      type,
+      intent,
       conversation: { id: customerId || '' },
       channelId: id,
-      intent,
       inviteId: customerId || '',
       workspaceId: sellerWorkspaceId,
       text: modalData?.heading,

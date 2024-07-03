@@ -140,7 +140,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     if (!_.isEmpty(uploadedFiles)) {
       const formData = new FormData();
       const activity = {
-        type: 'invoice',
+        type: 'upload',
+        intent: 'invoice',
         conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
         channelId: '59bfbbf8-0205-41fd-bf1e-b37503488350',
         inviteId: '6057496b-152a-4396-9eeb-56e1b3f28abc',
@@ -653,7 +654,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
           </div>
         ) : fetchOrderDetailsResponse?.isError ? (
           <div style={{ padding: 24 }}>
-            <span style={{ ...theme.fontConfig.regular }}>
+            <span style={{ ...theme.fontConfig.regular }} Upload Invoice>
               Something went wrong!
             </span>
           </div>
