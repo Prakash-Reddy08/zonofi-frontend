@@ -190,12 +190,20 @@
     display: flex;
     align-items: start;
     cursor: pointer;
+
+    width: 40%;
   }
 
   .scheme-add-radio-text {
     padding-top: 8px;
     display: flex;
     flex-direction: column;
+  }
+
+  .scheme-add-radio-head-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
 
   .scheme-add-radio-subtext {
@@ -211,5 +219,9 @@
 
   .scheme-add-inputs-next-btn:hover {
     text-decoration: underline;
+  }
+
+  .scheme-border-below {
+    border-bottom: 1px solid #cbcbcb;
   }
 }

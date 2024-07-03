@@ -6,6 +6,7 @@ import { SchemeDetails } from '../model';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import moment, { Moment } from 'moment';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SchemeAddDrawerDetailsProps {
   schemeDetails: SchemeDetails;
@@ -37,19 +38,13 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
 
   return (
     <div className="scheme-add-drawer-details scheme-drawer-section">
-      <p
-        className="scheme-drawer-section-title"
-        style={{ ...theme.fontConfig.bold }}
-      >
-        Scheme Details
-      </p>
       <div className="scheme-drawer-block">
         <div className="scheme-add-input-wrapper fade-in-bottom">
           <span
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
           >
-            Enter the Scheme Name
+            What would you like to name the scheme?
           </span>
           <div className="scheme-add-inputs">
             <TextField
@@ -88,63 +83,56 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                 }}
                 className="scheme-add-inputs-next-btn"
               >
-                Next
+                Done
               </span>
+            )}
+            {viewBlocks?.includes('code') && (
+              <div className=" fade-in-bottom" style={{ display: 'flex' }}>
+                <TextField
+                  variant="outlined"
+                  inputProps={{
+                    style: { fontSize: 13 },
+                    maxLength: 50,
+                  }}
+                  InputLabelProps={{ style: { fontSize: 13 } }}
+                  InputProps={{
+                    sx: { borderRadius: '10px' },
+                  }}
+                  label={'Scheme Code'}
+                  name={'code'}
+                  id={'code'}
+                  required={true}
+                  onChange={(e) => onChangeInput(e?.target?.value, 'code')}
+                  value={schemeDetails?.code}
+                  style={{
+                    // flex: 1,
+                    width: 280,
+                    marginLeft: 5,
+                    marginRight: 5,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                  error={false}
+                  disabled={schemeDetails?.id ? true : false}
+                />
+
+                {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: colors.linkColor.color,
+                    }}
+                    onClick={() => {
+                      addViewBlock('type');
+                    }}
+                    className="scheme-add-inputs-next-btn"
+                  >
+                    Done
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>
-        {viewBlocks?.includes('code') && (
-          <div className="scheme-add-input-wrapper fade-in-bottom">
-            <span
-              className="scheme-add-input-label"
-              style={{ ...theme.fontConfig.semiBold }}
-            >
-              Enter the Scheme Code
-            </span>
-            <div className="scheme-add-inputs">
-              <TextField
-                variant="outlined"
-                inputProps={{
-                  style: { fontSize: 13 },
-                  maxLength: 50,
-                }}
-                InputLabelProps={{ style: { fontSize: 13 } }}
-                InputProps={{
-                  sx: { borderRadius: '10px' },
-                }}
-                label={'Scheme Code'}
-                name={'code'}
-                id={'code'}
-                required={true}
-                onChange={(e) => onChangeInput(e?.target?.value, 'code')}
-                value={schemeDetails?.code}
-                style={{
-                  // flex: 1,
-                  width: 280,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                error={false}
-                disabled={schemeDetails?.id ? true : false}
-              />
-              {viewBlocks?.length === 2 && schemeDetails?.code?.length !== 0 && (
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    color: colors.linkColor.color,
-                  }}
-                  onClick={() => {
-                    addViewBlock('type');
-                  }}
-                  className="scheme-add-inputs-next-btn"
-                >
-                  Next
-                </span>
-              )}
-            </div>
-          </div>
-        )}
       </div>
       {viewBlocks?.includes('type') && (
         <div className="scheme-drawer-block">
@@ -153,7 +141,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
               className="scheme-add-input-label"
               style={{ ...theme.fontConfig.semiBold }}
             >
-              What type of scheme you want to create?
+              What type of scheme would you like to create?
             </span>
             <div className="scheme-add-inputs">
               <div
@@ -179,11 +167,18 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   disabled={schemeDetails?.id ? true : false}
                 />
                 <span className="scheme-add-radio-text">
-                  <span>Free Product</span>
+                  <span
+                    className="scheme-add-radio-head-text"
+                    style={{ ...theme.fontConfig.semiBold }}
+                  >
+                    <img src={SVGS.SchemeFreeProduct} />
+                    Free Product
+                  </span>
                   <span className="scheme-add-radio-subtext">
-                    Buy X Get Y offers extra products (Y) free or discounted
-                    when you purchase a specified number (X). For example, Buy
-                    2, Get 1 Free gives one extra item free with two purchases.
+                    <b>Buy X Get Y</b> offers extra products (Y) free or
+                    discounted when you purchase a specified number (X). For
+                    example, <b>Buy 2, Get 1 Free</b> gives one extra item free
+                    with two purchases.
                   </span>
                 </span>
               </div>
@@ -210,11 +205,17 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
                   disabled={schemeDetails?.id ? true : false}
                 />
                 <span className="scheme-add-radio-text">
-                  <span>Offer % Discount</span>
+                  <span
+                    className="scheme-add-radio-head-text"
+                    style={{ ...theme.fontConfig.semiBold }}
+                  >
+                    <img src={SVGS.SchemeDiscount} />
+                    Offer % Discount
+                  </span>
                   <span className="scheme-add-radio-subtext">
-                    Offer % Discount gives a percentage off the original price.
-                    For example, a 20% discount on a ₹50 item reduces the price
-                    to ₹40.
+                    <b>Offer % Discount</b> gives a percentage off the original
+                    price. For example, a 20% discount on a ₹50 item reduces the
+                    price to ₹40.
                   </span>
                 </span>
               </div>
@@ -235,7 +236,7 @@ export const SchemeAddDrawerDetails: React.FC<SchemeAddDrawerDetailsProps> = ({
               <div className="scheme-add-inputs">
                 <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
-                    label={'Start Date'}
+                    label={'Activation Date'}
                     disablePast={!disableStartDate}
                     value={
                       schemeDetails?.startDate
