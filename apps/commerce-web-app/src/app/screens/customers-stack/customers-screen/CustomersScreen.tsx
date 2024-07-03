@@ -58,6 +58,8 @@ import {
   getUserData,
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
+  ColumnConfig,
+  CustomerActions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -66,6 +68,7 @@ import {
   CustomPopUp,
   CustomSvg,
   Environment,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -145,12 +148,18 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
+  const [updatedColumnConfig, setUpdatedColumnConfig] =
+    useState<Record<any, ColumnConfig>>();
+  const [bulkInvite, setBulkInvite] = useState(false);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [selectedAction, setSelectedAction] = useState('');
+
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
     getConfigByTableKey('cfaSelectCustomer')
   );
-  const [sortDirection, setSortDirection] = useState('ASC');
+
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
@@ -410,9 +419,9 @@ const Customers: React.FC = () => {
       payloadObj = { ...payloadObj, isActive };
     }
 
-    const onBoardingStatus = getOnBoardingStatus();
-    if (onBoardingStatus) {
-      payloadObj = { ...payloadObj, onBoardingStatus };
+    const onboardingStatus = getOnBoardingStatus();
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
     }
     if (sortBy) {
       payloadObj = {
@@ -441,7 +450,7 @@ const Customers: React.FC = () => {
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
         statusCode?.length > 0 ||
-        onBoardingStatus?.length > 0 ||
+        onboardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
         mobileNumber?.length > 0) &&
       response.data.customers.length === 0
@@ -536,6 +545,21 @@ const Customers: React.FC = () => {
     selectedConfig = cfaColumnConfig;
   }
 
+  useEffect(() => {
+    setUpdatedColumnConfig(selectedConfig);
+  }, []);
+
+  useEffect(() => {
+    const updatedConfig = {
+      ...selectedConfig,
+      customerSelection: {
+        ...selectedConfig?.customerSelection,
+        isCheckboxField: bulkInvite ? true : false,
+      },
+    };
+    setUpdatedColumnConfig(updatedConfig);
+  }, [bulkInvite]);
+
   const goToUploadOrder = () => {
     setPopup(false);
     return navigateFunctions.navigateToUploadCustomers();
@@ -626,63 +650,193 @@ const Customers: React.FC = () => {
                   borderStyle: 'solid',
                 }}
               >
-                <Pressable
-                  onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
-                    setPopup(false);
-                  }}
-                  style={[]}
-                >
-                  <View style={[styles.listItem]}>
-                    <Icon
-                      type={'feather'}
-                      name={'plus-circle'}
-                      size={18}
-                      style={{
-                        marginTop: 2,
-                        fontWeight: 'bold',
-                      }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Add Customer
-                    </Text>
-                  </View>
-                </Pressable>
-                <Pressable onPress={goToUploadOrder} style={[]}>
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          paddingLeft: 10,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
                 <Hoverable>
                   {({ hovered }) => (
                     <Pressable
-                      onPress={downloadCustomerList}
+                      onPress={() => {
+                        setIsOpenDrawer({ open: true, type: 'new' });
+                        setPopup(false);
+                        setSelectedAction(
+                          selectedAction === CustomerActions.AddCustomer
+                            ? ''
+                            : CustomerActions.AddCustomer
+                        );
+                      }}
                       style={{
-                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                        backgroundColor:
+                          selectedAction === CustomerActions.AddCustomer ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                        borderColor:
+                          selectedAction === CustomerActions.AddCustomer ||
+                          hovered
+                            ? '#78c4ef'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <Icon
+                          type={'feather'}
+                          name={'plus-circle'}
+                          size={18}
+                          color={
+                            selectedAction === CustomerActions.AddCustomer ||
+                            hovered
+                              ? '#33A7E8'
+                              : '#3E3C3C'
+                          }
+                          style={{
+                            marginTop: 2,
+                            fontWeight: 'bold',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.AddCustomer || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.AddCustomer}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        goToUploadOrder();
+                        setSelectedAction(
+                          selectedAction === CustomerActions.BulkUpload
+                            ? ''
+                            : CustomerActions.BulkUpload
+                        );
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.BulkUpload ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.UploadIcon}
+                          colors={{
+                            fill:
+                              selectedAction === CustomerActions.BulkUpload ||
+                              hovered
+                                ? '#33A7E8'
+                                : '#3E3C3C',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction === CustomerActions.BulkUpload ||
+                                hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 10,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.BulkInvite
+                            ? ''
+                            : CustomerActions.BulkInvite
+                        );
+                        setBulkInvite(
+                          selectedAction === CustomerActions.BulkInvite
+                            ? false
+                            : true
+                        );
+
+                        setPopup(false);
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.BulkInvite ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View style={{ marginLeft: -3.8 }}>
+                          <CustomSvg
+                            svg={SHARED_SVGS.AssignTeamMember_}
+                            colors={{
+                              fill:
+                                selectedAction === CustomerActions.BulkInvite ||
+                                hovered
+                                  ? '#33A7E8'
+                                  : '#3E3C3C',
+                            }}
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction === CustomerActions.BulkInvite ||
+                                hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 5.9,
+                            },
+                          ]}
+                        >
+                          Bulk Invite
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        setSelectedAction(
+                          selectedAction === CustomerActions.DownloadCustomers
+                            ? ''
+                            : CustomerActions.DownloadCustomers
+                        );
+                        downloadCustomerList();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction ===
+                            CustomerActions.DownloadCustomers || hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
                       }}
                     >
                       <View style={[styles.listItem]}>
@@ -691,14 +845,22 @@ const Customers: React.FC = () => {
                           height={18.5}
                           width={18.5}
                           colors={{
-                            fill: hovered ? '#33A7E8' : '#3E3C3C',
+                            fill:
+                              selectedAction ===
+                                CustomerActions.DownloadCustomers || hovered
+                                ? '#33A7E8'
+                                : '#3E3C3C',
                           }}
                         />
                         <Text
                           style={[
                             styles.listText,
                             {
-                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              color:
+                                selectedAction ===
+                                  CustomerActions.DownloadCustomers || hovered
+                                  ? '#33A7E8'
+                                  : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
                             },
                           ]}
@@ -1127,8 +1289,10 @@ const Customers: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               //@ts-ignore
-              columnConfig={selectedConfig}
+              columnConfig={updatedColumnConfig}
               navigate={navigate}
+              bulkInvite={bulkInvite}
+              setBulkInvite={setBulkInvite}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
               isCfaReturnsToManualOrUploadReturnFlow={

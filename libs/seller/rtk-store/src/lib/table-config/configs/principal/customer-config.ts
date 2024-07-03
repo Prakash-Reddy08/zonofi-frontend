@@ -4,7 +4,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerSelection: {
     name: 'Firm Name',
     field: 'checkboxText',
-    isCheckboxField: true,
+    isCheckboxField: false,
   },
   customerName: {
     name: 'Customer Name',
