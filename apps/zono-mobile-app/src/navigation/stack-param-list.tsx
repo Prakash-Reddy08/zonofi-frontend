@@ -194,6 +194,7 @@ export type BottomNavigationSalesRepStackParamList = {
   };
   DayBookScreen: {
     bottomInsets: number;
+    id?: number;
   };
   ThreadsScreen: {
     bottomInsets: number;

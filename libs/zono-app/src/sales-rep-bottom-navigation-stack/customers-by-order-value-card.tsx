@@ -226,6 +226,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       style={[
         globalStyles.p20,
         globalStyles.borderRd16,
+        globalStyles.mH16,
         chartType === 'bottom' && globalStyles.mB30,
         {
           backgroundColor: colors['lightTheme'].white,

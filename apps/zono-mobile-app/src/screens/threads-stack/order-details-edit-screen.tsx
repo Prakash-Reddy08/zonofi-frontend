@@ -403,7 +403,7 @@ export const OrderDetailsEditScreen: React.FC<
     editOrder({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || route?.params?.customerId,
         lines: [
           {
             quantity: '0',

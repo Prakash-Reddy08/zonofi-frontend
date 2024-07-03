@@ -50,6 +50,7 @@ export const ProductsScreen: React.FC<
   };
   const SecondRoute = (props) => (
     <SchemesView
+      route={route}
       navigation={navigation}
       headerTransparentOnScroll={forceRender}
     />

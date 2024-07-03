@@ -203,6 +203,7 @@ export const TabView: React.FC<TabViewProps> = ({
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
+          marginBottom: bottomInsets,
         },
       ]}
     >
