@@ -144,6 +144,7 @@ export const SchemeAddDrawerProducts: React.FC<
             onChange={(e, newVal, reason, details) => {
               onChange(newVal, 'product');
             }}
+            disabled={schemeDetails?.id ? true : false}
             style={{
               flex: 1,
               marginLeft: 5,

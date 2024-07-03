@@ -1,11 +1,6 @@
 import React, { useCallback } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  Animated as RNAnimated,
-} from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -13,7 +8,6 @@ import {
   SchemesView,
   SortDirection,
   Strings,
-  SuggestedProductsView,
   Toast,
   TabView,
   ZONOAPPROUTES,
@@ -25,15 +19,9 @@ import {
   CategoriesComponent,
   SchemeChipsComponent,
 } from '@zonofi/zono-app';
-import {
-  useAppSelector,
-  getTabsCurrentIndex,
-  updateSortField,
-  dispatch,
-} from '@zonofi/seller-rtk-store';
+import { updateSortField, dispatch } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import Icon from 'react-native-easy-icon';
 import {
   ProductsScreenFilterModal,
   ProductsScreenSearchFilterModal,
@@ -51,12 +39,11 @@ export const ProductsScreen: React.FC<
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
 
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
-
   const FirstRoute = (props) => {
     return (
       <ProductsView
         navigation={navigation}
+        route={route}
         headerTransparentOnScroll={forceRender}
       />
     );
@@ -169,7 +156,6 @@ export const ProductsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           appliedFilterComponent: appliedFilterComponent,
@@ -187,6 +173,7 @@ export const ProductsScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
+        route={route}
       />
       <Toast position={{ top: 140 }} />
     </React.Fragment>

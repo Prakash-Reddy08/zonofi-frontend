@@ -68,9 +68,15 @@ export const ThreadsScreen: React.FC<
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
   const firmNameWithLabel = React.useMemo(() => {
-    const firmName = getFormattedName(workspace?.spaceName || '');
-    return isSalesOrPricipal ? `Sales Rep · ${firmName}` : firmName;
-  }, [isSalesOrPricipal, workspace]);
+    let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
+    if (loggedInUserType === 'sales') {
+      firmName = 'Sales Rep' + firmName;
+    } else if (loggedInUserType === 'principal') {
+      firmName = 'Seller Admin' + firmName;
+    }
+    return firmName;
+  }, [workspace?.spaceName]);
+
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
@@ -294,7 +300,10 @@ export const ThreadsScreen: React.FC<
         headerText={Strings.THREADS}
         subHeaderText={firmNameWithLabel}
         onNavigateToFeeds={() => {
-          showFeedsModal();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onSearchClick={handleSearchModalPress}
         showSearch={true}

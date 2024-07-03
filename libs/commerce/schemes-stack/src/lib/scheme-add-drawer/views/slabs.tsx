@@ -1,6 +1,6 @@
 import { Product } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { TextField } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { SchemeDetails, Slab } from '../model';
@@ -51,6 +51,20 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
     ];
     onChange(temp, 'slabs');
   };
+
+  const isBtnDisabled = useMemo(() => {
+    const slab = schemeDetails?.slabs?.[0];
+    if (!slab) return true;
+
+    const { minOrderQty, maxOrderQty, discount, freeQty } = slab;
+    if (!minOrderQty?.length || !maxOrderQty?.length) return true;
+
+    if (schemeDetails?.type === 'discount') {
+      return !discount?.length;
+    } else {
+      return !freeQty?.length;
+    }
+  }, [schemeDetails]);
 
   return (
     <div className="scheme-add-drawer-details">
@@ -222,7 +236,10 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
               marginLeft: 5,
             }}
             onClick={onContinue}
-            className="scheme-add-inputs-btn"
+            className={`scheme-add-inputs-btn ${
+              isBtnDisabled && ' scheme-add-inputs-btn-disabled'
+            }`}
+            disabled={isBtnDisabled}
           >
             Continue
           </button>
