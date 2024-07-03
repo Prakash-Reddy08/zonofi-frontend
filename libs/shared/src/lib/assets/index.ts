@@ -126,6 +126,7 @@ import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import AssignTeamMember from './svgs/assign-team-member.svg';
+import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 
 
@@ -302,5 +303,6 @@ export const SHARED_SVGS = {
   FilterNew,
   NoSearchResults,
   AssignTeamMemberIcon: AssignTeamMember,
+  AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
 };
