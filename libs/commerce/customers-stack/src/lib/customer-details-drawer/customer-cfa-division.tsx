@@ -63,7 +63,7 @@ const DivisionComponent = (props: {
           <View style={{ width: '85%' }}>
             <View style={styles.cfaDiv}>
               <Text style={styles.headerGrey}>CFA Name</Text>
-              <Text style={styles.headerGrey}>CFA ID</Text>
+              <Text style={styles.headerGrey}>CFA CODE</Text>
             </View>
             <View style={styles.cfaDetails}>
               <Text style={styles.headerBlack}>{props.data.name}</Text>
@@ -82,7 +82,7 @@ const DivisionComponent = (props: {
           <View style={styles.flexCol}>
             <View style={styles.divDetails}>
               <Text style={styles.headerWhite}>Division Name</Text>
-              <Text style={styles.headerWhite}>Division Number</Text>
+              <Text style={styles.headerWhite}>Division Code</Text>
               <Text style={styles.headerWhite}>Division Status</Text>
             </View>
             <hr
