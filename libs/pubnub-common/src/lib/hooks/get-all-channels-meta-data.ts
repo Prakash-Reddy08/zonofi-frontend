@@ -20,11 +20,11 @@ export const useGetAllChannelsMetaData = (
         ? `custom.sid == "${workspaceId}"`
         : workspaceId.map((wId) => `custom.sid == "${wId}"`).join(' || ')
       : '';
-    const filterType = `channel.custom.type == "groupthread" || channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
+    const filterType = `channel.custom.type == "groupthread" || channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "")`;
 
     const filter =
       filterId && filterType
-        ? `(${filterId}) && (${filterType})`
+        ? `(${filterId}) && (${filterType}) || channel.custom.title == "zo.ai"`
         : filterId || filterType;
 
     while (hasNextPage) {
