@@ -1,10 +1,11 @@
 import { useRef } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { AnimatedTextInput, InputField } from '../common';
+import { AnimatedTextInput, InputField, RowInputFields } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
+import Icon from 'react-native-easy-icon';
 
 interface FirmSectionProps {
   data: any[];
@@ -17,6 +18,11 @@ interface FirmSectionProps {
   state: any;
   title: string;
   buttonTitle: string;
+  isCustomer?: boolean;
+  condition?: string[];
+  requireCheck?: boolean;
+  isAddressSame?: boolean;
+  onCheckPress?: () => void;
 }
 
 export const FirmSection = ({
@@ -30,9 +36,13 @@ export const FirmSection = ({
   state,
   title,
   buttonTitle,
+  isCustomer = true,
+  condition = [],
+  requireCheck = false,
+  onCheckPress,
+  isAddressSame,
 }: FirmSectionProps) => {
   const inputRef = useRef<AnimatedTextInputRef>();
-
   const setErrorMessage = (key: string, msg: string) => {
     setFieldError((prev: any) => ({
       ...prev,
@@ -66,53 +76,102 @@ export const FirmSection = ({
           globalStyles.shadowLight,
         ]}
       >
-        {data.map((option, index) =>
-          editMode ? (
-            <>
-              <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
-                <AnimatedTextInput
-                  ref={inputRef}
-                  editable={true}
-                  value={option.value}
-                  label={` ${option.label} `}
-                  onChangeText={(text) => {
-                    setFieldState((prev: any) => ({
-                      ...prev,
-                      [option.field]: text,
-                    }));
-                    setErrorMessage(option?.field, '');
-                  }}
-                  maxLength={undefined}
-                  containerStyle={[globalStyles.width100]}
-                  keyboardType={InputKeyboardType.EMAIL}
-                />
-              </View>
-              {fieldError[option.field]?.isShow &&
-                fieldError[option.field]?.msg && (
-                  <View style={[globalStyles.pH20]} key={`error-${index}`}>
-                    <Text
-                      style={[
-                        { color: colors['lightTheme'].danger },
-                        globalStyles.ttHovesMedium14,
-                      ]}
-                    >
-                      {fieldError[option.field]?.msg}
-                    </Text>
-                  </View>
-                )}
-            </>
-          ) : (
-            <InputField
-              key={index}
-              icon={option.icon}
-              label={option.label}
-              value={option.value}
-              nextHasIcon={data[index + 1]?.icon != null}
-              isLastItem={index === data.length - 1}
-              isCustomer={true}
+        {requireCheck && editMode && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onCheckPress}
+            style={[
+              globalStyles.mH16,
+              globalStyles.mT20,
+              globalStyles.flexRowAlCenter,
+            ]}
+          >
+            <Icon
+              type={'material-community'}
+              name={
+                isAddressSame ? 'checkbox-marked' : 'checkbox-blank-outline'
+              }
+              size={24}
+              color={
+                isAddressSame
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].black
+              }
             />
-          )
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.mL16,
+                globalStyles.mR10,
+                {
+                  color: colors['lightTheme'].secondaryTextBlack,
+                },
+              ]}
+            >
+              {Strings.SHIPPING_SAME_AS_PHYSICAL}
+            </Text>
+          </TouchableOpacity>
         )}
+        {data?.map((option, index) => {
+          if (editMode) {
+            return (
+              <>
+                <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
+                  <AnimatedTextInput
+                    ref={inputRef}
+                    editable={isAddressSame ? false : true}
+                    value={option.value}
+                    label={` ${option.label} `}
+                    onChangeText={(text) => {
+                      setFieldState((prev: any) => ({
+                        ...prev,
+                        [option.field]: text,
+                      }));
+                      setErrorMessage(option?.field, '');
+                    }}
+                    maxLength={undefined}
+                    containerStyle={[globalStyles.width100]}
+                    keyboardType={InputKeyboardType.EMAIL}
+                  />
+                </View>
+                {fieldError[option.field]?.isShow &&
+                  fieldError[option.field]?.msg && (
+                    <View style={[globalStyles.pH20]} key={`error-${index}`}>
+                      <Text
+                        style={[
+                          { color: colors['lightTheme'].danger },
+                          globalStyles.ttHovesMedium14,
+                        ]}
+                      >
+                        {fieldError[option.field]?.msg}
+                      </Text>
+                    </View>
+                  )}
+              </>
+            );
+          } else {
+            if (condition.includes(option.label)) {
+              return index === 1 ? (
+                <RowInputFields
+                  key={index}
+                  fields={[data[index], data[index + 1]]}
+                />
+              ) : null;
+            } else {
+              return (
+                <InputField
+                  key={index}
+                  icon={option.icon}
+                  label={option.label}
+                  value={option.value}
+                  nextHasIcon={data[index + 1]?.icon != null}
+                  isLastItem={index === data.length - 1}
+                  isCustomer={isCustomer}
+                />
+              );
+            }
+          }
+        })}
         <CustomEditButton
           text={
             editMode

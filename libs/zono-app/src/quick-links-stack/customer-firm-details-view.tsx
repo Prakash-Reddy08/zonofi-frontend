@@ -129,7 +129,7 @@ export const CustomerFirmDetailsView = () => {
     },
   ];
 
-  const formSections = [
+  const firmSections = [
     {
       data: firmDetails,
       editMode: editfirmDetails,
@@ -175,7 +175,7 @@ export const CustomerFirmDetailsView = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 30 }}
       >
-        {formSections.map((section, index) => (
+        {firmSections.map((section, index) => (
           <FirmSection
             key={index}
             data={section.data}
