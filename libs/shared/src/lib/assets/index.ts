@@ -153,6 +153,7 @@ import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
 import DefaultSize from './pngs/default-size.png';
+import AcceptTick from './svgs/acceptTick.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -306,4 +307,5 @@ export const SHARED_SVGS = {
   AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
   KebabMenuIcon2,
+  AcceptTick,
 };
