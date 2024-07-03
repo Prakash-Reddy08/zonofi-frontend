@@ -37,7 +37,7 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <CustomerFirmCFAsDivisionView />;
+    return <></>;
   };
 
   const renderFirm = (route: { key: any }) => {

@@ -823,5 +823,6 @@
   "CUSTOMER_DETAILCODE": "customerCode",
   "CSTNUMBER": "cstnumber",
   "DLNUMBER": "dlNumber",
-  "DLEXPIRY": "dlExpiry"
+  "DLEXPIRY": "dlExpiry",
+  "CFAS": "CFAS"
 }

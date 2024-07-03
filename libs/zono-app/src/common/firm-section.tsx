@@ -55,7 +55,7 @@ export const FirmSection = ({
     <View>
       <Text
         style={[
-          { color: colors['lightTheme'].charcoal },
+          { color: colors['lightTheme'].secondaryBlack },
           globalStyles.ttHovesDemiBold10,
           globalStyles.mH16,
           globalStyles.mT20,
