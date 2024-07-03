@@ -114,6 +114,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
         globalStyles.gap24,
         globalStyles.borderRd16,
         globalStyles.pB20,
+        globalStyles.mH16,
         globalStyles.borderWidth1,
         {
           backgroundColor: colors['lightTheme'].white,

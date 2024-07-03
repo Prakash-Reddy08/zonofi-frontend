@@ -59,13 +59,11 @@ export const SalesRepHomeScreen: React.FC<
       ? getFormattedName(workspace?.spaceName || '')
       : userName;
   const subHeaderText = React.useMemo(() => {
-    let firmName = '';
+    let firmName = getFormattedName(workspace?.spaceName || '');
     if (loggedInUser === 'sales') {
-      firmName = 'Sales Rep · ' + firmName;
-    } else {
-      firmName = 'Seller Admin · ' + userName;
+      return 'Sales Rep · ' + firmName;
     }
-    return firmName;
+    return 'Seller Admin · ' + userName;
   }, [workspace?.spaceName]);
 
   const workspaceId = useAppSelector(getWorkspace).id;
@@ -141,6 +139,82 @@ export const SalesRepHomeScreen: React.FC<
     storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
   }, []);
 
+  const cards = [
+    {
+      key: '1',
+      element: <RevenueMetricsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '2',
+      element: <ZoAiInsightsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '3',
+      element: (
+        <QuickLinksGroup
+          navigation={navigation}
+          isDistributorFlow={false}
+          containerStyle={globalStyles.mT0}
+        />
+      ),
+      isVisible: ['principal'],
+    },
+    {
+      key: '4',
+      isVisible: ['principal'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      key: '5',
+      element: (
+        <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['sales'],
+    },
+    {
+      key: '6',
+      element: (
+        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['principal', 'sales'],
+    },
+    {
+      key: '7',
+      isVisible: ['sales'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      name: '8',
+      element: (
+        <CustomersByOrderValueCard
+          key="top"
+          chartType={'top'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+    {
+      name: '9',
+      element: (
+        <CustomersByOrderValueCard
+          key="bottom"
+          chartType={'bottom'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+  ];
+
   return (
     <View
       style={[
@@ -185,38 +259,9 @@ export const SalesRepHomeScreen: React.FC<
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        {loggedInUser === 'principal' && (
-          <RevenueMetricsCard isRefetch={refreshing} />
-        )}
-        {loggedInUser === 'principal' && (
-          <ZoAiInsightsCard isRefetch={refreshing} />
-        )}
-        {loggedInUser === 'principal' && (
-          <QuickLinksGroup
-            navigation={navigation}
-            isDistributorFlow={false}
-            containerStyle={globalStyles.mT0}
-          />
-        )}
-        <View style={[globalStyles.gap16, globalStyles.mH16]}>
-          {loggedInUser === 'sales' && (
-            <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
-          )}
-          <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
-          <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
-          <CustomersByOrderValueCard
-            key="top"
-            chartType={'top'}
-            dateRange={dateRange}
-            isRefetch={refreshing}
-          />
-          <CustomersByOrderValueCard
-            key="bottom"
-            chartType={'bottom'}
-            dateRange={dateRange}
-            isRefetch={refreshing}
-          />
-        </View>
+        {cards
+          .filter((card) => card.isVisible.includes(loggedInUser))
+          .map((card) => card.element)}
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}

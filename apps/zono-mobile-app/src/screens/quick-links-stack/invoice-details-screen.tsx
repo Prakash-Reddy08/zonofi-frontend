@@ -142,7 +142,7 @@ export const InvoiceDetailsScreen: React.FC<
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_MORE}
               </Text>
               <Icon
                 name={isAccordionOpen ? 'up' : 'down'}
@@ -306,6 +306,9 @@ export const InvoiceDetailsScreen: React.FC<
         summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
         variant={'invoice'}
         selectedId={invoiceDetailsRes.data?.id}
+        sellerWorkspaceId={
+          selectedPrincipal.principalWorkspaceId || workspaceId
+        }
       />
     </View>
   );

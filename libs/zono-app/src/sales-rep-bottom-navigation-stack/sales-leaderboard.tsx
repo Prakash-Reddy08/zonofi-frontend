@@ -78,7 +78,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   };
 
   return (
-    <View>
+    <View style={[globalStyles.mH16]}>
       <View
         style={[
           globalStyles.p16,

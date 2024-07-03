@@ -168,7 +168,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           />
           <HeaderWithSub
             header={Strings.PAYMENT_ID}
-            sub={'-'}
+            sub={item?.payments?.[0]?.paymentRefCode || '-'}
             containerStyle={globalStyles.flex1}
           />
         </View>
