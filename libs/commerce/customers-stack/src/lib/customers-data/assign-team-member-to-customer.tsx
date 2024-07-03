@@ -187,76 +187,86 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         borderTopWidth: actionType === 'Assign' ? 0 : 1,
       }}
     >
-      <View style={{ paddingVertical: 6 }}>
-        <CustomHeader
-          left={leftActions}
-          right={rightActions}
-          heading={{
-            text: 'Assigned Members',
-            fontSize: 16,
-          }}
-          headingStyle={{
-            paddingLeft: 10,
-          }}
-          // pagination={{
-          //   startRecord: customersResponse.data?.startRecord,
-          //   endRecord: customersResponse.data?.endRecord,
-          //   totalRecords: customersResponse.data?.totalCount,
-          //   setPageNo: setPageNo,
-          //   pageNo: pageNo,
-          //   lastPage: Math.ceil(customersResponse.data?.totalCount / pageSize),
-          //   pageSize: pageSize,
-          //   setPageSize: onSelectPage,
-          // }}
-          search={{
-            handleKeyEnter: () => {},
-            // renderSearchCard: renderSearchCard,
-            // searchData: customerSearchListRes?.data?.customers ?? [],
-            // showSearchCard: showSearchCard,
-            placeholderText: 'Search by Team Member Name',
-          }}
-          extraJSXElements={[
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderColor: isHovered ? theme.secondary : 'transparent',
-                backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
-                borderWidth: 1,
-                borderRadius: 4,
-                borderStyle: 'solid',
-                marginInline: 2,
-                padding: 8,
-                gap: 2,
-                cursor: 'pointer',
-              }}
-              onMouseEnter={handlePressIn}
-              onMouseLeave={handlePressOut}
-              onClick={() => {
-                if (actionType === 'Remove') {
-                  toggleAssignedTeamMemberToCustomerAction();
-                }
-              }}
-            >
-              <Icon
-                type={'font-awesome'}
-                name={'plus'}
-                color={theme.secondary}
-              />{' '}
-              <Text
+      {actionType !== 'Assign' && (
+        <View style={{ paddingVertical: 4 }}>
+          <CustomHeader
+            left={leftActions}
+            right={rightActions}
+            heading={{
+              text: 'Assigned Members',
+              fontSize: 16,
+            }}
+            headingStyle={{
+              paddingLeft: 10,
+            }}
+            // pagination={{
+            //   startRecord: customersResponse.data?.startRecord,
+            //   endRecord: customersResponse.data?.endRecord,
+            //   totalRecords: customersResponse.data?.totalCount,
+            //   setPageNo: setPageNo,
+            //   pageNo: pageNo,
+            //   lastPage: Math.ceil(customersResponse.data?.totalCount / pageSize),
+            //   pageSize: pageSize,
+            //   setPageSize: onSelectPage,
+            // }}
+            search={{
+              handleKeyEnter: () => {},
+              // renderSearchCard: renderSearchCard,
+              // searchData: customerSearchListRes?.data?.customers ?? [],
+              // showSearchCard: showSearchCard,
+              placeholderText: 'Search by Team Member Name',
+            }}
+            extraJSXElements={[
+              <div
                 style={{
-                  color: theme.secondary,
-                  ...theme.fontConfig.semiBold,
-                  fontSize: 16,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderColor: isHovered ? theme.secondary : 'transparent',
+                  backgroundColor: isHovered
+                    ? colors.aliceBlue.color
+                    : undefined,
+                  borderWidth: 1,
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  marginInline: 2,
+                  padding: 8,
+                  gap: 2,
+                  cursor: 'pointer',
+                }}
+                onMouseEnter={handlePressIn}
+                onMouseLeave={handlePressOut}
+                onClick={() => {
+                  if (actionType === 'Remove') {
+                    toggleAssignedTeamMemberToCustomerAction();
+                  }
                 }}
               >
-                Assign Members
-              </Text>
-            </div>,
-          ]}
-        />
-      </View>
+                <Text
+                  style={{
+                    fontSize: 20,
+                    color: theme.secondary,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  +
+                </Text>{' '}
+                <Text
+                  style={{
+                    color: theme.secondary,
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 16,
+                    marginTop: -4,
+                  }}
+                >
+                  Assign Members
+                </Text>
+              </div>,
+            ]}
+          />
+        </View>
+      )}
+
       <AllInclusiveTable
         data={getRowCellDataMap(data) ?? []}
         columns={addActionTableConfig}
