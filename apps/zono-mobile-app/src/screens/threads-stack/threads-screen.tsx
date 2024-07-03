@@ -78,7 +78,6 @@ export const ThreadsScreen: React.FC<
   }, [workspace?.spaceName]);
 
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 
