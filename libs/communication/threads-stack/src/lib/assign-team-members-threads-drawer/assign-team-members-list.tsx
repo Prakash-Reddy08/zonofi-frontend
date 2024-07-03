@@ -93,14 +93,18 @@ export const AssignTeamMembersList: React.FC = () => {
               //@ts-ignore
               const newTeamMembersArray = map[tCustomer?.id];
               newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+              const uniqueArray = newTeamMembersArray.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
               //@ts-ignore
-              map[tCustomer?.id] = newTeamMembersArray;
+              map[tCustomer?.id] = uniqueArray;
             }
           });
         }
       });
       console.log(map, 'mai hu map');
-      setCustomerAssignedTeamMembersMap(map);
+      setCustomerAssignedTeamMembersMap({ ...map });
     }
   }, [teamMembersResponse]);
 
