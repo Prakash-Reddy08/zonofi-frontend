@@ -174,7 +174,7 @@ export const SalesRepHomeScreen: React.FC<
       ),
     },
     {
-      name: '8',
+      key: '8',
       element: (
         <CustomersByOrderValueCard
           key="top"
@@ -186,7 +186,7 @@ export const SalesRepHomeScreen: React.FC<
       isVisible: ['sales', 'principal'],
     },
     {
-      name: '9',
+      key: '9',
       element: (
         <CustomersByOrderValueCard
           key="bottom"
