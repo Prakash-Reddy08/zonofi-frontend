@@ -18,13 +18,19 @@ import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
 import { Avatar } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import { DateRange } from '../types';
 import Icon from 'react-native-easy-icon';
+import { useNavigation } from '@react-navigation/native';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
@@ -35,6 +41,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();
+  const navigation = useNavigation();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
 
@@ -62,6 +69,13 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
     }
   }, [isRefetch]);
   const isShowBottomRadius = isEmpty(salesLeaderBoardRes.data?.teamMember);
+
+  const onPressViewAll = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.SALES_LEADERBOARD_SCREEN,
+    });
+  };
 
   return (
     <View>
@@ -146,6 +160,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               globalStyles.alignSelfCenter,
               globalStyles.flexRow,
             ]}
+            onPress={onPressViewAll}
           >
             <Text
               style={[
@@ -211,22 +226,25 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 </Text>
               </View>
             </View>
-            {/* <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].orange },
-              ]}
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
+              onPress={onPressViewAll}
             >
-              {Strings.VIEW_ALL}
-            </Text>
-            <Icon
-              type={'antdesign'}
-              name={'right'}
-              color={colors['lightTheme'].orange}
-              size={18}
-            />
-          </View> */}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].orange },
+                ]}
+              >
+                {Strings.VIEW_ALL}
+              </Text>
+              <Icon
+                type={'antdesign'}
+                name={'right'}
+                color={colors['lightTheme'].orange}
+                size={18}
+              />
+            </TouchableOpacity>
           </View>
         )}
     </View>

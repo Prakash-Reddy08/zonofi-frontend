@@ -25,6 +25,12 @@ import { AssignTeamMembersTable } from './assign-team-members-table';
 // import { PreviewList } from './preview-list';
 // import { PreviewTable } from './preview-table';
 
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
+
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -112,7 +118,7 @@ export const AssignTeamMembersList: React.FC = () => {
           id: item?.id || '',
           name: item?.name || '',
           phone: item?.phone || '',
-          state: item?.stateName || '',
+          state: item?.cityName || '',
           teamMemberId: '',
         })) || [];
       console.log(

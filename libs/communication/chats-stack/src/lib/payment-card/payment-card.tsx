@@ -98,8 +98,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions:
-              data?.invoice?.map(({ id, invoiceId }) => id ?? invoiceId) || [],
+            suggestions: data?.invoice?.map(({ docNumber }) => docNumber) || [],
             customerId: customerId || '',
           })
         );
@@ -110,8 +109,18 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   };
 
   const onModalAction = async () => {
+    let intent;
+    let type;
+    if (modalData?.actionType === 'confirmPaymentReceived') {
+      type = 'confirm';
+      intent = 'payment';
+    } else if (modalData?.actionType === 'PaymentNotReceived') {
+      type = 'reject';
+      intent = 'payment';
+    }
     const botMsgData: PaymentActionMessage = {
-      type: modalData?.actionType,
+      type,
+      intent,
       conversation: { id: customerId || '' },
       channelId: id,
       inviteId: customerId || '',

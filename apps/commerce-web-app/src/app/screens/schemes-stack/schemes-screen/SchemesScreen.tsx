@@ -78,7 +78,7 @@ export const SchemesScreen: React.FC = () => {
   const [schemesData, setSchemesData] = useState([]);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
-    open: false,
+    open: true,
     type: 'new',
   });
 
@@ -704,8 +704,9 @@ export const SchemesScreen: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         refreshList={() => setSchemeFilters()}
-        schemeDetailsResponse={schemeDetailsAPIResponse?.data}
+        schemeDetailsResponseData={schemeDetailsAPIResponse?.data}
         schemeDetailsResponseIsLoading={schemeDetailsAPIResponse?.isFetching}
+        schemeDetailsResponseIsError={schemeDetailsAPIResponse?.isError}
       />
     </>
   );

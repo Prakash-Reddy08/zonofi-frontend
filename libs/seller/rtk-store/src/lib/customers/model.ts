@@ -345,6 +345,13 @@ export interface CustomerGroups {
   workspaceId: string;
 }
 
+export enum CustomerActions {
+  AddCustomer = 'Add Customer',
+  BulkUpload = 'Bulk Upload',
+  BulkInvite = 'Bulk Invite',
+  DownloadCustomers = 'Download Customers'
+}
+
 export interface CustomerData {
   teamMemberId?: string;
   id: string;
@@ -819,8 +826,8 @@ export interface CreateCustomerDetails {
   email: string;
   CSTNumber: string;
   gstin: string;
-  dlNumber: string;
-  dlExpiry: string;
+  dlNumber?: string;
+  dlExpiry?: string;
   distributorChannel?: string;
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
@@ -902,4 +909,56 @@ export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;
   searchKey?: string;
+}
+
+export interface DownloadCustomerListRequest {
+  workspaceId: string;
+  body: {
+    searchKey?: string;
+    includeFacets?: boolean;
+    includeDivisions?: boolean;
+    includeCfas?: boolean;
+    includeCategoryCodesList?: boolean;
+    skuCode?: string;
+    sortDirection?: string;
+    sortBy?: string;
+    inventoryFilter?: string;
+    stockFilter?: string;
+    divisionIds?: any[];
+    cfaIds?: any[];
+    categoryCodes?: any[];
+    statusFilter?: string;
+    collectionIds?: any[];
+    onboardingStatus?: string;
+  };
+}
+
+export interface DownloadCustomerListResponse {
+  message: string;
+}
+
+export interface DownloadedCustomersHistoryRequest {
+  workspaceId: string;
+}
+
+export interface DownloadedCustomersHistoryResponse {
+  Key: string;
+  LastModified: string;
+  ETag: string;
+  Size: number;
+  StorageClass: string;
+}
+
+export interface DownloadGeneratedCustomerListRequest {
+  workspaceId: string;
+  key: string;
+}
+
+export interface DownloadGeneratedCustomerListResponse {
+  userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
 }

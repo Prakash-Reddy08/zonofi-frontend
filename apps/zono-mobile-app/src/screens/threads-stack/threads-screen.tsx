@@ -78,7 +78,6 @@ export const ThreadsScreen: React.FC<
   }, [workspace?.spaceName]);
 
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 
@@ -300,7 +299,10 @@ export const ThreadsScreen: React.FC<
         headerText={Strings.THREADS}
         subHeaderText={firmNameWithLabel}
         onNavigateToFeeds={() => {
-          showFeedsModal();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onSearchClick={handleSearchModalPress}
         showSearch={true}

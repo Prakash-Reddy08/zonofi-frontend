@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   CustomerData,
@@ -8,14 +8,13 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListQuery,
+  useLazyGetLocationDetailsByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   Autocomplete,
-  FormControl,
   FormControlLabel,
-  FormLabel,
   Radio,
   RadioGroup,
   TextField,
@@ -38,7 +37,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [configFor, setConfigFor] = useState<string>();
+  const [selectedConfig, setSelectedConfig] = useState<string>();
 
   const [cfaSelection, showCfaSelection] = useState(false);
   const [customerSelection, showCustomerSelection] = useState(false);
@@ -82,6 +81,31 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
     });
   };
 
+  useEffect(() => {
+    onChange([], 'customers');
+    onChange([], 'cfas');
+    onChange([], 'stateCodes');
+  }, [selectedConfig]);
+
+  useEffect(() => {
+    if (schemeDetails?.id) {
+      if (schemeDetails?.cfas?.length !== 0) {
+        setSelectedConfig('cfa');
+        showCfaSelection(true);
+      }
+      if (schemeDetails?.customers?.length !== 0) {
+        setSelectedConfig('customer');
+        showCustomerSelection(true);
+      }
+      if (schemeDetails?.stateCodes?.length !== 0) {
+        setSelectedConfig('region');
+        showRegionSelection(true);
+      }
+    }
+  }, [schemeDetails]);
+
+  console.log('selectedConfig: ', selectedConfig);
+
   return (
     <div className="scheme-add-drawer-details">
       <div
@@ -113,28 +137,44 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             <RadioGroup
               row
               name="scheme-config-radio"
-              value={configFor}
-              onChange={(e) => setConfigFor(e?.target?.value)}
+              value={selectedConfig}
+              defaultValue={selectedConfig}
+              onChange={(e) => setSelectedConfig(e?.target?.value)}
             >
               <FormControlLabel
                 value="cfa"
-                control={<Radio style={{ zIndex: -1 }} />}
+                control={
+                  <Radio
+                    style={{ zIndex: -1 }}
+                    checked={selectedConfig === 'cfa'}
+                  />
+                }
                 label="Select CFA(s)"
               />
               <FormControlLabel
                 value="customer"
-                control={<Radio style={{ zIndex: -1 }} />}
+                control={
+                  <Radio
+                    style={{ zIndex: -1 }}
+                    checked={selectedConfig === 'customer'}
+                  />
+                }
                 label="Select Customer(s)"
               />
               <FormControlLabel
                 value="region"
-                control={<Radio style={{ zIndex: -1 }} />}
+                control={
+                  <Radio
+                    style={{ zIndex: -1 }}
+                    checked={selectedConfig === 'region'}
+                  />
+                }
                 label="Select Region(s)"
               />
             </RadioGroup>
           </div>
         </div>
-        {configFor === 'cfa' && (
+        {selectedConfig === 'cfa' && (
           <div className="scheme-add-input-wrapper ">
             <span
               className="scheme-add-input-label"
@@ -265,7 +305,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             )}
           </div>
         )}
-        {configFor === 'customer' && (
+        {selectedConfig === 'customer' && (
           <div className="scheme-add-input-wrapper ">
             <span
               className="scheme-add-input-label"
@@ -400,7 +440,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
             )}
           </div>
         )}
-        {configFor === 'region' && (
+        {selectedConfig === 'region' && (
           <div className="scheme-add-input-wrapper ">
             <span
               className="scheme-add-input-label"
