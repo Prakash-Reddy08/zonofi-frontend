@@ -57,6 +57,7 @@ import {
   getToken,
   getUserData,
   DownloadCustomerListRequest,
+  DownloadGeneratedCustomerListResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -100,6 +101,7 @@ interface TostMsg {
   toastType: ToastType;
   msg: string;
   title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 const Customers: React.FC = () => {
@@ -202,6 +204,7 @@ const Customers: React.FC = () => {
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
+    extraComponents: null,
   });
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
@@ -855,53 +858,54 @@ const Customers: React.FC = () => {
               console.log('received event');
               console.log('event: ', event);
               if (event?.data !== '') {
-                const eventResponse: any = JSON.parse(event?.data);
-                // const eventData = eventResponse?.data;
-                // console.log('eventData: ', eventData?.signedUrl?.signedURL);
-                // setToastMsg({
-                //   toast: true,
-                //   toastType: ToastType.SUCCESS,
-                //   msg: '',
-                //   title: 'Product list file is ready to download!',
-                //   extraComponents: (
-                //     <div
-                //       style={{
-                //         display: 'flex',
-                //         gap: 12,
-                //       }}
-                //     >
-                //       <span
-                //         style={{
-                //           cursor: 'pointer',
-                //           color: '#33a7e8',
-                //           fontSize: 13,
-                //           ...theme.fontConfig.regular,
-                //         }}
-                //         onClick={() => setIsOpenDownloads(true)}
-                //       >
-                //         View Downloads
-                //       </span>
-                //       {/* <span
-                //         style={{
-                //           cursor: 'pointer',
-                //           color: '#33a7e8',
-                //           fontSize: 13,
-                //           ...theme.fontConfig.regular,
-                //         }}
-                //         onClick={() => {
-                //           downloadProductsListFile({
-                //             workspaceId,
-                //             key: eventData?.signedUrl?.signedURL,
-                //           });
-                //         }}
-                //       >
-                //         {downloadProductsListFileResponse?.isFetching
-                //           ? 'Downloading...'
-                //           : 'Download File'}
-                //       </span> */}
-                //     </div>
-                //   ),
-                // });
+                const eventResponse: DownloadGeneratedCustomerListResponse =
+                  JSON.parse(event?.data);
+                const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Customer list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
               }
             },
             onclose() {
@@ -1165,6 +1169,7 @@ const Customers: React.FC = () => {
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
       <CfaSelectionModal
         open={openSelectionModal}
