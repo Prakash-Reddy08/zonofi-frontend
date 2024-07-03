@@ -3,9 +3,11 @@ import {
   PreviewWhatsAppSyncGroup,
   TeamMember,
 } from '@zonofi/seller-rtk-store';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ListSkeleton, ThemeContext } from '@zonofi/shared';
+import { Input, InputAdornment } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 function toTitleCase(str = '') {
   return str.replace(/\w\S*/g, function (txt) {
@@ -29,11 +31,91 @@ export const AssignTeamMembersListLeft: React.FC<{
   cfas,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [searchText, setSearchText] = useState('');
+  const [filteredTeamMembers, setFilteredTeamMembers] =
+    useState<TeamMember[]>(teamMembers);
+  const [filteredCfas, setFilteredCfas] = useState<TeamMember[]>(cfas);
+  const [filteredSalesMembers, setFilteredSalesMembers] =
+    useState<TeamMember[]>(salesMembers);
+
+  React.useEffect(() => {
+    setFilteredTeamMembers(
+      teamMembers.filter((item) =>
+        item.name.toLowerCase().includes(searchText.toLowerCase())
+      )
+    );
+    setFilteredCfas(
+      cfas.filter((item) =>
+        item.name.toLowerCase().includes(searchText.toLowerCase())
+      )
+    );
+    setFilteredSalesMembers(
+      salesMembers.filter((item) =>
+        item.name.toLowerCase().includes(searchText.toLowerCase())
+      )
+    );
+  }, [searchText, cfas, teamMembers, salesMembers]);
 
   return (
     <div className="sync-wapp-groups-list">
       <div className="sync-wapp-groups-section">
-        {teamMembers.length > 0 && (
+        <div>
+          <Input
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setSearchText('');
+              }
+            }}
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              flex: 1,
+              marginLeft: 16,
+              width: 'auto',
+              background: '#ECF0F4',
+              margin: 10,
+              borderRadius: 20,
+            }}
+            className="comms-font-size-regular"
+            disableUnderline={true}
+            value={searchText}
+            onChange={(e) => {
+              setSearchText(e.target.value);
+            }}
+            sx={{ ...theme.fontConfig.regular, color: '#808285' }}
+            placeholder="Search"
+            startAdornment={
+              <InputAdornment
+                position="end"
+                style={{ marginLeft: 10, marginRight: 10, cursor: 'pointer' }}
+              >
+                <COMMS_SVGS.Search color="#808285" />
+              </InputAdornment>
+            }
+            endAdornment={
+              <InputAdornment
+                onClick={() => {
+                  setSearchText('');
+                }}
+                position="end"
+                style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
+              >
+                {searchText?.length !== 0 ? (
+                  <COMMS_SVGS.CloseCross
+                    color="#808285"
+                    width={13}
+                    height={13}
+                  />
+                ) : null}
+              </InputAdornment>
+            }
+            // onFocus={() => setShowSearchBar(true)}
+            // onBlur={() => setShowSearchBar(false)}
+            inputProps={{ style: { height: '32px' } }}
+          />
+        </div>
+        {filteredTeamMembers.length > 0 && (
           <span
             className="sync-wapp-groups-heading comms-font-size-regular"
             style={{ ...theme.fontConfig.regular, color: '#808285' }}
@@ -50,12 +132,13 @@ export const AssignTeamMembersListLeft: React.FC<{
             <ListSkeleton rows={3} />
           </div>
         ) : (
-          teamMembers?.map((tM) => {
+          filteredTeamMembers?.map((tM) => {
             return (
               <div
                 className={`sync-wapp-groups-list-item ${
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
+                style={{ padding: '8px 16px' }}
                 onClick={() => onGroupSelected(tM)}
               >
                 <Avatar title={tM?.name} />
@@ -79,12 +162,14 @@ export const AssignTeamMembersListLeft: React.FC<{
         )}
       </div>
       <div className="sync-wapp-groups-section">
-        <span
-          className="sync-wapp-groups-heading comms-font-size-regular"
-          style={{ ...theme.fontConfig.regular, color: '#808285' }}
-        >
-          CFAs
-        </span>
+        {filteredCfas?.length > 0 && (
+          <span
+            className="sync-wapp-groups-heading comms-font-size-regular"
+            style={{ ...theme.fontConfig.regular, color: '#808285' }}
+          >
+            CFAs
+          </span>
+        )}
         {isLoading ? (
           <div
             style={{
@@ -94,13 +179,14 @@ export const AssignTeamMembersListLeft: React.FC<{
             <ListSkeleton rows={3} />
           </div>
         ) : (
-          cfas?.map((tM) => {
+          filteredCfas?.map((tM) => {
             return (
               <div
                 className={`sync-wapp-groups-list-item ${
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(tM)}
+                style={{ padding: '8px 16px' }}
               >
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -123,12 +209,14 @@ export const AssignTeamMembersListLeft: React.FC<{
         )}
       </div>
       <div className="sync-wapp-groups-section">
-        <span
-          className="sync-wapp-groups-heading comms-font-size-regular"
-          style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
-        >
-          Sales Reps
-        </span>
+        {filteredSalesMembers.length > 0 && (
+          <span
+            className="sync-wapp-groups-heading comms-font-size-regular"
+            style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+          >
+            Sales Reps
+          </span>
+        )}
         {isLoading ? (
           <div
             style={{
@@ -138,13 +226,14 @@ export const AssignTeamMembersListLeft: React.FC<{
             <ListSkeleton rows={3} />
           </div>
         ) : (
-          salesMembers?.map((sM) => {
+          filteredSalesMembers?.map((sM) => {
             return (
               <div
                 className={`sync-wapp-groups-list-item ${
                   sM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(sM)}
+                style={{ padding: '8px 16px' }}
               >
                 <Avatar title={sM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>

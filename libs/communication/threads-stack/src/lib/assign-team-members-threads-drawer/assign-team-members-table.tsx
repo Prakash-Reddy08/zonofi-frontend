@@ -48,8 +48,14 @@ import {
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
 import Popup from 'reactjs-popup';
-import { borderColor } from '@mui/system';
+import { borderColor, display } from '@mui/system';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
 
 export const AssignTeamMembersTable: React.FC<{
   customersList: AssignedCustomer[];
@@ -103,7 +109,10 @@ export const AssignTeamMembersTable: React.FC<{
   }, [selectedTeamMemberId]);
 
   React.useEffect(() => {
-    if (assignTeamMemberResponse?.isSuccess) {
+    if (
+      assignTeamMemberResponse?.isSuccess &&
+      deleteTeamMemberResponse?.isSuccess
+    ) {
       setSelectedTMToReplace([]);
       triggerToast({
         title: `${assignedCount} Team Members Assigned Successfully`,
@@ -115,12 +124,6 @@ export const AssignTeamMembersTable: React.FC<{
         poFileId: undefined,
         orderType: undefined,
       });
-    }
-  }, [assignTeamMemberResponse]);
-
-  React.useEffect(() => {
-    if (deleteTeamMemberResponse?.isSuccess) {
-      setSelectedTMToReplace([]);
       triggerToast({
         title: `${removedCount} Team Members Removed Successfully`,
         body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
@@ -132,7 +135,23 @@ export const AssignTeamMembersTable: React.FC<{
         orderType: undefined,
       });
     }
-  }, [deleteTeamMemberResponse]);
+  }, [assignTeamMemberResponse, deleteTeamMemberResponse]);
+
+  // React.useEffect(() => {
+  //   if (deleteTeamMemberResponse?.isSuccess) {
+  //     setSelectedTMToReplace([]);
+  //     triggerToast({
+  //       title: `${removedCount} Team Members Removed Successfully`,
+  //       body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
+  //       orderId: undefined,
+  //       inviteId: undefined,
+  //       notificationType: NotificationTypeEnum?.TEXT,
+  //       channelId: undefined,
+  //       poFileId: undefined,
+  //       orderType: undefined,
+  //     });
+  //   }
+  // }, [deleteTeamMemberResponse]);
 
   React.useEffect(() => {
     if (selectedCustomers?.length > 0) {
@@ -351,7 +370,7 @@ export const AssignTeamMembersTable: React.FC<{
             className="comms-font-size-regular"
             style={{ ...theme.fontConfig.regular, color: '#1D1D22' }}
           >
-            {item?.state ? `${item?.state}` : '-'}
+            {item?.state ? `${toTitleCase(item?.state?.toLowerCase())}` : '-'}
           </span>
         ),
         assignedTo: currentCustomerAlreadyAssignedTeamMembers.length ? (
@@ -370,10 +389,15 @@ export const AssignTeamMembersTable: React.FC<{
                 }}
               >
                 <LightTooltip
-                  sx={{ backgroundColor: 'white' }}
-                  style={{ backgroundColor: 'white' }}
+                  sx={{ minWidth: 100 }}
                   title={
-                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        padding: 8,
+                      }}
+                    >
                       {currentCustomerAlreadyAssignedTeamMembers
                         ?.filter((item, index) => index !== 0)
                         ?.map((item) => (
@@ -382,7 +406,7 @@ export const AssignTeamMembersTable: React.FC<{
                               ...theme.fontConfig.regular,
                               color: '#000000',
                             }}
-                            className="comms-font-size-small"
+                            className="comms-font-size-regular"
                           >
                             {item.name}
                           </span>
@@ -563,6 +587,7 @@ export const AssignTeamMembersTable: React.FC<{
                   style={{
                     ...theme.fontConfig.regular,
                     borderColor: '#32A7E8',
+                    marginBottom: 8,
                   }}
                   className="zoey-page-load-more comms-font-size-small"
                 >
@@ -573,329 +598,339 @@ export const AssignTeamMembersTable: React.FC<{
           </>
         )}
       </span>
-      <div className="sync-wapp-action-footer">
-        <div className="sync-wapp-action-bar">
-          <span
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
+      {selectedCustomers?.length !== 0 && (
+        <div className="sync-wapp-action-footer">
+          <div className="sync-wapp-action-bar">
             <span
-              className="sync-wapp-selected-text comms-font-size-regular"
-              style={theme.fontConfig.semiBold}
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
             >
-              {tabValue === 'assigned'
-                ? `Transfer ${selectedCustomers?.length} Customer to `
-                : `Assign ${selectedCustomers?.length} Customer to `}
-            </span>
-            {tabValue === 'assigned' && (
-              <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-                <InputLabel id="demo-select-small-label">
-                  Select team members
-                </InputLabel>
-                <Select
-                  labelId="demo-select-small-label"
-                  id="demo-select-small"
-                  value={selectedTMToReplace}
-                  multiple
-                  disabled={selectedCustomers.length === 0}
-                  sx={
-                    selectedCustomers?.length === 0
-                      ? { cursor: 'not-allowed', width: 300 }
-                      : { width: 300 }
-                  }
-                  label="Select team members"
-                  renderValue={(selected) => (
-                    <>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {selected[0] && (
-                          <Chip
-                            label={
-                              //@ts-ignore
-                              teamMembers.find(
-                                (item) => item?.id === selected[0]
-                              )?.name
-                            }
-                          />
-                        )}
-                        {selected[1] && (
-                          <Chip
-                            label={
-                              //@ts-ignore
-                              teamMembers.find(
-                                (item) => item?.id === selected[1]
-                              )?.name
-                            }
-                          />
-                        )}
-                        {selected[2] && (
-                          <span
-                            className="comms-font-size-regular"
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              ...theme.fontConfig.regular,
-                            }}
-                          >
-                            +{selected.length - 2}
-                          </span>
-                        )}
-                      </Box>
-                    </>
-                  )}
-                  onChange={(e) => {
-                    const {
-                      target: { value },
-                    } = e;
-                    setSelectedTMToReplace(
-                      // On autofill we get a stringified value.
-                      //@ts-ignore
-                      typeof value === 'string' ? value.split(',') : value
-                    );
-                  }}
-                >
-                  <MenuItem value={selectedTeamMemberId}>
-                    {selectedTMToReplace.includes(selectedTeamMemberId) ? (
-                      <img
-                        style={{ marginRight: 12 }}
-                        src={COMMS_SVGS.CheckboxCheckedSVG}
-                      />
-                    ) : (
-                      <img
-                        style={{ marginRight: 12 }}
-                        src={COMMS_SVGS.CheckboxUncheckedSVG}
-                      />
-                    )}
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <Avatar
-                        title={
-                          teamMembers?.find(
-                            (item) => item?.id === selectedTeamMemberId
-                          )?.name
-                        }
-                      />
-                      <span
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          marginLeft: 8,
-                        }}
-                      >
-                        <span
-                          className="comms-font-size-regular"
-                          style={{
-                            ...theme.fontConfig.regular,
-                            color: '#414854',
-                          }}
+              <span
+                className="sync-wapp-selected-text comms-font-size-regular"
+                style={
+                  selectedCustomers.length !== 0
+                    ? { ...theme.fontConfig.semiBold }
+                    : { visibility: 'hidden' }
+                }
+              >
+                {tabValue === 'assigned'
+                  ? `Transfer ${selectedCustomers?.length} Customer to `
+                  : `Assign ${selectedCustomers?.length} Customer to `}
+              </span>
+              {tabValue === 'assigned' && (
+                <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
+                  <InputLabel id="demo-select-small-label">
+                    Select team members
+                  </InputLabel>
+                  <Select
+                    labelId="demo-select-small-label"
+                    id="demo-select-small"
+                    value={selectedTMToReplace}
+                    multiple
+                    disabled={selectedCustomers.length === 0}
+                    sx={
+                      selectedCustomers?.length === 0
+                        ? { cursor: 'not-allowed', width: 300 }
+                        : { width: 300 }
+                    }
+                    label="Select team members"
+                    renderValue={(selected) => (
+                      <>
+                        <Box
+                          sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
                         >
-                          {
+                          {selected[0] && (
+                            <Chip
+                              label={
+                                //@ts-ignore
+                                teamMembers.find(
+                                  (item) => item?.id === selected[0]
+                                )?.name
+                              }
+                            />
+                          )}
+                          {selected[1] && (
+                            <Chip
+                              label={
+                                //@ts-ignore
+                                teamMembers.find(
+                                  (item) => item?.id === selected[1]
+                                )?.name
+                              }
+                            />
+                          )}
+                          {selected[2] && (
+                            <span
+                              className="comms-font-size-regular"
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                ...theme.fontConfig.regular,
+                              }}
+                            >
+                              +{selected.length - 2}
+                            </span>
+                          )}
+                        </Box>
+                      </>
+                    )}
+                    onChange={(e) => {
+                      const {
+                        target: { value },
+                      } = e;
+                      setSelectedTMToReplace(
+                        // On autofill we get a stringified value.
+                        //@ts-ignore
+                        typeof value === 'string' ? value.split(',') : value
+                      );
+                    }}
+                  >
+                    <MenuItem value={selectedTeamMemberId}>
+                      {selectedTMToReplace.includes(selectedTeamMemberId) ? (
+                        <img
+                          style={{ marginRight: 12 }}
+                          src={COMMS_SVGS.CheckboxCheckedSVG}
+                        />
+                      ) : (
+                        <img
+                          style={{ marginRight: 12 }}
+                          src={COMMS_SVGS.CheckboxUncheckedSVG}
+                        />
+                      )}
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <Avatar
+                          title={
                             teamMembers?.find(
                               (item) => item?.id === selectedTeamMemberId
                             )?.name
                           }
-                        </span>
-                        {selectedTMToReplace?.includes(selectedTeamMemberId) ? (
+                        />
+                        <span
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            marginLeft: 8,
+                          }}
+                        >
                           <span
-                            className="comms-font-size-small"
+                            className="comms-font-size-regular"
                             style={{
                               ...theme.fontConfig.regular,
-                              color: '#8590A2',
+                              color: '#414854',
                             }}
                           >
-                            {teamMembers?.find(
-                              (item) => item?.id === selectedTeamMemberId
-                            )?.teamCustomers?.length || 0}{' '}
-                            Assigned
+                            {
+                              teamMembers?.find(
+                                (item) => item?.id === selectedTeamMemberId
+                              )?.name
+                            }
                           </span>
-                        ) : (
-                          <span
-                            className="comms-font-size-small"
-                            style={{
-                              ...theme.fontConfig.regular,
-                              color: 'red',
-                              alignItems: 'center',
-                            }}
-                          >
-                            Removing...
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                  </MenuItem>
-                  {teamMembers
-                    ?.filter((item) => item.id !== selectedTeamMemberId)
-                    .map((item) => {
-                      let defaultCheckedTeamMembers =
-                        customerAssignedTeamMembersMap[
-                          selectedCustomers[0]?.id
-                        ]?.map((item) => item.id) || [];
-                      const isItemDefaultChecked =
-                        defaultCheckedTeamMembers?.includes(item?.id);
-                      const isItemCheckedNow = selectedTMToReplace.includes(
-                        item?.id
-                      );
-                      let isRemoving = false;
-                      let isAdding = false;
-                      if (isItemDefaultChecked && !isItemCheckedNow) {
-                        isRemoving = true;
-                      } else if (!isItemDefaultChecked && isItemCheckedNow) {
-                        isAdding = true;
-                      }
-
-                      return (
-                        <MenuItem value={item?.id}>
-                          {' '}
-                          {selectedTMToReplace.includes(item?.id) ? (
-                            <img
-                              style={{ marginRight: 12 }}
-                              src={COMMS_SVGS.CheckboxCheckedSVG}
-                            />
-                          ) : (
-                            <img
-                              style={{ marginRight: 12 }}
-                              src={COMMS_SVGS.CheckboxUncheckedSVG}
-                            />
-                          )}
-                          <div
-                            style={{ display: 'flex', alignItems: 'center' }}
-                          >
-                            <Avatar title={item?.name} />
+                          {selectedTMToReplace?.includes(
+                            selectedTeamMemberId
+                          ) ? (
                             <span
+                              className="comms-font-size-small"
                               style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                marginLeft: 8,
+                                ...theme.fontConfig.regular,
+                                color: '#8590A2',
                               }}
                             >
+                              {teamMembers?.find(
+                                (item) => item?.id === selectedTeamMemberId
+                              )?.teamCustomers?.length || 0}{' '}
+                              Assigned
+                            </span>
+                          ) : (
+                            <span
+                              className="comms-font-size-small"
+                              style={{
+                                ...theme.fontConfig.regular,
+                                color: 'red',
+                                alignItems: 'center',
+                              }}
+                            >
+                              Removing...
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    </MenuItem>
+                    {teamMembers
+                      ?.filter((item) => item.id !== selectedTeamMemberId)
+                      .map((item) => {
+                        let defaultCheckedTeamMembers =
+                          customerAssignedTeamMembersMap[
+                            selectedCustomers[0]?.id
+                          ]?.map((item) => item.id) || [];
+                        const isItemDefaultChecked =
+                          defaultCheckedTeamMembers?.includes(item?.id);
+                        const isItemCheckedNow = selectedTMToReplace.includes(
+                          item?.id
+                        );
+                        let isRemoving = false;
+                        let isAdding = false;
+                        if (isItemDefaultChecked && !isItemCheckedNow) {
+                          isRemoving = true;
+                        } else if (!isItemDefaultChecked && isItemCheckedNow) {
+                          isAdding = true;
+                        }
+
+                        return (
+                          <MenuItem value={item?.id}>
+                            {' '}
+                            {selectedTMToReplace.includes(item?.id) ? (
+                              <img
+                                style={{ marginRight: 12 }}
+                                src={COMMS_SVGS.CheckboxCheckedSVG}
+                              />
+                            ) : (
+                              <img
+                                style={{ marginRight: 12 }}
+                                src={COMMS_SVGS.CheckboxUncheckedSVG}
+                              />
+                            )}
+                            <div
+                              style={{ display: 'flex', alignItems: 'center' }}
+                            >
+                              <Avatar title={item?.name} />
                               <span
-                                className="comms-font-size-regular"
                                 style={{
-                                  ...theme.fontConfig.regular,
-                                  color: '#414854',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  marginLeft: 8,
                                 }}
                               >
-                                {item?.name}
-                              </span>
-                              {isRemoving ? (
                                 <span
-                                  className="comms-font-size-small"
+                                  className="comms-font-size-regular"
                                   style={{
                                     ...theme.fontConfig.regular,
-                                    color: 'red',
-                                    alignItems: 'center',
+                                    color: '#414854',
                                   }}
                                 >
-                                  Removing...
+                                  {item?.name}
                                 </span>
-                              ) : isAdding ? (
-                                <span
-                                  className="comms-font-size-small"
-                                  style={{
-                                    ...theme.fontConfig.regular,
-                                    color: 'green',
-                                    alignItems: 'center',
-                                  }}
-                                >
-                                  Assigning...
-                                </span>
-                              ) : (
-                                <span
-                                  className="comms-font-size-small"
-                                  style={{
-                                    ...theme.fontConfig.regular,
-                                    alignItems: 'center',
-                                    color: '#8590A2',
-                                  }}
-                                >
-                                  {item?.userType}{' '}
+                                {isRemoving ? (
                                   <span
+                                    className="comms-font-size-small"
                                     style={{
-                                      marginRight: 4,
-                                      fontWeight: '800',
+                                      ...theme.fontConfig.regular,
+                                      color: 'red',
+                                      alignItems: 'center',
                                     }}
                                   >
-                                    &#183;
+                                    Removing...
                                   </span>
-                                  {item?.teamCustomers?.length || 0} Assigned
-                                </span>
-                              )}
-                            </span>
-                          </div>{' '}
-                        </MenuItem>
-                      );
-                    })}
-                </Select>
-              </FormControl>
-            )}
-          </span>
-          <button
-            className="comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
-            onClick={() => {
-              const assignCustomerIds = selectedCustomers?.map(
-                (item) => item.id
-              );
-              const assignTeamMemberIds = selectedTMToReplace;
-
-              const existingAssignedTMsForCustomer =
-                customerAssignedTeamMembersMap[selectedCustomers[0]?.id].map(
-                  (item) => item?.id
+                                ) : isAdding ? (
+                                  <span
+                                    className="comms-font-size-small"
+                                    style={{
+                                      ...theme.fontConfig.regular,
+                                      color: 'green',
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    Assigning...
+                                  </span>
+                                ) : (
+                                  <span
+                                    className="comms-font-size-small"
+                                    style={{
+                                      ...theme.fontConfig.regular,
+                                      alignItems: 'center',
+                                      color: '#8590A2',
+                                    }}
+                                  >
+                                    {item?.userType}{' '}
+                                    <span
+                                      style={{
+                                        marginRight: 4,
+                                        fontWeight: '800',
+                                      }}
+                                    >
+                                      &#183;
+                                    </span>
+                                    {item?.teamCustomers?.length || 0} Assigned
+                                  </span>
+                                )}
+                              </span>
+                            </div>{' '}
+                          </MenuItem>
+                        );
+                      })}
+                  </Select>
+                </FormControl>
+              )}
+            </span>
+            <button
+              className="comms-font-size-regular"
+              style={theme.fontConfig.semiBold}
+              onClick={() => {
+                const assignCustomerIds = selectedCustomers?.map(
+                  (item) => item.id
                 );
-              const deletedTeamMemberIds: any = [];
-              existingAssignedTMsForCustomer.map((item) => {
-                if (!assignTeamMemberIds.includes(item)) {
-                  deletedTeamMemberIds.push(item);
-                }
-              });
+                const assignTeamMemberIds = selectedTMToReplace;
 
-              if (tabValue === 'assigned') {
-                assignTeamMemberAPI({
-                  customerIds: assignCustomerIds,
-                  //@ts-ignore
-                  teamMemberIds: assignTeamMemberIds,
-                  workspaceId,
+                const existingAssignedTMsForCustomer =
+                  customerAssignedTeamMembersMap[selectedCustomers[0]?.id].map(
+                    (item) => item?.id
+                  );
+                const deletedTeamMemberIds: any = [];
+                existingAssignedTMsForCustomer.map((item) => {
+                  if (!assignTeamMemberIds.includes(item)) {
+                    deletedTeamMemberIds.push(item);
+                  }
                 });
-                deleteTeamMemberAPI({
-                  customerIds: assignCustomerIds,
-                  //@ts-ignore
-                  teamMemberIds: deletedTeamMemberIds,
-                  workspaceId,
-                });
-                setAssignedCount(assignTeamMemberIds.length);
-                setRemovedCount(deletedTeamMemberIds.length);
-              } else {
-                assignTeamMemberAPI({
-                  customerIds: assignCustomerIds,
-                  teamMemberIds: [selectedTeamMemberId],
-                  workspaceId,
-                });
-                setAssignedCount(1);
+
+                if (tabValue === 'assigned') {
+                  assignTeamMemberAPI({
+                    customerIds: assignCustomerIds,
+                    //@ts-ignore
+                    teamMemberIds: assignTeamMemberIds,
+                    workspaceId,
+                  });
+                  deleteTeamMemberAPI({
+                    customerIds: assignCustomerIds,
+                    //@ts-ignore
+                    teamMemberIds: deletedTeamMemberIds,
+                    workspaceId,
+                  });
+                  setAssignedCount(assignTeamMemberIds.length);
+                  setRemovedCount(deletedTeamMemberIds.length);
+                } else {
+                  assignTeamMemberAPI({
+                    customerIds: assignCustomerIds,
+                    teamMemberIds: [selectedTeamMemberId],
+                    workspaceId,
+                  });
+                  setAssignedCount(1);
+                }
+              }}
+              disabled={
+                tabValue === 'assigned'
+                  ? _.isEmpty(selectedTMToReplace)
+                  : selectedCustomers?.length === 0
               }
-            }}
-            disabled={
-              tabValue === 'assigned'
-                ? _.isEmpty(selectedTMToReplace)
-                : selectedCustomers?.length === 0
-            }
-          >
-            {assignTeamMemberResponse?.isLoading ||
-            deleteTeamMemberResponse?.isLoading ? (
-              <TailSpin
-                height={18}
-                width={18}
-                color={'#ffffff'}
-                strokeWidth={2.6}
-              />
-            ) : tabValue === 'assigned' ? (
-              `Transfer`
-            ) : (
-              'Assign'
-            )}
-          </button>
+            >
+              {assignTeamMemberResponse?.isLoading ||
+              deleteTeamMemberResponse?.isLoading ? (
+                <TailSpin
+                  height={18}
+                  width={18}
+                  color={'#ffffff'}
+                  strokeWidth={2.6}
+                />
+              ) : tabValue === 'assigned' ? (
+                `Transfer`
+              ) : (
+                'Assign'
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </>
   ) : (
     <span
@@ -927,7 +962,7 @@ export const AssignTeamMembersTable: React.FC<{
       </div>
     </span>
   );
-};
+};;;
 
 const Input = ({
   theme,

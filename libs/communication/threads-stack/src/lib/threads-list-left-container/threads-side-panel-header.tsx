@@ -6,6 +6,7 @@ import {
   globalStyles,
   CustomFilters,
   FilterOption,
+  CustomSvg,
 } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -41,7 +42,6 @@ export const orderTags = [
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
   OrderAction.paymentReceived,
-  Enquiry.priceEnquiry,
 ];
 
 interface ThreadsSidePanelHeaderProps {
@@ -153,7 +153,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     prevOpen.current = open;
   }, [open]);
 
-
   return (
     <div
       style={{
@@ -169,29 +168,32 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           ...globalStyles.alignItemsCenter,
         }}
       >
-        <CustomFilters
-          multiSelection={true}
-          options={selectedTab === 0 ? tagsList : teamsList}
-          setSelectedIds={setSelectedIds}
-          selectedIds={selectedIds}
-          searchInput={{
-            isSearchIncludes: selectedTab === 1,
-            placeholderText: selectedTab === 1 ? 'Search team member' : '',
-          }}
-          textWithImage={selectedTab === 1}
-          tabs={{
-            tabs,
-            selectedTab,
-            setSelectedTab,
-          }}
-        />
+        {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
+          <CustomFilters
+            multiSelection={true}
+            options={selectedTab === 0 ? tagsList : teamsList}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            searchInput={{
+              isSearchIncludes: selectedTab === 1,
+              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+            }}
+            textWithImage={selectedTab === 1}
+            tabs={{
+              tabs,
+              selectedTab,
+              setSelectedTab,
+            }}
+          />
+        )}
+
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
             <Button
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClick}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
             >
               <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
               ZöAI
@@ -199,124 +201,134 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           </div>
         ) : null}
 
-      {loggedInUserType === 'principal' && (
-        <>
-          <Button
-            ref={anchorRef}
-            id="composition-button"
-            aria-controls={open ? 'composition-menu' : undefined}
-            aria-expanded={open ? 'true' : undefined}
-            aria-haspopup="true"
-        onClick={handleToggle}
-                      style={{ minWidth: 'unset' }}
+        {loggedInUserType === 'principal' && (
+          <>
+            <Button
+              ref={anchorRef}
+              id="composition-button"
+              aria-controls={open ? 'composition-menu' : undefined}
+              aria-expanded={open ? 'true' : undefined}
+              aria-haspopup="true"
+              onClick={handleToggle}
+              style={{ minWidth: 'unset' }}
+              sx={
+                open
+                  ? {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      padding: '0px 0px',
 
-            sx={
-              open
-                ? {
-                    '&.MuiButton-root:hover': {
-                      background: '#DCF0FB 0% 0% no-repeat padding-box',
-                    },
-                    background: '#DCF0FB 0% 0% no-repeat padding-box',
-                    paddingTop: '12px',
-                    paddingBottom: '12px',
-                    minWidth: '32px',
-                    marginRight: '12px',
-                  }
-                : {
-                    '&.MuiButton-root:hover': {
-                      background: '#DCF0FB 0% 0% no-repeat padding-box',
-                    },
-                    paddingTop: '12px',
-                    paddingBottom: '12px',
-                    minWidth: '32px',
-                    marginRight: '12px',
-                  }
-            }
-          >
-            <MoreVertIcon />
-          </Button>
-          <Popper
-            open={open}
-            anchorEl={anchorRef.current}
-            role={undefined}
-            placement="bottom-start"
-            transition
-            disablePortal
-            sx={{ zIndex: 9999999 }}
-          >
-            {({ TransitionProps, placement }) => (
-              <Grow
-                {...TransitionProps}
-                style={{
-                  transformOrigin:
-                    placement === 'bottom-start' ? 'left top' : 'left bottom',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+                  : {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      padding: '0px 0px',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+              }
+            >
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: open ? theme.filter.highlight : theme.filter.text,
                 }}
-              >
-                <Paper>
-                  <ClickAwayListener onClickAway={handleClose}>
-                    <MenuList
-                      autoFocusItem={open}
-                      id="composition-menu"
-                      aria-labelledby="composition-button"
-                      onKeyDown={handleListKeyDown}
-                    >
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          setAsssignTeamMembersDrawerOpen(true);
-                        }}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
+              />
+              {/* <MoreVertIcon /> */}
+            </Button>
+            <Popper
+              open={open}
+              anchorEl={anchorRef.current}
+              role={undefined}
+              placement="bottom-start"
+              transition
+              disablePortal
+              sx={{ zIndex: 9999999 }}
+            >
+              {({ TransitionProps, placement }) => (
+                <Grow
+                  {...TransitionProps}
+                  style={{
+                    transformOrigin:
+                      placement === 'bottom-start' ? 'left top' : 'left bottom',
+                  }}
+                >
+                  <Paper>
+                    <ClickAwayListener onClickAway={handleClose}>
+                      <MenuList
+                        autoFocusItem={open}
+                        id="composition-menu"
+                        aria-labelledby="composition-button"
+                        onKeyDown={handleListKeyDown}
                       >
-                        <img
-                          src={SHARED_SVGS.AssignTeamMemberIcon}
-                          width={27}
-                          height={27}
-                          style={{ marginRight: 6 }}
-                        />{' '}
-                        Assign Team Members
-                      </MenuItem>
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          setOpenModal(true);
-                        }}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        <img
-                          src={SHARED_SVGS.WhatsAppIcon}
-                          width={27}
-                          height={27}
-                          style={{ marginRight: 6 }}
-                        />{' '}
-                        Invite Customers
-                      </MenuItem>
-                    </MenuList>
-                  </ClickAwayListener>
-                </Paper>
-              </Grow>
-            )}
-          </Popper>
-        </>
-        // <div
-        //   className="thread-left-wapp-container"
-        //   onClick={() => setOpenModal(true)}
-        // >
-        //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-        // </div>
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setAsssignTeamMembersDrawerOpen(true);
+                          }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.AssignTeamMemberIcon}
+                            width={27}
+                            height={27}
+                            style={{ marginRight: 6 }}
+                          />{' '}
+                          Assign Team Members
+                        </MenuItem>
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setOpenModal(true);
+                          }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.WhatsAppIcon}
+                            width={27}
+                            height={27}
+                            style={{ marginRight: 6 }}
+                          />{' '}
+                          Invite Customers
+                        </MenuItem>
+                      </MenuList>
+                    </ClickAwayListener>
+                  </Paper>
+                </Grow>
+              )}
+            </Popper>
+          </>
+          // <div
+          //   className="thread-left-wapp-container"
+          //   onClick={() => setOpenModal(true)}
+          // >
+          //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+          // </div>
         )}
-        </div>
+      </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}

@@ -86,7 +86,7 @@ export const AddAction: React.FC<AddActionProps> = ({
               color: theme.secondary,
               ...theme.fontConfig.medium,
               fontSize: 14,
-              marginTop: -1.8,
+              marginTop: -1.5,
             },
           ]}
         >

@@ -71,7 +71,6 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
 
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 

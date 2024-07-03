@@ -1,6 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  PaymentStatusCode,
   PaymentStatusTag,
   ThemeContext,
 } from '@zonofi/shared';
@@ -32,6 +33,19 @@ export const RecentPaymentsReport: React.FC = () => {
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
     useLazyRecentPaymentReportQuery();
 
+  const getStatusName = (status: string) => {
+    switch (status) {
+      case PaymentStatusCode.PAID:
+        return 'PAID';
+      case PaymentStatusCode.Settled:
+        return 'SETTLED';
+      case PaymentStatusCode.CONFIRMED:
+        return 'CONFIRMED';
+      default:
+        return '';
+    }
+  };
+
   const columnConfig: Record<any, ColumnConfig> = {
     paymentId: {
       name: 'Payment ID',
@@ -55,10 +69,7 @@ export const RecentPaymentsReport: React.FC = () => {
   const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
-      console.log(
-        'PaymentStatusTag({ status: item?.status }): ',
-        PaymentStatusTag({ status: item?.status })
-      );
+
       return {
         paymentId: (
           <button
@@ -87,7 +98,7 @@ export const RecentPaymentsReport: React.FC = () => {
               borderRadius: '4px',
             }}
           >
-            {item?.status}
+            {getStatusName(item?.status)}
           </span>
         ),
       };
