@@ -109,7 +109,10 @@ export const AssignTeamMembersTable: React.FC<{
   }, [selectedTeamMemberId]);
 
   React.useEffect(() => {
-    if (assignTeamMemberResponse?.isSuccess) {
+    if (
+      assignTeamMemberResponse?.isSuccess &&
+      deleteTeamMemberResponse?.isSuccess
+    ) {
       setSelectedTMToReplace([]);
       triggerToast({
         title: `${assignedCount} Team Members Assigned Successfully`,
@@ -121,12 +124,6 @@ export const AssignTeamMembersTable: React.FC<{
         poFileId: undefined,
         orderType: undefined,
       });
-    }
-  }, [assignTeamMemberResponse]);
-
-  React.useEffect(() => {
-    if (deleteTeamMemberResponse?.isSuccess) {
-      setSelectedTMToReplace([]);
       triggerToast({
         title: `${removedCount} Team Members Removed Successfully`,
         body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
@@ -138,7 +135,23 @@ export const AssignTeamMembersTable: React.FC<{
         orderType: undefined,
       });
     }
-  }, [deleteTeamMemberResponse]);
+  }, [assignTeamMemberResponse, deleteTeamMemberResponse]);
+
+  // React.useEffect(() => {
+  //   if (deleteTeamMemberResponse?.isSuccess) {
+  //     setSelectedTMToReplace([]);
+  //     triggerToast({
+  //       title: `${removedCount} Team Members Removed Successfully`,
+  //       body: `${removedCount} Team Members have been successfully removed from ${selectedCustomers[0]?.name}`,
+  //       orderId: undefined,
+  //       inviteId: undefined,
+  //       notificationType: NotificationTypeEnum?.TEXT,
+  //       channelId: undefined,
+  //       poFileId: undefined,
+  //       orderType: undefined,
+  //     });
+  //   }
+  // }, [deleteTeamMemberResponse]);
 
   React.useEffect(() => {
     if (selectedCustomers?.length > 0) {
@@ -949,7 +962,7 @@ export const AssignTeamMembersTable: React.FC<{
       </div>
     </span>
   );
-};
+};;;
 
 const Input = ({
   theme,
