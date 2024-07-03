@@ -288,7 +288,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
           : ['note', 'presignedUrls', 'dueDate', 'orderNumbers'];
       if (
         !ignoreKeys?.includes(key) &&
-        (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
+        (invoiceDetails[key]?.length === 0 ||
+          invoiceDetails[key] === null ||
+          invoiceDetails[key] === '0')
       ) {
         isValid = false;
         setErrorInput(key);

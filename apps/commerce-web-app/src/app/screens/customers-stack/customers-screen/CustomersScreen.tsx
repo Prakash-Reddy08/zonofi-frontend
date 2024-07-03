@@ -54,12 +54,17 @@ import {
   showToast,
   ErrorVariants,
   getSelectedFilterIds,
+  getToken,
+  getUserData,
+  DownloadCustomerListRequest,
+  DownloadGeneratedCustomerListResponse,
   ColumnConfig,
   CustomerActions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
   Avatar,
+  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -80,6 +85,7 @@ import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface SortBy {
   sortBy: string;
@@ -98,6 +104,7 @@ interface TostMsg {
   toastType: ToastType;
   msg: string;
   title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 const Customers: React.FC = () => {
@@ -155,6 +162,8 @@ const Customers: React.FC = () => {
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
+  const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -204,6 +213,7 @@ const Customers: React.FC = () => {
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
+    extraComponents: null,
   });
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
@@ -562,24 +572,7 @@ const Customers: React.FC = () => {
   const downloadCustomerList = () => {
     downloadCustomerListAPI({
       workspaceId: workspaceId,
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        includeCategoryCodesList: true,
-        skuCode: '',
-        sortDirection: 'ASC',
-        sortBy: '',
-        inventoryFilter: '',
-        stockFilter: '',
-        divisionIds: [],
-        cfaIds: [],
-        categoryCodes: [],
-        statusFilter: '',
-        collectionIds: [],
-        onboardingStatus: '',
-      },
+      body: {},
     });
     setPopup(false);
   };
@@ -923,6 +916,10 @@ const Customers: React.FC = () => {
     'customer_write',
   ]);
 
+  const isCustomersPage = location.pathname.includes(
+    CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST
+  );
+
   let customHeaderRightOptions: HeaderFeatures[] = [
     'search',
     'filter',
@@ -933,7 +930,7 @@ const Customers: React.FC = () => {
   ];
 
   customHeaderRightOptions =
-    loggedInUser === 'principal'
+    loggedInUser === 'principal' && isCustomersPage
       ? customHeaderRightOptions
       : customHeaderRightOptions?.filter((item) => item !== 'download');
 
@@ -944,37 +941,53 @@ const Customers: React.FC = () => {
   const findStatus = selectedFilters.find((x) => x[0] === 'Status');
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
-  const onDownloadClick = () => {
-    downloadCustomerListAPI({
+  const onClickFilteredDownload = () => {
+    let payload: DownloadCustomerListRequest = {
       workspaceId: workspaceId,
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        includeCategoryCodesList: true,
-        skuCode: '',
-        sortDirection: '',
-        sortBy: '',
-        inventoryFilter: '',
-        stockFilter: '',
-        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-        cfaIds: [],
-        categoryCodes: [],
-        statusFilter: selectedStatus
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        collectionIds: [],
-        onboardingStatus: getOnBoardingStatus()[0],
-      },
-    });
+      body: {},
+    };
+    if (getSelectedIds(ListInputItemOptions.divisions)?.length !== 0) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        },
+      };
+    }
+    if (getOnBoardingStatus()[0]?.length !== 0) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          onboardingStatus: getOnBoardingStatus()[0],
+        },
+      };
+    }
+    if (
+      selectedStatus
+        ?.filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString()?.length !== 0
+    ) {
+      payload = {
+        ...payload,
+        body: {
+          ...payload?.body,
+          statusFilter: selectedStatus
+            ?.filter((x) => x.selected)
+            .map((x) => x.id)
+            .toString(),
+        },
+      };
+    }
+    downloadCustomerListAPI(payload);
   };
 
   const filterDownloadProduct = () => {
     return (
       <span
-        onClick={() => onDownloadClick()}
+        onClick={() => onClickFilteredDownload()}
         style={{
           fontSize: 12,
           color: '#33A7E8',
@@ -986,6 +999,126 @@ const Customers: React.FC = () => {
       </span>
     );
   };
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId +
+            '&userId=' +
+            userId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: DownloadGeneratedCustomerListResponse =
+                  JSON.parse(event?.data);
+                const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Customer list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (
+      (loggedInUser === 'cfa' || loggedInUser === 'principal') &&
+      downloadCustomerListAPIResponse?.isSuccess &&
+      downloadCustomerListAPIResponse?.data?.message
+    ) {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [downloadCustomerListAPIResponse]);
 
   return (
     <>
@@ -1208,6 +1341,7 @@ const Customers: React.FC = () => {
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
       <CfaSelectionModal
         open={openSelectionModal}

@@ -6,6 +6,7 @@ import {
   globalStyles,
   CustomFilters,
   FilterOption,
+  CustomSvg,
 } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -192,7 +193,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClick}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
             >
               <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
               ZöAI
@@ -217,8 +218,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                         background: '#DCF0FB 0% 0% no-repeat padding-box',
                       },
                       background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      paddingTop: '12px',
-                      paddingBottom: '12px',
+                      padding: '0px 0px',
+
                       minWidth: '32px',
                       marginRight: '12px',
                     }
@@ -226,14 +227,25 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                       '&.MuiButton-root:hover': {
                         background: '#DCF0FB 0% 0% no-repeat padding-box',
                       },
-                      paddingTop: '12px',
-                      paddingBottom: '12px',
+                      padding: '0px 0px',
                       minWidth: '32px',
                       marginRight: '12px',
                     }
               }
             >
-              <MoreVertIcon />
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: open ? theme.filter.highlight : theme.filter.text,
+                }}
+              />
+              {/* <MoreVertIcon /> */}
             </Button>
             <Popper
               open={open}

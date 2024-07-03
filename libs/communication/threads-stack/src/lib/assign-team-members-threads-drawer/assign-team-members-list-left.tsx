@@ -56,6 +56,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                 className={`sync-wapp-groups-list-item ${
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
+                style={{ padding: '8px 16px' }}
                 onClick={() => onGroupSelected(tM)}
               >
                 <Avatar title={tM?.name} />
@@ -101,6 +102,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                   tM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(tM)}
+                style={{ padding: '8px 16px' }}
               >
                 <Avatar title={tM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -145,6 +147,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                   sM?.id === selectedMemberId ? 'selected-group' : ''
                 }`}
                 onClick={() => onGroupSelected(sM)}
+                style={{ padding: '8px 16px' }}
               >
                 <Avatar title={sM?.name} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>

@@ -2,11 +2,10 @@ import { ColumnConfig, SchemesCfaColumnKey } from '../../model';
 
 export const schemesCfaConfig: Record<SchemesCfaColumnKey, ColumnConfig> = {
   cfa: {
-    name: 'CFA Name & ID',
+    name: 'CFA Name',
     field: 'multiLine',
   },
-  currentStock: {
-    name: 'Current Stock',
-    sortField: 'currentStock',
+  code: {
+    name: 'Code',
   },
 };
