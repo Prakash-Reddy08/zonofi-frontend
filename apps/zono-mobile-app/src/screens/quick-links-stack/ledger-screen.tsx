@@ -88,12 +88,9 @@ export const LedgerScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         subHeaderText={selectedPrincipalAccount?.spaceName}
-        showMenuOptions
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}
         onSearchClick={showSearchModal}
-        showSearch={true}
-        showFilter={true}
       />
       <View style={{ height: 'auto' }}>
         <ScrollView

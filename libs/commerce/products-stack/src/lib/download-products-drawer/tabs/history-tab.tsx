@@ -13,6 +13,7 @@ import {
 } from '@zonofi/shared';
 import './history-tab.scss';
 import { SVGS } from '@zonofi/commerce-design-system';
+import moment from 'moment';
 
 export const HistoryTab: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -92,9 +93,9 @@ export const HistoryTab: React.FC = () => {
                         fontSize: 11,
                         color: '#414854',
                       }}
-                    >{`Created on: ${new Date(
-                      item?.LastModified
-                    )?.toDateString()}`}</span>
+                    >{`Created on: ${moment(
+                      new Date(item?.LastModified)
+                    ).format('DD/MM/YYYY HH:MM')}`}</span>
                   </div>
                 </div>
                 <span

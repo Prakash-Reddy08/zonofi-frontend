@@ -8,6 +8,7 @@ import {
   ViewStyle,
   Platform,
   ColorValue,
+  TextStyle,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -42,6 +43,7 @@ interface AnimatedTextInputProps {
   onSubmitEditing?: () => void;
   containerStyle?: StyleProp<ViewStyle>[];
   setInputText?: (text: string) => void;
+  errorTextStyle?: StyleProp<TextStyle>;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -66,6 +68,7 @@ export const AnimatedTextInput = forwardRef(
       onSubmitEditing,
       containerStyle = [],
       setInputText,
+      errorTextStyle = []
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -101,12 +104,8 @@ export const AnimatedTextInput = forwardRef(
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
           fontFamily:
             animatedShared.value === 0
-              ? globalStyles.poppinRegular16.fontFamily
-              : globalStyles.poppinBold10.fontFamily,
-          fontWeight:
-            animatedShared.value === 0
-              ? globalStyles.poppinRegular16.fontWeight
-              : globalStyles.poppinBold10.fontWeight,
+              ? globalStyles.ttHovesRegular16.fontFamily
+              : globalStyles.ttHovesBold10.fontFamily,
         };
       }),
     };
@@ -195,7 +194,7 @@ export const AnimatedTextInput = forwardRef(
           {prefix && textRef?.current?.isFocused() && (
             <Text
               style={[
-                globalStyles.poppinRegular16,
+                globalStyles.ttHovesRegular16,
                 globalStyles.mR8,
                 { color: colors['lightTheme'].textPrimary },
               ]}
@@ -215,7 +214,7 @@ export const AnimatedTextInput = forwardRef(
               checkTheValue(text);
             }}
             style={[
-              globalStyles.poppinRegular16,
+              globalStyles.ttHovesRegular16,
               globalStyles.flex1,
               {
                 opacity: !editable ? 0.5 : 1,
@@ -233,11 +232,12 @@ export const AnimatedTextInput = forwardRef(
         {displayError && errors.length > 0 && (
           <Text
             style={[
-              globalStyles.poppinRegular12,
+              globalStyles.ttHovesRegular12,
               globalStyles.alignSelfCenter,
               globalStyles.mT8,
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].red },
+              errorTextStyle,
             ]}
           >
             {errors}

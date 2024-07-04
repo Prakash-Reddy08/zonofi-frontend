@@ -29,6 +29,7 @@ export type RootStackParamList = {
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
+  CustomerStack: undefined;
 };
 
 /**
@@ -194,6 +195,7 @@ export type BottomNavigationSalesRepStackParamList = {
   };
   DayBookScreen: {
     bottomInsets: number;
+    id?: number;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -411,6 +413,8 @@ export type QuickLinksStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  FeedsScreen: undefined;
+  SalesLeaderboardScreen: undefined;
 };
 
 /**

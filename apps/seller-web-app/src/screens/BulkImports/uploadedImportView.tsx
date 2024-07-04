@@ -163,13 +163,17 @@ export const UploadedBulkFileView: React.FC = () => {
               `"${i?.divisionCFACodes
                 ?.map((i) => i?.divisionCode)
                 ?.join(',')}"` ?? '',
-            manufacturingDate: i?.manufacturingDate ?? '',
-            expiryDate: i?.expiryDate ?? '',
+            manufacturingDate: i?.manufacturingDate
+              ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
+              : '',
+            expiryDate: i?.expiryDate
+              ? moment(i?.expiryDate).format('DD-MM-YYYY')
+              : '',
             expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
             expiryPeriod: i?.bestAfter ?? '',
-            buyerPrice: i?.listPrice ?? '',
-            sellerPrice: i?.PTR ?? '',
-            mrp: i?.MRP ?? '',
+            buyerPrice: i?.listPrice / 100 ?? '',
+            sellerPrice: i?.PTR / 100 ?? '',
+            mrp: i?.MRP / 100 ?? '',
             taxCategory: i?.taxCategoryCode ?? '',
             minOrderQuantity: i?.minOrderQty ?? '',
             maxOrderQuantity: i?.maxOrderQty ?? '',
@@ -520,8 +524,14 @@ export const UploadedBulkFileView: React.FC = () => {
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
-        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate,
-        expiryDate: item?.productVariants?.[0]?.expiryDate,
+        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate
+          ? moment(item?.productVariants?.[0]?.manufacturingDate).format(
+              'DD-MM-YYYY'
+            )
+          : '',
+        expiryDate: item?.productVariants?.[0]?.expiryDate
+          ? moment(item?.productVariants?.[0]?.expiryDate).format('DD-MM-YYYY')
+          : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
         buyerPrice: item?.productVariants?.[0]?.price / 100,

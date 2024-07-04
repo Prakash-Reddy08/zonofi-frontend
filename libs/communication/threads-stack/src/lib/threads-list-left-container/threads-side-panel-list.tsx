@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
-import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
-  ChannelDetails,
   ThreadListItem,
   dispatch,
   getAllThreads,
@@ -17,7 +15,6 @@ import {
   useAppSelector,
   useFilterCustomerThreadMutation,
   getUserData,
-  OrderAction,
   Enquiry,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
@@ -33,13 +30,11 @@ interface ThreadsSidePanelListProps {
 export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
   selectedIds,
 }) => {
-  const pubnub = usePubNub();
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     sellerWorkspaceId || workspaceId
   );
   const userData = useAppSelector(getUserData);

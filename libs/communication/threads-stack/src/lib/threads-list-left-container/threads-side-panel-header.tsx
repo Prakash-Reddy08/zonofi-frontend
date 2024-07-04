@@ -6,6 +6,7 @@ import {
   globalStyles,
   CustomFilters,
   FilterOption,
+  CustomSvg,
 } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -41,7 +42,6 @@ export const orderTags = [
   OrderAction.toBeInvoiced,
   OrderAction.sendPaymentRequest,
   OrderAction.paymentReceived,
-  Enquiry.priceEnquiry,
 ];
 
 interface ThreadsSidePanelHeaderProps {
@@ -168,29 +168,34 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           ...globalStyles.alignItemsCenter,
         }}
       >
-        <CustomFilters
-          multiSelection={true}
-          options={selectedTab === 0 ? tagsList : teamsList}
-          setSelectedIds={setSelectedIds}
-          selectedIds={selectedIds}
-          searchInput={{
-            isSearchIncludes: selectedTab === 1,
-            placeholderText: selectedTab === 1 ? 'Search team member' : '',
-          }}
-          textWithImage={selectedTab === 1}
-          tabs={{
-            tabs,
-            selectedTab,
-            setSelectedTab,
-          }}
-        />
+        {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
+          <CustomFilters
+            multiSelection={true}
+            options={selectedTab === 0 ? tagsList : teamsList}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            searchInput={{
+              isSearchIncludes: selectedTab === 1,
+              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+            }}
+            textWithImage={selectedTab === 1}
+            tabs={{
+              tabWidth: 130,
+              tabSpace: 10,
+              tabs,
+              selectedTab,
+              setSelectedTab,
+            }}
+          />
+        )}
+
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
             <Button
               className="thread-left-panel-zoey-btn comms-font-size-regular"
               variant="contained"
               onClick={onClick}
-              style={{ ...theme.fontConfig.medium, ...globalStyles.mL4 }}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
             >
               <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
               ZöAI
@@ -208,8 +213,41 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
               aria-haspopup="true"
               onClick={handleToggle}
               style={{ minWidth: 'unset' }}
+              sx={
+                open
+                  ? {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      padding: '0px 0px',
+
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+                  : {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      padding: '0px 0px',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+              }
             >
-              <MoreVertIcon />
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: open ? theme.filter.highlight : theme.filter.text,
+                }}
+              />
+              {/* <MoreVertIcon /> */}
             </Button>
             <Popper
               open={open}
@@ -241,7 +279,20 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                             handleClose(e);
                             setAsssignTeamMembersDrawerOpen(true);
                           }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
                         >
+                          <img
+                            src={SHARED_SVGS.AssignTeamMemberIcon}
+                            width={27}
+                            height={27}
+                            style={{ marginRight: 6 }}
+                          />{' '}
                           Assign Team Members
                         </MenuItem>
                         <MenuItem
@@ -249,11 +300,19 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                             handleClose(e);
                             setOpenModal(true);
                           }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
                         >
                           <img
                             src={SHARED_SVGS.WhatsAppIcon}
                             width={27}
                             height={27}
+                            style={{ marginRight: 6 }}
                           />{' '}
                           Invite Customers
                         </MenuItem>

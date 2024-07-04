@@ -17,6 +17,8 @@ import {
   ZonoMoneyScreen,
   InvoiceDetailsScreen,
   CustomerSelectionScreen,
+  FeedsScreen,
+  SalesLeaderboardScreen,
 } from '../screens';
 import {
   AppName,
@@ -26,13 +28,11 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
-import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
 
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
-  const workspace = getWorkspace(store.getState());
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   return (
     <Stack.Navigator>
@@ -156,6 +156,16 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN}
         component={CustomerSelectionScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.SALES_LEADERBOARD_SCREEN}
+        component={SalesLeaderboardScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.FEEDS_SCREEN}
+        component={FeedsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

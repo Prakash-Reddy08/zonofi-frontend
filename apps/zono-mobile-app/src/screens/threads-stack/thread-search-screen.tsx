@@ -47,16 +47,6 @@ export const ThreadSearchScreen: React.FC<
           globalStyles.pT10,
         ]}
       >
-        <ImageBackground
-          source={PNGS.HeaderBackgroundSmall}
-          style={{
-            height: 100,
-            width: ACTUAL_WIDTH,
-            position: 'absolute',
-            top: -StatusBar.currentHeight,
-          }}
-          resizeMode="stretch"
-        />
         <AnimatedSearchBar
           onPress={() => {
             dispatch(updateSearchKey(''));

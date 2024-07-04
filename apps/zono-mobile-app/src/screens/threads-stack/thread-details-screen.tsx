@@ -17,9 +17,9 @@ import {
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
   ThreadToast,
-  ChannelInfo,
   ErrorVariants,
   AdminType,
+  ChannelMmeberInfo,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -88,8 +88,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  
-  // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 
   const resetSelectedData = React.useCallback(() => {
     setCustomerSelected({} as ChannelCustomer);
@@ -116,6 +115,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [memberList, setMemberList] = useState([]);
   const [loading, setloading] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
   >(customers?.find((item) => item?.inviteId === channel?.customerId));
@@ -162,7 +162,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   //doing api call for the thread details
   useEffect(() => {
-    fetchChannelDetails();
+    if (!isPrincipal) {
+      fetchChannelDetails();
+    }
   }, []);
 
   //Various api respnse success
@@ -338,8 +340,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
       params: {
-      isThread: true
-      }
+        isThread: true,
+      },
     });
   };
 
@@ -602,7 +604,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channel?.channelName}
           profilePic={channel?.profilePic}
           membersCount={subHeaderText}
