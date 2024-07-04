@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ScrollView } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { currencyFormat, getFormattedAmount } from '@zonofi/common';
 import {
@@ -10,9 +10,7 @@ import {
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
-  getAppliedFilters,
-  ListInputItemOptions,
-  getSelectedFilterIds,
+  getSelectedTransactionType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';
@@ -24,7 +22,7 @@ interface LedgerSummaryProps {
 export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const transactionType = useAppSelector(getSelectedTransactionType);
 
   const getFormattedString = (value: number) => {
     return currencyFormat
@@ -33,24 +31,20 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   };
 
   useEffect(() => {
-    const transactionTypeFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.ledgerTransactionType
-    );
     fetchSummary({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
       filter:
-        transactionTypeFilter.length > 0
+        transactionType.value !== ''
           ? JSON.stringify({
-              transactionType: transactionTypeFilter,
+              transactionType: [transactionType.value],
             })
           : '',
       includeOpeningBalance: true,
     });
-  }, [dateRange, appliedFilters]);
+  }, [dateRange, transactionType]);
 
   const summaryData = summaryResponse?.data?.customers[0];
 

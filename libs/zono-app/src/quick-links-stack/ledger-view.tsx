@@ -76,10 +76,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const modalRef = React.useRef(null);
 
   useEffect(() => {
-    const amountFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.ledgerAmount
-    );
     fetch({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
