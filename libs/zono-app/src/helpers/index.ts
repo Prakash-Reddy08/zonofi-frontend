@@ -35,3 +35,4 @@ export * from './useFetchChannelDetails';
 export * from './get-url-ids';
 export * from './useMemberInvite';
 export * from './get-formatted-number';
+export * from './get-formatted-address'

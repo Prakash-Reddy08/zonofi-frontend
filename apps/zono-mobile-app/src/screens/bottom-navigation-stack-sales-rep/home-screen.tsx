@@ -9,7 +9,7 @@ import {
   store,
   updateUser,
   useAppSelector,
-  useGetLoggedInUserType
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
@@ -30,7 +30,7 @@ import {
   globalStyles,
   storeDataInAsyncStorage,
   useGetHeaderText,
-  useMemberInvite
+  useMemberInvite,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -225,7 +225,6 @@ export const SalesRepHomeScreen: React.FC<
           });
         }}
         onCalendarClick={onOpenDatePicker}
-        showCalender={true}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

@@ -192,6 +192,9 @@ export const OrdersScreen: React.FC<
             showBack: true,
           }}
           bottomInsets={route?.params?.bottomInsets}
+          headerProps={{
+            subHeaderText: selectedPrincipalAccount.spaceName,
+          }}
         />
       ) : (
         <View
@@ -213,9 +216,6 @@ export const OrdersScreen: React.FC<
             onCalendarClick={() => {
               setOpenDateRange(true);
             }}
-            showSearch={true}
-            showFilter={true}
-            showCalender={true}
           />
           <AppliedFilters
             openFilters={() => {

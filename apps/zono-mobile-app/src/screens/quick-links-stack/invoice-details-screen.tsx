@@ -102,7 +102,6 @@ export const InvoiceDetailsScreen: React.FC<
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
-        showMenuOptions={true}
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
       />
       <ScrollView>

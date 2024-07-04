@@ -38,6 +38,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
+import { CustomerStack } from './customer-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -108,6 +109,10 @@ export const SalesAppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_STACK}
+        component={CustomerStack}
       />
       <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
       <RootStack.Screen
