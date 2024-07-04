@@ -735,14 +735,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         scheme: promotion?.promotion ?? '-',
         pts: (
-          <div className="product-list-ptsWrapper">
+          <div className="product-list-pts-wrapper">
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
               <>
                 <span>
                   {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
                 </span>
                 <span
-                  className="product-list-strikedText"
+                  className="product-list-striked-text"
                   style={{
                     color: theme.details.subheader,
                   }}
@@ -786,7 +786,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </span>
             {!_.isNaN(disc) && (
               <span
-                className="product-list-notStrikedText"
+                className="product-list-notStriked-text"
                 style={{
                   color: theme.details.subheader,
                 }}
@@ -845,9 +845,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               closeOnDocumentClick
               nested
             >
-              <div className="product-list-popupContainer">
+              <div className="product-list-popup-container">
                 <div
-                  className="product-list-paddingRow"
+                  className="product-list-padding-row"
                   onClick={() => onClickEdit && onClickEdit(product?.id)}
                 >
                   <span
@@ -862,7 +862,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   </span>
                 </div>
                 <div
-                  className="product-list-paddingRow"
+                  className="product-list-padding-row"
                   onClick={() =>
                     onClickDisableEnable && onClickDisableEnable(product?.id)
                   }
