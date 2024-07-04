@@ -292,7 +292,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 
   const renderWrapperComponent = () => (
     <>
-      {header && (
+      {header && loggedInUserType !== 'principal' && (
         <AppHeader
           selectedSidebarKey={selectedSidebarKey}
           toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
