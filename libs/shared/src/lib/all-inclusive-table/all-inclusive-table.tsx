@@ -283,8 +283,7 @@ export const AllInclusiveTable = ({
                 zIndex: 9999,
                 top: 35,
               };
-            const isLastRow =
-              tableInstance.getRowModel().rows.length === index + 1;
+
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -295,20 +294,11 @@ export const AllInclusiveTable = ({
               <>
                 <tr
                   key={row.id}
-                  style={
-                    isLastRow
-                      ? {
-                          ...getRowStyle(evenRow, row),
-                          ...fixedRowStyles,
-                          ...fixedLastRowStyles,
-                        }
-                      : {
-                          ...getRowStyle(evenRow, row),
-                          ...fixedRowStyles,
-                          ...fixedLastRowStyles,
-                          backgroundColor: 'black',
-                        }
-                  }
+                  style={{
+                    ...getRowStyle(evenRow, row),
+                    ...fixedRowStyles,
+                    ...fixedLastRowStyles,
+                  }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }
