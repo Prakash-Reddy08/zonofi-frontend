@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   ColumnConfig,
@@ -37,25 +37,14 @@ export const SchemeAddDrawerProducts: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [searchVal, setSearchVal] = useState('');
+  const [isInputFocused, setIsInputFocused] = useState(false);
 
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
 
   const onOpenProductsDropdown = () => {
-    fetchProductsList({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCategoryCodesList: true,
-      },
-    });
+    setIsInputFocused(true);
+    onSearch('');
   };
 
   const onSearch = (val: string) => {
@@ -113,6 +102,11 @@ export const SchemeAddDrawerProducts: React.FC<
     ];
   };
 
+  const hideDropdown = useMemo(() => {
+    if (isInputFocused) return false;
+    return searchVal?.length === 0;
+  }, [searchVal, isInputFocused]);
+
   return (
     <div className="scheme-add-drawer-details">
       <div
@@ -148,10 +142,11 @@ export const SchemeAddDrawerProducts: React.FC<
               value={searchVal}
               placeholder="Search with product name or SKU"
               onChange={(e) => onSearch(e?.target?.value)}
+              onFocus={onOpenProductsDropdown}
             />
             <div
               className={`scheme-drawer-product-search-dropdown ${
-                searchVal?.length === 0 && ' hide-dropdown'
+                hideDropdown && ' hide-dropdown'
               }`}
               style={theme.fontConfig.regular}
             >
@@ -342,7 +337,7 @@ export const SchemeAddDrawerProducts: React.FC<
           /> */}
         </div>
         {schemeDetails?.product && (
-          <div className="scheme-drawer-block" style={{ zIndex: -1 }}>
+          <div className="scheme-drawer-block">
             <AllInclusiveTable
               columns={columns}
               data={getData(schemeDetails?.product)}
