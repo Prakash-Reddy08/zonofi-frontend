@@ -241,14 +241,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
           subHeaderText={chartType === 'bottom' && Strings.BY_ORDER_VAlUE}
+          dateRange={dateRange}
         />
-        <View style={[globalStyles.flexRow, globalStyles.pV6]}>
-          <Text
-            style={[{ color: colors['lightTheme'].textPrimaryGrey }]}
-          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
-            dateRange.endDate
-          ).format('MMM DD, YYYY')}`}</Text>
-        </View>
       </View>
       {chartType === 'top' &&
         (customerData.isLoading ||

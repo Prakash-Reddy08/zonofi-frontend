@@ -276,7 +276,7 @@ export const HomeScreen: React.FC<
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartClick={isPrincipal ? false : navigateToCart}
+        onCartClick={!isPrincipal && navigateToCart}
         onWhatsAppClick={
           !(isSales || isPrincipal) &&
           (() =>
@@ -362,7 +362,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 0
@@ -394,7 +394,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 1
