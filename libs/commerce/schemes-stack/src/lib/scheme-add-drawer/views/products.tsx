@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   ColumnConfig,
@@ -32,7 +32,11 @@ export const SchemeAddDrawerProducts: React.FC<
 > = ({ schemeDetails, onBack, onChange, onContinue }) => {
   const { theme } = useContext(ThemeContext);
 
+  const inputRef = useRef(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [searchVal, setSearchVal] = useState('');
 
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
@@ -55,6 +59,7 @@ export const SchemeAddDrawerProducts: React.FC<
   };
 
   const onSearch = (val: string) => {
+    setSearchVal(val);
     fetchProductsList({
       workspaceId: workspaceId,
       params: {
@@ -133,9 +138,98 @@ export const SchemeAddDrawerProducts: React.FC<
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
           >
-            Find and select the Product
+            Now, find and select the products to which you want to apply the
+            scheme.
           </span>
-          <Autocomplete
+          <div className="scheme-drawer-product-search">
+            <img src={SVGS.Search} />
+            <input
+              type="text"
+              value={searchVal}
+              placeholder="Search with product name or SKU"
+              onChange={(e) => onSearch(e?.target?.value)}
+            />
+            <div
+              className={`scheme-drawer-product-search-dropdown ${
+                searchVal?.length === 0 && ' hide-dropdown'
+              }`}
+              style={theme.fontConfig.regular}
+            >
+              {fetchProductsListResponse?.isLoading ? (
+                <div className="scheme-drawer-product-dropdown-loading">
+                  <span>Loading...</span>
+                </div>
+              ) : fetchProductsListResponse?.data?.products?.length === 0 ? (
+                <div className="scheme-drawer-product-dropdown-empty">
+                  <span>No result found</span>
+                </div>
+              ) : (
+                fetchProductsListResponse?.data?.products?.map((option) => {
+                  return (
+                    <div
+                      className="scheme-drawer-product-card"
+                      onClick={() => {
+                        onChange(option, 'product');
+                        setSearchVal('');
+                      }}
+                    >
+                      <div>
+                        <div className="scheme-drawer-product-card-heading">
+                          <span className="scheme-drawer-product-card-sku">
+                            SKU: {option?.productVariants?.[0]?.sku}
+                          </span>
+                          <span className="scheme-drawer-product-card-status">
+                            <Tag
+                              style={{
+                                backgroundColor: option?.productVariants?.[0]
+                                  ?.enabled
+                                  ? theme.status.background.success
+                                  : theme.status.background.danger,
+                                text: option?.productVariants?.[0]?.enabled
+                                  ? theme.status.success
+                                  : theme.status.danger,
+                                borderColor: colors.transparent.color,
+                                borderRadius: 4,
+                              }}
+                              fontSize={10}
+                              label={
+                                option?.productVariants?.[0]?.enabled
+                                  ? 'ACTIVE'
+                                  : 'INACTIVE'
+                              }
+                              borderless={true}
+                              letterSpacing={true}
+                            />
+                          </span>
+                        </div>
+                        <span className="scheme-drawer-product-card-name">
+                          {option?.productVariants?.[0]?.name}
+                        </span>
+                      </div>
+                      <span
+                        className="scheme-drawer-product-card-select"
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        Select
+                        <Icon
+                          type="font-awesome5"
+                          name="arrow-circle-right"
+                          size={12}
+                          style={{
+                            marginLeft: 6,
+                          }}
+                          color={'#32A7E8'}
+                        />
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+          {/* <Autocomplete
             autoHighlight
             id={'product'}
             disablePortal
@@ -228,7 +322,6 @@ export const SchemeAddDrawerProducts: React.FC<
                       className="scheme-drawer-product-card-select"
                       style={{
                         ...theme.fontConfig.semiBold,
-                        color: colors.steelBlue.color,
                       }}
                     >
                       Select
@@ -239,14 +332,14 @@ export const SchemeAddDrawerProducts: React.FC<
                         style={{
                           marginLeft: 6,
                         }}
-                        color={colors.steelBlue.color}
+                        color={'#32A7E8'}
                       />
                     </span>
                   </div>
                 </li>
               );
             }}
-          />
+          /> */}
         </div>
         {schemeDetails?.product && (
           <div className="scheme-drawer-block" style={{ zIndex: -1 }}>
