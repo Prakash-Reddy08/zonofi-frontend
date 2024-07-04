@@ -298,8 +298,6 @@ export const ThreadsScreen: React.FC<
           });
         }}
         onSearchClick={handleSearchModalPress}
-        showSearch={true}
-        showFilter={true}
         onFilterClick={showFilter}
       />
 

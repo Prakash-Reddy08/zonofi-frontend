@@ -318,7 +318,43 @@ const WorkspaceList = ({ setIsOpen }) => {
           />
         )}
       </Tooltip>
-
+      {workspaces?.map((workspace: Workspace, key) => {
+        return (
+          <TouchableOpacity
+            key={key}
+            style={{
+              justifyContent: 'center',
+            }}
+            onPress={() => {
+              dispatch(selectWorkspace(workspace));
+              dispatch(clearSession());
+              dispatch(removeEvents());
+            }}
+            disabled={workspaces.length < 2}
+          >
+            <CustomAvatar
+              style={{
+                opacity: workspaceId === workspace.id ? 1 : 0.5,
+                width: 24,
+                height: 24,
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              userName={workspace?.spaceName}
+              source={workspace?.profilePic ?? ''}
+              skipDownload={true}
+              title={imageTitle(workspace?.spaceName, 1)}
+              titleStyle={{
+                fontSize: 28,
+                alignSelf: 'center',
+                fontFamily: 'Fira Sans, sans-serif',
+                fontWeight: '900',
+              }}
+            />
+          </TouchableOpacity>
+        );
+      })}
       <Tooltip
         title="Profile"
         slotProps={{
@@ -393,7 +429,7 @@ const WorkspaceList = ({ setIsOpen }) => {
                   >
                     {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
                   </span>
-                  <div style={{width: 'fit-content' }}>
+                  <div style={{ width: 'fit-content' }}>
                     <div
                       style={{
                         backgroundColor: '#DFFBEF',
@@ -429,7 +465,7 @@ const WorkspaceList = ({ setIsOpen }) => {
               {IconText('Profile', '#091E42', Z_SVGS.Profile, onProfileClick)}
               <div className="side-bar-profile-divider" />
               {IconText(
-                'Logout of ZöTok Workspace',
+                'Logout',
                 '#DD360C',
                 Z_SVGS.LogoutCircleRed,
                 onLogoutClick
@@ -438,44 +474,6 @@ const WorkspaceList = ({ setIsOpen }) => {
           </Popover>
         </>
       </Tooltip>
-      {/* {workspaces?.map((workspace: Workspace, key) => {
-        return (
-          <TouchableOpacity
-            key={key}
-            style={{
-              justifyContent: 'center',
-              marginTop: 15,
-            }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
-            disabled={workspaces.length < 2}
-          >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={workspace?.spaceName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(workspace?.spaceName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
-            />
-          </TouchableOpacity>
-        );
-      })} */}
     </div>
   );
 };

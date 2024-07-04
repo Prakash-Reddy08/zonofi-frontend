@@ -19,7 +19,12 @@ import {
   CategoriesComponent,
   SchemeChipsComponent,
 } from '@zonofi/zono-app';
-import { updateSortField, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  updateSortField,
+  dispatch,
+  useAppSelector,
+  getSelectedPrincipalAccount,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -38,6 +43,7 @@ export const ProductsScreen: React.FC<
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const FirstRoute = (props) => {
     return (
@@ -144,6 +150,7 @@ export const ProductsScreen: React.FC<
           showFilter: true,
           showSearch: true,
           showCart: true,
+          subHeaderText: selectedPrincipal.spaceName,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{

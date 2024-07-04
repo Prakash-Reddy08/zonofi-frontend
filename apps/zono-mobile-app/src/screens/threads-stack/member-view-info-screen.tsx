@@ -7,7 +7,7 @@ import {
 import {
   AdminType,
   Avatar,
-  ChannelInfo,
+  ChannelMmeberInfo,
   RouteDataType,
   SVGS,
   Strings,
@@ -183,7 +183,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channelName}
           profilePic={profilePic}
           teamMember={!!role}

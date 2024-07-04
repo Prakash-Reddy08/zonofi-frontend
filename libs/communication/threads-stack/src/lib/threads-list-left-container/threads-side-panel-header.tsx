@@ -180,6 +180,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             }}
             textWithImage={selectedTab === 1}
             tabs={{
+              tabWidth: 130,
+              tabSpace: 10,
               tabs,
               selectedTab,
               setSelectedTab,

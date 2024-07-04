@@ -703,6 +703,7 @@ export interface CustomerSearchResponse {
     pincode: string;
     city: string;
     state: string;
+    countryCode: string;
   };
   token: string;
   cityId: string;
@@ -901,9 +902,12 @@ export interface CustomerAssignedDetail {
     address1: string;
     address2: string;
   };
+  cityName: string;
   isActive: boolean;
   latestOrderDate: string | null;
   status: string;
+  phone: string;
+  companyName: string;
 }
 export interface AllCustomersAssignedParams {
   workspaceId: string;

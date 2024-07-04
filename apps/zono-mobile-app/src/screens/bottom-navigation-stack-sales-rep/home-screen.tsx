@@ -216,7 +216,6 @@ export const SalesRepHomeScreen: React.FC<
           });
         }}
         onCalendarClick={onOpenDatePicker}
-        showCalender={true}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

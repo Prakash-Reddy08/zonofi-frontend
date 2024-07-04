@@ -126,8 +126,6 @@ export const InvoiceScreen: React.FC<
         }}
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}
-        showSearch={true}
-        showFilter={true}
       />
       <AppliedFilters openFilters={showFilter} />
       <DateRangeButton

@@ -29,6 +29,7 @@ export type RootStackParamList = {
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
+  CustomerStack: undefined;
 };
 
 /**
