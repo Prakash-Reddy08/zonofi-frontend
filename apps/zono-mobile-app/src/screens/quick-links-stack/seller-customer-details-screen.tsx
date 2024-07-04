@@ -10,7 +10,6 @@ import {
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  Avatar,
   ChannelInfo,
   ContactButton,
   SVGS,
@@ -34,7 +33,6 @@ export const SellerCustomerDetailScreen: React.FC<
   SellerCustomerDetailScreenProps
 > = ({ navigation }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
-  const bgColor = backGrounds[hash('', backGrounds.length)];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
@@ -58,7 +56,7 @@ export const SellerCustomerDetailScreen: React.FC<
       leftIcon: <SVGS.FirmName />,
       descText: Strings.FIRM_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
           screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
         });
       },
@@ -121,26 +119,32 @@ export const SellerCustomerDetailScreen: React.FC<
         }))
       : [];
 
-  const mappedCfsDivisions = CfsDivisions.map((division) => ({
-    leftIcon: (
-      <View
-        style={[
-          globalStyles.borderRd100,
-          globalStyles.alCentJcCenter,
-          globalStyles.WH36,
-          {
-            backgroundColor: bgColor,
-          },
-        ]}
-      >
-        <SVGS.CFASLocation />
-      </View>
-    ),
-    descText: division.name,
-    subDescText: division.code ?? '',
-    onPress: () => {},
-    showRightIcon: false,
-  }));
+  const mappedCfsDivisions =
+    CfsDivisions && CfsDivisions.length > 0
+      ? CfsDivisions?.map((division) => {
+          const bgColor = backGrounds[hash(division.name, backGrounds.length)];
+          return {
+            leftIcon: (
+              <View
+                style={[
+                  globalStyles.borderRd100,
+                  globalStyles.alCentJcCenter,
+                  globalStyles.WH36,
+                  {
+                    backgroundColor: bgColor,
+                  },
+                ]}
+              >
+                <SVGS.CFASLocation />
+              </View>
+            ),
+            descText: division.name,
+            subDescText: division.code ?? '',
+            onPress: () => {},
+            showRightIcon: false,
+          };
+        })
+      : [];
 
   const openDailPaid = () => {
     Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);

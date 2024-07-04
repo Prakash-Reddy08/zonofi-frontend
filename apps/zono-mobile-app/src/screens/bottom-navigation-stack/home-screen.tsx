@@ -255,7 +255,7 @@ export const HomeScreen: React.FC<
       .unwrap()
       .then((data) => {
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
           screen: ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN,
         });
         dispatch(updateSellerCustomerDetails(data));

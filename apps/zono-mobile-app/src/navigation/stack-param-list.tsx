@@ -29,6 +29,7 @@ export type RootStackParamList = {
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
+  CustomerStack: undefined;
 };
 
 /**
@@ -408,8 +409,6 @@ export type QuickLinksStackParamList = {
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
   FAQScreen: undefined;
-  SellerCustomerDetailScreen: undefined;
-  CustomerFirmDetailsScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
