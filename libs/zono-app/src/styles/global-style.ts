@@ -556,6 +556,9 @@ export const globalStyles = StyleSheet.create({
   pR20: {
     paddingRight: 20,
   },
+  pL10: {
+    paddingLeft: 10,
+  },
   pL12: {
     paddingLeft: 12,
   },
@@ -1060,6 +1063,10 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsMedium,
     fontSize: 16,
   },
+  poppinMedium18: {
+    ...fonts.poppinsMedium,
+    fontSize: 18,
+  },
   poppinMedium20: {
     ...fonts.poppinsMedium,
     fontSize: 20,
@@ -1208,6 +1215,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium13: {
+    fontSize: 13,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium14: {
     fontSize: 14,
     ...fonts.ttHovesMedium,
@@ -1352,6 +1363,9 @@ export const globalStyles = StyleSheet.create({
   posBottom20: {
     bottom: 20,
   },
+  posBottom30: {
+    bottom: 30,
+  },
   posBottom40: {
     bottom: 40,
   },
@@ -1360,6 +1374,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRight20: {
+    right: 20,
   },
   posRightMin20: {
     right: -20,
@@ -1397,7 +1414,7 @@ export const globalStyles = StyleSheet.create({
     width: 16,
     height: 16,
   },
-  WH36:{
+  WH36: {
     width: 36,
     height: 36,
   },

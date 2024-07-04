@@ -182,8 +182,7 @@ const AppNavigator: React.FC = () => {
   }, [unreadMessages]);
 
   useEffect(() => {
-    if (pubnub && userId) {
-      pubnub.setUUID(userId);
+    if (pubnub) {
       try {
         const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
@@ -196,6 +195,10 @@ const AppNavigator: React.FC = () => {
         console.error(e);
       }
     }
+  }, [pubnub, userId]);
+
+  useEffect(() => {
+    if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
