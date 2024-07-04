@@ -40,7 +40,6 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
-  ModalType,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
