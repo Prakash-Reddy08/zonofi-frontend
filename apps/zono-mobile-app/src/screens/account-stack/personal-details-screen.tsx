@@ -118,7 +118,6 @@ export const PersonalDetailsScreen: React.FC<
       <TopHeader
         headerText={Strings.PERSONAL_DETAILS}
         onGoBack={() => navigation.goBack()}
-        showCheckIcon={true}
         onCheckIconClick={() => saveUserProfile()}
       />
       <View

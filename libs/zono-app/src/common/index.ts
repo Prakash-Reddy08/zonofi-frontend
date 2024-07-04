@@ -57,3 +57,4 @@ export * from './row-input-fields';
 export * from './contact-button';
 export * from './animated-switch';
 export * from './firm-section';
+export * from './channel-member-info';

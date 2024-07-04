@@ -284,11 +284,10 @@ export const HomeScreen: React.FC<
               `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
             ))
         }
-        showInfoIcon={isPrincipal && true}
-        showCallIcon={isPrincipal && true}
-        onClikInfoIcon={onClickInfo}
+        onClikInfoIcon={isPrincipal && onClickInfo}
         onshowCallClick={() => {
-          Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+          isPrincipal &&
+            Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
         }}
       />
       <ScrollView>

@@ -128,6 +128,7 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   const navigateToCart = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
@@ -168,9 +169,6 @@ export const TabView: React.FC<TabViewProps> = ({
     containerStyles: {
       ...globalStyles.pB2,
     },
-    showFilter: headerProps?.showFilter,
-    showSearch: headerProps?.showSearch,
-    showCalender: headerProps?.showCalender,
     onOpenMenuDrawer: headerProps?.showMenuDrawer
       ? () => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
@@ -182,9 +180,15 @@ export const TabView: React.FC<TabViewProps> = ({
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
-    onFilterClick: tabBarConfig?.handlePresentModalPress,
-    onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
-    onCalendarClick: tabBarConfig?.onCalendarClick,
+    onFilterClick: headerProps?.showFilter
+      ? tabBarConfig?.handlePresentModalPress
+      : false,
+    onSearchClick: headerProps?.showSearch
+      ? tabBarConfig?.handlePresentSearchModalPress
+      : false,
+    onCalendarClick: headerProps?.showCalender
+      ? tabBarConfig?.onCalendarClick
+      : false,
   };
   return (
     <View

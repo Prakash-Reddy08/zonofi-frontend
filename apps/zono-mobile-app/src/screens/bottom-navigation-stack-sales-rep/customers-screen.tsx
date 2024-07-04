@@ -257,9 +257,7 @@ export const CustomersScreen = ({ navigation, route }) => {
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        showSearch={true}
-        showFilter={isPrincipal ? true : false}
-        onFilterClick={showFilter}
+        onFilterClick={isPrincipal && showFilter}
       />
       <View
         style={[

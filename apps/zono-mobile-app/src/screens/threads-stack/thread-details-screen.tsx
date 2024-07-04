@@ -17,9 +17,9 @@ import {
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
   ThreadToast,
-  ChannelInfo,
   ErrorVariants,
   AdminType,
+  ChannelMmeberInfo,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -604,7 +604,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channel?.channelName}
           profilePic={channel?.profilePic}
           membersCount={subHeaderText}

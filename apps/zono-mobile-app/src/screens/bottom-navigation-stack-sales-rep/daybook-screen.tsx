@@ -17,7 +17,6 @@ import {
   ZONOAPPROUTES,
   colors,
   getFormattedName,
-  globalStyles,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
@@ -211,6 +210,7 @@ export const DayBookScreen: React.FC<
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
+          tabContainerStyle: { marginTop: 20 },
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:

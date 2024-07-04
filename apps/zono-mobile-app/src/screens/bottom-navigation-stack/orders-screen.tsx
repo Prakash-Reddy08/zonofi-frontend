@@ -216,9 +216,6 @@ export const OrdersScreen: React.FC<
             onCalendarClick={() => {
               setOpenDateRange(true);
             }}
-            showSearch={true}
-            showFilter={true}
-            showCalender={true}
           />
           <AppliedFilters
             openFilters={() => {

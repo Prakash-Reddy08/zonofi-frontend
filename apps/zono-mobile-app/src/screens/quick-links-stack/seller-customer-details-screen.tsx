@@ -10,7 +10,7 @@ import {
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChannelInfo,
+  ChannelMmeberInfo,
   ContactButton,
   SVGS,
   Strings,
@@ -164,7 +164,7 @@ export const SellerCustomerDetailScreen: React.FC<
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[globalStyles.pV10]}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={getSellerCustomer?.companyName}
           profilePic={getSellerCustomer?.profilePic}
           address={formatAddress(getSellerCustomer?.physicalAddress)}

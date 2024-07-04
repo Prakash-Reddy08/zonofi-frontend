@@ -180,6 +180,7 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
+
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
@@ -625,11 +626,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
-        onAddIconClick={onOpenAddProductModal}
-        showAddIcon={allowEdit}
-        showMenuOptions={true}
-        showReorder={true}
-        showSearch={true}
+        onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={() => {
           dispatch(updateReOrderProductList(data.lines));
           dispatch(updateReorderCustomerId(data.customerId));

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '../common';
+import { Avatar } from '.';
 import { Strings } from '../constants';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../assets';
@@ -57,7 +57,7 @@ const CustomerStatus = ({ status }) => {
   );
 };
 
-export const ChannelInfo: React.FC<ChannelInfoProps> = ({
+export const ChannelMmeberInfo: React.FC<ChannelInfoProps> = ({
   channelName,
   profilePic,
   distributorCode,
