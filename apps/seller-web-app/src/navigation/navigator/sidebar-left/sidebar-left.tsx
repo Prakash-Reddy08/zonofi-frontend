@@ -209,6 +209,7 @@ const WorkspaceList = ({ setIsOpen }) => {
             color="#DCDFE4"
             height={'24px'}
             width={'24px'}
+            cursor="pointer"
           />
         </Tooltip>
         <Popover
@@ -308,6 +309,7 @@ const WorkspaceList = ({ setIsOpen }) => {
             color="#DCDFE4"
             height={'24px'}
             width={'24px'}
+            cursor="pointer"
           />
         ) : (
           <SVGS.Notification
@@ -315,6 +317,7 @@ const WorkspaceList = ({ setIsOpen }) => {
             color="#DCDFE4"
             height={'24px'}
             width={'24px'}
+            cursor="pointer"
           />
         )}
       </Tooltip>
@@ -369,7 +372,10 @@ const WorkspaceList = ({ setIsOpen }) => {
         }}
       >
         <>
-          <div onClick={(e) => setProfileAnchorEl(e.currentTarget)}>
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={(e) => setProfileAnchorEl(e.currentTarget)}
+          >
             {!_.isEmpty(profileResponse?.data) ? (
               <img
                 alt="profilePhoto"
