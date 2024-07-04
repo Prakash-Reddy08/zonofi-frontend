@@ -89,7 +89,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     if (_.isArray(data)) {
       data?.forEach((x) => {
         if (x?.isReminder) {
-          const temp = x?.docNumber?.replace(' ', '').split(',')
+          const temp = x?.docNumber?.replace(' ', '')?.replace(' ', '').split(',')
            docNumbers = [...docNumbers, ...temp]
         } else {
           docNumbers = [...docNumbers, x?.docNumber] 
