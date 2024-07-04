@@ -91,6 +91,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
         <SalesChartHeader
           headerText={Strings.SALES_LEADERBOARD}
           containerStyles={[globalStyles.pH6]}
+          dateRange={dateRange}
         />
         <View
           style={[
