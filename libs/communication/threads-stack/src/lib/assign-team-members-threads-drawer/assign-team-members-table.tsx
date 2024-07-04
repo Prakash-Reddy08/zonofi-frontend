@@ -42,13 +42,12 @@ import {
   Tabs,
   Tooltip,
   TooltipProps,
-  styled,
-  tooltipClasses,
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
 import Popup from 'reactjs-popup';
-import { borderColor, display } from '@mui/system';
+import { styled } from '@mui/system';
+import { tooltipClasses } from '@mui/material/Tooltip';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 function toTitleCase(str = '') {
@@ -990,7 +989,7 @@ export const AssignTeamMembersTable: React.FC<{
       </div>
     </span>
   );
-};;;
+};
 
 const Input = ({
   theme,

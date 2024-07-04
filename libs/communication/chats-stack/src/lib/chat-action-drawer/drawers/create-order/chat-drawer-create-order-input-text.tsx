@@ -66,7 +66,8 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           formData.append(
             'activity',
             JSON.stringify({
-              type: 'order',
+              type: 'create',
+              intent: 'order',
               conversation: { id: uuid.v4() },
               channelId: currentChannel?.id,
               inviteId: currentChannel?.customerId,
