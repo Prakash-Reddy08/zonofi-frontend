@@ -40,6 +40,8 @@ export const AssignTeamMembersList: React.FC = () => {
     AssignedCustomer[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
+    const [customerSearchText, setCustomerSearchText] = useState('');
+
   const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
   const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -248,6 +250,8 @@ export const AssignTeamMembersList: React.FC = () => {
           customerCount: selectedTeamMember?.teamCustomers?.length || 0,
         }}
         teamMemberCount={2}
+        customerSearchText={customerSearchText}
+        setCustomerSearchText={setCustomerSearchText}
       />
       <div className="sync-wapp-groups-main-content">
         <AssignTeamMembersListLeft
@@ -301,6 +305,8 @@ export const AssignTeamMembersList: React.FC = () => {
             hasMoreCustomers={hasMoreCustomers}
             //@ts-ignore
             customerAssignedTeamMembersMap={customerAssignedTeamMembersMap}
+            customerSearchText={customerSearchText}
+            setCustomerSearchText={setCustomerSearchText}
           />
           {/* )} */}
         </div>

@@ -72,6 +72,8 @@ export const AssignTeamMembersTable: React.FC<{
   isFetchingCustomers: boolean;
   fetchCustomersResponseData: CustomerListResponse | undefined;
   customerAssignedTeamMembersMap: any;
+  customerSearchText: string;
+  setCustomerSearchText: (val: string) => void;
 }> = ({
   onSubmit,
   updateName,
@@ -87,6 +89,8 @@ export const AssignTeamMembersTable: React.FC<{
   isFetchingCustomers,
   fetchCustomersResponseData,
   customerAssignedTeamMembersMap,
+  customerSearchText,
+  setCustomerSearchText,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedTMToReplace, setSelectedTMToReplace] = useState<
@@ -107,6 +111,10 @@ export const AssignTeamMembersTable: React.FC<{
     setSelectedCustomers([]);
     // setSelectedTMToReplace([selectedTeamMemberId]);
   }, [selectedTeamMemberId]);
+
+  React.useEffect(() => {
+    setCustomerSearchText('');
+  }, [tabValue, selectedTeamMemberId]);
 
   React.useEffect(() => {
     if (
@@ -567,13 +575,33 @@ export const AssignTeamMembersTable: React.FC<{
         {tabValue === 'assigned' ? (
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(customersList ?? [])}
+            data={getRowCellDataMap(
+              customersList.filter((item) =>
+                item?.name
+                  ? item?.name
+                      ?.toLowerCase()
+                      .includes(customerSearchText.toLowerCase())
+                  : !_.isEmpty(customerSearchText)
+                  ? false
+                  : true
+              ) ?? []
+            )}
           />
         ) : (
           <>
             <AllInclusiveTable
               columns={columns}
-              data={getRowCellDataMap(customerData ?? [])}
+              data={getRowCellDataMap(
+                customerData.filter((item) =>
+                  item?.name
+                    ? item?.name
+                        ?.toLowerCase()
+                        .includes(customerSearchText.toLowerCase())
+                    : !_.isEmpty(customerSearchText)
+                    ? false
+                    : true
+                ) ?? []
+              )}
             />
             {hasMoreCustomers &&
             !isFetchingCustomers &&
