@@ -65,7 +65,12 @@ import { getConfigValue } from '@zonofi/common';
 import './side-bar.scss';
 import { FeedDrawer } from 'libs/seller/components/src/lib/Feeds/FeedDrawer';
 import moment from 'moment';
-import { Popover, Tooltip, tooltipClasses } from '@mui/material';
+import {
+  Popover,
+  Tooltip,
+  popoverClasses,
+  tooltipClasses,
+} from '@mui/material';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;
@@ -187,6 +192,10 @@ const WorkspaceList = ({ setIsOpen }) => {
     navigate(ALL_ROUTES['FIRM_DETAILS'].path);
   };
 
+  const onClikDownload = () => {
+    window.open('https://play.google.com/store/apps/details?id=com.zotok&pcampaignid=web_share', '_blank');
+  }
+
   return (
     <div className="side-bar-icons-con">
       <>
@@ -225,8 +234,15 @@ const WorkspaceList = ({ setIsOpen }) => {
           }}
           open={open}
           onClose={handlePopoverClose}
+          style={{
+            top: '8px',
+            left: '12px',
+          }}
         >
-          <div className="side-bar-help-icon-con">
+          <div
+            className="side-bar-help-icon-con"
+            style={{ padding: '12px 14px' }}
+          >
             <span
               style={{
                 color: theme.text.primary,
@@ -304,20 +320,21 @@ const WorkspaceList = ({ setIsOpen }) => {
         }}
       >
         {unreadNotifications ? (
-          <SVGS.NotificationUnread
+          <img
             onClick={() => onOpenFeed()}
             color="#DCDFE4"
             height={'24px'}
             width={'24px'}
-            cursor="pointer"
+            src={Z_SVGS.UnReadBellIcon}
+            style={{ cursor: 'pointer' }}
           />
         ) : (
-          <SVGS.Notification
+          <img
             onClick={() => onOpenFeed()}
-            color="#DCDFE4"
+            src={Z_SVGS.BellIcon}
             height={'24px'}
             width={'24px'}
-            cursor="pointer"
+            style={{ cursor: 'pointer' }}
           />
         )}
       </Tooltip>
@@ -401,6 +418,10 @@ const WorkspaceList = ({ setIsOpen }) => {
             }}
             open={profileOpen}
             onClose={(e) => setProfileAnchorEl(null)}
+            style={{
+              top: '8px',
+              left: '8px',
+            }}
           >
             <div className="side-bar-help-icon-con">
               <div className="side-bar-user-icon">
@@ -468,7 +489,15 @@ const WorkspaceList = ({ setIsOpen }) => {
                 </div>
               </div>
               <div className="side-bar-profile-divider" />
-              {IconText('Profile', '#091E42', Z_SVGS.Profile, onProfileClick)}
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {IconText('Profile', '#091E42', Z_SVGS.Profile, onProfileClick)}
+                {IconText(
+                  'Download Mobile App',
+                  '#091E42',
+                  Z_SVGS.DownloadApp,
+                  () => onClikDownload()
+                )}
+              </div>
               <div className="side-bar-profile-divider" />
               {IconText(
                 'Logout',
