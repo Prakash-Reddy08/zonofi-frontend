@@ -187,6 +187,15 @@ export interface OrderMessage {
   orderLines?: OrderLine[];
   isModified?: boolean;
 }
+
+export interface PaymentMesssageInvoice {
+  docNumber: string;
+  id: string;
+  invoiceDate: string;
+  invoiceId?: string;
+  status?: string;
+  isReminder?: boolean;
+}
 export interface PaymentMesssage {
   status: string;
   type?: string;
@@ -201,12 +210,7 @@ export interface PaymentMesssage {
   paymentDate?: string;
   paymentRefCode?: string;
   amount?: number;
-  invoice?: {
-    docNumber: string;
-    id: string;
-    invoiceDate: string;
-    invoiceId?: string;
-  }[];
+  invoice?: PaymentMesssageInvoice[];
   note?: string;
 }
 
