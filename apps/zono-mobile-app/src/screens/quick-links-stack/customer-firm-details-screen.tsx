@@ -5,12 +5,14 @@ import {
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
+  FloatingButton,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import Icon from 'react-native-easy-icon';
 
 interface CustomerFirmDetailsScreenProps {
   navigation: any;
@@ -37,7 +39,23 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <></>;
+    return (
+      <>
+        <CustomerFirmCFAsDivisionView />
+        <FloatingButton
+          iconComponent={
+            <Icon
+              type={'entypo'}
+              name={'plus'}
+              color={colors['lightTheme'].white}
+              size={22}
+            />
+          }
+          title={Strings.ADD}
+          onFloaitngButtonPress={() => {}}
+        />
+      </>
+    );
   };
 
   const renderFirm = (route: { key: any }) => {
