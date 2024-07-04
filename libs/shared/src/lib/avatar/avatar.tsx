@@ -1,9 +1,10 @@
 import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
+import { ThemeContext } from '../contexts/ThemeContext'; 
 
 /* eslint-disable-next-line */
 export interface AvatarProps {
@@ -19,6 +20,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   size = 32,
   cfa,
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const backGrounds = [
     colors.lightGoldenrodYellow.color,
     colors.paleLavenderPink.color,
@@ -63,6 +65,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.regular,
+        fontFamily: theme.fontConfig.regular.fontFamily,
         color: textColor ?? colors.white.color,
       }}
       style={{ backgroundColor: bgColor }}

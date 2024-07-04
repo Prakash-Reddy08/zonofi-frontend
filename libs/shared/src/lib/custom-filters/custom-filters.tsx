@@ -34,6 +34,8 @@ interface SearchInput {
 interface Tabs {
   tabs: string[];
   selectedTab: number;
+  tabWidth: number;
+  tabSpace: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -75,13 +77,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     inputRef?.current?.focus();
   }, []);
 
-
   useEffect(() => {
     if (_.isEmpty(selectedIds)) {
-      setIds([])
-      setSearchText('')
+      setIds([]);
+      setSearchText('');
     }
-  },[selectedIds])
+  }, [selectedIds]);
 
   useEffect(() => {
     if (searchText?.length > 1) {
@@ -116,24 +117,21 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
   const renderListItem = (option: FilterOption) => {
     const isOptionIncludes = ids?.some((x) => x === option.id);
+    const updateFilter = () => {
+      if (multiSelection && option.id !== 'all') {
+        if (isOptionIncludes) {
+          const newList = ids?.filter((y) => y !== option.id && y !== 'all');
+          setIds(newList);
+        } else {
+          setIds([...ids, option.id]?.filter((z) => z !== 'all'));
+        }
+      } else {
+        setIds([option.id]);
+      }
+    };
     return (
       <View style={styles.listItem}>
-        <TouchableOpacity
-          onPress={() => {
-            if (multiSelection && option.id !== 'all') {
-              if (isOptionIncludes) {
-                const newList = ids?.filter(
-                  (y) => y !== option.id && y !== 'all'
-                );
-                setIds(newList);
-              } else {
-                setIds([...ids, option.id]?.filter((z) => z !== 'all'));
-              }
-            } else {
-              setIds([option.id]);
-            }
-          }}
-        >
+        <TouchableOpacity onPress={updateFilter}>
           {isOptionIncludes ? (
             <Icon
               type={!multiSelection ? 'fontisto' : 'material'}
@@ -156,13 +154,13 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           )}
         </TouchableOpacity>
         {textWithImage && option.id !== 'all' ? (
-          <View style={styles.flexRow}>
+          <TouchableOpacity style={styles.flexRow} onPress={updateFilter}>
             <View style={{ marginHorizontal: 4 }}>
               <Avatar
                 title={option.avatarName ?? ''}
                 cfa={true}
                 profileUrl={option.avatarUrl ?? ''}
-                size={28}
+                size={20}
               />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -186,18 +184,20 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                 {option?.subText ?? ''}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
         ) : (
-          <Text
-            style={{
-              fontSize: 14,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
-              marginLeft: 8,
-            }}
-          >
-            {option?.text ?? '-'}
-          </Text>
+          <TouchableOpacity onPress={updateFilter}>
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                marginLeft: 8,
+              }}
+            >
+              {option?.text ?? '-'}
+            </Text>
+          </TouchableOpacity>
         )}
       </View>
     );
@@ -264,7 +264,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-              paddingHorizontal: 8,
+              paddingHorizontal: 3,
             }}
           >
             <Text
@@ -305,6 +305,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             tabs={tabs.tabs}
             selectedTab={tabs.selectedTab}
             setSelectedTab={tabs.setSelectedTab}
+            tabWidth={tabs.tabWidth}
+            tabSpace={tabs.tabSpace}
           />
           {searchInput?.isSearchIncludes && (
             <View style={[styles.searchContainer]}>
@@ -339,8 +341,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           </ScrollView>
           <View
             style={{
-              paddingHorizontal: 8,
-              paddingTop: 5,
+              paddingHorizontal: 3,
               justifyContent: 'center',
             }}
           >
@@ -362,7 +363,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               ]}
               onPress={() => {
                 ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
-                setSearchText('')
+                setSearchText('');
                 ref?.current?.close();
               }}
             />
@@ -445,7 +446,6 @@ const styles = StyleSheet.create({
   listItem: {
     width: '100%',
     minHeight: 38,
-    marginBottom: 8,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
@@ -455,9 +455,8 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     height: 248,
-    marginBottom: 12,
     overflow: 'hidden',
     paddingTop: 10,
-    paddingLeft: 2,
+    paddingLeft: 4,
   },
 });

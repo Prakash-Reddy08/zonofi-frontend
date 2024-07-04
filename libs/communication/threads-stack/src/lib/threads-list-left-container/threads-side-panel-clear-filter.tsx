@@ -14,7 +14,10 @@ export const ThreadSidePanelClearFilter: React.FC<
 
   return (
     <div className="thread-left-panel-clear-filter-container">
-      <h1 style={theme.fontConfig.regular} className="comms-font-size-regular">
+      <h1
+        style={{ ...theme.fontConfig.regular, color: colors.white.color }}
+        className="comms-font-size-regular"
+      >
         {`${numOfFilters} Filter${numOfFilters > 1 ? 's' : ''} Applied`}
       </h1>
       <div
