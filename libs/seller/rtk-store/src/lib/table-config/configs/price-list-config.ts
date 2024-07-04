@@ -24,6 +24,10 @@ export const PriceListConfig: Record<PriceListColumnKey, ColumnConfig> = {
   status: {
     name: 'Status',
   },
+  filterby: {
+    name: 'Filter By',
+    isVisible: false,
+  },
   cfa: {
     name: 'CFA',
     isVisible: false,

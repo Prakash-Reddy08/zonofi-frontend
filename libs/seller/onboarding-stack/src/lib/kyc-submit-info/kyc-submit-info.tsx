@@ -4,14 +4,9 @@ import {
   getKycStatus,
   getWorkspace,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  fontConfig,
   KYCStatus,
-  KYCStepStatus,
-  Strings,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { colors, fontConfig, KYCStepStatus, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {

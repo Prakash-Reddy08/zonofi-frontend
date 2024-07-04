@@ -2,24 +2,30 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { Alert, Linking, Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
+  ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
+  extractIdsFromUrl,
   navigationRef,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
+  dispatch,
   getIsAuthenticated,
   getUserData,
   getWorkspace,
   store,
+  updateChannelMemberInvite,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
@@ -33,6 +39,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
+import { CustomerStack } from './customer-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -92,17 +99,21 @@ export const MainAppNavigator = () => {
 export const SalesAppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
-      {/* <RootStack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_STACK}
-        component={PrincipalStack}
-      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
         component={SideDrawerStack}
       />
       <RootStack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_STACK}
+        component={PrincipalStack}
+      />
+      <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_STACK}
+        component={CustomerStack}
       />
       <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
       <RootStack.Screen
@@ -118,7 +129,7 @@ export const SalesAppNavigator = () => {
         component={AccountStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
+        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
       <RootStack.Screen
@@ -131,8 +142,11 @@ export const SalesAppNavigator = () => {
 
 export const AppNavigator = () => {
   const user = getUserData(store.getState());
-  const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
-  return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
+  // const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
+  return isSalesOrPricipal ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {
@@ -161,38 +175,30 @@ export const RootNavigator = () => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
-  // const { onMessagingInitialNotification } = useNotificationServices();
+  const { onMessagingInitialNotification } = useNotificationServices();
 
   useEffect(() => {
-    // Get the deep link used to open the app
     const getUrl = async () => {
-      const initialUrl = await Linking.getInitialURL();
-      // Alert.alert('url: ', initialUrl);
-
-      // if (initialUrl === null) {
-      //   return;
-      // }
-
-      // if (initialUrl.includes('channels')) {
-      //   Alert.alert(initialUrl);
-      //   // @ts-ignore
-      //   navigationRef?.current?.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK);
-      //   navigationRef?.current?.navigate(
-      //     // @ts-ignore
-      //     ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-      //     { screen: ZONOAPPROUTES.THREAD_SCREEN }
-      //   );
-      // }
+      try {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl && initialUrl.includes('channels')) {
+          const ids = extractIdsFromUrl(initialUrl);
+          dispatch(updateChannelMemberInvite(ids));
+        }
+      } catch (error) {
+        console.error('Error retrieving initial URL:-=-=->', error);
+      }
     };
 
     getUrl();
-  });
+  }, []);
+
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
       linking={linking}
-      // onReady={onMessagingInitialNotification}
+      onReady={onMessagingInitialNotification}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
@@ -207,6 +213,7 @@ export const RootNavigator = () => {
             </RootStack.Group>
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
+          <ConnectivityComponent />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

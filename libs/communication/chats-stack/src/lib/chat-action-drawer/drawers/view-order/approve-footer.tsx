@@ -12,13 +12,11 @@ import {
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  MultiToastType,
   OrderStatusEnum,
-  ThemeContext,
+  MultiToastType,
   actionToastContent,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -307,7 +305,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                + add discount
+                + Add discount
               </button>
             )}
           </span>

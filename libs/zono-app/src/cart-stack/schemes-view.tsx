@@ -39,12 +39,14 @@ import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemesViewProps {
   navigation: any;
+  route?: any;
   absoluteHeaderHeight?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
 }
 
 export const SchemesView: React.FC<SchemesViewProps> = ({
   navigation,
+  route,
   absoluteHeaderHeight,
   headerTransparentOnScroll,
 }) => {
@@ -162,7 +164,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <>
-      <StatusBar translucent backgroundColor={'transparent'} />
+      <StatusBar translucent backgroundColor={colors['lightTheme'].white} />
       <RNAnimated.FlatList
         data={schemesList}
         style={[globalStyles.mH12]}
@@ -191,6 +193,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <SchemesInfoCard
+            route={route}
             onPress={(id) => {
               navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
                 screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
@@ -198,6 +201,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
               });
             }}
             schemeItem={item}
+            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           />
         )}
         keyExtractor={(item, index) => index.toString()}

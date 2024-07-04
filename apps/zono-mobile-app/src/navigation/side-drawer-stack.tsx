@@ -16,6 +16,7 @@ import {
   store,
   updateUnreadMessageCount,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { usePubNub } from 'pubnub-react';
@@ -27,24 +28,12 @@ import {
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
-  const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
   const workspaceId = getWorkspaceId(store.getState());
-  const sellerWorkspaceId = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.principalWorkspaceId;
-
-  React.useEffect(() => {
-    if (!pubnub) return;
-
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
 
   React.useEffect(() => {
     if (pubnub) {
@@ -63,8 +52,7 @@ export const SideDrawerStack: React.FC = () => {
   }, [pubnub, userId]);
 
   const { unreadMessages } = useGetUnreadMessageCount(
-    pubnub,
-    sellerWorkspaceId || workspaceId || ''
+    isSalesOrPricipal ? workspaceId : ''
   );
 
   React.useEffect(() => {
@@ -86,13 +74,13 @@ export const SideDrawerStack: React.FC = () => {
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}
     >
-      {!isSalesRoleEnabled && (
+      {!isSalesOrPricipal && (
         <Drawer.Screen
           name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
           component={ZonoDistributorBottomNavigationStack}
         />
       )}
-      {isSalesRoleEnabled && (
+      {isSalesOrPricipal && (
         <Drawer.Screen
           name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
           component={BottomNavigationSalesRepStack}

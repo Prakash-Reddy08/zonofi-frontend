@@ -1,12 +1,13 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { ThemeContext, OrderStatusTags } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
-import {getPaymentStatus} from '../payments-list/payments-list'
+import { getPaymentStatus } from '../payments-list/payments-list';
 import _ from 'lodash';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export interface PaymentsSearchCardProps {
   id: string;
@@ -53,7 +54,12 @@ export const PaymentsSearchCard: React.FC<PaymentsSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {Parser(`paymentId: ${paymentId} | created Date: ${date} | status: ${getPaymentStatus(status, theme)}`)}
+              {Parser(
+                `paymentId: ${paymentId} | created Date: ${date} | status: ${getPaymentStatus(
+                  status,
+                  theme
+                )}`
+              )}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
           </View>
@@ -64,7 +70,9 @@ export const PaymentsSearchCard: React.FC<PaymentsSearchCardProps> = ({
               color: theme.text.primary,
             }}
           >
-            {` ${!_.isEmpty(customerName) ? `Customer Name: ${customerName} |` : ''} Payment Type: ${paymentType} | Amount: ${amount} `}
+            {` ${
+              !_.isEmpty(customerName) ? `Customer Name: ${customerName} |` : ''
+            } Payment Type: ${paymentType} | Amount: ${amount} `}
           </Text>
         </View>
       }

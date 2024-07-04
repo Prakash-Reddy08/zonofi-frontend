@@ -329,7 +329,8 @@ const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomRightRadius: 4,
+    borderTopRightRadius: 6,
+    borderBottomRightRadius: 6,
     marginLeft: 0,
     flex: 0.07,
     minWidth: 70,

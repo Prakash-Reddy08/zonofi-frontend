@@ -1,7 +1,7 @@
 .company-home-report {
   display: flex;
   flex-direction: column;
-  margin-top: 2em;
+  margin-top: 16px;
   gap: 12px;
 }
 
@@ -14,4 +14,36 @@
 
 .company-home-report-title {
   font-size: 16px;
+}
+
+.company-home-report-tabs {
+  display: flex;
+  flex-direction: row;
+
+  .tab-active {
+    box-shadow: 0px 3px 8px 2px #73737326;
+    background-color: #fff;
+    border-bottom: 2px solid #ff5bce;
+  }
+}
+
+.company-home-report-tab {
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #e2e1e1;
+}
+
+.company-home-report-tab:nth-child(1) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.company-home-report-tab:nth-child(2) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.company-home-report-tab:hover {
+  text-decoration: underline;
 }

@@ -87,25 +87,28 @@ export const cfaApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['cfaList'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          const inputItems = response?.data?.cfas?.map((x) => {
-            return {
-              id: x.id,
-              value: x.supplierName,
-              selected: false,
-              eitherOr: !_.isUndefined(request?.eitherOr)
-                ? request?.eitherOr
-                : true,
-            };
-          });
-          dispatch(
-            addListInputItems({
-              inputItems: inputItems,
-              key: ListInputItemOptions.cfa,
-            })
-          );
-        }).catch((error)=> console.log(error));
+        queryFulfilled
+          .then((response) => {
+            const inputItems = response?.data?.cfas?.map((x) => {
+              return {
+                id: x.id,
+                value: x.supplierName,
+                selected: false,
+                eitherOr: !_.isUndefined(request?.eitherOr)
+                  ? request?.eitherOr
+                  : true,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: inputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+          })
+          .catch((error) => console.log(error));
       },
     }),
     getLocationDetailsById: builder.query<
@@ -143,6 +146,7 @@ export const cfaApi = Api.injectEndpoints({
           body: args.body,
         };
       },
+      invalidatesTags: ['cfaList'],
     }),
     assignCustomerToCfaAndDivision: builder.mutation<
       AssignCustomerResponse,

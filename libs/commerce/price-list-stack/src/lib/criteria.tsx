@@ -8,7 +8,7 @@ interface CriteriaProps {
   customerNames?: string[];
 }
 
-const Criteria = (props: CriteriaProps) => {
+export const Criteria = (props: CriteriaProps) => {
   const { cfaNames, customerNames } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,7 +36,7 @@ const Criteria = (props: CriteriaProps) => {
           </span>
           <div
             style={{
-              height: '8rem',
+              maxHeight: '8rem',
               overflow: 'auto',
               display: 'grid',
               gridTemplateColumns: 'repeat(3,1fr)',

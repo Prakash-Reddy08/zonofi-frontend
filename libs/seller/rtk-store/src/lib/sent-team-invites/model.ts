@@ -393,3 +393,18 @@ export interface TeamMembersRequest {
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
 }
+
+export interface  teamsSearchResponse {
+  id: string;
+  name: string;
+  email: string;
+  userType: string;
+  inviteType: string;
+  mobile: string;
+  profilePic: string;
+}
+export interface teamsSearchRequest {
+  invite: string;
+  key: string;
+  channel: string;
+}  

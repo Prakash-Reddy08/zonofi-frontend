@@ -1,4 +1,3 @@
-import { store } from '@zonofi/zono-money-store';
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from './function-types';
 
@@ -15,12 +14,6 @@ export interface InputValueResult {
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;
-}
-
-export interface FormValue {
-  value?: any;
-  key: string;
-  isValid?: boolean;
 }
 
 export interface Inputs {

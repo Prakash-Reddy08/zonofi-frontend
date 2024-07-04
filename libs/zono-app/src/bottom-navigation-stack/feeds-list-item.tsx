@@ -1,24 +1,35 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
 import {
   ClaimAddInfo,
   EntityType,
   Event,
   OrderAddInfo,
+  dispatch,
+  getSelectedPrincipalAccount,
+  store,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
-import { getTypedArg } from '../helpers';
 import _ from 'lodash';
 import moment from 'moment';
-import { Strings } from '../constants';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { getTypedArg } from '../helpers';
+import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemTitle } from './feeds-item-title';
-import Icon from 'react-native-easy-icon';
 
 interface FeedsListItem {
   item: Event;
+  navigation: any;
+  onClose: () => void;
 }
-export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
+export const FeedsListItem: React.FC<FeedsListItem> = ({
+  item,
+  navigation,
+  onClose,
+}) => {
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const getSubTitle = (entity: string) => {
     let sub = '';
     if (entity === EntityType.Claim) {
@@ -30,8 +41,34 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
     }
     return sub;
   };
+
+  const refOrderNo = getSubTitle(item.entity);
+  const onPress = () => {
+    if (item.entity === 'order') {
+      const orderData = item.addInfo as OrderAddInfo;
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: orderData.inviteId,
+          principalWorkspaceId: orderData.principalWorkspaceId,
+        })
+      );
+
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          orderId: orderData.orderId,
+          poFileId: orderData.poNumber,
+          importSource: orderData.orderType,
+          customerId: orderData.inviteId,
+        },
+      });
+      onClose();
+    }
+  };
   return (
-    <View
+    <TouchableOpacity
+      onPress={onPress}
       style={[
         globalStyles.flexRowAlFlexStartJcStart,
         globalStyles.p8,
@@ -83,9 +120,9 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {`${_.startCase(_.camelCase(item.userName))} | ${getSubTitle(
-            item.entity
-          )}`}
+          {`${_.startCase(_.camelCase(item.userName))} ${
+            refOrderNo ? '| ' + refOrderNo : ''
+          }`}
         </Text>
         <Text
           style={[
@@ -96,7 +133,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
           {moment(item.date).format(Strings.TIME_FORMAT)}
         </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, StatusBar, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
-  FeedsModal,
   NewProductCard,
   ZONOAPPROUTES,
   TopHeader,
@@ -14,9 +13,12 @@ import {
   UpgradeToProCard,
   HomeCarousal,
   CarouselItem,
+  storeDataInAsyncStorage,
+  AsyncStorageKeys,
+  useMemberInvite,
+  MemberInviteModal,
 } from '@zonofi/zono-app';
 import {
-  EntityType,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
@@ -30,10 +32,13 @@ import {
   CumulativeCampaignDetails,
   useGetAllProductsMutation,
   store,
+  getChannelMemberInvite,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
+import { isEmpty } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -47,13 +52,14 @@ export const ZonoDistributorHomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
-
+  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [paginationIndex, setPaginationIndex] = useState(1);
 
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
+  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
   const isShowCampaign = React.useMemo(
     () =>
       campaignsRes.isFetching ||
@@ -69,10 +75,15 @@ export const ZonoDistributorHomeScreen: React.FC<
   );
 
   React.useEffect(() => {
+    // hide intro screen
+    storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+
+    // fetch camgaigns banner
     fetchCampaigns({
       workspaceId,
     });
 
+    // newly launch products
     fetchAllProducts({
       workspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       params: {
@@ -109,7 +120,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         customerCode: campaign?.customerCode,
       })
     );
-
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
@@ -147,6 +158,19 @@ export const ZonoDistributorHomeScreen: React.FC<
     );
   };
 
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(channelMemberInviteUrl?.channelId)
+        ? channelMemberInviteUrl?.channelId
+        : '',
+      selectedPrincipal?.inviteId,
+      workspaceId,
+      sellerWorkspaceId,
+      false,
+      selectedPrincipal?.principalWorkspaceId
+    );
+
   return (
     <>
       <TopHeader
@@ -156,10 +180,12 @@ export const ZonoDistributorHomeScreen: React.FC<
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
       />
-      <StatusBar translucent backgroundColor={'transparent'} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -243,9 +269,12 @@ export const ZonoDistributorHomeScreen: React.FC<
         )}
         <UpgradeToProCard />
       </ScrollView>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
+      <MemberInviteModal
+        ref={memberInviteWecomeRef}
+        channelName={getChannelNameResponse?.data?.channelName}
+        isLoading={acceptInviteResponse.isLoading}
+        onClose={() => memberInviteWecomeRef.current?.close()}
+        handleInviteAccept={handleInviteAccept}
       />
     </>
   );

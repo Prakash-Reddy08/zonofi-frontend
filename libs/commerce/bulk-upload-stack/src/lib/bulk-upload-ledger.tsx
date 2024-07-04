@@ -1,21 +1,19 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getConfigByTableKey,
   useAppSelector,
   useBulkUploadMutation,
-  getWorkspaceId,
   getWorkspace,
   getSearchKey,
   showToast,
-  LedgerFormDetails,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -28,28 +26,29 @@ import {
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { getFormattedAmount } from '@zonofi/common';
-import moment from 'moment';
 
 interface LedgerUpload {
   customerCode: string;
   customerFirmName: string;
   transactionType: string;
+  transactionDate: string;
   docNumber: string;
   transactionAmount?: number;
   narration: string;
+  docReferenceNumber: string;
   transactionReferenceCode: string;
   invoiceReferenceNumber: string;
   clearingDocNumber: string;
   clearingDate: string;
+  docNumberAmountClearedList?: any[];
   chequeReferenceNumber: string;
   amountCleared: string;
   dueDate: string;
   erpOrderNumber: string;
 }
 
-export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
+export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -57,7 +56,6 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkLedgerUpload'));
   const selectedConfig = columnConfig;
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [sortBy, setSortBy] = useState('');
 
@@ -65,32 +63,13 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
 
   const [editableData, setEditableData] = useState<LedgerUpload[]>([]);
 
-  const [currentEdit, setCurrentEdit] = useState<LedgerFormDetails>({
-    customerCode: '',
-    customerFirmName: '',
-    transactionType: '',
-    docNumber: '',
-    transactionAmount: 0,
-    narration: '',
-    transactionRefCode: '',
-    invoiceRefNumber: '',
-    clearingDocNumber: '',
-    clearingDate: '',
-    chequeRefNumber: '',
-    amountCleared: '',
-    dueDate: '',
-    rpOrderNumber: '',
-  });
-
-  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
-
   const [proceedModal, setProceedModal] = useState<boolean>(false);
 
   const [successModal, setSuccessModal] = useState<boolean>(false);
 
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
+  const [searchedData, setSearchedData] = useState<LedgerUpload[]>([]);
 
+  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
 
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -144,41 +123,9 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
     return;
   };
 
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerSearchList('keyEnter');
-    // buildData()
-  };
-
   React.useEffect(() => {
-    setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
   }, [searchText]);
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
-
-  const handleEdit = (data: LedgerUpload) => {
-    const newData = editableData?.map((i: any, index: any) => {
-      if (index === currentEditIndex) {
-        return data;
-      } else {
-        return i;
-      }
-    });
-    parseData(newData);
-  };
 
   const handleDelete = (ind: number) => {
     const newData = editableData?.filter(
@@ -197,6 +144,10 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
         transactionAmount: item?.transactionAmount
           ? getFormattedAmount(item?.transactionAmount)
           : 0,
+        transactionDate: item?.transactionDate ? item?.transactionDate : '',
+        docReferenceNumber: item?.docReferenceNumber
+          ? item?.docReferenceNumber
+          : '',
         narration: item?.narration ? item?.narration : '',
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
@@ -207,74 +158,15 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
         clearingDocNumber: item?.clearingDocNumber
           ? item?.clearingDocNumber
           : '',
-        clearingDate: item?.clearingDate
-          ? moment(item?.clearingDate).format('YYYY-MM-DD')
-          : '',
+        clearingDate: item?.clearingDate ?? '',
         chequeReferenceNumber: item?.chequeReferenceNumber
           ? item?.chequeReferenceNumber
           : '',
         amountCleared: item?.amountCleared ? item?.amountCleared : '',
-        dueDate: item?.dueDate
-          ? moment(item?.dueDate).format('YYYY-MM-DD')
-          : '',
-        rpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+        dueDate: item?.dueDate ?? '',
+        erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
         actions: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
-            {/* <TouchableOpacity
-              style={[
-                {
-                  display: 'flex',
-                  flexDirection: 'row',
-                  paddingVertical: 8,
-                  paddingHorizontal: 15,
-                  borderRadius: 4,
-                  alignItems: 'center',
-                  backgroundColor: 'inherit',
-                },
-              ]}
-              onPress={() => {
-                // setIsOpenDrawer({ open: true, type: 'edit' });
-                setCurrentEditIndex(index);
-                // setCurrentEdit({
-                //   name: item?.cfaName,
-                //   code: item?.cfaCode,
-                //   phone: item?.mobileNumber,
-                //   email: item.email,
-                //   pin: item?.pinCode,
-                //   city: item?.city,
-                //   address: item?.address,
-                //   state: item?.state,
-                //   country: item?.country ?? 'IN',
-                //   divisions: item?.noOfDivisions ?? '',
-                //   customers: item?.noOfCustomers ?? '',
-                //   businessPan: item?.businessPan ?? '',
-                //   gstNumber: item?.gstNumber ?? '',
-                // });
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.CreateIcon}
-                colors={{
-                  fill: isPharmConnect
-                    ? colors.steelBlue.color
-                    : theme.secondary,
-                }}
-              />
-              <Text
-                style={[
-                  {
-                    fontSize: 14,
-                    marginLeft: 5,
-                    color: isPharmConnect
-                      ? colors.steelBlue.color
-                      : theme.secondary,
-                    ...theme.fontConfig.regular,
-                  },
-                ]}
-              >
-                Edit
-              </Text>
-            </TouchableOpacity> */}
             <TouchableOpacity
               style={[
                 {
@@ -322,48 +214,58 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
   const postLedger = () => {
     const ledgers = editableData?.map((item: LedgerUpload) => {
       return {
-        customerCode: item?.customerCode ? item?.customerCode : '',
-        customerFirmName: item?.customerFirmName ? item?.customerFirmName : '',
-        transactionType: item?.transactionType ? item?.transactionType : '',
-        transactionAmount: item?.transactionAmount
-          ? item?.transactionAmount
-          : '',
-        transactionDate: '',
-        transactionReferenceCode: item?.transactionReferenceCode
-          ? item?.transactionReferenceCode
-          : '',
-        narration: item?.narration ? item?.narration : '',
-        cfaCode: '',
-        clearingDocNumber: item?.clearingDocNumber
-          ? item?.clearingDocNumber
-          : '',
-        invoiceReferenceNumber: item?.invoiceReferenceNumber
-          ? item?.invoiceReferenceNumber
-          : '',
-        divisionCode: '',
-        clearingDate: item?.clearingDate
-          ? moment(item?.clearingDate).format('YYYY-MM-DD')
-          : '',
-        chequeReferenceNumber: item?.chequeReferenceNumber
-          ? item?.chequeReferenceNumber
-          : '',
-        docNumberAmountClearedList: [
+        ledgerDetails: [
           {
+            customerCode: item?.customerCode ? item?.customerCode : '',
+            customerFirmName: item?.customerFirmName
+              ? item?.customerFirmName
+              : '',
+            transactionType: item?.transactionType ? item?.transactionType : '',
+            transactionAmount: item?.transactionAmount
+              ? item?.transactionAmount
+              : '',
+            transactionDate: item?.transactionDate ? item?.transactionDate : '',
+            transactionReferenceCode: item?.transactionReferenceCode
+              ? item?.transactionReferenceCode
+              : '',
+            narration: item?.narration ? item?.narration : '',
+            cfaCode: '',
+            clearingDocNumber: item?.clearingDocNumber
+              ? item?.clearingDocNumber
+              : '',
+            invoiceReferenceNumber: item?.invoiceReferenceNumber
+              ? item?.invoiceReferenceNumber
+              : '',
+            divisionCode: '',
+            clearingDate: item?.clearingDate ?? '',
+            chequeReferenceNumber: item?.chequeReferenceNumber
+              ? item?.chequeReferenceNumber
+              : '',
             docNumber: item?.docNumber ? item?.docNumber : '',
-            amountCleared: item?.amountCleared ? item?.amountCleared : '',
+            docNumberAmountClearedList:
+              item?.docReferenceNumber || item?.amountCleared
+                ? [
+                    {
+                      docNumber: item?.docReferenceNumber
+                        ? item?.docReferenceNumber
+                        : '',
+                      amountCleared: item?.amountCleared
+                        ? item?.amountCleared
+                        : '',
+                    },
+                  ]
+                : [],
+            dueDate: item?.dueDate ?? '',
+            erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
+            division: '',
           },
         ],
-        dueDate: item?.dueDate
-          ? moment(item?.dueDate).format('YYYY-MM-DD')
-          : '',
-        erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
-        division: '',
       };
     });
 
     const payload = {
       entity: 'LEDGER_DETAILS',
-      records: ledgers?.length > 0 ? [{ ledgerDetails: ledgers }] : [],
+      records: ledgers?.length > 0 ? ledgers : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
       workspaceId: workspaceDetails?.id ?? '',
@@ -388,6 +290,36 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
     }
   }, [ledgersResponse]);
 
+  useEffect(() => {
+    let filteredData = [...editableData];
+
+    if (searchText) {
+      const customerCode = 'customerCode';
+      const customerFirmName = 'customerFirmName';
+      const transactionReferenceCode = 'transactionReferenceCode';
+
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.[customerCode]
+            ?.toLowerCase()
+            ?.includes(searchText?.toLowerCase()) ||
+          data?.[customerFirmName]
+            ?.toLowerCase()
+            .includes(searchText?.toLowerCase()) ||
+          data?.[transactionReferenceCode]
+            ?.toLowerCase()
+            ?.includes(searchText?.toLowerCase())
+      );
+    }
+
+    if (searchText?.length && filteredData?.length === 0) {
+      setFilterEmpty(true);
+    } else {
+      setFilterEmpty(false);
+      setSearchedData(filteredData);
+    }
+  }, [editableData, searchText]);
+
   return (
     <>
       <View
@@ -409,31 +341,43 @@ export const BulkUploadLedger = ({ convertedData, fileName }: any) => {
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-          filter={{
-            listInputItemOptions: [],
-          }}
           search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchData ?? [],
-            showSearchCard: showSearchCard,
+            handleKeyEnter: () => {},
+            renderSearchCard: () => <></>,
+            searchData: searchedData,
+            placeholderText:
+              'Search by Customer Code, Firm Name or Transaction Reference Code',
+            showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
       {ledgersResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
+      ) : filterEmpty ? (
+        <EmptyView
+          minHeight={'85.5vh'}
+          image={SVGS.NoProducts}
+          header={`No ${screen} available.`}
+          subHeader={''}
+        />
       ) : (
         <View
           // @ts-ignore
-          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
+          style={{ height: '100%', maxHeight: '80vh' }}
         >
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(editableData ?? []) ?? []}
+            data={
+              getRowCellDataMap(
+                searchedData?.length > 0 ? searchedData : editableData ?? []
+              ) ?? []
+            }
             wrapperClassName="fixActionColumn"
           />
-          <View style={{ marginTop: 5, marginRight: 5, alignSelf: 'flex-end' }}>
+          <View
+            style={{ marginRight: 5, alignSelf: 'flex-end', marginBottom: 10 }}
+          >
             <Button
               variant={'gradient'}
               text={`Upload ${editableData?.length} Transactions`}

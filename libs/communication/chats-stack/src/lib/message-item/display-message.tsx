@@ -19,8 +19,10 @@ import {
   useAppSelector,
   ChannelTypeEnum,
   ChatActionType,
+  MessageType,
+  AppId,
 } from '@zonofi/seller-rtk-store';
-import { AppId, MessageType, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
@@ -234,11 +236,33 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         actions={actions}
       />
     ),
-    [MessageType.INVOICE]: (
+    [MessageType.INVOICE]: (data as InvoiceMessage)?.orderId ? (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
+      />
+    ) : (
+      <InvoiceListMessage
+        data={[
+          {
+            id: (data as InvoiceMessage)?.invoiceId,
+            docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            dueDate: (data as InvoiceMessage)?.dueDate,
+            invoiceAmount: (data as InvoiceMessage)?.invoiceAmount,
+          },
+        ]}
+        isOwn={isOwn}
+        onItemClick={(id) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_INVOICE,
+              entityId: id,
+              customerId: currentChannel?.customerId || '',
+            })
+          );
+        }}
       />
     ),
     [MessageType.MEDIA]: (
@@ -280,6 +304,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       <InvoiceListMessage
         data={data as InvoiceListMessageItem[]}
         isOwn={isOwn}
+        onItemClick={(id) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_INVOICE,
+              entityId: id,
+              customerId: currentChannel?.customerId || '',
+            })
+          );
+        }}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (

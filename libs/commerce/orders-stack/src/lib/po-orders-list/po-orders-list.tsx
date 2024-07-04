@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   PoFile,
   getPrincipalWorkspaceDetails,
@@ -8,16 +7,15 @@ import {
   ColumnKey,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
-import {
-  AllInclusiveTable,
-  ThemeContext,
-  OrderStatusTags,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { downloadPOorder } from './download-po-order';
-import { OrderTypeTag, DownloadButton } from '@zonofi/commerce-common';
+import {
+  OrderTypeTag,
+  DownloadButton,
+  OrderStatusTags,
+} from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */

@@ -146,6 +146,8 @@ import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
+import LogoutCircleRed from './svgs/logout-circle-red.svg'
+import Profile from './svgs/profile.svg'
 import ActionNeeded from './svgs/action_needed.svg';
 import BilledOrders from './svgs/billed_orders.svg';
 import ReturnsCreditNote from './svgs/cn_returns.svg';
@@ -172,6 +174,7 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
+import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -321,6 +324,8 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  LogoutCircleRed: LogoutCircleRed,
+  Profile: Profile,
   LogoutCircle: LogoutCircle,
   ActionNeeded: ActionNeeded,
   BilledOrders: BilledOrders,
@@ -343,6 +348,7 @@ export const Z_SVGS = {
   NotificationThreadIcon,
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
+  DownloadFile,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

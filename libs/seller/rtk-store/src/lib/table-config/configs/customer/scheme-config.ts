@@ -9,6 +9,9 @@ export const customerSchemeConfig: Record<
     field: 'checkboxNavigate',
     isCheckboxField: true,
   },
+  schemeName: {
+    name: 'Scheme Name',
+  },
   status: { name: 'Status', field: 'toolTip' },
   skuCode: { name: 'SKU Code' },
   schemeTitle: { name: 'Title' },

@@ -8,6 +8,12 @@ export const globalStyles = StyleSheet.create({
   flex1: {
     flex: 1,
   },
+  flex20Percent: {
+    flex: 0.2,
+  },
+  flex30Percent: {
+    flex: 0.3,
+  },
   flex40Percent: {
     flex: 0.4,
   },
@@ -108,6 +114,10 @@ export const globalStyles = StyleSheet.create({
   },
   flexColJcSpaceBetn: {
     flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
+  flexRowJcSpaceBetn: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
   },
   flexColAlCenterJcSpaceEve: {
@@ -293,11 +303,20 @@ export const globalStyles = StyleSheet.create({
   mL4: {
     marginLeft: 4,
   },
+  mL5: {
+    marginLeft: 5,
+  },
+  mL6: {
+    marginLeft: 6,
+  },
   mL8: {
-    marginLeft: 4,
+    marginLeft: 8,
   },
   mL10: {
     marginLeft: 10,
+  },
+  mL15: {
+    marginLeft: 15,
   },
   mL22: {
     marginLeft: 22,
@@ -429,8 +448,10 @@ export const globalStyles = StyleSheet.create({
   mT30: { marginTop: 30 },
   mT32: { marginTop: 32 },
   mT36: { marginTop: 36 },
+  mH0: { marginHorizontal: 0 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
+  mH6: { marginHorizontal: 6 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
   mH20: { marginHorizontal: 20 },
@@ -447,6 +468,9 @@ export const globalStyles = StyleSheet.create({
   },
   padding1: {
     padding: 1,
+  },
+  padding6: {
+    padding: 6,
   },
   padding7: {
     padding: 7,
@@ -508,8 +532,14 @@ export const globalStyles = StyleSheet.create({
   pL8: {
     paddingLeft: 8,
   },
+  pR2: {
+    paddingRight: 2,
+  },
   pR4: {
     paddingRight: 4,
+  },
+  pR6: {
+    paddingRight: 6,
   },
   pR8: {
     paddingRight: 8,
@@ -525,6 +555,9 @@ export const globalStyles = StyleSheet.create({
   },
   pR20: {
     paddingRight: 20,
+  },
+  pL10: {
+    paddingLeft: 10,
   },
   pL12: {
     paddingLeft: 12,
@@ -543,6 +576,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT7: {
     paddingTop: 7,
+  },
+  pV0: {
+    paddingVertical: 0,
   },
   pV1: {
     paddingVertical: 1,
@@ -579,6 +615,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH8: {
     paddingHorizontal: 8,
+  },
+  pH9: {
+    paddingHorizontal: 9,
   },
   pH13: {
     paddingHorizontal: 13,
@@ -703,8 +742,14 @@ export const globalStyles = StyleSheet.create({
   pB4: {
     paddingBottom: 4,
   },
-  pB8: {
+  pB6: {
     paddingBottom: 8,
+  },
+  pB7: {
+    paddingBottom: 6,
+  },
+  pB8: {
+    paddingBottom: 7,
   },
   pB10: {
     paddingBottom: 10,
@@ -806,6 +851,9 @@ export const globalStyles = StyleSheet.create({
   gap16: {
     gap: 16,
   },
+  gap20: {
+    gap: 20,
+  },
   gap24: {
     gap: 24,
   },
@@ -819,8 +867,14 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderBWith1: {
+    borderBottomWidth: 1,
+  },
   borderWidth1: {
     borderWidth: 1,
+  },
+  borderWidth1plus: {
+    borderWidth: 1.5,
   },
   borderWidth2: {
     borderWidth: 2,
@@ -876,6 +930,14 @@ export const globalStyles = StyleSheet.create({
   borderRd32: {
     borderRadius: 32,
   },
+  borderRdLeft8: {
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
+  },
+  borderRdTop12: {
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
   borderRdTop16: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
@@ -883,6 +945,10 @@ export const globalStyles = StyleSheet.create({
   borderRdTop15: {
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
+  },
+  borderRdBottom12: {
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
   },
   borderRdBottom16: {
     borderBottomLeftRadius: 16,
@@ -923,6 +989,14 @@ export const globalStyles = StyleSheet.create({
   topBorderR24: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+  },
+  borderLeftRd16: {
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
+  },
+  borderRightRd16: {
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
   },
   borderSolid: {
     borderStyle: 'solid',
@@ -994,6 +1068,10 @@ export const globalStyles = StyleSheet.create({
   poppinMedium16: {
     ...fonts.poppinsMedium,
     fontSize: 16,
+  },
+  poppinMedium18: {
+    ...fonts.poppinsMedium,
+    fontSize: 18,
   },
   poppinMedium20: {
     ...fonts.poppinsMedium,
@@ -1143,6 +1221,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium13: {
+    fontSize: 13,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium14: {
     fontSize: 14,
     ...fonts.ttHovesMedium,
@@ -1287,6 +1369,9 @@ export const globalStyles = StyleSheet.create({
   posBottom20: {
     bottom: 20,
   },
+  posBottom30: {
+    bottom: 30,
+  },
   posBottom40: {
     bottom: 40,
   },
@@ -1295,6 +1380,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRight20: {
+    right: 20,
   },
   posRightMin20: {
     right: -20,
@@ -1328,11 +1416,25 @@ export const globalStyles = StyleSheet.create({
     width: 23,
     height: 23,
   },
+  WH16: {
+    width: 16,
+    height: 16,
+  },
+  WH36: {
+    width: 36,
+    height: 36,
+  },
   height25: {
     height: 25,
   },
+  height20: {
+    height: 20,
+  },
   height1: {
     height: 1,
+  },
+  height35: {
+    height: 35,
   },
   height32: {
     height: 32,
@@ -1355,6 +1457,7 @@ export const globalStyles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
+  textAlignLeft: { textAlign: 'left' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
     shadowColor: '#000',
@@ -1409,9 +1512,10 @@ export const globalStyles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.4,
+    shadowOpacity: 1,
     shadowRadius: 15,
-    elevation: 1,
+    elevation: 5,
+    zIndex: 999,
   },
   tooltip: {
     borderRadius: 12,
@@ -1501,4 +1605,15 @@ export const globalStyles = StyleSheet.create({
     width: '100%',
   },
   blurBackgroundStyle: { backgroundColor: 'rgba(0, 0, 0, 0.65)' },
+  filterActive: {
+    width: 12,
+    height: 12,
+    backgroundColor: 'red',
+    borderRadius: 50,
+    position: 'absolute',
+    right: 0,
+    borderWidth: 2,
+    borderColor: 'white',
+    zIndex: 1000,
+  },
 });

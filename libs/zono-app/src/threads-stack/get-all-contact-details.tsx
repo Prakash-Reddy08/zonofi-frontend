@@ -19,6 +19,7 @@ interface GenerateContactDetailsProps {
   customerTeamObj: ContactDetail[];
   teamMemberObj: ContactDetail[];
   companyTeamMembersObj: ContactDetail[];
+  onInviteMembers: () => void;
 }
 
 export const generateContactDetails = ({
@@ -28,6 +29,7 @@ export const generateContactDetails = ({
   customerTeamObj,
   teamMemberObj,
   companyTeamMembersObj,
+  onInviteMembers,
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
@@ -53,22 +55,22 @@ export const generateContactDetails = ({
         showRightIcon: false,
         onPress: onAddMembers,
       },
-      // {
-      //   leftIcon: (
-      //     <Avatar
-      //       size={42}
-      //       styles={{
-      //         marginHorizontal: 0,
-      //         backgroundColor: colors['lightTheme'].cloudedPearl,
-      //       }}
-      //       icon="link"
-      //     />
-      //   ),
-      //   descText: Strings.INVITE_MEMBERS_VIA_LINK,
-      //   subDescText: Strings.CLICK_TO_COPY_THE_LINK,
-      //   showRightIcon: false,
-      //   onPress: onInviteMembers,
-      // },
+      {
+        leftIcon: (
+          <Avatar
+            size={42}
+            styles={{
+              marginHorizontal: 0,
+              backgroundColor: colors['lightTheme'].cloudedPearl,
+            }}
+            icon="link"
+          />
+        ),
+        descText: Strings.INVITE_MEMBERS_VIA_LINK,
+        subDescText: Strings.CLICK_TO_COPY_THE_LINK,
+        showRightIcon: false,
+        onPress: onInviteMembers,
+      },
       ...customerObj,
       ...customerTeamObj,
       ...teamMemberObj,

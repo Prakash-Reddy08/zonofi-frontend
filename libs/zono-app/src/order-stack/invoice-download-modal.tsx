@@ -38,11 +38,21 @@ interface InvoiceDownloadModalProps {
   summaryFileName: string;
   variant: 'order' | 'return' | 'po' | 'invoice';
   selectedId: string;
+  customerId?: string;
+  sellerWorkspaceId?: string;
 }
 
 export const InvoiceDownloadModal = forwardRef(
   (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
-    const { invoices, orderNo, summaryFileName, variant, selectedId } = props;
+    const {
+      invoices,
+      orderNo,
+      summaryFileName,
+      variant,
+      selectedId,
+      customerId,
+      sellerWorkspaceId,
+    } = props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -50,7 +60,6 @@ export const InvoiceDownloadModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -73,6 +82,8 @@ export const InvoiceDownloadModal = forwardRef(
             orderNo={orderNo}
             selectedId={selectedId}
             variant={variant}
+            customerId={customerId}
+            sellerWorkspaceId={sellerWorkspaceId}
           />
         </BottomSheetView>
       </BottomSheetModalWrapper>
@@ -90,6 +101,8 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
   variant,
   summaryFileName,
   onClose,
+  customerId,
+  sellerWorkspaceId,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoice, downloadInvoiceReponse] =
@@ -176,13 +189,23 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
   const getApiEndPoint = (variant: string) => {
     switch (variant) {
       case 'order':
-        return `order/download/${selectedPrincipal.principalWorkspaceId}?orderId=${selectedId}&downloadContentType=CSV&customerId=${selectedPrincipal?.inviteId}`;
+        return `order/download/${
+          selectedPrincipal.principalWorkspaceId || sellerWorkspaceId
+        }?orderId=${selectedId}&downloadContentType=CSV&customerId=${
+          selectedPrincipal?.inviteId || customerId
+        }`;
       case 'po':
-        return `poFile/download/${selectedPrincipal?.principalWorkspaceId}?pofileId=${selectedId}`;
+        return `poFile/download/${
+          selectedPrincipal?.principalWorkspaceId || sellerWorkspaceId
+        }?pofileId=${selectedId}`;
       case 'invoice':
-        return `invoiceservice/invoices/download/${selectedPrincipal?.principalWorkspaceId}`;
+        return `invoiceservice/invoices/download/${
+          selectedPrincipal?.principalWorkspaceId || sellerWorkspaceId
+        }`;
       case 'return':
-        return `/claims/return-orders/download/${selectedPrincipal.principalWorkspaceId}`;
+        return `/claims/return-orders/download/${
+          selectedPrincipal.principalWorkspaceId || sellerWorkspaceId
+        }`;
       default:
         return '';
     }
@@ -307,12 +330,14 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
               renderItem={({ item }) => (
                 <DownloadItem
                   apiEndPoint={getApiEndPoint(variant)}
-                  fileName={item?.invoiceId}
+                  fileName={item.invoiceNumber || item?.invoiceId}
                   displayText={item?.invoiceNumber}
                   requestBody={{
                     invoiceIds: [item.invoiceId],
-                    downloadType: 'IL',
+                    downloadType: 'AIOCD',
                     downloadFormat: 'text/csv',
+                    includeHeaders: true,
+                    includePayment: true,
                     startDate: '',
                     endDate: '',
                   }}

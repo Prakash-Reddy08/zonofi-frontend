@@ -126,10 +126,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   useEffect(() => {
     if (toastMsg) {
       setTimeout(() => {
-          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-        },5000)
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
     }
-    },[toastMsg])
+  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -207,18 +207,18 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 
   const returnChildernData = (category: CategoryObj) => {
     let categoriesObjData: CategoryItem = {};
-    categoriesResponse?.data?.categories.forEach((item) => {
+    categoriesResponse?.data?.individualCategories?.forEach((item) => {
       categoriesObjData = {
         ...categoriesObjData,
         [item?.id]: {
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
         },
       };
     });
     const children = category?.childrenData?.map((item) => {
-      const selected = categoriesResponse?.data?.categories?.find(
+      const selected = categoriesResponse?.data?.individualCategories?.find(
         (x) => x?.id === item?.id
       );
       return {
@@ -227,7 +227,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         categoryCode: categoriesObjData[item?.id]?.categoryCode,
         childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
         productCount: item?.productCount,
-        parentId: category.id,
+        parentId: category?.id,
         parentData: categoriesObjData[category.id] ?? null,
       };
     });
@@ -238,34 +238,33 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     if (
       categoriesResponse?.data &&
       categoriesResponse?.isSuccess &&
-      !_.isEmpty(categoriesResponse?.data?.categories)
+      !_.isEmpty(categoriesResponse?.data?.individualCategories)
     ) {
       let categoriesObjData: CategoryItem = {};
-      categoriesResponse?.data?.categories.forEach((item) => {
+      categoriesResponse?.data?.individualCategories?.forEach((item) => {
         categoriesObjData = {
           ...categoriesObjData,
           [item?.id]: {
             id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
-            productCount: item?.productVariants?.length,
-            description: item?.translations[0]?.description,
+            categoryName: item?.name,
+            categoryCode: item?.categoryCode,
+            productCount: item?.productsCount,
+            description: item?.description ?? '',
             childData: item?.children,
           },
         };
       });
-      const categoriesRoots = categoriesResponse?.data?.categories.map(
-        (item) => ({
+      const categoriesRoots =
+        categoriesResponse?.data?.individualCategories?.map((item) => ({
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
-          productCount: item?.productVariants?.length,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
+          productCount: item?.productsCount,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          description: item?.translations[0]?.description,
+          description: item?.description,
           parentId: item?.id,
-          parentData: categoriesObjData[item?.parent?.id] ?? null,
-        })
-      );
+          parentData: categoriesObjData[item?.parentId] ?? null,
+        }));
 
       let extendCategoryList: ExtendedCategory = {};
 
@@ -639,13 +638,12 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   }, [location]);
 
   const isListEmpty = () => {
-    if( _.isEmpty(categorySearchEnterList) && searchTerm?.length < 2
-    ){
-      return categoriesList.length === 0
+    if (_.isEmpty(categorySearchEnterList) && searchTerm?.length < 2) {
+      return categoriesList.length === 0;
     } else {
-      return categorySearchEnterList.length === 0
+      return categorySearchEnterList.length === 0;
     }
-  }
+  };
 
   return (
     <LinearGradientCard
@@ -709,7 +707,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>
-        ) :  isListEmpty() ? (
+        ) : isListEmpty() ? (
           <EmptyView
             image={SVGS.NoProducts}
             header={'No Categories Available.'}

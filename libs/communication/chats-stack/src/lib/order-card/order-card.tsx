@@ -13,8 +13,10 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
+  OrderStatusEnum,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
-import { MessageType, OrderStatusEnum, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -77,7 +79,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             customerId: invoice?.inviteId || '',
           })
         );
-
         break;
       case 'createInvoice':
         dispatch(

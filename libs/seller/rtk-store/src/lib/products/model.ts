@@ -278,6 +278,7 @@ export interface ProductsRequestBody {
   includeCfas?: boolean;
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
+  includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
@@ -289,6 +290,8 @@ export interface ProductsRequestBody {
   productVariantId?: string | number;
   statusFilter?: string;
   sortDirection?: string;
+  pageNo?: number;
+  pageSize?: number;
   sortBy?: string;
   customerId?: string;
   cfaIds?: string[];
@@ -320,6 +323,7 @@ export interface FetchProductsParams {
     sortBy: string;
     customerId?: string;
     includeCategoryCodesList?: boolean;
+    includeCategoryTreeList?: boolean;
   };
   dispatchFilter: boolean;
 }
@@ -775,4 +779,63 @@ export interface CategoryChildren {
   name: string;
   categoryCode: string;
   children: CategoryChildren[];
+}
+
+export interface DownloadProductListRequest {
+  workspaceId: string;
+  body: {
+    searchKey: string;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    includeCategoryCodesList: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    inventoryFilter: string;
+    stockFilter: string;
+    divisionIds: any[];
+    cfaIds: any[];
+    categoryCodes: any[];
+    statusFilter: string;
+    collectionIds: any[];
+  };
+}
+
+export interface DownloadProductListResponse {
+  message: string;
+}
+
+export interface DownloadedProductsHistoryRequest {
+  workspaceId: string;
+}
+
+export interface DownloadedProductsHistoryResponse {
+  Key: string;
+  LastModified: string;
+  ETag: string;
+  Size: number;
+  StorageClass: string;
+}
+
+export interface DownloadGeneratedProductListRequest {
+  workspaceId: string;
+  key: string;
+}
+
+export interface DownloadGeneratedProductListResponse {
+  userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}
+
+export interface GeneratedProductListEventResponse {
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
 }
