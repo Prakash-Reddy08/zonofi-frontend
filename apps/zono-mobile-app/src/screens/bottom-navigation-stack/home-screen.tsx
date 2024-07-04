@@ -68,7 +68,7 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUserType === 'sales';
-  
+
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -333,7 +333,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 0
@@ -365,7 +365,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 1
