@@ -1,7 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
-  EntityType,
   dispatch,
   getChannelMemberInvite,
   getSelectedPrincipalAccount,
@@ -17,7 +16,6 @@ import {
   AsyncStorageKeys,
   CustomersByOrderValueCard,
   DateRange,
-  FeedsModal,
   MemberInviteModal,
   QuickLinksGroup,
   RevenueMetricsCard,
@@ -25,11 +23,13 @@ import {
   SalesMetricsCard,
   TeamInviteWelcomeModal,
   TopHeader,
+  ZONOAPPROUTES,
   ZoAiInsightsCard,
   colors,
   getFormattedName,
   globalStyles,
   storeDataInAsyncStorage,
+  useGetHeaderText,
   useMemberInvite,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
@@ -53,15 +53,7 @@ export const SalesRepHomeScreen: React.FC<
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
-  const firmNameWithLabel = React.useMemo(() => {
-    let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
-    if (loggedInUser === 'sales') {
-      firmName = 'Sales Rep' + firmName;
-    } else {
-      firmName = 'Seller Admin' + firmName;
-    }
-    return firmName;
-  }, [workspace?.spaceName]);
+  const { headerText, subHeaderText } = useGetHeaderText();
 
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -81,11 +73,6 @@ export const SalesRepHomeScreen: React.FC<
       true,
       ''
     );
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
-
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
@@ -136,6 +123,82 @@ export const SalesRepHomeScreen: React.FC<
     storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
   }, []);
 
+  const cards = [
+    {
+      key: '1',
+      element: <RevenueMetricsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '2',
+      element: <ZoAiInsightsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '3',
+      element: (
+        <QuickLinksGroup
+          navigation={navigation}
+          isDistributorFlow={false}
+          containerStyle={globalStyles.mT0}
+        />
+      ),
+      isVisible: ['principal'],
+    },
+    {
+      key: '4',
+      isVisible: ['principal'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      key: '5',
+      element: (
+        <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['sales'],
+    },
+    {
+      key: '6',
+      element: (
+        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['principal', 'sales'],
+    },
+    {
+      key: '7',
+      isVisible: ['sales'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      key: '8',
+      element: (
+        <CustomersByOrderValueCard
+          key="top"
+          chartType={'top'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+    {
+      key: '9',
+      element: (
+        <CustomersByOrderValueCard
+          key="bottom"
+          chartType={'bottom'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+  ];
+
   return (
     <View
       style={[
@@ -153,13 +216,15 @@ export const SalesRepHomeScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        headerText={userName}
-        subHeaderText={firmNameWithLabel}
+        headerText={headerText}
+        subHeaderText={subHeaderText}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onCalendarClick={onOpenDatePicker}
-        showCalender={true}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -177,44 +242,10 @@ export const SalesRepHomeScreen: React.FC<
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        {loggedInUser === 'principal' && (
-          <RevenueMetricsCard isRefetch={refreshing} />
-        )}
-        {loggedInUser === 'principal' && (
-          <QuickLinksGroup
-            navigation={navigation}
-            isDistributorFlow={false}
-            containerStyle={globalStyles.mT0}
-          />
-        )}
-        <View style={[globalStyles.gap16, globalStyles.mH16]}>
-          {loggedInUser === 'principal' && (
-            <ZoAiInsightsCard isRefetch={refreshing} />
-          )}
-          {loggedInUser === 'sales' && (
-            <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
-          )}
-          <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
-          <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
-          <CustomersByOrderValueCard
-            key="top"
-            chartType={'top'}
-            dateRange={dateRange}
-            isRefetch={refreshing}
-          />
-          <CustomersByOrderValueCard
-            key="bottom"
-            chartType={'bottom'}
-            dateRange={dateRange}
-            isRefetch={refreshing}
-          />
-        </View>
+        {cards
+          .filter((card) => card.isVisible.includes(loggedInUser))
+          .map((card) => card.element)}
       </ScrollView>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-        navigation={navigation}
-      />
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}
         userName={userName}

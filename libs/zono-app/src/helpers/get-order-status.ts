@@ -37,7 +37,8 @@ export const getOrderStatus = (status: string) => {
 };
 
 export const getOrderStyle = (status: string) => {
-  switch (status?.toUpperCase()) {
+  switch (status) {
+    case OrderStatusEnum.ADDING_ITEMS:
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
     case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:

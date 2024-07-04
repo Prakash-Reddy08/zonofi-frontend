@@ -226,6 +226,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       style={[
         globalStyles.p20,
         globalStyles.borderRd16,
+        globalStyles.mH16,
         chartType === 'bottom' && globalStyles.mB30,
         {
           backgroundColor: colors['lightTheme'].white,
@@ -239,6 +240,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               ? Strings.TOP_10_CUSTOMERS_BY_ORDER
               : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
           }
+          subHeaderText={chartType === 'bottom' && Strings.BY_ORDER_VAlUE}
         />
         <View style={[globalStyles.flexRow, globalStyles.pV6]}>
           <Text

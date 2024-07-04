@@ -21,22 +21,28 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       value: (
         <View>
           <View style={styles.row}>
+            <DetailsItem
+              heading={'Customer Name'}
+              value={customerDetails?.customerName}
+            />
             <View style={styles.width}>
               <DetailsItem
                 heading={'Customer Code'}
                 value={customerDetails?.customerCode}
               />
             </View>
+          </View>
+          <View style={styles.row}>
             <DetailsItem
               heading={'Phone Number'}
               value={`+91 ${customerDetails?.phoneNumber?.substring(3)}`}
             />
-          </View>
-          <View style={styles.row}>
             <DetailsItem
               heading={'Phone Number 2'}
               value={`+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
             />
+          </View>
+          <View style={styles.row}>
             <DetailsItem
               heading={'Email Id'}
               value={customerDetails?.emailId}

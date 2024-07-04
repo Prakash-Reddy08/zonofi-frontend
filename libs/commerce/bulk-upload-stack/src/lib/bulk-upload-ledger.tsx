@@ -26,7 +26,6 @@ import {
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface LedgerUpload {
@@ -37,10 +36,12 @@ interface LedgerUpload {
   docNumber: string;
   transactionAmount?: number;
   narration: string;
+  docReferenceNumber: string;
   transactionReferenceCode: string;
   invoiceReferenceNumber: string;
   clearingDocNumber: string;
   clearingDate: string;
+  docNumberAmountClearedList?: any[];
   chequeReferenceNumber: string;
   amountCleared: string;
   dueDate: string;
@@ -144,6 +145,9 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
           ? getFormattedAmount(item?.transactionAmount)
           : 0,
         transactionDate: item?.transactionDate ? item?.transactionDate : '',
+        docReferenceNumber: item?.docReferenceNumber
+          ? item?.docReferenceNumber
+          : '',
         narration: item?.narration ? item?.narration : '',
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
@@ -237,9 +241,12 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
             chequeReferenceNumber: item?.chequeReferenceNumber
               ? item?.chequeReferenceNumber
               : '',
+            docNumber: item?.docNumber ? item?.docNumber : '',
             docNumberAmountClearedList: [
               {
-                docNumber: item?.docNumber ? item?.docNumber : '',
+                docNumber: item?.docReferenceNumber
+                  ? item?.docReferenceNumber
+                  : '',
                 amountCleared: item?.amountCleared ? item?.amountCleared : '',
               },
             ],

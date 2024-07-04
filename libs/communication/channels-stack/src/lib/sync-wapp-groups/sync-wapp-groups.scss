@@ -128,8 +128,8 @@
 }
 
 .sync-wapp-groups-list-item:hover {
-  background-color: rgba(0, 0, 0, 0.04);
-}
+background: #E0F2FF 0% 0% no-repeat padding-box;}
+
 
 .sync-wapp-groups-list-item {
   display: flex;
@@ -140,8 +140,7 @@
 }
 
 .selected-group {
-  background-color: rgba(0, 0, 0, 0.04);
-}
+background: #E0F2FF 0% 0% no-repeat padding-box;}
 
 .sync-wapp-groups-list-item-name {
   font-size: 16px;

@@ -407,16 +407,16 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    if (
-      customerDetails?.division?.length === 0 ||
-      customerDetails?.cfa?.length === 0
-    ) {
-      setErrorModal({
-        show: true,
-        message: 'CFA and Division are required fields',
-      });
-      return;
-    }
+    // if (
+    //   customerDetails?.division?.length === 0 ||
+    //   customerDetails?.cfa?.length === 0
+    // ) {
+    //   setErrorModal({
+    //     show: true,
+    //     message: 'CFA and Division are required fields',
+    //   });
+    //   return;
+    // }
 
     const divisions: CreateCustomerDivisionCode[] =
       customerDetails?.division?.map((selectedVal) => {
@@ -448,10 +448,18 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
         gstin: customerDetails?.gst,
-        ...(!_.isEmpty(customerDetails?.dlNumber) ? { dlNumber: customerDetails?.dlNumber} : {}),
-        dlExpiry: customerDetails?.dlExpiry
-          ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
-          : '',
+        ...(!_.isEmpty(customerDetails?.dlNumber)
+          ? { dlNumber: customerDetails?.dlNumber }
+          : {}),
+        ...(!_.isEmpty(customerDetails?.dlExpiry) &&
+        !_.isNull(customerDetails?.dlExpiry) &&
+        !_.isUndefined(customerDetails?.dlExpiry)
+          ? {
+              dlExpiry: dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format(
+                'YYYY-MM-DD'
+              ),
+            }
+          : {}),
         distributorCode: customerDetails?.code,
         physicalAddress: {
           address1: customerDetails?.address1,

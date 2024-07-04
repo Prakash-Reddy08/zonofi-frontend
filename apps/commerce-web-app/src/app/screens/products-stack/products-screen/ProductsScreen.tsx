@@ -47,6 +47,9 @@ import {
   showToast,
   ErrorVariants,
   getToken,
+  GeneratedProductListEventResponse,
+  useLazyDownloadGeneratedProductListQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -82,6 +85,7 @@ interface TostMsg {
   toastType: ToastType;
   msg: string;
   title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -90,13 +94,16 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [downloadListAPI, downloadListAPIResponse] =
+  const [downloadCatalogListAPI, downloadCatalogListAPIResponse] =
     useInitiateProductListDownloadMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
   const [disableEnableProduct, disableEnableProductResponse] =
     usePostProductDetailsMutation();
+
+  const [downloadProductsListFile, downloadProductsListFileResponse] =
+    useLazyDownloadGeneratedProductListQuery();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -111,6 +118,7 @@ export const ProductsScreen: React.FC = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
   const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -132,6 +140,7 @@ export const ProductsScreen: React.FC = () => {
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
+    extraComponents: null,
   });
   const [skuCode, setSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
@@ -421,30 +430,40 @@ export const ProductsScreen: React.FC = () => {
             onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 140,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Products&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
-                    }}
-                  />
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add Products
                 </Text>
               </View>
             }
@@ -463,7 +482,7 @@ export const ProductsScreen: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom center']}
+            position={['bottom left', 'bottom right']}
             content={
               <View
                 style={{
@@ -630,7 +649,7 @@ export const ProductsScreen: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
-                <Hoverable>
+                {/* <Hoverable>
                   {({ hovered }) => (
                     <Pressable
                       onPress={downloadProductList}
@@ -642,8 +661,10 @@ export const ProductsScreen: React.FC = () => {
                       <View style={[styles.listItem]}>
                         <CustomSvg
                           svg={SVGS.Download}
+                          height={18.5}
+                          width={18.5}
                           colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                            fill: hovered ? '#33A7E8' : '#3E3C3C',
                           }}
                         />
                         <Text
@@ -660,7 +681,7 @@ export const ProductsScreen: React.FC = () => {
                       </View>
                     </Pressable>
                   )}
-                </Hoverable>
+                </Hoverable> */}
               </View>
             }
           />
@@ -804,8 +825,15 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+
   const downloadProductList = () => {
-    downloadListAPI({
+    downloadCatalogListAPI({
       workspaceId: workspaceId,
       body: {
         searchKey: '',
@@ -828,6 +856,31 @@ export const ProductsScreen: React.FC = () => {
     setPopup(false);
   };
 
+  const onDownloadClick = () => {
+    downloadCatalogListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+      },
+    });
+  };
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -922,7 +975,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   const isUserPermittedToCreateProducts = useGetIsUserPermitted([
     'product_write',
@@ -939,12 +992,11 @@ export const ProductsScreen: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    if (downloadListAPIResponse?.isSuccess) {
-      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
+    if (downloadCatalogListAPIResponse?.isSuccess) {
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: downloadListAPIResponse?.data?.message,
+        msg: downloadCatalogListAPIResponse?.data?.message,
         title: 'Product download has been initiated!',
       });
       setTimeout(() => {
@@ -956,20 +1008,19 @@ export const ProductsScreen: React.FC = () => {
         });
       }, 3000);
     } else if (
-      downloadListAPIResponse?.isError &&
-      downloadListAPIResponse?.error
+      downloadCatalogListAPIResponse?.isError &&
+      downloadCatalogListAPIResponse?.error
     ) {
-      console.log('downloadListAPIResponse: ', downloadListAPIResponse);
       dispatch(
         showToast({
           canDisplay: true,
-          message: (downloadListAPIResponse?.error as any)?.error,
+          message: (downloadCatalogListAPIResponse?.error as any)?.error,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [downloadListAPIResponse]);
+  }, [downloadCatalogListAPIResponse]);
 
   useEffect(() => {
     console.log('useEffect running');
@@ -979,7 +1030,9 @@ export const ProductsScreen: React.FC = () => {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
             'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId,
+            workspaceId +
+            '&userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1001,8 +1054,54 @@ export const ProductsScreen: React.FC = () => {
               console.log('received event');
               console.log('event: ', event);
               if (event?.data !== '') {
-                const eventResponse: any = JSON.parse(event?.data);
+                const eventResponse: GeneratedProductListEventResponse =
+                  JSON.parse(event?.data);
                 const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Product list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
               }
             },
             onclose() {
@@ -1031,8 +1130,8 @@ export const ProductsScreen: React.FC = () => {
 
     if (
       (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
-      downloadListAPIResponse?.isSuccess &&
-      downloadListAPIResponse?.data?.message
+      downloadCatalogListAPIResponse?.isSuccess &&
+      downloadCatalogListAPIResponse?.data?.message
     ) {
       fetchData();
     }
@@ -1041,7 +1140,23 @@ export const ProductsScreen: React.FC = () => {
       console.log('aborting connection');
       ctrl.abort();
     };
-  }, [downloadListAPIResponse]);
+  }, [downloadCatalogListAPIResponse]);
+
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onDownloadClick()}
+        style={{
+          fontSize: 12,
+          color: '#33A7E8',
+          cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
+        }}
+      >
+        Download Products
+      </span>
+    );
+  };
 
   return (
     <>
@@ -1069,7 +1184,11 @@ export const ProductsScreen: React.FC = () => {
                   ? ['heading']
                   : ['heading', 'newTabs']
               }
-              right={headerRight}
+              right={
+                loggedInUserType !== 'principal'
+                  ? headerRight?.filter((item) => item !== 'download')
+                  : headerRight
+              }
               heading={{ text: userType === 'distributor' ? 'Products' : '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -1135,7 +1254,14 @@ export const ProductsScreen: React.FC = () => {
                   : []
               }
             />
-            <AppliedSmartFilterView />
+            <AppliedSmartFilterView
+              // extraJSXElements={{
+              //   left:
+              //     productsResponse?.data?.products?.length === 0
+              //       ? null
+              //       : [filterDownloadProduct()],
+              // }}
+            />
           </View>
         )}
 
@@ -1286,6 +1412,7 @@ export const ProductsScreen: React.FC = () => {
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
     </>
   );

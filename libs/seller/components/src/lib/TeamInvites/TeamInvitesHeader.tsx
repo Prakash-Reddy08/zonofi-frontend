@@ -89,14 +89,18 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   ]);
   const [dropDownFocus, setDropDownFocus] = useState(false);
 
-  const [teamDetails, setTeamDetails] = useState<TeamDetails>({
+  const teamDetailsInitialState = {
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
     roles: ['Member'],
     type: workspace?.isSeller ? '' : 'Member (Default)',
     employeeCode: '',
-  });
+  };
+
+  const [teamDetails, setTeamDetails] = useState<TeamDetails>(
+    teamDetailsInitialState
+  );
   const [toast, setToast] = useState(false);
   const userTypeOptions = ['CFA', 'Sales', 'Member'];
   // const userTypeOptions = ['CFA', 'Member'];
@@ -883,8 +887,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   left: 5,
                   flexWrap: 'wrap',
                   maxHeight: 50,
-                  overflow: 'scroll',
-                  width: '100%',
                   zIndex: 99,
                 }}
               >
@@ -1105,6 +1107,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
+  const onPopOverClose = () => {
+    isCreated && setTeamDetails(teamDetailsInitialState);
+    handleClose();
+    setIsCreated(false);
+  };
+
   return (
     <View style={styles.container}>
       <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
@@ -1198,7 +1206,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               id={id}
               open={open}
               anchorEl={anchorEl}
-              onClose={handleClose}
+              onClose={() => onPopOverClose()}
               anchorOrigin={{
                 vertical: 'bottom',
                 horizontal: 'center',

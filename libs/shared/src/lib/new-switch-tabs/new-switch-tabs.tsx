@@ -13,6 +13,8 @@ export interface NewSwitchTabsProps {
   tabs: string[];
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
+  tabWidth?: number;
+  tabSpace?: number;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -21,6 +23,8 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabs,
   tabButtonContainerStyles,
   tabButtonStyle,
+  tabWidth = 115,
+  tabSpace = 0,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -33,6 +37,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           style={[
             styles['tabButton'],
             selectedTab === index && styles['activeTabButton'],
+            {minWidth: tabWidth, marginRight: tabSpace }
           ]}
           onPress={() => {
             setSelectedTab(index);
@@ -70,7 +75,6 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 8,
     minWidth: 115,
-    maxWidth: 120,
     height: 35,
   },
   activeTabButton: {

@@ -42,6 +42,7 @@ interface AddProductToOrderSearchViewProps {
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
   searchType: AddProductToOrderModalType;
+  customerId: string;
 }
 
 export const AddProductToOrderSearchView: React.FC<
@@ -53,6 +54,7 @@ export const AddProductToOrderSearchView: React.FC<
   onAddNewProduct,
   onRemapProduct,
   searchType,
+  customerId,
 }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
@@ -74,6 +76,7 @@ export const AddProductToOrderSearchView: React.FC<
     pageNo: 1,
     resetPageNo: () => {},
     searchKey: searchKey,
+    customerId: customerId,
   });
 
   const renderItem = (item: ProductVariants) => {

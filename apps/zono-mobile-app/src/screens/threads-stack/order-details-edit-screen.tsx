@@ -17,6 +17,7 @@ import {
   showToast,
   store,
   updateReOrderProductList,
+  updateReorderCustomerId,
   useAppSelector,
   useEditOrderMutation,
   useGetLoggedInUserType,
@@ -67,7 +68,7 @@ export const OrderDetailsEditScreen: React.FC<
     orderDetailsEditModalGroupRef?.current?.showStatusHistory();
   }, []);
   const handleReorderModalPress = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showReorderHistory();
+    orderDetailsEditModalGroupRef?.current?.showReorderModal();
   }, []);
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
@@ -179,6 +180,7 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
+
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
@@ -402,7 +404,7 @@ export const OrderDetailsEditScreen: React.FC<
     editOrder({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || route?.params?.customerId,
         lines: [
           {
             quantity: '0',
@@ -624,13 +626,10 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
-        onAddIconClick={onOpenAddProductModal}
-        showAddIcon={allowEdit}
-        showMenuOptions={true}
-        showReorder={true}
-        showSearch={true}
+        onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={() => {
           dispatch(updateReOrderProductList(data.lines));
+          dispatch(updateReorderCustomerId(data.customerId));
           handleReorderModalPress();
         }}
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
