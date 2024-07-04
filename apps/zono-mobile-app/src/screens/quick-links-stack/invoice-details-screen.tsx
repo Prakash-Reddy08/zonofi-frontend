@@ -1,15 +1,22 @@
 import {
   ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   HeaderWithSub,
+  ImageZoomModal,
+  InvoiceDownloadModal,
   InvoiceInfoCard,
+  MoreOptionTootlip,
   OrderedProductsListItem,
+  SVGS,
   Strings,
   TopHeader,
   colors,
   globalStyles,
+  titleTruncate,
 } from '@zonofi/zono-app';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -18,10 +25,12 @@ import {
 import { QuickLinksStackNavProps } from '../../navigation';
 import React from 'react';
 import {
+  DocumentResponse,
   Invoice,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
+  useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 
@@ -29,24 +38,56 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
 > = ({ navigation, route }) => {
   const [fetchInvoiceDetails, invoiceDetailsRes] =
     useLazyGetInvoiceDetailsQuery();
-
+  const [getUploadedMedia, getUploadedMediaResponse] =
+    useLazyGetDocumentsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
+  const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
+  const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
   const [isAccordionOpen, setIsAccordionOpen] = React.useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
+  const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
+  const moreOptionActionItems = [
+    {
+      text: Strings.DOWNLOAD,
+      onPress: () => {
+        setMoreOptionsOpen(false);
+        invoiceDownloadModalRef.current?.present();
+      },
+      icon: <SVGS.DownloadArrow />,
+    },
+  ];
   const toggleAccordion = () => {
     setIsAccordionOpen((prev) => !prev);
   };
+
+  const onCloseZoomModal = () => {
+    setIsZoomModelOpen(false);
+  };
+
+  const onZoomImage = (url: string) => {
+    setSelectedImageUrl(url);
+    setIsZoomModelOpen(true);
+  };
+
   React.useEffect(() => {
     const invoiceId = route.params.id;
     fetchInvoiceDetails({
       inviteId: invoiceId,
       workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+    });
+    getUploadedMedia({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      documentType: 'invoice',
+      entityId: invoiceId,
+      subType: 'invoice_copy',
     });
   }, [route.params.id, selectedPrincipal, workspaceId, fetchInvoiceDetails]);
 
@@ -61,6 +102,7 @@ export const InvoiceDetailsScreen: React.FC<
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
+        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
       />
       <ScrollView>
         {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
@@ -99,7 +141,7 @@ export const InvoiceDetailsScreen: React.FC<
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_MORE}
               </Text>
               <Icon
                 name={isAccordionOpen ? 'up' : 'down'}
@@ -108,6 +150,92 @@ export const InvoiceDetailsScreen: React.FC<
                 size={16}
               />
             </TouchableOpacity>
+          </View>
+        )}
+        {Boolean(getUploadedMediaResponse?.data?.length) && (
+          <View style={globalStyles.pH16}>
+            <Text
+              style={[
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.pV12,
+                globalStyles.ttHovesDemiBold10,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {Strings.INVOICE_DOCUMENT.toUpperCase()}
+            </Text>
+            <View
+              style={[
+                globalStyles.flexRow,
+                globalStyles.flexWrap,
+                globalStyles.gap4,
+              ]}
+            >
+              {getUploadedMediaResponse?.data?.map((item) => {
+                let fileName = item.url.substring(
+                  item.url.lastIndexOf('/') + 1,
+                  item.url.indexOf('?')
+                );
+                const fileExtension = fileName.substring(
+                  fileName.lastIndexOf('.') + 1
+                );
+                fileName = fileName.slice(0, fileName.lastIndexOf('.'));
+
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (item.url) onZoomImage(item.url);
+                    }}
+                    style={[
+                      globalStyles.borderWidth1,
+                      globalStyles.borderRd12,
+                      {
+                        borderColor: colors['lightTheme'].textSecondaryGRey,
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: item.url }}
+                      style={[
+                        globalStyles.borderRdTop12,
+                        {
+                          width: ACTUAL_WIDTH * 0.32,
+                          height: ACTUAL_HEIGHT * 0.2,
+                        },
+                      ]}
+                      resizeMode="stretch"
+                    />
+                    <View
+                      style={[
+                        globalStyles.p8,
+                        globalStyles.borderRdBottom12,
+                        {
+                          backgroundColor:
+                            colors['lightTheme'].textSecondaryGRey,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium8,
+                          { color: colors['lightTheme'].black },
+                        ]}
+                      >
+                        {`${titleTruncate(fileName, 20)}.${fileExtension}`}
+                      </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium8,
+                          { color: colors['lightTheme'].brandiesBlue },
+                        ]}
+                      >
+                        {Strings.VIEW}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
         )}
         <View style={[globalStyles.pH16]}>
@@ -153,6 +281,34 @@ export const InvoiceDetailsScreen: React.FC<
           ))}
         </View>
       </ScrollView>
+      <ImageZoomModal
+        isOpen={isZoomModalOpen}
+        onClose={onCloseZoomModal}
+        url={selectedImageUrl}
+      />
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
+      />
+      <InvoiceDownloadModal
+        ref={invoiceDownloadModalRef}
+        invoices={[
+          {
+            invoiceId: invoiceDetailsRes.data?.id,
+            invoiceNumber: invoiceDetailsRes.data?.docNumber,
+          },
+        ]}
+        orderNo={invoiceDetailsRes.data?.docNumber}
+        summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
+        variant={'invoice'}
+        selectedId={invoiceDetailsRes.data?.id}
+        sellerWorkspaceId={
+          selectedPrincipal.principalWorkspaceId || workspaceId
+        }
+      />
     </View>
   );
 };
@@ -186,6 +342,95 @@ const LRDetailsCard: React.FC<LRDetailsProps> = ({ item }) => {
       </View>
       <HeaderWithSub header={Strings.GOODS_RECIEVED_ON} sub={'-'} />
       <HeaderWithSub header={Strings.VEHICLE_DETAILS} sub={'-'} />
+    </View>
+  );
+};
+
+interface InvoiceDocumentCardProps {
+  data: DocumentResponse[];
+  onZoomImage: (url: string) => void;
+}
+const InvoiceDocumentCard: React.FC<InvoiceDocumentCardProps> = ({
+  data,
+  onZoomImage,
+}) => {
+  return (
+    <View style={globalStyles.pH16}>
+      <Text
+        style={[
+          globalStyles.letterSpaceOneAndtwoTenth,
+          globalStyles.pV12,
+          globalStyles.ttHovesDemiBold10,
+          { color: colors['lightTheme'].primaryTextBlack },
+        ]}
+      >
+        {Strings.INVOICE_DOCUMENT.toUpperCase()}
+      </Text>
+      <View
+        style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap4]}
+      >
+        {data?.map((item) => {
+          let fileName = item.url.slice(
+            item.url.lastIndexOf('/') + 1,
+            item.url.indexOf('?')
+          );
+          const fileExtension = fileName.slice(fileName.lastIndexOf('.') + 1);
+          fileName = fileName.slice(0, fileName.lastIndexOf('.'));
+
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                if (item.url) onZoomImage(item.url);
+              }}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd12,
+                {
+                  borderColor: colors['lightTheme'].textSecondaryGRey,
+                },
+              ]}
+            >
+              <Image
+                source={{ uri: item.url }}
+                style={[
+                  globalStyles.borderRdTop12,
+                  {
+                    width: ACTUAL_WIDTH * 0.32,
+                    height: ACTUAL_HEIGHT * 0.2,
+                  },
+                ]}
+                resizeMode="stretch"
+              />
+              <View
+                style={[
+                  globalStyles.p8,
+                  globalStyles.borderRdBottom12,
+                  {
+                    backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium8,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`${titleTruncate(fileName, 20)}.${fileExtension}`}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium8,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.VIEW}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 };

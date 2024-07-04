@@ -83,6 +83,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
       workspaceId: workspaceId,
       userId: userId,
       customerIds: [],
+      showToast: true,
       members: [],
       inviteId,
       sellerWorkspaceId: '',
@@ -136,6 +137,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
     customerIds: [],
     members: [],
     inviteId,
+    showToast: true,
     sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };
 
@@ -145,6 +147,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
     userId: userId,
     customerIds: [],
     memberIds: [],
+    showToast: true,
     inviteId,
     sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };

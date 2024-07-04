@@ -17,9 +17,9 @@ import {
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
   ThreadToast,
-  ChannelInfo,
   ErrorVariants,
   AdminType,
+  ChannelMmeberInfo,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -47,9 +47,12 @@ import {
   showToast,
   useLazyGetCommonThreadsQuery,
   allCommonTheads,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
+import { getConfigValue } from '@zonofi/common';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
@@ -83,7 +86,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ChannelTeamMember | undefined
   >();
 
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
 
   const resetSelectedData = React.useCallback(() => {
     setCustomerSelected({} as ChannelCustomer);
@@ -110,6 +115,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [memberList, setMemberList] = useState([]);
   const [loading, setloading] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
   >(customers?.find((item) => item?.inviteId === channel?.customerId));
@@ -156,7 +162,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   //doing api call for the thread details
   useEffect(() => {
-    fetchChannelDetails();
+    if (!isPrincipal) {
+      fetchChannelDetails();
+    }
   }, []);
 
   //Various api respnse success
@@ -298,6 +306,22 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addMembersApiCall();
   };
 
+  const onInviteMembers = () => {
+    Clipboard.setString(
+      `${getConfigValue(
+        'API_ENDPOINT'
+      )}channels/invite?channelId=${channelId}&principalWorkspaceId=${workSpaceId}`
+    );
+    dispatch(
+      showToast({
+        message: `${Strings.LINK_COPIED}`,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
+
   const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
     channelRole,
@@ -306,6 +330,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     customerTeamObj,
     teamMemberObj,
     companyTeamMembersObj,
+    onInviteMembers,
   });
 
   // ----- Order and invoice fucntionality -----
@@ -314,6 +339,9 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
+      params: {
+        isThread: true,
+      },
     });
   };
 
@@ -401,7 +429,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       employeeName: memberSelected?.employeeName,
     };
     let updatedPayload: AddChannelMemberRequest;
-    let role = isSalesRoleEnabled
+    let role = isSalesOrPricipal
       ? RemoveThreadAction.ADMIN
       : RemoveThreadAction.CUSTOMERADMIN;
     if (type === RemoveThreadAction.MAKEADMIN) {
@@ -576,7 +604,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channel?.channelName}
           profilePic={channel?.profilePic}
           membersCount={subHeaderText}
@@ -594,7 +622,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           />
         )}
 
-        {isSalesRoleEnabled ? (
+        {isSalesOrPricipal ? (
           <ThreadDetailSection items={LeaveThreadItemObj} />
         ) : (
           (type === ChannelTypeEnum.GROUPTHREAD ||

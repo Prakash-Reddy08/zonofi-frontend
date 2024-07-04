@@ -2,16 +2,19 @@ import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
-import { store } from '../root/store';
 import {
   PriceListResponse,
   PriceListRequest,
   PriceListFilterRequest,
   PriceListFilterResponse,
   CreatePriceListBody,
+  GetPriceListItemsRsponse,
+  GetPriceListItemsRequest,
+  ValidatePriceListRes,
+  ValidatePriceListReq,
+  UpdatePriceListReq,
 } from './model';
 
-const appliedFilters = store?.getState()?.filtersData?.appliedFilters;
 const mapDataToInputItems = (
   data: any,
   idKey: any,
@@ -19,21 +22,6 @@ const mapDataToInputItems = (
   name: string
 ) => {
   const selectedOptions: any[] = [];
-  const key = name as ListInputItemOptions;
-  if (
-    appliedFilters?.listInputItem &&
-    appliedFilters?.listInputItem?.[key] &&
-    appliedFilters?.listInputItem[key]?.length
-  ) {
-    const optionsArray = appliedFilters?.listInputItem
-      ? appliedFilters?.listInputItem[key]
-      : [];
-    optionsArray?.forEach((option) => {
-      if (option?.selected) {
-        selectedOptions.push(option?.id);
-      }
-    });
-  }
   return data?.map((x: any) => ({
     id: x[idKey],
     value: x?.[valueKey],
@@ -58,7 +46,7 @@ export const priceListApi = Api.injectEndpoints({
     }),
     productPriceList: builder.mutation<
       Products,
-      { productPriceList: ProductsRequestBody }
+      { productPriceList: ProductsRequestBody; dispatchFilters: boolean }
     >({
       query: (args) => ({
         url: `hub/commerce-v2/pricing/product/list/${args.productPriceList.sellerWorkspaceId}`,
@@ -67,31 +55,33 @@ export const priceListApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const cfaInputItems = mapDataToInputItems(
-            response.data.cfaSummary,
-            'cfaId',
-            'supplierName',
-            ListInputItemOptions.cfa
-          )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: cfaInputItems,
-              key: ListInputItemOptions.cfa,
-            })
-          );
+          if (request.dispatchFilters) {
+            const cfaInputItems = mapDataToInputItems(
+              response.data.cfaSummary,
+              'cfaId',
+              'supplierName',
+              ListInputItemOptions.cfa
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
 
-          const divisionInputItems = mapDataToInputItems(
-            response.data.divisionSummary,
-            'divisionId',
-            'divisionCode',
-            ListInputItemOptions.divisions
-          )?.filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: divisionInputItems,
-              key: ListInputItemOptions.divisions,
-            })
-          );
+            const divisionInputItems = mapDataToInputItems(
+              response.data.divisionSummary,
+              'divisionId',
+              'divisionCode',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          }
         });
       },
     }),
@@ -168,6 +158,37 @@ export const priceListApi = Api.injectEndpoints({
         };
       },
     }),
+    getPriceList: builder.query<
+      GetPriceListItemsRsponse,
+      GetPriceListItemsRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/details/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+      }),
+    }),
+    validatePriceList: builder.query<
+      ValidatePriceListRes,
+      ValidatePriceListReq
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/validate/${
+          args.sellerWorkspaceId
+        }?${getQueryParams(args)}`,
+        method: 'GET',
+      }),
+    }),
+    updatePriceList: builder.mutation<any, UpdatePriceListReq>({
+      query: (args) => ({
+        url: `hub/commerce-v2/pricing/update/${args.sellerWorkspaceId}`,
+        method: 'PUT',
+        body: args,
+        responseHandler: (response) => {
+          return response.text();
+        },
+      }),
+    }),
   }),
 });
 
@@ -176,4 +197,7 @@ export const {
   useLazyPriceListFiltersQuery,
   useProductPriceListMutation,
   useCreatePriceListMutation,
+  useLazyGetPriceListQuery,
+  useLazyValidatePriceListQuery,
+  useUpdatePriceListMutation,
 } = priceListApi;

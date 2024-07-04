@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import Strings from '../constants/strings';
-import { BrowserType, SelectedUPIApp } from '../types/enum';
-import { FormValue } from '../types/interfaces';
+import { BrowserType } from '../types/enum';
+import { FormValue, SelectedUPIApp } from '@zonofi/zono-money-store';
 
 export const getValueFromKey = (key: string, formValues: FormValue[]) => {
   const value = formValues.find((value) => value.key === key);

@@ -3,8 +3,9 @@ import {
   getSelectedCategory,
   updateSelectedCategory,
   useAppSelector,
+  CategoryEnum,
 } from '@zonofi/seller-rtk-store';
-import { CategoryEnum, DropDownOptions, SelectDropDown } from '@zonofi/shared';
+import { DropDownOptions, SelectDropDown } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 

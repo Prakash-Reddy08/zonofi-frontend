@@ -5,7 +5,7 @@ import {
   Scheme,
   Schemes,
   SchemesRequest,
-  CreateProductPercentageDiscount,
+  CreateSchemeDiscountRequest,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -74,27 +74,24 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
-    createBuyXGetY: builder.mutation<
-      Scheme,
-      { principalWorkspaceId: string; params: CreateBuyXGetYRequest }
-    >({
+    createBuyXGetY: builder.mutation<Scheme, CreateBuyXGetYRequest>({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/v2/buyXgetYfree/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
-          body: arg.params,
+          body: arg,
         };
       },
     }),
     createProductDiscount: builder.mutation<
       Scheme,
-      { principalWorkspaceId: string; params: CreateProductPercentageDiscount }
+      CreateSchemeDiscountRequest
     >({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/v2/productdiscount/${arg?.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
-          body: arg.params,
+          body: arg,
         };
       },
     }),

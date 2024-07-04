@@ -197,10 +197,8 @@ export const ProductDrawerCfaSection: React.FC<{
               }}
             />
           )}
+          loading={cfaSearchAPIResponse?.isFetching}
           renderOption={(props, option) => {
-            if (cfaSearchAPIResponse?.isFetching) {
-              return <LoadingSpinner size={'small'} />;
-            }
             return (
               <div
                 key={props?.id}

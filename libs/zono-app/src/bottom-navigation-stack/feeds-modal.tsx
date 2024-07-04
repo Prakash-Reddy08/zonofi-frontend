@@ -18,11 +18,12 @@ import { BottomSheetModalWrapper } from '../common';
 
 interface FeedsModal {
   entityTypes: EntityType[];
+  navigation: any;
 }
 const CLOSE_ICON_SIZE = 23;
 export const FeedsModal = forwardRef(
   (props: FeedsModal, sref: Ref<BottomSheetModal>) => {
-    const { entityTypes } = props;
+    const { entityTypes, navigation } = props;
     const { notifications, onFetchNewData, markAllAsRead } =
       useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
@@ -49,6 +50,9 @@ export const FeedsModal = forwardRef(
       .map((item, index) => (typeof item === 'string' ? index : -1))
       .filter((item) => item !== -1);
 
+    const onClose = () => {
+      sref.current?.dismiss();
+    };
     return (
       <BottomSheetModalWrapper
         index={1}
@@ -136,7 +140,14 @@ export const FeedsModal = forwardRef(
                 );
               }
 
-              return <FeedsListItem item={item} key={item.id} />;
+              return (
+                <FeedsListItem
+                  item={item}
+                  key={item.id}
+                  navigation={navigation}
+                  onClose={onClose}
+                />
+              );
             }}
             ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
             keyExtractor={(_, index) => `${index}`}

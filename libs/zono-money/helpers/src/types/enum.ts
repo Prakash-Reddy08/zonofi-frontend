@@ -21,13 +21,6 @@ export enum CheckOutType {
   ONLINE = 'ONLINE',
   OFFLINE = 'OFFLINE',
 }
-export enum PaymentMode {
-  credit_card = 'credit_card',
-  net_banking = 'net_banking',
-  upi = 'upi',
-  wallet = 'wallet',
-  none = 'none',
-}
 
 export enum ErrorVariants {
   DANGER = 'DANGER',
@@ -67,7 +60,6 @@ export enum UrlParamKeys {
 export enum PaymentMode {
   UPI = 'UPI',
   NET_BANKING = 'NB',
-  CARD = 'CC',
   OTHERS = 'OTHERS',
   CHEQUE = 'CHQ',
   DEMAND_DRAFT = 'DD',
@@ -79,13 +71,11 @@ export enum PaymentMode {
   DEBIT_CARD = 'DC',
   TRANSFER = 'TF',
   CREDIT_NOTE = 'CN',
-}
-
-export enum SelectedUPIApp {
-  GPAY = 'gpay',
-  PHONEPE = 'phonepe',
-  PAYTM = 'paytm',
-  OTHERS = 'others',
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+  none = 'none',
 }
 
 export enum PaymentProvider {
@@ -133,17 +123,6 @@ export enum RecordPaymentInputFormKeys {
   NOTES = 'Notes',
 }
 
-export enum ManualTabs {
-  CHQ = 'Cheque',
-  CASH = 'Cash',
-}
-
-export enum AppType {
-  ZONOFI = 'zonofi',
-  FIELD_COLLECTION = 'fc',
-  SELLER = 'seller',
-}
-
 export enum PaymentType {
   UPI = 'upi',
   BANK = 'bank',
@@ -158,4 +137,46 @@ export enum DayBookSummaryCardType {
   COLLECTION = 'collection',
   CHECKINS = 'check-ins',
   PENDINGINVOICE = 'pending-invoice',
+}
+
+export enum OrderStatusEnum {
+  CREATED = 'OrderCreated',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  SUBMITTED_BY_CFA = 'SubmittedByCFA',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  SUBMITTED = 'SUBMITTED',
+  ORDER_CREATED = 'ORDER_CREATED',
+  ORDER_SUBMITTED = 'ORDER_SUBMITTED',
+  MAPPED = 'MAPPED',
+  RE_MAPPED = 'RE_MAPPED',
+  UNMAPPED = 'UNMAPPED',
+  APPROVED = 'Approved',
+  APPROVED_BY_CFA = 'APPROVED BY CFA',
+  REJECTED_BY_CFA = 'REJECTED_BY_CFA',
+  PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
+  TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
+  TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
+  WAITING_FOR_CONFIRMATION_ = 'WAITING_FOR_CONFIRMATION',
+  TICKET_CREATED = 'TICKET CREATED',
+  TICKET_RESOLVED = 'TICKET RESOLVED',
+  BILLED_ = 'BILLED',
+  DISPATCHED = 'DISPATCHED',
+  PARSING_FAILED = 'PARSING_FAILED',
+  MAPPING_FAILED = 'MAPPING_FAILED',
+  DRAFT = 'DRAFT',
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  SUBMITTED_2 = 'Submitted',
 }

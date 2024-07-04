@@ -12,6 +12,7 @@ import {
   getWorkspace,
   updateSelectedPrincipal,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../../assets';
@@ -25,6 +26,7 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
+import { InviteUserType } from '../../types';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -58,6 +60,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  // const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
   const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
@@ -75,8 +81,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         inviteId: customerId,
-        principalWorkspaceId: sId,
-        spaceName: channelName,
+        principalWorkspaceId: isSalesOrPricipal ? workspace.id : sId,
+        spaceName: isSalesOrPricipal ? workspace.spaceName : channelName,
       })
     );
   };
@@ -85,14 +91,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     switch (buttonId) {
       case 'viewOrder': {
         onUpdateSelectedPrincipal();
-        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-          params: { id: order?.orderId },
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN,
+          params: {
+            orderId: order?.orderId,
+            poFileId: order?.poFileId || order?.poNumber,
+            importSource: order?.orderType,
+          },
         });
         break;
       }
       case 'viewInvoice': {
         onUpdateSelectedPrincipal();
+        //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
           params: { id: invoice?.invoiceId },

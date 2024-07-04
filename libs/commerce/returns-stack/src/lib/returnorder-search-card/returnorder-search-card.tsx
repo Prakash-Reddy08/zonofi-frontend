@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors, OrderStatusTags } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,6 +11,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export interface ReturnorderSearchCardProps {
   id: string;

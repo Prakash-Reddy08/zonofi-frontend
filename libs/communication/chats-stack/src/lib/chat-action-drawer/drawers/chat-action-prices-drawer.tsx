@@ -8,19 +8,18 @@ import React, {
 } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionNoteOption,
-  MessageType,
   SHARED_SVGS,
-  SchemeTypes,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  MessageType,
   ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
   closeChatActionDrawer,
+  SchemeTypes,
   dispatch,
   getAppliedFilters,
   getChatActionDrawer,
@@ -49,6 +48,10 @@ interface ProductsList extends ProductVariants {
   newPrice?: string;
 }
 
+interface ChatActionNoteOption {
+  id: string;
+  label: string;
+}
 interface ChatActionPricesDrawerProps {
   publishMessage: (
     type: MessageType,

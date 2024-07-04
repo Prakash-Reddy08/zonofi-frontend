@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
   AllInclusiveDrawer,
-  ErrorVariants,
   ThemeContext,
   WarningModal,
   colors,
@@ -25,6 +24,7 @@ import {
   ProductFormDetails,
   ProductVariantList,
   dispatch,
+  ErrorVariants,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -36,6 +36,7 @@ import {
   getWorkspaceId,
   useAssignCategoryToProductMutation,
   Categories,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
 import { isArray, isObject } from 'lodash';
@@ -51,10 +52,6 @@ import Icon from 'react-native-easy-icon';
 type ExtendedCategory = {
   [key: string]: CategoryObj[];
 };
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 type AllCategories = {
   [key: string]: CategoryObj;
@@ -257,9 +254,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       };
     });
     const children = category?.childrenData?.map((item) => {
-      const selected = listCategoriesAPIResponse?.data?.individualCategories?.find(
-        (x) => x?.id === item?.id
-      );
+      const selected =
+        listCategoriesAPIResponse?.data?.individualCategories?.find(
+          (x) => x?.id === item?.id
+        );
       return {
         id: item?.id,
         categoryName: categoriesObjData[item?.id]?.categoryName,
@@ -1048,15 +1046,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         };
       });
 
-      const categoriesRoots = listCategoriesAPIResponse?.data?.individualCategories?.map(
-        (item) => ({
+      const categoriesRoots =
+        listCategoriesAPIResponse?.data?.individualCategories?.map((item) => ({
           id: item?.id,
           categoryName: item?.name,
           categoryCode: item?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           parentData: categoriesObjData[item?.parentId] ?? null,
-        })
-      );
+        }));
 
       let allCategories: AllCategories = {};
       categoriesRoots?.forEach((item) => {

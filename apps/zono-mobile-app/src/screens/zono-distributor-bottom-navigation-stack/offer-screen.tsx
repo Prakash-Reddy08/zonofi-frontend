@@ -69,7 +69,12 @@ export const OffersScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        onNavigateToFeeds={handlePresentModalPress}
+        onNavigateToFeeds={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
+        }}
       />
       <StatusBar
         translucent
@@ -98,6 +103,7 @@ export const OffersScreen: React.FC<
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}
+        navigation={navigation}
       />
     </>
   );

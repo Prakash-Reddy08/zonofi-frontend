@@ -4,6 +4,7 @@ import ManKind from './pngs/mankind.png';
 import People from './pngs/people.png';
 import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
+import LeftArrow from './pngs/icon-left-back-grey.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -143,6 +144,9 @@ import DropDownRight from './svgs/dropdownRight.svg';
 import DropDownBottom from './svgs/dropdownBottom.svg';
 import DataList from './svgs/dataList.svg';
 import CheckBoxGrey from './svgs/checkboxGrey.svg';
+import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.svg';
+import SchemeDiscount from './svgs/scheme-discount.svg';
+import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -283,6 +287,9 @@ export const SVGS = {
   DropDownBottom: DropDownBottom,
   DataList: DataList,
   CheckBoxGrey: CheckBoxGrey,
+  DownloadInprogress,
+  SchemeDiscount,
+  SchemeFreeProduct,
 };
 
 export const PNGS = {
@@ -292,4 +299,5 @@ export const PNGS = {
   People: People,
   Upload: Upload,
   Upload2X: Upload2X,
+  LeftArrow,
 };

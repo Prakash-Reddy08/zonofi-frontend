@@ -1,10 +1,4 @@
-import {
-  Button,
-  LoadingSpinner,
-  OrderStatusEnum,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -20,6 +14,7 @@ import {
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
+  OrderStatusEnum,
   extractDataFromOrder,
   extractDataFromPO,
   useAppSelector,

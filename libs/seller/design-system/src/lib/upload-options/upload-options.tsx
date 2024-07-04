@@ -12,7 +12,6 @@ import Icon from 'react-native-easy-icon';
 import {
   Strings,
   getDocumentAsync,
-  FileUploadOutput,
   SHARED_SVGS,
   ThemeContext,
   CustomPopUp,
@@ -32,6 +31,7 @@ import {
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import {
+  FileUploadOutput,
   ResizeImages,
   UploadToS3,
   checkIsValidFile,

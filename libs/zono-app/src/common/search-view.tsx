@@ -26,6 +26,7 @@ interface SearchViewProps<T> {
   recordsFound?: number;
   isSearchListHeaderPresent?: boolean;
   isDividerVisible?: boolean;
+  extraData?: any;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -36,16 +37,17 @@ export const SearchView = <T,>({
   searchListHeader,
   isSearchListHeaderPresent,
   isDividerVisible,
+  extraData,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
 
-  const renderItem = React.useCallback(({ item, index }) => {
+  const renderItem = ({ item, index }) => {
     if (typeof item === 'string' && isSearchListHeaderPresent) {
       return searchListHeader(item, index);
     }
     return searchListElement(item, index);
-  }, []);
+  };
   return (
     <Animated.View
       entering={SlideInRight.duration(300)}
@@ -107,6 +109,7 @@ export const SearchView = <T,>({
         )}
         {searchedKey === '' ? (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={recentSearches[recentSearchType]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
@@ -114,7 +117,7 @@ export const SearchView = <T,>({
               <RecentSearchItem item={item} index={index} />
             )}
             style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
           />
         ) : isLoading ? (
           <ActivityIndicator
@@ -130,16 +133,18 @@ export const SearchView = <T,>({
           />
         ) : (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={searchedResponseItems}
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
             ListEmptyComponent={<SearchEmptyView />}
             style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
             ItemSeparatorComponent={() => (
               <Divider style={[isDividerVisible && globalStyles.divider]} />
             )}
+            extraData={extraData}
           />
         )}
       </View>

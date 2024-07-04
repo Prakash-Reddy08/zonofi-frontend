@@ -43,6 +43,7 @@ interface PaymentRequestCardProps {
   actions?: MessageAction;
   isForwarded?: boolean;
   onZoomImage: (url: string) => void;
+  onLongPress?: () => void;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -58,6 +59,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   actions = {},
   isForwarded,
   onZoomImage,
+  onLongPress,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -182,7 +184,11 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <Pressable onPress={onImageZoomHander} pointerEvents="box-none">
+      <Pressable
+        onLongPress={onLongPress}
+        onPress={onImageZoomHander}
+        pointerEvents="box-none"
+      >
         <Image
           source={{ uri: cardData?.image }}
           style={[

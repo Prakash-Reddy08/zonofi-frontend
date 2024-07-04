@@ -15,6 +15,8 @@ import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getUserData } from '../../auth';
 import { getSelectedChipCategory } from '../slice';
+import { useGetLoggedInUserType } from '../../helpers';
+import { getWorkspaceId } from '../../workspace';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -22,6 +24,7 @@ interface useGetProductsListProps {
   pageNo: number;
   resetPageNo: () => void;
   searchKey?: string;
+  customerId?: string;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -29,14 +32,18 @@ export const useGetProductsList = ({
   pageNo,
   resetPageNo,
   searchKey = '',
+  customerId,
 }: useGetProductsListProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const isSalesRoleEnabled =
-    useAppSelector(getUserData).inviteUserType === 'Sales';
-
+  // const isSalesRoleEnabled =
+  //   useAppSelector(getUserData).inviteUserType === 'Sales';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== 'distributor';
+  const isSales = loggedInUserType === 'sales';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
   const selectedCategory = useAppSelector(getSelectedChipCategory);
@@ -55,25 +62,24 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      workspaceId: isSalesOrPricipal
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesRoleEnabled
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
       },
       body: {
         searchKey: searchKey,
         includeCategoryCodesList: true,
+        includeCategoryTreeList: true,
         includeFacets: true,
         includeDivisions: true,
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSalesRoleEnabled
-          ? { customerId: selectedPrincipal.inviteId || '' }
-          : {}),
+        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
         ...filter,
       },
       dispatchFilter:
@@ -89,8 +95,8 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSalesRoleEnabled
-          ? { customerId: selectedPrincipal.inviteId || '' }
+        ...(!isSales
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
           : {}),
       },
       body: {
@@ -99,11 +105,12 @@ export const useGetProductsList = ({
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
+        includeCategoryTreeList: true,
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSalesRoleEnabled
-          ? { customerId: selectedPrincipal.inviteId || '' }
+        ...(isSales
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
           : {}),
       },
       dispatchFilter: false,

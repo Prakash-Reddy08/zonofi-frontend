@@ -84,11 +84,11 @@ export const ConversationScreen: React.FC = () => {
           headerText={channelName}
           subHeaderText={subHeaderText}
           onGoBack={onGoBack}
-          showInfoIcon={true}
           onClikInfoIcon={() =>
             //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
           }
+          showBorderBottom={true}
         />
 
         <View style={[globalStyles.flex1]}>

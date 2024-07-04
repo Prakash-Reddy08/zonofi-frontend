@@ -4,12 +4,15 @@ import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   dispatch,
+  getReOrderCustomerId,
   getReOrderProductsList,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   showToast,
   updateReOrderProductList,
   useAppSelector,
+  useGetLoggedInUserType,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { OrderedProductsInfoCard } from './ordered-product-card-info';
@@ -27,8 +30,10 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
   const productList = useAppSelector(getReOrderProductsList);
+  const reOrderCustomerId = useAppSelector(getReOrderCustomerId);
   const productsCount = productList?.filter((i) => i?.selected)?.length;
-
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const isSalesOrPrincipal = useGetLoggedInUserType() !== 'distributor';
   const navigation = useNavigation();
 
   const searchedKey = useAppSelector(getSearchKey);
@@ -40,7 +45,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       productList?.map((i) => {
         if (i?.selected) {
           lines.push({
-            productVariantId: i?.productVariant?.id,
+            productVariantId: i?.productVariantId,
             quantity: i?.quantity,
           });
         }
@@ -49,11 +54,15 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       addToCartAPI({
         body: {
           source: 'manual',
-          customerId: principalWorkspaceDetails?.inviteId,
-          sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+          customerId: reOrderCustomerId || principalWorkspaceDetails?.inviteId,
+          sellerWorkspaceId: isSalesOrPrincipal
+            ? workspaceId
+            : principalWorkspaceDetails?.principalWorkspaceId,
           lines: lines,
         },
-        sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+        sellerWorkspaceId: isSalesOrPrincipal
+          ? workspaceId
+          : principalWorkspaceDetails?.principalWorkspaceId,
       });
     }
   };
@@ -82,10 +91,10 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
           const errStatus = error?.msg;
           const pvId = error?.productVariantId;
           const product = productList?.find((line) => {
-            return line?.productVariant?.id === Number(pvId);
+            return line?.productVariantId === Number(pvId);
           });
           failedProducts.push({
-            name: product?.productVariant?.translations[0].name,
+            name: product?.title,
             status: errStatus,
           });
         });
@@ -108,7 +117,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
     let totalWithTax = 0;
     productList?.map((i) => {
       if (i?.selected) {
-        totalWithTax += Number(i?.unitPriceWithTax) * Number(i?.quantity);
+        totalWithTax += Number(i?.price) * Number(i?.quantity);
       }
     });
     return totalWithTax;
@@ -128,20 +137,13 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
       >
         <View style={[globalStyles.mB100]}>
           {productList
-            ?.filter((i) =>
-              i?.productVariant?.sku?.toString()?.includes(searchedKey)
+            ?.filter(
+              (i) =>
+                i?.skuCode?.toString()?.includes(searchedKey) ||
+                i?.title?.includes(searchedKey)
             )
             ?.map((item, index) => {
-              return (
-                <OrderedProductsInfoCard
-                  onPress={(id) => null}
-                  item={{
-                    ...item,
-                    name: item?.productVariant?.translations?.[0]?.name,
-                  }}
-                  index={index}
-                />
-              );
+              return <OrderedProductsInfoCard item={item} index={index} />;
             })}
         </View>
       </ScrollView>

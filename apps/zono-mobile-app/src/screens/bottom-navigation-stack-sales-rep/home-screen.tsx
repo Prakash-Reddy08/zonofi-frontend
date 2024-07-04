@@ -1,33 +1,48 @@
-import { ScrollView, StatusBar, View } from 'react-native';
-import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import {
-  AllCustomersChartCard,
-  CustomersByOrderValueCard,
-  DateRange,
-  FeedsModal,
-  MetricsCard,
-  SalesLeaderBoard,
-  TeamInviteWelcomeModal,
-  TopHeader,
-  colors,
-  getFormattedName,
-  globalStyles,
-} from '@zonofi/zono-app';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import {
-  EntityType,
   dispatch,
+  getChannelMemberInvite,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   store,
   updateUser,
+  useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect } from 'react';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DatePickerModal } from 'react-native-paper-dates';
+import {
+  AllCustomersChartCard,
+  AsyncStorageKeys,
+  CustomersByOrderValueCard,
+  DateRange,
+  MemberInviteModal,
+  QuickLinksGroup,
+  RevenueMetricsCard,
+  SalesLeaderBoard,
+  SalesMetricsCard,
+  TeamInviteWelcomeModal,
+  TopHeader,
+  ZONOAPPROUTES,
+  ZoAiInsightsCard,
+  colors,
+  getFormattedName,
+  globalStyles,
+  storeDataInAsyncStorage,
+  useGetHeaderText,
+  useMemberInvite,
+} from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
 import moment from 'moment';
-import { en, registerTranslation } from 'react-native-paper-dates';
-import { RefreshControl } from 'react-native';
+import React, { useEffect } from 'react';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  DatePickerModal,
+  en,
+  registerTranslation,
+} from 'react-native-paper-dates';
+import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
+
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
 > = ({ navigation, route }) => {
@@ -35,15 +50,29 @@ export const SalesRepHomeScreen: React.FC<
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
+  const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
+  const loggedInUser = useGetLoggedInUserType();
   const [refreshing, setRefreshing] = React.useState(false);
-  const firmNameWithLabel = `Sales Rep · ${getFormattedName(
-    workspace?.spaceName || ''
-  )}`;
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
+  const { headerText, subHeaderText } = useGetHeaderText();
 
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
+  const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
+    useMemberInvite(
+      memberInviteWecomeRef,
+      !isEmpty(channelMemberInviteUrl?.channelId)
+        ? channelMemberInviteUrl?.channelId
+        : '',
+      userData?.inviteId,
+      workspaceId,
+      sellerWorkspaceId,
+      true,
+      ''
+    );
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DateRange>({
     startDate: moment().subtract(7, 'days').toString(),
@@ -66,8 +95,6 @@ export const SalesRepHomeScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
-  const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
-  const snapPoints = React.useMemo(() => ['60%'], []);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -90,7 +117,88 @@ export const SalesRepHomeScreen: React.FC<
       teamInviteWecomeRef.current?.present();
     }
   }, [userData]);
-  
+
+  useEffect(() => {
+    // hide intro screen
+    storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+  }, []);
+
+  const cards = [
+    {
+      key: '1',
+      element: <RevenueMetricsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '2',
+      element: <ZoAiInsightsCard isRefetch={refreshing} />,
+      isVisible: ['principal'],
+    },
+    {
+      key: '3',
+      element: (
+        <QuickLinksGroup
+          navigation={navigation}
+          isDistributorFlow={false}
+          containerStyle={globalStyles.mT0}
+        />
+      ),
+      isVisible: ['principal'],
+    },
+    {
+      key: '4',
+      isVisible: ['principal'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      key: '5',
+      element: (
+        <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['sales'],
+    },
+    {
+      key: '6',
+      element: (
+        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+      isVisible: ['principal', 'sales'],
+    },
+    {
+      key: '7',
+      isVisible: ['sales'],
+      element: (
+        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
+      ),
+    },
+    {
+      key: '8',
+      element: (
+        <CustomersByOrderValueCard
+          key="top"
+          chartType={'top'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+    {
+      key: '9',
+      element: (
+        <CustomersByOrderValueCard
+          key="bottom"
+          chartType={'bottom'}
+          dateRange={dateRange}
+          isRefetch={refreshing}
+        />
+      ),
+      isVisible: ['sales', 'principal'],
+    },
+  ];
+
   return (
     <View
       style={[
@@ -108,19 +216,21 @@ export const SalesRepHomeScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        headerText={userName}
-        subHeaderText={firmNameWithLabel}
+        headerText={headerText}
+        subHeaderText={subHeaderText}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onCalendarClick={onOpenDatePicker}
-        showCalender={true}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.m16,
+          globalStyles.pV16,
           globalStyles.gap16,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
@@ -132,34 +242,24 @@ export const SalesRepHomeScreen: React.FC<
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <MetricsCard dateRange={dateRange} isRefetch={refreshing} />
-        <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
-        <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
-        <CustomersByOrderValueCard
-          key="top"
-          chartType={'top'}
-          dateRange={dateRange}
-          isRefetch={refreshing}
-        />
-
-        <CustomersByOrderValueCard
-          key="bottom"
-          chartType={'bottom'}
-          dateRange={dateRange}
-          isRefetch={refreshing}
-        />
+        {cards
+          .filter((card) => card.isVisible.includes(loggedInUser))
+          .map((card) => card.element)}
       </ScrollView>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-      />
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}
         userName={userName}
-        snapPoints={snapPoints}
         workspaceName={getFormattedName(workspace?.spaceName || '')}
         onOkayPress={onOkayPress}
       />
+      <MemberInviteModal
+        ref={memberInviteWecomeRef}
+        channelName={getChannelNameResponse?.data?.channelName}
+        isLoading={acceptInviteResponse.isLoading}
+        onClose={() => memberInviteWecomeRef.current?.close()}
+        handleInviteAccept={handleInviteAccept}
+      />
+
       <DatePickerModal
         locale="en"
         mode="range"

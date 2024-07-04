@@ -2,6 +2,7 @@ import React from 'react';
 import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
+import { ThreadSidePanelClearFilter } from './threads-side-panel-clear-filter';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
@@ -10,6 +11,7 @@ import {
   updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
+import { orderTags } from './threads-side-panel-header';
 import './styles.scss';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -49,6 +51,14 @@ export const ThreadsListLeftContainer: React.FC<{
 }> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>(['all']);
+
+
+  const isUUID = (str: string) => {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return uuidPattern.test(str);
+  };
 
   React.useEffect(() => {
     return () => {
@@ -77,7 +87,10 @@ export const ThreadsListLeftContainer: React.FC<{
       </div>
     );
   };
-
+  const isTagsApplied = selectedIds?.some((x: any) => orderTags?.includes(x));
+  const isTeamMemberApplied = selectedIds?.some((x) => isUUID(x))
+  
+  const appliedFiltersCount =  isTagsApplied && isTeamMemberApplied ? 2 : 1
   return (
     <div
       style={{
@@ -88,9 +101,20 @@ export const ThreadsListLeftContainer: React.FC<{
         showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
       } `}
     >
-      <ThreadsSidePanelHeader />
+      <ThreadsSidePanelHeader
+        setSelectedIds={setSelectedIds}
+        selectedIds={selectedIds}
+      />
       <ThreadsTabNavigator />
-      <ThreadsSidePanelList />
+      {selectedIds?.length > 0  && (isTagsApplied || isTeamMemberApplied) && (
+        <ThreadSidePanelClearFilter
+          numOfFilters={appliedFiltersCount}
+          clearFilters={() => {
+            setSelectedIds([]);
+          }}
+        />
+      )}
+      <ThreadsSidePanelList selectedIds={selectedIds} />
       {/* <CreateThreadButton /> */}
     </div>
   );

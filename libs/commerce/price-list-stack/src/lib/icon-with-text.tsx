@@ -8,12 +8,12 @@ interface PriceListCodeProps {
   fontSize?: string;
   titleColor?: string;
   iconProps?: {
-    text: string;
+    text?: string;
     textColor?: string;
     size?: number;
-    iconName: string;
-    iconType: IconType;
-    iconColor: string;
+    iconName?: string;
+    iconType?: IconType;
+    iconColor?: string;
   };
 }
 

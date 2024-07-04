@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import _, { isArray } from 'lodash';
+import _, { isArray, isString } from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -12,12 +12,10 @@ import {
   useAppSelector,
   getWorkspaceId,
   useLazyGetNotificationsQuery,
-  useUpdateNotificationsMutation,
   getConfigByTableKey,
   getWorkspace,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -115,16 +113,20 @@ export const UploadedBulkFileView: React.FC = () => {
       case 'LEDGER_DETAILS':
         return data?.map((item) => {
           return {
+            docNumber: item?.docNumber ? item?.docNumber : '',
             customerCode: item?.customerCode ? item?.customerCode : '',
             customerFirmName: item?.customerFirmName
               ? item?.customerFirmName
               : '',
             transactionType: item?.transactionType ? item?.transactionType : '',
-            docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
-              ? item?.docNumberAmountClearedList?.[0]?.docNumber
-              : '',
             transactionAmount: item?.transactionAmount
               ? item?.transactionAmount
+              : '',
+            transactionDate: item?.transactionDate
+              ? moment(item?.transactionDate).format('YYYY-MM-DD')
+              : '',
+            docReferenceNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+              ? item?.docNumberAmountClearedList?.[0]?.docNumber
               : '',
             narration: item?.narration ? item?.narration : '',
             transactionReferenceCode: item?.transactionReferenceCode
@@ -164,13 +166,17 @@ export const UploadedBulkFileView: React.FC = () => {
               `"${i?.divisionCFACodes
                 ?.map((i) => i?.divisionCode)
                 ?.join(',')}"` ?? '',
-            manufacturingDate: i?.manufacturingDate ?? '',
-            expiryDate: i?.expiryDate ?? '',
+            manufacturingDate: i?.manufacturingDate
+              ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
+              : '',
+            expiryDate: i?.expiryDate
+              ? moment(i?.expiryDate).format('DD-MM-YYYY')
+              : '',
             expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
             expiryPeriod: i?.bestAfter ?? '',
-            buyerPrice: i?.listPrice ?? '',
-            sellerPrice: i?.PTR ?? '',
-            mrp: i?.MRP ?? '',
+            buyerPrice: i?.listPrice / 100 ?? '',
+            sellerPrice: i?.PTR / 100 ?? '',
+            mrp: i?.MRP / 100 ?? '',
             taxCategory: i?.taxCategoryCode ?? '',
             minOrderQuantity: i?.minOrderQty ?? '',
             maxOrderQuantity: i?.maxOrderQty ?? '',
@@ -521,8 +527,14 @@ export const UploadedBulkFileView: React.FC = () => {
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
-        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate,
-        expiryDate: item?.productVariants?.[0]?.expiryDate,
+        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate
+          ? moment(item?.productVariants?.[0]?.manufacturingDate).format(
+              'DD-MM-YYYY'
+            )
+          : '',
+        expiryDate: item?.productVariants?.[0]?.expiryDate
+          ? moment(item?.productVariants?.[0]?.expiryDate).format('DD-MM-YYYY')
+          : '',
         expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
         expiryPeriod: item?.productVariants?.[0]?.bestAfter,
         buyerPrice: item?.productVariants?.[0]?.price / 100,
@@ -547,7 +559,6 @@ export const UploadedBulkFileView: React.FC = () => {
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
         headDivisionCode: '-',
-        // divisionCode: '-',
         divisionCode: item?.code || divisionCode,
         headDivisionName: item?.headDivisionCode
           ? item?.headDivisionCode
@@ -557,7 +568,7 @@ export const UploadedBulkFileView: React.FC = () => {
         headDivisioncode: item?.code,
         firmName: item?.companyName,
         customerName: item?.name,
-        customerCode: item?.distributorCode | item?.customerCode,
+        customerCode: item?.distributorCode || item?.customerCode,
         gstNumber: item?.gstin,
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
@@ -580,7 +591,9 @@ export const UploadedBulkFileView: React.FC = () => {
         cfaCodes: cfaCodes,
         customerFirmName: item?.customerFirmName ? item?.customerFirmName : '',
         transactionType: item?.transactionType ? item?.transactionType : '',
-        docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+        transactionDate: item?.transactionDate ? item?.transactionDate : '',
+        docNumber: item?.docNumber ? item?.docNumber : '',
+        docReferenceNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
           ? item?.docNumberAmountClearedList?.[0]?.docNumber
           : '',
         transactionAmount: item?.transactionAmount
@@ -589,19 +602,23 @@ export const UploadedBulkFileView: React.FC = () => {
         narration: item?.narration ? item?.narration : '',
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
+          : item?.transactionRefCode
+          ? item?.transactionRefCode
           : '',
         invoiceReferenceNumber: item?.invoiceReferenceNumber
           ? item?.invoiceReferenceNumber
+          : item?.invoiceRefNum
+          ? item?.invoiceRefNum
           : '',
         clearingDocNumber: item?.clearingDocNumber
           ? item?.clearingDocNumber
+          : item?.clearingDocNum
+          ? item?.clearingDocNum
           : '',
         clearingDate: item?.clearingDate
           ? moment(item?.clearingDate).format('YYYY-MM-DD')
           : '',
-        chequeReferenceNumber: item?.chequeReferenceNumber
-          ? item?.chequeReferenceNumber
-          : '',
+        chequeReferenceNumber: item?.chequeRefNum ? item?.chequeRefNum : '',
         amountCleared: item?.docNumberAmountClearedList?.[0]?.amountCleared
           ? item?.docNumberAmountClearedList?.[0]?.amountCleared
           : '',
@@ -640,6 +657,23 @@ export const UploadedBulkFileView: React.FC = () => {
             ...newObj.entityObj?.data?.customerDetails,
           };
           delete newObj.entityObj?.data.customerDetails;
+          return newObj;
+        }
+        if (entity === 'LEDGER_DETAILS') {
+          newObj = {
+            ...newObj,
+            ...newObj.entityObj?.data?.ledgerDetails?.[0],
+            docNumberAmountClearedList: isString(
+              newObj.entityObj?.data?.ledgerDetails?.[0]
+                ?.docNumberAmountClearedList
+            )
+              ? JSON.parse(
+                  newObj.entityObj?.data?.ledgerDetails?.[0]
+                    ?.docNumberAmountClearedList
+                )
+              : newObj.entityObj?.data?.ledgerDetails?.[0]
+                  ?.docNumberAmountClearedList,
+          };
           return newObj;
         }
         return {

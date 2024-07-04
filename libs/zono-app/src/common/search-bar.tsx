@@ -7,6 +7,7 @@ import React, { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Tag } from './tag';
 
 interface SearchBarProps {
   placeholder: string;
@@ -19,6 +20,8 @@ interface SearchBarProps {
   onCancel?: () => void;
   hideCancel?: boolean;
   showSearchIcon?: boolean;
+  showTag?: boolean;
+  tagText?: string;
 }
 
 const ICON_SIZE = 18;
@@ -33,6 +36,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onCancel,
   hideCancel = false,
   showSearchIcon = false,
+  showTag = false,
+  tagText = '',
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -56,13 +61,19 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   }, 500);
 
   return (
-    <>
+    <View
+      style={[
+        globalStyles.flexRow,
+        globalStyles.flex1,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH16,
+      ]}
+    >
       <View
         style={[
           globalStyles.flex1,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.borderRd8,
-          !hideCancel && globalStyles.mH12,
           {
             backgroundColor: colors['lightTheme'].secondary,
             maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
@@ -71,6 +82,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.pH10]}>
+          {showTag && (
+            <Tag
+              text={tagText}
+              textColor={colors['lightTheme'].white}
+              backgroundColor={colors['lightTheme'].black}
+              variant="small"
+              containerStyle={[globalStyles.pV8]}
+            />
+          )}
           {showSearchIcon && (
             <Icon
               type="octicon"
@@ -91,6 +111,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               globalStyles.flex1,
               { color: colors['lightTheme'].black },
             ]}
+            autoFocus={true}
             onChangeText={onChangeTextHandler}
           />
           {crossIcon && value && (
@@ -112,18 +133,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </View>
       </View>
       {!hideCancel && (
-        <TouchableOpacity
-          style={[
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.pV12,
-            globalStyles.pR4,
-          ]}
-          onPress={onCancel}
-        >
+        <TouchableOpacity style={[globalStyles.pV12]} onPress={onCancel}>
           <Text
             style={[
               globalStyles.ttHovesRegular16,
-              globalStyles.pR4,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -131,6 +144,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           </Text>
         </TouchableOpacity>
       )}
-    </>
+    </View>
   );
 };

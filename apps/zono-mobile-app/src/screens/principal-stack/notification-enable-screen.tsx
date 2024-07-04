@@ -4,8 +4,8 @@ import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  AppName,
   GradientButton,
+  InviteUserType,
   PoweredBy,
   SVGS,
   Strings,
@@ -13,8 +13,9 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { RESULTS, requestNotifications } from 'react-native-permissions';
 import UltimateConfig from 'react-native-ultimate-config';
+import { AppName, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
@@ -22,21 +23,20 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
   const openSettings = () => {
     Linking.openSettings();
   };
-  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
-  /*
-   * Env:
-   *      1. Pharmconnect: navigate to principal selection screen,
-   *      2. Zono Digital: navigate to zono distributor home screen
-   */
   const navigate = () => {
-    if (isPharmConnect) {
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+    if (isSalesOrPricipal) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+        screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
       });
     } else {
+      //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
         screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
       });
@@ -55,7 +55,6 @@ export const NotificationEnableScreen: React.FC<
             openSettings();
           },
         },
-
         {
           text: Strings.OK,
           onPress: () => {
@@ -68,7 +67,7 @@ export const NotificationEnableScreen: React.FC<
   };
 
   const requestNotificationPermission = async () => {
-    requestNotifications(['alert', 'sound']).then(({ status, settings }) => {
+    requestNotifications(['alert', 'sound']).then(async ({ status }) => {
       switch (status) {
         case RESULTS.BLOCKED:
           showAlert();
@@ -169,9 +168,7 @@ export const NotificationEnableScreen: React.FC<
         </TouchableOpacity>
         <PoweredBy
           textStyle={[
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? globalStyles.poppinRegular12
-              : globalStyles.poppinRegular10,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         />

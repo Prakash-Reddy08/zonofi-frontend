@@ -6,16 +6,16 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   Modal,
   Button,
   colors,
   SHARED_SVGS,
-  OrderStatusEnum,
   CustomSvg,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
+  ErrorVariants,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
   TableKey,
   getSelectedFilterIds,
   ListInputItemOptions,
@@ -1099,8 +1099,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication/listen?customerId=' +
-            response?.data?.customerId,
+            'communication-v2/api/sse/listen?userId=' +
+            response?.data?.customerId +
+            '&sellerWorkspaceId=' +
+            workspaceId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1205,11 +1207,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
         ctrl.abort();
         // New instance of ctrl will discard the earlier connection completely
         ctrl = new AbortController();
-        fetchData();
+        // fetchData();
       }
     };
 
-    if (loggedInUserType === 'cfa' || loggedInUserType === 'principal') {
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      response?.isSuccess &&
+      response?.data?.customerId
+    ) {
       fetchData();
     }
 
@@ -1217,7 +1223,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       console.log('aborting connection');
       ctrl.abort();
     };
-  }, []);
+  }, [response]);
 
   return (
     <LinearGradient

@@ -3,6 +3,7 @@ import { ColumnConfig, DivisionColumnKey } from '../model';
 export const divisionConfig: Record<DivisionColumnKey, ColumnConfig> = {
   name: {
     name: 'Division Name',
+    field: 'avatarNameStatus',
     sortField: 'Division.name',
   },
   divisionCode: {

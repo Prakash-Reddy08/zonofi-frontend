@@ -6,3 +6,4 @@ export * from './scheme-details-section/scheme-details-section';
 export * from './scheme-drawer-header/scheme-drawer-header';
 export * from './scheme-list/scheme-list';
 export * from './schemes-search-card/schemes-search-card';
+export * from './scheme-add-drawer/scheme-add-drawer';

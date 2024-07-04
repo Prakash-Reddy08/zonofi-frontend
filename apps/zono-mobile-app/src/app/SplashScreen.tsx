@@ -2,9 +2,9 @@ import {
   authenticate,
   getIsAuthenticated,
   getUserData,
-  getWorkspace,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -28,6 +28,7 @@ import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
 import UltimateConfig from 'react-native-ultimate-config';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -35,22 +36,27 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-  const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-  const workspace = getWorkspace(store.getState());
-  const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  React.useEffect(() => {
-    getData();
-  }, []);
+  // const isSalesRoleEnabled =
+  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
-  const navigateToPrincipalSelectionScreen = () => {
-    navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-      screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+  useFocusEffect(
+    React.useCallback(() => {
+      getData();
+    }, [])
+  );
+
+  const navigateToSalesHomeScreen = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+      screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
     });
   };
 
   const navigateToZonoDistributorHomeScreen = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
       screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
     });
@@ -62,8 +68,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         switch (status) {
           case RESULTS.GRANTED:
             //@ts-ignore
-            isPharmConnect
-              ? navigateToPrincipalSelectionScreen()
+            isSalesOrPricipal
+              ? navigateToSalesHomeScreen()
               : navigateToZonoDistributorHomeScreen();
             break;
           default:
@@ -80,13 +86,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        if (isSalesRoleEnabled) {
-          navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
-            screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
-          });
-        } else {
-          checkNotificationPermission();
-        }
+        checkNotificationPermission();
       } else {
         if (showIntroScreens) {
           //@ts-ignore

@@ -12,6 +12,7 @@ import {
   getPaymentDate,
   getManualPaymentForm,
   getManualFormValid,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   FormKeys,
@@ -21,7 +22,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
-  ErrorVariants,
   getDefaultOnNull,
   getValueFromKey,
   PaymentMode,

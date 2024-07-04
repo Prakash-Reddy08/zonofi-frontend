@@ -7,21 +7,25 @@ import dayjs from 'dayjs';
 import {
   CriteriaEnum,
   dispatch,
-  getPrincipalWorkspaceDetails,
   updatePriceListFormData,
   addCfaCustomerId,
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
+  getPriceListFormData,
+  useLazyValidatePriceListQuery,
+  getEditPriceListDetails,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface FormDetails {
   name: string;
   code: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string | null;
+  endDate?: string | null;
 }
 interface Option {
   name: string;
@@ -30,7 +34,11 @@ interface Option {
 
 const MaxInputName = 40;
 
-export const PriceListForm = () => {
+interface PriceListFormProps {
+  isCodeExist?: (val: boolean) => void;
+}
+
+export const PriceListForm = (props: PriceListFormProps) => {
   const initialState: FormDetails = useMemo(() => {
     return { name: '', code: '', startDate: '', endDate: '' };
   }, []);
@@ -48,11 +56,48 @@ export const PriceListForm = () => {
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
 
+  //Code Validation
+  const [validateCode, setValidateCode] = useState({
+    err: false,
+    msg: '',
+  });
+
   // API for CFA
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
   const [customerRequest, customerRes] = useLazyGetCustomerListSearchQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
+
+  const formDetails = useAppSelector(getPriceListFormData);
+  const [validatePriceListReq, validatePriceListRes] =
+    useLazyValidatePriceListQuery();
+
+  const editPriceListData = useAppSelector(getEditPriceListDetails);
+  const { priceList } = editPriceListData;
+
+  useEffect(() => {
+    if ( !priceList[0]?.code && formDetails.code !== '') {
+      validatePriceListReq({
+        sellerWorkspaceId: selectedPrincipal,
+        priceListCode: parseInt(formDetails.code),
+      });
+    }
+  }, [formDetails.code, selectedPrincipal, validatePriceListReq]);
+
+  useEffect(() => {
+    if (validatePriceListRes.isError) {
+      const res = validatePriceListRes.error as any;
+      setValidateCode({
+        err: res.data.status === 'Failed',
+        msg: res.data.message,
+      });
+    } else if (validatePriceListRes.isSuccess) {
+      setValidateCode({
+        err: false,
+        msg: '',
+      });
+    }
+  }, [validatePriceListRes]);
 
   // onChange method for inputs
   const onInputChange = (
@@ -74,8 +119,29 @@ export const PriceListForm = () => {
 
   // Api call for the CFA and Customer
   useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal?.sellerId });
-    customerRequest({ workspaceId: selectedPrincipal?.sellerId });
+    cfaRequest({ workspaceId: selectedPrincipal });
+    customerRequest({ workspaceId: selectedPrincipal });
+
+    if (priceList) {
+      setDetails({
+        code: priceList[0]?.code,
+        name: priceList[0]?.name,
+      });
+      const getCfaArr = Array.isArray(priceList[0]?.cfas)
+        ? priceList[0]?.cfas.map((item) => ({
+            id: item.id,
+            name: item.cfaName,
+          }))
+        : [];
+      const getCustomerArr = Array.isArray(priceList[0]?.customers)
+        ? priceList[0]?.customers.map((item) => ({
+            id: item.id,
+            name: item.customerName,
+          }))
+        : [];
+      setCfaValue(getCfaArr);
+      setCustomerValue(getCustomerArr);
+    }
   }, []);
 
   // Api call for the customer based on the CFA id
@@ -83,7 +149,7 @@ export const PriceListForm = () => {
     const cfaIds = cfaValue.map((cfa) => cfa.id);
 
     customerRequest({
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId: selectedPrincipal,
       cfaIds: cfaIds,
     });
   }, [cfaValue]);
@@ -152,21 +218,31 @@ export const PriceListForm = () => {
         criteria: CriteriaEnum.CFA,
         type: 'manual',
         startDate:
-          details.endDate && !details.startDate ? moment().format('DD-MM-YYYY') : details.startDate,
-        endDate: details.endDate,
+          details.endDate && !details.startDate
+            ? moment().format('YYYY-MM-DD')
+            : details.startDate || '',
+        endDate: details.endDate || '',
+        codeErr: validateCode.err,
       })
     );
-  }, [details]);
+  }, [details, validateCode.err]);
 
-  const onDateChange = (name: string, val: string) => {
+  const onDateChange = (name: string, val: any) => {
+    const date = dayjs(val).format('YYYY-MM-DD');
     setDetails((prevState) => {
       return {
         ...prevState,
-        [name]: val,
+        [name]: date,
       };
     });
-
-    console.log('Details', details);
+    if (name === 'startDate' && !_.isEmpty(details.endDate)) {
+      setDetails((prevState) => {
+        return {
+          ...prevState,
+          ['endDate']: date,
+        };
+      });
+    }
   };
 
   return (
@@ -193,24 +269,33 @@ export const PriceListForm = () => {
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            onChange={(e) => {
-              onInputChange(e);
-            }}
+            onChange={() => {}}
             endAdornment={endAdornment()}
+            inputFieldProps={{
+              name: 'name',
+              maxLength: MaxInputName,
+              onChange: (e) => {
+                onInputChange(e);
+              },
+              disabled: priceList[0]?.name ? true : false,
+            }}
           />
           <InputText
             label={'Code'}
             value={details?.code}
             required={true}
             name={'code'}
+            error={validateCode.err}
+            inputFieldProps={{
+              disabled: priceList[0]?.code ? true : false,
+            }}
             onChange={(e) => onInputChange(e)}
-            helperText="This is auto generated code, you can modify it."
+            helperText={validateCode.err ? validateCode.msg : 'Provide Unique Code'}
             textFeildStyleProps={{ width: '350px' }}
             helperTextProps={{
               style: {
                 ...theme.fontConfig.regular,
                 fontSize: '12px',
-                color: '#626F86',
                 lineHeight: '12px',
                 margin: '0px',
                 marginTop: '4px',
@@ -302,10 +387,11 @@ export const PriceListForm = () => {
           <DatePickers
             label={'End Date'}
             disablePast={true}
-            value={dayjs(details.endDate).format('DD-MM-YYYY')}
+            placeholder="Select date"
+            value={formDetails.endDate}
             disabled={dateSelcted !== 'activateToday'}
             onChange={(val) => {
-              onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+              onDateChange('endDate', val);
             }}
           />
         </div>
@@ -337,22 +423,21 @@ export const PriceListForm = () => {
           <div style={{ display: 'flex', gap: '16px' }}>
             <DatePickers
               label={'Start Date'}
-              value={dayjs(details.startDate).format('DD-MM-YYYY')}
+              value={formDetails.startDate}
               disablePast={true}
               placeholder="Select date"
               disabled={dateSelcted !== 'activateEndStart'}
-              onChange={(val) =>
-                onDateChange('startDate', dayjs(val).format('DD-MM-YYYY'))
-              }
+              onChange={(val) => onDateChange('startDate', val)}
             />
             <DatePickers
               label={'End Date'}
-              value={dayjs(details.endDate).format('DD-MM-YYYY')}
+              value={formDetails.endDate}
               disablePast={true}
+              minDate={details.startDate ? dayjs(details.startDate) : null}
               disabled={dateSelcted !== 'activateEndStart'}
               placeholder="Select date"
               onChange={(val) => {
-                onDateChange('endDate', dayjs(val).format('DD-MM-YYYY'));
+                onDateChange('endDate', val);
               }}
             />
           </div>

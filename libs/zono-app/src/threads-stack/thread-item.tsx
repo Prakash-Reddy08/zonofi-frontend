@@ -14,6 +14,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  hash,
   titleTruncate,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
@@ -60,6 +61,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     sellerWorkspaceId,
     workspaceId,
   ]);
+
+  const hashValue = hash(
+    data.action || '',
+    colors['lightTheme'].threadTags.background.length
+  );
 
   return (
     <Pressable
@@ -118,7 +124,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           <View
             style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
           >
-            {data?.hasLatestOrder && (
+            {data?.action?.length > 0 && (
               <View
                 style={[
                   globalStyles.flexRow,
@@ -126,62 +132,18 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
                   globalStyles.pH4,
                   globalStyles.borderRd4,
                   {
-                    backgroundColor: colors['lightTheme'].purpleOpacity50,
+                    backgroundColor:
+                      colors['lightTheme'].threadTags.background[hashValue],
                   },
                 ]}
               >
-                <AnimatedPulse color={colors['lightTheme'].lightPurple} />
                 <Text
                   style={[
                     globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].lightPurple },
+                    { color: colors['lightTheme'].threadTags.text[hashValue] },
                   ]}
                 >
-                  {Strings.ORDER}
-                </Text>
-              </View>
-            )}
-            {data?.hasLatestPayment && (
-              <View
-                style={[
-                  globalStyles.flexRow,
-                  globalStyles.gap2,
-                  globalStyles.pH4,
-                  globalStyles.borderRd4,
-                  { backgroundColor: colors['lightTheme'].champagne },
-                ]}
-              >
-                <AnimatedPulse color={colors['lightTheme'].amber} />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].amber },
-                  ]}
-                >
-                  {Strings.PAYMENTS.slice(0, -1)}
-                </Text>
-              </View>
-            )}
-            {data?.hasPriceListEnquiry && (
-              <View
-                style={[
-                  globalStyles.flexRow,
-                  globalStyles.gap2,
-                  globalStyles.pH4,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor: colors['lightTheme'].alabaster,
-                  },
-                ]}
-              >
-                <AnimatedPulse color={colors['lightTheme'].mosh} />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium10,
-                    { color: colors['lightTheme'].mosh },
-                  ]}
-                >
-                  {Strings.PRICE_ENQUIRY}
+                  {data.action}
                 </Text>
               </View>
             )}

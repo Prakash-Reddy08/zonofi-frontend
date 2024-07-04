@@ -44,6 +44,7 @@ export interface FiltersState {
     ledger: string[];
     invoice: string[];
     threads: string[];
+    customers: string[];
   };
 }
 
@@ -61,6 +62,7 @@ const initialState: FiltersState = {
     ledger: [],
     invoice: [],
     threads: [],
+    customers: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },

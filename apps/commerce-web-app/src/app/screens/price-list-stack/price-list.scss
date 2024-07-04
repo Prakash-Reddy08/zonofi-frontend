@@ -27,3 +27,38 @@
   border-radius: 6px;
   margin: 10px;
 }
+
+.edit-header {
+  background-color: white;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.edit-column-header {
+  background-color: white;
+  padding: 10px 16px;
+  overflow: auto;
+  border-radius: 4px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-right {
+  display: flex;
+  top: 4px;
+  position: relative;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.highlight-con {
+  background-color: #FFF3DC;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+}
