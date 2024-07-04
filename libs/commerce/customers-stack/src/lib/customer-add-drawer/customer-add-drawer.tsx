@@ -26,6 +26,8 @@ import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
 import _ from 'lodash';
+import { CustomerDrawerCfaAccordionSection } from './customer-drawer-cfa-accordion-section';
+import './customer-add-drawer.scss';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface CustomerAddDrawerProps {
@@ -351,7 +353,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingState: getStatesAPIResponse?.isLoading,
     },
     customSectionComponent: {
-      cfaDivisionLink: linkCustomComponent(),
+      cfaDivisionLink: <CustomerDrawerCfaAccordionSection />,
     },
     customBlockComponent: {
       addressCheckBox: (

@@ -1,0 +1,17 @@
+.customer-drawer-cfa-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customer-drawer-cfa-section-search {
+  border: 1px solid #626f86;
+  padding: 10px;
+  gap: 5px;
+  border-radius: 5px;
+  display: flex;
+
+  input {
+    border: none;
+  }
+}
