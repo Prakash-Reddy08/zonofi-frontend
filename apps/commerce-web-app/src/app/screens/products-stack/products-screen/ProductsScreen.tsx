@@ -649,7 +649,7 @@ export const ProductsScreen: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
-                {/* <Hoverable>
+                <Hoverable>
                   {({ hovered }) => (
                     <Pressable
                       onPress={downloadProductList}
@@ -681,7 +681,7 @@ export const ProductsScreen: React.FC = () => {
                       </View>
                     </Pressable>
                   )}
-                </Hoverable> */}
+                </Hoverable>
               </View>
             }
           />
@@ -975,7 +975,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'other', 'break', 'pagination'];
+      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
 
   const isUserPermittedToCreateProducts = useGetIsUserPermitted([
     'product_write',
@@ -1255,12 +1255,12 @@ export const ProductsScreen: React.FC = () => {
               }
             />
             <AppliedSmartFilterView
-              // extraJSXElements={{
-              //   left:
-              //     productsResponse?.data?.products?.length === 0
-              //       ? null
-              //       : [filterDownloadProduct()],
-              // }}
+              extraJSXElements={{
+                left:
+                  productsResponse?.data?.products?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
             />
           </View>
         )}

@@ -831,7 +831,7 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
 
-                {/* <Hoverable>
+                <Hoverable>
                   {({ hovered }) => (
                     <Pressable
                       onPress={() => {
@@ -881,7 +881,7 @@ const Customers: React.FC = () => {
                       </View>
                     </Pressable>
                   )}
-                </Hoverable> */}
+                </Hoverable>
               </View>
             }
           />
@@ -934,6 +934,7 @@ const Customers: React.FC = () => {
   let customHeaderRightOptions: HeaderFeatures[] = [
     'search',
     'filter',
+    'download',
     'other',
     'break',
     'pagination',
@@ -1266,12 +1267,12 @@ const Customers: React.FC = () => {
             }
           />
           <AppliedSmartFilterView
-            // extraJSXElements={{
-            //   left:
-            //     customerSearchListRes?.data?.customers?.length === 0
-            //       ? null
-            //       : [filterDownloadProduct()],
-            // }}
+            extraJSXElements={{
+              left:
+                customerSearchListRes?.data?.customers?.length === 0
+                  ? null
+                  : [filterDownloadProduct()],
+            }}
           />
         </View>
         {response?.isFetching ? (
