@@ -205,9 +205,8 @@ export const AddCustomerThreadModal = React.forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         index={0}
-        hasBlur={false}
+        hasBlur={true}
         enablePanDownToClose={false}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
         onBackAction={() => true}
       >
         <KeyboardAwareScrollView
