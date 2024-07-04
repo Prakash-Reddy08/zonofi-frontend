@@ -6,6 +6,7 @@ import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
+  ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
   extractIdsFromUrl,
@@ -212,6 +213,7 @@ export const RootNavigator = () => {
             </RootStack.Group>
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
+          <ConnectivityComponent />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

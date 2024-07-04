@@ -825,5 +825,7 @@
   "CSTNUMBER": "cstnumber",
   "DLNUMBER": "dlNumber",
   "DLEXPIRY": "dlExpiry",
-  "CFAS": "CFAS"
+  "CFAS": "CFAS",
+  "LOW_INTERNET": "Low internet.",
+  "CHECK_INTERNET_CONNECTION": "Check your internet connection."
 }
