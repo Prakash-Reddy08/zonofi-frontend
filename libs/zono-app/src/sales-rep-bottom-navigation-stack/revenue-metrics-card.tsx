@@ -182,31 +182,38 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         scrollEnabled={true}
-        contentContainerStyle={{ paddingRight: 16 }}
       >
-        {revenueMetrics.map((item, index) => (
-          <IconInfoBox
-            key={index}
-            Icon={item.icon}
-            containerStyles={[
-              globalStyles.flex1,
-              globalStyles.mL16,
-              { minWidth: undefined },
-            ]}
-            headerStyle={[globalStyles.flex1, globalStyles.gap16]}
-            headerTextStyle={{
-              maxWidth: undefined,
-              color: colors['lightTheme'].primaryTextBlack,
-            }}
-            headerText={item.headerText}
-            subHeaderText={item.subHeaderText}
-            subText={item.subText}
-            subTextColor={colors['lightTheme'].primaryTextBlack}
-            isShowSubSubView={true}
-            subSubView={item.percentView}
-            isLoading={false}
-          />
-        ))}
+        <View
+          style={[
+            globalStyles.pB10,
+            globalStyles.mR20,
+            globalStyles.flexRow,
+          ]}
+        >
+          {revenueMetrics.map((item, index) => (
+            <IconInfoBox
+              key={index}
+              Icon={item.icon}
+              containerStyles={[
+                globalStyles.flex1,
+                globalStyles.mL16,
+                { minWidth: undefined },
+              ]}
+              headerStyle={[globalStyles.flex1, globalStyles.gap16]}
+              headerTextStyle={{
+                maxWidth: undefined,
+                color: colors['lightTheme'].primaryTextBlack,
+              }}
+              headerText={item.headerText}
+              subHeaderText={item.subHeaderText}
+              subText={item.subText}
+              subTextColor={colors['lightTheme'].primaryTextBlack}
+              isShowSubSubView={true}
+              subSubView={item.percentView}
+              isLoading={false}
+            />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );

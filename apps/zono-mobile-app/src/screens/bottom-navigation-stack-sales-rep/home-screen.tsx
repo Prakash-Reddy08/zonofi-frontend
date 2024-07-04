@@ -125,17 +125,14 @@ export const SalesRepHomeScreen: React.FC<
 
   const cards = [
     {
-      key: '1',
       element: <RevenueMetricsCard isRefetch={refreshing} />,
       isVisible: ['principal'],
     },
     {
-      key: '2',
       element: <ZoAiInsightsCard isRefetch={refreshing} />,
       isVisible: ['principal'],
     },
     {
-      key: '3',
       element: (
         <QuickLinksGroup
           navigation={navigation}
@@ -146,35 +143,30 @@ export const SalesRepHomeScreen: React.FC<
       isVisible: ['principal'],
     },
     {
-      key: '4',
       isVisible: ['principal'],
       element: (
         <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
       ),
     },
     {
-      key: '5',
       element: (
         <SalesMetricsCard dateRange={dateRange} isRefetch={refreshing} />
       ),
       isVisible: ['sales'],
     },
     {
-      key: '6',
       element: (
         <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
       ),
       isVisible: ['principal', 'sales'],
     },
     {
-      key: '7',
       isVisible: ['sales'],
       element: (
         <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
       ),
     },
     {
-      key: '8',
       element: (
         <CustomersByOrderValueCard
           key="top"
@@ -186,7 +178,6 @@ export const SalesRepHomeScreen: React.FC<
       isVisible: ['sales', 'principal'],
     },
     {
-      key: '9',
       element: (
         <CustomersByOrderValueCard
           key="bottom"

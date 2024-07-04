@@ -91,7 +91,9 @@ export const useGetProductsList = ({
 
   const getSearchedProductsData = (searchKey: string) => {
     fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      workspaceId: isSalesOrPricipal
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
