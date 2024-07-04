@@ -242,14 +242,19 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
               ? item?.chequeReferenceNumber
               : '',
             docNumber: item?.docNumber ? item?.docNumber : '',
-            docNumberAmountClearedList: [
-              {
-                docNumber: item?.docReferenceNumber
-                  ? item?.docReferenceNumber
-                  : '',
-                amountCleared: item?.amountCleared ? item?.amountCleared : '',
-              },
-            ],
+            docNumberAmountClearedList:
+              item?.docReferenceNumber || item?.amountCleared
+                ? [
+                    {
+                      docNumber: item?.docReferenceNumber
+                        ? item?.docReferenceNumber
+                        : '',
+                      amountCleared: item?.amountCleared
+                        ? item?.amountCleared
+                        : '',
+                    },
+                  ]
+                : [],
             dueDate: item?.dueDate ?? '',
             erpOrderNumber: item?.erpOrderNumber ? item?.erpOrderNumber : '',
             division: '',

@@ -65,12 +65,8 @@ import { getConfigValue } from '@zonofi/common';
 import './side-bar.scss';
 import { FeedDrawer } from 'libs/seller/components/src/lib/Feeds/FeedDrawer';
 import moment from 'moment';
-import {
-  Popover,
-  Tooltip,
-  popoverClasses,
-  tooltipClasses,
-} from '@mui/material';
+import { Popover, Tooltip } from '@mui/material';
+import { tooltipClasses } from '@mui/material/Tooltip';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;

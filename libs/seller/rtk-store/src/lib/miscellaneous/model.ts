@@ -42,6 +42,7 @@ export interface Miscellaneous {
   runTour?: boolean;
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
+  topHeaderHeight: number;
   tabsCurrentIndex: {
     [screen: string]: number;
   };

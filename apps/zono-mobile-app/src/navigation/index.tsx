@@ -6,6 +6,7 @@ import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
+  ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
   extractIdsFromUrl,
@@ -128,7 +129,7 @@ export const SalesAppNavigator = () => {
         component={AccountStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
+        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
       <RootStack.Screen
@@ -212,6 +213,7 @@ export const RootNavigator = () => {
             </RootStack.Group>
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
+          <ConnectivityComponent />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

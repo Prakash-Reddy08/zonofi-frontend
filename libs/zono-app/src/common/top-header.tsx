@@ -3,11 +3,13 @@ import {
   getFiltersActive,
   getSelectedPrincipalAccount,
   updateFiltersActive,
+  updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
+  LayoutChangeEvent,
   StatusBar,
   StyleProp,
   Text,
@@ -86,6 +88,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
   const insets = useSafeAreaInsets();
+  const onLayoutChange = (e: LayoutChangeEvent) => {
+    dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
+  };
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -121,6 +126,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         },
         containerStyles,
       ]}
+      onLayout={onLayoutChange}
     >
       <StatusBar
         translucent
