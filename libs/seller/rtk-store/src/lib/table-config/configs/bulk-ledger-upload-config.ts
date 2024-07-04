@@ -2,6 +2,9 @@ import { BulkLedgerCoulmnkey, ColumnConfig } from '../model';
 
 export const bulkLedgerUploadConfig: Record<BulkLedgerCoulmnkey, ColumnConfig> =
   {
+    docNumber: {
+      name: 'Doc Number',
+    },
     customerCode: {
       name: 'Customer Code',
     },
@@ -14,11 +17,11 @@ export const bulkLedgerUploadConfig: Record<BulkLedgerCoulmnkey, ColumnConfig> =
     transactionDate: {
       name: 'Transaction Date',
     },
-    docNumber: {
-      name: 'Doc Number',
-    },
     transactionAmount: {
       name: 'Transaction Amount',
+    },
+    docReferenceNumber: {
+      name: 'Doc Reference Number',
     },
     narration: {
       name: 'Narration',
