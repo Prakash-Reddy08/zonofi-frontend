@@ -1,19 +1,21 @@
 /* eslint-disable-next-line */
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
-  AllInclusiveTable,
+  ReturnOrder,
+  ColumnConfig,
+  ColumnKey,
   OrderStatusEnum,
-  OrderStatusTags,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
-import { ReturnOrder, ColumnConfig, ColumnKey } from '@zonofi/seller-rtk-store';
+} from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { Text, View } from 'react-native';
-import { OrderTypeTag, HeaddivisionsTags } from '@zonofi/commerce-common';
+import {
+  OrderTypeTag,
+  HeaddivisionsTags,
+  OrderStatusTags,
+} from '@zonofi/commerce-common';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
 import { getFormattedAmount } from '@zonofi/common';
 

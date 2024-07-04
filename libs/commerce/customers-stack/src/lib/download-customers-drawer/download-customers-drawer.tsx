@@ -1,0 +1,77 @@
+import { Drawer } from '@mui/material';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import { HistoryTab } from './tabs/history-tab';
+
+interface DownloadCustomersDrawerProps {
+  isOpen: boolean;
+  onClose: () => any;
+}
+
+export const DownloadCustomersDrawer: React.FC<
+  DownloadCustomersDrawerProps
+> = ({ isOpen, onClose }) => {
+  const { theme } = useContext(ThemeContext);
+
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
+
+  return (
+    <Drawer
+      open={isOpen}
+      onClose={onClose}
+      anchor="right"
+      PaperProps={{
+        sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+      style={{
+        backdropFilter: 'blur(8px)',
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: theme.drawer.header,
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          padding: 20,
+        }}
+      >
+        <span
+          style={{
+            color: theme.text.primary,
+            fontSize: 20,
+            ...theme.fontConfig.semiBold,
+          }}
+        >
+          Download History
+        </span>
+        {isHovered ? (
+          <img
+            src={SHARED_SVGS.HoverActive}
+            onMouseLeave={handlePressOut}
+            onClick={onClose}
+            style={{ cursor: 'pointer' }}
+            alt=""
+          />
+        ) : (
+          <img
+            src={SHARED_SVGS.Default}
+            onMouseEnter={handlePressIn}
+            onClick={onClose}
+            style={{ cursor: 'pointer' }}
+            alt=""
+          />
+        )}
+      </div>
+      <HistoryTab />
+    </Drawer>
+  );
+};

@@ -14,9 +14,10 @@ import {
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
-  SchemeTypes,
+  SuccessModal,
   TableSkeleton,
   ThemeContext,
+  WarningModal,
 } from '@zonofi/shared';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -28,6 +29,7 @@ import {
   getSearchKey,
   getSearchActive,
   useUpdateActiveOrderItemMutation,
+  SchemeTypes,
   POLineData,
   getActiveManualPOOrderLines,
   getNavigateFunctions,
@@ -81,6 +83,7 @@ export const SchemesScreen: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -703,9 +706,31 @@ export const SchemesScreen: React.FC = () => {
       <SchemeAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        refreshList={() => setSchemeFilters()}
-        schemeDetailsResponse={schemeDetailsAPIResponse?.data}
+        refreshList={() => {
+          setSchemeFilters();
+          setShowSuccessModal(true);
+        }}
+        schemeDetailsResponseData={schemeDetailsAPIResponse?.data}
         schemeDetailsResponseIsLoading={schemeDetailsAPIResponse?.isFetching}
+        schemeDetailsResponseIsError={schemeDetailsAPIResponse?.isError}
+      />
+      <SuccessModal
+        open={showSuccessModal}
+        onClose={() => setShowSuccessModal(false)}
+        heading={
+          schemeDetailsAPIResponse?.data?.id
+            ? 'Scheme Updated!'
+            : 'Scheme Created!'
+        }
+        content={
+          schemeDetailsAPIResponse?.data?.id
+            ? 'The scheme has been successfully updated'
+            : 'The scheme has been successfully created'
+        }
+        primaryButton={{
+          text: 'Done',
+          onPress: () => setShowSuccessModal(false),
+        }}
       />
     </>
   );

@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
-import { currencyFormat } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
@@ -35,9 +35,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const getFormattedString = (value: number) => {
-    return currencyFormat
-      ?.format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
-      .toString();
+    return isNaN(Math.abs(value)) ? '0 ' : Math.abs(value).toString();
   };
 
   useEffect(() => {
@@ -79,7 +77,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <IconInfoBox
         Icon={<SVGS.SpeedoMeter />}
         headerText={Strings.CREDIT_LIMIT}
-        subText={getFormattedString(data?.creditLimit)}
+        subText={getCalculatedAmount(getFormattedString(data?.creditLimit))}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
       />
@@ -90,7 +88,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
             ? Strings.OUTSTANDING_AMOUNT
             : Strings.TO_RECEIVE
         }
-        subText={getFormattedString(data?.outStandingBalance)}
+        subText={getCalculatedAmount(
+          getFormattedString(data?.outStandingBalance)
+        )}
         subTextColor={
           data?.outStandingBalance <= 0
             ? colors['lightTheme'].cherryRed
@@ -101,21 +101,21 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
         headerText={Strings.CREDIT_AMT}
-        subText={getFormattedString(data?.creditAmount)}
+        subText={getCalculatedAmount(getFormattedString(data?.creditAmount))}
         subTextColor={colors['lightTheme'].darkYellow}
         isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.DEBIT_AMT}
-        subText={getFormattedString(data?.debitAmount)}
+        subText={getCalculatedAmount(getFormattedString(data?.debitAmount))}
         subTextColor={colors['lightTheme'].cashyGreen}
         isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.OpeningBalance />}
         headerText={Strings.OPEN_BALN}
-        subText={getFormattedString(data?.openingBalance)}
+        subText={getCalculatedAmount(getFormattedString(data?.openingBalance))}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
       />

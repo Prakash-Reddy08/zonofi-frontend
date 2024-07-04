@@ -36,9 +36,12 @@ export enum NotificationType {
   ZOAI = 'ZoAi Updates',
 }
 
-enum AppId {
+export enum AppId {
   order = 'ORDAPP01',
   claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
   zoai = 'zo-ai',
 }
 export interface Notification_ {

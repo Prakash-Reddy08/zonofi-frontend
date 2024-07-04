@@ -1,4 +1,4 @@
-import { Location, Product } from '@zonofi/seller-rtk-store';
+import { CustomerData, Location, Product } from '@zonofi/seller-rtk-store';
 import { Dayjs } from 'dayjs';
 
 export type ActiveView = 'details' | 'products' | 'slabs' | 'configs';
@@ -20,6 +20,6 @@ export interface SchemeDetails {
   startDate: string;
   endDate: string;
   slabs: Slab[];
-  customerCodes: string[];
+  customers: CustomerData[];
   stateCodes: string[];
 }

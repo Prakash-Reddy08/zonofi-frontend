@@ -63,6 +63,7 @@ export interface User {
     supportUserRefereshToken: string;
     workspaceId: string;
   };
+  cfaIDs?: string[];
 }
 
 interface InviteDetails {

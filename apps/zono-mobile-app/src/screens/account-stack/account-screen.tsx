@@ -484,11 +484,6 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           reducedTransparencyFallbackColor="black"
         />
         <Header
-          backgroundColor={
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? colors['lightTheme'].white
-              : colors['lightTheme'].transparent
-          }
           textColor={colors['lightTheme'].charcoal}
           title={Strings.MY_ACC}
           onPress={() => {

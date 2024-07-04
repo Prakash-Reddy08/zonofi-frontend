@@ -1,19 +1,3 @@
-export enum SellerButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient',
-}
-
-export enum StatusVariants {
-  ERROR = 'error',
-  SUCCESS = 'success',
-  WARNING = 'warning',
-  WAITING = 'waiting',
-  SUCCESSFUL = 'successful',
-  CANCELLED = 'Cancelled',
-  FAILED = 'Failed',
-  NEUTRAL = 'neutral',
-}
-
 export enum MessageStorageStatus {
   DELETE_VER1 = 'DEL1',
   DELETE_VER2 = 'DEL2',
@@ -23,29 +7,6 @@ export enum DueCustomerSegments {
   BETWEEN15AND21 = '15-21',
   BETWEEN8AND15 = '8-14',
   BETWEEN1AND7 = '1-7',
-}
-
-export enum PaymentRequestStatusEnum {
-  PENDING = 'P',
-  FAILED = 'F',
-  SUCCESS = 'S',
-  CANCELLED = 'C',
-}
-
-export enum PaymentMode {
-  credit_card = 'credit_card',
-  net_banking = 'net_banking',
-  upi = 'upi',
-  wallet = 'wallet',
-  none = 'none',
-  cash = 'cash',
-  cheque = 'chq',
-  CHEQUE = 'Cheque',
-}
-export enum ErrorVariants {
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
 }
 
 export enum ClaimStatus {
@@ -107,11 +68,6 @@ export enum CollectionListVariants {
 export enum FormKeys {
   CashForm = 'CashForm',
   ChequeForm = 'ChequeForm',
-}
-
-export enum AvatarSizeVariants {
-  SMALL = 'small',
-  LARGE = 'large',
 }
 
 export enum PaymentModeVariants {

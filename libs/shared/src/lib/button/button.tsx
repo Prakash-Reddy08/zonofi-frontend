@@ -1,5 +1,5 @@
 import { fontConfig } from '../fonts/fonts';
-import { FCButtonVariants } from '../types/enum';
+import { ButtonVariants } from '../types/enum';
 import React from 'react';
 import {
   View,
@@ -45,7 +45,7 @@ export const Button: React.FC<ButtonProps> = ({
   isLeftIcon,
 }) => {
   switch (variant) {
-    case FCButtonVariants.GRADIENT:
+    case ButtonVariants.GRADIENT:
       return (
         <TouchableOpacity
           onPress={onPress}
@@ -72,7 +72,7 @@ export const Button: React.FC<ButtonProps> = ({
           </LinearGradient>
         </TouchableOpacity>
       );
-    case FCButtonVariants.PLAIN:
+    case ButtonVariants.PLAIN:
       return (
         <TouchableOpacity
           onPress={onPress}

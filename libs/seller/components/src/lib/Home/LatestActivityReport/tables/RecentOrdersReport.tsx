@@ -1,10 +1,4 @@
-import {
-  AllInclusiveTable,
-  ChartSkeleton,
-  OrderStatus,
-  ThemeContext,
-  getOrderStatusText,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 import React, { useContext, useEffect } from 'react';
@@ -15,18 +9,39 @@ import {
   ColumnConfig,
   OrderStatusEnum,
   RecentOrdersReportResponse,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentOrdersReport: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fetchRecentOrders, fetchRecentOrdersResponse] =
     useLazyRecentOrdersReportQuery();
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
 
   const columnConfig: Record<any, ColumnConfig> = {
     orderId: {
@@ -38,9 +53,11 @@ export const RecentOrdersReport: React.FC = () => {
     },
     qty: {
       name: 'QTY',
+      alignment: 'flex-end',
     },
     value: {
       name: 'Value',
+      alignment: 'flex-end',
     },
     customer: {
       name: 'Customer',
@@ -68,20 +85,10 @@ export const RecentOrdersReport: React.FC = () => {
         ),
         orderDate: item?.orderdate,
         qty: item?.numproducts,
-        value: item?.totalvalue,
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: item?.customername,
         status: (
-          <span
-            style={{
-              background: isSubmitted,
-              padding: '8px',
-              borderRadius: '4px',
-              color: '#fff',
-            }}
-          >
-            {/* {item?.status} */}
-            {getOrderStatusText(item?.status, theme)}
-          </span>
+          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
       };
     });
@@ -89,9 +96,16 @@ export const RecentOrdersReport: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    fetchRecentOrders({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRecentOrders({
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRecentOrders({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (

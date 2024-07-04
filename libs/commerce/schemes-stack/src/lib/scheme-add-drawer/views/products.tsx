@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   ColumnConfig,
@@ -9,9 +9,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Autocomplete, TextField } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import { AllInclusiveTable, CustomSvg, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  Tag,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
 
 interface SchemeAddDrawerProductsProps {
   schemeDetails: SchemeDetails;
@@ -129,6 +136,7 @@ export const SchemeAddDrawerProducts: React.FC<
             Find and select the Product
           </span>
           <Autocomplete
+            autoHighlight
             id={'product'}
             disablePortal
             options={
@@ -144,11 +152,12 @@ export const SchemeAddDrawerProducts: React.FC<
             onChange={(e, newVal, reason, details) => {
               onChange(newVal, 'product');
             }}
+            disabled={schemeDetails?.id ? true : false}
             style={{
               flex: 1,
               marginLeft: 5,
               marginRight: 5,
-              minWidth: 350,
+              maxWidth: '50%',
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             getOptionLabel={(option: Product) =>
@@ -180,41 +189,59 @@ export const SchemeAddDrawerProducts: React.FC<
             loading={fetchProductsListResponse?.isLoading}
             renderOption={(props, option: Product) => {
               return (
-                <li
-                  {...props}
-                  key={props?.id}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'flex-start',
-                    padding: 5,
-                    paddingLeft: 15,
-                    paddingRight: 15,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span
-                      className="comms-font-size-regular"
-                      style={{ ...theme.fontConfig.semiBold }}
-                    >
-                      {option?.productVariants?.[0]?.name}
-                    </span>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        ...theme.fontConfig.regular,
-                      }}
-                      className="comms-font-size-small"
-                    >
-                      <span>{`SKU: ${option?.productVariants?.[0]?.sku}`}</span>
-                      <div className="scheme-drawer-dot" />
-                      <span>{`PTS: ${getFormattedAmount(
-                        Number(option?.productVariants?.[0]?.price)
-                      )}`}</span>
+                <li {...props} key={props?.id}>
+                  <div className="scheme-drawer-product-card">
+                    <div>
+                      <div className="scheme-drawer-product-card-heading">
+                        <span className="scheme-drawer-product-card-sku">
+                          SKU: {option?.productVariants?.[0]?.sku}
+                        </span>
+                        <span className="scheme-drawer-product-card-status">
+                          <Tag
+                            style={{
+                              backgroundColor: option?.productVariants?.[0]
+                                ?.enabled
+                                ? theme.status.background.success
+                                : theme.status.background.danger,
+                              text: option?.productVariants?.[0]?.enabled
+                                ? theme.status.success
+                                : theme.status.danger,
+                              borderColor: colors.transparent.color,
+                              borderRadius: 4,
+                            }}
+                            fontSize={10}
+                            label={
+                              option?.productVariants?.[0]?.enabled
+                                ? 'ACTIVE'
+                                : 'INACTIVE'
+                            }
+                            borderless={true}
+                            letterSpacing={true}
+                          />
+                        </span>
+                      </div>
+                      <span className="scheme-drawer-product-card-name">
+                        {option?.productVariants?.[0]?.name}
+                      </span>
                     </div>
+                    <span
+                      className="scheme-drawer-product-card-select"
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: colors.steelBlue.color,
+                      }}
+                    >
+                      Select
+                      <Icon
+                        type="font-awesome5"
+                        name="arrow-circle-right"
+                        size={12}
+                        style={{
+                          marginLeft: 6,
+                        }}
+                        color={colors.steelBlue.color}
+                      />
+                    </span>
                   </div>
                 </li>
               );
@@ -222,7 +249,7 @@ export const SchemeAddDrawerProducts: React.FC<
           />
         </div>
         {schemeDetails?.product && (
-          <div style={{ zIndex: -1 }}>
+          <div className="scheme-drawer-block" style={{ zIndex: -1 }}>
             <AllInclusiveTable
               columns={columns}
               data={getData(schemeDetails?.product)}

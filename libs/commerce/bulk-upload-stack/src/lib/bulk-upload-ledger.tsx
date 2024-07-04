@@ -7,13 +7,13 @@ import {
   getWorkspace,
   getSearchKey,
   showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -41,6 +41,7 @@ interface LedgerUpload {
   invoiceReferenceNumber: string;
   clearingDocNumber: string;
   clearingDate: string;
+  docNumberAmountClearedList?: any[];
   chequeReferenceNumber: string;
   amountCleared: string;
   dueDate: string;
@@ -237,6 +238,7 @@ export const BulkUploadLedger = ({ convertedData, fileName, screen }: any) => {
             chequeReferenceNumber: item?.chequeReferenceNumber
               ? item?.chequeReferenceNumber
               : '',
+            docNumber: item?.docNumber ? item?.docNumber : '',
             docNumberAmountClearedList: [
               {
                 docNumber: item?.docNumber ? item?.docNumber : '',

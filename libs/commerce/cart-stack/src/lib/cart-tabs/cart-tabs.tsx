@@ -1,12 +1,10 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getSelectedCartTab, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
-  CustomSvg,
-  Environment,
+  getSelectedCartTab,
+  useAppSelector,
   OrderImportSourceEnum,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { CustomSvg, Environment, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { FunctionComponent, SVGProps, useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';

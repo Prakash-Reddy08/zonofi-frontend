@@ -1,6 +1,5 @@
-import Tag from '../tag/tag';
-import { OrderStatusEnum, Theme } from '../types';
-import { ThemeContext } from '../contexts/ThemeContext';
+import { OrderStatusEnum } from '@zonofi/seller-rtk-store';
+import { Tag, Theme, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, ViewStyle } from 'react-native';
 
@@ -35,7 +34,7 @@ export const getOrderStatusText = (
       return 'ORDER CREATED';
     case OrderStatusEnum.REJECTED_BY_CFA:
       return 'REJECTED BY CFA';
-    case OrderStatusEnum.PRODUCT_NOT_Found:
+    case OrderStatusEnum.PRODUCT_NOT_FOUND:
       return 'Product Not Found';
     case OrderStatusEnum.TEMPLATE_NOT_FOUND:
     case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
@@ -54,7 +53,7 @@ export const getOrderStatusText = (
     case OrderStatusEnum.ADDING_ITEMS:
       return 'DRAFT';
     case OrderStatusEnum.DRAFT:
-      return 'DRAFT'  
+      return 'DRAFT';
     default:
       return orderStatus?.toUpperCase();
   }
@@ -64,7 +63,7 @@ export const getOrderStatusTagStyle = (
   orderStatus: OrderStatusEnum,
   theme: Theme
 ) => {
-  switch (orderStatus) {
+  switch (orderStatus as string) {
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
     case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:
@@ -82,7 +81,7 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.TICKET_CREATED:
       return theme.orderStatusTags.waiting;
     case OrderStatusEnum.REJECTED_BY_CFA:
-    case OrderStatusEnum.PRODUCT_NOT_Found:
+    case OrderStatusEnum.PRODUCT_NOT_FOUND:
     case OrderStatusEnum.PARSING_FAILED:
       return theme.orderStatusTags.cancelled;
     case OrderStatusEnum.BILLED:

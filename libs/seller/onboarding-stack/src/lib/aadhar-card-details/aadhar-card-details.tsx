@@ -5,16 +5,16 @@ import {
   showToast,
   useUpdateAadharDetailsMutation,
   useAppSelector,
+  ErrorVariants,
+  KYCStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   aadharNumberValidate,
   colors,
-  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
   InputKeyboardType,
-  KYCStatus,
   Strings,
   valueRequired,
 } from '@zonofi/shared';

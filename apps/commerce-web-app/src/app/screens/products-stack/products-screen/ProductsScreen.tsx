@@ -42,8 +42,20 @@ import {
   updateSearchKey,
   updateSearchActiveScreen,
   isOpenDrawerProps,
+  useInitiateProductListDownloadMutation,
+  showToast,
+  ErrorVariants,
+  getToken,
+  GeneratedProductListEventResponse,
+  useLazyDownloadGeneratedProductListQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter, DropDownItem, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  DropDownItem,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -58,6 +70,7 @@ import {
   ProductSearchCard,
   ProductAddDrawer,
   ProductCategoryMap,
+  DownloadProductsDrawer,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -67,12 +80,14 @@ import {
 import { useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface TostMsg {
   toast: boolean;
   toastType: ToastType;
   msg: string;
   title: string;
+  extraComponents?: JSX.Element | null;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -81,11 +96,16 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [downloadCatalogListAPI, downloadCatalogListAPIResponse] =
+    useInitiateProductListDownloadMutation();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
   const [disableEnableProduct, disableEnableProductResponse] =
     usePostProductDetailsMutation();
+
+  const [downloadProductsListFile, downloadProductsListFileResponse] =
+    useLazyDownloadGeneratedProductListQuery();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -99,11 +119,14 @@ export const ProductsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
+  const accessToken = useAppSelector(getToken);
+  const userId = useAppSelector(getUserData).id;
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
@@ -119,6 +142,7 @@ export const ProductsScreen: React.FC = () => {
     toastType: ToastType.WARNING,
     title: '',
     msg: '',
+    extraComponents: null,
   });
   const [skuCode, setSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
@@ -134,6 +158,7 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
+  const loggedInUserType = useGetLoggedInUserType();
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
@@ -500,6 +525,16 @@ export const ProductsScreen: React.FC = () => {
                 size: '24px',
               }}
             />
+            <DropDownItem
+              name="Download Products"
+              onClick={() => {
+                downloadProductList();
+              }}
+              svgIcon={{
+                svg: SVGS.Download,
+                size: '24px',
+              }}
+            />
           </div>
         )}
       </div>
@@ -641,8 +676,62 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [disableEnableProductResponse]);
 
-  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
+  const downloadProductList = () => {
+    downloadCatalogListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+      },
+    });
+    setPopup(false);
+  };
+
+  const onDownloadClick = () => {
+    downloadCatalogListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: '',
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+      },
+    });
+  };
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -737,7 +826,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'other', 'break', 'pagination'];
+      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
 
   const isUserPermittedToCreateProducts = useGetIsUserPermitted([
     'product_write',
@@ -752,6 +841,173 @@ export const ProductsScreen: React.FC = () => {
       dispatch(updateSearchActiveScreen(''));
     };
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (downloadCatalogListAPIResponse?.isSuccess) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: downloadCatalogListAPIResponse?.data?.message,
+        title: 'Product download has been initiated!',
+      });
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    } else if (
+      downloadCatalogListAPIResponse?.isError &&
+      downloadCatalogListAPIResponse?.error
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (downloadCatalogListAPIResponse?.error as any)?.error,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [downloadCatalogListAPIResponse]);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId +
+            '&userId=' +
+            userId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: GeneratedProductListEventResponse =
+                  JSON.parse(event?.data);
+                const eventData = eventResponse?.data;
+                console.log('eventData: ', eventData?.signedUrl?.signedURL);
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.SUCCESS,
+                  msg: '',
+                  title: 'Product list file is ready to download!',
+                  extraComponents: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                      }}
+                    >
+                      <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => setIsOpenDownloads(true)}
+                      >
+                        View Downloads
+                      </span>
+                      {/* <span
+                        style={{
+                          cursor: 'pointer',
+                          color: '#33a7e8',
+                          fontSize: 13,
+                          ...theme.fontConfig.regular,
+                        }}
+                        onClick={() => {
+                          downloadProductsListFile({
+                            workspaceId,
+                            key: eventData?.signedUrl?.signedURL,
+                          });
+                        }}
+                      >
+                        {downloadProductsListFileResponse?.isFetching
+                          ? 'Downloading...'
+                          : 'Download File'}
+                      </span> */}
+                    </div>
+                  ),
+                });
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      downloadCatalogListAPIResponse?.isSuccess &&
+      downloadCatalogListAPIResponse?.data?.message
+    ) {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [downloadCatalogListAPIResponse]);
+
+  const filterDownloadProduct = () => {
+    return (
+      <span
+        onClick={() => onDownloadClick()}
+        style={{
+          fontSize: 12,
+          color: '#33A7E8',
+          cursor: 'pointer',
+          ...theme.fontConfig.semiBold,
+        }}
+      >
+        Download Products
+      </span>
+    );
+  };
 
   return (
     <>
@@ -779,7 +1035,11 @@ export const ProductsScreen: React.FC = () => {
                   ? ['heading']
                   : ['heading', 'newTabs']
               }
-              right={headerRight}
+              right={
+                loggedInUserType !== 'principal'
+                  ? headerRight?.filter((item) => item !== 'download')
+                  : headerRight
+              }
               heading={{ text: userType === 'distributor' ? 'Products' : '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -834,6 +1094,9 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
+              download={{
+                onClick: () => setIsOpenDownloads(true),
+              }}
               extraJSXElements={
                 isZonoDigital &&
                 userType !== 'distributor' &&
@@ -842,7 +1105,14 @@ export const ProductsScreen: React.FC = () => {
                   : []
               }
             />
-            <AppliedSmartFilterView />
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left:
+                  productsResponse?.data?.products?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
+            />
           </div>
         )}
 
@@ -981,6 +1251,10 @@ export const ProductsScreen: React.FC = () => {
         }
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
+      <DownloadProductsDrawer
+        isOpen={isOpenDownloads}
+        onClose={() => setIsOpenDownloads(false)}
+      />
       <Toast
         open={toastMsg.toast}
         setToast={() =>
@@ -989,6 +1263,7 @@ export const ProductsScreen: React.FC = () => {
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
     </>
   );

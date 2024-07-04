@@ -50,7 +50,6 @@ export const DayBookScreen: React.FC<
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
-
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
@@ -72,7 +71,6 @@ export const DayBookScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
   const isPrincipal = loggedInUserType === 'principal';
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -209,6 +207,7 @@ export const DayBookScreen: React.FC<
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
         SceneList={salesSceneList}
         renderScene={renderScene}
+        initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
@@ -220,7 +219,6 @@ export const DayBookScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           internalItemPaddingHorizontal: 20,

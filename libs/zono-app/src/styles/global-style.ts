@@ -8,6 +8,12 @@ export const globalStyles = StyleSheet.create({
   flex1: {
     flex: 1,
   },
+  flex20Percent: {
+    flex: 0.2,
+  },
+  flex30Percent: {
+    flex: 0.3,
+  },
   flex40Percent: {
     flex: 0.4,
   },
@@ -435,6 +441,7 @@ export const globalStyles = StyleSheet.create({
   mT30: { marginTop: 30 },
   mT32: { marginTop: 32 },
   mT36: { marginTop: 36 },
+  mH0: { marginHorizontal: 0 },
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH6: { marginHorizontal: 6 },
@@ -844,6 +851,9 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderBWith1: {
+    borderBottomWidth: 1,
+  },
   borderWidth1: {
     borderWidth: 1,
   },
@@ -1409,6 +1419,7 @@ export const globalStyles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   textAlignRight: { textAlign: 'right' },
+  textAlignLeft: { textAlign: 'left' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
     shadowColor: '#000',

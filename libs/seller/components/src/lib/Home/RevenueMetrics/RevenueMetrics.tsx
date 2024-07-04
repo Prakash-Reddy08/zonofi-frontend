@@ -3,8 +3,10 @@ import './RevenueMetrics.scss';
 import { MiniHomeCard } from '../MiniHomeCard/MiniHomeCard';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useRevenueReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -17,7 +19,9 @@ export const RevenueMetrics: React.FC<any> = () => {
   const [fetchRevenueReport, fetchRevenueReportResponse] =
     useRevenueReportMutation();
 
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const getValue = (value: any, heading: string) => {
     return (
@@ -93,10 +97,18 @@ export const RevenueMetrics: React.FC<any> = () => {
   };
 
   useEffect(() => {
-    fetchRevenueReport({
-      revenueDate: moment().format('yyyy-MM-DD'),
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (
