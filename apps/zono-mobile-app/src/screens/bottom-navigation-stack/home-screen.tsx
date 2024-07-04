@@ -304,7 +304,7 @@ export const HomeScreen: React.FC<
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
-          <View style={[globalStyles.mT16]}>
+          <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
           {filteredCampaigns?.length > 0 && (
@@ -340,7 +340,10 @@ export const HomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup navigation={navigation} />
+          <QuickLinksGroup
+            navigation={navigation}
+            containerStyle={[globalStyles.mT8]}
+          />
           <View
             style={[
               globalStyles.flexRow,
