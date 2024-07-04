@@ -825,5 +825,7 @@
   "CSTNUMBER": "cstnumber",
   "DLNUMBER": "dlNumber",
   "DLEXPIRY": "dlExpiry",
-  "CFAS": "CFAS"
+  "CFAS": "CFAS",
+  "NO_CFAS": "This customer do not have any CFA's",
+  "REMOVE_CFA":"Remove CFA"
 }
