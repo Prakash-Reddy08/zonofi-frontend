@@ -512,13 +512,12 @@ export const OrderDetailsEditScreen: React.FC<
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       const foundUpdatedLineIndex = editLines.findIndex(
-        (line) =>
-          line.poFileLineId === updatedLine?.poFileLineId ||
-          line.productVariantId === updatedLine?.productVariantId
+        (line) => line.productVariantId === updatedLine?.productVariantId
       );
       if (updatedLine && editOrderResponse?.data?.order?.lines?.length >= 1) {
         if (foundUpdatedLineIndex > -1) {
           // case update: existing line
+
           const updatedEditLines = [...editLines];
           updatedEditLines[foundUpdatedLineIndex] = {
             ...updatedLine,
