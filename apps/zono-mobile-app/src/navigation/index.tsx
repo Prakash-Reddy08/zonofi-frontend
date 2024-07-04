@@ -123,7 +123,7 @@ export const SalesAppNavigator = () => {
         component={AccountStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
+        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
       <RootStack.Screen
