@@ -281,9 +281,11 @@ export const AssignTeamMembersTable: React.FC<{
         <Tooltip {...props} classes={{ popper: className }} />
       ))(({ theme }) => ({
         [`& .${tooltipClasses.tooltip}`]: {
-          backgroundColor: theme.palette.common.white,
+          backgroundColor: 'white',
           color: 'black',
-          boxShadow: theme.shadows[1],
+          boxShadow: '0px 3px 12px #0000001F',
+
+          // boxShadow: theme.shadows[1],
         },
       }));
 
