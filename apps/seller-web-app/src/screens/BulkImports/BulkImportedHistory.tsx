@@ -99,11 +99,12 @@ export const BulkImports: React.FC = () => {
               ? item?.customerFirmName
               : '',
             transactionType: item?.transactionType ? item?.transactionType : '',
-            docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
-              ? item?.docNumberAmountClearedList?.[0]?.docNumber
-              : '',
+            docNumber: item?.docNumber ? item?.docNumber : '',
             transactionAmount: item?.transactionAmount
               ? item?.transactionAmount
+              : '',
+            docReferenceNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+              ? item?.docNumberAmountClearedList?.[0]?.docNumber
               : '',
             narration: item?.narration ? item?.narration : '',
             transactionReferenceCode: item?.transactionReferenceCode

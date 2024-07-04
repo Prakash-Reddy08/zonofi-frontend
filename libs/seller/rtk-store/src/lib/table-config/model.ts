@@ -536,6 +536,7 @@ export type BulkLedgerCoulmnkey =
   | 'transactionType'
   | 'transactionDate'
   | 'docNumber'
+  | 'docReferenceNumber'
   | 'transactionAmount'
   | 'narration'
   | 'transactionReferenceCode'
