@@ -211,7 +211,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     }
   }, [downloadInvoiceResponse]);
 
-  console.log('response47', response)
 
   return response.isLoading ? (
     <div
