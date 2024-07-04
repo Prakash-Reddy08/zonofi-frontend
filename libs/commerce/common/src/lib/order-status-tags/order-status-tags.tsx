@@ -34,7 +34,7 @@ export const getOrderStatusText = (
       return 'ORDER CREATED';
     case OrderStatusEnum.REJECTED_BY_CFA:
       return 'REJECTED BY CFA';
-    case OrderStatusEnum.PRODUCT_NOT_Found:
+    case OrderStatusEnum.PRODUCT_NOT_FOUND:
       return 'Product Not Found';
     case OrderStatusEnum.TEMPLATE_NOT_FOUND:
     case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
@@ -81,7 +81,7 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.TICKET_CREATED:
       return theme.orderStatusTags.waiting;
     case OrderStatusEnum.REJECTED_BY_CFA:
-    case OrderStatusEnum.PRODUCT_NOT_Found:
+    case OrderStatusEnum.PRODUCT_NOT_FOUND:
     case OrderStatusEnum.PARSING_FAILED:
       return theme.orderStatusTags.cancelled;
     case OrderStatusEnum.BILLED:
