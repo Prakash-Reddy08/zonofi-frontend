@@ -35,6 +35,7 @@ import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { isEqual } from 'lodash';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
@@ -104,6 +105,15 @@ export const DayBookScreen: React.FC<
       };
     }, [])
   );
+
+  React.useEffect(() => {
+    if (
+      route.params?.dateRange &&
+      !isEqual(route.params.dateRange, dateRange)
+    ) {
+      setDateRange(route.params.dateRange);
+    }
+  }, [route]);
 
   const navigateToOrderDetails = (
     orderId: number,

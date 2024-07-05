@@ -300,6 +300,7 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
+          Boolean(data.productVariantId) &&
           isEditable &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
