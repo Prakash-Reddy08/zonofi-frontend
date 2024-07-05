@@ -201,7 +201,13 @@ const TabView: React.FC<TabViewProps> = ({
   tabBarData,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mH16]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcFlexStart,
+        globalStyles.mH16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
       {tabBarData.map(({ headerText }, index) => (
         <View
           key={index}

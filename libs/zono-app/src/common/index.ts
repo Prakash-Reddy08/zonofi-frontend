@@ -58,3 +58,5 @@ export * from './contact-button';
 export * from './animated-switch';
 export * from './firm-section';
 export * from './channel-member-info';
+export * from './connectivity-component';
+export * from './floating-button';

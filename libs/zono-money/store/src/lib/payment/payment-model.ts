@@ -1,5 +1,11 @@
-import { PaymentMedium } from '@zonofi/zono-money-helpers';
 import { Invoice } from '../invoice';
+
+export enum PaymentMedium {
+  CASH = 'CASH',
+  CHEQUE = 'CHQ',
+  ONLINE = 'ONLINE',
+  UPI = 'UPI',
+}
 
 export interface Order {
   id: string;

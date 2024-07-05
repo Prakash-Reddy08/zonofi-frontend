@@ -184,7 +184,7 @@
   "GO_TO_CART": "Go to Cart",
   "REORDERED_SKU": "Re-order of X SKU’s has been added to cart successfully. Go to cart and place order from there.",
   "TOTAL_ORDER_VAL": "Total Order Value",
-  "TOTAL_ORDERS": "Total Orders",
+  "TOTAL_ORDERS": "Total\nOrders",
   "TOTAl_X_ORDERS": "Total X Orders",
   "X_ORDERS": "X Orders",
   "TOTAL_INVD_VAL": "Total Invoiced Value",
@@ -799,8 +799,8 @@
   "EDIT_FADDRESS": "Firm Address",
   "EDIT_FLICENSE": "License Details",
   "INSIGHTS": "Insights",
-  "ORDERS_PENDING_APPROVAL": "Orders Pending Approval",
-  "ORDERS_INVOICED": "Orders to be Invoiced",
+  "ORDERS_PENDING_APPROVAL": "Orders Pending\nApproval",
+  "ORDERS_INVOICED": "Orders to\nbe Invoiced",
   "REVENUE_METRICS": "REVENUE METRICS",
   "AOV": "Average Order Value",
   "REVENUE": "Revenue",
@@ -825,5 +825,9 @@
   "CSTNUMBER": "cstnumber",
   "DLNUMBER": "dlNumber",
   "DLEXPIRY": "dlExpiry",
-  "CFAS": "CFAS"
+  "CFAS": "CFAS",
+  "LOW_INTERNET": "Low internet.",
+  "CHECK_INTERNET_CONNECTION": "Check your internet connection.",
+  "NO_CFAS": "This customer do not have any CFA's",
+  "REMOVE_CFA":"Remove CFA"
 }

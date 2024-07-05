@@ -53,11 +53,10 @@ export const AddProductToOrderModal = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         index={0}
-        hasBlur={false}
+        hasBlur={true}
         topInset={statusBarHeight}
         enablePanDownToClose={false}
         activeOffsetY={[-300, 300]}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <View
           style={[
