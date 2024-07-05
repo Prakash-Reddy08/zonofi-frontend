@@ -187,7 +187,7 @@ import DailyCartIcon from './svgs/cart.svg';
 import Star1 from './svgs/1_star.svg';
 import Star2 from './svgs/2_star.svg';
 import Star3 from './svgs/3_star.svg';
-import Location from './svgs/Location-Icon.svg';
+import Location from './svgs/location-Icon.svg';
 
 import ZoAiReportIcon1 from './svgs/zoai-report-icon-1.svg';
 import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
