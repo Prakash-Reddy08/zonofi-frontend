@@ -16,20 +16,31 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  AppName,
+  DevicePlatform,
   PrincipalInvite,
   authenticate,
   dispatch,
+  getFCMToken,
   getPrincipalInvite,
+  getRefreshToken,
+  getToken,
   getUserData,
+  storeFCMToken,
   updatePrincipalDetailsModalOpen,
   updateUser,
   useAcceptPrincipalInviteMutation,
   useAppSelector,
   useCreateWorkspaceMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
+  useRegenerateTokenMutation,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
+import { isEmpty } from 'lodash';
+import messaging from '@react-native-firebase/messaging';
 
 export const PrincipleInviteScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -39,12 +50,18 @@ export const PrincipleInviteScreen: React.FC = () => {
     useCreateWorkspaceMutation();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
-  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, fetchWorkspacesResponse] = useLazyGetWorkspaceQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const [regenerateToken, regenerateTokenResponse] =
+    useRegenerateTokenMutation();
+  const [updateFCMToken] = useUpdateFCMTokenMutation();
 
   const principleInviteRef = React.useRef<BottomSheetModal>(null);
   const [inputText, setInputText] = React.useState('');
   const user = useAppSelector(getUserData);
 
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [backdrop, setBackdrop] = React.useState(false);
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
@@ -55,6 +72,8 @@ export const PrincipleInviteScreen: React.FC = () => {
   }>();
   const [companyName, setCompanyName] = React.useState<string>('');
   const navigation = useNavigation();
+  const [loader, setLoader] = useState(false);
+  const fcmReduxToken = useAppSelector(getFCMToken);
 
   const toggleBottomSheetModal = (item: any) => {
     const teamMember = {
@@ -87,6 +106,7 @@ export const PrincipleInviteScreen: React.FC = () => {
   };
 
   const onConnectNow = () => {
+    setLoader(true);
     const address = [
       customerDetails?.customerDetails?.physicalAddress.address1,
       customerDetails?.customerDetails?.physicalAddress.address2,
@@ -110,30 +130,77 @@ export const PrincipleInviteScreen: React.FC = () => {
       defaultCurrencyCode: 'INR',
       timeZone: 'Asia/Kolkata',
       address: completeAddress,
-    }).then(({ data: res }) => {
-      acceptPrincipalInvite({
-        inviteId: customerDetails?.id,
-        workspaceId: res?.id,
-        phoneNumber: user?.mobile,
+    })
+      .then(({ data: res }) => {
+        acceptPrincipalInvite({
+          inviteId: customerDetails?.id,
+          workspaceId: res?.id,
+          phoneNumber: user?.mobile,
+        });
+        dispatch(
+          updateUser({
+            ...user,
+            firstName: customerDetails?.customerDetails?.name,
+          })
+        );
+      })
+      .catch(() => {
+        setLoader(false);
       });
-      dispatch(
-        updateUser({
-          ...user,
-          firstName: customerDetails?.customerDetails?.name,
-        })
-      );
-    });
   };
 
   useEffect(() => {
-    if (acceptPrincipalInviteResponse?.isSuccess) {
-      if (acceptPrincipalInviteResponse?.data?.success) {
-        fetchWorkspaces().then(() => {
-          dispatch(authenticate());
-        });
-      }
+    if (
+      acceptPrincipalInviteResponse?.isSuccess &&
+      acceptPrincipalInviteResponse?.data?.success
+    ) {
+      regenerateToken({
+        token,
+        refreshToken,
+      });
     }
-  }, [acceptPrincipalInviteResponse]);
+    if (regenerateTokenResponse?.isSuccess) {
+      fetchWorkspaces();
+      getUserPermissions();
+    }
+    if (
+      fetchWorkspacesResponse?.isSuccess &&
+      !isEmpty(fetchWorkspacesResponse?.data)
+    ) {
+      dispatch(authenticate());
+    }
+    if (
+      createWorkspaceResponse.isSuccess &&
+      !isEmpty(createWorkspaceResponse.data)
+    ) {
+      setLoader(false);
+      updateFCMTokenCall();
+    }
+  }, [
+    acceptPrincipalInviteResponse,
+    token,
+    refreshToken,
+    regenerateTokenResponse,
+    fetchWorkspacesResponse,
+    createWorkspaceResponse,
+  ]);
+
+  const updateFCMTokenCall = async () => {
+    const fcmtoken = await messaging().getToken();
+    if (fcmtoken !== fcmReduxToken) {
+      dispatch(
+        updateFCMToken({
+          appName: AppName.SELLER,
+          devicePlatform: DevicePlatform.ANDROID,
+          token: fcmtoken,
+          userId: user?.id,
+          deviceId: fcmtoken,
+          sellerWorkspaceId: createWorkspaceResponse?.data?.id,
+        })
+      );
+      dispatch(storeFCMToken(fcmtoken));
+    }
+  };
 
   return (
     <>
@@ -199,7 +266,7 @@ export const PrincipleInviteScreen: React.FC = () => {
       <PrincipleInviteModal
         ref={principleInviteRef}
         data={customerDetails}
-        isLoading={createWorkspaceResponse.isLoading}
+        isLoading={loader}
         value={
           customerDetails?.customerDetails?.gstin
             ? customerDetails?.customerDetails?.gstin

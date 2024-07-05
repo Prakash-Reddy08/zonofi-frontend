@@ -166,7 +166,11 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText={Strings.MEMBER_INFO} onGoBack={onGoBack} />
+      <TopHeader
+        headerText={Strings.MEMBER_INFO}
+        onGoBack={onGoBack}
+        headerTextStyle={[globalStyles.centerHeaderText]}
+      />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}

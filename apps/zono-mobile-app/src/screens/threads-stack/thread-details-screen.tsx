@@ -582,7 +582,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
+      <TopHeader
+        headerText={Strings.THREAD_DETAILS}
+        onGoBack={onGoBack}
+        headerTextStyle={[globalStyles.centerHeaderText]}
+      />
       <ThreadToast onCrossPress={() => dispatch(hideToast())} />
 
       <ScrollView

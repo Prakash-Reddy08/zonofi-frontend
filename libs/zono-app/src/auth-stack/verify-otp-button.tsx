@@ -210,9 +210,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     ) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const isCfa = user.inviteUserType === InviteUserType.CFA;
-        const isPrincipal =
-          _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
         const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
 
         if (isSalesGuy) {
@@ -222,25 +219,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           });
         }
 
-        // if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-        //   onVerifyOtpSuccessCustomNavigation();
-        // } else {
-        //   fetchPrincipalInvite();
-        //   dispatch(authenticate());
-        // }
-        if ((isCfa || isPrincipal) && !isSalesGuy) {
-          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
-            errorState: {
-              errorMessage: 'Permission Restricted!',
-            },
-          });
+        if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
+          onVerifyOtpSuccessCustomNavigation();
         } else {
-          if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-            onVerifyOtpSuccessCustomNavigation();
-          } else {
-            fetchPrincipalInvite();
-            dispatch(authenticate());
-          }
+          fetchPrincipalInvite();
+          dispatch(authenticate());
         }
       } else {
         fetchTeamInvite().then(({ data: response }) => {

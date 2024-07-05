@@ -30,6 +30,7 @@ export type RootStackParamList = {
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
   CustomerStack: undefined;
+  NotificationEnableScreen: undefined;
 };
 
 /**
@@ -693,7 +694,6 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
 };
-
 
 /**
  * @description

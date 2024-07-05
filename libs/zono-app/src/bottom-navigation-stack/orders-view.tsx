@@ -213,19 +213,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   };
 
   const renderItem = React.useCallback(({ item }: { item: OrderData }) => {
-    const importSource = getImportSource(
-      item?.poFile?.importSource,
-      FileTypeEnum.ORDER
-    );
-
-    const getIcons = (status: string) => {
-      if (!_.isNil(SVGS[status])) {
-        const SVG = SVGS[status];
-        return <SVG />;
-      } else {
-        return <SVGS.Created />;
-      }
-    };
     return (
       <LatestOrderCard
         orderItem={item}
@@ -236,110 +223,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
       />
     );
-    // return UltimateConfig.APP === AppName.SALES_REP ? (
-    //   <Pressable
-    //     onPress={() => {}}
-    //     style={[
-    //       globalStyles.mV8,
-    //       globalStyles.borderRd8,
-
-    //       globalStyles.mV4,
-    //       {
-    //         backgroundColor: colors['lightTheme'].secondary,
-    //       },
-
-    //       globalStyles.shadowGrey90Effect,
-    //       globalStyles.borderSolid,
-    //       { borderColor: colors['lightTheme'].gainsboro },
-    //     ]}
-    //   >
-    //     <View style={[globalStyles.pV12, globalStyles.pH12, globalStyles.pV16]}>
-    //       <View style={[globalStyles.flexRowAlCenter]}>
-    //         {getIcons(item?.status)}
-    //         <Text> {getOrderStatus(item?.status)}</Text>
-    //       </View>
-    //       <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
-    //         <Text
-    //           style={[
-    //             globalStyles.HelveticaNeueMedium12,
-    //             { color: colors['lightTheme'].mediumGrey },
-    //           ]}
-    //         >
-    //           {`Order ID: ${item.id}`}
-    //         </Text>
-    //         <Icon
-    //           name="dot-single"
-    //           type="entypo"
-    //           size={10}
-    //           color={colors['lightTheme'].mediumGrey}
-    //         />
-    //         <Text
-    //           style={[
-    //             globalStyles.HelveticaNeueMedium12,
-    //             { color: colors['lightTheme'].mediumGrey },
-    //           ]}
-    //         >
-    //           {`Ordered on: ${moment(item?.documentDate).format('D MMMM')}`}
-    //         </Text>
-    //         <Icon
-    //           name="dot-single"
-    //           type="entypo"
-    //           size={10}
-    //           color={colors['lightTheme'].mediumGrey}
-    //         />
-    //         <Text
-    //           style={[
-    //             globalStyles.HelveticaNeueMedium12,
-    //             { color: colors['lightTheme'].mediumGrey },
-    //           ]}
-    //         >
-    //           {importSource.text}
-    //         </Text>
-    //       </View>
-    //       <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-    //       <View
-    //         style={[{ flexDirection: 'row', justifyContent: 'space-between' }]}
-    //       >
-    //         <HeaderWithSub
-    //           header={Strings.PO_NUMBER}
-    //           sub={
-    //             !_.isEmpty(item?.poFile)
-    //               ? item?.poFile.poNumber
-    //                 ? item?.poFile.poNumber
-    //                 : '-'
-    //               : '-'
-    //           }
-    //         />
-    //         <HeaderWithSub
-    //           header={Strings.ORDER_AMOUNT}
-    //           sub={getFormattedAmount(parseFloat(item?.totalWithTax))}
-    //           isAmount={true}
-    //         />
-
-    //         <HeaderWithSub
-    //           header={Strings.SKU_COUNT}
-    //           sub={item?.skucount?.toString()}
-    //           // alignContents="center"
-    //         />
-    //       </View>
-    //     </View>
-    //     <Divider
-    //       style={[
-    //         { height: 3, backgroundColor: colors['lightTheme'].brandiesBlue },
-    //         // globalStyles.mT8,
-    //         globalStyles.borderRd8,
-    //       ]}
-    //     />
-    //   </Pressable>
-    // ) : (
-    //   <LatestOrderCard
-    //     orderItem={item}
-    //     onPress={navigate}
-    //     isLatest={false}
-    //     onDownloadPress={() => onOrderDownload(item)}
-    //     containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-    //   />
-    // );
   }, []);
 
   return pageNo === 1 && config?.loading ? (
