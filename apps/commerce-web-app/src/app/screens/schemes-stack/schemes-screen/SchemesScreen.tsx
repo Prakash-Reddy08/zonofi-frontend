@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
@@ -8,8 +8,6 @@ import {
 import {
   Button,
   colors,
-  CustomPopUp,
-  CustomSvg,
   Environment,
   highlight,
   KeyboardItemMetaData,
@@ -17,9 +15,13 @@ import {
   SuccessModal,
   TableSkeleton,
   ThemeContext,
-  WarningModal,
 } from '@zonofi/shared';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  DropDownItem,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   getToken,
@@ -41,7 +43,6 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { View, Text, Pressable } from 'react-native';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
@@ -55,7 +56,6 @@ import {
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
-import { Hoverable } from 'react-native-web-hover';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -67,6 +67,7 @@ export const SchemesScreen: React.FC = () => {
   });
   const [popup, setPopup] = useState(false);
   const [open, setOpen] = useState(false);
+  const [schemeBgColor, setSchemeBgColor] = useState('transparent');
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
@@ -437,150 +438,91 @@ export const SchemesScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadSchemes();
   };
 
-  const CreateSchemeDropdown = () => {
+  const divRef = useRef(null);
+
+  const handleClickOutside = (event) => {
+    if (divRef.current && !divRef.current.contains(event.target)) {
+      setPopup(false); // Reset the value
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('click', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, []);
+
+  const schemeDropDown = () => {
     return (
-      <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            open={popup}
-            onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
-            icon={
-              <View
-                style={[
-                  {
-                    flexDirection: 'row',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: 38,
-                    borderWidth: 1.2,
-                    borderRadius: 4,
-                    borderStyle: 'solid',
-                    width: 130,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  },
-                ]}
-              >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
-                <Text
-                  style={{
-                    color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
-                  }}
-                >
-                  Add Scheme
-                </Text>
-              </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                }}
-              >
-                <Pressable
-                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    },
-                  ]}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        paddingLeft: 8,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Add Scheme
-                  </Text>
-                </Pressable>
-                {/* <Pressable onPress={goToUploadScheme} style={[]}>
-              <View
-                style={[
-                  {
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                  },
-                ]}
-              >
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    {
-                      paddingLeft: 8,
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  Bulk Upload
-                </Text>
-              </View>
-            </Pressable> */}
-              </View>
-            }
+      <div ref={divRef} style={{ position: 'relative' }}>
+        <div
+          onClick={() => setPopup(!popup)}
+          onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
+          onMouseLeave={() => setSchemeBgColor('transparent')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: (popup && '#e8f4fb') || schemeBgColor,
+            border:
+              (schemeBgColor !== 'transparent' || popup) && '1px solid #2C9AD9',
+            borderRadius: '4px',
+            padding: '8px',
+            width: '130px',
+            height: '38px',
+            gap: '8px',
+          }}
+        >
+          <Icon
+            type={'antdesign'}
+            color="#33a7e8"
+            name={'pluscircle'}
+            size={18}
           />
+          <span
+            style={{
+              color: '#2C9AD9',
+              fontSize: '16px',
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontWeight: theme.fontConfig.semiBold.fontWeight,
+            }}
+          >
+            Add Scheme
+          </span>
+        </div>
+        {popup && (
+          <div
+            onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
+            onMouseLeave={() => setSchemeBgColor('transparent')}
+            style={{
+              width: '100%',
+              position: 'absolute',
+              backgroundColor: theme.dropDown.background,
+              borderWidth: '1px',
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: '6px',
+              borderStyle: 'solid',
+            }}
+          >
+            <DropDownItem
+              name={'Add Scheme'}
+              icon={{
+                iconType: 'feather',
+                iconName: 'plus-circle',
+                size: 18,
+              }}
+              onClick={() => setIsOpenDrawer({ open: true, type: 'new' })}
+            />
+            {/* <DropDownItem
+              name="Bulk Upload"
+              svgIcon={{ svg: SVGS.UploadIcon, color: theme.text.primary }}
+              onClick={() => goToUploadScheme()}
+            /> */}
+          </div>
         )}
-      </Hoverable>
+      </div>
     );
   };
 
@@ -597,7 +539,7 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+        <div style={{ padding: '8px 12px' }}>
           <CustomHeader
             left={['heading']}
             right={headerRight}
@@ -641,12 +583,12 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
+              isUserPermittedToCreateSchemes ? [schemeDropDown()] : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
           <AppliedSmartFilterView />
-        </View>
+        </div>
         <LinearGradientCard
           cardStyle={{
             flex: 1,
@@ -655,15 +597,15 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <View
+            <div
               // @ts-ignore
-              style={{ height: '82vh' }}
+              style={{ height: '100vh', display: 'flex' }}
             >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
-            </View>
+            </div>
           ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
@@ -692,12 +634,12 @@ export const SchemesScreen: React.FC = () => {
         {toast && (
           <CustomFooter
             left={
-              <Text
+              <span
                 style={{
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
-              >{`${selectedIds.length} Schemes Selected`}</Text>
+              >{`${selectedIds.length} Schemes Selected`}</span>
             }
             right={
               <Button
