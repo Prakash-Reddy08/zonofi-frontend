@@ -164,7 +164,7 @@ export const AppHeader = ({
       >
         {renderHeaderLeft()}
         <View style={{ display: 'flex', flexDirection: 'row' }}>
-          {renderHeaderRight()}
+          {/* {  renderHeaderRight()} */}
           {loggedInUserType === 'distributor' &&
             selectedSidebarKey === 'principals' && (
               <>

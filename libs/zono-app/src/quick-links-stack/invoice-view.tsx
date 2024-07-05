@@ -27,7 +27,7 @@ interface InvoiceViewProps {
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
-  paddingTop,
+  paddingTop = 0,
   dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);

@@ -30,25 +30,10 @@ export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
   const workspaceId = getWorkspaceId(store.getState());
-  const sellerWorkspaceId = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.principalWorkspaceId;
-
-  React.useEffect(() => {
-    if (!pubnub) return;
-
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
 
   React.useEffect(() => {
     if (pubnub) {
@@ -67,8 +52,7 @@ export const SideDrawerStack: React.FC = () => {
   }, [pubnub, userId]);
 
   const { unreadMessages } = useGetUnreadMessageCount(
-    pubnub,
-    sellerWorkspaceId || workspaceId || ''
+    isSalesOrPricipal ? workspaceId : ''
   );
 
   React.useEffect(() => {

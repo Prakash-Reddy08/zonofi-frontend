@@ -55,6 +55,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   runTour: false,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
+  topHeaderHeight: 0,
   tabsCurrentIndex: {
     CartScreen: 0,
     OrdersScreen: 0,
@@ -162,6 +163,11 @@ export const miscellaneousSlice = createSlice({
         state.bottomTabBarHeight = action.payload;
       }
     },
+    updateTopHeaderHeight(state, action: PayloadAction<number>) {
+      if (state.topHeaderHeight !== action.payload) {
+        state.topHeaderHeight = action.payload;
+      }
+    },
     updateTabsCurrentIndex(
       state,
       action: PayloadAction<{ screen: string; currIndex: number }>
@@ -208,6 +214,7 @@ export const {
   updateRunTour,
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
+  updateTopHeaderHeight,
   updateTabsCurrentIndex,
   updateSelectedPos,
   clearSelectedPos,
@@ -311,4 +318,9 @@ export const getTabsCurrentIndex = createSelector(
 export const getSelectedPos = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedPos
+);
+
+export const getTopHeaderHeight = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.topHeaderHeight
 );

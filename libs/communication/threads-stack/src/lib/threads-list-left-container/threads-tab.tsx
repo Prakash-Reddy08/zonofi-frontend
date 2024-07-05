@@ -299,7 +299,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       </div>
                     )} */}
 
-                    {loggedInUserType === 'principal' && tab?.action &&
+                    {loggedInUserType === 'principal' &&
+                      tab?.action &&
                       orderTags?.includes(tab?.action as OrderAction) && (
                         <div
                           style={{
@@ -307,6 +308,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                             marginRight: 4,
                             backgroundColor: renderColor(tab?.action),
                             color: renderTextColor(tab?.action),
+                            padding: '2px 6px',
+                            ...theme.fontConfig.semiBold,
                           }}
                         >
                           {tab?.action === OrderAction.orderToBeApproved
@@ -320,6 +323,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                           ...styles.tag,
                           background: '#F1EFE6',
                           color: '#A38E4E',
+                          padding: '2px 6px',
+                          ...theme.fontConfig.semiBold,
                         }}
                       >
                         <PulseDot

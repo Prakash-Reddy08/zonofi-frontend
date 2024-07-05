@@ -44,6 +44,8 @@ import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
+import _ from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -65,6 +67,7 @@ interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
+  bulkInvite: boolean;
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -80,6 +83,7 @@ interface CustomerListProps {
   setCreateReturnType?: (value: string) => void;
   onClickEdit?: (id: number) => any;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
+  setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -99,6 +103,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setCreateReturnType,
   onClickEdit,
   assignActionHandler,
+  bulkInvite,
+  setBulkInvite,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -323,6 +329,51 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const renderAddFirmName = (id: any) => {
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          onClickEdit && onClickEdit(id);
+        }}
+      >
+        <View
+          style={[
+            styles.buttonStyle,
+            {
+              width: 130,
+            },
+          ]}
+        >
+          <View
+            style={{
+              backgroundColor: '#33A7E8',
+              borderRadius: 15,
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'flex-end',
+              marginRight: 4,
+              paddingBottom: 0.3,
+              height: 18,
+              width: 18,
+            }}
+          >
+            <span style={{ color: '#fff' }}>+</span>
+          </View>
+          <Text
+            style={{
+              color: '#33A7E8',
+              fontFamily: theme.fontConfig.medium.fontFamily,
+              fontSize: 14,
+              marginBottom: 3,
+            }}
+          >
+            Add Firm Name
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -334,9 +385,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerSelection: {
           title: (
             <AvatarNameStatus
-              companyName={item.companyName}
+              companyName={
+                !_.isUndefined(item?.companyName) &&
+                !_.isEmpty(item?.companyName) &&
+                !_.isNull(item?.companyName)
+                  ? item?.companyName
+                  : renderAddFirmName(item?.id)
+              }
               profilePic={item.profilePic}
-              status={item.status}
+              status={''}
+              showStatus={false}
+              name={item?.name}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
@@ -345,7 +404,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               textOverflowLimit={40}
             />
           ),
-          image: (
+          image: bulkInvite ? (
             <TouchableOpacity
               onPress={() => {
                 if (notInvited) {
@@ -366,7 +425,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             >
               <Image
                 source={{
-                  uri: selectedRows?.includes(item)
+                  uri: !notInvited
+                    ? SVGS.CheckBoxGrey
+                    : selectedRows?.includes(item)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -375,10 +436,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     height: 15,
                     width: 15,
                   },
-                  !notInvited && { backgroundColor: 'rgba(0,0,0,0.1)' },
                 ]}
               />
             </TouchableOpacity>
+          ) : (
+            <div />
           ),
         },
         customerName: {
@@ -409,7 +471,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               assignActionHandler({
                 customerId: item.id,
                 actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
-                name: item.companyName,
+                name: item?.companyName,
                 memberList: item?.teamCustomers ?? [],
               });
           },
@@ -765,7 +827,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    checkboxData
+    bulkInvite ? checkboxData : undefined
   );
 
   const inviteAll = (type: string) => {
@@ -894,7 +956,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? 'Please wait...'
                     : 'Invite with SMS'
                 }
-                onPress={() => inviteAll('SMS')}
+                onPress={() => {
+                  setBulkInvite && setBulkInvite(false);
+                  inviteAll('SMS');
+                }}
                 textStyle={[
                   styles.buttonText,
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },
@@ -961,5 +1026,11 @@ const styles = EStyleSheet.create({
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    width: 125,
   },
 });

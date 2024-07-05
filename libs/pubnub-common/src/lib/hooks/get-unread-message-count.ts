@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import Pubnub from 'pubnub';
-import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum, getUserData, store } from '@zonofi/seller-rtk-store';
+import { usePubNub } from 'pubnub-react';
 
 interface ChannelMetaData {
   type: string;
@@ -12,30 +12,28 @@ interface UnreadMessageCount {
   count: number;
 }
 
-export const useGetUnreadMessageCount = (
-  pubnub: Pubnub,
-  workspaceId: string
-) => {
+export const useGetUnreadMessageCount = (workspaceId: string) => {
+  const pubnub = usePubNub();
   const [channelMetaData, setChannelMetaData] = useState<
     Record<string, ChannelMetaData>
   >({});
   const [unreadMessages, setUnreadMessages] = useState<
     Record<string, UnreadMessageCount>
   >({});
-  const uuidRef = useRef(pubnub?.getUUID());
+  const uuid = getUserData(store.getState()).id;
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
   const fetchAllMemberShips = useCallback(
     async (workspaceId: string) => {
       try {
         let hasNextPage = true;
-        const exceptInbound = `channel.id != "${uuidRef?.current}_inbound_v1"`;
+        const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
         const filter = `${
           workspaceId ? `custom.sid == "${workspaceId}" && ` : ''
         }${exceptInbound} && channel.custom.title != ''`;
         while (hasNextPage) {
           const response = await pubnub.objects.getMemberships({
-            uuid: uuidRef.current,
+            uuid: uuid,
             include: { customFields: true, customChannelFields: true },
             limit: 100,
             page: { next: nextPageTokenRef.current },
@@ -58,6 +56,8 @@ export const useGetUnreadMessageCount = (
                     ? ChannelTypeEnum.ISSUETHREAD
                     : channelCustom['type'] === 'customerthread'
                     ? ChannelTypeEnum.CUSTOMERTHREAD
+                    : channelCustom['type'] === 'groupthread'
+                    ? ChannelTypeEnum.GROUPTHREAD
                     : '';
 
                 newChannelMetaData[channelId] = {
@@ -85,7 +85,7 @@ export const useGetUnreadMessageCount = (
         console.error('Error fetching channel metadata:', error);
       }
     },
-    [pubnub]
+    [uuid]
   );
 
   const fetchUnreadMessages = useCallback(async () => {
@@ -137,6 +137,7 @@ export const useGetUnreadMessageCount = (
 
   useEffect(() => {
     if (pubnub) {
+      nextPageTokenRef.current = undefined;
       fetchAllMemberShips(workspaceId);
     }
   }, [fetchAllMemberShips, pubnub, workspaceId]);

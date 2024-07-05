@@ -57,7 +57,6 @@ export const communicationApi = Api.injectEndpoints({
               })
             );
           }
-  
         });
       },
     }),
@@ -78,7 +77,11 @@ export const communicationApi = Api.injectEndpoints({
             })
           );
         });
-        if (request?.members && request?.members.length > 0 && request?.showToast) {
+        if (
+          request?.members &&
+          request?.members.length > 0 &&
+          request?.showToast
+        ) {
           dispatch(
             showToast({
               message:
@@ -111,14 +114,15 @@ export const communicationApi = Api.injectEndpoints({
           if (request?.showToast) {
             dispatch(
               showToast({
-                message: `${request?.employeeName} is removed from the thread.`,
+                message: `${
+                  request?.employeeName ?? 'N.A'
+                } is removed from the thread.`,
                 type: ErrorVariants.SUCCESS,
                 canDisplay: true,
                 responseStatus: 'Success',
               })
             );
           }
-      
         });
       },
     }),

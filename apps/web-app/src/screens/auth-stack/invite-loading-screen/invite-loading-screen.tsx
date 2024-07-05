@@ -19,6 +19,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
+
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId') || searchParams.get('orderId');
   const invoiceId = searchParams.get('invoiceId');
@@ -84,22 +85,24 @@ export const InviteLoadingScreen: React.FC = () => {
   const getRedirectUrl = () => {
     const allParams = decodeURIComponent(location.search);
     const index = allParams.indexOf(redirectUrl);
-    let url = allParams.slice(index);
-    let reqParam = {};
+    const url = allParams.slice(index);
+    // let reqParam = {};
 
-    if (orderId) {
-      reqParam = { poFileId: orderId };
-    } else if (invoiceId) {
-      reqParam = { invoiceId };
-    } else if (docNumbers.length > 0) {
-      reqParam = { docNumbers };
-    }
+    // if (orderId) {
+    //   reqParam = isNaN(Number(orderId))
+    //     ? { orderId: orderId }
+    //     : { poFileId: orderId };
+    // } else if (invoiceId) {
+    //   reqParam = { invoiceId };
+    // } else if (docNumbers.length > 0) {
+    //   reqParam = { docNumbers };
+    // }
 
-    if (url.indexOf(Object.keys(reqParam)[0]) === -1) {
-      const urlParams = getQueryParams(reqParam);
-      url = `${url}&${urlParams}`;
-    }
-    console.log('1');
+    // if (url.indexOf(Object.keys(reqParam)[0]) === -1) {
+    //   const urlParams = getQueryParams(reqParam);
+    //   url = `${url}&${urlParams}`;
+    // }
+    console.log('1', url);
     window.location.assign(url);
     console.log('2');
   };

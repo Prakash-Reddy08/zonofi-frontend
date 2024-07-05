@@ -95,7 +95,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         mrp: product?.MRP ? product?.MRP : '-',
         upc:
           product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
-        cfaDetails: scheme?.cfaDetails ?? [],
+        cfaDetails: scheme?.cfaResponse ?? [],
         schemeMinQty: scheme?.minimumQty ?? 0,
         schemeMaxQty: scheme?.maximumQty ?? 0,
         isExclusive:

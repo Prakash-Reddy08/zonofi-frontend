@@ -66,7 +66,6 @@ import {
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
-  const connectedPOD = useGetConnectedPOD();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,11 +77,14 @@ const AppNavigator: React.FC = () => {
   const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  usePubnubListener(pubnub);
   useUpdateNavigateMethodsInStore();
 
+  useEffect(() => {
+    if (userId) pubnub.setUUID(userId);
+  }, [userId]);
+
+  usePubnubListener(pubnub);
   const { unreadMessages } = useGetUnreadMessageCount(
-    pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
 
@@ -198,15 +200,6 @@ const AppNavigator: React.FC = () => {
   useEffect(() => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
-
-  useEffect(() => {
-    if (!pubnub) return;
-
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);

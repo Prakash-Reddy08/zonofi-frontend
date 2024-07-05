@@ -48,77 +48,55 @@ export const CompanyHome: React.FC = () => {
       >
         <RevenueMetrics />
 
-        {view === 'daybook' && (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexColumn,
-            }}
-          >
+        <div className="company-home-report">
+          <div className="company-home-report-header">
             <div
               className="company-home-report-tabs"
               style={{ ...theme.fontConfig.regular }}
             >
               <div
-                className={`company-home-report-tab`}
+                className={`company-home-report-tab ${
+                  view === 'dashboard' && ' tab-active'
+                }`}
                 onClick={() => setView('dashboard')}
               >
                 Dashboard
               </div>
               <div
-                className={`company-home-report-tab tab-active`}
+                className={`company-home-report-tab  ${
+                  view === 'daybook' && ' tab-active'
+                }`}
                 onClick={() => setView('daybook')}
               >
                 DayBook
               </div>
             </div>
-            <div className="company-home-report">
-              <div className="company-home-report-header">
-                <span
-                  className="company-home-report-title"
-                  style={{ ...theme.fontConfig.bold }}
-                >
-                  Latest Activity
-                </span>
-              </div>
-              <LatestActivityReport />
+            {view === 'dashboard' && (
+              <ReportsDateRangeSelector
+                dateRange={dateRange}
+                setDateRange={setDateRange}
+              />
+            )}
+          </div>
+        </div>
+
+        {view === 'daybook' && (
+          <div className="company-home-report">
+            <div className="company-home-report-header">
+              <span
+                className="company-home-report-title"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                Latest Activity
+              </span>
             </div>
+            <LatestActivityReport />
           </div>
         )}
 
         {view === 'dashboard' ? (
           <>
             <div className="company-home-report">
-              <div className="company-home-report-header">
-                {/* <span
-                  className="company-home-report-title"
-                  style={{ ...theme.fontConfig.bold }}
-                >
-                  Sales Team Report
-                </span> */}
-                <div
-                  className="company-home-report-tabs"
-                  style={{ ...theme.fontConfig.regular }}
-                >
-                  <div
-                    className={`company-home-report-tab tab-active`}
-                    onClick={() => setView('dashboard')}
-                  >
-                    Dashboard
-                  </div>
-                  <div
-                    className={`company-home-report-tab`}
-                    onClick={() => setView('daybook')}
-                  >
-                    DayBook
-                  </div>
-                </div>
-                <ReportsDateRangeSelector
-                  dateRange={dateRange}
-                  setDateRange={setDateRange}
-                />
-              </div>
-
               <SalesTeamReport
                 startDate={moment(dateRange?.startDate).format('yyyy-MM-DD')}
                 endDate={moment(dateRange?.endDate).format('yyyy-MM-DD')}
@@ -159,10 +137,3 @@ export const CompanyHome: React.FC = () => {
     </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({
-  gap20: {
-    // @ts-ignore
-    gap: 20,
-  },
-});

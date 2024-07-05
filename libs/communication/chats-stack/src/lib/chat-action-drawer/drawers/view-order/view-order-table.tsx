@@ -134,6 +134,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
+        console.log(item, status, 'Order details item');
         return {
           ...item,
           sNo: index + 1,

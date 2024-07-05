@@ -163,6 +163,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         headerProps={{
           headerText: Strings.CART,
           showNavigator: true,
+          subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
 
