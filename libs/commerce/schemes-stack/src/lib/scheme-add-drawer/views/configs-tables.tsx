@@ -52,7 +52,7 @@ export const customerColumnConfig: Record<any, ColumnConfig> = {
 
 export const getCfaData = (
   cfas: Location[],
-  onChange: (val: any, type: string) => any
+  onRemote: (val: Location) => any
 ) => {
   return cfas?.map((item) => {
     return {
@@ -66,10 +66,7 @@ export const getCfaData = (
       pincode: item?.postalCode ?? '-',
 
       action: (
-        <div
-          onClick={() => onChange(null, 'item')}
-          style={{ cursor: 'pointer' }}
-        >
+        <div onClick={() => onRemote(item)} style={{ cursor: 'pointer' }}>
           <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
         </div>
       ),
@@ -79,7 +76,7 @@ export const getCfaData = (
 
 export const getCustomerData = (
   cfas: CustomerData[],
-  onChange: (val: any, type: string) => any
+  onRemove: (val: CustomerData) => any
 ) => {
   return cfas?.map((item) => {
     return {
@@ -90,10 +87,7 @@ export const getCustomerData = (
       code: item?.distributorCode || '-',
       mobile: item?.phone,
       action: (
-        <div
-          onClick={() => onChange(null, 'item')}
-          style={{ cursor: 'pointer' }}
-        >
+        <div onClick={() => onRemove(item)} style={{ cursor: 'pointer' }}>
           <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
         </div>
       ),

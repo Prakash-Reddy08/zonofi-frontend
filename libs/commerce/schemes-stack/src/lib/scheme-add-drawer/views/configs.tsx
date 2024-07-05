@@ -113,6 +113,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
     showCfaSelection(false);
     showCustomerSelection(false);
     showRegionSelection(false);
+    setSearchVal('');
   }, [selectedConfig]);
 
   useEffect(() => {
@@ -299,21 +300,14 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                             <div
                               className="scheme-drawer-search-card"
                               onClick={() => {
-                                if (isSelected) {
-                                  onChange(
-                                    [...schemeDetails?.cfas, option],
-                                    'cfas'
-                                  );
-                                } else {
-                                  onChange(
-                                    [
-                                      ...schemeDetails?.cfas?.filter(
-                                        (cfa) => cfa?.id !== option?.id
-                                      ),
-                                    ],
-                                    'cfas'
-                                  );
-                                }
+                                const currentCFAs = schemeDetails?.cfas || [];
+                                const updatedCFAs = isSelected
+                                  ? currentCFAs.filter(
+                                      (cfa) => cfa?.id !== option?.id
+                                    )
+                                  : [...currentCFAs, option];
+
+                                onChange(updatedCFAs, 'cfas');
                               }}
                             >
                               <div>
@@ -335,23 +329,6 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                                   <img src={SVGS.DefaultCheck} />
                                 )}
                               </div>
-                              {/* <span
-                                className="scheme-drawer-search-card-select"
-                                style={{
-                                  ...theme.fontConfig.semiBold,
-                                }}
-                              >
-                                Select
-                                <Icon
-                                  type="font-awesome5"
-                                  name="arrow-circle-right"
-                                  size={12}
-                                  style={{
-                                    marginLeft: 6,
-                                  }}
-                                  color={'#32A7E8'}
-                                />
-                              </span> */}
                             </div>
                           );
                         })
@@ -442,16 +419,24 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                       ) : (
                         fetchCustomersResponse?.data?.customers?.map(
                           (option) => {
+                            const isSelected =
+                              schemeDetails?.customers?.filter(
+                                (val) => val?.id === option?.id
+                              )?.length !== 0;
                             return (
                               <div
                                 className="scheme-drawer-search-card"
                                 onClick={() => {
-                                  onChange(
-                                    [...schemeDetails?.customers, option],
-                                    'customers'
-                                  );
-                                  setSearchVal('');
-                                  setIsInputFocused(false);
+                                  const currentCustomers =
+                                    schemeDetails?.customers || [];
+                                  const updatedCustomers = isSelected
+                                    ? currentCustomers.filter(
+                                        (customer) =>
+                                          customer?.id !== option?.id
+                                      )
+                                    : [...currentCustomers, option];
+
+                                  onChange(updatedCustomers, 'customers');
                                 }}
                               >
                                 <div>
@@ -465,23 +450,13 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                                     {option?.companyName || '-'}
                                   </span>
                                 </div>
-                                <span
-                                  className="scheme-drawer-search-card-select"
-                                  style={{
-                                    ...theme.fontConfig.semiBold,
-                                  }}
-                                >
-                                  Select
-                                  <Icon
-                                    type="font-awesome5"
-                                    name="arrow-circle-right"
-                                    size={12}
-                                    style={{
-                                      marginLeft: 6,
-                                    }}
-                                    color={'#32A7E8'}
-                                  />
-                                </span>
+                                <div className="scheme-drawer-search-card-select">
+                                  {isSelected ? (
+                                    <img src={SVGS.Checked} />
+                                  ) : (
+                                    <img src={SVGS.DefaultCheck} />
+                                  )}
+                                </div>
                               </div>
                             );
                           }
@@ -520,29 +495,48 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
           </div>
         )}
 
-        {schemeDetails?.cfas?.length !== 0 && (
+        {selectedConfig === 'cfa' && schemeDetails?.cfas?.length !== 0 && (
           <div
             className="scheme-drawer-block"
             style={!hideDropdown ? { zIndex: -1 } : {}}
           >
             <AllInclusiveTable
               columns={columns}
-              data={getCfaData(schemeDetails?.cfas || [], onChange)}
+              data={getCfaData(schemeDetails?.cfas || [], (item) =>
+                onChange(
+                  [
+                    ...schemeDetails?.cfas?.filter(
+                      (cfa) => cfa?.id !== item?.id
+                    ),
+                  ],
+                  'cfas'
+                )
+              )}
             />
           </div>
         )}
 
-        {schemeDetails?.customers?.length !== 0 && (
-          <div
-            className="scheme-drawer-block"
-            style={!hideDropdown ? { zIndex: -1 } : {}}
-          >
-            <AllInclusiveTable
-              columns={columns}
-              data={getCustomerData(schemeDetails?.customers || [], onChange)}
-            />
-          </div>
-        )}
+        {selectedConfig === 'customer' &&
+          schemeDetails?.customers?.length !== 0 && (
+            <div
+              className="scheme-drawer-block"
+              style={!hideDropdown ? { zIndex: -1 } : {}}
+            >
+              <AllInclusiveTable
+                columns={columns}
+                data={getCustomerData(schemeDetails?.customers || [], (item) =>
+                  onChange(
+                    [
+                      ...schemeDetails?.customers?.filter(
+                        (customer) => customer?.id !== item?.id
+                      ),
+                    ],
+                    'customers'
+                  )
+                )}
+              />
+            </div>
+          )}
       </div>
     </div>
   );
