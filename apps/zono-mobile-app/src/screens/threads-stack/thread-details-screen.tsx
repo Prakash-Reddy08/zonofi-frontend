@@ -20,6 +20,7 @@ import {
   ErrorVariants,
   AdminType,
   ChannelMmeberInfo,
+  useChannelDetails,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -30,10 +31,7 @@ import {
   ChannelTypeEnum,
   RemoveThreadAction,
   dispatch,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
-  getUserData,
-  getWorkspaceId,
   useAddChannelMemberMutation,
   updateSelectedPrincipal,
   useAppSelector,
@@ -57,8 +55,11 @@ import Clipboard from '@react-native-clipboard/clipboard';
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
 }) => {
+  const { channel, workSpaceId, selectedPrincipalAccount, userData } =
+    useChannelDetails();
+
   const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
-  const channel = useAppSelector(getCurrentChannel);
+
   const {
     id: channelId,
     sellerWorkspaceId: sId,
@@ -71,10 +72,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     teamMembers = [],
     companyTeamMembers = [],
   } = channel || {};
-  const workSpaceId = useAppSelector(getWorkspaceId);
-
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = useAppSelector(getUserData);
 
   const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
@@ -95,7 +92,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     setMemberSelected({} as ChannelTeamMember);
   }, []);
 
-  // const [snapPoints, setSnapPoints] = useState<string[]>([]);
   const [modalNum, setModalNum] = useState<number>(0);
   const [channelRole, setChannelRole] = useState<string>('');
   const [leaveType, setleaveType] = useState<string>('');

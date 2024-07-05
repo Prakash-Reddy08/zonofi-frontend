@@ -115,7 +115,10 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       const alertMessage = verifyUserResponse.data.alertMessage;
       const uom = verifyUserResponse.data.uom ?? 'minutes';
 
-      if (verifyUserResponse.data?.token) {
+      if (
+        verifyUserResponse.data?.token &&
+        verifyUserResponse.data?.workspaceId
+      ) {
         updateFCMTokenCall(verifyUserResponse.data);
       }
 
