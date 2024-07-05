@@ -83,11 +83,11 @@ export const getCustomerData = (
 ) => {
   return cfas?.map((item) => {
     return {
-      customer: item?.companyName,
+      customer: item?.companyName || '-',
       status: {
         isActive: item.isActive,
       },
-      code: item?.distributorCode,
+      code: item?.distributorCode || '-',
       mobile: item?.phone,
       action: (
         <div

@@ -110,7 +110,22 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
     onChange([], 'customers');
     onChange([], 'cfas');
     onChange([], 'stateCodes');
+    showCfaSelection(false);
+    showCustomerSelection(false);
+    showRegionSelection(false);
   }, [selectedConfig]);
+
+  useEffect(() => {
+    onChange([], 'cfas');
+  }, [cfaSelection]);
+
+  useEffect(() => {
+    onChange([], 'customers');
+  }, [customerSelection]);
+
+  useEffect(() => {
+    onChange([], 'stateCodes');
+  }, [regionSelection]);
 
   useEffect(() => {
     if (schemeDetails?.id) {
@@ -128,8 +143,6 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
       }
     }
   }, [schemeDetails]);
-
-  console.log('selectedConfig: ', selectedConfig);
 
   return (
     <div className="scheme-add-drawer-details">
@@ -278,30 +291,51 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                         </div>
                       ) : (
                         fetchCfasResponse?.data?.cfas?.map((option) => {
+                          const isSelected =
+                            schemeDetails?.cfas?.filter(
+                              (val) => val?.id === option?.id
+                            )?.length !== 0;
                           return (
                             <div
                               className="scheme-drawer-search-card"
                               onClick={() => {
-                                onChange(
-                                  [...schemeDetails?.cfas, option],
-                                  'cfas'
-                                );
-                                setSearchVal('');
-                                setIsInputFocused(false);
+                                if (isSelected) {
+                                  onChange(
+                                    [...schemeDetails?.cfas, option],
+                                    'cfas'
+                                  );
+                                } else {
+                                  onChange(
+                                    [
+                                      ...schemeDetails?.cfas?.filter(
+                                        (cfa) => cfa?.id !== option?.id
+                                      ),
+                                    ],
+                                    'cfas'
+                                  );
+                                }
                               }}
                             >
                               <div>
                                 <div className="scheme-drawer-search-card-heading">
                                   <span className="scheme-drawer-search-card-sku">
-                                    Code: {option?.fulfillmentLocationCode}
+                                    Code:{' '}
+                                    {option?.fulfillmentLocationCode || '-'}
                                   </span>
                                   <span className="scheme-drawer-search-card-status"></span>
                                 </div>
                                 <span className="scheme-drawer-search-card-name">
-                                  {option?.supplierName}
+                                  {option?.supplierName || '-'}
                                 </span>
                               </div>
-                              <span
+                              <div className="scheme-drawer-search-card-select">
+                                {isSelected ? (
+                                  <img src={SVGS.Checked} />
+                                ) : (
+                                  <img src={SVGS.DefaultCheck} />
+                                )}
+                              </div>
+                              {/* <span
                                 className="scheme-drawer-search-card-select"
                                 style={{
                                   ...theme.fontConfig.semiBold,
@@ -317,7 +351,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                                   }}
                                   color={'#32A7E8'}
                                 />
-                              </span>
+                              </span> */}
                             </div>
                           );
                         })
@@ -363,104 +397,100 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
               </RadioGroup>
             </div>
             {customerSelection && (
-              <Autocomplete
-                id={'customers'}
-                disablePortal
-                multiple
-                options={
-                  fetchCustomersResponse?.isFetching
-                    ? []
-                    : fetchCustomersResponse?.data?.customers || []
-                }
-                value={schemeDetails?.customers}
-                aria-required
-                clearOnEscape={false}
-                clearIcon={null}
-                onOpen={() => onOpenCustomerDropdown()}
-                onChange={(e, newVal, reason, details) => {
-                  onChange(newVal, 'customers');
-                }}
-                style={{
-                  flex: 1,
-                  marginLeft: 5,
-                  marginRight: 5,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-                getOptionLabel={(option: CustomerData) => option?.name || ''}
-                getOptionDisabled={(options) =>
-                  schemeDetails?.cfas?.length > 2 ? true : false
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Customers"
-                    placeholder="Select"
-                    inputProps={{
-                      ...params.inputProps,
-                      style: { fontSize: 13 },
-                    }}
-                    InputLabelProps={{
-                      ...params.InputLabelProps,
-                      style: {
-                        fontSize: 13,
-                      },
-                    }}
-                    InputProps={{
-                      ...params.InputProps,
-                      sx: { borderRadius: '10px' },
-                    }}
-                    onChange={(e) => onSearchCustomers(e?.target?.value)}
-                    required={true}
-                  />
-                )}
-                loading={fetchCustomersResponse?.isFetching}
-                renderOption={(props, option) => {
-                  return (
-                    <li
-                      {...props}
-                      key={props?.id}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'flex-start',
-                        padding: 5,
-                        paddingLeft: 15,
-                        paddingRight: 15,
-                        cursor: 'pointer',
-                      }}
+              <>
+                <div className="scheme-divider" />
+                <div className="scheme-add-input-wrapper fade-in-bottom">
+                  <span
+                    className="scheme-add-input-label"
+                    style={{ ...theme.fontConfig.semiBold }}
+                  >
+                    Find and select the Customers
+                  </span>
+                  <div className="scheme-drawer-search">
+                    <img src={SVGS.Search} />
+                    <input
+                      type="text"
+                      value={searchVal}
+                      placeholder="Search with Customer name or code"
+                      onChange={(e) => onSearchCustomers(e?.target?.value)}
+                      onFocus={onOpenCustomerDropdown}
+                    />
+                    {!hideDropdown && (
+                      <img
+                        src={SHARED_SVGS.CrossIcon}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
+                      />
+                    )}
+                    <div
+                      className={`scheme-drawer-search-dropdown ${
+                        hideDropdown && ' hide-dropdown'
+                      }`}
+                      style={theme.fontConfig.regular}
                     >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span
-                          className="comms-font-size-regular"
-                          style={{ ...theme.fontConfig.semiBold }}
-                        >
-                          {option?.name || '-'}
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            ...theme.fontConfig.regular,
-                          }}
-                          className="comms-font-size-small"
-                        >
-                          <span>{`Company: ${option?.companyName}`}</span>
-                          <div className="scheme-drawer-dot" />
-                          <span>{`City: ${option?.cityName}`}</span>
-                          <div className="scheme-drawer-dot" />
-                          <span>{`Mobile: ${
-                            option?.mobile
-                              ? `+91 ` +
-                                option?.mobile?.slice(3, option?.mobile?.length)
-                              : ''
-                          }`}</span>
+                      {fetchCustomersResponse?.isLoading ? (
+                        <div className="scheme-drawer-search-dropdown-loading">
+                          <span>Loading...</span>
                         </div>
-                      </div>
-                    </li>
-                  );
-                }}
-              />
+                      ) : fetchCustomersResponse?.data?.customers?.length ===
+                        0 ? (
+                        <div className="scheme-drawer-search-dropdown-empty">
+                          <span>No result found</span>
+                        </div>
+                      ) : (
+                        fetchCustomersResponse?.data?.customers?.map(
+                          (option) => {
+                            return (
+                              <div
+                                className="scheme-drawer-search-card"
+                                onClick={() => {
+                                  onChange(
+                                    [...schemeDetails?.customers, option],
+                                    'customers'
+                                  );
+                                  setSearchVal('');
+                                  setIsInputFocused(false);
+                                }}
+                              >
+                                <div>
+                                  <div className="scheme-drawer-search-card-heading">
+                                    <span className="scheme-drawer-search-card-sku">
+                                      Code: {option?.distributorCode || '-'}
+                                    </span>
+                                    <span className="scheme-drawer-search-card-status"></span>
+                                  </div>
+                                  <span className="scheme-drawer-search-card-name">
+                                    {option?.companyName || '-'}
+                                  </span>
+                                </div>
+                                <span
+                                  className="scheme-drawer-search-card-select"
+                                  style={{
+                                    ...theme.fontConfig.semiBold,
+                                  }}
+                                >
+                                  Select
+                                  <Icon
+                                    type="font-awesome5"
+                                    name="arrow-circle-right"
+                                    size={12}
+                                    style={{
+                                      marginLeft: 6,
+                                    }}
+                                    color={'#32A7E8'}
+                                  />
+                                </span>
+                              </div>
+                            );
+                          }
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -497,7 +527,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
           >
             <AllInclusiveTable
               columns={columns}
-              data={getCfaData(schemeDetails?.cfas, onChange)}
+              data={getCfaData(schemeDetails?.cfas || [], onChange)}
             />
           </div>
         )}
@@ -509,7 +539,7 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
           >
             <AllInclusiveTable
               columns={columns}
-              data={getCustomerData(schemeDetails?.customers, onChange)}
+              data={getCustomerData(schemeDetails?.customers || [], onChange)}
             />
           </div>
         )}
