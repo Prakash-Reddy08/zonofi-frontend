@@ -16,7 +16,7 @@ interface OrderLedgerDetailsProps {
     grossOrderValue: number;
     netOrderValue: number;
     tax: number;
-    skuCount: number;
+    skuCount?: number;
   };
   isShowDivider?: boolean;
   headerTextStyle?: StyleProp<TextStyle>;
@@ -88,13 +88,17 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
               subFontStyle={globalStyles.ttHovesMedium14}
               isAmount={true}
             />
-            <HeaderWithSub
-              containerStyle={globalStyles.flex1}
-              header={Strings.SKU_COUNT}
-              sub={legderData.skuCount?.toString() ?? '-'}
-              subFontStyle={globalStyles.ttHovesMedium14}
-              isAmount={false}
-            />
+            {legderData.skuCount ? (
+              <HeaderWithSub
+                containerStyle={globalStyles.flex1}
+                header={Strings.SKU_COUNT}
+                sub={legderData.skuCount?.toString() ?? '-'}
+                subFontStyle={globalStyles.ttHovesMedium14}
+                isAmount={false}
+              />
+            ) : (
+              <View style={globalStyles.flex1} />
+            )}
           </View>
         }
       />
