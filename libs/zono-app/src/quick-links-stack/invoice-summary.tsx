@@ -29,7 +29,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
 
   const loggedInUserType = useGetLoggedInUserType();
 
-  const isSales = ['principal', 'cfa', 'sales'].includes(loggedInUserType);
+  const isSales = loggedInUserType === 'sales';
 
   useEffect(() => {
     fetch({
@@ -37,7 +37,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       daybookSummaryRequest: {
         startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-        ...(selectedPrincipal && isSales && selectedPrincipal.inviteId
+        ...(selectedPrincipal?.inviteId && isSales
           ? { inviteId: selectedPrincipal.inviteId }
           : []),
       },
@@ -52,7 +52,14 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       showsHorizontalScrollIndicator={false}
       style={[{ overflow: 'visible' }]}
     >
-      <View style={[globalStyles.pV10, globalStyles.mR12,globalStyles.mL2, globalStyles.flexRow]}>
+      <View
+        style={[
+          globalStyles.pV10,
+          globalStyles.mR12,
+          globalStyles.mL2,
+          globalStyles.flexRow,
+        ]}
+      >
         <IconInfoBox
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.TOTAL}
