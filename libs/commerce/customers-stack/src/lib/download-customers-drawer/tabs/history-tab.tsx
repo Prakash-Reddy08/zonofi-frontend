@@ -74,6 +74,9 @@ export const HistoryTab: React.FC = () => {
           const isDownloading =
             downloadCustomerListFileResponse?.isFetching &&
             downloadCustomerListFileResponse?.originalArgs?.key === item?.Key;
+          const createdOn = moment(item?.LastModified).format(
+            'DD/MM/YYYY hh:mmA'
+          );
           return (
             <div className="history-tab-item">
               <div className="history-tab-item-left">
@@ -92,9 +95,7 @@ export const HistoryTab: React.FC = () => {
                       fontSize: 11,
                       color: '#414854',
                     }}
-                  >{`Created on: ${moment(new Date(item?.LastModified)).format(
-                    'DD/MM/YYYY HH:MM'
-                  )}`}</span>
+                  >{`Created on: ${createdOn}`}</span>
                 </div>
               </div>
               <span
