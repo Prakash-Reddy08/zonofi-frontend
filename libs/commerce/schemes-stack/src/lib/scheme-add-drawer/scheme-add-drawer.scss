@@ -236,7 +236,7 @@
     width: 100%;
   }
 
-  .scheme-drawer-product-card {
+  .scheme-drawer-search-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -246,32 +246,32 @@
     cursor: pointer;
   }
 
-  .scheme-drawer-product-card:hover {
+  .scheme-drawer-search-card:hover {
     background-color: #dcf0fb;
   }
 
-  .scheme-drawer-product-card-select {
+  .scheme-drawer-search-card-select {
     cursor: pointer;
     font-size: 13px;
     grid-area: 2px;
     color: #32a7e8;
   }
 
-  .scheme-drawer-product-card-sku {
+  .scheme-drawer-search-card-sku {
     font-size: 12px;
     color: #808080;
   }
 
-  .scheme-drawer-product-card-name {
+  .scheme-drawer-search-card-name {
     font-size: 14px;
   }
 
-  .scheme-drawer-product-card-heading {
+  .scheme-drawer-search-card-heading {
     display: flex;
     gap: 5px;
   }
 
-  .scheme-drawer-product-search {
+  .scheme-drawer-search {
     border: 1px solid #626f86;
     padding: 10px;
     gap: 5px;
@@ -300,7 +300,7 @@
     }
   }
 
-  .scheme-drawer-product-search-dropdown {
+  .scheme-drawer-search-dropdown {
     position: absolute;
     top: 100%;
     left: 0;
@@ -316,8 +316,8 @@
     box-shadow: 0px 4px 5px 0px rgba(0, 0, 0, 0.15);
   }
 
-  .scheme-drawer-product-dropdown-loading,
-  .scheme-drawer-product-dropdown-empty {
+  .scheme-drawer-search-dropdown-loading,
+  .scheme-drawer-search-dropdown-empty {
     display: flex;
     justify-content: center;
     align-items: center;
