@@ -9,7 +9,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 export interface AvatarNameStatusProps {
   companyName: string;
-  firmName?: string;
+  firmName?: JSX.Element | string;
   profilePic: string;
   status: string;
   onClick: () => void;
@@ -228,7 +228,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
             {renderStatus(status)}
           </div>
         )}
-        {firmName && (
+        {firmName && _.isString(firmName) ? (
           <p
             style={{
               color: '#758195',
@@ -239,7 +239,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
           >
             {firmName}
           </p>
-        )}
+        ) : firmName && firmName}
       </div>
 
       {!_.isUndefined(customStatus) && (

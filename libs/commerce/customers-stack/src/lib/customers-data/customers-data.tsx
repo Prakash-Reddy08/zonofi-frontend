@@ -44,6 +44,8 @@ import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
+import _ from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -327,6 +329,51 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const renderAddFirmName = (id: any) => {
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          onClickEdit && onClickEdit(id);
+        }}
+      >
+        <View
+          style={[
+            styles.buttonStyle,
+            {
+              width: 160,
+            },
+          ]}
+        >
+          <View
+            style={{
+              backgroundColor: '#33A7E8',
+              borderRadius: 15,
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'flex-end',
+              marginRight: 4,
+              paddingBottom: 0.3,
+              height: 18,
+              width: 18,
+            }}
+          >
+            <span style={{ color: '#fff' }}>+</span>
+          </View>
+          <Text
+            style={{
+              color: '#33A7E8',
+              fontFamily: theme.fontConfig.medium.fontFamily,
+              fontSize: 14,
+              marginBottom: 3,
+            }}
+          >
+            Add Firm Name
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -342,7 +389,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               profilePic={item.profilePic}
               status={''}
               showStatus={false}
-              firmName={item?.companyName}
+              firmName={
+                !_.isUndefined(item?.companyName) &&
+                !_.isEmpty(item?.companyName) &&
+                !_.isNull(item?.cityName)
+                  ? item?.companyName
+                  : renderAddFirmName(item?.id)
+              }
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
@@ -973,5 +1026,16 @@ const styles = EStyleSheet.create({
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1.2,
+    borderRadius: 4,
+    borderStyle: 'solid',
   },
 });
