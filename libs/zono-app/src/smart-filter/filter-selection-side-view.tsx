@@ -18,7 +18,6 @@ interface FilterSelectionSideViewProps {
   searchListInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   hideSort?: boolean;
-  hideFilter?: boolean;
   onPressOption: (index: number) => void;
 }
 export const FilterSelectionSideView: React.FC<
@@ -28,7 +27,6 @@ export const FilterSelectionSideView: React.FC<
   searchListInputItemOptions,
   stringInputItemOptions = [],
   hideSort = false,
-  hideFilter = false,
   onPressOption,
 }) => {
   const filterInputs = getFilters(store.getState());
@@ -88,7 +86,7 @@ export const FilterSelectionSideView: React.FC<
           }}
         />
       )}
-      {!hideFilter && (
+      {totalFilterOptions?.length && (
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,

@@ -18,7 +18,6 @@ import { BooleanFilterView } from './boolean-filter-view';
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
   hideSort: boolean;
-  hideFilter?: boolean;
   listInputItemOptions: ListInputItemOptions[];
   searchListInputItemOptions: ListInputItemOptions[];
   stringInputItemOptions: StringInputItemOptions[];
@@ -30,7 +29,6 @@ interface FilterContainerProps {
 export const FilterContainer: React.FC<FilterContainerProps> = ({
   handleCloseModalPress,
   hideSort,
-  hideFilter,
   listInputItemOptions,
   searchListInputItemOptions,
   stringInputItemOptions,
@@ -58,7 +56,6 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
           searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
           hideSort={hideSort}
-          hideFilter={hideFilter}
           onPressOption={(index) => {
             pagerView?.current?.setPage(index);
           }}

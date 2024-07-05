@@ -37,7 +37,6 @@ export const InvoiceScreenModalGroup = forwardRef(
         <InvoiceSearchModal ref={searchRef} dateRange={dateRange} />
         <RNSmartFilter
           ref={filterRef}
-          hideFilter={true}
           sortFilters={[
             SortFilters.invoiceDate,
             SortFilters.dueDate,

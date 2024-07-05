@@ -21,7 +21,6 @@ interface RNSmartFilterProps {
   sortFilters?: SortFilter[];
   initialSortField?: SortField;
   onSearch?: (searchKey: string) => void;
-  hideFilter?: boolean;
 }
 
 export const RNSmartFilter = forwardRef(
@@ -36,7 +35,6 @@ export const RNSmartFilter = forwardRef(
       stringInputItemOptions,
       arithmeticInputItemOptions,
       sortFilters = [],
-      hideFilter = false,
       initialSortField = InitialSortValues.defaultInitialSort,
       onSearch,
     } = props;
@@ -76,7 +74,6 @@ export const RNSmartFilter = forwardRef(
         <FilterContainer
           handleCloseModalPress={handleCloseModalPress}
           hideSort={hideSort}
-          hideFilter={hideFilter}
           listInputItemOptions={listInputItemOptions}
           searchListInputItemOptions={searchListInputItemOptions}
           stringInputItemOptions={stringInputItemOptions}
