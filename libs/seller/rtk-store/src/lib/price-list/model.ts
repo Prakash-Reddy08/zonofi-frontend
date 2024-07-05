@@ -18,6 +18,7 @@ export interface Pricing {
   priceListId: number;
   noOfProducts: number;
   filterBy?: string[];
+  pinCodes: string[];
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
@@ -31,14 +32,14 @@ interface Cfa {
   id: string;
   cfaId: string;
   cfaName: string;
-  cfaCount?: number
+  cfaCount?: number;
 }
 
 interface Customer {
   id: string;
-  customerId: string
+  customerId: string;
   customerName: string;
-  customerCount:number;
+  customerCount: number;
 }
 
 export interface PriceListRequest {
@@ -113,9 +114,12 @@ interface Division {
 }
 
 export enum CriteriaEnum {
-  CFA_CUSTOMER = 'CFA-customer',
-  CFA = 'CFA',
+  CFA_CUSTOMER = 'cfa_customer',
+  CFA = 'cfa',
   CUSTOMER = 'customer',
+  PINCODE = 'pincode',
+  PINCODE_CFA = 'pincode_cfa',
+  PINCODE_CFA_CUSTOMER = 'pincode_cfa_customer',
 }
 
 export interface CreatePriceListBody {
@@ -139,6 +143,7 @@ export interface UpdatedVlaue {
 export interface PriceConditions {
   cfaIds: string[];
   customerIds: string[];
+  pinCodes: string[];
 }
 
 export interface GetPriceListItemsRequest {
@@ -177,9 +182,9 @@ export interface ValidatePriceListRes {
   timestamp: string;
 }
 
- export interface UpdatePriceListReq {
+export interface UpdatePriceListReq {
   sellerWorkspaceId: string;
-  priceListId: string
-  isDeactivate?: boolean
-  isDelete?: boolean
+  priceListId: string;
+  isDeactivate?: boolean;
+  isDelete?: boolean;
 }
