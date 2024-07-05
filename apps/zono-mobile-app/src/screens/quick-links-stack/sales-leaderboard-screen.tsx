@@ -1,32 +1,42 @@
 import { getCalculatedAmount } from '@zonofi/common';
 import {
-    getUserData,
-    getWorkspace,
-    getWorkspaceId,
-    useAppSelector,
-    useGetLoggedInUserType,
-    useGetSalesLeaderBoardMutation,
+  getUserData,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-    ACTUAL_HEIGHT,
-    ACTUAL_WIDTH,
-    DateRange,
-    SVGS,
-    Strings,
-    TopHeader,
-    colors,
-    getFormattedName,
-    globalStyles
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Avatar,
+  DateRange,
+  EmptyStateView,
+  SVGS,
+  Strings,
+  TopHeader,
+  colors,
+  getFormattedName,
+  globalStyles,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { RefreshControl, ScrollView, StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleProp,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { QuickLinksStackNavProps } from '../../navigation';
+import Icon from 'react-native-easy-icon';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const SalesLeaderboardScreen: React.FC<
@@ -101,10 +111,23 @@ export const SalesLeaderboardScreen: React.FC<
     }
   }, [refreshing]);
 
+  const isLoading = React.useMemo(
+    () => salesLeaderBoardRes.isLoading,
+    [salesLeaderBoardRes]
+  );
+
+  const isError = React.useMemo(
+    () =>
+      salesLeaderBoardRes.isError ||
+      (salesLeaderBoardRes.isSuccess &&
+        !salesLeaderBoardRes.data?.leaderboard?.length),
+    [salesLeaderBoardRes]
+  );
   return (
     <View
       style={{
         backgroundColor: colors['lightTheme'].background,
+        flex: 1,
       }}
     >
       <TopHeader
@@ -113,35 +136,112 @@ export const SalesLeaderboardScreen: React.FC<
         onGoBack={navigation.canGoBack && navigation.goBack}
         onCalendarClick={onOpenDatePicker}
       />
-      <ScrollView
-        contentContainerStyle={[
-          globalStyles.p16,
-          globalStyles.m16,
-          globalStyles.borderRd16,
-          { backgroundColor: colors['lightTheme'].frenchPassBlue },
-        ]}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
-        <Theader headers={['Position', 'Name', 'Amount Collected']} />
-        {salesLeaderBoardRes.isLoading && (
+      {isError && (
+        <EmptyStateView
+          headerText={Strings.NO_DATA_FOUND}
+          icon={
+            <Icon
+              name={'leaderboard'}
+              type="material"
+              size={22}
+              color={colors.lightTheme.black}
+            />
+          }
+        />
+      )}
+      {salesLeaderBoardRes.isLoading && (
+        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT16]}>
           <ShimmerView
-            height={ACTUAL_HEIGHT * 0.1}
-            width={ACTUAL_WIDTH * 0.8}
+            height={ACTUAL_HEIGHT * 0.2}
+            width={ACTUAL_WIDTH * 0.9}
             visible={false}
             shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
           />
-        )}
-        {salesLeaderBoardRes.data?.leaderboard?.map((item, index) => (
-          <TView
-            values={[item.position.toString(), item.name, item.totalValue]}
-            isShowDivider={
-              index + 1 !== salesLeaderBoardRes.data?.leaderboard?.length
-            }
-          />
-        ))}
-      </ScrollView>
+        </View>
+      )}
+      {salesLeaderBoardRes.data?.leaderboard?.length && (
+        <View
+          style={[
+            salesLeaderBoardRes.data?.leaderboard?.length < 3
+              ? globalStyles.flexRowAlCenterJcCenter
+              : globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.gap24,
+            globalStyles.p24,
+            globalStyles.m16,
+            globalStyles.borderRd16,
+            { backgroundColor: colors['lightTheme'].frenchPassBlue },
+          ]}
+        >
+          {salesLeaderBoardRes.data?.leaderboard
+            ?.slice(0, 3)
+            .map((data, index) => (
+              <View key={index} style={[globalStyles.gap24]}>
+                <Avatar
+                  title={data.name}
+                  size={60}
+                  styles={[
+                    globalStyles.borderWidth2,
+                    { borderColor: colors['lightTheme'].dandelion },
+                  ]}
+                  labelStyles={[
+                    globalStyles.ttHovesDemiBold18,
+                    { color: colors['lightTheme'].cocoaBrown },
+                  ]}
+                />
+                <StarView
+                  style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
+                  value={data.position}
+                />
+                <View style={[globalStyles.alignItemsCenter]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {startCase(camelCase(data.name || ''))}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: colors['lightTheme'].tertiaryTextBlack },
+                    ]}
+                  >
+                    {getCalculatedAmount(
+                      String(Number(data.totalValue || '0') / 100)
+                    )}
+                  </Text>
+                </View>
+              </View>
+            ))}
+        </View>
+      )}
+      {salesLeaderBoardRes.data?.leaderboard?.length > 3 && (
+        <ScrollView
+          contentContainerStyle={[
+            globalStyles.p16,
+            // globalStyles.m16,
+            globalStyles.borderRd16,
+            globalStyles.mH16,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
+          <Theader headers={['Position', 'Name', 'Amount Collected']} />
+          {salesLeaderBoardRes.data?.leaderboard
+            ?.slice(3)
+            .map((item, index) => (
+              <TView
+                values={[item.position.toString(), item.name, item.totalValue]}
+                isShowDivider={
+                  index + 4 !== salesLeaderBoardRes.data?.leaderboard?.length
+                }
+              />
+            ))}
+        </ScrollView>
+      )}
       <DatePickerModal
         locale="en"
         mode="range"
