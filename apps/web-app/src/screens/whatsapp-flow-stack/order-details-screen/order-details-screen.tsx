@@ -109,7 +109,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (notifyToBuyerResponse?.isSuccess) {
-      console.log('SHOW TOAST');
       dispatch(
         showToast({
           canDisplay: true,
@@ -177,7 +176,9 @@ export const OrderDetailsScreen: React.FC = () => {
           onPress={onConfirm}
         />
       )}
-      {/* <ToastComponent onDismiss={onDismiss} /> */}
+      {notifyToBuyerResponse.isSuccess && (
+        <ToastComponent onDismiss={onDismiss} />
+      )}
     </div>
   );
 };

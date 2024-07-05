@@ -25,7 +25,10 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const variant = useMemo(() => getOrderCardVariant(status || ''), [status]);
+  const variant = useMemo(
+    () => getOrderCardVariant(status || '').toLowerCase(),
+    [status]
+  );
 
   const data = [
     { header: 'SKU Count', value: skuCount },
