@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   colors,
-  ColumnFilter,
   CustomPopUp,
   CustomSvg,
   KeyboardItemMetaData,
@@ -32,6 +31,7 @@ import { CalendarComponent } from '../date-range-calender-view/date-range-calend
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { Tooltip } from '@mui/material';
+import { ColumnFilter } from '../column-filter/column-filter';
 
 export type HeaderFeatures =
   | 'heading'

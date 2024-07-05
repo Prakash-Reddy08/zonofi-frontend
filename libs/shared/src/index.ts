@@ -5,7 +5,6 @@ export * from './lib/details-item/details-item';
 export * from './lib/tag/tag';
 export * from './lib/custom-svg/custom-svg';
 export * from './lib/custom-svg/custom-svg';
-export * from './lib/column-filter/column-filter';
 export * from './lib/custom-accordian-list/custom-accordian-list';
 export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/upload-option/upload-option';
