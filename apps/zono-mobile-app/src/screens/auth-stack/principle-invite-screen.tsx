@@ -1,4 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import {
+  StatusBar,
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -7,13 +14,6 @@ import {
   globalStyles,
   PrincipalInviteCard,
 } from '@zonofi/zono-app';
-import {
-  StatusBar,
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppName,
@@ -21,7 +21,6 @@ import {
   PrincipalInvite,
   authenticate,
   dispatch,
-  getFCMToken,
   getPrincipalInvite,
   getRefreshToken,
   getToken,
@@ -44,8 +43,29 @@ import messaging from '@react-native-firebase/messaging';
 
 export const PrincipleInviteScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
-  const [customerDetails, setCustomerDetails] = useState<PrincipalInvite>(null);
+  const [customerDetails, setCustomerDetails] =
+    useState<PrincipalInvite | null>(null);
+
+  const [inputText, setInputText] = useState('');
+  const [backdrop, setBackdrop] = useState(false);
+  const [bottomSheetIndex, setBottomSheetIndex] = useState(-1);
+  const [currentTeamMember, setCurrentTeamMember] = useState<{
+    name: string;
+    mobile: string;
+    profilePic: string;
+  } | null>(null);
+  const [companyName, setCompanyName] = useState('');
+  const [loader, setLoader] = useState(false);
+
+  const principleInviteRef = useRef<BottomSheetModal>(null);
+  const bottomSheetModalRef = useRef<BottomSheet>(null);
+
+  const navigation = useNavigation();
+  const user = useAppSelector(getUserData);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const getPrincipalInvites = useAppSelector(getPrincipalInvite);
+
   const [createWorkspace, createWorkspaceResponse] =
     useCreateWorkspaceMutation();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
@@ -55,25 +75,6 @@ export const PrincipleInviteScreen: React.FC = () => {
   const [regenerateToken, regenerateTokenResponse] =
     useRegenerateTokenMutation();
   const [updateFCMToken] = useUpdateFCMTokenMutation();
-
-  const principleInviteRef = React.useRef<BottomSheetModal>(null);
-  const [inputText, setInputText] = React.useState('');
-  const user = useAppSelector(getUserData);
-
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
-  const [backdrop, setBackdrop] = React.useState(false);
-  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
-  const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
-  const [currentTeamMember, setCurrentTeamMember] = React.useState<{
-    name: string;
-    mobile: string;
-    profilePic: string;
-  }>();
-  const [companyName, setCompanyName] = React.useState<string>('');
-  const navigation = useNavigation();
-  const [loader, setLoader] = useState(false);
-  const fcmReduxToken = useAppSelector(getFCMToken);
 
   const toggleBottomSheetModal = (item: any) => {
     const teamMember = {
@@ -101,11 +102,11 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   const hideBottomSheetModal = () => {
     setBackdrop(false);
-    bottomSheetModalRef?.current?.close();
+    bottomSheetModalRef.current?.close();
     dispatch(updatePrincipalDetailsModalOpen(false));
   };
 
-  const onConnectNow = () => {
+  const onConnectNow = async () => {
     setLoader(true);
     const address = [
       customerDetails?.customerDetails?.physicalAddress.address1,
@@ -121,32 +122,31 @@ export const PrincipleInviteScreen: React.FC = () => {
       postcode: customerDetails?.customerDetails?.postalCode ?? '',
     };
 
-    createWorkspace({
-      companyName: customerDetails?.customerDetails?.companyName,
-      spaceName: customerDetails?.customerDetails?.companyName,
-      companyEmail: customerDetails?.customerDetails?.email ?? '',
-      gstin: inputText ?? customerDetails?.customerDetails?.gstin,
-      isoCountryCode: 'IN',
-      defaultCurrencyCode: 'INR',
-      timeZone: 'Asia/Kolkata',
-      address: completeAddress,
-    })
-      .then(({ data: res }) => {
-        acceptPrincipalInvite({
-          inviteId: customerDetails?.id,
-          workspaceId: res?.id,
-          phoneNumber: user?.mobile,
-        });
-        dispatch(
-          updateUser({
-            ...user,
-            firstName: customerDetails?.customerDetails?.name,
-          })
-        );
-      })
-      .catch(() => {
-        setLoader(false);
-      });
+    try {
+      const { data: workspaceRes } = await createWorkspace({
+        companyName: customerDetails?.customerDetails?.companyName,
+        spaceName: customerDetails?.customerDetails?.companyName,
+        companyEmail: customerDetails?.customerDetails?.email ?? '',
+        gstin: inputText ?? customerDetails?.customerDetails?.gstin,
+        isoCountryCode: 'IN',
+        defaultCurrencyCode: 'INR',
+        timeZone: 'Asia/Kolkata',
+        address: completeAddress,
+      }).unwrap();
+      await acceptPrincipalInvite({
+        inviteId: customerDetails?.id,
+        workspaceId: workspaceRes?.id,
+        phoneNumber: user?.mobile,
+      }).unwrap();
+      dispatch(
+        updateUser({
+          ...user,
+          firstName: customerDetails?.customerDetails?.name,
+        })
+      );
+    } catch (error) {
+      setLoader(false);
+    }
   };
 
   useEffect(() => {
@@ -154,10 +154,7 @@ export const PrincipleInviteScreen: React.FC = () => {
       acceptPrincipalInviteResponse?.isSuccess &&
       acceptPrincipalInviteResponse?.data?.success
     ) {
-      regenerateToken({
-        token,
-        refreshToken,
-      });
+      regenerateToken({ token, refreshToken });
     }
     if (regenerateTokenResponse?.isSuccess) {
       fetchWorkspaces();
@@ -187,19 +184,17 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
-    if (fcmtoken !== fcmReduxToken) {
-      dispatch(
-        updateFCMToken({
-          appName: AppName.SELLER,
-          devicePlatform: DevicePlatform.ANDROID,
-          token: fcmtoken,
-          userId: user?.id,
-          deviceId: fcmtoken,
-          sellerWorkspaceId: createWorkspaceResponse?.data?.id,
-        })
-      );
-      dispatch(storeFCMToken(fcmtoken));
-    }
+    dispatch(
+      updateFCMToken({
+        appName: AppName.SELLER,
+        devicePlatform: DevicePlatform.ANDROID,
+        token: fcmtoken,
+        userId: user?.id,
+        deviceId: fcmtoken,
+        sellerWorkspaceId: createWorkspaceResponse?.data?.id,
+      })
+    );
+    dispatch(storeFCMToken(fcmtoken));
   };
 
   return (
@@ -233,7 +228,6 @@ export const PrincipleInviteScreen: React.FC = () => {
             {Strings.CONNECT_MSG}
           </Text>
         </View>
-
         <FlatList
           data={getPrincipalInvites}
           renderItem={({ item, index }) => (
@@ -274,13 +268,11 @@ export const PrincipleInviteScreen: React.FC = () => {
         }
         onBackdropPress={() => principleInviteRef.current?.close()}
         onCrossPress={() => principleInviteRef.current?.close()}
-        onChangeText={(text) => setInputText(text)}
+        onChangeText={setInputText}
         onConnectNow={onConnectNow}
       />
       <PrincipalDetailsBottomSheetModal
-        onChange={(index) => {
-          setBottomSheetIndex(index);
-        }}
+        onChange={setBottomSheetIndex}
         teamMember={currentTeamMember}
         activeIndex={bottomSheetIndex}
         companyName={companyName}
