@@ -40,4 +40,38 @@
     padding-bottom: 6px;
     min-width: 100px;
   }
+
+
+
+  &-flex-row {
+    display: flex;
+    flex-direction: row;
+  }
+
+  &-justify-felx-end {
+    justify-content: flex-end;
+  }
+
+  &-align-center {
+    align-items: center;
+  }
+
+  &-align-center-justify-center {
+    align-items: center;
+    justify-content: center;
+  }
+
+  &-flex-row-flex-center {
+    display: flex;
+    flex-direction: row;
+  }
+
+  &-align-center-contet-space-btn {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &-align-flex-start {
+    align-items: flex-start;
+  }
 }

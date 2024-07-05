@@ -458,6 +458,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             >
               <div
                 style={{
+                  display:'flex',
                   backgroundColor: '#33A7E8',
                   borderRadius: 15,
                   flexDirection: 'row',

@@ -249,31 +249,23 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return (
       <div>
         {itemsList?.length > 0 ? (
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-            }}
-          >
+          <div className="product-list-flex-row product-list-align-flex-start">
             {itemsList && (
               <div
+                className="product-list-flex-row product-list-align-center-contet-space-btn"
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
                   width: 200,
                 }}
               >
                 <div
+                  className="product-list-flex-row-flex-center"
                   style={{
-                    alignItems: 'center',
-                    flexDirection: 'row',
                     width: 'auto',
                   }}
                 >
                   <div
+                    className="product-list-flex-row"
                     style={{
-                      flexDirection: 'row',
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
@@ -301,10 +293,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           selectedCategoryId === item?.id ? 0 : item?.id
                         );
                       }}
+                      className="product-list-align-center-justify-center"
                       style={{
                         minWidth: '25px',
-                        justifyContent: 'center',
-                        alignItems: 'center',
                       }}
                     >
                       {selectedCategoryId === item?.id ? (
@@ -322,8 +313,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               ? colors.manatee.color
                               : 'transparent',
                             borderStyle: 'solid',
-                            borderWidth: 1,
-                            borderRadius: 4,
+                            borderWidth: '1px',
+                            borderRadius: '4px',
                             backgroundColor: theme.enableEdit
                               ? 'rgb(33, 34, 43)'
                               : '#4481B41A',
@@ -369,7 +360,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isActiveForOrder: boolean,
     id: number
   ) => (
-    <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <div className="product-list-flex-row product-list-align-center">
       <p
         style={{
           color:
@@ -578,7 +569,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             product?.name?.length < 30 ? (
               getProductTitle(product?.name, isActiveForOrder, product?.id)
             ) : (
-              <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <div className="product-list-flex-row product-list-align-center">
                 <CustomPopUp
                   icon={
                     <p
@@ -630,9 +621,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
           !_.isEmpty(allOffers) ? (
             <div
+              className="product-list-flex-row"
               style={{
-                flexDirection: 'row',
-                display: 'flex',
                 marginLeft: -4,
               }}
             >
@@ -683,12 +673,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   }
                   event="hover"
                   content={
-                    <div
-                      style={{
-                        flexDirection: 'row',
-                        display: 'flex',
-                      }}
-                    >
+                    <div className="product-list-flex-row">
                       {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
                           return getTag(
@@ -757,13 +742,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         categories: (
           <div
+            className="product-list-flex-row product-list-align-center product-list-align-flex-start"
             style={{
               position: 'relative',
               zIndex: 0,
               maxWidth: '200px',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
             }}
           >
             {renderItems(
@@ -827,7 +810,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           addingProductToOrder: addingProductToOrder,
         },
         action: (
-          <div style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <div className="product-list-flex-row product-list-justify-felx-end">
             <Popup
               trigger={
                 <span
