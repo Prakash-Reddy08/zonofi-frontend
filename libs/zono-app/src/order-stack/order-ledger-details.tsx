@@ -2,7 +2,7 @@ import { Text, TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
@@ -16,6 +16,7 @@ interface OrderLedgerDetailsProps {
     grossOrderValue: number;
     netOrderValue: number;
     tax: number;
+    skuCount: number;
   };
   isShowDivider?: boolean;
   headerTextStyle?: StyleProp<TextStyle>;
@@ -87,7 +88,13 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
               subFontStyle={globalStyles.ttHovesMedium14}
               isAmount={true}
             />
-            <View style={globalStyles.flex1} />
+            <HeaderWithSub
+              containerStyle={globalStyles.flex1}
+              header={Strings.SKU_COUNT}
+              sub={legderData.skuCount?.toString() ?? '-'}
+              subFontStyle={globalStyles.ttHovesMedium14}
+              isAmount={false}
+            />
           </View>
         }
       />
