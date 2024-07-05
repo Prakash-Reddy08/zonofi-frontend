@@ -203,7 +203,7 @@ const TView: React.FC<TView> = ({ values, isShowDivider }) => {
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
-          {startCase(camelCase(value))}
+          {startCase(getFormattedName(value))}
         </Text>
       );
     return (
