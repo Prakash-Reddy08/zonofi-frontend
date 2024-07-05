@@ -136,10 +136,10 @@ export const InvoiceScreen: React.FC<
         containerStyle={[
           globalStyles.alignSelfFlexStart,
           globalStyles.mH12,
-          globalStyles.mT12,
+          globalStyles.mT16,
         ]}
       />
-      <View style={[globalStyles.mV12]}>
+      <View style={[globalStyles.pT7, globalStyles.pB10]}>
         <InvoiceSummary dateRange={dateRange} />
       </View>
       <InvoiceView dateRange={dateRange} />

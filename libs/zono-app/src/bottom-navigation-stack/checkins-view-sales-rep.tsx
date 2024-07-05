@@ -168,10 +168,6 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-
-        globalStyles.shadowGrey90Effect,
-        globalStyles.borderSolid,
-        { borderColor: colors['lightTheme'].gainsboro },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>

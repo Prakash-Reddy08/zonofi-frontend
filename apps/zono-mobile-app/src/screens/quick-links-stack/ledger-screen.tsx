@@ -15,7 +15,7 @@ import {
   Toast,
   TopHeader,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React, { useState } from 'react';
@@ -116,7 +116,7 @@ export const LedgerScreen: React.FC<
           </View>
         </ScrollView>
       </View>
-      <View style={[globalStyles.mV6]}>
+      <View style={[globalStyles.mV2]}>
         <LedgerSummary dateRange={dateRange} />
       </View>
       <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>

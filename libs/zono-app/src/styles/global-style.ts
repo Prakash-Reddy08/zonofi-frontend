@@ -742,8 +742,14 @@ export const globalStyles = StyleSheet.create({
   pB4: {
     paddingBottom: 4,
   },
-  pB8: {
+  pB6: {
     paddingBottom: 8,
+  },
+  pB7: {
+    paddingBottom: 6,
+  },
+  pB8: {
+    paddingBottom: 7,
   },
   pB10: {
     paddingBottom: 10,
@@ -1506,9 +1512,10 @@ export const globalStyles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.4,
+    shadowOpacity: 1,
     shadowRadius: 15,
-    elevation: 1,
+    elevation: 5,
+    zIndex: 999,
   },
   tooltip: {
     borderRadius: 12,
