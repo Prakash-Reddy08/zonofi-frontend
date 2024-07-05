@@ -4,7 +4,9 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { InviteUserType } from '../types';
 
 export const useChannelDetails = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -12,10 +14,16 @@ export const useChannelDetails = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
 
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
+  
   return {
     channel,
     workSpaceId,
     selectedPrincipalAccount,
     userData,
+    isSalesOrPricipal,
+    isPrincipal,
   };
 };
