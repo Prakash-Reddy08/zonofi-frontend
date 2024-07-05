@@ -111,8 +111,8 @@ export const InvoiceDetailsScreen: React.FC<
           <View
             style={[
               globalStyles.borderRd16,
-              globalStyles.m16,
-
+              globalStyles.mH16,
+              globalStyles.mV12,
               {
                 backgroundColor: colors['lightTheme'].white,
               },
@@ -199,8 +199,8 @@ export const InvoiceDetailsScreen: React.FC<
                       style={[
                         globalStyles.borderRdTop12,
                         {
-                          width: ACTUAL_WIDTH * 0.32,
-                          height: ACTUAL_HEIGHT * 0.2,
+                          width: ACTUAL_WIDTH * 0.34,
+                          height: ACTUAL_HEIGHT * 0.12,
                         },
                       ]}
                       resizeMode="stretch"
@@ -243,7 +243,8 @@ export const InvoiceDetailsScreen: React.FC<
             <Text
               style={[
                 globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.pV12,
+                globalStyles.pT24,
+                globalStyles.pB7,
                 globalStyles.ttHovesDemiBold10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}

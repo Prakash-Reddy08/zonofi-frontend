@@ -125,6 +125,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
       <SalesChartHeader
         headerText={Strings.YOUR_METRICS}
         containerStyles={[globalStyles.pH6, globalStyles.pT3]}
+        dateRange={dateRange}
       />
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH6]}>
         {salesMatrics.map((data, index) => (

@@ -276,7 +276,7 @@ export const HomeScreen: React.FC<
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartClick={isPrincipal ? false : navigateToCart}
+        onCartClick={!isPrincipal && navigateToCart}
         onWhatsAppClick={
           !(isSales || isPrincipal) &&
           (() =>
@@ -304,7 +304,7 @@ export const HomeScreen: React.FC<
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
-          <View style={[globalStyles.mT16]}>
+          <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
           {filteredCampaigns?.length > 0 && (
@@ -340,7 +340,10 @@ export const HomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup navigation={navigation} />
+          <QuickLinksGroup
+            navigation={navigation}
+            containerStyle={[globalStyles.mT8]}
+          />
           <View
             style={[
               globalStyles.flexRow,
@@ -359,7 +362,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 0
@@ -391,7 +394,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 1
