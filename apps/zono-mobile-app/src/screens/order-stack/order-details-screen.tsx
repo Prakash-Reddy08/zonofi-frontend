@@ -42,10 +42,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { BlurView } from '@react-native-community/blur';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {

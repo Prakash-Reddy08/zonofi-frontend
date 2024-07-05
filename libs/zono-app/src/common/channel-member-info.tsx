@@ -3,11 +3,11 @@ import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar } from '.';
 import { Strings } from '../constants';
-import { isEmpty } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 
-interface ChannelInfoProps {
+interface ChannelMmeberInfoProps {
   channelName: string;
   profilePic: string;
   distributorCode?: string;
@@ -57,7 +57,7 @@ const CustomerStatus = ({ status }) => {
   );
 };
 
-export const ChannelMmeberInfo: React.FC<ChannelInfoProps> = ({
+export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
   channelName,
   profilePic,
   distributorCode,
@@ -67,48 +67,39 @@ export const ChannelMmeberInfo: React.FC<ChannelInfoProps> = ({
   address,
   userStatus,
   isActive,
-}) => (
-  <View
-    style={[
-      globalStyles.alignItemsCenter,
-      globalStyles.mB20,
-      globalStyles.mT10,
-    ]}
-  >
-    <Avatar
-      size={100}
-      title={channelName}
-      labelStyles={[globalStyles.ttHovesDemiBold34]}
-      profileUrl={profilePic}
-    />
-    <Text
+}) => {
+  return (
+    <View
       style={[
-        globalStyles.ttHovesDemiBold20,
-        globalStyles.mT12,
-        { color: colors['lightTheme'].primaryTextBlack },
+        globalStyles.alignItemsCenter,
+        globalStyles.mB20,
+        globalStyles.mT20,
       ]}
     >
-      {channelName}
-    </Text>
-    {!isEmpty(distributorCode) && (
-      <View
+      <Avatar
+        size={100}
+        title={channelName}
+        labelStyles={[globalStyles.ttHovesDemiBold34]}
+        profileUrl={profilePic}
+      />
+      <Text
         style={[
-          globalStyles.flexRowAlCenterJcCenter,
-          {
-            width: '70%',
-          },
+          globalStyles.ttHovesDemiBold20,
+          globalStyles.mT12,
+          { color: colors['lightTheme'].primaryTextBlack },
         ]}
       >
-        <Text
+        {channelName}
+      </Text>
+      {distributorCode && (
+        <View
           style={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.mT8,
-            { color: colors['lightTheme'].darkGrey },
+            globalStyles.flexRowAlCenterJcCenter,
+            {
+              width: '70%',
+            },
           ]}
         >
-          {distributorCode}
-        </Text>
-        {!isEmpty(membersCount) && (
           <Text
             style={[
               globalStyles.ttHovesRegular16,
@@ -116,64 +107,75 @@ export const ChannelMmeberInfo: React.FC<ChannelInfoProps> = ({
               { color: colors['lightTheme'].darkGrey },
             ]}
           >
-            {` ${Strings.DOT_SEPERATOR_M} ${membersCount} ${Strings.MEMBERS2}`}
+            {distributorCode}
           </Text>
-        )}
-        {!isEmpty(address) && (
-          <Text
-            style={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.mT8,
-              { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
-            ]}
-          >
-            {` ${Strings.DOT_SEPERATOR_M} ${address}`}
-          </Text>
-        )}
-      </View>
-    )}
-    {teamMember && (
-      <Text
-        style={[
-          globalStyles.ttHovesRegular16,
-          globalStyles.mT8,
-          { color: colors['lightTheme'].darkGrey },
-        ]}
-      >
-        {`${Strings.TEAM_MEMBER} • ${role}`}
-      </Text>
-    )}
-    {!isEmpty(userStatus) && (
-      <View style={[globalStyles.flexRow, globalStyles.alignSelfCenter]}>
-        <CustomerStatus status={userStatus} />
-        {!isActive && (
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
-            <View
-              style={[
-                globalStyles.WH16,
-                globalStyles.borderRd100,
-                globalStyles.alignItemsCenter,
-                globalStyles.justifyContentCenter,
-                {
-                  backgroundColor: colors['lightTheme'].raddishOrange,
-                },
-              ]}
-            >
-              <SVGS.LockIcon />
-            </View>
+          {membersCount && (
             <Text
               style={[
                 globalStyles.ttHovesRegular16,
-                globalStyles.mL5,
+                globalStyles.mT8,
                 { color: colors['lightTheme'].darkGrey },
               ]}
             >
-              {` ${Strings.USER_LOCK}`}
+              {` ${Strings.DOT_SEPERATOR_M} ${membersCount} ${Strings.MEMBERS2}`}
             </Text>
-          </View>
-        )}
-      </View>
-    )}
-  </View>
-);
+          )}
+          {address && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.mT8,
+                { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
+              ]}
+            >
+              {` ${Strings.DOT_SEPERATOR_M} ${address}`}
+            </Text>
+          )}
+        </View>
+      )}
+      {teamMember && (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.mT8,
+            { color: colors['lightTheme'].darkGrey },
+          ]}
+        >
+          {`${Strings.TEAM_MEMBER} • ${startCase(camelCase(role))}`}
+        </Text>
+      )}
+      {userStatus && (
+        <View style={[globalStyles.flexRow, globalStyles.alignSelfCenter]}>
+          <CustomerStatus status={userStatus} />
+          {!isActive && (
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
+              <View
+                style={[
+                  globalStyles.WH16,
+                  globalStyles.borderRd100,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.justifyContentCenter,
+                  {
+                    backgroundColor: colors['lightTheme'].raddishOrange,
+                  },
+                ]}
+              >
+                <SVGS.LockIcon />
+              </View>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular16,
+                  globalStyles.mL5,
+                  { color: colors['lightTheme'].darkGrey },
+                ]}
+              >
+                {` ${Strings.USER_LOCK}`}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+};

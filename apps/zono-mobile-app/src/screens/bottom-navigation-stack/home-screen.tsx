@@ -262,6 +262,16 @@ export const HomeScreen: React.FC<
       });
   };
 
+  const onWhatsAppClick = () => {
+    Linking.openURL(
+      `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+    );
+  };
+
+  const onshowCallClick = () => {
+    Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -277,18 +287,9 @@ export const HomeScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         onCartClick={!isPrincipal && navigateToCart}
-        onWhatsAppClick={
-          !(isSales || isPrincipal) &&
-          (() =>
-            Linking.openURL(
-              `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-            ))
-        }
+        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
         onClikInfoIcon={isPrincipal && onClickInfo}
-        onshowCallClick={() => {
-          isPrincipal &&
-            Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
-        }}
+        onshowCallClick={isPrincipal && onshowCallClick}
       />
       <ScrollView>
         <View
