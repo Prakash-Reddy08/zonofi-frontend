@@ -4,7 +4,7 @@ import {
   OrderImportSourceEnum,
   RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
-import { RouteDataType } from '@zonofi/zono-app';
+import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -196,6 +196,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
     id?: number;
+    dateRange?: DateRange
   };
   ThreadsScreen: {
     bottomInsets: number;
