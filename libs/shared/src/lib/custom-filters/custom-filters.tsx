@@ -166,7 +166,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             </TouchableOpacity>
             {textWithImage && option.id !== 'all' ? (
               <TouchableOpacity style={styles.flexRow} onPress={updateFilter}>
-                <View style={{ marginHorizontal: 4 }}>
+                <View style={{ marginHorizontal: 4, marginRight: 10 }}>
                   <Avatar
                     title={option.avatarName?.toLocaleUpperCase() ?? ''}
                     cfa={true}

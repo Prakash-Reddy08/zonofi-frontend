@@ -61,6 +61,7 @@ export enum OrderStatusEnum {
   SUBMITTED_BY_CFA = 'SubmittedByCFA',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'SUBMITTED',
+  SUBMITTED_2 = 'Submitted',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
   MAPPED = 'MAPPED',
@@ -89,6 +90,7 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.ADDING_ITEMS,
   OrderStatusEnum.DRAFT,
   OrderStatusEnum.SUBMITTED_BY_CFA,
+  OrderStatusEnum.SUBMITTED_2,
 ];
 
 export enum OrderImportSourceEnum {
