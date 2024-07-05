@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Text } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -68,7 +68,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         estimatedItemSize={400}
         data={sectionListData}
         contentContainerStyle={{
-            paddingTop: 10,
+          paddingTop: 10,
         }}
         renderItem={({ item }) => {
           if (typeof item === 'string') {
@@ -106,6 +106,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
         onEndReachedThreshold={0.6}
         extraData={notifications}
         stickyHeaderIndices={dateIndices}
+        ListEmptyComponent={<ActivityIndicator size={'large'} />}
       />
     </View>
   );

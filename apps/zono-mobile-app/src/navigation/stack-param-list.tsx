@@ -29,6 +29,7 @@ export type RootStackParamList = {
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
+  CustomerStack: undefined;
 };
 
 /**
@@ -194,6 +195,7 @@ export type BottomNavigationSalesRepStackParamList = {
   };
   DayBookScreen: {
     bottomInsets: number;
+    id?: number;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -670,4 +672,41 @@ export type ThreadsStackParamList = {
 export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
   navigation: NativeStackNavigationProp<ThreadsStackParamList, T>;
   route: RouteProp<ThreadsStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for CustomerStackParamList.
+ *
+ * Represents the navigation parameter types for the Customer Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @property CustomerFirmDetailsScreen
+ * @property SellerCustomerDetailScreen
+ * @property CustomerSelectionScreen
+ *
+ */
+export type CustomerStackParamList = {
+  SellerCustomerDetailScreen: undefined;
+  CustomerFirmDetailsScreen: undefined;
+  CustomerSelectionScreen: {
+    headerText: string;
+    navigationScreen: string;
+  };
+};
+
+
+/**
+ * @description
+ * CustomerStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof CustomerStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in CustomerStackParamList for the given screen.
+ */
+export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
+  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
+  route: RouteProp<CustomerStackParamList, T>;
 };

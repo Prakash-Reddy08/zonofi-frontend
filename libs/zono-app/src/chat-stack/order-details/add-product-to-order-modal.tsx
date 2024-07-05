@@ -9,7 +9,11 @@ import {
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
+import {
+  AnimatedSearchBar,
+  BottomSheetModalWrapper,
+  Toast,
+} from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddProductToOrderModalType } from '../../types';
@@ -22,6 +26,7 @@ interface AddProductToOrderModalProps {
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
   onRemapProduct: (product: ProductVariants) => void;
+  customerId: string;
 }
 
 export const AddProductToOrderModal = forwardRef(
@@ -32,6 +37,7 @@ export const AddProductToOrderModal = forwardRef(
       onDelete,
       onAddNewProduct,
       onRemapProduct,
+      customerId,
       type,
     } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
@@ -47,11 +53,10 @@ export const AddProductToOrderModal = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         index={0}
-        hasBlur={false}
+        hasBlur={true}
         topInset={statusBarHeight}
         enablePanDownToClose={false}
         activeOffsetY={[-300, 300]}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <View
           style={[
@@ -82,6 +87,12 @@ export const AddProductToOrderModal = forwardRef(
           onAddNewProduct={onAddNewProduct}
           onRemapProduct={onRemapProduct}
           searchType={type}
+          customerId={customerId}
+        />
+        <Toast
+          position={{
+            top: 80,
+          }}
         />
       </BottomSheetModalWrapper>
     );

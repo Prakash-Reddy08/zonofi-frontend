@@ -248,9 +248,8 @@ export const AddOrderDiscountModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        hasBlur={false}
+        hasBlur={true}
         snapPoints={snapPoints}
-        containerStyle={globalStyles.blurBackgroundStyle}
         topInset={insets.top}
       >
         <View

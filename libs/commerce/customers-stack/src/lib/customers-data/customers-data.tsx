@@ -65,6 +65,7 @@ interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
+  bulkInvite: boolean;
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -80,6 +81,7 @@ interface CustomerListProps {
   setCreateReturnType?: (value: string) => void;
   onClickEdit?: (id: number) => any;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
+  setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -99,6 +101,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setCreateReturnType,
   onClickEdit,
   assignActionHandler,
+  bulkInvite,
+  setBulkInvite,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -334,9 +338,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerSelection: {
           title: (
             <AvatarNameStatus
-              companyName={item.companyName}
+              companyName={item.name ?? ''}
               profilePic={item.profilePic}
-              status={item.status}
+              status={''}
+              showStatus={false}
+              firmName={item?.companyName}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
@@ -345,7 +351,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               textOverflowLimit={40}
             />
           ),
-          image: (
+          image: bulkInvite ? (
             <TouchableOpacity
               onPress={() => {
                 if (notInvited) {
@@ -380,6 +386,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 ]}
               />
             </TouchableOpacity>
+          ) : (
+            <div />
           ),
         },
         customerName: {
@@ -766,7 +774,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    checkboxData
+    bulkInvite ? checkboxData : undefined
   );
 
   const inviteAll = (type: string) => {
@@ -895,7 +903,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? 'Please wait...'
                     : 'Invite with SMS'
                 }
-                onPress={() => inviteAll('SMS')}
+                onPress={() => {
+                  setBulkInvite && setBulkInvite(false);
+                  inviteAll('SMS');
+                }}
                 textStyle={[
                   styles.buttonText,
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },

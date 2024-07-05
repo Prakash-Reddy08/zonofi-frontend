@@ -25,6 +25,12 @@ import { AssignTeamMembersTable } from './assign-team-members-table';
 // import { PreviewList } from './preview-list';
 // import { PreviewTable } from './preview-table';
 
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
+
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -34,6 +40,8 @@ export const AssignTeamMembersList: React.FC = () => {
     AssignedCustomer[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
+    const [customerSearchText, setCustomerSearchText] = useState('');
+
   const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
   const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -87,14 +95,18 @@ export const AssignTeamMembersList: React.FC = () => {
               //@ts-ignore
               const newTeamMembersArray = map[tCustomer?.id];
               newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+              const uniqueArray = newTeamMembersArray.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
               //@ts-ignore
-              map[tCustomer?.id] = newTeamMembersArray;
+              map[tCustomer?.id] = uniqueArray;
             }
           });
         }
       });
       console.log(map, 'mai hu map');
-      setCustomerAssignedTeamMembersMap(map);
+      setCustomerAssignedTeamMembersMap({ ...map });
     }
   }, [teamMembersResponse]);
 
@@ -112,7 +124,7 @@ export const AssignTeamMembersList: React.FC = () => {
           id: item?.id || '',
           name: item?.name || '',
           phone: item?.phone || '',
-          state: item?.stateName || '',
+          state: item?.cityName || '',
           teamMemberId: '',
         })) || [];
       console.log(
@@ -238,6 +250,8 @@ export const AssignTeamMembersList: React.FC = () => {
           customerCount: selectedTeamMember?.teamCustomers?.length || 0,
         }}
         teamMemberCount={2}
+        customerSearchText={customerSearchText}
+        setCustomerSearchText={setCustomerSearchText}
       />
       <div className="sync-wapp-groups-main-content">
         <AssignTeamMembersListLeft
@@ -291,6 +305,8 @@ export const AssignTeamMembersList: React.FC = () => {
             hasMoreCustomers={hasMoreCustomers}
             //@ts-ignore
             customerAssignedTeamMembersMap={customerAssignedTeamMembersMap}
+            customerSearchText={customerSearchText}
+            setCustomerSearchText={setCustomerSearchText}
           />
           {/* )} */}
         </div>

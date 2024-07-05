@@ -13,12 +13,17 @@ import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
+import { camelCase, startCase } from 'lodash';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
+  isShowCustomerName?: boolean;
 }
 
-export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
+export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
+  item,
+  isShowCustomerName,
+}) => {
   const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
@@ -105,7 +110,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {Strings.INVOICE_NUMBER}
+                  {isShowCustomerName
+                    ? startCase(camelCase(item.customerName || ''))
+                    : Strings.INVOICE_NUMBER}
                 </Text>
               </View>
             </View>
@@ -168,7 +175,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           />
           <HeaderWithSub
             header={Strings.PAYMENT_ID}
-            sub={'-'}
+            sub={item?.payments?.[0]?.paymentRefCode || '-'}
             containerStyle={globalStyles.flex1}
           />
         </View>

@@ -9,6 +9,7 @@ import _ from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 export interface AvatarNameStatusProps {
   companyName: string;
+  firmName?: string;
   profilePic: string;
   status: string;
   onClick: () => void;
@@ -18,14 +19,28 @@ export interface AvatarNameStatusProps {
   swapIcon?: boolean;
   rootStyle?: React.CSSProperties;
   customStatus?: string;
+  showStatus?: boolean;
 }
 
-export function AvatarNameStatus(props: AvatarNameStatusProps) {
+export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
+  companyName,
+  firmName,
+  profilePic,
+  status,
+  onClick,
+  textStyle,
+  textOverflowLimit,
+  isHyperLink,
+  swapIcon,
+  rootStyle,
+  customStatus,
+  showStatus = true,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const renderContext = (color: string, status: string, icon: any[]) => {
-    return props.swapIcon ? (
+    return swapIcon ? (
       <div
         style={{
           flexDirection: 'row',
@@ -100,8 +115,8 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
   return (
     <div
       style={
-        props?.rootStyle
-          ? props?.rootStyle
+        rootStyle
+          ? rootStyle
           : {
               display: 'flex',
               flexDirection: 'row',
@@ -113,9 +128,9 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
     >
       <span style={{ textDecoration: 'none', marginRight: 12 }}>
         <Avatar
-          title={props.companyName}
+          title={companyName}
           cfa={true}
-          profileUrl={props.profilePic}
+          profileUrl={profilePic}
           size={32}
         />
       </span>
@@ -125,24 +140,23 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           flexDirection: 'column',
         }}
       >
-        {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
+        {companyName?.length < (textOverflowLimit ?? 12) ? (
           <span
-            onClick={() => props.onClick()}
+            onClick={() => onClick()}
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               whiteSpace: 'nowrap',
-              textDecoration:
-                props.isHyperLink === false ? 'none' : 'underline',
-              cursor: props.isHyperLink === false ? 'default' : 'pointer',
+              textDecoration: isHyperLink === false ? 'none' : 'underline',
+              cursor: isHyperLink === false ? 'default' : 'pointer',
               color:
-                props.isHyperLink === false
+                isHyperLink === false
                   ? theme.text.primary
                   : theme.table.underline,
-              ...(props.textStyle ? props.textStyle : {}),
+              ...(textStyle ? textStyle : {}),
             }}
             id="generic-table-cell-text"
           >
-            {props.companyName}
+            {companyName}
           </span>
         ) : (
           <Popup
@@ -156,15 +170,12 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                   textDecoration: 'underline',
                   color: theme.table.underline,
                   cursor: 'pointer',
-                  ...(props.textStyle ? props.textStyle : {}),
+                  ...(textStyle ? textStyle : {}),
                 }}
-                onClick={() => props.onClick()}
+                onClick={() => onClick()}
                 id="generic-table-cell-text"
               >
-                {titleTruncate(
-                  props.companyName ?? '-',
-                  props.textOverflowLimit ?? 12
-                )}
+                {titleTruncate(companyName ?? '-', textOverflowLimit ?? 12)}
               </span>
             }
             arrowStyle={{ color: 'transparent' }}
@@ -185,7 +196,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                 shadowOpacity: 0.6,
                 shadowRadius: 6,
               }}
-              onPress={() => props.onClick()}
+              onPress={() => onClick()}
             >
               <span
                 style={{
@@ -196,16 +207,16 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                   textDecoration: 'underline',
                   color: theme.table.underline,
                   cursor: 'pointer',
-                  ...(props.textStyle ? props.textStyle : {}),
+                  ...(textStyle ? textStyle : {}),
                 }}
                 id="generic-table-cell-text"
               >
-                {props.companyName}
+                {companyName}
               </span>
             </TouchableOpacity>
           </Popup>
         )}
-        {['P', 'N', 'A', 'missing'].includes(props?.status) && (
+        {showStatus && ['P', 'N', 'A', 'missing'].includes(status) && (
           <div
             style={{
               display: 'flex',
@@ -214,11 +225,24 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               marginTop: 4,
             }}
           >
-            {renderStatus(props?.status)}
+            {renderStatus(status)}
           </div>
         )}
+        {firmName && (
+          <p
+            style={{
+              color: '#758195',
+              ...theme.fontConfig.regular,
+              fontSize: 12,
+              margin: 1
+            }}
+          >
+            {firmName}
+          </p>
+        )}
       </div>
-      {!_.isUndefined(props?.customStatus) && (
+
+      {!_.isUndefined(customStatus) && (
         <div
           style={{
             backgroundColor: '#E4D9FF',
@@ -239,12 +263,12 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               fontSize: 12,
             }}
           >
-            {props.customStatus}
+            {customStatus}
           </p>
         </div>
       )}
     </div>
   );
-}
+};
 
 export default AvatarNameStatus;

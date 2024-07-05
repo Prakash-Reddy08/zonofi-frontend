@@ -136,7 +136,7 @@ export const AllInclusiveTable = ({
 
   const getRowStyle = (evenRow: boolean, row: any) => {
     const styleObj = {
-      backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
+      // backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
@@ -149,13 +149,24 @@ export const AllInclusiveTable = ({
     return styleObj;
   };
 
-  const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any, index: number, cellIndex: number,modifiedIndices: number[]) => {
+  const getCellStyle = (
+    evenRow: boolean,
+    isSelected: boolean,
+    row: any,
+    index: number,
+    cellIndex: number,
+    modifiedIndices: number[]
+  ) => {
     const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
       paddingRight: overrideCellWidth ? 12 : 20,
-      borderRadius: modifiedIndices.includes(index) && cellIndex === 0 ? '4px 0 0 4px' :'',
-      borderLeft: modifiedIndices.includes(index) && cellIndex === 0 ? '4px solid #32A7E8': '',
+      borderRadius:
+        modifiedIndices.includes(index) && cellIndex === 0 ? '4px 0 0 4px' : '',
+      borderLeft:
+        modifiedIndices.includes(index) && cellIndex === 0
+          ? '4px solid #32A7E8'
+          : '',
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
@@ -221,7 +232,7 @@ export const AllInclusiveTable = ({
           ...TableStyles,
         }}
       >
-          <thead
+        <thead
           style={{
             position: 'sticky',
             top: 0,
@@ -272,6 +283,7 @@ export const AllInclusiveTable = ({
                 zIndex: 9999,
                 top: 35,
               };
+
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -291,11 +303,18 @@ export const AllInclusiveTable = ({
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }
                 >
-                  {row.getVisibleCells().map((cell,cellIndex) => (
+                  {row.getVisibleCells().map((cell, cellIndex) => (
                     <td
                       key={cell.id}
                       // @ts-ignore
-                      style={getCellStyle(evenRow, isSelected, row, index, cellIndex ,modifiedRowIndices)}
+                      style={getCellStyle(
+                        evenRow,
+                        isSelected,
+                        row,
+                        index,
+                        cellIndex,
+                        modifiedRowIndices
+                      )}
                     >
                       {flexRender(
                         cell.column.columnDef.cell,

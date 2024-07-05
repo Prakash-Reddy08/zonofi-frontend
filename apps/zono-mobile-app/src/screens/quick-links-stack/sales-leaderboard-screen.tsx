@@ -112,7 +112,6 @@ export const SalesLeaderboardScreen: React.FC<
         subHeaderText={subHeaderText}
         onGoBack={navigation.canGoBack && navigation.goBack}
         onCalendarClick={onOpenDatePicker}
-        showCalender={true}
       />
       <ScrollView
         contentContainerStyle={[

@@ -265,9 +265,6 @@ export const OrderDetailsScreen: React.FC<
           subHeaderText={
             subHeaderText ? subHeaderText : selectedPrincipalAccount?.spaceName
           }
-          showSearch
-          showReorder={true}
-          showMenuOptions
           onReorderClick={() => {
             dispatch(updateReOrderProductList(response?.data?.lines));
             handleReorderModalPress();
