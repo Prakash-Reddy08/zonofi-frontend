@@ -201,6 +201,8 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       case 'invoice':
         return `invoiceservice/invoices/download/${
           selectedPrincipal?.principalWorkspaceId || sellerWorkspaceId
+        }?sellerWorkspaceId=${
+          selectedPrincipal?.principalWorkspaceId || sellerWorkspaceId
         }`;
       case 'return':
         return `/claims/return-orders/download/${
