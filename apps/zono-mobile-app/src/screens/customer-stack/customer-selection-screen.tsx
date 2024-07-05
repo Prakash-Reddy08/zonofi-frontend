@@ -254,9 +254,7 @@ export const CustomerSelectionScreen: React.FC<
         onGoBack={navigation.canGoBack && navigation.goBack}
         subHeaderText={`${DATA.length || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
-        showSearch={true}
-        showFilter={isPrincipal ? true : false}
-        onFilterClick={showFilter}
+        onFilterClick={isPrincipal && showFilter}
       />
       <View
         style={[

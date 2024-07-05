@@ -14,6 +14,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
+  PaymentMesssageInvoice
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button } from '@mui/material';
@@ -83,6 +84,28 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
 
+  const getReviewInvoice = (data: PaymentMesssageInvoice[]) => {
+    let docNumbers: string[] = [];
+    if (_.isArray(data)) {
+      data?.forEach((x) => {
+        if (x?.isReminder) {
+          const temp = x?.docNumber?.replace(' ', '')?.replace(' ', '').split(',')
+           docNumbers = [...docNumbers, ...temp]
+        } else {
+          docNumbers = [...docNumbers, x?.docNumber] 
+        }
+      })
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+        suggestions: docNumbers,
+        customerId: customerId || '',
+      })
+    );
+  }
+
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'confirmPayment':
@@ -94,14 +117,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         setWarningModal(true);
         break;
       case 'reviewInvoice':
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions: data?.invoice?.map(({ docNumber }) => docNumber) || [],
-            customerId: customerId || '',
-          })
-        );
+        getReviewInvoice(data?.invoice ?? [])
         break;
       default:
         break;

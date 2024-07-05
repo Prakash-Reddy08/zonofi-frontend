@@ -94,16 +94,20 @@ export const BulkImports: React.FC = () => {
       case 'LEDGER_DETAILS':
         return data?.map((item) => {
           return {
+            docNumber: item?.docNumber ? item?.docNumber : '',
             customerCode: item?.customerCode ? item?.customerCode : '',
             customerFirmName: item?.customerFirmName
               ? item?.customerFirmName
               : '',
             transactionType: item?.transactionType ? item?.transactionType : '',
-            docNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
-              ? item?.docNumberAmountClearedList?.[0]?.docNumber
-              : '',
             transactionAmount: item?.transactionAmount
               ? item?.transactionAmount
+              : '',
+            transactionDate: item?.transactionDate
+              ? moment(item?.transactionDate).format('YYYY-MM-DD')
+              : '',
+            docReferenceNumber: item?.docNumberAmountClearedList?.[0]?.docNumber
+              ? item?.docNumberAmountClearedList?.[0]?.docNumber
               : '',
             narration: item?.narration ? item?.narration : '',
             transactionReferenceCode: item?.transactionReferenceCode

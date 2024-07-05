@@ -180,6 +180,7 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
+
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
@@ -511,13 +512,12 @@ export const OrderDetailsEditScreen: React.FC<
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       const foundUpdatedLineIndex = editLines.findIndex(
-        (line) =>
-          line.poFileLineId === updatedLine?.poFileLineId ||
-          line.productVariantId === updatedLine?.productVariantId
+        (line) => line.productVariantId === updatedLine?.productVariantId
       );
       if (updatedLine && editOrderResponse?.data?.order?.lines?.length >= 1) {
         if (foundUpdatedLineIndex > -1) {
           // case update: existing line
+
           const updatedEditLines = [...editLines];
           updatedEditLines[foundUpdatedLineIndex] = {
             ...updatedLine,
@@ -625,11 +625,7 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
-        onAddIconClick={onOpenAddProductModal}
-        showAddIcon={allowEdit}
-        showMenuOptions={true}
-        showReorder={true}
-        showSearch={true}
+        onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={() => {
           dispatch(updateReOrderProductList(data.lines));
           dispatch(updateReorderCustomerId(data.customerId));

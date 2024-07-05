@@ -37,9 +37,8 @@ export const MemberInviteModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         index={0}
-        hasBlur={false}
+        hasBlur={true}
         enablePanDownToClose={false}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
         onBackAction={() => true}
         handleIndicatorStyle={{ width: 0 }}
       >

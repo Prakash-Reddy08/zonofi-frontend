@@ -32,6 +32,9 @@ const common = {
   aliceBlue: '#EDF1FF',
   selectedFilterGrey: '#e1e4e8',
   cocoaBrown: '#5E2D0D',
+  transparentBlack: '#00000033',
+  midnightBlue: '#0E1723',
+  vividBlue: '#0100ff',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -193,6 +196,8 @@ const common = {
   fieryRed: '#BD2D09',
   fieryRed87Opacity: '#BD2D09DE',
   dandelion: '#FFD25F',
+  pumpkinOrange: '#F39C26',
+  raddishOrange: '#dd360c1a',
   threadTags: {
     background: [
       '#fac4b7',
