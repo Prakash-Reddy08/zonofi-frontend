@@ -46,6 +46,7 @@ interface EditColumnData {
 export const EditPriceList = () => {
   const navigate = useNavigate();
   const [cfaNames, setCfaNames] = useState([]);
+  const [pincodes, setPincodes] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
   const [disableEdit, setDisableEdit] = useState(true);
   const [filteredData, setFilteredData] = useState(tableData);
@@ -118,6 +119,7 @@ export const EditPriceList = () => {
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
+      setPincodes(editPriceListRes.data.priceList[0].pinCodes)
 
       const data: any = editPriceListRes.data?.getPriceListProducts
         ?.flatMap((x) => x.productVariants)
@@ -313,7 +315,7 @@ export const EditPriceList = () => {
           endDate={details.endDate}
         />
         <div className="divider" />
-        <Criteria cfaNames={cfaNames} customerNames={customerNames} />
+        <Criteria cfaNames={cfaNames} pincodes={pincodes} customerNames={customerNames} />
       </div>
       <div className="edit-column-header">
         <CustomHeader
