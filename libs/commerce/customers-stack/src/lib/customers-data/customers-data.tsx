@@ -340,7 +340,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           style={[
             styles.buttonStyle,
             {
-              width: 160,
+              width: 130,
             },
           ]}
         >
@@ -385,17 +385,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerSelection: {
           title: (
             <AvatarNameStatus
-              companyName={item.name ?? ''}
-              profilePic={item.profilePic}
-              status={''}
-              showStatus={false}
-              firmName={
+              companyName={
                 !_.isUndefined(item?.companyName) &&
                 !_.isEmpty(item?.companyName) &&
-                !_.isNull(item?.cityName)
+                !_.isNull(item?.companyName)
                   ? item?.companyName
                   : renderAddFirmName(item?.id)
               }
+              profilePic={item.profilePic}
+              status={''}
+              showStatus={false}
+              name={item?.name}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
@@ -1031,11 +1031,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    height: 38,
-    width: 135,
-    borderWidth: 1.2,
-    borderRadius: 4,
-    borderStyle: 'solid',
+    width: 125,
   },
 });

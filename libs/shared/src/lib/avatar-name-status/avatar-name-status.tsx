@@ -8,8 +8,8 @@ import Popup from 'reactjs-popup';
 import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 export interface AvatarNameStatusProps {
-  companyName: string;
-  firmName?: JSX.Element | string;
+  companyName: JSX.Element | string;
+  name?: string;
   profilePic: string;
   status: string;
   onClick: () => void;
@@ -24,7 +24,7 @@ export interface AvatarNameStatusProps {
 
 export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
   companyName,
-  firmName,
+  name,
   profilePic,
   status,
   onClick,
@@ -126,121 +126,156 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
             }
       }
     >
-      <span style={{ textDecoration: 'none', marginRight: 12 }}>
-        <Avatar
-          title={companyName}
-          cfa={true}
-          profileUrl={profilePic}
-          size={32}
-        />
-      </span>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {companyName?.length < (textOverflowLimit ?? 12) ? (
-          <span
-            onClick={() => onClick()}
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              whiteSpace: 'nowrap',
-              textDecoration: isHyperLink === false ? 'none' : 'underline',
-              cursor: isHyperLink === false ? 'default' : 'pointer',
-              color:
-                isHyperLink === false
-                  ? theme.text.primary
-                  : theme.table.underline,
-              ...(textStyle ? textStyle : {}),
-            }}
-            id="generic-table-cell-text"
-          >
-            {companyName}
+      {companyName && _.isString(companyName) ? (
+        <>
+          <span style={{ textDecoration: 'none', marginRight: 12 }}>
+            <Avatar
+              title={companyName}
+              cfa={true}
+              profileUrl={profilePic}
+              size={32}
+            />
           </span>
-        ) : (
-          <Popup
-            trigger={
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                  textDecoration: 'underline',
-                  color: theme.table.underline,
-                  cursor: 'pointer',
-                  ...(textStyle ? textStyle : {}),
-                }}
-                onClick={() => onClick()}
-                id="generic-table-cell-text"
-              >
-                {titleTruncate(companyName ?? '-', textOverflowLimit ?? 12)}
-              </span>
-            }
-            arrowStyle={{ color: 'transparent' }}
-            on={['hover', 'focus']}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+            }}
           >
-            <TouchableOpacity
-              style={{
-                width: '100%',
-                backgroundColor: theme?.menu?.background,
-                padding: 10,
-                borderRadius: 5,
-                elevation: 3,
-                shadowColor: '#00000029',
-                shadowOffset: {
-                  width: 0,
-                  height: 3,
-                },
-                shadowOpacity: 0.6,
-                shadowRadius: 6,
-              }}
-              onPress={() => onClick()}
-            >
+            {companyName?.length < (textOverflowLimit ?? 12) ? (
               <span
+                onClick={() => onClick()}
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  overflow: 'hidden',
                   whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                  textDecoration: 'underline',
-                  color: theme.table.underline,
-                  cursor: 'pointer',
+                  textDecoration: isHyperLink === false ? 'none' : 'underline',
+                  cursor: isHyperLink === false ? 'default' : 'pointer',
+                  color:
+                    isHyperLink === false
+                      ? theme.text.primary
+                      : theme.table.underline,
                   ...(textStyle ? textStyle : {}),
                 }}
                 id="generic-table-cell-text"
               >
                 {companyName}
               </span>
-            </TouchableOpacity>
-          </Popup>
-        )}
-        {showStatus && ['P', 'N', 'A', 'missing'].includes(status) && (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: 4,
-            }}
-          >
-            {renderStatus(status)}
+            ) : (
+              <Popup
+                trigger={
+                  <span
+                    style={{
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      overflow: 'hidden',
+                      whiteSpace: 'nowrap',
+                      textOverflow: 'ellipsis',
+                      textDecoration: 'underline',
+                      color: theme.table.underline,
+                      cursor: 'pointer',
+                      ...(textStyle ? textStyle : {}),
+                    }}
+                    onClick={() => onClick()}
+                    id="generic-table-cell-text"
+                  >
+                    {titleTruncate(companyName ?? '-', textOverflowLimit ?? 12)}
+                  </span>
+                }
+                arrowStyle={{ color: 'transparent' }}
+                on={['hover', 'focus']}
+              >
+                <TouchableOpacity
+                  style={{
+                    width: '100%',
+                    backgroundColor: theme?.menu?.background,
+                    padding: 10,
+                    borderRadius: 5,
+                    elevation: 3,
+                    shadowColor: '#00000029',
+                    shadowOffset: {
+                      width: 0,
+                      height: 3,
+                    },
+                    shadowOpacity: 0.6,
+                    shadowRadius: 6,
+                  }}
+                  onPress={() => onClick()}
+                >
+                  <span
+                    style={{
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      overflow: 'hidden',
+                      whiteSpace: 'nowrap',
+                      textOverflow: 'ellipsis',
+                      textDecoration: 'underline',
+                      color: theme.table.underline,
+                      cursor: 'pointer',
+                      ...(textStyle ? textStyle : {}),
+                    }}
+                    id="generic-table-cell-text"
+                  >
+                    {companyName}
+                  </span>
+                </TouchableOpacity>
+              </Popup>
+            )}
+            {showStatus && ['P', 'N', 'A', 'missing'].includes(status) && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginTop: 4,
+                }}
+              >
+                {renderStatus(status)}
+              </div>
+            )}
+            {name && (
+              <p
+                style={{
+                  color: '#758195',
+                  ...theme.fontConfig.regular,
+                  fontSize: 12,
+                  margin: 1,
+                }}
+              >
+                {name}
+              </p>
+            )}
           </div>
-        )}
-        {firmName && _.isString(firmName) ? (
-          <p
-            style={{
-              color: '#758195',
-              ...theme.fontConfig.regular,
-              fontSize: 12,
-              margin: 1
-            }}
-          >
-            {firmName}
-          </p>
-        ) : firmName && firmName}
-      </div>
+        </>
+      ) : (
+        companyName && (
+          <>
+            <span style={{ textDecoration: 'none', marginRight: 12 }}>
+              <Avatar
+                title={'NA'}
+                cfa={true}
+                profileUrl={profilePic}
+                size={32}
+              />
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {companyName}
+              <p
+                style={{
+                  color: '#758195',
+                  ...theme.fontConfig.regular,
+                  fontSize: 12,
+                  margin: 1,
+                }}
+              >
+                {name}
+              </p>
+            </div>
+          </>
+        )
+      )}
 
       {!_.isUndefined(customStatus) && (
         <div
