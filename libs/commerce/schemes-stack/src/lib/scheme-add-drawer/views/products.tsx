@@ -12,6 +12,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   AllInclusiveTable,
   CustomSvg,
+  SHARED_SVGS,
   Tag,
   ThemeContext,
   colors,
@@ -85,6 +86,10 @@ export const SchemeAddDrawerProducts: React.FC<
     packSize: {
       name: 'Pack Size',
     },
+    action: {
+      name: '',
+      isComponent: true,
+    },
   };
 
   const columns = useReactTableCell(columnConfig);
@@ -94,10 +99,34 @@ export const SchemeAddDrawerProducts: React.FC<
       {
         sku: product?.productVariants?.[0]?.sku,
         productName: product?.productVariants?.[0]?.name,
-        status: product?.enabled ? 'ACTIVE' : 'INACTIVE',
+        status: (
+          <Tag
+            style={{
+              backgroundColor: product?.enabled
+                ? theme.status.background.success
+                : theme.status.background.danger,
+              text: product?.enabled
+                ? theme.status.success
+                : theme.status.danger,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={product?.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
         pts: getFormattedAmount(product?.productVariants?.[0]?.price),
         ptr: getFormattedAmount(product?.productVariants?.[0]?.PTR),
         packSize: product?.productVariants?.[0]?.minOrderQty,
+        action: (
+          <div
+            onClick={() => onChange(null, 'product')}
+            style={{ cursor: 'pointer' }}
+          >
+            <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
+          </div>
+        ),
       },
     ];
   };
@@ -106,6 +135,10 @@ export const SchemeAddDrawerProducts: React.FC<
     if (isInputFocused) return false;
     return searchVal?.length === 0;
   }, [searchVal, isInputFocused]);
+
+  console.log('hideDropdown: ', hideDropdown);
+  console.log('isInputFocused: ', isInputFocused);
+  console.log('searchVal: ', searchVal);
 
   return (
     <div className="scheme-add-drawer-details">
@@ -144,6 +177,15 @@ export const SchemeAddDrawerProducts: React.FC<
               onChange={(e) => onSearch(e?.target?.value)}
               onFocus={onOpenProductsDropdown}
             />
+            {!hideDropdown && (
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={() => {
+                  setSearchVal('');
+                  setIsInputFocused(false);
+                }}
+              />
+            )}
             <div
               className={`scheme-drawer-product-search-dropdown ${
                 hideDropdown && ' hide-dropdown'
@@ -166,6 +208,7 @@ export const SchemeAddDrawerProducts: React.FC<
                       onClick={() => {
                         onChange(option, 'product');
                         setSearchVal('');
+                        setIsInputFocused(false);
                       }}
                     >
                       <div>
@@ -337,7 +380,10 @@ export const SchemeAddDrawerProducts: React.FC<
           /> */}
         </div>
         {schemeDetails?.product && (
-          <div className="scheme-drawer-block">
+          <div
+            className="scheme-drawer-block"
+            style={!hideDropdown ? { zIndex: -1 } : {}}
+          >
             <AllInclusiveTable
               columns={columns}
               data={getData(schemeDetails?.product)}

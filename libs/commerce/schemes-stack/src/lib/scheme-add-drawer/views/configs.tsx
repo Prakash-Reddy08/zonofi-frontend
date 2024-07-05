@@ -142,16 +142,6 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
               onChange={(e) => setSelectedConfig(e?.target?.value)}
             >
               <FormControlLabel
-                value="cfa"
-                control={
-                  <Radio
-                    style={{ zIndex: -1 }}
-                    checked={selectedConfig === 'cfa'}
-                  />
-                }
-                label="Select CFA(s)"
-              />
-              <FormControlLabel
                 value="customer"
                 control={
                   <Radio
@@ -159,7 +149,17 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                     checked={selectedConfig === 'customer'}
                   />
                 }
-                label="Select Customer(s)"
+                label="Customers"
+              />
+              <FormControlLabel
+                value="cfa"
+                control={
+                  <Radio
+                    style={{ zIndex: -1 }}
+                    checked={selectedConfig === 'cfa'}
+                  />
+                }
+                label="CFAs"
               />
               <FormControlLabel
                 value="region"
@@ -169,11 +169,12 @@ export const SchemeAddDrawerConfigs: React.FC<SchemeAddDrawerConfigsProps> = ({
                     checked={selectedConfig === 'region'}
                   />
                 }
-                label="Select Region(s)"
+                label="Regions"
               />
             </RadioGroup>
           </div>
         </div>
+        <div className="scheme-divider" />
         {selectedConfig === 'cfa' && (
           <div className="scheme-add-input-wrapper ">
             <span

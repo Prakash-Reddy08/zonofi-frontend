@@ -73,7 +73,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
   const [fetchCustomers] = useLazyGetCustomerListQuery();
 
   const [viewBlocks, setViewBlocks] = useState<string[]>(['name']);
-  const [activeView, setActiveView] = useState<ActiveView>('products');
+  const [activeView, setActiveView] = useState<ActiveView>('configs');
   const [isHovered, setIsHovered] = useState(false);
   const [schemeDetails, setSchemeDetails] =
     useState<SchemeDetails>(initialSchemeState);
