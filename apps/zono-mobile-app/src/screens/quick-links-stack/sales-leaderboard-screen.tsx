@@ -111,11 +111,6 @@ export const SalesLeaderboardScreen: React.FC<
     }
   }, [refreshing]);
 
-  const isLoading = React.useMemo(
-    () => salesLeaderBoardRes.isLoading,
-    [salesLeaderBoardRes]
-  );
-
   const isError = React.useMemo(
     () =>
       salesLeaderBoardRes.isError ||
@@ -162,58 +157,75 @@ export const SalesLeaderboardScreen: React.FC<
       {salesLeaderBoardRes.data?.leaderboard?.length && (
         <View
           style={[
-            salesLeaderBoardRes.data?.leaderboard?.length < 3
-              ? globalStyles.flexRowAlCenterJcCenter
-              : globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.gap24,
-            globalStyles.p24,
-            globalStyles.m16,
+            globalStyles.p16,
+            globalStyles.mH16,
             globalStyles.borderRd16,
             { backgroundColor: colors['lightTheme'].frenchPassBlue },
+            globalStyles.mV16,
           ]}
         >
-          {salesLeaderBoardRes.data?.leaderboard
-            ?.slice(0, 3)
-            .map((data, index) => (
-              <View key={index} style={[globalStyles.gap24]}>
-                <Avatar
-                  title={data.name}
-                  size={60}
-                  styles={[
-                    globalStyles.borderWidth2,
-                    { borderColor: colors['lightTheme'].dandelion },
-                  ]}
-                  labelStyles={[
-                    globalStyles.ttHovesDemiBold18,
-                    { color: colors['lightTheme'].cocoaBrown },
-                  ]}
-                />
-                <StarView
-                  style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
-                  value={data.position}
-                />
-                <View style={[globalStyles.alignItemsCenter]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].primaryTextBlack },
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].primaryTextBlack },
+              globalStyles.pT6,
+            ]}
+          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
+            dateRange.endDate
+          ).format('MMM DD, YYYY')}`}</Text>
+          <View
+            style={[
+              salesLeaderBoardRes.data?.leaderboard?.length < 3
+                ? globalStyles.flexRowAlCenterJcCenter
+                : globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.gap24,
+              globalStyles.pH26,
+              globalStyles.pV12,
+            ]}
+          >
+            {salesLeaderBoardRes.data?.leaderboard
+              ?.slice(0, 3)
+              .map((data, index) => (
+                <View key={index} style={[globalStyles.gap24]}>
+                  <Avatar
+                    title={data.name}
+                    size={60}
+                    styles={[
+                      globalStyles.borderWidth2,
+                      { borderColor: colors['lightTheme'].dandelion },
                     ]}
-                  >
-                    {startCase(camelCase(data.name || ''))}
-                  </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold12,
-                      { color: colors['lightTheme'].tertiaryTextBlack },
+                    labelStyles={[
+                      globalStyles.ttHovesDemiBold18,
+                      { color: colors['lightTheme'].cocoaBrown },
                     ]}
-                  >
-                    {getCalculatedAmount(
-                      String(Number(data.totalValue || '0') / 100)
-                    )}
-                  </Text>
+                  />
+                  <StarView
+                    style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
+                    value={data.position}
+                  />
+                  <View style={[globalStyles.alignItemsCenter]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                    >
+                      {startCase(camelCase(data.name || ''))}
+                    </Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold12,
+                        { color: colors['lightTheme'].tertiaryTextBlack },
+                      ]}
+                    >
+                      {getCalculatedAmount(
+                        String(Number(data.totalValue || '0') / 100)
+                      )}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            ))}
+              ))}
+          </View>
         </View>
       )}
       {salesLeaderBoardRes.data?.leaderboard?.length > 3 && (
