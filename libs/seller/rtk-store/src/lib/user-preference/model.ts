@@ -85,4 +85,6 @@ export interface SelectedPrincipal {
   referenceNumber?: number;
   profilePic?: string | null;
   customerCode?: string;
+  address?: string;
+  phone?: string;
 }

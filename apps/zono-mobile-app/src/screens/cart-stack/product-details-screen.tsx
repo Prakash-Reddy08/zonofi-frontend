@@ -109,6 +109,7 @@ export const ProductDetailsScreen: React.FC<
         headerProps={{
           headerText: Strings.PRODUCT_DETAILS,
           showNavigator: true,
+          subHeaderText: selectedPrincipal.spaceName,
         }}
       />
       <View

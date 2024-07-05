@@ -6,6 +6,7 @@ import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   AppName,
+  ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
   extractIdsFromUrl,
@@ -38,6 +39,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
+import { CustomerStack } from './customer-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -109,6 +111,10 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_STACK}
+        component={CustomerStack}
+      />
       <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
       <RootStack.Screen
         name={ZONOAPPROUTES.ORDER_STACK}
@@ -123,7 +129,7 @@ export const SalesAppNavigator = () => {
         component={AccountStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
+        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
       <RootStack.Screen
@@ -207,6 +213,7 @@ export const RootNavigator = () => {
             </RootStack.Group>
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
+          <ConnectivityComponent />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

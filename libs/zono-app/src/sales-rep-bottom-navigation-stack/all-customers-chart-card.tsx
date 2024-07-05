@@ -182,10 +182,11 @@ export const AllCustomersChartCard: React.FC<Props> = ({
         globalStyles.gap16,
         globalStyles.pH20,
         globalStyles.pT18,
+        globalStyles.mH16,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <SalesChartHeader headerText={Strings.SUMMARY} />
+      <SalesChartHeader headerText={Strings.SUMMARY} dateRange={dateRange} />
       <TabView
         renderTabBar={(props) => <TabBar {...props} />}
         navigationState={{ index, routes }}

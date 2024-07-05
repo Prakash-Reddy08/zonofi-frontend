@@ -101,12 +101,9 @@ export const LedgerScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         subHeaderText={selectedPrincipalAccount?.spaceName}
-        showMenuOptions
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}
         onSearchClick={showSearchModal}
-        showSearch={true}
-        showFilter={true}
       />
       <View style={{ height: 'auto' }}>
         <ScrollView
@@ -132,7 +129,7 @@ export const LedgerScreen: React.FC<
           </View>
         </ScrollView>
       </View>
-      <View style={[globalStyles.mV6]}>
+      <View style={[globalStyles.mV2]}>
         <LedgerSummary dateRange={dateRange} />
       </View>
       <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>

@@ -9,7 +9,7 @@ export const createContactDetailObj = (
   onPressHandler: (arg0: any, type: string) => any,
   type: string
 ) => {
-  return data.map((item) => ({
+  return data?.map((item) => ({
     leftIcon: (
       <Avatar
         size={42}

@@ -15,6 +15,7 @@ import {
   colors,
   getFormattedName,
   globalStyles,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo } from 'react';
@@ -67,15 +68,7 @@ export const ThreadsScreen: React.FC<
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
-  const firmNameWithLabel = React.useMemo(() => {
-    let firmName = ` · ${getFormattedName(workspace?.spaceName || '')}`;
-    if (loggedInUserType === 'sales') {
-      firmName = 'Sales Rep' + firmName;
-    } else if (loggedInUserType === 'principal') {
-      firmName = 'Seller Admin' + firmName;
-    }
-    return firmName;
-  }, [workspace?.spaceName]);
+  const { subHeaderText } = useGetHeaderText();
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
@@ -297,7 +290,7 @@ export const ThreadsScreen: React.FC<
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         headerText={Strings.THREADS}
-        subHeaderText={firmNameWithLabel}
+        subHeaderText={subHeaderText}
         onNavigateToFeeds={() => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -305,8 +298,6 @@ export const ThreadsScreen: React.FC<
           });
         }}
         onSearchClick={handleSearchModalPress}
-        showSearch={true}
-        showFilter={true}
         onFilterClick={showFilter}
       />
 

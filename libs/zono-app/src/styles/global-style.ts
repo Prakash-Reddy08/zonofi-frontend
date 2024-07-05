@@ -119,6 +119,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
   },
+  flexRowJcSpaceBetn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   flexColAlCenterJcSpaceEve: {
     flexDirection: 'column',
     justifyContent: 'space-evenly',
@@ -313,6 +317,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL10: {
     marginLeft: 10,
+  },
+  mL15: {
+    marginLeft: 15,
   },
   mL22: {
     marginLeft: 22,
@@ -552,6 +559,9 @@ export const globalStyles = StyleSheet.create({
   pR20: {
     paddingRight: 20,
   },
+  pL10: {
+    paddingLeft: 10,
+  },
   pL12: {
     paddingLeft: 12,
   },
@@ -735,8 +745,14 @@ export const globalStyles = StyleSheet.create({
   pB4: {
     paddingBottom: 4,
   },
-  pB8: {
+  pB6: {
     paddingBottom: 8,
+  },
+  pB7: {
+    paddingBottom: 6,
+  },
+  pB8: {
+    paddingBottom: 7,
   },
   pB10: {
     paddingBottom: 10,
@@ -1056,6 +1072,10 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsMedium,
     fontSize: 16,
   },
+  poppinMedium18: {
+    ...fonts.poppinsMedium,
+    fontSize: 18,
+  },
   poppinMedium20: {
     ...fonts.poppinsMedium,
     fontSize: 20,
@@ -1204,6 +1224,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium13: {
+    fontSize: 13,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium14: {
     fontSize: 14,
     ...fonts.ttHovesMedium,
@@ -1348,6 +1372,9 @@ export const globalStyles = StyleSheet.create({
   posBottom20: {
     bottom: 20,
   },
+  posBottom30: {
+    bottom: 30,
+  },
   posBottom40: {
     bottom: 40,
   },
@@ -1356,6 +1383,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRight20: {
+    right: 20,
   },
   posRightMin20: {
     right: -20,
@@ -1388,6 +1418,14 @@ export const globalStyles = StyleSheet.create({
   WH23: {
     width: 23,
     height: 23,
+  },
+  WH16: {
+    width: 16,
+    height: 16,
+  },
+  WH36: {
+    width: 36,
+    height: 36,
   },
   height25: {
     height: 25,
@@ -1477,9 +1515,10 @@ export const globalStyles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.4,
+    shadowOpacity: 1,
     shadowRadius: 15,
-    elevation: 1,
+    elevation: 5,
+    zIndex: 999,
   },
   tooltip: {
     borderRadius: 12,

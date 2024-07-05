@@ -19,7 +19,7 @@ export const ZONOAPPROUTES = {
   OTP_SCREEN: 'OtpScreen',
   HOME_SCREEN: 'HomeScreen',
   SALES_REP_HOME_SCREEN: 'SalesRepHomeScreen',
-  SALES_REP_PRINCIPAL_DETIALS_SCREEN: 'SalesRepPrincipalDetailsScreen',
+  SALES_REP_PRINCIPAL_DETAILS_SCREEN: 'SalesRepPrincipalDetailsScreen',
   ROUTES_SCREEN: 'RoutesScreen',
   CUSTOMERS_SCREEN: 'CustomersScreen',
   CUSTOMERS_SELECTION_SCREEN: 'CustomerSelectionScreen',
@@ -68,6 +68,9 @@ export const ZONOAPPROUTES = {
   MEDIA_SCREEN: 'MediaScreen',
   ORDER_DETAILS_EDIT_SCREEN: 'OrderDetailsEditScreen',
   MEMBER_INFO_SCREEN: 'MmemberViewInfoScreen',
+  SELLER_CUSTOMER_SCREEN: 'SellerCustomerDetailScreen',
+  CUSTOMER_FIRM_DETAILS_SCREEN: 'CustomerFirmDetailsScreen',
   FEEDS_SCREEN: 'FeedsScreen',
   SALES_LEADERBOARD_SCREEN: 'SalesLeaderboardScreen',
+  CUSTOMER_STACK: 'CustomerStack',
 } as const;
