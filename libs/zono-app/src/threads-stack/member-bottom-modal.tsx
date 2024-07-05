@@ -40,7 +40,7 @@ export const MemberBottomSheetModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         topInset={statusBarHeight}
-        hasBlur={false}
+        hasBlur={true}
         enablePanDownToClose={false}
         onBackdropPress={onBackdropPress}
         handleStyle={[
@@ -48,7 +48,6 @@ export const MemberBottomSheetModal = forwardRef(
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
         handleIndicatorStyle={{ width: 0 }}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
