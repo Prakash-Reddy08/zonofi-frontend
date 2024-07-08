@@ -11,6 +11,7 @@ import {
   getReOrderProductsList,
   LineData,
   ComOrderDataLine,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CheckBox } from '../common';
 import { PromotionTag } from '../cart-stack';
@@ -34,7 +35,9 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   const productsList = useAppSelector(getReOrderProductsList);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const [isItemSelected, setItemSelected] = useState(false);
 
