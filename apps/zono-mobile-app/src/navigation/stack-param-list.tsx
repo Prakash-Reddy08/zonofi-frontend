@@ -650,13 +650,6 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  OrderDetailsEditScreen: {
-    orderId: number;
-    importSource?: OrderImportSourceEnum;
-    poFileId?: string;
-    customerId?: string;
-    fromDaybook?: boolean;
-  };
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
