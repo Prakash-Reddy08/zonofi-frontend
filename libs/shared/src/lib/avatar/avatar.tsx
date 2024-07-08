@@ -5,6 +5,7 @@ import React, { useContext } from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
 import { ThemeContext } from '../contexts/ThemeContext'; 
+import './avatar.scss'
 
 /* eslint-disable-next-line */
 export interface AvatarProps {
@@ -12,6 +13,7 @@ export interface AvatarProps {
   title: string;
   size?: number;
   cfa?: boolean;
+  emoji?: string;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -19,6 +21,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   title,
   size = 32,
   cfa,
+  emoji
 }) => {
   const theme = useContext(ThemeContext).theme;
   const backGrounds = [
@@ -58,6 +61,8 @@ export const Avatar: React.FC<AvatarProps> = ({
         uri: profileUrl,
       }}
       size={hvp(size)}
+      
+      style={{backgroundColor: emoji ? bgColor : 'transparent', }}
     />
   ) : (
     <RNPAvatar.Text
