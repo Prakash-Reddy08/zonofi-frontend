@@ -26,7 +26,6 @@ interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
   customerSelected: ChannelCustomer | undefined;
   onRightPress: () => void;
-  initialSelectedIds: Array<string>;
   selectedIds: Array<string>;
   setSelectedIds: (ids: Array<string>) => void;
   dataloading: boolean;
@@ -49,7 +48,6 @@ export const ThreadDetailsModalGroup = forwardRef(
       memberSelected,
       customerSelected,
       onRightPress,
-      initialSelectedIds,
       selectedIds,
       setSelectedIds,
       dataloading,
@@ -192,7 +190,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       React.useMemo(() => {
         const filteredMembers = !!searchText
           ? list.filter((member) =>
-              member.name.toLowerCase().includes(searchText.toLowerCase())
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
             )
           : list;
 
@@ -203,12 +201,11 @@ export const ThreadDetailsModalGroup = forwardRef(
               id: id,
               name: name || '-',
               isFirst: index === 0,
-              isLast: index === filteredMembers.length - 1,
-              disabled: initialSelectedIds.includes(id),
+              isLast: index === filteredMembers?.length - 1,
             })),
           },
         ];
-      }, [list, initialSelectedIds, searchText]);
+      }, [list, searchText]);
 
     return (
       <>
@@ -252,7 +249,7 @@ export const ThreadDetailsModalGroup = forwardRef(
               <>
                 {filteredList[0].data.length > 0 ? (
                   <ForwardThreadList
-                    selectedIds={[...initialSelectedIds, ...selectedIds]}
+                    selectedIds={[...selectedIds]}
                     onItemPress={onItemPress}
                     showSpace={filteredList.length - 1}
                     list={filteredList}
