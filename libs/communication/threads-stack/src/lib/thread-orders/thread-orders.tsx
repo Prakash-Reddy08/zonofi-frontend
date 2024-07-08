@@ -3,6 +3,7 @@ import {
   ChannelDetails,
   CustomerData,
   ListOrderRequest,
+  OrderData,
   OrderImportSourceEnum,
   OrderMessage,
   OrderStatusEnum,
@@ -81,77 +82,19 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
 
   useEffect(() => {
     if (response?.data?.order) {
-      const filteredList: OrderMessage[] = response?.data?.order?.map(
-        (item) => ({
-          status: item?.status as OrderStatusEnum,
-          totalAmount: item?.totalWithTax,
-          netAmount: item?.subTotalWithTax,
-          orderId: item?.id,
-          refOrderNumber: item?.orderMetaData?.refOrderNumber ?? '',
-          cfaId: item?.fullFillmentLocationId,
-          orderType: item?.poFile?.importSource as OrderImportSourceEnum,
-          inviteId: item?.customerId ?? '',
-          poFileId: item?.poFile.id,
-          ownerDetails: {
-            city: customerData?.city,
-            contentType: '',
-            firstName: customerData?.name ?? '',
-            mobile: customerData?.mobile ?? '',
-            lastName: '',
-            id: customerData?.inviteId,
-            userType: channel.type,
-            address: customerData?.address,
-            subtitle: '',
-            profilePic: channel.ownerId ?? '',
-            email: customerData?.email ?? '',
-          },
-          eventTimestamp: channel.latestMessageTimeToken ?? '',
-          userDetails: {
-            city: customerData?.city,
-            contentType: '',
-            firstName: customerData?.name ?? '',
-            mobile: customerData?.mobile ?? '',
-            lastName: '',
-            id: customerData?.inviteId,
-            userType: channel.type,
-            address: customerData?.address,
-            subtitle: '',
-            profilePic: customerData?.profilePic,
-            email: customerData?.email ?? '',
-          },
-          itemCount: item?.skucount,
-          whatsappToken: '',
-          poNumber: item?.poFile?.poNumber,
-          whatsappPhoneNumberId: '',
-          appId: AppId.order,
-          erpOrderNumber: !_.isUndefined(item?.erpOrderNumber)
-            ? item?.erpOrderNumber?.toString()
-            : undefined,
-          orderValue: !_.isUndefined(item?.total) ? Number(item?.total) : 0,
-          suggestedOrderNumber: null,
-          principalWorkspaceId: customerData?.sellerWorkspaceId,
-          orderSaving: item?.id,
-          generationType: '',
-          orderDate: item?.documentDate,
-          totalWithTax: !_.isUndefined(item?.totalWithTax)
-            ? Number(item?.totalWithTax)
-            : 0,
-          tax: !_.isUndefined(item?.taxAmount) ? Number(item?.taxAmount) : 0,
-          isModified: false,
-        })
-      );
-      const data = filteredList
+    
+      const data = response?.data?.order
         ?.sort(
           (a, b) =>
-            new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime() ||
-            parseInt(b.orderDate.slice(-3)) - parseInt(a.orderDate.slice(-3))
+            new Date(b.documentDate).getTime() - new Date(a.documentDate).getTime() ||
+            parseInt(b.documentDate.slice(-3)) - parseInt(a.documentDate.slice(-3))
         )
         .map((c) => ({
           ...c,
-          date: moment(new Date(c?.orderDate))
+          date: moment(new Date(c?.documentDate))
             .format('Do MMM, YYYY')
             ?.toUpperCase(),
-          time: formatTime(c?.orderDate),
+          time: formatTime(c?.documentDate),
         }));
 
       const groupedOrderData = data.reduce((acc: any, current) => {
@@ -221,15 +164,19 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
               >
                 {x ?? ''}
               </p>
-              {ordersData?.[x]?.map((y: OrderMessage) => (
-                <div style={{ ...globalStyles.mB15 }}>
-                  <OrderCard
-                    data={y as OrderMessage}
-                    isOwn={false}
-                    isReply={false}
-                  />
-                </div>
+                    <ul  className='thread-orders-items-ul'>
+              {ordersData?.[x]?.map((order: OrderData) => (
+                 <li className='thread-orders-items-ul-item'>
+                     
+                 </li>
+                  // {/* <OrderCard
+                  //   data={y as OrderMessage}
+                  //   isOwn={false}
+                  //   isReply={false}
+                  // /> */}
+
               ))}
+          </ul>
             </div>
           ))
         )}
