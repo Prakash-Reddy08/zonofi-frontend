@@ -201,7 +201,13 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     ]}
                   >
                     {isShowCustomerName
-                      ? startCase(camelCase(orderItem?.customerName || ''))
+                      ? startCase(
+                          camelCase(
+                            orderItem?.customerName ||
+                              orderItem?.createdByName ||
+                              ''
+                          )
+                        )
                       : importSource.text}
                   </Text>
                   <Text

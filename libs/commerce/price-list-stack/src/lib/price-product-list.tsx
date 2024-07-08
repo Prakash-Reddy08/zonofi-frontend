@@ -522,13 +522,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
           <AppliedSmartFilterView />
         </div>
       )}
-      <div style={{ zIndex: -1 }}>
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
           wrapperClassName={'fixActionColumn'}
         />
-      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

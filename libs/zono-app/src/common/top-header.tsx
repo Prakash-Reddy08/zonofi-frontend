@@ -164,7 +164,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               },
             ]}
           >
-            {titleTruncate(startCase(camelCase(headerText)), 30)}
+            {titleTruncate(startCase(camelCase(headerText)), 18)}
           </Text>
           {getSubHeaderText()}
         </View>

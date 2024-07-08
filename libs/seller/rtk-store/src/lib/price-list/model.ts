@@ -17,11 +17,13 @@ export interface Pricing {
   status: string;
   priceListId: number;
   noOfProducts: number;
-  filterBy?: string[];
+  filterBy: string[];
   pinCodes: string[];
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
+  startDate: string;
+  endDate: string;
 }
 export interface FilterBy {
   cfa: Cfa[];
@@ -119,6 +121,7 @@ export enum CriteriaEnum {
   CUSTOMER = 'customer',
   PINCODE = 'pincode',
   PINCODE_CFA = 'pincode_cfa',
+  PINCODE_CUSTOMER = 'pincode_customer',
   PINCODE_CFA_CUSTOMER = 'pincode_cfa_customer',
 }
 

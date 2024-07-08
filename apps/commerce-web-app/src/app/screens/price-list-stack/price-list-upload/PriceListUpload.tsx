@@ -59,6 +59,11 @@ export const PriceListUpload = () => {
       cfaAndCustomerIds.customerIds.length !== 0
     ) {
       return CriteriaEnum.CFA_CUSTOMER;
+    } else if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.customerName.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CUSTOMER;
     } else if (cfaAndCustomerIds.customerIds.length !== 0) {
       return CriteriaEnum.CUSTOMER;
     } else if (cfaAndCustomerIds.pincode.length !== 0) {

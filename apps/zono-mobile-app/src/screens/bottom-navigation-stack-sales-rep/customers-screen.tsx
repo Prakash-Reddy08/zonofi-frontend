@@ -259,14 +259,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         onSearchClick={onSearchModalPress}
         onFilterClick={isPrincipal && showFilter}
       />
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.m16,
-          globalStyles.borderRd16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
+      <View style={[globalStyles.flex1, globalStyles.m16]}>
         {isSales && (
           <Text
             style={[
@@ -316,12 +309,20 @@ export const CustomersScreen = ({ navigation, route }) => {
                 index={index}
                 data={item}
                 onOpenCheckInModal={onCheckInModalPress}
+                isLast={index === DATA?.length - 1}
               />
             )}
             onEndReachedThreshold={0.1}
             onEndReached={handleEndReached}
             ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+              <View
+                style={[
+                  globalStyles.pV16,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <Divider style={[globalStyles.divider]} />
+              </View>
             )}
             refreshControl={
               <RefreshControl
