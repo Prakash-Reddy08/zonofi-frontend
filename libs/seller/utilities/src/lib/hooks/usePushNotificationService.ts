@@ -7,6 +7,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+// import {playNotificationSound} from '../assets/sounds'
 
 enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
@@ -84,7 +85,7 @@ export const usePushNotificationService = (props) => {
 
   const addMessageListener = (messaging: Messaging) => {
     if (messaging) {
-      
+      // playNotificationSound()
       onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
         console.log(payload);
         props?.playSound()

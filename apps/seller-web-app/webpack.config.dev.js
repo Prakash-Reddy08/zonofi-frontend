@@ -59,16 +59,19 @@ module.exports = composePlugins(
           name: 'static/media/[path][name].[ext]',
         },
       },
-      {
-        test: /\.mp3$/,
-        use: {
-          loader: 'file-loader',
-          options: {
-            name: '[name].[ext]',
-            outputPath: 'sounds/',
-          },
-        },
-      },
+      // {
+      //   test: /\.(mp3)$/i,
+      //   use: [
+      //     {
+      //       loader:  require.resolve('file-loader'),
+      //       options: {
+      //         name: '[name].[ext]',
+      //         outputPath: require('@zonofi/seller-utilities'),
+      //       },
+      //     },
+      //   ],
+      // },
+
       {
         test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
@@ -89,7 +92,7 @@ module.exports = composePlugins(
             !/\/react-native-easy-icon\//.test(content)
           );
         },
-        
+
         // include: function (content) {
         //   return (
         //     // !/\/react-native-easy-icon\//.test(content)

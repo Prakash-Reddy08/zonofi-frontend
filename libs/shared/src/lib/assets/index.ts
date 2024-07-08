@@ -154,14 +154,12 @@ import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
 import DefaultSize from './pngs/default-size.png';
 
-import { Sounds as notificationSounds } from './notifications.js';
 import AcceptTick from './svgs/acceptTick.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
 };
 
-export const Sounds = notificationSounds;
 
 export const SHARED_SVGS = {
   CustomColumns,

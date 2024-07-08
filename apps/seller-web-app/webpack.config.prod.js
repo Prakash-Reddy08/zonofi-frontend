@@ -107,16 +107,7 @@ module.exports = composePlugins(
           name: 'static/media/[path][name].[ext]',
         },
       },
-      {
-        test: /\.mp3$/,
-        use: {
-          loader: 'file-loader',
-          options: {
-            name: '[name].[ext]',
-            outputPath: 'sounds/',
-          },
-        },
-      },
+      
       {
         test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
