@@ -9,6 +9,8 @@ import {
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
 import _ from 'lodash';
+import { BoxShadow } from '@shopify/react-native-skia';
+import { borderBottom, borderRadius, borderTop } from '@mui/system';
 
 export interface RowData {
   subRows: any[];
@@ -132,7 +134,7 @@ export const AllInclusiveTable = ({
     autoResetExpanded: false,
   });
 
-  const getRowStyle = (evenRow: boolean, row: any) => {
+  const getRowStyle = (evenRow: boolean, row: any, isSelected: boolean,) => {
     const styleObj = {
       backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
@@ -142,12 +144,13 @@ export const AllInclusiveTable = ({
         totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
       }),
       ...(row?.original?.style ? row?.original.style : {}),
+      border: isSelected ? '1px solid #3A94F5' : 'none',
     };
 
     return styleObj;
   };
 
-  const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
+  const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any, cellIndex: number, totalCells: number) => {
     const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
@@ -160,8 +163,30 @@ export const AllInclusiveTable = ({
         ? theme.dropDown.background
         : theme.table.secondRow,
       ...(row?.original?.style ? row?.original.style : {}),
+      borderTop: isSelected ? '1px solid #3A94F5' : 'none',
+      borderBottom: isSelected ? '1px solid #3A94F5' : 'none',
+      boxShadow: isSelected ? '0px 2px 0px #DDDDDD' : 'none',
     };
-    return styleObj;
+    const borderStyle = isSelected
+      ? {
+          borderLeft: cellIndex === 0 ? '1px solid #3A94F5' : 'none',
+          borderRight: cellIndex === totalCells - 1 ? '1px solid #3A94F5' : 'none',
+        }
+      : {};
+    const borderRadiusStyle = isSelected
+    ? {
+        borderTopLeftRadius: cellIndex === 0 ? '4px' : '0',
+        borderBottomLeftRadius: cellIndex === 0 ? '4px' : '0',
+        borderTopRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+        borderBottomRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+      }
+    : {};
+
+    return {
+      ...styleObj,
+      ...borderStyle,
+      ...borderRadiusStyle,
+    };
   };
 
   const getRowFooter = (
@@ -174,7 +199,7 @@ export const AllInclusiveTable = ({
       return (
         <tr
           key={`${row.id}_extra`}
-          style={getRowStyle(evenRow, row)}
+          style={getRowStyle(evenRow, row, isSelected)}
           ref={(ref) =>
             listItemRefs ? (listItemRefs.current[index] = ref) : ref
           }
@@ -212,7 +237,7 @@ export const AllInclusiveTable = ({
       <Table
         className="generic-table"
         style={{
-          borderSpacing: 0,
+          borderSpacing: '0 2px',
           width: '100%',
           ...TableStyles,
         }}
@@ -280,7 +305,7 @@ export const AllInclusiveTable = ({
                 <tr
                   key={row.id}
                   style={{
-                    ...getRowStyle(evenRow, row),
+                    ...getRowStyle(evenRow, row, isSelected),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
                   }}
@@ -288,11 +313,11 @@ export const AllInclusiveTable = ({
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map((cell, cellIndex) => (
                     <td
                       key={cell.id}
                       // @ts-ignore
-                      style={getCellStyle(evenRow, isSelected, row)}
+                      style={getCellStyle(evenRow, isSelected, row, cellIndex, row.getVisibleCells().length)}
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
