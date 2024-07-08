@@ -12,7 +12,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
   MessageCard,
@@ -198,6 +198,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
               height: ACTUAL_HEIGHT * 0.7,
             },
           ]}
+          alt={startCase(camelCase(variant))}
         />
       </Pressable>
       <View style={[styles.content, globalStyles.gap8]}>

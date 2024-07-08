@@ -96,7 +96,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       return {
         isLoading: sellercustomerByOrderValueRes?.isLoading,
         isError: sellercustomerByOrderValueRes?.isError,
-        isSuccess: customerByOrderValueRes?.isSuccess,
+        isSuccess: sellercustomerByOrderValueRes?.isSuccess,
         data:
           sellercustomerByOrderValueRes?.data?.map((item) => ({
             customerName: item.companyName,
