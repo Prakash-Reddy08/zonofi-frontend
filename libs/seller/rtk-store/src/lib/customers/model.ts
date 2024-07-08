@@ -743,6 +743,8 @@ export interface CustomerSearchCFA {
   divisions: CustomerSearchDivision[];
 }
 
+
+
 export interface CustomerSearchDivision {
   id: string;
   name: string;

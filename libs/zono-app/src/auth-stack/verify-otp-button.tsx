@@ -8,11 +8,9 @@ import {
   dispatch,
   getCustomerInvite,
   getEmailOtp,
-  getFCMToken,
   getOtp,
   getUserData,
   store,
-  storeFCMToken,
   updateUser,
   useAcceptTeamInviteMutation,
   useAppSelector,
@@ -65,7 +63,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const customerInvite = useAppSelector(getCustomerInvite);
   const user = useAppSelector(getUserData);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
-  const fcmReduxToken = getFCMToken(store.getState());
 
   const clearOtp = () => {
     setAuthState({ ...authState, otp: '' });
@@ -92,19 +89,16 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const updateFCMTokenCall = async (data: User) => {
     const fcmtoken = await messaging().getToken();
-    if (fcmtoken !== fcmReduxToken) {
-      dispatch(
-        updateFCMToken({
-          appName: AppName.SELLER,
-          devicePlatform: DevicePlatform.ANDROID,
-          token: fcmtoken,
-          userId: data?.id,
-          deviceId: fcmtoken,
-          sellerWorkspaceId: data?.workspaceId,
-        })
-      );
-      dispatch(storeFCMToken(fcmtoken));
-    }
+    dispatch(
+      updateFCMToken({
+        appName: AppName.SELLER,
+        devicePlatform: DevicePlatform.ANDROID,
+        token: fcmtoken,
+        userId: data?.id,
+        deviceId: fcmtoken,
+        sellerWorkspaceId: data?.workspaceId,
+      })
+    );
   };
 
   React.useEffect(() => {
@@ -115,7 +109,10 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       const alertMessage = verifyUserResponse.data.alertMessage;
       const uom = verifyUserResponse.data.uom ?? 'minutes';
 
-      if (verifyUserResponse.data?.token) {
+      if (
+        verifyUserResponse.data?.token &&
+        verifyUserResponse.data?.workspaceId
+      ) {
         updateFCMTokenCall(verifyUserResponse.data);
       }
 
@@ -207,9 +204,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     ) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const isCfa = user.inviteUserType === InviteUserType.CFA;
-        const isPrincipal =
-          _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
         const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
 
         if (isSalesGuy) {
@@ -219,25 +213,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           });
         }
 
-        // if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-        //   onVerifyOtpSuccessCustomNavigation();
-        // } else {
-        //   fetchPrincipalInvite();
-        //   dispatch(authenticate());
-        // }
-        if ((isCfa || isPrincipal) && !isSalesGuy) {
-          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
-            errorState: {
-              errorMessage: 'Permission Restricted!',
-            },
-          });
+        if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
+          onVerifyOtpSuccessCustomNavigation();
         } else {
-          if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
-            onVerifyOtpSuccessCustomNavigation();
-          } else {
-            fetchPrincipalInvite();
-            dispatch(authenticate());
-          }
+          fetchPrincipalInvite();
+          dispatch(authenticate());
         }
       } else {
         fetchTeamInvite().then(({ data: response }) => {

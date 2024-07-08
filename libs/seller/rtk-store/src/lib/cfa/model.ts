@@ -105,6 +105,7 @@ export interface DivisionDaum {
   isActive: boolean;
   createdDate: string;
   updatedDate: string;
+  isAssignedToCustomer?: boolean;
   headDivisionId: any;
 }
 
