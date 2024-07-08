@@ -10,15 +10,16 @@ import {
   RemoveThreadAction,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
-import { EmptyStateView, ModalWrapper } from '../common';
+import {
+  EmptyStateView,
+  ModalWrapper,
+  ThreadMemberItem,
+  ThreadMemberList,
+} from '../common';
 import { Strings } from '../constants';
 import { ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  ForwardItem,
-  ForwardThreadList,
-  RemoveThreadBottomSheet,
-} from '../chat-stack';
+import { RemoveThreadBottomSheet } from '../chat-stack';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
 
@@ -186,7 +187,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       setSearchText(text);
     };
 
-    const filteredList: { title: string; data: ForwardItem[] }[] =
+    const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
         const filteredMembers = !!searchText
           ? list.filter((member) =>
@@ -248,7 +249,7 @@ export const ThreadDetailsModalGroup = forwardRef(
             ) : (
               <>
                 {filteredList[0].data.length > 0 ? (
-                  <ForwardThreadList
+                  <ThreadMemberList
                     selectedIds={[...selectedIds]}
                     onItemPress={onItemPress}
                     showSpace={filteredList.length - 1}
