@@ -237,7 +237,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           'employeeName',
           'companyName',
           handlePress,
-          'customer'
+          'customer',
+          'role'
         );
       })
     : [];
@@ -414,6 +415,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       customerIds: [],
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       employeeName: memberSelected?.employeeName,
+      showToast: true,
     };
     let updatedPayload: AddChannelMemberRequest;
     let role = isSalesOrPricipal
@@ -505,6 +507,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           ? customerSelected?.companyName
           : memberSelected?.employeeName,
         sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+        showToast: true,
       };
       removeChannelMember(payload);
     }
@@ -560,8 +563,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       inviteId,
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       numOfMember: selectedIds.length,
+      showToast: true,
     };
     addChannelMembers(payload);
+    setSelectedIds([]);
   };
 
   const ref = React.useRef<ThreadDetailsModalRef>(null);
@@ -569,10 +574,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const allTeamMembers = customers?.flatMap((customer) => customer?.team);
 
   const subHeaderText =
-    customers.length +
-    allTeamMembers.length +
-    teamMembers.length +
-    companyTeamMembers.length;
+    customers?.length +
+    allTeamMembers?.length +
+    teamMembers?.length +
+    companyTeamMembers?.length;
 
   return (
     <View

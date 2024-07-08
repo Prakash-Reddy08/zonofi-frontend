@@ -54,18 +54,15 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
           });
       },
     }),
-    teamsSearch: builder.query<
-    teamsSearchResponse[],
-    teamsSearchRequest
-  >({
-    query(args) {
-      return {
-        url: 'teams/members/search',
-        method: 'GET',
-        params: args,
-      };
-    },
-  }),
+    teamsSearch: builder.query<teamsSearchResponse[], teamsSearchRequest>({
+      query(args) {
+        return {
+          url: 'teams/members/search',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
     sendTeamMemberInvite: builder.mutation<TeamMember[], TeamInvitesRequest>({
       query(params) {
         return {

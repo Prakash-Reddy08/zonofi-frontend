@@ -10,7 +10,7 @@ import {
   RemoveThreadAction,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
-import { ModalWrapper } from '../common';
+import { EmptyStateView, ModalWrapper } from '../common';
 import { Strings } from '../constants';
 import { ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -20,6 +20,7 @@ import {
   RemoveThreadBottomSheet,
 } from '../chat-stack';
 import { ThreadDetailSection } from './thread-detail-section';
+import { SVGS } from '../assets';
 
 interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
@@ -64,7 +65,6 @@ export const ThreadDetailsModalGroup = forwardRef(
       removeLoading,
       rightLoader,
     } = props;
-
     const customerMemberRef = React.useRef<BottomSheetModal>(null);
     const addmemberModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -216,7 +216,11 @@ export const ThreadDetailsModalGroup = forwardRef(
           ref={customerMemberRef}
           onBackdropPress={onBackdropPress}
           content={
-            modalNum === 1 ? <CustomerMembernNameView /> : <RemoveFromThreadBottomModal />
+            modalNum === 1 ? (
+              <CustomerMembernNameView />
+            ) : (
+              <RemoveFromThreadBottomModal />
+            )
           }
         />
 
@@ -245,12 +249,21 @@ export const ThreadDetailsModalGroup = forwardRef(
                 style={[globalStyles.mT20]}
               />
             ) : (
-              <ForwardThreadList
-                selectedIds={[...initialSelectedIds, ...selectedIds]}
-                onItemPress={onItemPress}
-                showSpace={filteredList.length - 1}
-                list={filteredList}
-              />
+              <>
+                {filteredList[0].data.length > 0 ? (
+                  <ForwardThreadList
+                    selectedIds={[...initialSelectedIds, ...selectedIds]}
+                    onItemPress={onItemPress}
+                    showSpace={filteredList.length - 1}
+                    list={filteredList}
+                  />
+                ) : (
+                  <EmptyStateView
+                    icon={<SVGS.NoProduct />}
+                    headerText={Strings.SORRY_NO_MEMBERS}
+                  />
+                )}
+              </>
             )
           }
         />
