@@ -68,7 +68,7 @@ export interface configSettings {
   settingsNames: dropDown[];
   settingValue: dropDown;
   settingsValues: dropDown[];
-  createDate: string;
+  createDate?: string;
   validTill: string;
   dropDownValues: dropDown[];
   isEdit: boolean;
@@ -87,28 +87,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [showModuleDropDown, setShowModuleDropDown] = useState(false);
-  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
-  const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
-  const [validTillDate, setValidTillDate] = useState({
-    selectedDate: '',
-    id: '',
-  });
+
   const [updateSettings, setUpdatedSettings] = useState<configSettings[]>([]);
   const [loading, setLoading] = useState(false);
   const [configSettingsList, setConfigSettingsList] = useState<
     configSettings[]
   >([]);
-  const [dateType, setDateType] = useState('');
-  const scrollViewRef = useRef() as any;
-  const options = [
-    'Order',
-    'Promotions',
-    'Catalogue',
-    'Invoice',
-    'Customer',
-    'Tax',
-  ];
   const [module, setModule] = useState(details?.title);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
@@ -355,26 +339,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     fetchConfigDetails();
   }, [module]);
 
-  useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) =>
-      y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
-    );
-    if (open) {
-      setConfigSettingsList(newConfigSettings);
-    }
-  }, [createDate]);
-
-  useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) =>
-      y.id === validTillDate.id
-        ? { ...y, validTill: validTillDate.selectedDate }
-        : y
-    );
-    if (open) {
-      setConfigSettingsList(newConfigSettings);
-    }
-  }, [validTillDate]);
-
   const getBoolean = (val: string) => {
     const regexPattern = new RegExp('true');
     return regexPattern.test(val?.toLowerCase());
@@ -394,7 +358,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       if (Number(value)) {
         value = Number(value);
       } else if (['True', 'False'].includes(value)) {
-      const regexPattern = new RegExp('true');
+        const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
         if (module === ConfigModule.CATALOGUE) {

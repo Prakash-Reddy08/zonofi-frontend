@@ -14,6 +14,7 @@ import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { ComOrderData } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
+import moment from 'moment';
 
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
@@ -73,6 +74,26 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             >
               {importSource.text}
             </Text>
+            {data?.customerName && (
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].grey },
+                  ]}
+                >
+                  {Strings.ORDER_BY}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {titleTruncate(data?.customerName || '-', 17)}
+                </Text>
+              </View>
+            )}
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
@@ -80,7 +101,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
                   { color: colors['lightTheme'].grey },
                 ]}
               >
-                {Strings.ORDER_BY}
+                {Strings.ORDERED_DATE} :
               </Text>
               <Text
                 style={[
@@ -88,7 +109,8 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {titleTruncate(data?.customerName || '-', 17)}
+                {' '}
+                {moment(data?.createdDate).format('MMMM DD, YYYY')}
               </Text>
             </View>
           </View>
@@ -106,6 +128,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
       <Divider style={[globalStyles.divider, globalStyles.mV16]} />
       <OrderLedgerDetails
         legderData={{
+          skuCount: Number(data?.skuCount),
           totalOrderValue: Number(data?.total) + Number(data?.discount),
           schemeSavings: Number(data?.discount),
           grossOrderValue: Number(data?.total),

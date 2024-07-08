@@ -98,7 +98,11 @@ export const SalesLeaderboard: React.FC<{
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span>{item?.name}</span>
-                      <span>{getCalculatedAmount(item?.totalValue)}</span>
+                      <span>
+                        {getCalculatedAmount(
+                          (Number(item?.totalValue) / 100)?.toString()
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>

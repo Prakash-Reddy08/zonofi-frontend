@@ -23,7 +23,7 @@ export const RevenueMetrics: React.FC<any> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
 
-  const getValue = (value: any, heading: string) => {
+  const getValue = (value: number, heading: string) => {
     return (
       <div
         style={{
@@ -39,12 +39,12 @@ export const RevenueMetrics: React.FC<any> = () => {
           {fetchRevenueReportResponse?.isLoading ? (
             <Skeleton animation="wave" variant="text" width={100} />
           ) : (
-            getCalculatedAmount(value?.toString())
+            getCalculatedAmount((value / 100)?.toString())
           )}
         </span>
         <TogglePopUp
           heading={heading}
-          value={getFormattedAmount(Number(value))}
+          value={getFormattedAmount(Number(value) / 100)}
         />
       </div>
     );

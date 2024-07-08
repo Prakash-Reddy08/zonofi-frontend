@@ -65,6 +65,7 @@ export interface CfaRequest {
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
+  pincode?: string[];
 }
 
 export interface CfaResponse {
@@ -104,6 +105,7 @@ export interface DivisionDaum {
   isActive: boolean;
   createdDate: string;
   updatedDate: string;
+  isAssignedToCustomer?: boolean;
   headDivisionId: any;
 }
 

@@ -197,6 +197,7 @@ export const TrackPODetailsScreen: React.FC<
                 Number(response?.data?.tax),
               netOrderValue: Number(response?.data?.totalWithTax),
               tax: Number(response?.data?.tax),
+              skuCount: Number(response.data?.skuCount)
             }}
           />
           <InvoiceLedgerAccordion

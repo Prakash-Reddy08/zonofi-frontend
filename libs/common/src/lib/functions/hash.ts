@@ -5,8 +5,7 @@ export const hash = (text: string = '', size: number) => {
       total += total + text.charCodeAt(i);
     }
     total = total % size;
-  } else {
-    total = Math.floor(Math.random() * size);
+    return total;
   }
-  return total;
+  return 0;
 };

@@ -79,6 +79,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   ]);
 
   const { theme } = currentTheme;
+  console.log(discountDetails, 'discountDetails wer is discount');
   const productName = () => {
     return text?.length > textOverflowLimit ? (
       <CustomPopUp

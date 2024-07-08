@@ -465,6 +465,7 @@ export interface CustomerSearchListRequest {
   customerGroupIds?: string[];
   customerCode?: string;
   inviteIds?: any[];
+  pincode?: string[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
   divisionIds?: string[];
@@ -741,6 +742,8 @@ export interface CustomerSearchCFA {
   name: string;
   divisions: CustomerSearchDivision[];
 }
+
+
 
 export interface CustomerSearchDivision {
   id: string;

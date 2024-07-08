@@ -28,10 +28,12 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
-import { HomeScreen as SalesRepPrincipalDetailsScreen } from '../screens';
+import {
+  NotificationEnableScreen,
+  HomeScreen as SalesRepPrincipalDetailsScreen,
+} from '../screens';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
@@ -62,15 +64,9 @@ export const MainAppNavigator = () => {
         component={SideDrawerStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_STACK}
-        component={PrincipalStack}
+        name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
+        component={NotificationEnableScreen}
       />
-      {isPharmConnect && (
-        <RootStack.Screen
-          name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
-          component={BottomNavigationStack}
-        />
-      )}
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
@@ -104,8 +100,8 @@ export const SalesAppNavigator = () => {
         component={SideDrawerStack}
       />
       <RootStack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_STACK}
-        component={PrincipalStack}
+        name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
+        component={NotificationEnableScreen}
       />
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}

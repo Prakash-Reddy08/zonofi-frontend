@@ -829,5 +829,6 @@
   "LOW_INTERNET": "Low internet.",
   "CHECK_INTERNET_CONNECTION": "Check your internet connection.",
   "NO_CFAS": "This customer do not have any CFA's",
-  "REMOVE_CFA":"Remove CFA"
+  "REMOVE_CFA": "Remove CFA",
+  "COMMON_THREAD": "THREADS IN COMMON"
 }

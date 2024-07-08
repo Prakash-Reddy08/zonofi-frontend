@@ -10,7 +10,7 @@ export interface AddChannelMemberRequest {
   sellerWorkspaceId: string;
   employeeName?: string;
   numOfMember?: number;
-  showToast: boolean;
+  showToast?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {

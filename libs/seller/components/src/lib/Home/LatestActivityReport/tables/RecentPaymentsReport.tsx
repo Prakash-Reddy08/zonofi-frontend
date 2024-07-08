@@ -21,6 +21,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentPaymentsReport: React.FC = () => {
   const navigate = useNavigate();
@@ -87,7 +88,7 @@ export const RecentPaymentsReport: React.FC = () => {
           </button>
         ),
         date: item?.paymentdate,
-        value: item?.totalvalue,
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: item?.customername,
         status: (
           <span
