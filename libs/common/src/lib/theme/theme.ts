@@ -31,13 +31,18 @@ const themeConfig: ThemeConfig = {
     text: {
       primary: colors.textPrimary,
       secondary: colors.textSecondary,
-      highlight: colors.highlight,
+      highlight: colors.textHighlight,
     },
-    message: {
-      background: {
-        sender: colors.messageBackgroundOwn,
-        receiver: colors.messageBackground,
+    chat: {
+      message: {
+        background: {
+          sender: colors.msgBgOwn,
+          receiver: colors.msgBg,
+        },
       },
+      header: colors.white,
+      input: { container: colors.white, background: colors.msgInputBg },
+      unreadCount: { background: colors.gray90Opacity, text: colors.white },
     },
   },
 };

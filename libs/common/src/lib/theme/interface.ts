@@ -32,11 +32,19 @@ interface TextTheme {
   highlight: string;
 }
 
-interface MessageTheme {
-  background: {
-    sender: string;
-    receiver: string;
+interface ChatTheme {
+  message: {
+    background: {
+      sender: string;
+      receiver: string;
+    };
   };
+  header: string;
+  input: {
+    container: string;
+    background: string;
+  };
+  unreadCount: { background: string; text: string };
 }
 
 interface Theme {
@@ -44,7 +52,7 @@ interface Theme {
   avatarColors: string[];
   nameColors: string[];
   text: TextTheme;
-  message: MessageTheme;
+  chat: ChatTheme;
 }
 
 type ThemesTypes = 'light';
