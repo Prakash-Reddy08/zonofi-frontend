@@ -30,6 +30,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
     fetch({
       workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
+        inviteId: selectedPrincipal?.inviteId,
         startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
       },
@@ -44,7 +45,14 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       showsHorizontalScrollIndicator={false}
       style={[{ overflow: 'visible' }]}
     >
-      <View style={[globalStyles.pV10, globalStyles.mR12,globalStyles.mL2, globalStyles.flexRow]}>
+      <View
+        style={[
+          globalStyles.pV10,
+          globalStyles.mR12,
+          globalStyles.mL2,
+          globalStyles.flexRow,
+        ]}
+      >
         <IconInfoBox
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.TOTAL}

@@ -35,6 +35,7 @@ interface Props {
   onPressHandle?: () => void;
   navigationScreen?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  isLast?: boolean;
 }
 
 export const CustomerCard: React.FC<Props> = ({
@@ -44,6 +45,7 @@ export const CustomerCard: React.FC<Props> = ({
   onPressHandle,
   containerStyle,
   navigationScreen,
+  isLast = false,
 }) => {
   const { workspaceId } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -147,7 +149,11 @@ export const CustomerCard: React.FC<Props> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
         containerStyle,
-        index === 0 && globalStyles.pT14,
+        index === 0 && [globalStyles.pT14, globalStyles.borderRdTop16],
+        isLast && [globalStyles.pB14, globalStyles.borderRdBottom16],
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
