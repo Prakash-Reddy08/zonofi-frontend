@@ -11,7 +11,7 @@ import {
   OrderStatusEnum,
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
-import { Image, View, Text } from 'react-native';
+import { Image, View, Text, TouchableOpacity } from 'react-native';
 import {
   EditLineData,
   LineData,
@@ -20,7 +20,6 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {

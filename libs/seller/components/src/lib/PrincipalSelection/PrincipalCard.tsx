@@ -1,8 +1,7 @@
 import _ from 'lodash';
 import { useContext } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';

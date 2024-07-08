@@ -23,8 +23,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { StyleSheet, View, Text } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { StyleSheet, View, Text, ScrollView } from 'react-native';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';

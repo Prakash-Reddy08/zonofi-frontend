@@ -32,8 +32,7 @@ import React, {
   SVGProps,
   useContext,
 } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { Image, StyleSheet, TouchableOpacity, View, Text, ScrollView } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';

@@ -239,7 +239,7 @@
     "react-loader-spinner": "^6.1.6",
     "react-localization": "^1.0.19",
     "react-modern-drawer": "^1.1.2",
-    "react-native": "0.74.1",
+    "react-native": "0.72.6",
     "react-native-android-location-services-dialog-box": "^2.8.2",
     "react-native-asset": "^2.0.1",
     "react-native-blob-util": "^0.19.9",
@@ -262,7 +262,7 @@
     "react-native-floating-action": "^1.22.0",
     "react-native-flurry-sdk": "^8.0.0",
     "react-native-geolocation-service": "^5.3.1",
-    "react-native-gesture-handler": "2.9.0",
+    "react-native-gesture-handler": "2.17.1",
     "react-native-get-random-values": "^1.8.0",
     "react-native-gifted-chat": "^2.4.0",
     "react-native-image-crop-picker": "^0.38.1",
@@ -334,7 +334,7 @@
     "yarn": "^1.22.19"
   },
   "devDependencies": {
-    "@babel/core": "7.20.2",
+    "@babel/core": "7.24.7",
     "@babel/helper-remap-async-to-generator": "^7.22.20",
     "@babel/helper-replace-supers": "^7.22.20",
     "@babel/plugin-proposal-class-properties": "^7.18.6",

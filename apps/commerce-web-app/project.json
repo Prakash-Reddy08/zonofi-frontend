@@ -19,8 +19,7 @@
           "apps/commerce-web-app/src/favicon.ico",
           "apps/commerce-web-app/src/assets"
         ],
-        "progress": true,
-        "webpackConfig": "apps/commerce-web-app/webpack.config.js"
+        "progress": true
       },
       "configurations": {
         "production": {

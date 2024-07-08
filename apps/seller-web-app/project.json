@@ -24,8 +24,7 @@
           "apps/seller-web-app/src/firebase-messaging-sw.js",
           "apps/seller-web-app/src/.well-known"
         ],
-        "progress": true,
-        "webpackConfig": "apps/seller-web-app/webpack.config.js"
+        "progress": true
       },
       "configurations": {
         "production": {

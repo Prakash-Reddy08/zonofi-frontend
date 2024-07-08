@@ -22,8 +22,7 @@
         ],
         "styles": [],
         "scripts": [],
-        "progress": true,
-        "webpackConfig": "apps/support-web-app/webpack.config.js"
+        "progress": true
       },
       "configurations": {
         "production": {

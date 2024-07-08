@@ -2,6 +2,7 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
+var ProgressPlugin = require('webpack/lib/ProgressPlugin');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -43,6 +44,12 @@ module.exports = composePlugins(
     config.experiments = { outputModule: true };
     config.externalsType = 'import';
     config.output.environment = { module: true, dynamicImport: true };
+
+    config.plugins.push(
+      new ProgressPlugin(function (percentage, msg) {
+        console.log(percentage * 100 + '%', 'hello');
+      })
+    );
 
     // config.plugins.push(
     //   new CircularDependencyPlugin({
