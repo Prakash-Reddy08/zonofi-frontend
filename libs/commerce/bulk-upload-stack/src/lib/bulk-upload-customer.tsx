@@ -22,6 +22,7 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -30,7 +31,6 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
-  ErrorVariants,
   ThemeContext,
   colors,
 } from '@zonofi/shared';

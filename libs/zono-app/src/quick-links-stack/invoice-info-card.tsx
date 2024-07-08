@@ -13,12 +13,17 @@ import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
+import { camelCase, startCase } from 'lodash';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
+  isShowCustomerName?: boolean;
 }
 
-export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
+export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
+  item,
+  isShowCustomerName,
+}) => {
   const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
@@ -84,7 +89,6 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           <View
             style={[
               { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.pH12,
               globalStyles.borderRd8,
               globalStyles.flexRowAlCenterJcSpaceBetn,
             ]}
@@ -106,7 +110,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {Strings.INVOICE_NUMBER}
+                  {isShowCustomerName
+                    ? startCase(camelCase(item.customerName || ''))
+                    : Strings.INVOICE_NUMBER}
                 </Text>
               </View>
             </View>
@@ -123,14 +129,14 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
             style={{
               height: 1,
               backgroundColor: colors['lightTheme'].background,
-              marginTop: 20,
+              marginTop: 16,
             }}
           />
         </>
       }
       secondSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT20]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
         >
           <HeaderWithSub
             header={Strings.INVOICE_AMOUNT}
@@ -151,7 +157,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
       }
       thirdSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV20]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
         >
           <HeaderWithSub
             header={Strings.AMOUNT_PAID}
@@ -169,7 +175,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           />
           <HeaderWithSub
             header={Strings.PAYMENT_ID}
-            sub={'-'}
+            sub={item?.payments?.[0]?.paymentRefCode || '-'}
             containerStyle={globalStyles.flex1}
           />
         </View>

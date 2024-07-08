@@ -431,11 +431,11 @@ export type CustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'numberOfDivisions'
-  | 'dlNumber'
-  | 'groups'
+  // | 'dlNumber'
+  // | 'groups'
   | 'teamMember'
-  | 'action'
-  | 'gstNumber';
+  | 'action';
+  // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -443,7 +443,7 @@ export type CfaCustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'cfaAction'
-  | 'gstNumber'
+  // | 'gstNumber'
   | 'inCart';
 
 export type BulkImportsColumnKey =
@@ -536,6 +536,7 @@ export type BulkLedgerCoulmnkey =
   | 'transactionType'
   | 'transactionDate'
   | 'docNumber'
+  | 'docReferenceNumber'
   | 'transactionAmount'
   | 'narration'
   | 'transactionReferenceCode'
@@ -803,7 +804,7 @@ export type ProductsMappingColumnKey =
 
 export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
-export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
+export type SchemesCfaColumnKey = 'cfa' | 'code';
 
 export type CfaProductColumnKey =
   | 'skuCode'

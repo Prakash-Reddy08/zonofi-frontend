@@ -102,7 +102,6 @@ export const InvoiceDetailsScreen: React.FC<
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
-        showMenuOptions={true}
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
       />
       <ScrollView>
@@ -112,8 +111,8 @@ export const InvoiceDetailsScreen: React.FC<
           <View
             style={[
               globalStyles.borderRd16,
-              globalStyles.m16,
-
+              globalStyles.mH16,
+              globalStyles.mV12,
               {
                 backgroundColor: colors['lightTheme'].white,
               },
@@ -142,7 +141,7 @@ export const InvoiceDetailsScreen: React.FC<
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_MORE}
               </Text>
               <Icon
                 name={isAccordionOpen ? 'up' : 'down'}
@@ -200,8 +199,8 @@ export const InvoiceDetailsScreen: React.FC<
                       style={[
                         globalStyles.borderRdTop12,
                         {
-                          width: ACTUAL_WIDTH * 0.32,
-                          height: ACTUAL_HEIGHT * 0.2,
+                          width: ACTUAL_WIDTH * 0.34,
+                          height: ACTUAL_HEIGHT * 0.12,
                         },
                       ]}
                       resizeMode="stretch"
@@ -244,7 +243,8 @@ export const InvoiceDetailsScreen: React.FC<
             <Text
               style={[
                 globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.pV12,
+                globalStyles.pT24,
+                globalStyles.pB7,
                 globalStyles.ttHovesDemiBold10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
@@ -306,6 +306,9 @@ export const InvoiceDetailsScreen: React.FC<
         summaryFileName={`invoice_${invoiceDetailsRes.data?.id}`}
         variant={'invoice'}
         selectedId={invoiceDetailsRes.data?.id}
+        sellerWorkspaceId={
+          selectedPrincipal.principalWorkspaceId || workspaceId
+        }
       />
     </View>
   );

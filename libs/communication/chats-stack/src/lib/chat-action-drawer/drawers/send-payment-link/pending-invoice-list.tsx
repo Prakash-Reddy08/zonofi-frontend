@@ -76,7 +76,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: channel.customerId,
       invoiceStatus: 'UD',
-      body: { invoiceIds: invoiceIds },
+      body: { docNumbers: invoiceIds },
     };
     if (searchKey) payload.searchKey = searchKey;
     fetch(payload);
@@ -210,6 +210,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       URL.revokeObjectURL(url);
     }
   }, [downloadInvoiceResponse]);
+
 
   return response.isLoading ? (
     <div

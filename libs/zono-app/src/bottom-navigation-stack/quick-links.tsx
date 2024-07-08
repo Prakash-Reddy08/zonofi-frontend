@@ -1,3 +1,4 @@
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
   StyleProp,
@@ -5,25 +6,23 @@ import {
   Text,
   TextStyle,
   View,
-  ViewProps,
   ViewStyle,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
 import { CopilotStep } from 'react-native-copilot';
-import { IconTextBox } from './icon-text-box';
 import { SVGS } from '../assets';
-import _ from 'lodash';
-import { AppName } from '../types';
-import UltimateConfig from 'react-native-ultimate-config';
+import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { IconTextBox } from './icon-text-box';
 
 interface QuickLinksGroupProps {
   navigation: any;
   containerStyle?: StyleProp<ViewStyle>;
+  isDistributorFlow?: boolean;
 }
 export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
   navigation,
   containerStyle,
+  isDistributorFlow = true,
 }) => {
   const quickLinks: {
     name: string;
@@ -36,43 +35,58 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.CATALOG,
       iconName: 'CatalogIcon',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            params: {
+              isHideAddToCartOrOrder: true,
+            },
+          });
+        }
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
     },
     {
       name: Strings.ORDERS,
       iconName: 'LatestOrder',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.ORDERS_SCREEN,
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.ORDERS_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+            screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+          });
+        }
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
     },
     {
       name: Strings.LEDGER,
       iconName: 'LedgerIcon',
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.LEDGER_SCREEN,
-        });
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.LEDGER_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+            screen: ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN,
+            params: {
+              navigationScreen: 'ledger',
+            },
+          });
+        }
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
     },
     {
       name: Strings.INVOICES,
@@ -82,11 +96,8 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           screen: ZONOAPPROUTES.INVOICE_SCREEN,
         });
       },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
     },
   ];
   return (
@@ -113,9 +124,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         {quickLinks.map((val) => {
           const isCatalaog = val.name === Strings.CATALOG;
           const isComingSoon =
-            (UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-              val.name === Strings.PAYMENTS) ||
-            val.name === Strings.CHANNELS;
+            val.name === Strings.PAYMENTS || val.name === Strings.CHANNELS;
           const SVG = SVGS[val.iconName];
           return isCatalaog ? (
             <CopilotStep

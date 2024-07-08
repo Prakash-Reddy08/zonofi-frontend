@@ -155,7 +155,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
+          tabContainerStyle: [globalStyles.mT10],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: true,
@@ -163,6 +163,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         headerProps={{
           headerText: Strings.CART,
           showNavigator: true,
+          subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
 

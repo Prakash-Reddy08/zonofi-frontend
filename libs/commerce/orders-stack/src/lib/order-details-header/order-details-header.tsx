@@ -3,12 +3,10 @@ import {
   colors,
   CustomSvg,
   LinearGradientCard,
-  OrderStatusEnum,
   ThemeContext,
   CustomPopUp,
   Modal,
   Button,
-  OrderStatusTags,
   SHARED_SVGS,
   Environment,
 } from '@zonofi/shared';
@@ -20,7 +18,11 @@ import {
   Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { DownloadButton, OrderTypeTag } from '@zonofi/commerce-common';
+import {
+  OrderStatusTags,
+  DownloadButton,
+  OrderTypeTag,
+} from '@zonofi/commerce-common';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
@@ -28,6 +30,7 @@ import {
   clearAppliedFilter,
   dispatch,
   updateSearchActive,
+  OrderStatusEnum,
   updateSearchKey,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';

@@ -108,7 +108,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 containerStyle={globalStyles.flex1}
                 header={Strings.SCHEMES.slice(0, -1)}
                 subColor={colors['lightTheme'].limeGreen}
-                sub={`+ ${getFormattedAmount(
+                sub={`- ${getFormattedAmount(
                   Number(orderLine?.lineDiscount?.discount || 0) /
                     (!isPercentDiscount ? 100 : 1)
                 )}`}
@@ -117,7 +117,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 containerStyle={globalStyles.flex1}
                 header={Strings.TAX}
                 subColor={colors['lightTheme'].danger}
-                sub={`- ${getFormattedAmount(
+                sub={`+ ${getFormattedAmount(
                   Number(orderLine?.lineTax || '0')
                 )}`}
               />

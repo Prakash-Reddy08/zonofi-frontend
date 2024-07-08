@@ -1,36 +1,44 @@
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Avatar,
-  ChartSkeleton,
-  ThemeContext,
-  colors,
-  hash,
-} from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext, colors, hash } from '@zonofi/shared';
 import { SVGS } from '../../../Assets';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 
 export const SalesLeaderboard: React.FC<{
   startDate: string;
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchSalesLeaderboard, fetchSalesLeaderboardResponse] =
     useSalesLeaderBoardMutation();
 
   useEffect(() => {
-    fetchSalesLeaderboard({
-      endDate: endDate,
-      startDate: startDate,
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchSalesLeaderboard({
+        endDate: endDate,
+        startDate: startDate,
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchSalesLeaderboard({
+        endDate: endDate,
+        startDate: startDate,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, [startDate, endDate]);
 
   const backGrounds = [
@@ -90,7 +98,11 @@ export const SalesLeaderboard: React.FC<{
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span>{item?.name}</span>
-                      <span>{getCalculatedAmount(item?.totalValue)}</span>
+                      <span>
+                        {getCalculatedAmount(
+                          (Number(item?.totalValue) / 100)?.toString()
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>

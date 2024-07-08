@@ -5,7 +5,7 @@ export const CustomersDrawerConfig: Record<
   DrawerConfigValues
 > = {
   details: {
-    tabName: 'Customer Details',
+    tabName: 'Basic Details',
     sections: [
       {
         sectionName: 'Customer Details',
@@ -153,7 +153,7 @@ export const CustomersDrawerConfig: Record<
     ],
   },
   address: {
-    tabName: 'Address Details',
+    tabName: 'Address',
     sections: [
       {
         sectionName: 'Physical Address',
@@ -287,7 +287,7 @@ export const CustomersDrawerConfig: Record<
     ],
   },
   link: {
-    tabName: 'CFA/Division',
+    tabName: 'CFA / Divisions',
     sections: [
       {
         sectionName: '',

@@ -5,7 +5,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isUndefined } from 'lodash';
 import { OrderData, OrderDataLine } from '../types/interfaces';
-import { OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '../types/enum';
 
 export const extractDataFromOrder = (
   data: OrderDetailsResponse,

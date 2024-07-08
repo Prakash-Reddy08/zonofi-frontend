@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { MultiToast, MultiToastType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -12,11 +12,13 @@ import {
   updateCurrentChannel,
   ChatActionType,
   updateChatActionDrawer,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);

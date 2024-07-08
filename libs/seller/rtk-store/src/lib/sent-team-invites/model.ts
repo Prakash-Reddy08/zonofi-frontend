@@ -400,6 +400,8 @@ export interface  teamsSearchResponse {
   email: string;
   userType: string;
   inviteType: string;
+  mobile: string;
+  profilePic: string;
 }
 export interface teamsSearchRequest {
   invite: string;

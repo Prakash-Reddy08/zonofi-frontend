@@ -20,6 +20,7 @@ import {
   updateCartTab,
   openCartModal,
   useGetLoggedInUserType,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -27,7 +28,6 @@ import {
   Theme,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  OrderImportSourceEnum,
   getReturnStatusText,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';

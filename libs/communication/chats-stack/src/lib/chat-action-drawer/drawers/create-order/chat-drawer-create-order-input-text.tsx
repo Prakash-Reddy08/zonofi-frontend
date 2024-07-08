@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
+import { Button, ThemeContext, colors } from '@zonofi/shared';
 import {
-  Button,
-  MessageType,
-  MultiToastType,
-  ThemeContext,
   actionToastContent,
-  colors,
-} from '@zonofi/shared';
-import {
+  MultiToastType,
+  MessageType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -15,9 +11,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { createUUID } from '@zonofi/seller-utilities';
-import { CircularProgress } from '@mui/material';
+import uuid from 'react-native-uuid';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -72,8 +66,9 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           formData.append(
             'activity',
             JSON.stringify({
-              type: 'order',
-              conversation: { id: createUUID() },
+              type: 'create',
+              intent: 'order',
+              conversation: { id: uuid.v4() },
               channelId: currentChannel?.id,
               inviteId: currentChannel?.customerId,
               workspaceId: sellerWorkspaceId,

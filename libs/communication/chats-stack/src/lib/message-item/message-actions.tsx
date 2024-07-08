@@ -13,13 +13,10 @@ import {
   useAppSelector,
   useCreateIssueThreadMutation,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
   MultiToastType,
-  WarningModal,
   actionToastContent,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, WarningModal } from '@zonofi/shared';
 import {
   COMMS_SVGS,
   updateMessageForThread,

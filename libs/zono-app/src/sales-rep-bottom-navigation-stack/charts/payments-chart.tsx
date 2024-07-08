@@ -15,9 +15,9 @@ import { LoadingChartView } from './commons/loading-chart-view';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { isEmpty } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
+import { PaymentsChartData } from '../../types';
 interface Props {
-  isLoading: boolean;
-  data: SalesPaymentsReportRes;
+  data: PaymentsChartData;
 }
 
 function formatLargeNumber(num: number) {
@@ -66,7 +66,7 @@ const paymentResponse = {
   ],
 };
 
-export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
+export const PaymentBarChart: React.FC<Props> = ({ data }) => {
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
     React.useState(true);
 
@@ -78,7 +78,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
 
   const chartData = React.useMemo(
     () =>
-      data?.data.map((item) => {
+      data?.data?.map((item) => {
         const dateRange = item.payments_date_range.split(' - ');
         return {
           ...item,
@@ -138,7 +138,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {getFormattedAmount(data?.paymentsMade || 0)}
+            {data?.paymentsMade || 0}
           </Text>
           <Text
             style={[
@@ -151,7 +151,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </Text>
         </View>
       </View>
-      {isLoading ? (
+      {data?.isLoading ? (
         <LoadingChartView />
       ) : maxPayment <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
@@ -214,8 +214,9 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
           />
         </VictoryChart>
       )}
-      {!isLoading && maxPayment > 0 && <ChartLegend data={chartLegendData} />}
+      {!data?.isLoading && maxPayment > 0 && (
+        <ChartLegend data={chartLegendData} />
+      )}
     </View>
   );
 };
-

@@ -1,17 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
-import {
-  KeyboardItemMetaData,
-  SchemeTypes,
-  Tag,
-  ThemeContext,
-} from '@zonofi/shared';
+import { KeyboardItemMetaData, Tag, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, Image } from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
   Scheme,
   useAppSelector,
+  SchemeTypes,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import { getToolTipMap } from '../scheme-list/scheme-list';

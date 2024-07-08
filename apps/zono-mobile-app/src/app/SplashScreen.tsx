@@ -74,9 +74,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             break;
           default:
             //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-              screen: ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN,
-            });
+            navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
             break;
         }
       })

@@ -4,7 +4,6 @@ import {
   colors,
   ThemeContext,
   AllInclusiveTable,
-  ErrorVariants,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { Text, View } from 'react-native';
@@ -19,6 +18,7 @@ import {
   getSearchKey,
   getSelectedCategory,
   getSelectedCustomerDetails,
+  ErrorVariants,
   getSelectedHeadDivision,
   showToast,
   useAppSelector,

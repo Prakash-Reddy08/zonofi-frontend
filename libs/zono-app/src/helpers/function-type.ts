@@ -1,4 +1,4 @@
-import { InputValueResult, ValidationResult } from '@zonofi/seller-rtk-store';
+import { InputValueResult, ValidationResult } from '../types';
 
 export type ValidationRule = (value: string) => ValidationResult;
 

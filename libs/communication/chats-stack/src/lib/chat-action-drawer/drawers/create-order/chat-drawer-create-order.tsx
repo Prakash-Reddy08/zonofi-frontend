@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import { MessageType, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
   closeChatActionDrawer,
@@ -8,6 +8,7 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
@@ -104,7 +105,7 @@ export const ChatDrawerForCreateOrder: React.FC<
 
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
-      <div className="chat-drawer-main"  style={{ background: 'white' }}>
+      <div className="chat-drawer-main" style={{ background: 'white' }}>
         <div className="header">
           <div className="title">
             <span className="heading" style={theme.fontConfig.regular}>

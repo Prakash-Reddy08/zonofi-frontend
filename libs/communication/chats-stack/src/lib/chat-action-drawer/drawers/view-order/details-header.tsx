@@ -1,5 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { OrderStatusTags, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
 import { Avatar } from '../../../avatar';
@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 interface DetailsHeaderProps {
   data: OrderData;

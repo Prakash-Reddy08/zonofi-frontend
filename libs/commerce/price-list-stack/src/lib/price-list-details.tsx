@@ -27,6 +27,7 @@ export const PriceListDetails = (props: PriceListDetailsProps) => {
       <Criteria
         cfaNames={cfaAndCustomerNames.cfaName}
         customerNames={cfaAndCustomerNames.customerName}
+        pincodes={cfaAndCustomerNames.pincode}
       />
     </div>
   );
