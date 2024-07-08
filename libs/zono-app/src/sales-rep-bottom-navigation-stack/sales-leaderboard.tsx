@@ -31,6 +31,7 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import { DateRange } from '../types';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
+import { getFormattedName } from '../helpers';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
@@ -204,8 +205,8 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                   { color: colors['lightTheme'].white },
                 ]}
               >
-                {startCase(
-                  camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
+                {getFormattedName(
+                  salesLeaderBoardRes.data?.teamMember?.name || ''
                 )}
               </Text>
               <Text

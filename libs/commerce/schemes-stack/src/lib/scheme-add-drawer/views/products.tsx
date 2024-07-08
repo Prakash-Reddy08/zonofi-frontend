@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { SchemeDetails, Slab } from '../model';
 import {
   ColumnConfig,
@@ -7,11 +7,11 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { Autocomplete, TextField } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   AllInclusiveTable,
   CustomSvg,
+  SHARED_SVGS,
   Tag,
   ThemeContext,
   colors,
@@ -34,27 +34,19 @@ export const SchemeAddDrawerProducts: React.FC<
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [searchVal, setSearchVal] = useState('');
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
   const [fetchProductsList, fetchProductsListResponse] =
     useGetProductsListMutation();
 
   const onOpenProductsDropdown = () => {
-    fetchProductsList({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCategoryCodesList: true,
-      },
-    });
+    setIsInputFocused(true);
+    onSearch('');
   };
 
   const onSearch = (val: string) => {
+    setSearchVal(val);
     fetchProductsList({
       workspaceId: workspaceId,
       params: {
@@ -91,6 +83,10 @@ export const SchemeAddDrawerProducts: React.FC<
     packSize: {
       name: 'Pack Size',
     },
+    action: {
+      name: '',
+      isComponent: true,
+    },
   };
 
   const columns = useReactTableCell(columnConfig);
@@ -100,13 +96,42 @@ export const SchemeAddDrawerProducts: React.FC<
       {
         sku: product?.productVariants?.[0]?.sku,
         productName: product?.productVariants?.[0]?.name,
-        status: product?.enabled ? 'ACTIVE' : 'INACTIVE',
+        status: (
+          <Tag
+            style={{
+              backgroundColor: product?.enabled
+                ? theme.status.background.success
+                : theme.status.background.danger,
+              text: product?.enabled
+                ? theme.status.success
+                : theme.status.danger,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={product?.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
         pts: getFormattedAmount(product?.productVariants?.[0]?.price),
         ptr: getFormattedAmount(product?.productVariants?.[0]?.PTR),
         packSize: product?.productVariants?.[0]?.minOrderQty,
+        action: (
+          <div
+            onClick={() => onChange(null, 'product')}
+            style={{ cursor: 'pointer' }}
+          >
+            <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
+          </div>
+        ),
       },
     ];
   };
+
+  const hideDropdown = useMemo(() => {
+    if (isInputFocused) return false;
+    return searchVal?.length === 0;
+  }, [searchVal, isInputFocused]);
 
   return (
     <div className="scheme-add-drawer-details">
@@ -133,123 +158,114 @@ export const SchemeAddDrawerProducts: React.FC<
             className="scheme-add-input-label"
             style={{ ...theme.fontConfig.semiBold }}
           >
-            Find and select the Product
+            Now, find and select the products to which you want to apply the
+            scheme.
           </span>
-          <Autocomplete
-            autoHighlight
-            id={'product'}
-            disablePortal
-            options={
-              fetchProductsListResponse?.isLoading
-                ? []
-                : fetchProductsListResponse?.data?.products || []
-            }
-            value={schemeDetails?.product}
-            aria-required
-            clearOnEscape={false}
-            clearIcon={null}
-            onOpen={() => onOpenProductsDropdown()}
-            onChange={(e, newVal, reason, details) => {
-              onChange(newVal, 'product');
-            }}
-            disabled={schemeDetails?.id ? true : false}
-            style={{
-              flex: 1,
-              marginLeft: 5,
-              marginRight: 5,
-              maxWidth: '50%',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-            getOptionLabel={(option: Product) =>
-              option?.productVariants?.[0]?.name
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Product"
-                placeholder="Find Product by SKU, Product Title"
-                inputProps={{
-                  ...params.inputProps,
-                  style: { fontSize: 13 },
+          <div className="scheme-drawer-search">
+            <img src={SVGS.Search} />
+            <input
+              type="text"
+              value={searchVal}
+              placeholder="Search with product name or SKU"
+              onChange={(e) => onSearch(e?.target?.value)}
+              onFocus={onOpenProductsDropdown}
+            />
+            {!hideDropdown && (
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={() => {
+                  setSearchVal('');
+                  setIsInputFocused(false);
                 }}
-                InputLabelProps={{
-                  ...params.InputLabelProps,
-                  style: {
-                    fontSize: 13,
-                  },
-                }}
-                InputProps={{
-                  ...params.InputProps,
-                  sx: { borderRadius: '10px' },
-                }}
-                onChange={(e) => onSearch(e?.target?.value)}
-                required={true}
               />
             )}
-            loading={fetchProductsListResponse?.isLoading}
-            renderOption={(props, option: Product) => {
-              return (
-                <li {...props} key={props?.id}>
-                  <div className="scheme-drawer-product-card">
-                    <div>
-                      <div className="scheme-drawer-product-card-heading">
-                        <span className="scheme-drawer-product-card-sku">
-                          SKU: {option?.productVariants?.[0]?.sku}
-                        </span>
-                        <span className="scheme-drawer-product-card-status">
-                          <Tag
-                            style={{
-                              backgroundColor: option?.productVariants?.[0]
-                                ?.enabled
-                                ? theme.status.background.success
-                                : theme.status.background.danger,
-                              text: option?.productVariants?.[0]?.enabled
-                                ? theme.status.success
-                                : theme.status.danger,
-                              borderColor: colors.transparent.color,
-                              borderRadius: 4,
-                            }}
-                            fontSize={10}
-                            label={
-                              option?.productVariants?.[0]?.enabled
-                                ? 'ACTIVE'
-                                : 'INACTIVE'
-                            }
-                            borderless={true}
-                            letterSpacing={true}
-                          />
-                        </span>
-                      </div>
-                      <span className="scheme-drawer-product-card-name">
-                        {option?.productVariants?.[0]?.name}
-                      </span>
-                    </div>
-                    <span
-                      className="scheme-drawer-product-card-select"
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        color: colors.steelBlue.color,
+            <div
+              className={`scheme-drawer-search-dropdown ${
+                hideDropdown && ' hide-dropdown'
+              }`}
+              style={theme.fontConfig.regular}
+            >
+              {fetchProductsListResponse?.isLoading ? (
+                <div className="scheme-drawer-search-dropdown-loading">
+                  <span>Loading...</span>
+                </div>
+              ) : fetchProductsListResponse?.data?.products?.length === 0 ? (
+                <div className="scheme-drawer-search-dropdown-empty">
+                  <span>No result found</span>
+                </div>
+              ) : (
+                fetchProductsListResponse?.data?.products?.map((option) => {
+                  return (
+                    <div
+                      className="scheme-drawer-search-card"
+                      onClick={() => {
+                        onChange(option, 'product');
+                        setSearchVal('');
+                        setIsInputFocused(false);
                       }}
                     >
-                      Select
-                      <Icon
-                        type="font-awesome5"
-                        name="arrow-circle-right"
-                        size={12}
+                      <div>
+                        <div className="scheme-drawer-search-card-heading">
+                          <span className="scheme-drawer-search-card-sku">
+                            SKU: {option?.productVariants?.[0]?.sku}
+                          </span>
+                          <span className="scheme-drawer-search-card-status">
+                            <Tag
+                              style={{
+                                backgroundColor: option?.productVariants?.[0]
+                                  ?.enabled
+                                  ? theme.status.background.success
+                                  : theme.status.background.danger,
+                                text: option?.productVariants?.[0]?.enabled
+                                  ? theme.status.success
+                                  : theme.status.danger,
+                                borderColor: colors.transparent.color,
+                                borderRadius: 4,
+                              }}
+                              fontSize={10}
+                              label={
+                                option?.productVariants?.[0]?.enabled
+                                  ? 'ACTIVE'
+                                  : 'INACTIVE'
+                              }
+                              borderless={true}
+                              letterSpacing={true}
+                            />
+                          </span>
+                        </div>
+                        <span className="scheme-drawer-search-card-name">
+                          {option?.productVariants?.[0]?.name}
+                        </span>
+                      </div>
+                      <span
+                        className="scheme-drawer-search-card-select"
                         style={{
-                          marginLeft: 6,
+                          ...theme.fontConfig.semiBold,
                         }}
-                        color={colors.steelBlue.color}
-                      />
-                    </span>
-                  </div>
-                </li>
-              );
-            }}
-          />
+                      >
+                        Select
+                        <Icon
+                          type="font-awesome5"
+                          name="arrow-circle-right"
+                          size={12}
+                          style={{
+                            marginLeft: 6,
+                          }}
+                          color={'#32A7E8'}
+                        />
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
         {schemeDetails?.product && (
-          <div className="scheme-drawer-block" style={{ zIndex: -1 }}>
+          <div
+            className="scheme-drawer-block"
+            style={!hideDropdown ? { zIndex: -1 } : {}}
+          >
             <AllInclusiveTable
               columns={columns}
               data={getData(schemeDetails?.product)}

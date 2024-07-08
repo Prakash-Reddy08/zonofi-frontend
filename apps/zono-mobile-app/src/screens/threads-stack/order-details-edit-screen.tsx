@@ -184,7 +184,7 @@ export const OrderDetailsEditScreen: React.FC<
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
-    showDiscountModal();
+    showAddProductModal();
   };
   const onOpenDiscountModal = (
     line: ComOrderDataLine | undefined,

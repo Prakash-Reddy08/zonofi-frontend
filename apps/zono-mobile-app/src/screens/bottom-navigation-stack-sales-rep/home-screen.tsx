@@ -14,9 +14,9 @@ import {
 import {
   AllCustomersChartCard,
   AsyncStorageKeys,
+  ChannelMemberInviteModal,
   CustomersByOrderValueCard,
   DateRange,
-  MemberInviteModal,
   QuickLinksGroup,
   RevenueMetricsCard,
   SalesLeaderBoard,
@@ -243,7 +243,7 @@ export const SalesRepHomeScreen: React.FC<
         workspaceName={getFormattedName(workspace?.spaceName || '')}
         onOkayPress={onOkayPress}
       />
-      <MemberInviteModal
+      <ChannelMemberInviteModal
         ref={memberInviteWecomeRef}
         channelName={getChannelNameResponse?.data?.channelName}
         isLoading={acceptInviteResponse.isLoading}

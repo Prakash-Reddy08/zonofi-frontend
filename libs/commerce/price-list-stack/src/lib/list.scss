@@ -132,6 +132,7 @@
   .details-section {
     display: flex;
     gap: 16px;
+    overflow: auto;
   }
 
   .detail-con {
