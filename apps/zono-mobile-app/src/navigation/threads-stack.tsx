@@ -4,7 +4,6 @@ import React, { lazy, Suspense } from 'react';
 import { ThreadsStackParamList } from './stack-param-list';
 import {
   MediaScreen,
-  OrderDetailsEditScreen,
   MmemberViewInfoScreen,
   ThreadDetails,
   ThreadSearchScreen,
@@ -47,11 +46,6 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.MEDIA_SCREEN}
         component={MediaScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN}
-        component={OrderDetailsEditScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
