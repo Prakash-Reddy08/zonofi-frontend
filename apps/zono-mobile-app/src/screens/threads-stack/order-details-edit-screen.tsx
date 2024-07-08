@@ -42,6 +42,7 @@ import {
   TopHeader,
   colors,
   getFormattedNumber,
+  getOrderStatus,
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
@@ -95,6 +96,7 @@ export const OrderDetailsEditScreen: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const customerId = selectedPrincipal.inviteId || route.params.customerId;
+  const isDaybook = route?.params?.fromDaybook;
   const loggedInUser = useGetLoggedInUserType();
   const userData = getUserData(store.getState());
   const subHeaderText = startCase(
@@ -626,11 +628,16 @@ export const OrderDetailsEditScreen: React.FC<
         subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
         onAddIconClick={allowEdit && onOpenAddProductModal}
-        onReorderClick={() => {
-          dispatch(updateReOrderProductList(data.lines));
-          dispatch(updateReorderCustomerId(data.customerId));
-          handleReorderModalPress();
-        }}
+        onReorderClick={
+          getOrderStatus(orderDetailsSummary?.status) === Strings.DRAFT ||
+          isDaybook
+            ? false
+            : () => {
+                dispatch(updateReOrderProductList(data.lines));
+                dispatch(updateReorderCustomerId(data.customerId));
+                handleReorderModalPress();
+              }
+        }
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
         onSearchClick={showSearchModal}
       />
