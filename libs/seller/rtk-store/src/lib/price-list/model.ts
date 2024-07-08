@@ -121,6 +121,7 @@ export enum CriteriaEnum {
   CUSTOMER = 'customer',
   PINCODE = 'pincode',
   PINCODE_CFA = 'pincode_cfa',
+  PINCODE_CUSTOMER = 'pincode_customer',
   PINCODE_CFA_CUSTOMER = 'pincode_cfa_customer',
 }
 
