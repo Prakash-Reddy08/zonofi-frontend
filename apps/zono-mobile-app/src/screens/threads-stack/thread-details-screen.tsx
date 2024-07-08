@@ -35,6 +35,7 @@ import {
   hideToast,
   showToast,
   allCommonTheads,
+  useLazyTeamsSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -94,9 +95,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [modalNum, setModalNum] = useState<number>(0);
   const [leaveType, setleaveType] = useState<string>('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [initialSelectedIds, setInitialSelectedIds] = useState<string[]>([]);
   const [memberList, setMemberList] = useState([]);
   const [loading, setloading] = useState(false);
+
+  const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
 
   const {
     getChannelDetails,
@@ -109,7 +111,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRoleResponse,
     archiveChannelThread,
     archiveChannelThreadResponse,
-    fetchChannelMembers,
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,
@@ -268,23 +269,16 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   // ----- Add members listing/functionality and Invite Members functionality -----
   const addMembersApiCall = () => {
     setloading(true);
-    fetchChannelMembers({
-      workspaceId: workSpaceId,
-      includePendingInvites: false,
+    fetchAddTeamMember({
+      key: '',
+      channel: channelId,
+      invite: inviteId ?? '',
     })
       .unwrap()
       .then((data) => {
         setloading(false);
         if (!isEmpty(data)) {
-          const dataIds = new Set(data.map(({ id }) => id));
-          const matchingInviteIds = [];
-          teamMembers.forEach(({ inviteId }) => {
-            if (dataIds.has(inviteId)) {
-              matchingInviteIds.push(inviteId);
-            }
-          });
           setMemberList(data);
-          setInitialSelectedIds(matchingInviteIds);
         }
       });
   };
@@ -630,7 +624,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           customerSelected={customerSelected}
           resetSelectedData={resetSelectedData}
           onRightPress={onRightPress}
-          initialSelectedIds={initialSelectedIds}
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
           dataloading={loading}
