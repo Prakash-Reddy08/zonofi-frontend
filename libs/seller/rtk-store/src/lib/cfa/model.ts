@@ -95,6 +95,7 @@ export interface Location {
   divisionData: DivisionDaum[];
   city?: string;
   cityName?: string;
+  minOrderQty?: number;
 }
 export interface DivisionDaum {
   id: string;
