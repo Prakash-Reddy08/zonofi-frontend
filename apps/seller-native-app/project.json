@@ -3,54 +3,34 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-native-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "start": {
       "executor": "@nx/react-native:start",
       "options": {
         "port": 8081
       },
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install"
-      ]
-    },
-    "serve": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "nx start seller-native-app"
-      }
+      "dependsOn": ["sync-deps", "pod-install"]
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install"
-      ]
+      "dependsOn": ["sync-deps", "pod-install"]
     },
     "bundle-ios": {
       "executor": "@nx/react-native:bundle",
-      "outputs": [
-        "{projectRoot}/build"
-      ],
+      "outputs": ["{projectRoot}/build"],
       "options": {
         "entryFile": "src/main.tsx",
         "platform": "ios",
         "bundleOutput": "dist/apps/seller-native-app/ios/main.jsbundle"
       },
-      "dependsOn": [
-        "ensure-symlink"
-      ]
+      "dependsOn": []
     },
     "run-android": {
       "executor": "@nx/react-native:run-android",
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps"
-      ]
+      "dependsOn": ["sync-deps"]
     },
     "build-android": {
       "executor": "@nx/react-native:build-android",
@@ -59,10 +39,7 @@
         "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps"
-      ]
+      "dependsOn": ["sync-deps"]
     },
     "bundle-android": {
       "executor": "@nx/react-native:bundle",
@@ -71,38 +48,76 @@
         "platform": "android",
         "bundleOutput": "dist/apps/seller-native-app/android/main.jsbundle"
       },
-      "dependsOn": [
-        "ensure-symlink"
-      ]
+      "dependsOn": []
     },
     "sync-deps": {
       "executor": "@nx/react-native:sync-deps",
       "options": {}
     },
-    "ensure-symlink": {
-      "executor": "@nx/react-native:ensure-symlink",
-      "options": {}
-    },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": [
-        "{options.outputFile}"
-      ],
-      "options": {
-        "lintFilePatterns": [
-          "apps/seller-native-app/**/*.{ts,tsx,js,jsx}"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "apps/seller-native-app/jest.config.ts"
       }
+    },
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/seller-native-app/web",
+        "index": "apps/seller-native-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/seller-native-app/src/main-web.tsx",
+        "tsConfig": "apps/seller-native-app/tsconfig.app.json",
+        "assets": [
+          "apps/seller-native-app/src/favicon.ico",
+          "apps/seller-native-app/src/assets"
+        ],
+        "webpackConfig": "apps/seller-native-app/webpack.config.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true
+        },
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "seller-native-app:build",
+        "hmr": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "seller-native-app:build:development"
+        },
+        "production": {
+          "buildTarget": "seller-native-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "upgrade": {
+      "executor": "@nx/react-native:upgrade",
+      "options": {}
     }
-  },
-  "tags": []
+  }
 }

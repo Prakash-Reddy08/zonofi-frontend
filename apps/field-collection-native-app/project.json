@@ -3,46 +3,29 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/field-collection-native-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "start": {
       "executor": "@nx/react-native:start",
       "options": {
         "port": 8081
       },
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install"
-      ]
-    },
-    "serve": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "nx start field-collection-native-app"
-      }
+      "dependsOn": ["sync-deps", "pod-install"]
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install"
-      ]
+      "dependsOn": ["sync-deps", "pod-install"]
     },
     "bundle-ios": {
       "executor": "@nx/react-native:bundle",
-      "outputs": [
-        "{projectRoot}/build"
-      ],
+      "outputs": ["{projectRoot}/build"],
       "options": {
         "entryFile": "src/main.tsx",
         "platform": "ios",
         "bundleOutput": "dist/apps/field-collection-native-app/ios/main.jsbundle"
       },
-      "dependsOn": [
-        "ensure-symlink"
-      ]
+      "dependsOn": []
     },
     "run-android": {
       "executor": "@nx/react-native:run-android",
@@ -51,10 +34,7 @@
         "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps"
-      ]
+      "dependsOn": ["sync-deps"]
     },
     "build-android": {
       "executor": "@nx/react-native:build-android",
@@ -63,10 +43,7 @@
         "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {},
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps"
-      ]
+      "dependsOn": ["sync-deps"]
     },
     "bundle-android": {
       "executor": "@nx/react-native:bundle",
@@ -75,38 +52,76 @@
         "platform": "android",
         "bundleOutput": "dist/apps/field-collection-native-app/android/main.jsbundle"
       },
-      "dependsOn": [
-        "ensure-symlink"
-      ]
+      "dependsOn": []
     },
     "sync-deps": {
       "executor": "@nx/react-native:sync-deps",
       "options": {}
     },
-    "ensure-symlink": {
-      "executor": "@nx/react-native:ensure-symlink",
-      "options": {}
-    },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": [
-        "{options.outputFile}"
-      ],
-      "options": {
-        "lintFilePatterns": [
-          "apps/field-collection-native-app/**/*.{ts,tsx,js,jsx}"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/apps/field-collection-native-app"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/apps/field-collection-native-app"],
       "options": {
         "jestConfig": "apps/field-collection-native-app/jest.config.ts"
       }
+    },
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/field-collection-native-app/web",
+        "index": "apps/field-collection-native-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/field-collection-native-app/src/main-web.tsx",
+        "tsConfig": "apps/field-collection-native-app/tsconfig.app.json",
+        "assets": [
+          "apps/field-collection-native-app/src/favicon.ico",
+          "apps/field-collection-native-app/src/assets"
+        ],
+        "webpackConfig": "apps/field-collection-native-app/webpack.config.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true
+        },
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "field-collection-native-app:build",
+        "hmr": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "field-collection-native-app:build:development"
+        },
+        "production": {
+          "buildTarget": "field-collection-native-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "upgrade": {
+      "executor": "@nx/react-native:upgrade",
+      "options": {}
     }
-  },
-  "tags": []
+  }
 }

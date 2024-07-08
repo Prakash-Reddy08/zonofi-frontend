@@ -3,101 +3,50 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/zono-mobile-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "start": {
       "executor": "@nx/react-native:start",
       "options": {
         "port": 8081
       },
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
-    },
-    "serve": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "nx start zono-mobile-app"
-      },
-      "dependsOn": []
+      "dependsOn": ["sync-deps"]
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-zono-qa"
-      ]
+      "dependsOn": ["sync-deps", "config-zono-qa"]
     },
     "run-ios-zono": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-zono-prod"
-      ]
+      "dependsOn": ["sync-deps", "config-zono-prod"]
     },
     "run-ios-zono-qa": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-zono-qa"
-      ]
+      "dependsOn": ["sync-deps", "config-zono-qa"]
     },
     "run-ios-sales": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-sales-prod"
-      ]
+      "dependsOn": ["sync-deps", "config-sales-prod"]
     },
     "run-ios-sales-qa": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-sales-qa"
-      ]
+      "dependsOn": ["sync-deps", "config-sales-qa"]
     },
     "run-ios-pharma": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-pharma-prod"
-      ]
+      "dependsOn": ["sync-deps", "config-pharma-prod"]
     },
     "run-ios-pharma-qa": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-pharma-qa"
-      ]
+      "dependsOn": ["sync-deps", "config-pharma-qa"]
     },
     "run-ios-pharma-dev": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-pharma-dev"
-      ]
+      "dependsOn": ["sync-deps", "config-pharma-dev"]
     },
     "run-ios-pharma-uat": {
       "executor": "@nx/react-native:run-ios",
-      "dependsOn": [
-        "ensure-symlink",
-        "sync-deps",
-        "pod-install",
-        "config-pharma-uat"
-      ]
+      "dependsOn": ["sync-deps", "config-pharma-uat"]
     },
     "bundle-ios": {
       "executor": "@nx/react-native:bundle",
@@ -107,24 +56,24 @@
         "platform": "ios",
         "bundleOutput": "dist/apps/zono-mobile-app/ios/main.jsbundle"
       },
-      "dependsOn": ["ensure-symlink"]
+      "dependsOn": []
     },
     "run-android": {
       "executor": "@nx/react-native:run-android",
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["sync-deps"]
     },
     "run-android-zono": {
       "executor": "@nx/react-native:run-android",
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-prod"]
+      "dependsOn": ["sync-deps", "config-zono-prod"]
     },
     "run-android-zono-qa": {
       "executor": "@nx/react-native:run-android",
       "options": {
         "appIdSuffix": "qa"
       },
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"]
+      "dependsOn": ["sync-deps", "config-zono-qa"]
     },
     "run-android-zono-qa-release": {
       "executor": "@nx/react-native:run-android",
@@ -132,35 +81,35 @@
         "mode": "release",
         "appIdSuffix": "qa"
       },
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"]
+      "dependsOn": ["sync-deps", "config-zono-qa"]
     },
     "run-android-sales": {
       "executor": "@nx/react-native:run-android",
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-sales-prod"]
+      "dependsOn": ["sync-deps", "config-sales-prod"]
     },
     "run-android-sales-qa": {
       "executor": "@nx/react-native:run-android",
       "options": {
         "appIdSuffix": "qa"
       },
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-sales-qa"]
+      "dependsOn": ["sync-deps", "config-sales-qa"]
     },
     "run-android-pharma": {
       "executor": "@nx/react-native:run-android",
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-pharma-prod"]
+      "dependsOn": ["sync-deps", "config-pharma-prod"]
     },
     "run-android-pharma-uat": {
       "executor": "@nx/react-native:run-android",
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-pharma-uat"]
+      "dependsOn": ["sync-deps", "config-pharma-uat"]
     },
     "run-android-pharma-qa": {
       "executor": "@nx/react-native:run-android",
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-pharma-qa"]
+      "dependsOn": ["sync-deps", "config-pharma-qa"]
     },
     "run-android-pharma-dev": {
       "executor": "@nx/react-native:run-android",
-      "dependsOn": ["ensure-symlink", "sync-deps", "config-pharma-dev"]
+      "dependsOn": ["sync-deps", "config-pharma-dev"]
     },
     "build-android": {
       "executor": "@nx/react-native:build-android",
@@ -169,18 +118,18 @@
         "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["sync-deps"]
     },
     "build-ios": {
       "executor": "@nx/react-native:build-ios",
       "outputs": ["{projectRoot}/ios/build/Build"],
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+      "dependsOn": ["sync-deps"]
     },
     "pod-install": {
       "executor": "@nx/react-native:pod-install",
       "options": {},
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["sync-deps"]
     },
     "bundle-android": {
       "executor": "@nx/react-native:bundle",
@@ -190,22 +139,14 @@
         "platform": "android",
         "bundleOutput": "dist/apps/zono-mobile-app/android/main.jsbundle"
       },
-      "dependsOn": ["ensure-symlink"]
+      "dependsOn": []
     },
     "sync-deps": {
       "executor": "@nx/react-native:sync-deps",
       "options": {}
     },
-    "ensure-symlink": {
-      "executor": "@nx/react-native:ensure-symlink",
-      "options": {}
-    },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/zono-mobile-app/**/*.{ts,tsx,js,jsx}"]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
@@ -261,7 +202,61 @@
       "options": {
         "command": "rnuc --project-root apps/zono-mobile-app config/pharmconnect/environments/uat/.env.pharma.uat"
       }
+    },
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/zono-mobile-app/web",
+        "index": "apps/zono-mobile-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/zono-mobile-app/src/main-web.tsx",
+        "tsConfig": "apps/zono-mobile-app/tsconfig.app.json",
+        "assets": [
+          "apps/zono-mobile-app/src/favicon.ico",
+          "apps/zono-mobile-app/src/assets"
+        ],
+        "webpackConfig": "apps/zono-mobile-app/webpack.config.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true
+        },
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "zono-mobile-app:build",
+        "hmr": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "zono-mobile-app:build:development"
+        },
+        "production": {
+          "buildTarget": "zono-mobile-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "upgrade": {
+      "executor": "@nx/react-native:upgrade",
+      "options": {}
     }
-  },
-  "tags": []
+  }
 }

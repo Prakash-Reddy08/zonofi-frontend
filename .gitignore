@@ -157,6 +157,7 @@ node_modules/
 node_modules/
 
 .nx/cache
+.nx/workspace-data
 ## Nested node_modules
 
 node_modules/

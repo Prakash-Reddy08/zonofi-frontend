@@ -3,6 +3,8 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/zono-mobile-app-e2e/src",
   "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["zono-mobile-app"],
   "targets": {
     "build-ios": {
       "executor": "@nx/detox:build",
@@ -53,13 +55,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/zono-mobile-app-e2e/**/*.{ts,tsx,js,jsx}"]
-      }
+      "executor": "@nx/eslint:lint"
     }
-  },
-  "tags": [],
-  "implicitDependencies": ["zono-mobile-app"]
+  }
 }
