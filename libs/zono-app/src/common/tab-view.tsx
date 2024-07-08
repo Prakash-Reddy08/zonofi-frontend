@@ -190,6 +190,11 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onCalendarClick
       : false,
   };
+
+  React.useEffect(() => {
+    pagerRef?.current?.setPage(initialPagePosition);
+  }, [initialPagePosition]);
+
   return (
     <View
       style={[

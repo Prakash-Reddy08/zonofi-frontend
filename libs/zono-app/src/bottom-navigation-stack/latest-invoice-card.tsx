@@ -247,7 +247,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               style={[
                 globalStyles.bottomBorderR16,
                 globalStyles.pH16,
-                globalStyles.pV4,
+                globalStyles.pV8,
                 globalStyles.flexColumnAlFlexEnd,
                 { backgroundColor: 'white' },
               ]}
