@@ -42,8 +42,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     fetchLedgerSummary({
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       inviteId: selectedPrincipal.inviteId,
-      startDate: moment().startOf('M').format('YYYY-MM-DD'),
-      endDate: moment().endOf('M').format('YYYY-MM-DD'),
+      startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
+      endDate: moment().endOf('day').add(1, 'days').format('YYYY-MM-DD'),
       includeOpeningBalance: true,
     });
   }, [selectedPrincipal]);

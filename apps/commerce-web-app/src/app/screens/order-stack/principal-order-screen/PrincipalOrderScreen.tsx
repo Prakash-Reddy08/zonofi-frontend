@@ -646,7 +646,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'cfaOrders',
+                    key: 'principalOrders',
                     // key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
                     toggleColumn: val.key,
                   })

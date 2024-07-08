@@ -85,7 +85,7 @@ export const RecentOrdersReport: React.FC = () => {
         ),
         orderDate: item?.orderdate,
         qty: item?.numproducts,
-        value: getFormattedAmount(Number(item?.totalvalue)),
+        value: getFormattedAmount(Number(item?.totalvalue) / 100),
         customer: item?.customername,
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />

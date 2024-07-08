@@ -75,7 +75,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       const orderline =
         orderDiscountType === OrderDiscountLevel.ITEM
           ? data
-          : orderSummary.lines[0];
+          : orderSummary.lines.find((line) => line.productVariantId);
 
       onApply(
         orderline,

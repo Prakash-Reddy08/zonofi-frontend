@@ -60,3 +60,4 @@ export * from './firm-section';
 export * from './channel-member-info';
 export * from './connectivity-component';
 export * from './floating-button';
+export * from './thread-member-list'

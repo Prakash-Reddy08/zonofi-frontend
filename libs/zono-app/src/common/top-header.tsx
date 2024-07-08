@@ -34,6 +34,7 @@ export interface TopHeaderProps {
   // Header content
   headerText?: string;
   subHeaderText?: string | React.JSX.Element;
+  headerTextStyle?: StyleProp<ViewStyle>;
 
   // Menu and actions
   onOpenMenuDrawer?: (() => void) | false;
@@ -64,6 +65,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onGoBack,
   headerText,
   subHeaderText,
+  headerTextStyle,
   onOpenMenuDrawer,
   onWhatsAppClick,
   onEditClick,
@@ -150,7 +152,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <SVGS.BackIcon />
           </TouchableOpacity>
         )}
-        <View>
+        <View style={[headerTextStyle]}>
           <Text
             style={[
               globalStyles.ttHovesDemiBold20,
@@ -162,7 +164,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               },
             ]}
           >
-            {titleTruncate(startCase(camelCase(headerText)), 30)}
+            {titleTruncate(startCase(camelCase(headerText)), 18)}
           </Text>
           {getSubHeaderText()}
         </View>

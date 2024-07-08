@@ -518,7 +518,10 @@ export const SchemesScreen: React.FC = () => {
                 }}
               >
                 <Pressable
-                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
                   style={[
                     {
                       paddingHorizontal: 14,

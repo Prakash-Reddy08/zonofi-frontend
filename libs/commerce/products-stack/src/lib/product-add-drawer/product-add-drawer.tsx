@@ -289,6 +289,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           divisionCFACodes?.push({
             cfaCode: cfa?.fulfillmentLocationCode,
             divisionCode: productDetails?.division?.value,
+            minOrderQty: cfa?.minOrderQty,
             isActive: cfa?.isActive,
           });
         });
@@ -311,6 +312,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               cfaCode: cfa?.fulfillmentLocationCode,
               divisionCode: productDetails?.division?.value,
               isActive: cfa?.isActive,
+              minOrderQty: cfa?.minOrderQty,
             });
           });
         }
@@ -950,6 +952,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 numberOfDivisions: 0,
                 phone: cfa?.phone,
                 isActive: cfa?.isActive,
+                minOrderQty: cfa?.minOrderQty || 1,
               };
             })
           : [],

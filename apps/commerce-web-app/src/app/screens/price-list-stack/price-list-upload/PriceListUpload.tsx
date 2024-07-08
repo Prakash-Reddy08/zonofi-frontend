@@ -44,12 +44,30 @@ export const PriceListUpload = () => {
 
   const getCriteria = () => {
     if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.cfaIds.length !== 0 &&
+      cfaAndCustomerIds.customerIds.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CFA_CUSTOMER;
+    } else if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.cfaIds.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CFA;
+    } else if (
       cfaAndCustomerIds.cfaIds.length !== 0 &&
       cfaAndCustomerIds.customerIds.length !== 0
     ) {
       return CriteriaEnum.CFA_CUSTOMER;
+    } else if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.customerName.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CUSTOMER;
     } else if (cfaAndCustomerIds.customerIds.length !== 0) {
       return CriteriaEnum.CUSTOMER;
+    } else if (cfaAndCustomerIds.pincode.length !== 0) {
+      return CriteriaEnum.PINCODE;
     }
 
     return CriteriaEnum.CFA;
@@ -73,6 +91,7 @@ export const PriceListUpload = () => {
         priceConditions: {
           cfaIds: cfaAndCustomerIds.cfaIds,
           customerIds: cfaAndCustomerIds.customerIds,
+          pinCodes: cfaAndCustomerIds.pincode,
         },
       },
     });

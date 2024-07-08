@@ -86,6 +86,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
+                  globalStyles.mT2,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >

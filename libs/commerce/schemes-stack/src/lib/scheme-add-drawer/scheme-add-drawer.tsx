@@ -381,9 +381,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             ...theme.fontConfig.semiBold,
           }}
         >
-          {schemeDetailsResponseIsLoading || schemeDetailsResponseData?.id
-            ? 'Edit Scheme'
-            : 'Add Scheme'}
+          {isOpenDrawer?.type === 'edit' ? 'Edit Scheme' : 'Create Scheme'}
         </span>
         {schemeDetailsResponseIsLoading || schemeDetailsResponseIsError
           ? null

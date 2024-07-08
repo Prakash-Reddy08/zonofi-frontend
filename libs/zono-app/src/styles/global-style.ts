@@ -366,6 +366,9 @@ export const globalStyles = StyleSheet.create({
   mR20: {
     marginRight: 20,
   },
+  mR30: {
+    marginRight: 30,
+  },
   m2: { margin: 2 },
   m4: { margin: 4 },
   mV12: {
@@ -420,6 +423,7 @@ export const globalStyles = StyleSheet.create({
   mT16: { marginTop: 16 },
   mT18: { marginTop: 18 },
   mT20: { marginTop: 20 },
+  mT22: { marginTop: 22 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
@@ -1618,5 +1622,10 @@ export const globalStyles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'white',
     zIndex: 1000,
+  },
+  centerHeaderText: {
+    flex: 1,
+    alignItems: 'center',
+    marginRight: 45,
   },
 });

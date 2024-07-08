@@ -189,10 +189,17 @@ export const priceListApi = Api.injectEndpoints({
         },
       }),
     }),
+    pincode: builder.query<{ postalCodes: string[] }, { workspaceId: string }>({
+      query: (args) => ({
+        url: `pincodes?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
 export const {
+  useLazyPincodeQuery,
   usePriceListMutation,
   useLazyPriceListFiltersQuery,
   useProductPriceListMutation,

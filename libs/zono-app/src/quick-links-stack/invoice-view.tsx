@@ -109,7 +109,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
-      inviteId: inviteIdFilter?.length ? inviteIdFilter[0] : '',
+      inviteId: inviteIdFilter?.[0] || selectedPrincipal?.inviteId || '',
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,

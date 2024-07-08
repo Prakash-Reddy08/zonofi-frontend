@@ -97,12 +97,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
-  // {
-  //   path: CFA_COMMERCE_APP_ROUTES.PRICE_LIST,
-  //   permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-  //   displayText: 'Price List',
-  //   icon: SVGS.PriceListIcon
-  // }
+  {
+    path: CFA_COMMERCE_APP_ROUTES.PRICE_LIST,
+    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    displayText: 'Price List',
+    icon: SVGS.PriceListIcon,
+  },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {

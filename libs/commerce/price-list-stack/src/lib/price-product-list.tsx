@@ -92,7 +92,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds } = getCfaAndCustomerId;
+  const { cfaIds, customerIds, pincode } = getCfaAndCustomerId;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
@@ -194,6 +194,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
               getSelectedIds(ListInputItemOptions.divisions).length === 0
                 ? customerIds
                 : getSelectedIds(ListInputItemOptions.divisions),
+            pincode: pincode,
             includeDivisions: true,
             includeCfas: true,
             pageNo: pageNo,
@@ -521,13 +522,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
           <AppliedSmartFilterView />
         </div>
       )}
-      <div style={{ zIndex: -1 }}>
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
           wrapperClassName={'fixActionColumn'}
         />
-      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

@@ -102,7 +102,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
         screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
-        params: { id },
+        params: { id, dateRange },
       });
     }
   };
@@ -132,7 +132,7 @@ export const SalesMetricsCard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           <Pressable
             key={index}
             style={globalStyles.gap4}
-            disabled={true}
+            disabled={false}
             onPress={() => onPressItem(index)}
           >
             <Text
