@@ -616,6 +616,12 @@ export const OrderDetailsEditScreen: React.FC<
     );
   };
 
+  const handleReorderClick = () => {
+    dispatch(updateReOrderProductList(data.lines));
+    dispatch(updateReorderCustomerId(data.customerId));
+    handleReorderModalPress();
+  };
+
   return (
     <View
       style={[
@@ -629,14 +635,9 @@ export const OrderDetailsEditScreen: React.FC<
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
-          getOrderStatus(orderDetailsSummary?.status) === Strings.DRAFT ||
-          isDaybook
-            ? false
-            : () => {
-                dispatch(updateReOrderProductList(data.lines));
-                dispatch(updateReorderCustomerId(data.customerId));
-                handleReorderModalPress();
-              }
+          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+          !isDaybook &&
+          handleReorderClick
         }
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
         onSearchClick={showSearchModal}
