@@ -257,7 +257,7 @@ export const ThreadsScreen: React.FC<
       },
       {
         headerText: Strings.GROUPS,
-        unreadCount: otherThreads?.map((x) => x.unreadCount > 0).length,
+        unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.CHANNELS,
