@@ -179,7 +179,7 @@ const Customers: React.FC = () => {
   );
 
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
-    open: true,
+    open: false,
     type: 'new',
   });
 
