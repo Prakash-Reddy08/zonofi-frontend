@@ -156,6 +156,8 @@ node_modules/
 
 node_modules/
 
+.nx
+
 .nx/cache
 ## Nested node_modules
 
