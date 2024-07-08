@@ -24,6 +24,7 @@ import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
 export interface PriceListStackProps {
   configName?: string;
   priceListData: Pricing[];
@@ -187,6 +188,87 @@ export function PriceListTable(props: PriceListStackProps) {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
+
+  const [open, setOpen] = React.useState(false);
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
+
+  const getFilterBy = (item: Pricing) => {
+    const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
+      <Tooltip {...props} classes={{ popper: className }} />
+    ))(({ theme }) => ({
+      [`& .${tooltipClasses.tooltip}`]: {
+        backgroundColor: 'white',
+        color: 'black',
+        boxShadow: '0px 3px 12px #0000001F',
+      },
+    }));
+
+    if (item.filterBy.length === 1) {
+      return (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#414854',
+          }}
+        >
+          {item.filterBy[0]}
+        </span>
+      );
+    }
+    if (item.filterBy.length > 1) {
+      return (
+        <LightTooltip
+          title={
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: 8,
+              }}
+            >
+              {item.filterBy
+                ?.filter((item, index) => index !== 0)
+                ?.map((item) => (
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '14px',
+                      color: '#414854',
+                    }}
+                    className="comms-font-size-regular"
+                  >
+                    {item}
+                  </span>
+                ))}
+            </span>
+          }
+        >
+          <span
+            onClick={handleToggle}
+            ref={anchorRef}
+            style={{ textDecoration: 'underline', cursor: 'pointer' }}
+          >
+            {item.filterBy[0]} +{item.filterBy.length - 1}{' '}
+          </span>
+        </LightTooltip>
+      );
+    }
+
+    return '';
+  };
   const getRowData = () => {
     return priceListData?.map((item) => {
       return {
@@ -200,7 +282,7 @@ export function PriceListTable(props: PriceListStackProps) {
               },
             }),
         },
-        // filterby: <NameList names={item.filterBy || []} />,
+        filterby: getFilterBy(item),
         code: (
           <div
             onClick={() => {
@@ -213,18 +295,26 @@ export function PriceListTable(props: PriceListStackProps) {
           >
             <IconWithText
               title={item.code}
-              iconProps={ item.status !== 'Draft' ? {
-                text:
-                  item.criteria === configName ? 'Applied' : 'Not Apllied',
-                textColor:
-                  item.criteria === configName ? '#249F6C' : '#8C5E00',
-                size: 14,
-                iconName:
-                  item.criteria === configName ? 'checkcircle' : 'warning',
-                iconType: 'antdesign',
-                iconColor:
-                  item.criteria === configName ? '#249F6C' : '#DA9100',
-              }: {}}
+              iconProps={
+                item.status !== 'Draft'
+                  ? {
+                      text:
+                        item.criteria === configName
+                          ? 'Applied'
+                          : 'Not Apllied',
+                      textColor:
+                        item.criteria === configName ? '#249F6C' : '#8C5E00',
+                      size: 14,
+                      iconName:
+                        item.criteria === configName
+                          ? 'checkcircle'
+                          : 'warning',
+                      iconType: 'antdesign',
+                      iconColor:
+                        item.criteria === configName ? '#249F6C' : '#DA9100',
+                    }
+                  : {}
+              }
             />
           </div>
         ),
