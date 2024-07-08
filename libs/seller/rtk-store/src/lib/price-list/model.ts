@@ -17,11 +17,13 @@ export interface Pricing {
   status: string;
   priceListId: number;
   noOfProducts: number;
-  filterBy?: string[];
+  filterBy: string[];
   pinCodes: string[];
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
+  startDate: string;
+  endDate: string;
 }
 export interface FilterBy {
   cfa: Cfa[];

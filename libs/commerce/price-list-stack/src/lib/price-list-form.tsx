@@ -173,8 +173,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
   // Api call for the customer based on the pincode
   useEffect(() => {
     const pincodeData = pincodeValue.map((pincode) => pincode.name);
-    cfaRequest({ workspaceId: selectedPrincipal, pincode: pincodeData });
-    customerRequest({ workspaceId: selectedPrincipal, pincode: pincodeData });
+    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
+    customerRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
   }, [pincodeValue]);
 
   // Api call for the customer based on the CFA id
@@ -368,8 +368,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
       {/* Multiline DropDown  */}
       <div className="multi-drop-down">
         <MultiInputDropDwon
-          required={true}
-          title="Pincode*"
+          title="Pincode"
           placeholder={pincodeValue.length === 0 ? 'Search Pincode' : ''}
           value={pincodeValue}
           onSelectValue={(val) => setPincodeValue(val)}
@@ -384,8 +383,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
           }
         />
         <MultiInputDropDwon
-          required={true}
-          title="CFAs Selection*"
+          title="CFAs Selection"
           placeholder={cfaValue.length === 0 ? 'Search CFA' : ''}
           value={cfaValue}
           onSelectValue={(val) => setCfaValue(val)}
