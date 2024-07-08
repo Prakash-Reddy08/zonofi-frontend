@@ -291,12 +291,21 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             borderColor: 'black',
           },
         ]}
-        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+        gradientColor={
+          variant === AddToCartVariant.DETAILS
+            ? [colors['lightTheme'].black, colors['lightTheme'].black]
+            : [colors['lightTheme'].white, colors['lightTheme'].white]
+        }
         textStyle={[
           globalStyles.poppinSemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
-          { color: colors['lightTheme'].black },
+          {
+            color:
+              variant === AddToCartVariant.DETAILS
+                ? colors['lightTheme'].white
+                : colors['lightTheme'].black,
+          },
         ]}
         disabled={isDisabled}
       />
@@ -315,9 +324,21 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           variant === AddToCartVariant.DETAILS && globalStyles.flex1,
         ]}
       >
+        {variant !== AddToCartVariant.CART && isLoading && (
+          <ActivityIndicator
+            style={[globalStyles.pH9]}
+            color={colors['lightTheme'].grey}
+            size={20}
+          />
+        )}
+        {variant !== AddToCartVariant.CART && <DeleteButton />}
         <View
           style={[
             styles(variant).alignment,
+            variant !== AddToCartVariant.CART && [
+              globalStyles.mL10,
+              globalStyles.p2,
+            ],
             variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             {
               borderWidth: 1.5,
@@ -327,7 +348,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             },
           ]}
         >
-          {isLoading && type === 'minus' ? (
+          {isLoading &&
+          variant === AddToCartVariant.CART &&
+          type === 'minus' ? (
             <ActivityIndicator
               style={[globalStyles.pH9]}
               color={colors['lightTheme'].grey}
@@ -374,7 +397,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               keyboardType={InputKeyboardType.NUMBER}
             />
           </View>
-          {isLoading && type === 'add' ? (
+          {isLoading && variant === AddToCartVariant.CART && type === 'add' ? (
             <ActivityIndicator
               style={[globalStyles.pH9]}
               color={colors['lightTheme'].grey}
@@ -448,8 +471,14 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.mL12,
     addToCartButton:
       variant === AddToCartVariant.DETAILS
-        ? { ...globalStyles.pV12, ...globalStyles.borderRd50 }
-        : { ...globalStyles.pV4, ...globalStyles.borderRd16 },
+        ? {
+            ...globalStyles.pV12,
+            ...globalStyles.borderRd50,
+          }
+        : {
+            ...globalStyles.pV4,
+            ...globalStyles.borderRd16,
+          },
     addToCartText:
       variant === AddToCartVariant.DETAILS
         ? globalStyles.poppinBold16

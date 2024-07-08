@@ -45,6 +45,7 @@ interface OrderData {
   currentPOFile?: PoOrderDetailsResponse;
   latestOrder?: OrderData1;
   reOrderProductsList: ComOrderDataLine[];
+  reOrderCustomerId: string;
   reOrderProductsSelectedList: LineData[];
   selectedOrders: PoFile[];
 }
@@ -82,6 +83,7 @@ export const initialOrderState: OrderData = {
     grossOrderNumber: 0,
   },
   pofilesDetailMap: new Map<string, PoOrderDetailsResponse>(),
+  reOrderCustomerId: '',
   reOrderProductsList: [],
   reOrderProductsSelectedList: [],
   selectedOrders: [],
@@ -410,6 +412,9 @@ export const ordersSlice = createSlice({
     ) {
       state.reOrderProductsSelectedList = action.payload;
     },
+    updateReorderCustomerId(state, action: PayloadAction<string>) {
+      state.reOrderCustomerId = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -480,6 +485,7 @@ export const {
   updateReOrderProductList,
   updateSelectedOrder,
   updateReOrderProductsSelectedList,
+  updateReorderCustomerId,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -591,4 +597,9 @@ export const getReOrderProductsList = createSelector(
 export const getReOrderProductsSelectedList = createSelector(
   getOrdersSliceState,
   (state) => state?.reOrderProductsSelectedList
+);
+
+export const getReOrderCustomerId = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderCustomerId
 );

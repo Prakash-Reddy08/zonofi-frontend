@@ -1,6 +1,6 @@
 import { Product } from '@zonofi/seller-rtk-store';
 import { CustomSvg, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { TextField } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { SchemeDetails, Slab } from '../model';
@@ -51,6 +51,20 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
     ];
     onChange(temp, 'slabs');
   };
+
+  const isBtnDisabled = useMemo(() => {
+    const slab = schemeDetails?.slabs?.[0];
+    if (!slab) return true;
+
+    const { minOrderQty, maxOrderQty, discount, freeQty } = slab;
+    if (!minOrderQty?.length || !maxOrderQty?.length) return true;
+
+    if (schemeDetails?.type === 'discount') {
+      return !discount?.length;
+    } else {
+      return !freeQty?.length;
+    }
+  }, [schemeDetails]);
 
   return (
     <div className="scheme-add-drawer-details">
@@ -188,17 +202,18 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
                   error={false}
                 />
               )}
-              <div className="">
+              <div
+                className="scheme-drawer-remove-slab-btn-wrapper"
+                onClick={() => onRemoveSlab(index)}
+              >
                 {index !== 0 && (
-                  <span
+                  <CustomSvg
+                    svg={SVGS.DeleteIcon}
                     className="scheme-drawer-remove-slab-btn"
-                    style={{
-                      ...theme.fontConfig.semiBold,
+                    colors={{
+                      fill: 'red',
                     }}
-                    onClick={() => onRemoveSlab(index)}
-                  >
-                    - Remove
-                  </span>
+                  />
                 )}
               </div>
             </div>
@@ -207,6 +222,18 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
       })}
       <div className="scheme-drawer-section">
         <div className="scheme-drawer-block">
+          <button
+            style={{
+              ...theme.fontConfig.semiBold,
+            }}
+            onClick={onContinue}
+            className={`scheme-add-inputs-btn ${
+              isBtnDisabled && ' scheme-add-inputs-btn-disabled'
+            }`}
+            disabled={isBtnDisabled}
+          >
+            Continue
+          </button>
           <span
             className="scheme-drawer-add-slab-btn"
             style={{
@@ -214,18 +241,8 @@ export const SchemeAddDrawerSlabs: React.FC<SchemeAddDrawerSlabsProps> = ({
             }}
             onClick={onAddSlab}
           >
-            + Add Slab
+            Add More
           </span>
-          <button
-            style={{
-              ...theme.fontConfig.semiBold,
-              marginLeft: 5,
-            }}
-            onClick={onContinue}
-            className="scheme-add-inputs-btn"
-          >
-            Continue
-          </button>
         </div>
       </div>
     </div>

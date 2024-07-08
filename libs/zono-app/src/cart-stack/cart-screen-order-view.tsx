@@ -138,14 +138,6 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   return (
     <>
       <AnimatedFlashList
-        onScroll={RNAnimated.event(
-          [
-            {
-              nativeEvent: { contentOffset: { y: headerTransparentOnScroll } },
-            },
-          ],
-          { useNativeDriver: true }
-        )}
         data={data}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{

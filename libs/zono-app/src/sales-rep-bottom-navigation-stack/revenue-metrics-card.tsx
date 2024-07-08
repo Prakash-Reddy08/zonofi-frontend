@@ -100,7 +100,9 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         headerText: Strings.REVENUE,
         subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.revenueCurrentMonth?.totalValue || '0'
+          String(
+            revenueReportResponse?.data?.revenueCurrentMonth?.totalValue / 100
+          ) || '0'
         ),
         percentView: getPercentage(
           revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
@@ -120,7 +122,8 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
           'Year'
         ),
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.revenueFY?.totalValue || '0'
+          String(revenueReportResponse?.data?.revenueFY?.totalValue / 100) ||
+            '0'
         ),
       },
       {
@@ -128,7 +131,9 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         headerText: Strings.AOV,
         subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue || '0'
+          String(
+            revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue / 100
+          ) || '0'
         ),
         percentView: getPercentage(
           revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
@@ -140,7 +145,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         headerText: Strings.AOV,
         subHeaderText: `Fy ${revenueReportResponse?.data?.financialYear}`,
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.aovFY?.avgTotalValue?.toString() || '0'
+          String(revenueReportResponse?.data?.aovFY?.avgTotalValue / 100) || '0'
         ),
         percentView: getPercentage(
           revenueReportResponse?.data?.aovFY?.percentIncrease,
@@ -182,31 +187,34 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         scrollEnabled={true}
-        contentContainerStyle={{ paddingRight: 16 }}
       >
-        {revenueMetrics.map((item, index) => (
-          <IconInfoBox
-            key={index}
-            Icon={item.icon}
-            containerStyles={[
-              globalStyles.flex1,
-              globalStyles.mL16,
-              { minWidth: undefined },
-            ]}
-            headerStyle={[globalStyles.flex1, globalStyles.gap16]}
-            headerTextStyle={{
-              maxWidth: undefined,
-              color: colors['lightTheme'].primaryTextBlack,
-            }}
-            headerText={item.headerText}
-            subHeaderText={item.subHeaderText}
-            subText={item.subText}
-            subTextColor={colors['lightTheme'].primaryTextBlack}
-            isShowSubSubView={true}
-            subSubView={item.percentView}
-            isLoading={false}
-          />
-        ))}
+        <View
+          style={[globalStyles.pB10, globalStyles.mR20, globalStyles.flexRow]}
+        >
+          {revenueMetrics.map((item, index) => (
+            <IconInfoBox
+              key={index}
+              Icon={item.icon}
+              containerStyles={[
+                globalStyles.flex1,
+                globalStyles.mL16,
+                { minWidth: undefined },
+              ]}
+              headerStyle={[globalStyles.flex1, globalStyles.gap16]}
+              headerTextStyle={{
+                maxWidth: undefined,
+                color: colors['lightTheme'].primaryTextBlack,
+              }}
+              headerText={item.headerText}
+              subHeaderText={item.subHeaderText}
+              subText={item.subText}
+              subTextColor={colors['lightTheme'].primaryTextBlack}
+              isShowSubSubView={true}
+              subSubView={item.percentView}
+              isLoading={false}
+            />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );

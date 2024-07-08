@@ -118,6 +118,9 @@ import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
+import ArrowDown from './svgs/arrow-up.svg';
+import ArrowUp from './svgs/arrow-down.svg';
+
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -125,7 +128,10 @@ import DiscountIcon from './svgs/discountIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
-
+import AssignTeamMember from './svgs/assign-team-member.svg';
+import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
+import InfoIcon from './svgs/info-icon.svg';
+import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -148,8 +154,10 @@ import sansSerifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
+import searchIcon from './svgs/search-icon.svg';
 
 import DefaultSize from './pngs/default-size.png';
+import AcceptTick from './svgs/acceptTick.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -293,10 +301,18 @@ export const SHARED_SVGS = {
   Info,
   ArrowRight,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
   ZotokCircle,
   ZotokLogo,
   DiscountIcon,
   PlusIcon,
   FilterNew,
-  NoSearchResults
+  NoSearchResults,
+  AssignTeamMemberIcon: AssignTeamMember,
+  AssignTeamMember_: AssignTeamMember_,
+  InfoIcon,
+  KebabMenuIcon2,
+  AcceptTick,
+  searchIcon
 };

@@ -16,7 +16,8 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getOrderStatusText } from '@zonofi/commerce-common';
+import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentOrdersReport: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +30,19 @@ export const RecentOrdersReport: React.FC = () => {
   const [fetchRecentOrders, fetchRecentOrdersResponse] =
     useLazyRecentOrdersReportQuery();
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
+
   const columnConfig: Record<any, ColumnConfig> = {
     orderId: {
       name: 'Order ID',
@@ -39,9 +53,11 @@ export const RecentOrdersReport: React.FC = () => {
     },
     qty: {
       name: 'QTY',
+      alignment: 'flex-end',
     },
     value: {
       name: 'Value',
+      alignment: 'flex-end',
     },
     customer: {
       name: 'Customer',
@@ -69,20 +85,10 @@ export const RecentOrdersReport: React.FC = () => {
         ),
         orderDate: item?.orderdate,
         qty: item?.numproducts,
-        value: item?.totalvalue,
+        value: getFormattedAmount(Number(item?.totalvalue) / 100),
         customer: item?.customername,
         status: (
-          <span
-            style={{
-              background: isSubmitted,
-              padding: '8px',
-              borderRadius: '4px',
-              color: '#fff',
-            }}
-          >
-            {/* {item?.status} */}
-            {getOrderStatusText(item?.status, theme)}
-          </span>
+          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
       };
     });

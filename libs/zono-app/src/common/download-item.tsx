@@ -182,7 +182,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
           // Share.open({ url: base64Data });
         }
         setLoading && setLoading(false);
-        onClose?.();
+        // onClose?.();
         checkFileExists();
       })
       .catch((ex) => {

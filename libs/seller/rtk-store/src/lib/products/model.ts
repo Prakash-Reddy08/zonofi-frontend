@@ -297,6 +297,7 @@ export interface ProductsRequestBody {
   cfaIds?: string[];
   customerIds?: string[];
   schemeType?: string[];
+  pincode?: string[];
 }
 
 export interface ProductsRequestParams {
@@ -825,6 +826,14 @@ export interface DownloadGeneratedProductListRequest {
 
 export interface DownloadGeneratedProductListResponse {
   userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}
+
+export interface GeneratedProductListEventResponse {
   data: {
     signedUrl: {
       signedURL: string;

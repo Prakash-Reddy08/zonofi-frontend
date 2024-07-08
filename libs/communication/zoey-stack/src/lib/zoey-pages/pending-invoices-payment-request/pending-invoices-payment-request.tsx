@@ -133,6 +133,7 @@ export const ChatActionSendPaymentRequest: React.FC<
 
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
+      intent: 'PaymentRequest',
       conversation: { id: selectedCustomers[0] ?? '' },
       channelId: currentChannel?.id,
       inviteId: selectedCustomers[0] ?? '',

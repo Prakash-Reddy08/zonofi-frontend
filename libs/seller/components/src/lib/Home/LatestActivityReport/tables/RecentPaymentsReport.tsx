@@ -1,6 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  PaymentStatusCode,
   PaymentStatusTag,
   ThemeContext,
 } from '@zonofi/shared';
@@ -20,6 +21,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentPaymentsReport: React.FC = () => {
   const navigate = useNavigate();
@@ -31,6 +33,19 @@ export const RecentPaymentsReport: React.FC = () => {
 
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
     useLazyRecentPaymentReportQuery();
+
+  const getStatusName = (status: string) => {
+    switch (status) {
+      case PaymentStatusCode.PAID:
+        return 'PAID';
+      case PaymentStatusCode.Settled:
+        return 'SETTLED';
+      case PaymentStatusCode.CONFIRMED:
+        return 'CONFIRMED';
+      default:
+        return '';
+    }
+  };
 
   const columnConfig: Record<any, ColumnConfig> = {
     paymentId: {
@@ -55,10 +70,7 @@ export const RecentPaymentsReport: React.FC = () => {
   const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
-      console.log(
-        'PaymentStatusTag({ status: item?.status }): ',
-        PaymentStatusTag({ status: item?.status })
-      );
+
       return {
         paymentId: (
           <button
@@ -76,7 +88,7 @@ export const RecentPaymentsReport: React.FC = () => {
           </button>
         ),
         date: item?.paymentdate,
-        value: item?.totalvalue,
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: item?.customername,
         status: (
           <span
@@ -87,7 +99,7 @@ export const RecentPaymentsReport: React.FC = () => {
               borderRadius: '4px',
             }}
           >
-            {item?.status}
+            {getStatusName(item?.status)}
           </span>
         ),
       };

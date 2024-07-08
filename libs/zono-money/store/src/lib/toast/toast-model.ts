@@ -3,6 +3,7 @@ export interface Toast {
   type: ErrorVariants;
   canDisplay: boolean;
   responseStatus: string;
+  dismissText?: string;
 }
 
 export enum ErrorVariants {

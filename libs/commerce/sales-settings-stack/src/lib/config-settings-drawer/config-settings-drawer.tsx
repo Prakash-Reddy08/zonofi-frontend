@@ -4,8 +4,9 @@ import {
   Strings,
   ThemeContext,
   Button,
-  Modal,
   ModalType,
+  TableSkeleton,
+  Modal,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
@@ -67,7 +68,7 @@ export interface configSettings {
   settingsNames: dropDown[];
   settingValue: dropDown;
   settingsValues: dropDown[];
-  createDate: string;
+  createDate?: string;
   validTill: string;
   dropDownValues: dropDown[];
   isEdit: boolean;
@@ -86,28 +87,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [showModuleDropDown, setShowModuleDropDown] = useState(false);
-  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
-  const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
-  const [validTillDate, setValidTillDate] = useState({
-    selectedDate: '',
-    id: '',
-  });
+
   const [updateSettings, setUpdatedSettings] = useState<configSettings[]>([]);
   const [loading, setLoading] = useState(false);
   const [configSettingsList, setConfigSettingsList] = useState<
     configSettings[]
   >([]);
-  const [dateType, setDateType] = useState('');
-  const scrollViewRef = useRef() as any;
-  const options = [
-    'Order',
-    'Promotions',
-    'Catalogue',
-    'Invoice',
-    'Customer',
-    'Tax',
-  ];
   const [module, setModule] = useState(details?.title);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
@@ -353,26 +338,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   useEffect(() => {
     fetchConfigDetails();
   }, [module]);
-
-  useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) =>
-      y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
-    );
-    if (open) {
-      setConfigSettingsList(newConfigSettings);
-    }
-  }, [createDate]);
-
-  useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) =>
-      y.id === validTillDate.id
-        ? { ...y, validTill: validTillDate.selectedDate }
-        : y
-    );
-    if (open) {
-      setConfigSettingsList(newConfigSettings);
-    }
-  }, [validTillDate]);
 
   const getBoolean = (val: string) => {
     const regexPattern = new RegExp('true');

@@ -61,6 +61,7 @@ export enum OrderStatusEnum {
   SUBMITTED_BY_CFA = 'SubmittedByCFA',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   SUBMITTED = 'SUBMITTED',
+  SUBMITTED_2 = 'Submitted',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
   MAPPED = 'MAPPED',
@@ -69,7 +70,7 @@ export enum OrderStatusEnum {
   APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
-  PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
+  PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND',
   TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
   TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
   WAITING_FOR_CONFIRMATION_ = 'WAITING_FOR_CONFIRMATION',
@@ -89,6 +90,7 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.ADDING_ITEMS,
   OrderStatusEnum.DRAFT,
   OrderStatusEnum.SUBMITTED_BY_CFA,
+  OrderStatusEnum.SUBMITTED_2,
 ];
 
 export enum OrderImportSourceEnum {

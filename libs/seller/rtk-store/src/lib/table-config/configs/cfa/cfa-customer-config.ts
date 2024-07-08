@@ -1,7 +1,7 @@
 import { CfaCustomersColumnKey, ColumnConfig } from '../../model';
 
 export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
-  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
+  customerName: { name: 'Firm Name', field: 'avatarNameStatus' },
   status: {
     name: 'Status',
     field: 'customerListStatusTag',
@@ -11,11 +11,11 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
     name: 'Mobile Number',
     field: 'mobileNumber',
   },
-  gstNumber: {
-    name: 'GST Number',
-    field: 'gstNumber',
-    isVisible: true,
-  },
+  // gstNumber: {
+  //   name: 'GST Number',
+  //   field: 'gstNumber',
+  //   isVisible: true,
+  // },
   inCart: {
     name: 'In Cart',
     field: 'textWithImage',

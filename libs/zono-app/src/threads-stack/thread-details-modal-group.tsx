@@ -84,7 +84,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     }, []);
 
     // ----- Mmember/Admin info and functionality modal with role change options -----
-    const CustomerMemberInfo = () => {
+    const CustomerMembernNameView = () => {
       return (
         <View>
           <View style={[globalStyles.flexRow, globalStyles.mB10]}>
@@ -159,7 +159,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     };
 
     // ----- Remove modal with functionality -----
-    const RemoveFromThread = () => {
+    const RemoveFromThreadBottomModal = () => {
       return (
         <RemoveThreadBottomSheet
           title={
@@ -216,7 +216,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           ref={customerMemberRef}
           onBackdropPress={onBackdropPress}
           content={
-            modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
+            modalNum === 1 ? <CustomerMembernNameView /> : <RemoveFromThreadBottomModal />
           }
         />
 

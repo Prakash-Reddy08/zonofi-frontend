@@ -7,6 +7,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { Howl } from 'howler';
 
 enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
@@ -54,6 +55,14 @@ interface CustomData {
 export const usePushNotificationService = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
+  const playNotificationSound = () => {
+    const sound = new Howl({
+      src: ['https://zono-digital-qa-media.s3.ap-south-1.amazonaws.com/audio/notification.mp3'], // Replace with the correct URL
+      volume: 1.0,
+    });
+    sound.play();
+  };
+
   const getClientToken = async (messaging: Messaging) => {
     return getToken(messaging, {
       vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
@@ -87,6 +96,7 @@ export const usePushNotificationService = () => {
       onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
         console.log(payload);
 
+        playNotificationSound()
         payload?.notification?.body &&
           payload?.notification?.title &&
           triggerToast({

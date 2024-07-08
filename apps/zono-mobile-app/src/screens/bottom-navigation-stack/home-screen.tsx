@@ -46,9 +46,11 @@ import {
   store,
   updateCategoriesChipList,
   updateSelectedChipCategory,
+  updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
@@ -64,11 +66,9 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
-  // const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUserType === 'sales';
-  
+  const isPrincipal = loggedInUserType === 'principal';
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -234,35 +234,62 @@ export const HomeScreen: React.FC<
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
 
+  const subHeaderText = () => {
+    if (isPrincipal) {
+      return selectedPrincipalAccount.address;
+    } else if (isSales) {
+      return selectedAssignedCustomer?.physicalAddress?.address1;
+    } else {
+      return SubHeader;
+    }
+  };
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const onClickInfo = () => {
+    getCustomerDetails({
+      workspaceId: selectedPrincipalAccount?.workspaceId,
+      inviteId: String(selectedPrincipalAccount?.inviteId),
+      includeInactive: true,
+      includeCFA: true,
+    })
+      .unwrap()
+      .then((data) => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+          screen: ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN,
+        });
+        dispatch(updateSellerCustomerDetails(data));
+      });
+  };
+
+  const onWhatsAppClick = () => {
+    Linking.openURL(
+      `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+    );
+  };
+
+  const onshowCallClick = () => {
+    Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+  };
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        // globalStyles.mT24,
-        // globalStyles.mB24,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={
-          isSalesOrPricipal
-            ? selectedAssignedCustomer?.physicalAddress?.address1
-            : SubHeader
-        }
+        subHeaderText={subHeaderText()}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartClick={navigateToCart}
-        onWhatsAppClick={
-          isSalesOrPricipal
-            ? false
-            : () =>
-                Linking.openURL(
-                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-                )
-        }
+        onCartClick={!isPrincipal && navigateToCart}
+        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
+        onClikInfoIcon={isPrincipal && onClickInfo}
+        onshowCallClick={isPrincipal && onshowCallClick}
       />
       <ScrollView>
         <View
@@ -278,7 +305,7 @@ export const HomeScreen: React.FC<
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
-          <View style={[globalStyles.mT16]}>
+          <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
           {filteredCampaigns?.length > 0 && (
@@ -314,7 +341,10 @@ export const HomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup navigation={navigation} />
+          <QuickLinksGroup
+            navigation={navigation}
+            containerStyle={[globalStyles.mT8]}
+          />
           <View
             style={[
               globalStyles.flexRow,
@@ -333,7 +363,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 0
@@ -365,7 +395,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 1
