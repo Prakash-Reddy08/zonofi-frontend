@@ -197,7 +197,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
     id?: number;
-    dateRange?: DateRange
+    dateRange?: DateRange;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -496,6 +496,7 @@ export type OrderStackParamList = {
     importSource?: OrderImportSourceEnum;
     poFileId?: string;
     customerId?: string;
+    fromDaybook?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
@@ -654,6 +655,7 @@ export type ThreadsStackParamList = {
     importSource?: OrderImportSourceEnum;
     poFileId?: string;
     customerId?: string;
+    fromDaybook?: boolean;
   };
   MmemberViewInfoScreen: {
     data: RouteDataType;

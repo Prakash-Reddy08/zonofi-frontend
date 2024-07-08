@@ -38,7 +38,7 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
 
   return (
     <Pressable
-      style={[globalStyles.flexRowAlCenter, globalStyles.mT20, containerStyles]}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mT16, containerStyles]}
       onPress={handlePress}
     >
       <AnimatedRadioButton
