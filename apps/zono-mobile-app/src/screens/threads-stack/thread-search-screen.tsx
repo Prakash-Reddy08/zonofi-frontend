@@ -44,6 +44,7 @@ export const ThreadSearchScreen: React.FC<
           },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
+          globalStyles.pB20,
         ]}
       >
         <AnimatedSearchBar

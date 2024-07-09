@@ -163,6 +163,7 @@ export const DayBookScreen: React.FC<
         <InvoiceView
           paddingTop={props?.absoluteHeaderHeight}
           dateRange={dateRange}
+          screen={'Daybook'}
         />
       );
     } else if (isSales) {

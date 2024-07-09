@@ -14,7 +14,7 @@ export interface ThreadSectionProps {
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
   const ItemFun = () => {
     const itemsToShow =
-      (Boolean(props?.showAll) || (props?.showAll === 'always'))
+      Boolean(props?.showAll) || props?.showAll === 'always'
         ? props?.items
         : props?.items.slice(0, 5);
 
@@ -36,7 +36,7 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
             globalStyles.ttHovesDemiBold10,
             globalStyles.mL16,
             globalStyles.mB24,
-            { color: colors['lightTheme'].secondaryBlack },
+            { color: colors['lightTheme'].secondaryBlack, letterSpacing: 1 },
           ]}
         >
           {props?.title}

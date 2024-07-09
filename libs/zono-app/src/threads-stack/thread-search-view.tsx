@@ -85,17 +85,19 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const addCustomer = {
     leftIcon: (
       <Avatar
-        size={42}
-        styles={{
-          marginHorizontal: 0,
-          backgroundColor: colors['lightTheme'].brandiesBlue,
-        }}
+        size={24}
+        styles={[
+          globalStyles.mL10,
+          {
+            backgroundColor: colors['lightTheme'].brandiesBlue,
+          },
+        ]}
         icon={'plus'}
         iconColor={colors['lightTheme'].white}
       />
     ),
     textColor: colors['lightTheme'].brandiesBlue,
-    descText: Strings.ADD_CUSTOMER,
+    descText: Strings.CUSTOMER_ADD,
     showRightIcon: false,
     onPress: onPressAddCustomer,
   };
@@ -110,10 +112,10 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
               marginHorizontal: 0,
               backgroundColor: colors['lightTheme'].cerulean,
             }}
-            title={thread?.channelName}
+            title={thread?.channelName || thread?.companyName}
           />
         ),
-        descText: thread?.channelName || '-',
+        descText: thread?.channelName || thread?.companyName || '-',
         subDescText: `+91 ${(thread?.phone).slice(3)}`,
         onPress: () => {
           thread.channelId
@@ -217,7 +219,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       searchListElement={(item) => (
         <ThreadDetailSection
           items={item.items}
-          title={item.title}
+          title={upperCase(item.title)}
           showAll={'always'}
         />
       )}
