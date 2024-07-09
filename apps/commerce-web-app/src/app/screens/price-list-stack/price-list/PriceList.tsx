@@ -185,7 +185,7 @@ export const PriceList: React.FC = () => {
 
   const CreatePriceList = () => {
     return (
-      <div style={{ position: 'relative' }}>
+      <div className="create-price-list">
         <div
           className="dropDownBox"
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
@@ -264,6 +264,14 @@ export const PriceList: React.FC = () => {
 
   const getConfigName = () => {
     switch (configName) {
+      case PricingStrategy.PINCODE_CFA_CUSTOMER:
+        return CriteriaEnum.PINCODE_CFA_CUSTOMER;
+      case PricingStrategy.PINCODE_PRICE:
+        return CriteriaEnum.PINCODE;
+      case PricingStrategy.PINCODE_CFA:
+        return CriteriaEnum.PINCODE_CFA;
+      case PricingStrategy.PINCODE_CUSTOMER:
+        return CriteriaEnum.PINCODE_CUSTOMER;
       case PricingStrategy.CFA_CUSTOMER_PRICE:
         return CriteriaEnum.CFA_CUSTOMER;
       case PricingStrategy.CFA_PRICE:
@@ -273,6 +281,15 @@ export const PriceList: React.FC = () => {
       default:
         return PricingStrategy.BASE_PRICE;
     }
+  };
+
+  const priceListApiCall = () => {
+    priceListReq({
+      priceListRequest: {
+        sellerWorkspaceId: selectedPrincipal,
+        workspaceId: selectedPrincipal,
+      },
+    });
   };
 
   return (
@@ -374,6 +391,7 @@ export const PriceList: React.FC = () => {
           </div>
         ) : (
           <PriceListTable
+            priceListApiCall={priceListApiCall}
             configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}

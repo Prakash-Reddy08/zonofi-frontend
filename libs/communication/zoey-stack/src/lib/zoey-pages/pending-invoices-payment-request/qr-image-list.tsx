@@ -7,7 +7,6 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  FileUploadOutput,
   LoadingSpinner,
   ThemeContext,
   colors,
@@ -18,7 +17,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
 import jsQR from 'jsqr';
-import { RemoveFromS3, UploadToS3 } from '@zonofi/common';
+import { FileUploadOutput, RemoveFromS3, UploadToS3 } from '@zonofi/common';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 

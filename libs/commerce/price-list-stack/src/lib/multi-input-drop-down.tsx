@@ -36,6 +36,7 @@ interface MultiInputDropDwonProps {
    * Provide this value for the required drop down (default: false)
    */
   required?: boolean;
+  setAvatar?: React.JSX.Element;
 }
 
 const uncheckedIcon = (
@@ -56,7 +57,15 @@ const closeIcon = (
 );
 
 export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
-  const { title, options, placeholder, required, value, onSelectValue } = props;
+  const {
+    title,
+    options,
+    placeholder,
+    required,
+    value,
+    onSelectValue,
+    setAvatar,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -102,6 +111,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           onSelectValue(newValue);
         }}
         getOptionLabel={(option: any) => option.name}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
         filterOptions={(options: any, params: any) => {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
@@ -125,7 +135,11 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                     option.all ? !!(value.length === options.length) : selected
                   }
                 />
-                <Avatar cfa={true} title={option.name} size={16} />
+                {setAvatar ? (
+                  setAvatar
+                ) : (
+                  <Avatar cfa={true} title={option.name} size={16} />
+                )}
                 {option.name}
               </div>
             </li>
@@ -164,7 +178,14 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         renderTags={(value, getTagProps) =>
           value.map((option, index) => (
             <Chip
-              avatar={<Avatar cfa={true} title={option.name} size={16} />}
+              size='small'
+              avatar={
+                setAvatar ? (
+                  setAvatar
+                ) : (
+                  <Avatar cfa={true} title={option.name} size={16} />
+                )
+              }
               label={option.name}
               deleteIcon={closeIcon}
               {...getTagProps({ index })}

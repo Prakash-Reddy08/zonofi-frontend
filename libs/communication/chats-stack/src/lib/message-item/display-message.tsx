@@ -19,8 +19,10 @@ import {
   useAppSelector,
   ChannelTypeEnum,
   ChatActionType,
+  MessageType,
+  AppId,
 } from '@zonofi/seller-rtk-store';
-import { AppId, MessageType, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';

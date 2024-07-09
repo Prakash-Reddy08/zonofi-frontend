@@ -238,6 +238,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   useEffect(() => {
     getCustomerDivisions();
   }, []);
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -256,33 +257,27 @@ export const CustomersScreen = ({ navigation, route }) => {
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        showSearch={true}
-        showFilter={isPrincipal ? true : false}
-        onFilterClick={showFilter}
+        onFilterClick={isPrincipal && showFilter}
       />
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.mH16,
-          globalStyles.borderRd16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.pV8,
-            globalStyles.pH16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              backgroundColor: colors['lightTheme'].textSecondaryGRey,
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-            },
-          ]}
-        >
-          {Strings.SElECT_CUSTOMER_TEXT}
-        </Text>
+      <View style={[globalStyles.flex1, globalStyles.m16]}>
+        {isSales && (
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.pV8,
+              globalStyles.pH16,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+                backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+              },
+            ]}
+          >
+            {Strings.SElECT_CUSTOMER_TEXT}
+          </Text>
+        )}
+
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (
@@ -314,12 +309,20 @@ export const CustomersScreen = ({ navigation, route }) => {
                 index={index}
                 data={item}
                 onOpenCheckInModal={onCheckInModalPress}
+                isLast={index === DATA?.length - 1}
               />
             )}
             onEndReachedThreshold={0.1}
             onEndReached={handleEndReached}
             ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+              <View
+                style={[
+                  globalStyles.pV16,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <Divider style={[globalStyles.divider]} />
+              </View>
             )}
             refreshControl={
               <RefreshControl

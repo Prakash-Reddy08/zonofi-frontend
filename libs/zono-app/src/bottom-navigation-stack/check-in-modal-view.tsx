@@ -243,7 +243,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
-                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN
+                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
         />
@@ -254,7 +254,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
             close?.();
             type === CheckinModalType.CUTOMER_SCREEN &&
               navigation.navigate(
-                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN
+                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETAILS_SCREEN
               );
           }}
         />

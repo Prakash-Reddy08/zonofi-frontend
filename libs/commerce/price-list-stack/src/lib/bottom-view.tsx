@@ -22,11 +22,11 @@ interface BottomViewProps {
 export const BottomView = (props: BottomViewProps) => {
   const { onContinue, page, bottomData } = props;
   const [disableButton, setDisableButton] = useState(true);
-  const [showUploadFile, setShowUploadFile] = useState(false);
+  const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds } = cfaAndCustomerIds;
+  const { cfaIds, customerIds, pincode } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
   const { code, name, codeErr } = formData;
   const modifiedList = useAppSelector(getModifiedList);
@@ -37,7 +37,7 @@ export const BottomView = (props: BottomViewProps) => {
         code &&
         !codeErr &&
         name &&
-        (cfaIds.length !== 0 || customerIds.length !== 0)
+        ( pincode?.length !== 0 || cfaIds.length !== 0 || customerIds.length !== 0)
       );
       setDisableButton(disable);
     }

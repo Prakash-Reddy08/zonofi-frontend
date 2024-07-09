@@ -25,6 +25,12 @@ import { AssignTeamMembersTable } from './assign-team-members-table';
 // import { PreviewList } from './preview-list';
 // import { PreviewTable } from './preview-table';
 
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
+
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -34,11 +40,16 @@ export const AssignTeamMembersList: React.FC = () => {
     AssignedCustomer[]
   >([]);
   const [pageNo, setPageNo] = useState(1);
+    const [customerSearchText, setCustomerSearchText] = useState('');
+
+  const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
   const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomerList, fetchCustomerListResponse] =
     useLazyGetCustomerListQuery();
+  const [customerAssignedTeamMembersMap, setCustomerAssignedTeamMembersMap] =
+    useState({});
 
   const fetchTeams = () => {
     fetchTeamMembers({
@@ -55,7 +66,7 @@ export const AssignTeamMembersList: React.FC = () => {
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       includeTeamCustomersMapping: true,
-      pageNo: pageNo + 1,
+      pageNo: pageNo,
       pageSize: 20,
     };
     setPageNo(pageNo + 1);
@@ -69,19 +80,60 @@ export const AssignTeamMembersList: React.FC = () => {
       );
       findTM && setSelectedTeamMember(findTM);
     }
+    if (teamMembersResponse?.isSuccess) {
+      let map = customerAssignedTeamMembersMap;
+      teamMembersResponse?.data?.map((tm) => {
+        if (tm?.teamCustomers) {
+          tm?.teamCustomers?.map((tCustomer) => {
+            //@ts-ignore
+            if (!map[tCustomer?.id]) {
+              //@ts-ignore
+              map[tCustomer?.id] = [{ id: tm?.id, name: tm?.name }];
+            } else {
+              //@ts-ignore
+              console.log('im here', map, tCustomer, tm);
+              //@ts-ignore
+              const newTeamMembersArray = map[tCustomer?.id];
+              newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+              const uniqueArray = newTeamMembersArray.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
+              //@ts-ignore
+              map[tCustomer?.id] = uniqueArray;
+            }
+          });
+        }
+      });
+      console.log(map, 'mai hu map');
+      setCustomerAssignedTeamMembersMap({ ...map });
+    }
   }, [teamMembersResponse]);
 
   useEffect(() => {
-    if (fetchCustomerListResponse?.isSuccess) {
+    if (fetchCustomerListResponse?.data?.customers?.length === 0) {
+      setHasMoreCustomers(false);
+    }
+    if (
+      fetchCustomerListResponse?.isSuccess &&
+      fetchCustomerListResponse?.status === 'fulfilled'
+    ) {
       const convertDataToAssignedCustomer: AssignedCustomer[] =
         fetchCustomerListResponse?.data.customers?.map((item) => ({
           customerCode: item?.customerCode || '',
           id: item?.id || '',
           name: item?.name || '',
           phone: item?.phone || '',
-          state: item?.stateName || '',
+          state: item?.cityName || '',
           teamMemberId: '',
         })) || [];
+      console.log(
+        fetchCustomerListResponse,
+        customerData,
+        convertDataToAssignedCustomer,
+        'DEBUG CUSTOMERS'
+      );
+
       setCustomerData([...customerData, ...convertDataToAssignedCustomer]);
     }
   }, [fetchCustomerListResponse]);
@@ -198,6 +250,8 @@ export const AssignTeamMembersList: React.FC = () => {
           customerCount: selectedTeamMember?.teamCustomers?.length || 0,
         }}
         teamMemberCount={2}
+        customerSearchText={customerSearchText}
+        setCustomerSearchText={setCustomerSearchText}
       />
       <div className="sync-wapp-groups-main-content">
         <AssignTeamMembersListLeft
@@ -248,7 +302,11 @@ export const AssignTeamMembersList: React.FC = () => {
             }}
             isFetchingCustomers={fetchCustomerListResponse?.isLoading}
             fetchCustomersResponseData={fetchCustomerListResponse?.data}
-            hasMoreCustomers={true}
+            hasMoreCustomers={hasMoreCustomers}
+            //@ts-ignore
+            customerAssignedTeamMembersMap={customerAssignedTeamMembersMap}
+            customerSearchText={customerSearchText}
+            setCustomerSearchText={setCustomerSearchText}
           />
           {/* )} */}
         </div>

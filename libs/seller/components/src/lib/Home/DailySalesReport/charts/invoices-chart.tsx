@@ -9,8 +9,10 @@ import {
 } from 'victory';
 import {
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   useDailyInvoicesReportMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { getChartDateLabel } from './helpers';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
@@ -22,10 +24,13 @@ export const InvoicesChart: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchDailyInvoices, fetchDailyInvoicesResponse] =
     useDailyInvoicesReportMutation();
-  const { workspaceId: sellerWorkspaceId } = useAppSelector(getUserData);
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
   const chartData = useMemo(
@@ -53,11 +58,20 @@ export const InvoicesChart: React.FC<{
   ];
 
   useEffect(() => {
-    fetchDailyInvoices({
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: sellerWorkspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchDailyInvoices({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchDailyInvoices({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, [startDate, endDate]);
 
   return (

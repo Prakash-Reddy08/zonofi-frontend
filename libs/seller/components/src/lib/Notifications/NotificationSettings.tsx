@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
 import _ from 'lodash';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import { NotificationItem } from './NotificationItem';
 import {
   useAppSelector,
@@ -10,10 +9,11 @@ import {
   useUpdateNotificationsMutation,
   PartyType,
   NotificationType,
-  AppId,
   Notification_,
   useGetLoggedInUserType,
+  AppId,
 } from '@zonofi/seller-rtk-store';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 
 export const NotificationSettings: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);

@@ -11,6 +11,8 @@ import {
   useAppSelector,
   useLazyGetChannelDetailsQuery,
   useGetLoggedInUserType,
+  MultiToastType,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
@@ -29,12 +31,7 @@ import { Emoji } from 'emoji-picker-react';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-import {
-  MultiToastType,
-  SHARED_SVGS,
-  ThemeContext,
-  actionToastContent,
-} from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ChannelListItem } from '@zonofi/comms-helpers';

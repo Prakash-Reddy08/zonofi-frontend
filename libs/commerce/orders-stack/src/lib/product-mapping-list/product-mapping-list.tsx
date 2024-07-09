@@ -4,7 +4,6 @@ import {
   colors,
   Modal,
   ThemeContext,
-  OrderImportSourceEnum,
   AllInclusiveTable,
   SHARED_SVGS,
   TogglePopUp,
@@ -15,6 +14,7 @@ import { Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  OrderImportSourceEnum,
   ErrorVariants,
   MappingData,
   MappingResponseRecord,
@@ -805,7 +805,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'hub/communication-v2/api/sse/listen' +
+            'communication-v2/api/sse/listen' +
             '&sellerWorkspaceId=' +
             selectedPrincipal?.sellerId,
           {

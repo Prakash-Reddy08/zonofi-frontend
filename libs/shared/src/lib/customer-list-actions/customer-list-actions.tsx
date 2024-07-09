@@ -323,7 +323,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               </TouchableOpacity>
             )}
           </Hoverable>
-          <Hoverable>
+          {/* <Hoverable>
             {({ hovered }) => (
               <TouchableOpacity
                 style={[
@@ -345,7 +345,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-          </Hoverable>
+          </Hoverable> */}
           <Hoverable>
             {({ hovered }) =>
               item?.customerGroups &&

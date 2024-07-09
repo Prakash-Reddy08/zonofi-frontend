@@ -203,7 +203,7 @@ export const DisplayMessage: React.FC<Props> = ({
     updateToolTipPosition();
     if (msgActions.length) {
       Vibration.vibrate(200);
-      onShowToolTip();
+      setTimeout(() => onShowToolTip(), 10);
     }
   };
 

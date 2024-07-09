@@ -1,4 +1,4 @@
-import { SafeAreaView, View } from 'react-native';
+import { SafeAreaView, ScrollView, View, Text } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -23,6 +23,7 @@ import {
   useAppSelector,
   ListInputItemOptions,
   updateListInputItem,
+  updateSelectedInvoiceStatus,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -107,6 +108,7 @@ export const InvoiceScreen: React.FC<
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
+        dispatch(updateSelectedInvoiceStatus({ id: '', value: 'All' }));
       };
     }, [])
   );
@@ -126,19 +128,43 @@ export const InvoiceScreen: React.FC<
         }}
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}
-        showSearch={true}
-        showFilter={true}
       />
-      <AppliedFilters openFilters={showFilter} />
-      <DateRangeButton
-        dateRange={dateRange}
-        onPress={() => {
-          setOpenDateRange(true);
-        }}
-        containerStyle={[globalStyles.alignSelfFlexStart, globalStyles.mH12]}
-      />
+      <View style={{ height: 'auto' }}>
+        <ScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.flexRow]}
+        >
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mH12,
+              globalStyles.mT16,
+              globalStyles.mB8,
+            ]}
+          >
+            <DateRangeButton
+              dateRange={dateRange}
+              onPress={() => {
+                setOpenDateRange(true);
+              }}
+            />
+            <AppliedFilters openFilters={showFilter} />
+          </View>
+        </ScrollView>
+      </View>
       <View style={[globalStyles.mV6]}>
         <InvoiceSummary dateRange={dateRange} />
+      </View>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.Transactions}
+        </Text>
       </View>
       <InvoiceView dateRange={dateRange} />
       <InvoiceScreenModalGroup ref={ref} dateRange={dateRange} />

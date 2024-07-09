@@ -297,6 +297,7 @@ export interface ProductsRequestBody {
   cfaIds?: string[];
   customerIds?: string[];
   schemeType?: string[];
+  pincode?: string[];
 }
 
 export interface ProductsRequestParams {
@@ -804,4 +805,38 @@ export interface DownloadProductListRequest {
 
 export interface DownloadProductListResponse {
   message: string;
+}
+
+export interface DownloadedProductsHistoryRequest {
+  workspaceId: string;
+}
+
+export interface DownloadedProductsHistoryResponse {
+  Key: string;
+  LastModified: string;
+  ETag: string;
+  Size: number;
+  StorageClass: string;
+}
+
+export interface DownloadGeneratedProductListRequest {
+  workspaceId: string;
+  key: string;
+}
+
+export interface DownloadGeneratedProductListResponse {
+  userId: string;
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
+}
+
+export interface GeneratedProductListEventResponse {
+  data: {
+    signedUrl: {
+      signedURL: string;
+    };
+  };
 }

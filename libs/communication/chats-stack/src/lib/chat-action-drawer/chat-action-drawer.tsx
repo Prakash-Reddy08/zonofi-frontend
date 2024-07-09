@@ -1,5 +1,4 @@
 import React from 'react';
-import { MessageType } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import {
   ChatActionType,
@@ -12,6 +11,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';

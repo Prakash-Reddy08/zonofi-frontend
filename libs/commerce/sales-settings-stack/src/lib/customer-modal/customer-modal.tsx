@@ -8,8 +8,9 @@ import {
   useRemoveCustomerFromCfaAndDivisionMutation,
   showToast,
   dispatch,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
-import { Button, ErrorVariants, colors, fontConfig } from '@zonofi/shared';
+import { Button, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import {

@@ -6,36 +6,26 @@ import {
   ViewStyle,
   Animated as RNAnimated,
   Linking,
-  StatusBar,
-  ImageBackground,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
-import { AppName, Route } from '../types';
+import { Route } from '../types';
 import { SceneView } from './scene-view';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
-import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
 import {
   dispatch,
-  getSelectedPrincipalAccount,
   getUserData,
   store,
   updateSelectedOrder,
   updateSelectedPos,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { PNGS } from '../assets';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -84,6 +74,7 @@ interface headerProp {
   showFeeds?: boolean;
   showCalender?: boolean;
   subHeaderText?: string;
+  headerTextWidth?: number;
 }
 
 interface TabBarRefObject {
@@ -113,12 +104,9 @@ export const TabView: React.FC<TabViewProps> = ({
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
-  const { top } = useSafeAreaInsets();
 
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store.getState());
   const [activeTab, setActiveTab] = React.useState(0);
-  const insets = useSafeAreaInsets();
   const activeTabHandle = (index) => {
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
@@ -140,6 +128,7 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   const navigateToCart = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
@@ -171,17 +160,15 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
-    subHeaderText: headerProps?.subHeaderText
-      ? headerProps?.subHeaderText
-      : selectedPrincipalAccount?.spaceName,
+    headerTextWidth: headerProps?.headerTextWidth,
+    ...(headerProps.subHeaderText
+      ? { subHeaderText: headerProps?.subHeaderText }
+      : {}),
     onGoBack: headerProps?.showNavigator ? goBack : false,
     onCartClick: headerProps?.showCart ? navigateToCart : false,
     containerStyles: {
       ...globalStyles.pB2,
     },
-    showFilter: headerProps?.showFilter,
-    showSearch: headerProps?.showSearch,
-    showCalender: headerProps?.showCalender,
     onOpenMenuDrawer: headerProps?.showMenuDrawer
       ? () => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
@@ -193,18 +180,28 @@ export const TabView: React.FC<TabViewProps> = ({
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
-    onFilterClick: tabBarConfig?.handlePresentModalPress,
-    onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
-    onCalendarClick: tabBarConfig?.onCalendarClick,
-    blurryBackground: false,
+    onFilterClick: headerProps?.showFilter
+      ? tabBarConfig?.handlePresentModalPress
+      : false,
+    onSearchClick: headerProps?.showSearch
+      ? tabBarConfig?.handlePresentSearchModalPress
+      : false,
+    onCalendarClick: headerProps?.showCalender
+      ? tabBarConfig?.onCalendarClick
+      : false,
   };
+
+  React.useEffect(() => {
+    pagerRef?.current?.setPage(initialPagePosition);
+  }, [initialPagePosition]);
+
   return (
     <View
       style={[
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
-          marginTop: insets.top,
+          marginBottom: bottomInsets,
         },
       ]}
     >
@@ -244,9 +241,7 @@ export const TabView: React.FC<TabViewProps> = ({
               pagerRef?.current?.setPage(index);
             }}
           />
-          <View
-            style={[activeTab === 1 && globalStyles.pV8, globalStyles.pH10]}
-          >
+          <View>
             <AppliedFilterComponent />
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTab === 0 ? (

@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { convertCsvToJson } from './csvToJson';
-import { FileUploadOutput } from '../types';
+import { FileUploadOutput } from '@zonofi/common';
 
 export const getJSONDocumentAsync = async ({
   type = '*/*',

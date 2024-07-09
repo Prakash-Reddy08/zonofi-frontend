@@ -18,6 +18,7 @@ import { Button } from '../button/button';
 import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { Avatar } from '../avatar/avatar';
 import Icon from 'react-native-easy-icon';
+import { Hoverable } from 'react-native-web-hover';
 
 export interface FilterOption {
   id: string;
@@ -34,6 +35,8 @@ interface SearchInput {
 interface Tabs {
   tabs: string[];
   selectedTab: number;
+  tabWidth: number;
+  tabSpace: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -75,13 +78,12 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     inputRef?.current?.focus();
   }, []);
 
-
   useEffect(() => {
     if (_.isEmpty(selectedIds)) {
-      setIds([])
-      setSearchText('')
+      setIds([]);
+      setSearchText('');
     }
-  },[selectedIds])
+  }, [selectedIds]);
 
   useEffect(() => {
     if (searchText?.length > 1) {
@@ -116,90 +118,101 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
 
   const renderListItem = (option: FilterOption) => {
     const isOptionIncludes = ids?.some((x) => x === option.id);
+    const updateFilter = () => {
+      if (multiSelection && option.id !== 'all') {
+        if (isOptionIncludes) {
+          const newList = ids?.filter((y) => y !== option.id && y !== 'all');
+          setIds(newList);
+        } else {
+          setIds([...ids, option.id]?.filter((z) => z !== 'all'));
+        }
+      } else {
+        setIds([option.id]);
+      }
+    };
     return (
-      <View style={styles.listItem}>
-        <TouchableOpacity
-          onPress={() => {
-            if (multiSelection && option.id !== 'all') {
-              if (isOptionIncludes) {
-                const newList = ids?.filter(
-                  (y) => y !== option.id && y !== 'all'
-                );
-                setIds(newList);
-              } else {
-                setIds([...ids, option.id]?.filter((z) => z !== 'all'));
-              }
-            } else {
-              setIds([option.id]);
-            }
-          }}
-        >
-          {isOptionIncludes ? (
-            <Icon
-              type={!multiSelection ? 'fontisto' : 'material'}
-              name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
-              color={theme.status.success}
-              size={!multiSelection ? 16.5 : 20}
-              style={{
-                paddingRight: !multiSelection ? 4 : 2.4,
-                marginLeft: !multiSelection ? 0 : -2,
-              }}
-            />
-          ) : (
-            <Icon
-              type={!multiSelection ? 'fontisto' : 'entypo'}
-              name={!multiSelection ? 'radio-btn-passive' : 'circle'}
-              color={'#8590A2'}
-              size={!multiSelection ? 16.5 : 16.5}
-              style={{ paddingRight: 4 }}
-            />
-          )}
-        </TouchableOpacity>
-        {textWithImage && option.id !== 'all' ? (
-          <View style={styles.flexRow}>
-            <View style={{ marginHorizontal: 4 }}>
-              <Avatar
-                title={option.avatarName ?? ''}
-                cfa={true}
-                profileUrl={option.avatarUrl ?? ''}
-                size={28}
-              />
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                  marginRight: 4,
-                }}
-              >
-                {option?.text ?? '-'}
-              </Text>
-              <Text
-                style={{
-                  color: '#8590A2',
-                  fontSize: 12,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                {option?.subText ?? ''}
-              </Text>
-            </View>
-          </View>
-        ) : (
-          <Text
-            style={{
-              fontSize: 14,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
-              marginLeft: 8,
-            }}
+      <Hoverable>
+        {({ hovered }) => (
+          <View
+            style={[
+              styles.listItem,
+              {
+                backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                borderColor: hovered ? '#78c4ef' : 'transparent',
+              },
+            ]}
           >
-            {option?.text ?? '-'}
-          </Text>
+            <TouchableOpacity onPress={updateFilter}>
+              {isOptionIncludes ? (
+                <Icon
+                  type={!multiSelection ? 'fontisto' : 'material'}
+                  name={!multiSelection ? 'radio-btn-active' : 'check-circle'}
+                  color={theme.status.success}
+                  size={!multiSelection ? 16.5 : 20}
+                  style={{
+                    paddingRight: !multiSelection ? 4 : 2.4,
+                    marginLeft: !multiSelection ? 0 : -2,
+                  }}
+                />
+              ) : (
+                <Icon
+                  type={!multiSelection ? 'fontisto' : 'entypo'}
+                  name={!multiSelection ? 'radio-btn-passive' : 'circle'}
+                  color={'#8590A2'}
+                  size={!multiSelection ? 16.5 : 16.5}
+                  style={{ paddingRight: 4 }}
+                />
+              )}
+            </TouchableOpacity>
+            {textWithImage && option.id !== 'all' ? (
+              <TouchableOpacity style={styles.flexRow} onPress={updateFilter}>
+                <View style={{ marginHorizontal: 4, marginRight: 10 }}>
+                  <Avatar
+                    title={option.avatarName?.toLocaleUpperCase() ?? ''}
+                    cfa={true}
+                    profileUrl={option.avatarUrl ?? ''}
+                    size={20}
+                  />
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      color: hovered ? '#33A7E8' : theme.text.primary,
+                      marginRight: 4,
+                    }}
+                  >
+                    {option?.text ?? '-'}
+                  </Text>
+                  <Text
+                    style={{
+                      color: '#8590A2',
+                      fontSize: 12,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    {option?.subText ?? ''}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={updateFilter}>
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: hovered ? '#33A7E8' : theme.text.primary,
+                    marginLeft: 8,
+                  }}
+                >
+                  {option?.text ?? '-'}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         )}
-      </View>
+      </Hoverable>
     );
   };
 
@@ -264,7 +277,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-              paddingHorizontal: 8,
+              paddingHorizontal: 3,
+              marginHorizontal: 15,
             }}
           >
             <Text
@@ -305,13 +319,17 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             tabs={tabs.tabs}
             selectedTab={tabs.selectedTab}
             setSelectedTab={tabs.setSelectedTab}
+            tabWidth={tabs.tabWidth}
+            tabSpace={tabs.tabSpace}
+            tabButtonContainerStyles={{paddingTop: 12}}
           />
+          <View style={styles.hrLine} />
           {searchInput?.isSearchIncludes && (
             <View style={[styles.searchContainer]}>
               <View style={[styles.inputBox]}>
                 <Image
-                  source={{ uri: SHARED_SVGS.SearchNew }}
-                  style={{ width: 32, height: 32 }}
+                  source={{ uri: SHARED_SVGS.searchIcon }}
+                  style={{ width: 26, height: 26 }}
                 />
                 <TextInput
                   style={{
@@ -324,7 +342,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                   onChangeText={setSearchText}
                   ref={inputRef}
                   placeholder={searchInput.placeholderText}
-                  placeholderTextColor={'rgba(0,0,0,0.5)'}
+                  placeholderTextColor={'#BFC0C2'}
                 />
               </View>
             </View>
@@ -339,8 +357,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           </ScrollView>
           <View
             style={{
-              paddingHorizontal: 8,
-              paddingTop: 5,
+              marginHorizontal: 15,
               justifyContent: 'center',
             }}
           >
@@ -362,7 +379,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               ]}
               onPress={() => {
                 ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
-                setSearchText('')
+                setSearchText('');
                 ref?.current?.close();
               }}
             />
@@ -386,9 +403,8 @@ const styles = StyleSheet.create({
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
-    padding: 10,
+    paddingVertical: 15,
     height: 534,
-    paddingBottom: 12,
   },
   flexRow: {
     flexDirection: 'row',
@@ -400,12 +416,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   inputBox: {
-    borderColor: '#ECF2F7',
+    border: 'none',
     width: '100%',
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 5,
-    paddingLeft: 2,
     flexDirection: 'row',
   },
   dropDownStyle: {
@@ -432,32 +447,37 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     borderWidth: 1,
-    borderColor: '#5281B080',
+    borderColor: '#D5DAE3',
     flexDirection: 'row',
     borderRadius: 6,
-    width: '100%',
+    // width: '100%',
     maxHeight: 36,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
+    marginHorizontal: 15,
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 7,
   },
   listItem: {
     width: '100%',
-    minHeight: 38,
-    marginBottom: 8,
+    minHeight: 24,
     display: 'flex',
     flexDirection: 'row',
+    paddingHorizontal: 15,
     justifyContent: 'flex-start',
     alignItems: 'center',
+    paddingVertical: 8
   },
   lstItemContainer: {
     display: 'flex',
     flexDirection: 'column',
     height: 248,
-    marginBottom: 12,
     overflow: 'hidden',
     paddingTop: 10,
-    paddingLeft: 2,
   },
+  hrLine: {
+    width: '100%',
+    height: 1,
+    backgroundColor: '#DFE0E0',
+  }
 });

@@ -1,6 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  PaymentStatusCode,
   PaymentStatusTag,
   ThemeContext,
 } from '@zonofi/shared';
@@ -9,6 +10,8 @@ import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
   RecentPaymentsReportResponse,
+  getUserData,
+  useGetLoggedInUserType,
   useLazyRecentPaymentReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
@@ -18,13 +21,31 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const RecentPaymentsReport: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const [fetchPaymentsOrders, fetchRecentPaytmentsResponse] =
     useLazyRecentPaymentReportQuery();
+
+  const getStatusName = (status: string) => {
+    switch (status) {
+      case PaymentStatusCode.PAID:
+        return 'PAID';
+      case PaymentStatusCode.Settled:
+        return 'SETTLED';
+      case PaymentStatusCode.CONFIRMED:
+        return 'CONFIRMED';
+      default:
+        return '';
+    }
+  };
 
   const columnConfig: Record<any, ColumnConfig> = {
     paymentId: {
@@ -49,18 +70,17 @@ export const RecentPaymentsReport: React.FC = () => {
   const getRowCellDataMap = (data: RecentPaymentsReportResponse[]) => {
     return data?.map((item) => {
       const isSubmitted = item?.status === 'Submitted' ? '#B1C4ED' : '#B1D7A4';
-      console.log(
-        'PaymentStatusTag({ status: item?.status }): ',
-        PaymentStatusTag({ status: item?.status })
-      );
+
       return {
         paymentId: (
           <button
-            onClick={() => navigate(`/admin/payments/details/${item?.paymentid}`, {
-              state: {
-                paymentId: item?.paymentid,
-              }, 
-            })}
+            onClick={() =>
+              navigate(`/admin/payments/details/${item?.paymentid}`, {
+                state: {
+                  paymentId: item?.paymentid,
+                },
+              })
+            }
             type="button"
             className="recent-id"
           >
@@ -68,7 +88,7 @@ export const RecentPaymentsReport: React.FC = () => {
           </button>
         ),
         date: item?.paymentdate,
-        value: item?.totalvalue,
+        value: getFormattedAmount(Number(item?.totalvalue)),
         customer: item?.customername,
         status: (
           <span
@@ -79,7 +99,7 @@ export const RecentPaymentsReport: React.FC = () => {
               borderRadius: '4px',
             }}
           >
-            {item?.status}
+            {getStatusName(item?.status)}
           </span>
         ),
       };
@@ -88,9 +108,16 @@ export const RecentPaymentsReport: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
 
   useEffect(() => {
-    fetchPaymentsOrders({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchPaymentsOrders({
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchPaymentsOrders({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (

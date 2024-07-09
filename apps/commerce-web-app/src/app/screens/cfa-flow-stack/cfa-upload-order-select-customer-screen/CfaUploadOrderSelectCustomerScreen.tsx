@@ -393,6 +393,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
+              bulkInvite={false}
               columnConfig={cfaSelectCustomerConfig}
               setSortBy={setSortBy}
               sortDirection={sortDirection}

@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   LoadingSpinner,
-  MessageType,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  MessageType,
   ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,

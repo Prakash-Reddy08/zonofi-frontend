@@ -1,11 +1,6 @@
 import React, { useCallback } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  Animated as RNAnimated,
-} from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -13,7 +8,6 @@ import {
   SchemesView,
   SortDirection,
   Strings,
-  SuggestedProductsView,
   Toast,
   TabView,
   ZONOAPPROUTES,
@@ -26,14 +20,13 @@ import {
   SchemeChipsComponent,
 } from '@zonofi/zono-app';
 import {
-  useAppSelector,
-  getTabsCurrentIndex,
   updateSortField,
   dispatch,
+  useAppSelector,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import Icon from 'react-native-easy-icon';
 import {
   ProductsScreenFilterModal,
   ProductsScreenSearchFilterModal,
@@ -50,19 +43,20 @@ export const ProductsScreen: React.FC<
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
-
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const FirstRoute = (props) => {
     return (
       <ProductsView
         navigation={navigation}
+        route={route}
         headerTransparentOnScroll={forceRender}
       />
     );
   };
   const SecondRoute = (props) => (
     <SchemesView
+      route={route}
       navigation={navigation}
       headerTransparentOnScroll={forceRender}
     />
@@ -156,6 +150,7 @@ export const ProductsScreen: React.FC<
           showFilter: true,
           showSearch: true,
           showCart: true,
+          subHeaderText: selectedPrincipal.spaceName,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -169,7 +164,6 @@ export const ProductsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           appliedFilterComponent: appliedFilterComponent,
@@ -187,6 +181,7 @@ export const ProductsScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
+        route={route}
       />
       <Toast position={{ top: 140 }} />
     </React.Fragment>

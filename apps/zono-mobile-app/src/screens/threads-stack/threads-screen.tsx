@@ -15,6 +15,7 @@ import {
   colors,
   getFormattedName,
   globalStyles,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo } from 'react';
@@ -67,12 +68,9 @@ export const ThreadsScreen: React.FC<
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
-  const firmNameWithLabel = React.useMemo(() => {
-    const firmName = getFormattedName(workspace?.spaceName || '');
-    return isSalesOrPricipal ? `Sales Rep · ${firmName}` : firmName;
-  }, [isSalesOrPricipal, workspace]);
+  const { subHeaderText } = useGetHeaderText();
+
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     isSalesOrPricipal ? workspace.id : principalWorkspaceIds
   );
 
@@ -259,7 +257,7 @@ export const ThreadsScreen: React.FC<
       },
       {
         headerText: Strings.GROUPS,
-        unreadCount: otherThreads?.map((x) => x.unreadCount > 0).length,
+        unreadCount: otherThreads?.filter((x) => x.unreadCount > 0).length,
       },
       {
         headerText: Strings.CHANNELS,
@@ -292,13 +290,14 @@ export const ThreadsScreen: React.FC<
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         headerText={Strings.THREADS}
-        subHeaderText={firmNameWithLabel}
+        subHeaderText={subHeaderText}
         onNavigateToFeeds={() => {
-          showFeedsModal();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
         onSearchClick={handleSearchModalPress}
-        showSearch={true}
-        showFilter={true}
         onFilterClick={showFilter}
       />
 
@@ -403,7 +402,11 @@ const TabView: React.FC<TabViewProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.borderBWith1,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: colors['lightTheme'].background,
+        },
       ]}
     >
       {tabBarData.map(({ headerText, unreadCount }, index) => (

@@ -17,6 +17,7 @@ import {
   showToast,
   store,
   updateReOrderProductList,
+  updateReorderCustomerId,
   useAppSelector,
   useEditOrderMutation,
   useGetLoggedInUserType,
@@ -41,6 +42,7 @@ import {
   TopHeader,
   colors,
   getFormattedNumber,
+  getOrderStatus,
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
@@ -67,7 +69,7 @@ export const OrderDetailsEditScreen: React.FC<
     orderDetailsEditModalGroupRef?.current?.showStatusHistory();
   }, []);
   const handleReorderModalPress = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showReorderHistory();
+    orderDetailsEditModalGroupRef?.current?.showReorderModal();
   }, []);
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
@@ -94,6 +96,7 @@ export const OrderDetailsEditScreen: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const customerId = selectedPrincipal.inviteId || route.params.customerId;
+  const isDaybook = route?.params?.fromDaybook;
   const loggedInUser = useGetLoggedInUserType();
   const userData = getUserData(store.getState());
   const subHeaderText = startCase(
@@ -179,10 +182,11 @@ export const OrderDetailsEditScreen: React.FC<
     setModalType(AddProductToOrderModalType.ADD_PRODUCT);
     showAddProductModal();
   };
+
   const onOpenRemapProductModal = (orderLine: ComOrderDataLine) => {
     setSelectedLine(orderLine);
     setModalType(AddProductToOrderModalType.REMAP_PRODUCT);
-    showDiscountModal();
+    showAddProductModal();
   };
   const onOpenDiscountModal = (
     line: ComOrderDataLine | undefined,
@@ -402,7 +406,7 @@ export const OrderDetailsEditScreen: React.FC<
     editOrder({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || route?.params?.customerId,
         lines: [
           {
             quantity: '0',
@@ -510,13 +514,12 @@ export const OrderDetailsEditScreen: React.FC<
       const updatedLine = formattedEditResponse?.lines?.[0];
 
       const foundUpdatedLineIndex = editLines.findIndex(
-        (line) =>
-          line.poFileLineId === updatedLine?.poFileLineId ||
-          line.productVariantId === updatedLine?.productVariantId
+        (line) => line.productVariantId === updatedLine?.productVariantId
       );
       if (updatedLine && editOrderResponse?.data?.order?.lines?.length >= 1) {
         if (foundUpdatedLineIndex > -1) {
           // case update: existing line
+
           const updatedEditLines = [...editLines];
           updatedEditLines[foundUpdatedLineIndex] = {
             ...updatedLine,
@@ -585,7 +588,7 @@ export const OrderDetailsEditScreen: React.FC<
         style={[
           globalStyles.pL12,
           globalStyles.pT24,
-          globalStyles.pB8,
+          globalStyles.pB12,
           globalStyles.ttHovesDemiBold10,
           globalStyles.lineHeight18,
           globalStyles.letterSpaceOneAndtwoTenth,
@@ -613,6 +616,12 @@ export const OrderDetailsEditScreen: React.FC<
     );
   };
 
+  const handleReorderClick = () => {
+    dispatch(updateReOrderProductList(data.lines));
+    dispatch(updateReorderCustomerId(data.customerId));
+    handleReorderModalPress();
+  };
+
   return (
     <View
       style={[
@@ -624,15 +633,12 @@ export const OrderDetailsEditScreen: React.FC<
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
         onGoBack={() => navigation.canGoBack && navigation.goBack()}
-        onAddIconClick={onOpenAddProductModal}
-        showAddIcon={allowEdit}
-        showMenuOptions={true}
-        showReorder={true}
-        showSearch={true}
-        onReorderClick={() => {
-          dispatch(updateReOrderProductList(data.lines));
-          handleReorderModalPress();
-        }}
+        onAddIconClick={allowEdit && onOpenAddProductModal}
+        onReorderClick={
+          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+          !isDaybook &&
+          handleReorderClick
+        }
         onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
         onSearchClick={showSearchModal}
       />

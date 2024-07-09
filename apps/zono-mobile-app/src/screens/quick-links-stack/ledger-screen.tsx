@@ -1,5 +1,8 @@
 import {
+  clearAppliedFilter,
+  dispatch,
   getSelectedPrincipalAccount,
+  updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -15,13 +18,14 @@ import {
   Toast,
   TopHeader,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { QuickLinksStackNavProps } from '../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -74,6 +78,15 @@ export const LedgerScreen: React.FC<
     },
   ];
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSelectedTransactionType({ key: 'All', value: '' }));
+      };
+    }, [])
+  );
+
   return (
     <SafeAreaView
       style={[
@@ -88,12 +101,9 @@ export const LedgerScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         subHeaderText={selectedPrincipalAccount?.spaceName}
-        showMenuOptions
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}
         onSearchClick={showSearchModal}
-        showSearch={true}
-        showFilter={true}
       />
       <View style={{ height: 'auto' }}>
         <ScrollView
@@ -119,14 +129,14 @@ export const LedgerScreen: React.FC<
           </View>
         </ScrollView>
       </View>
-      <View style={[globalStyles.mV6]}>
+      <View style={[globalStyles.mV2]}>
         <LedgerSummary dateRange={dateRange} />
       </View>
       <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
-            { color: colors['lightTheme'].textPrimary },
+            { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
           {Strings.Transactions}

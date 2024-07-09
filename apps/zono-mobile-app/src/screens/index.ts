@@ -9,3 +9,4 @@ export * from './account-stack';
 export * from './bottom-navigation-stack-sales-rep';
 export * from './zono-distributor-bottom-navigation-stack';
 export * from './threads-stack';
+export * from './customer-stack'

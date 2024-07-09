@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, StatusBar, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
-  FeedsModal,
   NewProductCard,
   ZONOAPPROUTES,
   TopHeader,
@@ -17,10 +16,9 @@ import {
   storeDataInAsyncStorage,
   AsyncStorageKeys,
   useMemberInvite,
-  MemberInviteModal,
+  ChannelMemberInviteModal,
 } from '@zonofi/zono-app';
 import {
-  EntityType,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
@@ -62,10 +60,6 @@ export const ZonoDistributorHomeScreen: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
   const isShowCampaign = React.useMemo(
     () =>
       campaignsRes.isFetching ||
@@ -167,7 +161,9 @@ export const ZonoDistributorHomeScreen: React.FC<
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,
-      !isEmpty(channelMemberInviteUrl?.channelId) ? channelMemberInviteUrl?.channelId : '',
+      !isEmpty(channelMemberInviteUrl?.channelId)
+        ? channelMemberInviteUrl?.channelId
+        : '',
       selectedPrincipal?.inviteId,
       workspaceId,
       sellerWorkspaceId,
@@ -184,10 +180,12 @@ export const ZonoDistributorHomeScreen: React.FC<
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         onNavigateToFeeds={() => {
-          handlePresentModalPress();
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.FEEDS_SCREEN,
+          });
         }}
       />
-      <StatusBar translucent backgroundColor={'transparent'} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -271,12 +269,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         )}
         <UpgradeToProCard />
       </ScrollView>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-        navigation={navigation}
-      />
-      <MemberInviteModal
+      <ChannelMemberInviteModal
         ref={memberInviteWecomeRef}
         channelName={getChannelNameResponse?.data?.channelName}
         isLoading={acceptInviteResponse.isLoading}

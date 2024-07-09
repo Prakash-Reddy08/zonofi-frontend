@@ -7,7 +7,7 @@ import {
 import {
   AdminType,
   Avatar,
-  ChannelInfo,
+  ChannelMmeberInfo,
   RouteDataType,
   SVGS,
   Strings,
@@ -15,12 +15,10 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  generateTransactionDetails,
   globalStyles,
   hasValue,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
 import {
   ScrollView,
@@ -48,7 +46,9 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     customerSelected,
     memberSelected,
     channelRole,
-  } = route.params?.data; 
+  } =
+    //@ts-ignore
+    route.params?.data;
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
@@ -63,25 +63,16 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
 
   const { fetchChannelDetails } = useFetchChannelDetails();
 
-  const channelName = hasValue(memberSelected)
-    ? memberSelected?.employeeName
-    : customerSelected?.name || customerSelected?.employeeName || 'NA';
-  const profilePic = hasValue(memberSelected)
-    ? memberSelected?.profilePic
-    : customerSelected?.profilePic;
-  const role = hasValue(memberSelected)
-    ? memberSelected?.role
-    : hasValue(customerSelected) && 'userType' in customerSelected
-    ? customerSelected?.userType === ''
-      ? 'NA'
-      : customerSelected?.userType
-    : channelRole;
-  const inviteId = hasValue(memberSelected)
-    ? memberSelected?.inviteId
-    : customerSelected?.inviteId;
-  const phone = hasValue(memberSelected)
-    ? memberSelected?.phone
-    : customerSelected?.phone;
+  const channelName =
+    memberSelected?.employeeName ??
+    customerSelected?.name ??
+    customerSelected?.employeeName ??
+    'NA';
+  const profilePic = memberSelected?.profilePic ?? customerSelected?.profilePic;
+  const role =
+    memberSelected?.role ?? (customerSelected?.userType || channelRole);
+  const inviteId = memberSelected?.inviteId ?? customerSelected?.inviteId;
+  const phone = memberSelected?.phone ?? customerSelected?.phone;
 
   const myComonThreads = commonThreads?.map((channel) => ({
     leftIcon: (
@@ -119,16 +110,6 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
       }
     );
   };
-
-  // ----- Order and invoice fucntionality -----
-  const onOrderPress = () => {};
-
-  const onInvoicePress = () => {};
-
-  const TransactionDetailsObj = generateTransactionDetails({
-    onOrderPress,
-    onInvoicePress,
-  });
 
   const MediaDetailObj = [
     {
@@ -170,6 +151,13 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     }
   }, [removeChannelMemberResponse.isSuccess]);
 
+  const shouldShowRemoveButton =
+    !hasValue(customerSelected) &&
+    (!hasValue(memberSelected) ||
+      (hasValue(memberSelected) &&
+        'role' in memberSelected &&
+        ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
+
   return (
     <View
       style={[
@@ -178,12 +166,16 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText={Strings.MEMBER_INFO} onGoBack={onGoBack} />
+      <TopHeader
+        headerText={Strings.MEMBER_INFO}
+        onGoBack={onGoBack}
+        headerTextStyle={[globalStyles.centerHeaderText]}
+      />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channelName}
           profilePic={profilePic}
           teamMember={!!role}
@@ -247,60 +239,65 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           </TouchableOpacity>
         </View>
 
-        {/* <ThreadDetailSection items={TransactionDetailsObj} /> */}
         <ThreadDetailSection items={MediaDetailObj} />
-        {!isEmpty(myComonThreads) && (
-          <ThreadDetailSection
-            items={myComonThreads}
-            showAll={showAll}
-            onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
-          />
-        )}
-
-        {!hasValue(customerSelected) &&
-          (!hasValue(memberSelected) ||
-            (hasValue(memberSelected) &&
-              'role' in memberSelected &&
-              role !== AdminType.ADMIN &&
-              role !== AdminType.CUSTOMERADMIN)) && (
-            <TouchableOpacity
-              activeOpacity={0.7}
+        {myComonThreads?.length > 0 && (
+          <>
+            <Text
               style={[
-                globalStyles.flexRowAlCenter,
-                globalStyles.width100,
-                globalStyles.pV18,
-                globalStyles.mT14,
-                globalStyles.borderRd16,
-                globalStyles.pL12,
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.mT22,
                 {
-                  backgroundColor: colors['lightTheme'].white,
+                  color: colors['lightTheme'].secondaryBlack,
                 },
               ]}
-              onPress={onRemoveFromThread}
-            >
-              {removeChannelMemberResponse.isLoading ? (
-                <ActivityIndicator
-                  size={'small'}
-                  color={colors['lightTheme'].red70Opacity}
-                />
-              ) : (
-                <>
-                  <SVGS.RemoveThread />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      globalStyles.mL8,
-                      {
-                        color: colors['lightTheme'].red70Opacity,
-                      },
-                    ]}
-                  >
-                    {Strings.REMOVE_THREAD}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
+            >{`${myComonThreads?.length} ${Strings.COMMON_THREAD}`}</Text>
+            <ThreadDetailSection
+              items={myComonThreads}
+              showAll={showAll}
+              onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+            />
+          </>
+        )}
+
+        {shouldShowRemoveButton && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.width100,
+              globalStyles.pV18,
+              globalStyles.mT14,
+              globalStyles.borderRd16,
+              globalStyles.pL12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+            onPress={onRemoveFromThread}
+          >
+            {removeChannelMemberResponse.isLoading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].red70Opacity}
+              />
+            ) : (
+              <>
+                <SVGS.RemoveThread />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mL8,
+                    {
+                      color: colors['lightTheme'].red70Opacity,
+                    },
+                  ]}
+                >
+                  {Strings.LEAVE_THREAD}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );
