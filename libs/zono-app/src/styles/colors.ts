@@ -198,6 +198,7 @@ const common = {
   dandelion: '#FFD25F',
   pumpkinOrange: '#F39C26',
   raddishOrange: '#dd360c1a',
+  disabledGrey: '#555555',
   threadTags: {
     background: [
       '#fac4b7',
