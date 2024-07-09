@@ -151,11 +151,22 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         totalSkuCounts={productsCount}
         totalOrderValue={totalValue()}
         onPress={() => onReorder()}
+        screen="reorder"
         disabled={productsCount === 0}
         buttonText={Strings.ADD_TO_CART}
-        gradientColors={[
-          colors['lightTheme'].black,
-          colors['lightTheme'].black,
+        gradientColors={
+          productsCount === 0
+            ? [
+                colors['lightTheme'].disabledGrey,
+                colors['lightTheme'].disabledGrey,
+              ]
+            : [colors['lightTheme'].black, colors['lightTheme'].black]
+        }
+        gradientStyles={[
+          {
+            bottom: 2,
+          },
+          globalStyles.pV18,
         ]}
       />
     </>
