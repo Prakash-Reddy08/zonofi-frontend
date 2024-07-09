@@ -119,37 +119,7 @@ export const InvoiceDetailsScreen: React.FC<
             ]}
           >
             <InvoiceInfoCard item={invoiceDetailsRes.data} />
-            {isAccordionOpen && (
-              <>
-                <Divider style={[globalStyles.divider]} />
-                <LRDetailsCard item={invoiceDetailsRes.data} />
-              </>
-            )}
             <Divider style={[globalStyles.divider]} />
-            <TouchableOpacity
-              style={[
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.gap8,
-                globalStyles.pH16,
-                globalStyles.pV16,
-              ]}
-              onPress={toggleAccordion}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {isAccordionOpen ? Strings.VIEW_LESS : Strings.VIEW_MORE}
-              </Text>
-              <Icon
-                name={isAccordionOpen ? 'up' : 'down'}
-                type="antdesign"
-                color={colors['lightTheme'].brandiesBlue}
-                size={16}
-              />
-            </TouchableOpacity>
           </View>
         )}
         {Boolean(getUploadedMediaResponse?.data?.length) && (
