@@ -182,7 +182,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
         variant="po"
         summaryFileName={selectedOrder?.id}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </React.Fragment>
   );
 };

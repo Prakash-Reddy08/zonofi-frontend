@@ -319,7 +319,7 @@ export const OrderDetailsScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-       <Toast onCrossPress={() => dispatch(hideToast())} />
+       <Toast />
     </React.Fragment>
   );
 };

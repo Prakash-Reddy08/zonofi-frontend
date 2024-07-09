@@ -211,7 +211,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             : latestInvoice?.id
         }
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </React.Fragment>
   );
 };

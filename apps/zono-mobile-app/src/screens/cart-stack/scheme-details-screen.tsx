@@ -443,7 +443,7 @@ export const SchemeDetailsScreen: React.FC<
           variant={AddToCartVariant.DETAILS}
         />
       </View>
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

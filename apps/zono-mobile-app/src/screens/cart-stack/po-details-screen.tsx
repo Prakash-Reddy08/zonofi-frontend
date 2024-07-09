@@ -133,7 +133,7 @@ export const PoDetailsScreen: React.FC<
         enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

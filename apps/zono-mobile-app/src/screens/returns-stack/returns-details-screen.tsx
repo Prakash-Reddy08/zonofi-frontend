@@ -294,7 +294,7 @@ export const ReturnDetailsScreen: React.FC<
           ]}
           initialSortField={InitialSortValues.initialReturnDetailsSort}
         />
-        <Toast onCrossPress={() => dispatch(hideToast())} />
+        <Toast />
       </ScrollView>
     </View>
   );

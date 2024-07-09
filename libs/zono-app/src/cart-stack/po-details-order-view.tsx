@@ -133,7 +133,7 @@ export const PoDetails: React.FC<{
           enableOrderDetailsCheckOutModal={false}
           ref={cartScreenModalGroupRef}
         />
-        <Toast onCrossPress={() => dispatch(hideToast())} />
+        <Toast />
       </ScrollView>
       <CartPoDetailsCheckoutButton
         onPress={onCheckoutPress}

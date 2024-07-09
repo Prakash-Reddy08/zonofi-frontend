@@ -173,7 +173,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         navigation={navigation}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </React.Fragment>
   );
 };

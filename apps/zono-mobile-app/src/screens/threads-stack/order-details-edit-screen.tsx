@@ -699,10 +699,7 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast
-        position={{ top: 30 }}
-        onCrossPress={() => dispatch(hideToast())}
-      />
+      <Toast position={{ top: 30 }} />
     </View>
   );
 };

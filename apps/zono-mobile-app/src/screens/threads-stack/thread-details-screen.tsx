@@ -586,7 +586,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
 
       <ScrollView
         style={[globalStyles.mH12]}

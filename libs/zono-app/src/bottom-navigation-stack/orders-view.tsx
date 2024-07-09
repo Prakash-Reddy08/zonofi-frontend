@@ -308,7 +308,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </React.Fragment>
   );
 };

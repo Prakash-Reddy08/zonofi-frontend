@@ -182,7 +182,7 @@ export const PersonalDetailsScreen: React.FC<
           </>
         ))}
       </View>
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

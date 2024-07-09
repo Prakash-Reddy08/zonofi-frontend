@@ -311,7 +311,7 @@ export const TrackPODetailsScreen: React.FC<
           />
         )}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </View>
   );
 };

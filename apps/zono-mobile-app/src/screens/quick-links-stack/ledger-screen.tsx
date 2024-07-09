@@ -162,7 +162,7 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

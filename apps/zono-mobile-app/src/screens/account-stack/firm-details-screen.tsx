@@ -387,7 +387,7 @@ export const FirmDetailsScreen: React.FC<
           />
         ))}
       </ScrollView>
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

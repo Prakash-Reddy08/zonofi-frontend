@@ -129,7 +129,7 @@ export const ProductDetailsScreen: React.FC<
           />
         )}
       </View>
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </React.Fragment>
   );
 };

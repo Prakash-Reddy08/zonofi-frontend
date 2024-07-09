@@ -90,7 +90,7 @@ export const AddProductToOrderModal = forwardRef(
           searchType={type}
           customerId={customerId}
         />
-        <Toast onCrossPress={() => dispatch(hideToast())} />
+        <Toast />
       </BottomSheetModalWrapper>
     );
   }

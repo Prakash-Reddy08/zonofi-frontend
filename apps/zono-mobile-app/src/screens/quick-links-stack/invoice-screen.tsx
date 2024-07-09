@@ -179,7 +179,7 @@ export const InvoiceScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

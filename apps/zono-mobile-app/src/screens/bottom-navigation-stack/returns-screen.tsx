@@ -409,7 +409,7 @@ export const ReturnsScreen: React.FC<
         summaryFileName={selectedReturn?.refNumber}
         variant="return"
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </SafeAreaView>
   );
 };

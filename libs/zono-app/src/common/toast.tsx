@@ -30,7 +30,6 @@ const ToastVariantConfig = {
 };
 
 interface ToastProps {
-  onCrossPress?: () => void;
   position?: {
     top?: number;
     zIndex?: number;
@@ -38,7 +37,6 @@ interface ToastProps {
 }
 
 export const Toast: React.FC<ToastProps> = ({
-  onCrossPress,
   position = {
     top: 90,
     zIndex: 1000,
@@ -65,6 +63,9 @@ export const Toast: React.FC<ToastProps> = ({
     };
   }, []);
 
+  const onCrossPress = () => {
+    dispatch(hideToast());
+  };
   return (
     <View
       style={[

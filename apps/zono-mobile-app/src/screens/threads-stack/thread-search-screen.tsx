@@ -68,7 +68,7 @@ export const ThreadSearchScreen: React.FC<
         ref={addCustomerModalRef}
         navigation={navigation}
       />
-      <Toast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
     </>
   );
 };
