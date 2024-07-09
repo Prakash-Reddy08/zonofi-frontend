@@ -144,6 +144,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
       setDetails({
         code: priceList[0]?.code,
         name: priceList[0]?.name,
+        startDate: priceList[0]?.startDate ?? '',
+        endDate: priceList[0]?.endDate ?? '',
       });
       const getCfaArr = Array.isArray(priceList[0]?.cfas)
         ? priceList[0]?.cfas.map((item) => ({
@@ -207,7 +209,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
       setCustomerOption(
         customerRes?.data?.customers?.map((customer) => {
           return {
-            name: customer?.name,
+            name: customer?.spaceName || customer?.name,
             id: customer?.id,
           };
         })
@@ -438,7 +440,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
             label={'End Date'}
             disablePast={true}
             placeholder="Select date"
-            value={formDetails.endDate}
+            value={dateSelcted !== 'activateToday'? '' : formDetails.endDate}
             disabled={dateSelcted !== 'activateToday'}
             onChange={(val) => {
               onDateChange('endDate', val);
@@ -473,7 +475,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
           <div style={{ display: 'flex', gap: '16px' }}>
             <DatePickers
               label={'Start Date'}
-              value={formDetails.startDate}
+              value={dateSelcted !== 'activateEndStart' ? '' :formDetails.startDate}
               disablePast={true}
               placeholder="Select date"
               disabled={dateSelcted !== 'activateEndStart'}
@@ -481,7 +483,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
             />
             <DatePickers
               label={'End Date'}
-              value={formDetails.endDate}
+              value={dateSelcted !== 'activateEndStart' ? '' : formDetails.endDate}
               disablePast={true}
               minDate={details.startDate ? dayjs(details.startDate) : null}
               disabled={dateSelcted !== 'activateEndStart'}

@@ -24,7 +24,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
-}
+  }
 
   const updateOnBack = () => {
     dispatch(
@@ -73,7 +73,9 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          { getUpdatePriceListValue() ? 'Update Price List' : 'Create Price List'}
+          {getUpdatePriceListValue()
+            ? 'Update Price List'
+            : 'Create Price List'}
         </span>
       </div>
       <div className="center">
