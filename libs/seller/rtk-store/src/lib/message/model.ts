@@ -372,11 +372,13 @@ export interface SchemeListMessageItem {
 export interface ActionDrawer {
   open: boolean;
   type: ChatActionType | null;
+  subType?: string;
   suggestions?: string[];
   timetoken?: string;
   entityId?: string;
   customerId?: string;
   isRedirectFromZoAI?: boolean;
+  onClicNavigation?: () => void;
 }
 
 export interface BotMessage {

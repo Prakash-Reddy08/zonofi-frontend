@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
+  getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
@@ -12,6 +13,7 @@ import {
   ThreadHeader,
   TostMsg,
   ThreadOrders,
+  ThreadInvoices,
   ThreadMediaLinkDoc,
 } from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
@@ -42,6 +44,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     useLazyGetCustomerListSearchQuery();
 
   const channel = useAppSelector(getCurrentChannel);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
@@ -67,6 +70,11 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       }, 5000);
     }
   }, [channel]);
+
+  useEffect(() => {
+    actionDrawer.subType &&
+      setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+  }, [actionDrawer]);
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
@@ -116,7 +124,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       case SelectedTabEnum.ORDERS:
         return (
           <ThreadOrders
-            customerData={customerSearchListRes?.data?.customers?.[0]}
+            channel={channel}
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.INVOICES:
+        return (
+          <ThreadInvoices
             channel={channel}
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
@@ -126,6 +140,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           <>
             <ThreadHeader
               onClose={onClose}
+              headerText={'Thread Details'}
               goBack={() => {
                 if (
                   _.isEmpty(channel?.customers) ||

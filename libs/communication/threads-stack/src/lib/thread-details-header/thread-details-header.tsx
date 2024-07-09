@@ -4,14 +4,18 @@ import Icon from 'react-native-easy-icon';
 import './styles.scss';
 
 interface ThreadHeaderProps {
-  onClose: (value: React.SetStateAction<boolean>) => void;
+  onClose?: (value: React.SetStateAction<boolean>) => void;
   goBack: () => void;
   isBackShow: boolean;
+  headerText: string;
+  showClose?: boolean;
 }
 export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
   onClose,
   goBack,
   isBackShow,
+  headerText,
+  showClose = true,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
@@ -36,24 +40,26 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
           style={{ marginLeft: isBackShow ? 0 : 16 }}
           className="pn-header__left__text comms-font-size-regular"
         >
-          Thread Details
+          {headerText}
         </div>
       </div>
-      <div className="pn-header__right">
-        <div
-          onClick={() => {
-            onClose(false);
-          }}
-          style={{ cursor: 'pointer' }}
-        >
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            size={24}
-            style={{ marginHorizontal: 16 }}
-          />
+      {showClose && (
+        <div className="pn-header__right">
+          <div
+            onClick={() => {
+              onClose && onClose(false);
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              size={24}
+              style={{ marginHorizontal: 16 }}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
