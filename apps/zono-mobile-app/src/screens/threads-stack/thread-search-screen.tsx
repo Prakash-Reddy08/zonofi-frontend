@@ -16,7 +16,6 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ImageBackground, StatusBar } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '../../navigation';

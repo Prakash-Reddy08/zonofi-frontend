@@ -17,7 +17,7 @@ export const useChannelDetails = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
-  
+  const isSales = loggedInUserType === InviteUserType.SALES.toLowerCase();
   return {
     channel,
     workSpaceId,
@@ -25,5 +25,6 @@ export const useChannelDetails = () => {
     userData,
     isSalesOrPricipal,
     isPrincipal,
+    isSales
   };
 };

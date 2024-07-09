@@ -7,6 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCreateThreadMutation,
+  useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -35,6 +36,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const [createThread, threadResponse] = useCreateThreadMutation();
   const { fetchChannelDetails } = useFetchChannelDetails();
+  const userType = useGetLoggedInUserType();
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
     setLoadingUserId(inviteId);
@@ -99,8 +101,8 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   };
 
   const customerSearch: ThreadDetailItemProps[] = React.useMemo(
-    () =>
-      searchThreadsRes.data?.customerThread?.map((thread) => ({
+    () => [
+      ...(searchThreadsRes.data?.customerThread?.map((thread) => ({
         leftIcon: (
           <Avatar
             size={42}
@@ -122,7 +124,9 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           loader &&
           loadingUserId ===
             (thread?.channelId ? thread.channelId : thread.inviteId),
-      })) || [],
+      })) || []),
+      ...(userType === 'principal' ? [addCustomer] : []),
+    ],
     [searchThreadsRes.data, loader]
   );
 
