@@ -11,15 +11,25 @@ import {
   ListInputItemOptions,
   getSelectedFilterIds,
   useLazyGetInvoiceListQuery,
+  updateSelectedInvoiceStatus,
+  dispatch,
+  getSelectedInvoiceStatus,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import { globalStyles } from '../styles';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  TouchableOpacity,
+  View,
+  Text,
+} from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
+import { ScrollView } from 'react-native';
 
 interface InvoiceViewProps {
   dateRange: DateRange;
@@ -46,8 +56,36 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [lastPageNo, setLastPageNo] = useState(null);
+  const sortField = appliedFilters?.sortField;
+
+  const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>();
+
+  const invoiceStatusTypes = [
+    { id: '', value: 'All' },
+    { id: 'PD', value: 'Paid' },
+    {
+      id: 'P',
+      value: 'Pending',
+    },
+    {
+      id: 'PP',
+      value: 'Partially paid',
+    },
+    {
+      id: 'C',
+      value: 'Cancelled',
+    },
+    {
+      id: 'OD',
+      value: 'Over Due',
+    },
+    {
+      id: 'UD',
+      value: 'Un Paid',
+    },
+  ];
 
   useEffect(() => {
     setLoading(true);
@@ -61,23 +99,23 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       ListInputItemOptions.cfaPrincipalCustomers
     );
 
-    fetchInvoiceList(invoiceStatusFilter, inviteIdFilter);
-  }, [dateRange, appliedFilters, pageNo]);
+    fetchInvoiceList(selectedInvoiceStatus.id, inviteIdFilter);
+  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
   const fetchInvoiceList = (
-    invoiceStatusFilter: string | any[],
+    invoiceStatusFilter: string,
     inviteIdFilter: string | any[]
   ) => {
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      invoiceStatus: invoiceStatusFilter?.length ? invoiceStatusFilter[0] : '',
-      inviteId: inviteIdFilter?.length ? inviteIdFilter[0] : '',
+      invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
+      inviteId: inviteIdFilter?.[0] || selectedPrincipal?.inviteId || '',
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: 'invoiceDate',
-      sortDirection: 'DESC',
+      sortBy: sortField.field,
+      sortDirection: sortField.direction,
     }).then(() => {
       setLoading(false);
     });
@@ -129,33 +167,92 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     return <InvoiceInfoCard key={index} item={item} />;
   }, []);
 
-  return pageNo === 1 && loading ? (
-    <ListShimmerLoader paddingTop={paddingTop} />
-  ) : (
-    <FlashList
-      data={invoiceList}
-      estimatedItemSize={90}
-      renderItem={renderItem}
-      onEndReached={handleEndReached}
-      onEndReachedThreshold={0.2}
-      ListFooterComponent={
-        config.paginatedLoading && <ActivityIndicator size={'small'} />
-      }
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingTop: paddingTop,
-        ...globalStyles.pH12,
-        ...globalStyles.pB20,
-      }}
-      ListEmptyComponent={() => (
-        <EmptyStateView
-          icon={<SVGS.NoProduct />}
-          headerText="No Invoices Found"
+  return (
+    <>
+      <View style={[{ height: 'auto' }]}>
+        <ScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[
+            globalStyles.flexRow,
+            globalStyles.pH10,
+            globalStyles.mV10,
+          ]}
+        >
+          {invoiceStatusTypes?.map((i) => (
+            <View>
+              <TouchableOpacity
+                onPress={() => {
+                  resetPageNo();
+                  dispatch(updateSelectedInvoiceStatus(i));
+                }}
+                style={[
+                  globalStyles.borderRd20,
+                  globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.p6,
+                  globalStyles.pH14,
+                  globalStyles.mH2,
+                  {
+                    borderWidth: 1,
+                    borderColor:
+                      selectedInvoiceStatus?.value === i?.value
+                        ? colors['lightTheme'].black
+                        : colors['lightTheme'].darkGrey,
+                    backgroundColor:
+                      selectedInvoiceStatus?.value === i?.value
+                        ? colors['lightTheme'].black
+                        : colors['lightTheme'].transparent,
+                    opacity: 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    {
+                      color:
+                        selectedInvoiceStatus?.value === i?.value
+                          ? colors['lightTheme'].white
+                          : colors['lightTheme'].darkGrey,
+                    },
+                  ]}
+                >
+                  {i?.value}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+      {pageNo === 1 && loading ? (
+        <ListShimmerLoader paddingTop={paddingTop} />
+      ) : (
+        <FlashList
+          data={invoiceList}
+          estimatedItemSize={90}
+          renderItem={renderItem}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.2}
+          ListFooterComponent={
+            config.paginatedLoading && <ActivityIndicator size={'small'} />
+          }
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingTop: paddingTop,
+            ...globalStyles.pH12,
+            ...globalStyles.pB20,
+          }}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText="No Invoices Found"
+            />
+          )}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
         />
       )}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    />
+    </>
   );
 };

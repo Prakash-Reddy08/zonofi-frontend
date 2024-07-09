@@ -442,37 +442,6 @@ export const HomeScreen: React.FC<
               textStyles={[fonts.ttHovesRegular]}
             />
           )}
-          {UltimateConfig.APP === AppName.PHARMCONNECT && (
-            <View
-              style={[
-                globalStyles.flexColAlFlexStartJcCenter,
-                globalStyles.mB10,
-                globalStyles.mH10,
-                globalStyles.gap12,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.calibriBoldItalic50,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.EMPOWER_DIST
-                  : Strings.DIGITIZE_DIST}
-              </Text>
-              <PoweredBy
-                textStyle={[
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? globalStyles.poppinRegular12
-                    : globalStyles.poppinRegular10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              />
-            </View>
-          )}
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}

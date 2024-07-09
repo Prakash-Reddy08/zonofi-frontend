@@ -65,7 +65,7 @@ export interface CfaRequest {
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
-  pincode?: string[];
+  pinCodes?: string[];
 }
 
 export interface CfaResponse {

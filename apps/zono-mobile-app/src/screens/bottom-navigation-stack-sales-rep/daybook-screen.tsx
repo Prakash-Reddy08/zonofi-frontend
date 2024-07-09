@@ -119,7 +119,8 @@ export const DayBookScreen: React.FC<
     orderId: number,
     poFileId?: string,
     importSource?: string,
-    customerId?: string
+    customerId?: string,
+    fromDaybook?: boolean
   ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -129,6 +130,7 @@ export const DayBookScreen: React.FC<
         poFileId,
         importSource,
         customerId,
+        fromDaybook: true,
       },
     });
   };
