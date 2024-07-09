@@ -63,3 +63,12 @@
   display: flex;
   justify-content: space-between;
 }
+
+.create-price-list {
+  position: relative;
+  &:hover {
+    border-radius: 4px;
+    background-color: #e8f4fb;
+    border: 1px solid #2C9AD9;
+  }
+}
