@@ -4,6 +4,11 @@ import { RootState } from '../root';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 
+export interface keyValue {
+  key: string;
+  value: string;
+}
+
 export interface LedgerState {
   searchView: boolean;
   searchKey: string;
@@ -14,6 +19,7 @@ export interface LedgerState {
     endDate: Date;
   };
   listLength: number;
+  selectedTransactionType: keyValue;
 }
 
 export const initialLedgerState: LedgerState = {
@@ -26,6 +32,7 @@ export const initialLedgerState: LedgerState = {
     endDate: moment().toDate(),
   },
   listLength: 0,
+  selectedTransactionType: { key: 'All', value: '' },
 };
 
 export const ledgerSlice = createSlice({
@@ -43,6 +50,9 @@ export const ledgerSlice = createSlice({
     },
     updateCustomerLedgerSearchKey(state, action: PayloadAction<string>) {
       state.customerLedgerSearchKey = action.payload;
+    },
+    updateSelectedTransactionType(state, action: PayloadAction<keyValue>) {
+      state.selectedTransactionType = action.payload;
     },
     updateLedgerDateRange(
       state,
@@ -66,6 +76,7 @@ export const {
   updateLedgerSearchKey,
   updateLedgerFilter,
   updateCustomerLedgerSearchKey,
+  updateSelectedTransactionType,
   updateLedgerDateRange,
   updateListLength,
 } = ledgerSlice.actions;
@@ -101,4 +112,9 @@ export const getLedgerDateRange = createSelector(
 export const getListLength = createSelector(
   getLedgerSliceState,
   (state) => state.listLength
+);
+
+export const getSelectedTransactionType = createSelector(
+  getLedgerSliceState,
+  (state) => state.selectedTransactionType
 );

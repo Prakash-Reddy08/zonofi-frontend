@@ -101,14 +101,14 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
           />
         )}
       </View>
-      <View style={[globalStyles.flex1]}>
+      <View style={[globalStyles.flex1, globalStyles.gap4]}>
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold16,
             globalStyles.flexWrap,
             globalStyles.flexShrink1,
             {
-              color: colors['lightTheme'].textPrimary,
+              color: colors['lightTheme'].primaryTextBlack,
             },
           ]}
         >
@@ -116,8 +116,8 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular14,
-            { color: colors['lightTheme'].grey },
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].textPrimaryGrey },
           ]}
         >
           {`${_.startCase(_.camelCase(item.userName))} ${
@@ -126,8 +126,8 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].grey },
+            globalStyles.ttHovesRegular10,
+            { color: colors['lightTheme'].textPrimaryGrey },
           ]}
         >
           {moment(item.date).format(Strings.TIME_FORMAT)}

@@ -46,7 +46,7 @@ export const LedgerScreenModalGroup = forwardRef(
         <RNSmartFilter
           ref={filterRef}
           sortFilters={[SortFilters.byTransactionDate, SortFilters.byAmount]}
-          listInputItemOptions={[ListInputItemOptions.ledgerTransactionType]}
+          listInputItemOptions={[ListInputItemOptions.ledgerAmount]}
         />
         <DownloadLedgerModal ref={downloadRef} dateRange={dateRange} />
       </React.Fragment>

@@ -45,14 +45,17 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
   return (
     <View>
       {sortFilters?.map((filter, index) => (
-        <View key={index}>
+        <View
+          key={index}
+          style={[globalStyles.mL4, index !== 0 && globalStyles.mT8]}
+        >
           <Text
             style={[
               globalStyles.ttHovesDemiBold10,
               globalStyles.mV16,
               index !== 0 && globalStyles.mT24,
               globalStyles.letterSpaceOneAndtwoTenth,
-              { color: colors['lightTheme'].textPrimary },
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {filter?.name}

@@ -195,12 +195,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const generateSettings = (obj: ConfigSetting, name: string) => {
     const nameOfSetting = convertCamelCaseToRegularCase(getNames(name));
 
-    const settingName = { id: '1', mainText: nameOfSetting };
+    const settingName = { id: '1', mainText: nameOfSetting, };
     let key = 0;
     const settingsValues = obj?.options?.map((x: any) => {
       key += 1;
       const val = convertCamelCaseToRegularCase(x.toString());
-      const obj = { id: `${key}`, mainText: val };
+      const obj = { id: x.toString(), mainText: val };
       return obj;
     });
     const settingsObj: configSettings = {
@@ -354,25 +354,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     let value: any;
     let hierarchy: any;
     updateSettings?.map((x) => {
-      value = x.settingValue.mainText;
+      value = x.settingValue.id;
       if (Number(value)) {
         value = Number(value);
       } else if (['True', 'False'].includes(value)) {
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
-      } else {
-        if (module === ConfigModule.CATALOGUE) {
-          value = toCamelCase(value)?.replace(' ', '');
-        } else if (
-          module === ConfigModule.ORDER ||
-          module === ConfigModule.PRICING
-        ) {
-          value = camelToKebab(value);
-        } else if (module === ConfigModule.CREDIT_LIMIT) {
-          value = convertCamelCaseToRegularCase(value).slice(2);
-        } else if (module === ConfigModule.WBA) {
-          value = convertToCamelCase(value);
-        }
       }
       hierarchy = x.hierarchy;
       updatedSettings = { ...updatedSettings, [x.setting]: value };
