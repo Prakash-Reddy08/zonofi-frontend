@@ -275,6 +275,15 @@ export const PriceList: React.FC = () => {
     }
   };
 
+  const priceListApiCall = () =>{
+    priceListReq({
+      priceListRequest: {
+        sellerWorkspaceId: selectedPrincipal,
+        workspaceId: selectedPrincipal,
+      }
+    })
+  }
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -374,6 +383,7 @@ export const PriceList: React.FC = () => {
           </div>
         ) : (
           <PriceListTable
+            priceListApiCall = {priceListApiCall}
             configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}

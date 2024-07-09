@@ -65,7 +65,7 @@ export interface CfaRequest {
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
-  pincode?: string[];
+  pinCodes?: string[];
 }
 
 export interface CfaResponse {
@@ -95,6 +95,7 @@ export interface Location {
   divisionData: DivisionDaum[];
   city?: string;
   cityName?: string;
+  minOrderQty?: number;
 }
 export interface DivisionDaum {
   id: string;

@@ -465,7 +465,7 @@ export interface CustomerSearchListRequest {
   customerGroupIds?: string[];
   customerCode?: string;
   inviteIds?: any[];
-  pincode?: string[];
+  pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
   divisionIds?: string[];

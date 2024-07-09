@@ -59,6 +59,11 @@ export const PriceListUpload = () => {
       cfaAndCustomerIds.customerIds.length !== 0
     ) {
       return CriteriaEnum.CFA_CUSTOMER;
+    } else if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.customerName.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CUSTOMER;
     } else if (cfaAndCustomerIds.customerIds.length !== 0) {
       return CriteriaEnum.CUSTOMER;
     } else if (cfaAndCustomerIds.pincode.length !== 0) {
@@ -154,6 +159,13 @@ export const PriceListUpload = () => {
     );
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+}
+
+  const isUpdated = getUpdatePriceListValue() ? 'Updated' : 'Created';
+
   const successModal = () => {
     return (
       <SuccessModal
@@ -172,7 +184,7 @@ export const PriceListUpload = () => {
                 marginBottom: '18px',
               }}
             >
-              Price List Created
+              Price List {isUpdated}
             </span>
             <span
               style={{
@@ -182,7 +194,7 @@ export const PriceListUpload = () => {
               }}
             >
               {`Price list with name “${formDetails.name}” and code
-              “${formDetails.code}” has been created successfully.`}
+              “${formDetails.code}” has been ${isUpdated} successfully.`}
             </span>
           </>
         }

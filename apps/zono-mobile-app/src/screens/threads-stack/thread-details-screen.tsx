@@ -35,6 +35,7 @@ import {
   hideToast,
   showToast,
   allCommonTheads,
+  useLazyTeamsSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -94,9 +95,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [modalNum, setModalNum] = useState<number>(0);
   const [leaveType, setleaveType] = useState<string>('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [initialSelectedIds, setInitialSelectedIds] = useState<string[]>([]);
   const [memberList, setMemberList] = useState([]);
   const [loading, setloading] = useState(false);
+
+  const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
 
   const {
     getChannelDetails,
@@ -109,7 +111,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     changeMemberCustomerRoleResponse,
     archiveChannelThread,
     archiveChannelThreadResponse,
-    fetchChannelMembers,
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,
@@ -237,7 +238,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           'employeeName',
           'companyName',
           handlePress,
-          'customer'
+          'customer',
+          'role'
         );
       })
     : [];
@@ -267,23 +269,16 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   // ----- Add members listing/functionality and Invite Members functionality -----
   const addMembersApiCall = () => {
     setloading(true);
-    fetchChannelMembers({
-      workspaceId: workSpaceId,
-      includePendingInvites: false,
+    fetchAddTeamMember({
+      key: '',
+      channel: channelId,
+      invite: inviteId ?? '',
     })
       .unwrap()
       .then((data) => {
         setloading(false);
         if (!isEmpty(data)) {
-          const dataIds = new Set(data.map(({ id }) => id));
-          const matchingInviteIds = [];
-          teamMembers.forEach(({ inviteId }) => {
-            if (dataIds.has(inviteId)) {
-              matchingInviteIds.push(inviteId);
-            }
-          });
           setMemberList(data);
-          setInitialSelectedIds(matchingInviteIds);
         }
       });
   };
@@ -414,6 +409,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       customerIds: [],
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       employeeName: memberSelected?.employeeName,
+      showToast: true,
     };
     let updatedPayload: AddChannelMemberRequest;
     let role = isSalesOrPricipal
@@ -505,6 +501,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           ? customerSelected?.companyName
           : memberSelected?.employeeName,
         sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+        showToast: true,
       };
       removeChannelMember(payload);
     }
@@ -560,8 +557,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       inviteId,
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       numOfMember: selectedIds.length,
+      showToast: true,
     };
     addChannelMembers(payload);
+    setSelectedIds([]);
   };
 
   const ref = React.useRef<ThreadDetailsModalRef>(null);
@@ -569,10 +568,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const allTeamMembers = customers?.flatMap((customer) => customer?.team);
 
   const subHeaderText =
-    customers.length +
-    allTeamMembers.length +
-    teamMembers.length +
-    companyTeamMembers.length;
+    customers?.length +
+    allTeamMembers?.length +
+    teamMembers?.length +
+    companyTeamMembers?.length;
 
   return (
     <View
@@ -625,7 +624,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           customerSelected={customerSelected}
           resetSelectedData={resetSelectedData}
           onRightPress={onRightPress}
-          initialSelectedIds={initialSelectedIds}
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
           dataloading={loading}

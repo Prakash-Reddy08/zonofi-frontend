@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { Avatar, SectionList } from '../../common';
+import { colors, globalStyles } from '../styles';
+import { Avatar, SectionList } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { ACTUAL_WIDTH } from '../../constants';
+import { ACTUAL_WIDTH } from '../constants';
 
-export interface ForwardItem {
+export interface ThreadMemberItem {
   id: string;
   name: string;
   isFirst: boolean;
@@ -14,20 +14,20 @@ export interface ForwardItem {
   disabled?: boolean;
 }
 
-interface ForwardProps {
+interface ThreadMemberProps {
   selectedIds: string[];
   onItemPress: (val: string, name: string) => void;
   showSpace?: number;
-  list: { title: string; data: ForwardItem[] }[];
+  list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
 }
 
 interface RenderItemProps {
-  item: ForwardItem;
+  item: ThreadMemberItem;
 }
 
-export const ForwardThreadList: React.FC<ForwardProps> = React.memo(
+export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
   ({ showSpace, selectedIds, onItemPress, list, onListEnd, searchLoader }) => {
     const [loading, setLoading] = React.useState(true);
 

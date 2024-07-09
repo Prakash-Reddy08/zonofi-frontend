@@ -21,6 +21,11 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   const updateOnBack = () => {
     dispatch(
       updatePriceListFormData({
@@ -68,7 +73,9 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          Create Price List
+          {getUpdatePriceListValue()
+            ? 'Update Price List'
+            : 'Create Price List'}
         </span>
       </div>
       <div className="center">

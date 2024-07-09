@@ -242,8 +242,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: (pvItems.price / 100).toString() || '',
-            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+            sellingPrice: ((pvItems.PTR || 0 )/ 100).toString() || '',
+            marginPrice: ((pvItems.price || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -389,8 +389,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.pts)),
-        newSellingPrice: getFormattedAmount(Number(item.ptr)),
+        newBuyingPrice: getFormattedAmount(Number(item.ptr)),
+        newSellingPrice: getFormattedAmount(Number(item.pts)),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -522,13 +522,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
           <AppliedSmartFilterView />
         </div>
       )}
-      <div style={{ zIndex: -1 }}>
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
           wrapperClassName={'fixActionColumn'}
         />
-      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

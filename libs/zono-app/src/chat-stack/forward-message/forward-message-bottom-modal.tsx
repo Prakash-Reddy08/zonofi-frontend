@@ -26,7 +26,10 @@ import {
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { ForwardItem, ForwardThreadList } from './forward-thread-list';
+import {
+  ThreadMemberItem,
+  ThreadMemberList,
+} from '../../common/thread-member-list';
 import { ModalWrapper, SearchEmptyView } from '../../common';
 import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
@@ -109,7 +112,7 @@ export const ForwardMessageBottomModal = forwardRef(
       }
     }, [customersResponse]);
 
-    const list: { title: string; data: ForwardItem[] }[] = useMemo(() => {
+    const list: { title: string; data: ThreadMemberItem[] }[] = useMemo(() => {
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
         const customerData = searchTerm ? searchCustomerList : fullCustomerList;
         return [
@@ -242,7 +245,7 @@ export const ForwardMessageBottomModal = forwardRef(
       }
 
       return (
-        <ForwardThreadList
+        <ThreadMemberList
           selectedIds={selectedIds}
           onItemPress={onItemPress}
           showSpace={list.length - 1}

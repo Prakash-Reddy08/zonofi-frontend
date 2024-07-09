@@ -127,17 +127,29 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
               {Strings.MARGIN}
             </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].lightPurple },
-              ]}
-            >
-              {getFormattedAmount((item?.PTR - item?.price) / 100)}
-              <Text style={styles.percentText}>
-                {item?.margin ? `(${item?.margin})` : ``}
-              </Text>
-            </Text>
+            <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+              <View>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {getFormattedAmount((item?.PTR - item?.price) / 100)}
+                </Text>
+              </View>
+              <View style={[globalStyles.mT4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    styles.percentText,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {item?.margin ? `  (${item?.margin})` : ``}
+                </Text>
+              </View>
+            </View>
           </View>
           <Icon
             name="dot-single"

@@ -655,6 +655,13 @@ export const OrderScreen: React.FC = () => {
     ListInputItemOptions.orderStatus,
   ];
 
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -719,16 +726,11 @@ export const OrderScreen: React.FC = () => {
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
-                const userTypeConfigMap: Record<string, TableKey> = {
-                  principal: 'principalOrders',
-                  distributor: 'customerOrders',
-                  cfa: 'cfaOrders',
-                };
                 dispatch(
                   updateColumnToggleState({
                     key:
                       selectedTab === 0
-                        ? userTypeConfigMap[loggedInUserType]
+                        ? `${loginType}Orders`
                         : 'customerTrackPO',
                     toggleColumn: val.key,
                   })
