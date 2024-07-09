@@ -5,6 +5,7 @@ import {
   updateSearchKey,
   ProductVariants,
   ComOrderDataLine,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
@@ -89,11 +90,7 @@ export const AddProductToOrderModal = forwardRef(
           searchType={type}
           customerId={customerId}
         />
-        <Toast
-          position={{
-            top: 80,
-          }}
-        />
+        <Toast onCrossPress={() => dispatch(hideToast())} />
       </BottomSheetModalWrapper>
     );
   }

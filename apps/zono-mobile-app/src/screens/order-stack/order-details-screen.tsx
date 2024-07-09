@@ -35,6 +35,7 @@ import {
   useGetOrderDetailsMutation,
   updateReOrderProductList,
   ListInputItemOptions,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
@@ -318,7 +319,7 @@ export const OrderDetailsScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
+       <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };

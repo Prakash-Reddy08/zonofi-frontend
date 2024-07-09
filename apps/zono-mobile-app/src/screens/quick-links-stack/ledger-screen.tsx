@@ -2,6 +2,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getSelectedPrincipalAccount,
+  hideToast,
   updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -161,7 +162,7 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </SafeAreaView>
   );
 };

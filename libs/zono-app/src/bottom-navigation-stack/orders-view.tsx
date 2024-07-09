@@ -10,6 +10,8 @@ import {
   useListOrdersMutation,
   useOrdersFiltersMutation,
   getSelectedFilterIds,
+  hideToast,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -306,7 +308,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };

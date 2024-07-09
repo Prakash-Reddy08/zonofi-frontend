@@ -19,8 +19,10 @@ import {
 } from '@zonofi/zono-app';
 import {
   POLineData,
+  dispatch,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  hideToast,
   store,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
@@ -171,7 +173,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         navigation={navigation}
       />
-      <Toast position={{ top: 120 }} />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };

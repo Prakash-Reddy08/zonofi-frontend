@@ -12,6 +12,8 @@ import {
   useGetReturnsMutation,
   useListOrdersMutation,
   useLazyGetInvoiceListQuery,
+  hideToast,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
@@ -209,7 +211,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             : latestInvoice?.id
         }
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };

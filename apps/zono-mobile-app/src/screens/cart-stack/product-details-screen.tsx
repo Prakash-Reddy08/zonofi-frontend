@@ -22,7 +22,9 @@ import {
   Header,
 } from '@zonofi/zono-app';
 import {
+  dispatch,
   getSelectedPrincipalAccount,
+  hideToast,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -127,7 +129,7 @@ export const ProductDetailsScreen: React.FC<
           />
         )}
       </View>
-      <Toast position={{ top: 100 }} />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };

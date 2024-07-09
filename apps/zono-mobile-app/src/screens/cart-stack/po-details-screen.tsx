@@ -6,10 +6,11 @@ import {
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
+  hideToast,
   store,
   updateSelectedPos,
   useAppSelector,
-  useGetTrackPODetailsMutation
+  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CartScreenModalGroup,
@@ -24,7 +25,7 @@ import {
   Toast,
   colors,
   formatDateTimeWithYearCheck,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
@@ -132,7 +133,7 @@ export const PoDetailsScreen: React.FC<
         enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </SafeAreaView>
   );
 };

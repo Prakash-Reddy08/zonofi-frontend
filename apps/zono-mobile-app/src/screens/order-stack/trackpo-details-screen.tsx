@@ -30,6 +30,7 @@ import {
   useAppSelector,
   useGetTrackPODetailsMutation,
   getSelectedFilterIds,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
@@ -197,7 +198,7 @@ export const TrackPODetailsScreen: React.FC<
                 Number(response?.data?.tax),
               netOrderValue: Number(response?.data?.totalWithTax),
               tax: Number(response?.data?.tax),
-              skuCount: Number(response.data?.skuCount)
+              skuCount: Number(response.data?.skuCount),
             }}
           />
           <InvoiceLedgerAccordion
@@ -310,7 +311,7 @@ export const TrackPODetailsScreen: React.FC<
           />
         )}
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </View>
   );
 };

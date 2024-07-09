@@ -24,6 +24,7 @@ import {
   ListInputItemOptions,
   updateListInputItem,
   updateSelectedInvoiceStatus,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -178,7 +179,7 @@ export const InvoiceScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </SafeAreaView>
   );
 };

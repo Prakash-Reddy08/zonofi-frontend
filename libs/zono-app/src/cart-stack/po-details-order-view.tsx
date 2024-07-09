@@ -7,6 +7,7 @@ import {
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
+  hideToast,
   store,
   updateSelectedPos,
   useAppSelector,
@@ -56,7 +57,7 @@ export const PoDetails: React.FC<{
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
-  const orderSummary  = extractDataFromPO(poFile);
+  const orderSummary = extractDataFromPO(poFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const navigation = useNavigation();
 
@@ -132,7 +133,7 @@ export const PoDetails: React.FC<{
           enableOrderDetailsCheckOutModal={false}
           ref={cartScreenModalGroupRef}
         />
-        <Toast />
+        <Toast onCrossPress={() => dispatch(hideToast())} />
       </ScrollView>
       <CartPoDetailsCheckoutButton
         onPress={onCheckoutPress}

@@ -14,6 +14,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  hideToast,
   showToast,
   store,
   updateReOrderProductList,
@@ -698,7 +699,10 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 120 }} />
+      <Toast
+        position={{ top: 30 }}
+        onCrossPress={() => dispatch(hideToast())}
+      />
     </View>
   );
 };

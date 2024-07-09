@@ -24,6 +24,7 @@ import {
   dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -183,7 +184,10 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
       />
-      <Toast position={{ top: 140 }} />
+      <Toast
+        position={{ top: 120 }}
+        onCrossPress={() => dispatch(hideToast())}
+      />
     </React.Fragment>
   );
 };

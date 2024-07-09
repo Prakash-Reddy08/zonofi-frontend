@@ -25,7 +25,9 @@ import Icon from 'react-native-easy-icon';
 import {
   ProductVariants,
   Scheme,
+  dispatch,
   getSelectedPrincipalAccount,
+  hideToast,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
@@ -441,7 +443,7 @@ export const SchemeDetailsScreen: React.FC<
           variant={AddToCartVariant.DETAILS}
         />
       </View>
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </SafeAreaView>
   );
 };

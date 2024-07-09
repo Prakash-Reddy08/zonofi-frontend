@@ -47,6 +47,7 @@ import {
   useAppSelector,
   useGetReturnsMutation,
   getSelectedFilterIds,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -408,7 +409,7 @@ export const ReturnsScreen: React.FC<
         summaryFileName={selectedReturn?.refNumber}
         variant="return"
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </SafeAreaView>
   );
 };

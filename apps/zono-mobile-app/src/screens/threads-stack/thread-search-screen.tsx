@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
+  hideToast,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -67,7 +68,7 @@ export const ThreadSearchScreen: React.FC<
         ref={addCustomerModalRef}
         navigation={navigation}
       />
-      <Toast position={{ top: 100 }} />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </>
   );
 };

@@ -8,6 +8,8 @@ import {
   useAppSelector,
   useListPoOrdersMutation,
   getSelectedFilterIds,
+  hideToast,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -180,7 +182,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
         variant="po"
         summaryFileName={selectedOrder?.id}
       />
-      <Toast />
+      <Toast onCrossPress={() => dispatch(hideToast())} />
     </React.Fragment>
   );
 };
