@@ -81,7 +81,7 @@ export const ProductEditCard: React.FC<Props> = ({
     <View
       style={[
         globalStyles.borderRd8,
-        globalStyles.mH12,
+        globalStyles.mH16,
         globalStyles.pV4,
         globalStyles.pH12,
         globalStyles.mV4,

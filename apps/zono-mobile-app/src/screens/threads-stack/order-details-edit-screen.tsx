@@ -48,11 +48,11 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { Text, View } from 'react-native';
-import { ThreadsStackNavProps } from '../../navigation';
+import { OrderStackNavProps, ThreadsStackNavProps } from '../../navigation';
 import { camelCase, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
-  ThreadsStackNavProps<'OrderDetailsEditScreen'>
+  OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ navigation, route }) => {
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
@@ -586,7 +586,7 @@ export const OrderDetailsEditScreen: React.FC<
       <OrderDetailSummaryCard data={orderDetailsSummary} />
       <Text
         style={[
-          globalStyles.pL12,
+          globalStyles.pL16,
           globalStyles.pT24,
           globalStyles.pB12,
           globalStyles.ttHovesDemiBold10,
@@ -645,6 +645,9 @@ export const OrderDetailsEditScreen: React.FC<
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
+        contentContainerStyle={{
+          paddingTop: 16,
+        }}
         renderItem={({ item }) => {
           return (
             <ProductEditCard
