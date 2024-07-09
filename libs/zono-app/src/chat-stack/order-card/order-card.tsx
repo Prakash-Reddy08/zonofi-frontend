@@ -92,8 +92,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       case 'viewOrder': {
         onUpdateSelectedPrincipal();
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.ORDER_DETAILS_EDIT_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: {
             orderId: order?.orderId,
             poFileId: order?.poFileId || order?.poNumber,
