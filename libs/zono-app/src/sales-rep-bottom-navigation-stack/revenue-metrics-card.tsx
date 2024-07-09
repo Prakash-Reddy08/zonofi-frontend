@@ -143,7 +143,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       {
         icon: <SVGS.TVOrange />,
         headerText: Strings.AOV,
-        subHeaderText: `Fy ${revenueReportResponse?.data?.financialYear}`,
+        subHeaderText: `FY ${revenueReportResponse?.data?.financialYear}`,
         subText: getCalculatedAmount(
           String(revenueReportResponse?.data?.aovFY?.avgTotalValue / 100) || '0'
         ),
