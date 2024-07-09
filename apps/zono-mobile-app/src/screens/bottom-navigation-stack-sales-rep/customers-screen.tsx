@@ -28,6 +28,7 @@ import {
 } from '@zonofi/zono-app';
 import React, { useState, useEffect } from 'react';
 import {
+  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -46,6 +47,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
@@ -163,7 +165,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         fetchAssignedCustomersResponse.isSuccess &&
         fetchAssignedCustomersResponse?.data?.data
       ) {
-        setDATA(fetchAssignedCustomersResponse.data.data);
+        setDATA(fetchAssignedCustomersResponse?.data?.data);
       }
     } else if (
       !config.loading &&
@@ -185,6 +187,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         }
       });
       setLastPageNo(currentPageNo);
+      setLoadingMore(false);
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -212,7 +215,8 @@ export const CustomersScreen = ({ navigation, route }) => {
   }, [fetchCustomersResponse]);
 
   const handleEndReached = () => {
-    if (!isEmpty(fetchCustomersResponse?.data?.customers)) {
+    if (!isEmpty(fetchCustomersResponse?.data?.customers) && !loadingMore) {
+      setLoadingMore(true);
       nextPage();
     }
   };
@@ -259,7 +263,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         onSearchClick={onSearchModalPress}
         onFilterClick={isPrincipal && showFilter}
       />
-      <View style={[globalStyles.flex1, globalStyles.m16]}>
+      <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales && (
           <Text
             style={[
@@ -337,6 +341,14 @@ export const CustomersScreen = ({ navigation, route }) => {
                 headerText={Strings.NO_CUSTOMERS_FOUND}
               />
             )}
+            ListFooterComponent={
+              loadingMore && (
+                <ActivityIndicator
+                  size="large"
+                  color={colors['lightTheme'].black}
+                />
+              )
+            }
           />
         )}
       </View>
