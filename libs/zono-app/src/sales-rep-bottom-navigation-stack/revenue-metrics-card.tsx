@@ -98,7 +98,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       {
         icon: <SVGS.RevenuePurple />,
         headerText: Strings.REVENUE,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
             revenueReportResponse?.data?.revenueCurrentMonth?.totalValue / 100
@@ -114,7 +114,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         headerText: Strings.REVENUE,
         subHeaderText: `${
           revenueReportResponse?.data?.financialYear
-            ? `Fy ${revenueReportResponse?.data?.financialYear}`
+            ? `FY ${revenueReportResponse?.data?.financialYear}`
             : ''
         } `,
         percentView: getPercentage(
@@ -129,7 +129,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       {
         icon: <SVGS.TVOrange />,
         headerText: Strings.AOV,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
             revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue / 100

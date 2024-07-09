@@ -805,6 +805,7 @@
   "AOV": "Average Order Value",
   "REVENUE": "Revenue",
   "THIS_MONTH": "This Month",
+  "CURRENT_MONTH":"Current Month",
   "CUSTOMER_DETAILS": "Customer Details",
   "INVITE_ACCEPTED": "Invite Accepted",
   "INVITE_NOT_ACCEPTED": "Invite Not Accepted",
