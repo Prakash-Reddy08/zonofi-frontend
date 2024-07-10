@@ -196,7 +196,7 @@ export interface PaymentMesssageInvoice {
   status?: string;
   isReminder?: boolean;
 }
-export interface PaymentMesssage {
+export interface PaymentMessage {
   status: string;
   type?: string;
   date?: string;
