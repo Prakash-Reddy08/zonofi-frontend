@@ -118,10 +118,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 .map((data, index) => (
                   <View
                     key={index}
-                    style={[
-                      globalStyles.gap24,
-                      globalStyles.alCentJcCenter,
-                    ]}
+                    style={[globalStyles.gap24, globalStyles.alCentJcCenter]}
                   >
                     <View>
                       <Avatar
