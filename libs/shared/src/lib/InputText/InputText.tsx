@@ -129,7 +129,7 @@ export const InputText = (props: InputTextProps) => {
     textFeildStyleProps,
     inputFieldProps,
     key,
-    ref
+    ref,
   } = props;
 
   const [val, setVal] = useState('');
@@ -156,7 +156,12 @@ export const InputText = (props: InputTextProps) => {
       onChange={(e) => setVal(e.target.value)}
       onBlur={(e) => onInputChange(e)}
       required={required}
-      style={{ width: '100%', height: '44px', ...textFeildStyleProps }}
+      style={{
+        width: '100%',
+        height: '44px',
+        backgroundColor: 'white',
+        ...textFeildStyleProps,
+      }}
       FormHelperTextProps={helperTextProps}
       InputLabelProps={{ style: { fontSize: '12px' } }}
       InputProps={{
@@ -165,7 +170,13 @@ export const InputText = (props: InputTextProps) => {
         endAdornment: endAdornment && endAdornment,
       }}
       inputProps={{
-        style: { height: '20px', padding: '12px' },
+        style: {
+          height: '20px',
+          padding: '12px',
+          fontSize: '14px',
+          fontFamily: 'Segoe-UI',
+          fontWeight: '600',
+        },
         dir: textDirection,
         ...inputFieldProps,
       }}

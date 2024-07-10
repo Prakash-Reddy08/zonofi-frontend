@@ -106,6 +106,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     () => {}
   );
   const modifiedColumns = useAppSelector(getModifiedList);
+  const [activeRow, setActiveRow] = useState<number>(0);
   const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
   const selectedFilters =
@@ -394,7 +395,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   const getRowData = useCallback(() => {
     const tableData = page === 3 ? filteredData : temp;
-    return tableData?.map((item: ColumnData) => {
+    return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
       const handleBlur = (field: 'price' | 'ptr', value: string) => {
@@ -444,6 +445,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
                 );
               }}
               inputFieldProps={{
+                onFocus:() => {setActiveRow(index)},
                 onBlur: (e) => {
                   e.preventDefault();
                   handleBlur('price', e.target.value);
@@ -469,6 +471,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
               );
             }}
             inputFieldProps={{
+              onFocus:() => setActiveRow(index),
               onBlur: (e) => {
                 e.preventDefault();
                 handleBlur('ptr', e.target.value);
@@ -545,8 +548,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={modifiedRows || []}
+          modifiedRowIndices={ modifiedData ? [] : modifiedRows || []}
           wrapperClassName={'fixActionColumn'}
+          currentActiveIndex={page === 2 ? activeRow : null}
         />
       )}
       <ProductDetailsDrawer
