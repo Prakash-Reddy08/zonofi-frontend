@@ -106,7 +106,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.7}
+              width={ACTUAL_WIDTH * 0.75}
               visible={false}
               shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
             />
