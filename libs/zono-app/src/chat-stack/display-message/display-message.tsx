@@ -36,6 +36,7 @@ import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
 import { isEmpty } from 'lodash';
+import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -214,7 +215,14 @@ export const DisplayMessage: React.FC<Props> = ({
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
-    msgTemplate: <View />,
+    msgTemplate: (
+      <MessageTemplate
+        template={msgTemplate}
+        isOwn={isOwn}
+        fname={fname}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
     [MessageType.TEXT]: (
       <TextMessage
         text={initialText}
