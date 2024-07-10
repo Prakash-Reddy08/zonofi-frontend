@@ -106,7 +106,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       };
     }
   }, [customerByOrderValueRes, sellercustomerByOrderValueRes]);
-
+  const isShowViewAllText =
+    customerData.isSuccess && customerData.data?.length > 5;
   const fetchData = () => {
     const commonPayload = {
       sellerWorkspaceId: workspaceId,
@@ -224,7 +225,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p20,
+        globalStyles.pT20,
+        globalStyles.pH20,
+        !isShowViewAllText && globalStyles.pB20,
         globalStyles.borderRd16,
         globalStyles.mH16,
         chartType === 'bottom' && globalStyles.mB30,
@@ -392,35 +395,32 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             ))
         )}
       </View>
-      {customerData.isSuccess && customerData.data.length > 5 && (
-        <View
+      {isShowViewAllText && (
+        <TouchableOpacity
           style={[
             globalStyles.pV2,
             globalStyles.bottomBorderR16,
-            globalStyles.alignItemsCenter,
+            globalStyles.flexRowAlCenterJcCenter,
             globalStyles.mT12,
+            globalStyles.pB20,
           ]}
+          onPress={handleViewAll}
         >
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter]}
-            onPress={handleViewAll}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].primary },
+            ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].primary },
-              ]}
-            >
-              {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
-            </Text>
-            <Icon
-              type="entypo"
-              name={`chevron-${isViewAll ? 'up' : 'down'}`}
-              size={18}
-              color={colors['lightTheme'].primary}
-            />
-          </TouchableOpacity>
-        </View>
+            {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+          </Text>
+          <Icon
+            type="entypo"
+            name={`chevron-${isViewAll ? 'up' : 'down'}`}
+            size={18}
+            color={colors['lightTheme'].primary}
+          />
+        </TouchableOpacity>
       )}
     </View>
   );
