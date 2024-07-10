@@ -110,7 +110,16 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
             {distributorCode}
           </Text>
           {(membersCount || address) && (
-            <Text>{` ${Strings.DOT_SEPERATOR_M} `}</Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.mT6,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].darkGrey },
+              ]}
+            >
+              {Strings.DOT_SEPERATOR_M}
+            </Text>
           )}
           {membersCount && (
             <Text
@@ -131,7 +140,7 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
                 { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
               ]}
             >
-              {`${address}`}
+              {address}
             </Text>
           )}
         </View>

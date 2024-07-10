@@ -68,7 +68,7 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        customerId: selectedPrincipal.inviteId || '',
       },
       body: {
         searchKey: searchKey,
@@ -79,7 +79,7 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        customerId: selectedPrincipal.inviteId || '',
         ...filter,
       },
       dispatchFilter:
@@ -97,9 +97,7 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSales
-          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
-          : {}),
+        customerId: selectedPrincipal.inviteId || customerId || '',
       },
       body: {
         searchKey: searchKey,
@@ -111,9 +109,7 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSales
-          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
-          : {}),
+        customerId: selectedPrincipal.inviteId || customerId || '',
       },
       dispatchFilter: false,
     });
