@@ -1,9 +1,7 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   VisitResponse,
-  getTabsCurrentIndex,
   getUserData,
-  getWorkspaceId,
   useAppSelector,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -42,7 +40,6 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   const [refreshing, setRefreshing] = React.useState(false);
   const [checkinsData, setCheckinsData] = React.useState<VisitResponse[]>([]);
   const { id, inviteId } = useAppSelector(getUserData);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -51,9 +48,6 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
   React.useEffect(() => {
     if (inviteId) {

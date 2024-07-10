@@ -698,7 +698,7 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 120 }} />
+      <Toast position={{ top: 30 }} />
     </View>
   );
 };

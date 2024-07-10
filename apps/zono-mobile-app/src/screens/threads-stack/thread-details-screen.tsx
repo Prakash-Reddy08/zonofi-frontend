@@ -15,12 +15,12 @@ import {
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
-  ThreadToast,
   ErrorVariants,
   AdminType,
   ChannelMmeberInfo,
   useChannelDetails,
   useThreadApiCalls,
+  Toast,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -32,7 +32,6 @@ import {
   RemoveThreadAction,
   dispatch,
   updateSelectedPrincipal,
-  hideToast,
   showToast,
   allCommonTheads,
   useLazyTeamsSearchQuery,
@@ -586,7 +585,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
-      <ThreadToast onCrossPress={() => dispatch(hideToast())} />
+      <Toast />
 
       <ScrollView
         style={[globalStyles.mH12]}
