@@ -8,7 +8,6 @@ import {
   SchemesView,
   SortDirection,
   Strings,
-  Toast,
   TabView,
   ZONOAPPROUTES,
   colors,
@@ -183,7 +182,6 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
       />
-      <Toast position={{ top: 120 }} />
     </React.Fragment>
   );
 };

@@ -39,7 +39,6 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
-  Toast,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -719,7 +718,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 30 }} />
     </View>
   );
 };

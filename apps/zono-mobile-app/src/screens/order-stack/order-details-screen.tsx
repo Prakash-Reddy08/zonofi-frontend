@@ -11,7 +11,6 @@ import {
   OrderInformationDetailsCard,
   OrderedProductsListItem,
   Strings,
-  Toast,
   colors,
   globalStyles,
   OrderDetailsModalGroup,
@@ -318,7 +317,6 @@ export const OrderDetailsScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-       <Toast />
     </React.Fragment>
   );
 };

@@ -5,7 +5,6 @@ import {
   FirmSection,
   SVGS,
   Strings,
-  Toast,
   TopHeader,
   colors,
   globalStyles,
@@ -387,7 +386,6 @@ export const FirmDetailsScreen: React.FC<
           />
         ))}
       </ScrollView>
-      <Toast />
     </SafeAreaView>
   );
 };
