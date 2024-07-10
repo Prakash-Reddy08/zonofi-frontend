@@ -423,6 +423,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             name={`chevron-${isViewAll ? 'up' : 'down'}`}
             size={18}
             color={colors['lightTheme'].primary}
+            style={[isViewAll && globalStyles.mT4]}
           />
         </TouchableOpacity>
       )}
