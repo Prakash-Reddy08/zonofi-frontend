@@ -302,7 +302,7 @@ const AppNavigator: React.FC = () => {
               }
             />
           ))}
-          {loggedInUserType === 'principal' && (
+          {loggedInUserType !== 'distributor' && (
             <>
               <Route
                 key={ALL_ROUTES.CONFIGURATIONS.path}

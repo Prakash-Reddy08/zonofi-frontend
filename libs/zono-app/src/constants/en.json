@@ -629,6 +629,7 @@
   "THREADS": "Threads",
   "OFFERS": "Offers",
   "VIEW_ALL": "View All",
+  "VIEW_FULL": "View Full",
   "VIEW_MORE": "View More",
   "VIEW": "View",
   "VIEW_LESS": "View Less",
@@ -799,12 +800,14 @@
   "EDIT_FADDRESS": "Firm Address",
   "EDIT_FLICENSE": "License Details",
   "INSIGHTS": "Insights",
-  "ORDERS_PENDING_APPROVAL": "Orders Pending\nApproval",
+  "NEED_ORDERS_APPROVAL": "Need Orders\nApproval",
   "ORDERS_INVOICED": "Orders to\nbe Invoiced",
+  "OVERDUE_INVOICES": "Overdue\nInvoices",
   "REVENUE_METRICS": "REVENUE METRICS",
   "AOV": "Average Order Value",
   "REVENUE": "Revenue",
   "THIS_MONTH": "This Month",
+  "CURRENT_MONTH": "Current Month",
   "CUSTOMER_DETAILS": "Customer Details",
   "INVITE_ACCEPTED": "Invite Accepted",
   "INVITE_NOT_ACCEPTED": "Invite Not Accepted",
@@ -833,5 +836,6 @@
   "COMMON_THREAD": "THREADS IN COMMON",
   "SORRY_NO_MEMBERS": "Sorry! We coundn't find any members",
   "INVOICED_FOR": "Invoiced for",
-  "CUSTOMER_ADD": "Add a customer"
+  "CUSTOMER_ADD": "Add a customer",
+  "CUSTOMER_NAME": "Customer Name"
 }

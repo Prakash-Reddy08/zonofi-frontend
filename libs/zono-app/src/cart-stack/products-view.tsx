@@ -91,6 +91,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const FetchProducts = isSalesOrPricipal
     ? fetchProductsByTeamMember
     : fetchProducts;
+
   const FetchProductsResponse = isSalesOrPricipal
     ? productsByTeamMemberResponse
     : fetchProductsResponse;

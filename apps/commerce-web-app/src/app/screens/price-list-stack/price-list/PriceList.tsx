@@ -72,7 +72,7 @@ export const PriceList: React.FC = () => {
   useEffect(() => {
     getConigDetails({
       workspaceId: selectedPrincipal,
-      module: ConfigModule.PRICING,
+      module: ConfigModule.CATALOGUE,
       rollback: false,
     });
   }, [selectedPrincipal]);
@@ -202,7 +202,7 @@ export const PriceList: React.FC = () => {
               style={{
                 fontSize: '16px',
                 lineHeight: '16px',
-                ...theme.fontConfig.medium,
+                ...theme.fontConfig.semiBold,
                 color: '#33A7E8',
               }}
             >

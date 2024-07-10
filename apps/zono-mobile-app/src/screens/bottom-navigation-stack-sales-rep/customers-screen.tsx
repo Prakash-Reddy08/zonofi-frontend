@@ -13,6 +13,7 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppliedFilters,
   CheckInModal,
   CheckinModalType,
   CustomerCard,
@@ -281,7 +282,9 @@ export const CustomersScreen = ({ navigation, route }) => {
             {Strings.SElECT_CUSTOMER_TEXT}
           </Text>
         )}
-
+        <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
+          <AppliedFilters openFilters={showFilter} />
+        </View>
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (

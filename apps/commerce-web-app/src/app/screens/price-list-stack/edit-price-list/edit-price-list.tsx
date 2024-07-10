@@ -21,8 +21,10 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateMultipleColumnsState,
+  updateSearchActive,
+  updateSearchKey,
   useAppSelector,
-  useLazyGetPriceListQuery,
+  useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
@@ -67,7 +69,7 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
-  const [editPirceListReq, editPriceListRes] = useLazyGetPriceListQuery();
+  const [editPirceListReq, editPriceListRes] = useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
@@ -101,10 +103,14 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     editPirceListReq({
-      sellerWorkspaceId: selectedPrincipal,
-      priceListId: priceListId,
+      productPriceList: {
+        priceListId: priceListId,
+        isDetails: true,
+        sellerWorkspaceId: selectedPrincipal,
+      },
+      dispatchFilters: false,
     });
-  }, [priceListId, selectedPrincipal]);
+  }, []);
 
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
@@ -264,11 +270,22 @@ export const EditPriceList = () => {
       ),
     }));
   }, [filteredData]);
+
+  const removeSearchKey = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+  };
+
   return (
     <div className="price-list-upload">
       <div className="edit-header">
         <div className="header-left">
-          <div onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST)}>
+          <div
+            onClick={() => {
+              navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+              removeSearchKey();
+            }}
+          >
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -288,12 +305,18 @@ export const EditPriceList = () => {
         </div>
         <div
           className="header-right"
-          onClick={() =>
+          onClick={() => {
             !disableEdit &&
-            navigate(
-              `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`
-            )
-          }
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+                {
+                  state: {
+                    id: priceListId,
+                  },
+                }
+              );
+            removeSearchKey();
+          }}
           style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
         >
           <CustomSvg
