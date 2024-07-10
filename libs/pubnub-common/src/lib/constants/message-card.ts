@@ -1,7 +1,7 @@
 import {
   InvoiceMessage,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   getCurrentChannel,
   useAppSelector,
   useGetLoggedInUserType,
@@ -13,13 +13,13 @@ import moment from 'moment';
 import { MessageCardData } from '../types';
 
 export const MessageCard = (
-  data: string | OrderMessage | InvoiceMessage | PaymentMesssage,
+  data: string | OrderMessage | InvoiceMessage | PaymentMessage,
   image?: string
 ): Record<string, MessageCardData> => {
   const loggedInUserType = useGetLoggedInUserType();
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-  const payment = data as PaymentMesssage;
+  const payment = data as PaymentMessage;
   const channelName = useAppSelector(getCurrentChannel)?.channelName || '-';
   return {
     requirement: {
