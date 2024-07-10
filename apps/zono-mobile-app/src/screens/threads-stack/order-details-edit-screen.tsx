@@ -456,7 +456,7 @@ export const OrderDetailsEditScreen: React.FC<
         //show notification
         dispatch(
           showToast({
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.SUCCESS,
             message: 'Product deleted successfully!',
             canDisplay: true,
             responseStatus: '',
