@@ -2,16 +2,13 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper } from '../common';
-import {
-  CustomerAssignedDetail,
-  dispatch,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { CustomersSearchView } from './customers-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerSearchModalProps {
   onCheckInModalPress: () => void;
+  navigationScreen?: string;
 }
 
 export const CustomerSearchModal = forwardRef(

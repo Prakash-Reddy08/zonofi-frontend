@@ -1,8 +1,11 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { SortField, Strings } from '../constants';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateFiltersActive,
+} from '@zonofi/seller-rtk-store';
 
 interface FilterContainerHeaderProps {
   handleCloseModalPress: () => void;
@@ -47,7 +50,13 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
       </Text>
       <TouchableOpacity
         onPress={() => {
-          dispatch(clearAppliedFilter(initialSortField));
+          dispatch(
+            clearAppliedFilter({
+              defaultSortfield: initialSortField,
+              resetAllFilters: true,
+            })
+          );
+          dispatch(updateFiltersActive(false));
         }}
       >
         <Text

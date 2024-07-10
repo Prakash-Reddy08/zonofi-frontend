@@ -1,4 +1,4 @@
-import { OrderImportSourceEnum } from '../helpers';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
 export interface Event {
   id: string;
   date: string;
@@ -98,6 +98,8 @@ export interface OrderAddInfo {
   channelId: string;
   channelName: string;
   eventTimestamp: string;
+  orderType: OrderStatusEnum;
+  poNumber: string;
 }
 export interface InvoiceAddInfo {
   total: number;

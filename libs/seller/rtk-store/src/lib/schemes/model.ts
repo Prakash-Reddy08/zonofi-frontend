@@ -1,15 +1,56 @@
 import { ProductVariants } from '../products';
 
-export interface CreateBuyXGetYRequest {
+export interface CreateSchemeDiscountRequest {
+  workspaceId: string;
   name: string;
   enabled: boolean;
   startsAt: string;
   endsAt: string;
-  qtyX: string;
+  skus: string[];
+  stateCodes: any[];
+  customerCodes: any[];
+  promotionCode: string;
+  cfaDivisionCodes: CreateSchemeDiscountCfaDivisionCode[];
+  slabs: CreateSchemeDiscountSlab[];
+}
+
+export interface CreateSchemeDiscountCfaDivisionCode {
+  cfaCode: string;
+  divisionCode: string;
+}
+
+export interface CreateSchemeDiscountSlab {
+  minimumQty: number;
+  maximumQty: number;
+  discountPercentage: number;
+  entity: string;
+}
+
+export interface CreateBuyXGetYRequest {
+  workspaceId: string;
+  name: string;
+  enabled: boolean;
+  startsAt: string;
+  endsAt: string;
+  promotionCode: string;
+  cfaDivisionCodes: CfaDivisionCode[];
+  stateCodes: any[];
+  customerCodes: any[];
+  slabs: CreateBuyXGetYSlab[];
+}
+
+export interface CfaDivisionCode {
+  cfaCode: string;
+  divisionCode: string;
+}
+
+export interface CreateBuyXGetYSlab {
+  qtyXFrom: string;
+  qtyXTo: string;
   qtyY: string;
+  type: string;
   SkusX: string[];
   SkusY: string[];
-  promotionCode: string | null;
 }
 
 export interface ConditionsActions {
@@ -118,6 +159,26 @@ export interface Scheme {
   ptr: number;
   mrp: number;
   productInCart: number;
+  cfaResponse?: SchemeCfaData[];
+  divisionResponse?: {
+    divisionCode: string;
+    divisionId: string;
+    name: string;
+    headDivisionId: string;
+    headDivision: {
+      id: string;
+      code: string;
+      name: string;
+    };
+  }[];
+  customerCodes?: string[];
+}
+
+export interface SchemeCfaData {
+  cfaCode: string;
+  cfaId: string;
+  supplierName: string;
+  minOrderQty: number;
 }
 
 export interface Schemes {
@@ -125,17 +186,6 @@ export interface Schemes {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
-}
-
-export interface CreateProductPercentageDiscount {
-  promotionCode: string | null;
-  name: string;
-  enabled: boolean;
-  startsAt: string;
-  endsAt: string;
-  minimumQty: string;
-  discountPercentage: number;
-  skus: string[];
 }
 
 export interface CreateSchemeInputs {
@@ -180,17 +230,35 @@ export interface GetScheme {
   upc: any;
   maximumQty: number | string;
   freeQty?: string;
-  cfaDetails: SchemeCfa[];
+  cfaDetails: SchemeCfaData[];
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
   slabs: Slab[];
 }
 
+type FreeProductNames =
+  | 'qtyXFrom'
+  | 'qtyXTo'
+  | 'type'
+  | 'variantIdsX'
+  | 'qtyY'
+  | 'variantIdsY'
+  | 'entity';
+
+type DiscountNames =
+  | 'minimumQty'
+  | 'maximumQty'
+  | 'productVariantIds'
+  | 'entity'
+  | 'discount'
+  | 'stateCodes'
+  | 'customerCodes';
+
 export interface Slab {
   code: string;
   args: {
-    name: string;
+    name: FreeProductNames | DiscountNames;
     value: number | string;
   }[];
 }

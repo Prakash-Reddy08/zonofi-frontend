@@ -3,25 +3,49 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  ProductVariants,
+  getCategoriesList,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { AddToCartVariant } from '../types';
+import { AddToCartVariant, ProductCardType } from '../types';
 import _ from 'lodash';
 import Divider from '../common/divider';
+import { AddToOrder } from '../chat-stack';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;
   index?: number;
+  type?: ProductCardType;
+  orderLine?: ComOrderDataLine;
+  onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
+  onDelete?: (item: ComOrderDataLine) => void;
+  onAddNewProduct?: (item: ProductVariants) => void;
+  onRemapProduct?: (product: ProductVariants) => void;
+  isRemap?: boolean;
+  isHideAddToCartOrOrder?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onPress,
   index,
+  type = ProductCardType.PRODUCT,
+  orderLine,
+  onSave,
+  onDelete,
+  onAddNewProduct,
+  onRemapProduct,
+  isRemap,
+  isHideAddToCartOrOrder = false,
 }) => {
+  const CategoryList = useAppSelector(getCategoriesList);
+
   return (
     <ThreeVerticalSectionsCard
       border={true}
@@ -29,7 +53,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       containerStyles={[
         globalStyles.pV12,
         globalStyles.mV6,
-        index === 0 && globalStyles.mT14,
+        index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
       ]}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
@@ -103,17 +127,29 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
               {Strings.MARGIN}
             </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].lightPurple },
-              ]}
-            >
-              {getFormattedAmount((item?.PTR - item?.price) / 100)}
-              <Text style={styles.percentText}>
-                {item?.margin ? `(${item?.margin})` : ``}
-              </Text>
-            </Text>
+            <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+              <View>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {getFormattedAmount((item?.PTR - item?.price) / 100)}
+                </Text>
+              </View>
+              <View style={[globalStyles.mT4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium14,
+                    styles.percentText,
+                    { color: colors['lightTheme'].lightPurple },
+                  ]}
+                >
+                  {item?.margin ? `  (${item?.margin})` : ``}
+                </Text>
+              </View>
+            </View>
           </View>
           <Icon
             name="dot-single"
@@ -156,7 +192,20 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 {getFormattedAmount((item.price ?? 0) / 100)}
               </Text>
             </View>
-            <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
+            {!isHideAddToCartOrOrder && type === ProductCardType.PRODUCT && (
+              <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
+            )}
+            {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
+              <AddToOrder
+                data={orderLine}
+                product={item}
+                isRemap={isRemap}
+                onSave={onSave}
+                onDelete={onDelete}
+                onAddNewProduct={onAddNewProduct}
+                onRemapProduct={onRemapProduct}
+              />
+            )}
           </View>
         </>
       }

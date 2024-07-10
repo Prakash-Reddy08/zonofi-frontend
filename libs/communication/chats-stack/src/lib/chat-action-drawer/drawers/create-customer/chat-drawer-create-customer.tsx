@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Drawer, SelectChangeEvent, Tab, Tabs } from '@mui/material';
 import {
-  ChatActionType,
-  MessageType,
   SHARED_SVGS,
   TabNavigator,
   ThemeContext,
@@ -10,8 +8,9 @@ import {
   colors,
 } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
-
 import {
+  MessageType,
+  ChatActionType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,

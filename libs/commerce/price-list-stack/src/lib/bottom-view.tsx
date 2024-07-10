@@ -4,11 +4,13 @@ import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
   getCfaCustomerIds,
+  getModifiedList,
   getPriceListFormData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
+  codeErr?: boolean;
   onContinue: () => void;
   page: number;
   bottomData: number;
@@ -19,39 +21,79 @@ interface BottomViewProps {
  */
 export const BottomView = (props: BottomViewProps) => {
   const { onContinue, page, bottomData } = props;
-  const [disableButton, setDisableButton] = useState(false);
-  const [showUploadFile, setShowUploadFile] = useState(false);
+  const [disableButton, setDisableButton] = useState(true);
+  const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
-  const { cfaIds } = cfaAndCustomerIds;
+  const { cfaIds, customerIds, pincode } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
-  const { code, name } = formData;
+  const { code, name, codeErr } = formData;
+  const modifiedList = useAppSelector(getModifiedList);
 
   useEffect(() => {
     if (page === 1) {
       const disable = !(
         code &&
+        !codeErr &&
         name &&
-        cfaIds.length !== 0
+        ( pincode?.length !== 0 || cfaIds.length !== 0 || customerIds.length !== 0)
       );
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page]);
+  }, [cfaIds, code, name, page, codeErr]);
+
+  useEffect(() => {
+    if (page === 2) {
+      // const isModified = modifiedList.some((item) => item.isModified);
+
+      // if (!isModified) {
+      //   setDisableButton(true);
+      //   return;
+      // }
+
+      const disable = modifiedList.some((item) => {
+        // Check if either ptr or pts is missing or empty
+        return !(item.ptr && item.pts);
+      });
+
+      setDisableButton(disable);
+    }
+  }, [modifiedList, page]);
 
   return (
     <div className="footer">
       {page > 1 && (
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#414854',
-            fontSize: '14px',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {bottomData} Products based on criteria
-        </span>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#414854',
+              fontSize: '14px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {bottomData} Products based on criteria
+          </span>
+          <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+            <Icon
+              type={'material-community'}
+              name={'pencil'}
+              size={14}
+              color="#414854"
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '14px',
+                color: '#414854',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {modifiedList.length} Modified
+            </span>
+          </div>
+        </div>
       )}
       <div className="right-side">
         {/* {page === 2 && (
@@ -157,9 +199,9 @@ export const BottomView = (props: BottomViewProps) => {
         )} */}
         <Button
           onPress={() => onContinue()}
-          plainColor={disableButton ? '#E6E6E6' : "#33A7E8"}
+          plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={'Continue'}
+          text={page === 3 ? 'Create Rule' : 'Continue'}
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

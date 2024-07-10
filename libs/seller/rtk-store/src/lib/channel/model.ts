@@ -10,6 +10,7 @@ export interface AddChannelMemberRequest {
   sellerWorkspaceId: string;
   employeeName?: string;
   numOfMember?: number;
+  showToast?: boolean;
 }
 
 export interface RemoveChannelMemberRequest {
@@ -21,6 +22,7 @@ export interface RemoveChannelMemberRequest {
   inviteId: string | undefined;
   sellerWorkspaceId: string;
   employeeName?: string;
+  showToast?: boolean;
 }
 
 export interface CreateChannelRequest {
@@ -126,6 +128,33 @@ export interface GetChannelNameRequest {
   sellerWorkspaceId: string;
 }
 
+export interface CompanyTeamMember {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role: string;
+}
+
+export enum OrderAction {
+  orderToBeApproved = 'Orders To Be Approved',
+  toBeInvoiced = 'To Be Invoiced',
+  sendPaymentRequest = 'Send Payment Request',
+  paymentReceived = 'Payment Received',
+}
+
+export enum Enquiry {
+  priceEnquiry = 'Price Enquiry',
+  invoiceEnquiry = 'Invoice Enquiry',
+  schemsEnquiry = 'Schemes Enquiry',
+  orderEnquiry = 'Order Enquiry',
+  ledgerEnquiry = 'Ledger Enquiry',
+  paymentEnquiry = 'Payment Enquiry',
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -149,18 +178,39 @@ export interface ChannelDetails {
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
   teamMembers?: ChannelTeamMember[];
+  companyTeamMembers?: CompanyTeamMembers[];
   latestMessage?: string;
   latestMessageTimeToken?: string;
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
   hasLatestOrder?: boolean;
+  action?: string;
   hasLatestPayment?: boolean;
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
   unreadCount?: number;
+}
+
+export interface CustomerTeam {
+  createdDate: string;
+  employeeName: string | null;
+  id: string;
+  inviteType: string;
+  invitedUserId: string;
+  invitedWorkspaceId: string;
+  isActive: number;
+  isArchive: number;
+  phone: string;
+  phone2: string | null;
+  role: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  updatedDate: string;
+  userType: string | null;
 }
 
 export interface ChannelCustomer {
@@ -170,6 +220,9 @@ export interface ChannelCustomer {
   companyName?: string;
   stateName?: string;
   cityName?: null;
+  phone?: string;
+  employeeName?: string;
+  team?: CustomerTeam[];
 }
 
 export interface ChannelTeamMember {
@@ -181,8 +234,21 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
-  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | null;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
   userId?: string;
+  phone?: string;
+  companyName?: string;
+}
+
+export interface CompanyTeamMembers {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role?: string;
 }
 
 export interface MoveChannelRequest {
@@ -326,4 +392,20 @@ export enum RemoveThreadAction {
   CUSTOMER = 'customer',
   TeamMEMBER = 'teamMember',
   MEMBER = 'member',
+}
+
+export interface ChannelThread {
+  id: string;
+  name: string;
+}
+
+export interface CommonThreadsResponse {
+  channels: ChannelThread[];
+}
+
+export interface CommonThreadsRequest {
+  customerInviteId?: string;
+  sellerWorkspaceId: string;
+  userInviteId: string;
+  teamMemberInviteId?: string;
 }

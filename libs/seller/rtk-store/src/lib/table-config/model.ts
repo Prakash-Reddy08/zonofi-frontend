@@ -39,6 +39,7 @@ export type PriceListColumnKey =
   | 'criteria'
   | 'createdOn'
   | 'options'
+  | 'filterby'
   | 'numProducts'
   | 'cfa'
   | 'customer';
@@ -360,6 +361,7 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
+  | 'schemeName'
   | 'schemeCode'
   | 'status'
   | 'skuCode'
@@ -368,7 +370,8 @@ export type PrincipalSchemesColumnKey =
   | 'pts'
   | 'minQty'
   | 'freeQty'
-  | 'discount';
+  | 'discount'
+  | 'action';
 
 export type CFASchemesColumnKey =
   | 'schemeCode'
@@ -382,6 +385,7 @@ export type CFASchemesColumnKey =
   | 'discount';
 
 export type CustomerSchemesColumnKey =
+  | 'schemeName'
   | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
@@ -427,11 +431,11 @@ export type CustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'numberOfDivisions'
-  | 'dlNumber'
-  | 'groups'
+  // | 'dlNumber'
+  // | 'groups'
   | 'teamMember'
-  | 'action'
-  | 'gstNumber';
+  | 'action';
+  // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -439,7 +443,7 @@ export type CfaCustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'cfaAction'
-  | 'gstNumber'
+  // | 'gstNumber'
   | 'inCart';
 
 export type BulkImportsColumnKey =
@@ -524,6 +528,25 @@ export type BulkCfaCoulmnkey =
   | 'pinCode'
   | 'state'
   | 'city'
+  | 'actions';
+
+export type BulkLedgerCoulmnkey =
+  | 'customerCode'
+  | 'customerFirmName'
+  | 'transactionType'
+  | 'transactionDate'
+  | 'docNumber'
+  | 'docReferenceNumber'
+  | 'transactionAmount'
+  | 'narration'
+  | 'transactionReferenceCode'
+  | 'invoiceReferenceNumber'
+  | 'clearingDocNumber'
+  | 'clearingDate'
+  | 'chequeReferenceNumber'
+  | 'amountCleared'
+  | 'dueDate'
+  | 'erpOrderNumber'
   | 'actions';
 
 export type BulkDivisionColumnkey =
@@ -781,7 +804,7 @@ export type ProductsMappingColumnKey =
 
 export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
-export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
+export type SchemesCfaColumnKey = 'cfa' | 'code';
 
 export type CfaProductColumnKey =
   | 'skuCode'
@@ -981,6 +1004,7 @@ export type TableKey =
   | 'headDivisions'
   | 'listCfaConfig'
   | 'bulkCfaUpload'
+  | 'bulkLedgerUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
@@ -1034,7 +1058,6 @@ export type SupportCustomersColumnKey =
 export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
-  | 'cfaLocation'
   | 'expiryDate'
   | 'action';
 export type CommsCustomersColumnKey =

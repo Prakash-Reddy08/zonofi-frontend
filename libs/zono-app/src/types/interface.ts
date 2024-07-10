@@ -1,13 +1,27 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  ChannelCustomer,
+  ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
   POLineData,
+  POLines,
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
+
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
+
+export interface InputValueResult {
+  isValid: boolean;
+  result: ValidationResult[];
+  value: string;
+}
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -81,6 +95,7 @@ export interface CartScreenModalGroupRefObject {
   onDeletePoFile: (id: string) => void;
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
+  showOrderLineDetailModal: (data: POLines) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
@@ -166,6 +181,16 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
   showReorderHistory: () => void;
 }
+export interface OrderDetailsEditModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+  showReorderModal: () => void;
+  showAddProductModal: () => void;
+  showDiscountModal: () => void;
+  showOrderLineDetailModal: () => void;
+}
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
 
@@ -188,10 +213,48 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
 }
-
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
   addmemberModalModal: () => void;
   customerMemberModalClose: () => void;
   addmemberModalModalClose: () => void;
+}
+
+export interface RouteDataType {
+  channelId: string;
+  sellerWorkspaceId: string;
+  channelRole: string;
+  userId: string;
+  workSpaceId: string;
+  customerSelected?: ChannelCustomer;
+  memberSelected?: ChannelTeamMember;
+}
+export interface OrderChartData {
+  isLoading: boolean;
+  isError: boolean;
+  data: {
+    order_date_range: string;
+    cfaOrderCount: number;
+    customerOrderCount: number;
+    salesmenOrdersCount: number;
+  }[];
+}
+
+export interface InvoiceChartData {
+  isLoading: boolean;
+  isError: boolean;
+  invoicesRaised: number;
+  data: {
+    invoice_date_range: string;
+    invoicesRaised: number;
+  }[];
+}
+export interface PaymentsChartData {
+  isLoading: boolean;
+  isError: boolean;
+  paymentsMade: number;
+  data: {
+    payments_date_range: string;
+    paymentsMade: number;
+  }[];
 }

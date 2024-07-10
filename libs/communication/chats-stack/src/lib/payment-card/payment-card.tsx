@@ -1,8 +1,9 @@
-import { ChatActionType, ThemeContext, WarningModal } from '@zonofi/shared';
+import { ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
+  ChatActionType,
   MessageAction,
   PaymentMesssage,
   dispatch,
@@ -13,6 +14,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
+  PaymentMesssageInvoice
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button } from '@mui/material';
@@ -82,6 +84,28 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
 
+  const getReviewInvoice = (data: PaymentMesssageInvoice[]) => {
+    let docNumbers: string[] = [];
+    if (_.isArray(data)) {
+      data?.forEach((x) => {
+        if (x?.isReminder) {
+          const temp = x?.docNumber?.replace(' ', '')?.replace(' ', '').split(',')
+           docNumbers = [...docNumbers, ...temp]
+        } else {
+          docNumbers = [...docNumbers, x?.docNumber] 
+        }
+      })
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+        suggestions: docNumbers,
+        customerId: customerId || '',
+      })
+    );
+  }
+
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'confirmPayment':
@@ -93,15 +117,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         setWarningModal(true);
         break;
       case 'reviewInvoice':
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions:
-              data?.invoice?.map(({ id, invoiceId }) => id ?? invoiceId) || [],
-            customerId: customerId || '',
-          })
-        );
+        getReviewInvoice(data?.invoice ?? [])
         break;
       default:
         break;
@@ -109,8 +125,18 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   };
 
   const onModalAction = async () => {
+    let intent;
+    let type;
+    if (modalData?.actionType === 'confirmPaymentReceived') {
+      type = 'confirm';
+      intent = 'payment';
+    } else if (modalData?.actionType === 'PaymentNotReceived') {
+      type = 'reject';
+      intent = 'payment';
+    }
     const botMsgData: PaymentActionMessage = {
-      type: modalData?.actionType,
+      type,
+      intent,
       conversation: { id: customerId || '' },
       channelId: id,
       inviteId: customerId || '',
@@ -247,8 +273,9 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       </div>
       {cardData?.buttons?.length !== 0 && (
         <div className="button-container">
-          {cardData?.buttons?.map(
-            ({ id, text, color = theme.secondary }, index) => {
+          {cardData?.buttons
+            ?.filter(({ condition }) => condition)
+            ?.map(({ id, text, color = theme.secondary }, index) => {
               const isLoading = loadingButton[id];
               return (
                 <Button
@@ -270,8 +297,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
               );
-            }
-          )}
+            })}
         </div>
       )}
       <WarningModal

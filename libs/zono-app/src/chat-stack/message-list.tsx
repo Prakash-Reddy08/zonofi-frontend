@@ -220,6 +220,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             ? setLoadMore(false)
             : setLoadMore(true);
         }}
+        keyboardShouldPersistTaps={'handled'}
         ListEmptyComponent={ListEmptyComponent}
         ListFooterComponent={
           loadMore ? (

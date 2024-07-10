@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   colors,
-  ColumnFilter,
   CustomPopUp,
   CustomSvg,
   KeyboardItemMetaData,
@@ -31,6 +30,8 @@ import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
+import { Tooltip } from '@mui/material';
+import { ColumnFilter } from '../column-filter/column-filter';
 
 export type HeaderFeatures =
   | 'heading'
@@ -49,7 +50,8 @@ export type HeaderFeatures =
   | 'msg'
   | 'customComponent'
   | 'allDivisions'
-  | 'text';
+  | 'text'
+  | 'download';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -127,6 +129,9 @@ export interface CustomHeaderProps {
   listItemsDropDownData?: ListItemsDropDown;
   toggleEdit?: () => void;
   editEnable?: boolean;
+  download?: {
+    onClick: () => any;
+  };
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -152,6 +157,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   textJsxElement,
   toggleEdit,
   editEnable,
+  download,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -347,6 +353,24 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'download',
+      content: (
+        <Tooltip title="Download History">
+          <div
+            onClick={download?.onClick}
+            style={{ paddingRight: 5, paddingLeft: 5 }}
+          >
+            <CustomSvg
+              svg={Z_SVGS.DownloadFile}
+              colors={{}}
+              height={32}
+              width={32}
+            />
+          </div>
+        </Tooltip>
+      ),
     },
     {
       id: 'edit',

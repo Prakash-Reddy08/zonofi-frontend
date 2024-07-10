@@ -9,6 +9,7 @@ import {
   getAppliedFilters,
   isInitialSort,
   updateAppliedFilters,
+  updateFiltersActive,
   updateInitialSortField,
   updateListInputItem,
   updateSortField,
@@ -220,6 +221,7 @@ const ListFilterChip = (props: {
                 key: key,
               })
             );
+            dispatch(updateFiltersActive(false));
           }}
         />
       ));

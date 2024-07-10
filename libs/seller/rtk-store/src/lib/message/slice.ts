@@ -1,7 +1,13 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
-import { ChatActionType, UnreadMessageCount } from '../helpers';
+import {
+  ActionDrawer,
+  ChatActionType,
+  Media,
+  MessageEnvelope,
+  UserData,
+} from './model';
+import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
 
@@ -157,9 +163,8 @@ export const msgSlice = createSlice({
 
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
-          (_.isUndefined(x.type) ||
-            x.type !== 'zo.ai' ||
-            !x.type?.includes('TH')) &&
+          x.type !== 'zo.ai' &&
+          (_.isUndefined(x.type) || !x.type?.includes('TH')) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(

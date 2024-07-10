@@ -341,10 +341,9 @@ export const LedgerScreen: React.FC = () => {
 
   const loggedInUser = useGetLoggedInUserType();
   const firstCardConfig = useMemo(() => {
-    console.log('summaryData', summaryData);
     let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
     if (loggedInUser === 'distributor') {
-      heading = summaryData?.outStandingBalance > 0 ? 'To Pay' : 'To Receive';
+      heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
     }
     let color =
       heading === 'To Receive'

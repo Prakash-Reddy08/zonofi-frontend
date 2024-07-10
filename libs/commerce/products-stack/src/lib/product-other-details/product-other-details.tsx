@@ -54,9 +54,18 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
               />
             </View>
             <DetailsItem
-              heading={'Min Order Qty'}
-              value={productDetails?.minOrderQty.toString()}
+              heading={'Remaining Shelf Life'}
+              value={
+                productDetails?.minRemShelfLife &&
+                productDetails?.minRemShelfLife > 0
+                  ? productDetails?.minRemShelfLife
+                  : '-'
+              }
             />
+            {/* <DetailsItem
+              heading={'Min Order Qty'} 
+              value={productDetails?.minOrderQty.toString()}
+            /> */}
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
@@ -89,15 +98,6 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
                 value={productDetails?.ZINS?.toString()}
               />
             </View>
-            <DetailsItem
-              heading={'Remaining Shelf Life'}
-              value={
-                productDetails?.minRemShelfLife &&
-                productDetails?.minRemShelfLife > 0
-                  ? productDetails?.minRemShelfLife
-                  : '-'
-              }
-            />
           </View>
         </View>
       ),

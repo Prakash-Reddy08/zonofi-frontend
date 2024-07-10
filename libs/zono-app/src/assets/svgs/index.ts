@@ -125,6 +125,7 @@ import DaybookBlack from './daybook_black.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
+import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
@@ -219,8 +220,36 @@ import XlsFile from './file-type/xls_file.svg';
 import ZotokCircle from './ZotokCircle.svg';
 import ZotokCircleDarkGrey from './ZotokCircleDarkGrey.svg';
 import TeamWelcome from './teamWelcome.svg';
+import ThreadWarning from './threadWarning.svg';
+import PhoneBlue from './phoneBlue.svg';
+import ThreadBlue from './threadBlue.svg';
+import Replace from './replace.svg';
+import PromotionPurple from './promotionPurple.svg';
+import PhoneBlack from './phoneBlack.svg';
+import FirmEdit from './firm_edit.svg';
+import FirmName from './firm_name.svg';
+import FirmMail from './firm_mail.svg';
+import FormCode from './firm_code.svg';
+import FirmCall from './firm_call.svg';
+import FirmAddress from './firm_address.svg';
+import FirmCST from './firm_cst.svg';
+import FirmDL from './firm_dl.svg';
+import FirmGST from './firm_gst.svg';
+import ZoAiTransparent from './zoai_transparent.svg';
+import TVOrange from './tv.svg';
+import RevenuePurple from './revenue.svg';
+import CFASLocation from './cfas_logo.svg';
 
 export const SVGS = {
+  FirmEdit: FirmEdit,
+  FirmName: FirmName,
+  FirmMail: FirmMail,
+  FormCode: FormCode,
+  FirmCall: FirmCall,
+  FirmAddress: FirmAddress,
+  FirmCST: FirmCST,
+  FirmDL: FirmDL,
+  FirmGST: FirmGST,
   InfoIcon: InfoIcon,
   OrderIcon: OrderIcon,
   MediaThread: MediaThread,
@@ -350,6 +379,7 @@ export const SVGS = {
   Sell: Sell,
   MenuDrawerIcon: MenuDrawerIcon,
   PlusIcon: PlusIcon,
+  PlusIconBlack: PlusIconBlack,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
   Crown: Crown,
@@ -433,4 +463,14 @@ export const SVGS = {
   ZotokCircle: ZotokCircle,
   ZotokCircleDarkGrey: ZotokCircleDarkGrey,
   TeamWelcome: TeamWelcome,
+  ThreadWarning: ThreadWarning,
+  PhoneBlue: PhoneBlue,
+  ThreadBlue: ThreadBlue,
+  Replace: Replace,
+  PromotionPurple: PromotionPurple,
+  PhoneBlack: PhoneBlack,
+  ZoAiTransparent: ZoAiTransparent,
+  TVOrange: TVOrange,
+  RevenuePurple: RevenuePurple,
+  CFASLocation: CFASLocation,
 };

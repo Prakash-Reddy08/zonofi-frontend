@@ -1,4 +1,4 @@
-export * from './lib/toast/toast.slice';
+export * from './lib/toast';
 export * from './lib/customer-invite';
 export * from './lib/root/ReduxStore.store';
 export * from './lib/root/AppReducer';

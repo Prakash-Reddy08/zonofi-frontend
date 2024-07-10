@@ -52,11 +52,11 @@ export const ModalWrapper = forwardRef(
       recentSearchTypes,
     } = props;
     const { width } = useWindowDimensions();
-    const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
+    const snapPoints = React.useMemo(() => ['100%'], []);
 
     const BottomSelectedMessage = () => {
       return (
@@ -112,6 +112,7 @@ export const ModalWrapper = forwardRef(
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
+        hasBlur={true}
         enablePanDownToClose={false}
       >
         <BottomSheetView style={[globalStyles.flex1]}>

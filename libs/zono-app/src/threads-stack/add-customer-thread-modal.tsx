@@ -205,9 +205,8 @@ export const AddCustomerThreadModal = React.forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         index={0}
-        hasBlur={false}
+        hasBlur={true}
         enablePanDownToClose={false}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
         onBackAction={() => true}
       >
         <KeyboardAwareScrollView
@@ -237,7 +236,7 @@ export const AddCustomerThreadModal = React.forwardRef(
                   key={item.key}
                   ref={inputRef}
                   value={newCustomerInfo[item.key]}
-                  label={item.label}
+                  label={` ${item.label} `}
                   onChangeText={(text) => {
                     onChangeText(text, item.key);
                   }}
@@ -249,7 +248,7 @@ export const AddCustomerThreadModal = React.forwardRef(
                   maxLength={item?.maxLength}
                   containerStyle={[
                     globalStyles.width86,
-                    globalStyles.mB8,
+                    globalStyles.mB20,
                     globalStyles.alignSelfCenter,
                   ]}
                   keyboardType={item.keyboardType}

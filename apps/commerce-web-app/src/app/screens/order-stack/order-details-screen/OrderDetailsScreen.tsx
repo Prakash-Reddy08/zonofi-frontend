@@ -1,8 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ErrorVariants,
   LinearGradientCard,
-  OrderStatusEnum,
   ThemeContext,
   highlight,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -13,11 +11,12 @@ import {
   Modal,
   Button,
   SHARED_SVGS,
-  MultiToastType,
-  MultiToast,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
+  OrderStatusEnum,
+  ErrorVariants,
+  MultiToastType,
+  BeforeConfirmedOrderStatuses,
   getSelectedFilterIds,
   ListInputItemOptions,
   getPrincipalWorkspaceDetails,
@@ -81,6 +80,7 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  MultiToast,
   Toast,
   ToastType,
 } from '@zonofi/seller-design-system';
@@ -267,7 +267,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
@@ -293,7 +293,7 @@ export const OrderDetailsScreen: React.FC = () => {
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
@@ -415,7 +415,7 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const divisionFilterItems = useMemo(() => {
-    let divs = [];
+    const divs = [];
     const items = [];
     filteredData?.forEach((item) => {
       if (!divs.includes(item?.divisionId)) {
@@ -462,13 +462,16 @@ export const OrderDetailsScreen: React.FC = () => {
     columnConfigKey = 'customerOrderDetailsView';
   }
 
-  const columnConfig = useAppSelector(getConfigByTableKey(columnConfigKey));
+  let columnConfig = useAppSelector(getConfigByTableKey(columnConfigKey));
 
   if (!isUserPermittedToCreateOrder) {
-    columnConfig.skuCode = {
-      name: 'SKU Code',
-      field: 'checkboxNavigate',
-      isCheckboxField: false,
+    columnConfig = {
+      ...columnConfig,
+      skuCode: {
+        name: 'SKU Code',
+        field: 'checkboxNavigate',
+        isCheckboxField: false,
+      },
     };
   }
 
@@ -508,10 +511,6 @@ export const OrderDetailsScreen: React.FC = () => {
           state: location.state,
         }
       );
-    } else if (loggedInUserType === 'principal') {
-      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
-        state: location.state,
-      });
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
     }
@@ -704,7 +703,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (submitResponse.isSuccess) {
       dispatch(
         showToast({
-          message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
+          message: `Order ${response?.data?.refOrderNumber?.toString()} accepted successfully!`,
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -889,7 +888,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   const listInputItems = useMemo(() => {
-    let defaultItems = [
+    const defaultItems = [
       ListInputItemOptions.invoice,
       ListInputItemOptions.divisions,
       ListInputItemOptions.scheme,
@@ -1271,7 +1270,7 @@ export const OrderDetailsScreen: React.FC = () => {
       editOrderResponse?.isSuccess &&
       editOrderResponse?.data?.errors?.length !== 0
     ) {
-      let errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
+      const errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
       console.log('errorMsg: ', errorMsg);
     }
   }, [editOrderResponse]);
@@ -1446,12 +1445,7 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    //@ts-ignore
-                    key:
-                      !isEditable && loggedInUserType === 'cfa'
-                        ? 'orderDetailsDefault'
-                        : `${loggedInUserType}OrderDetailsView`,
-
+                    key: columnConfigKey,
                     toggleColumn: val.key,
                   })
                 );

@@ -12,14 +12,13 @@ import {
   PoFile,
   updateChatActionDrawer,
   closeZoeyDrawer,
+  ChatActionType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
-  ChatActionType,
   LoadingSpinner,
-  OrderImportSourceEnum,
-  OrderStatusEnum,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,

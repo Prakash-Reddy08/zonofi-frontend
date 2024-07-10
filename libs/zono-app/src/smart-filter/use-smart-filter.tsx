@@ -92,6 +92,15 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.ledgerAmount]: [
+      { id: 'all', value: 'All', selected: true },
+      { id: 'credit', value: 'Credit', selected: false },
+      {
+        id: 'debit',
+        value: 'Debit',
+        selected: false,
+      },
+    ],
     [ListInputItemOptions.ledgerTransactionType]: [
       { id: 'INV', value: 'Purchase Invoice' },
       {
@@ -108,6 +117,7 @@ export const useSmartFilter = () => {
       },
     ],
     [ListInputItemOptions.invoiceStatus]: [
+      { id: 'all', value: 'All', selected: true, eitherOr: true },
       { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
       {
         id: 'P',
@@ -140,18 +150,16 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
-    [ListInputItemOptions.threadTransactionTags]: [
-      { id: 'all', value: 'All', selected: true, eitherOr: true },
-      { id: 'order', value: 'Orders', selected: false, eitherOr: true },
+    [ListInputItemOptions.customerStatus]: [
       {
-        id: 'payment',
-        value: 'Payment Confirmation',
+        id: 'Unlocked',
+        value: 'Unlocked',
         selected: false,
         eitherOr: true,
       },
       {
-        id: 'priceEnquiry',
-        value: 'Price Enquiry',
+        id: 'Locked',
+        value: 'Locked',
         selected: false,
         eitherOr: true,
       },

@@ -1,14 +1,16 @@
 import React, { useContext, useEffect } from 'react';
 import './RevenueMetrics.scss';
 import { MiniHomeCard } from '../MiniHomeCard/MiniHomeCard';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useRevenueReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, getCalculatedAmount } from '@zonofi/common';
 import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 
@@ -17,20 +19,34 @@ export const RevenueMetrics: React.FC<any> = () => {
   const [fetchRevenueReport, fetchRevenueReportResponse] =
     useRevenueReportMutation();
 
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const getValue = (value: any) => {
+  const getValue = (value: number, heading: string) => {
     return (
-      <span
-        style={{ ...theme.fontConfig.semiBold, marginBottom: 12 }}
-        className="revenue-metric-heading"
+      <div
+        style={{
+          ...globalStyles.flexRowAlCenterJcFlexStart,
+          ...globalStyles.displayFlex,
+          ...globalStyles.mB8,
+        }}
       >
-        {fetchRevenueReportResponse?.isLoading ? (
-          <Skeleton animation="wave" variant="text" width={100} />
-        ) : (
-          getFormattedAmount(Number(value))
-        )}
-      </span>
+        <span
+          style={{ ...theme.fontConfig.semiBold }}
+          className="revenue-metric-heading"
+        >
+          {fetchRevenueReportResponse?.isLoading ? (
+            <Skeleton animation="wave" variant="text" width={100} />
+          ) : (
+            getCalculatedAmount((value / 100)?.toString())
+          )}
+        </span>
+        <TogglePopUp
+          heading={heading}
+          value={getFormattedAmount(Number(value) / 100)}
+        />
+      </div>
     );
   };
 
@@ -81,10 +97,18 @@ export const RevenueMetrics: React.FC<any> = () => {
   };
 
   useEffect(() => {
-    fetchRevenueReport({
-      revenueDate: moment().format('yyyy-MM-DD'),
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (
@@ -109,7 +133,14 @@ export const RevenueMetrics: React.FC<any> = () => {
 
             <img src={PNGS.ReportIcon1} />
           </div>
-          {getValue(fetchRevenueReportResponse?.data?.revenueFY?.totalValue)}
+          {getValue(
+            fetchRevenueReportResponse?.data?.revenueFY?.totalValue,
+            `Revenue ${
+              fetchRevenueReportResponse?.data?.financialYear
+                ? `FY ${fetchRevenueReportResponse?.data?.financialYear}`
+                : ''
+            } `
+          )}
           {getPercentage(
             fetchRevenueReportResponse?.data?.revenueFY?.percentIncrease,
             'year'
@@ -132,7 +163,11 @@ export const RevenueMetrics: React.FC<any> = () => {
             <img src={PNGS.ReportIcon2} />
           </div>
           {getValue(
-            fetchRevenueReportResponse?.data?.revenueCurrentMonth?.totalValue
+            fetchRevenueReportResponse?.data?.revenueCurrentMonth?.totalValue,
+            `Revenue Current Month (${moment()
+              .startOf('month')
+              .format('MMMM')
+              ?.substring(0, 3)})`
           )}
 
           {getPercentage(
@@ -160,7 +195,14 @@ export const RevenueMetrics: React.FC<any> = () => {
 
             <img src={PNGS.ReportIcon3} />
           </div>
-          {getValue(fetchRevenueReportResponse?.data?.aovFY?.avgTotalValue)}
+          {getValue(
+            fetchRevenueReportResponse?.data?.aovFY?.avgTotalValue,
+            `Average Order Value (AOV) ${
+              fetchRevenueReportResponse?.data?.financialYear
+                ? `FY ${fetchRevenueReportResponse?.data?.financialYear}`
+                : ''
+            }`
+          )}
           {getPercentage(
             fetchRevenueReportResponse?.data?.aovFY?.percentIncrease,
             'year'
@@ -183,7 +225,11 @@ export const RevenueMetrics: React.FC<any> = () => {
             <img src={PNGS.ReportIcon4} />
           </div>
           {getValue(
-            fetchRevenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue
+            fetchRevenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue,
+            `Average Order Value (AOV) Current Month (${moment()
+              .startOf('month')
+              .format('MMMM')
+              ?.substring(0, 3)})`
           )}
           {getPercentage(
             fetchRevenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,

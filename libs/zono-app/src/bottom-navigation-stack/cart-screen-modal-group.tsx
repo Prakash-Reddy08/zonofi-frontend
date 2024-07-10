@@ -14,8 +14,11 @@ import {
   useDeleteFromActiveOrderMutation,
   useDeletePoFileMutation,
   useLazyGetEventsQuery,
+  ComOrderDataLine,
+  POLines,
+  extractOrderLineFromPO,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
+import React, { Ref, forwardRef, useState } from 'react';
 import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
@@ -27,6 +30,7 @@ import {
 import { SearchBottomSheetModal } from './search-modal';
 import _ from 'lodash';
 import moment from 'moment';
+import { OrderLineDetailModal } from '../chat-stack';
 
 interface CartScreenModalGroupProps {
   navigation: any;
@@ -55,8 +59,10 @@ export const CartScreenModalGroup = forwardRef(
     const orderDetailsCheckoutModalRef = React.useRef<BottomSheet>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
+    const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const [fetchEvents] = useLazyGetEventsQuery();
     const workspaceId = useAppSelector(getWorkspaceId);
+    const [selectedLine, setselectedLine] = useState<ComOrderDataLine>();
 
     const showCheckOutModal = () => {
       checkoutModalRef?.current?.present();
@@ -85,6 +91,12 @@ export const CartScreenModalGroup = forwardRef(
       searchModalRef?.current?.present();
     };
 
+    const showOrderLineDetailModal = (data: POLines) => {
+      let selectedLine = extractOrderLineFromPO(data);
+      setselectedLine(selectedLine);
+      orderLineDetailModalRef?.current?.present();
+    };
+
     const navigateToOrders = () => {
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.ORDERS_SCREEN,
@@ -99,6 +111,7 @@ export const CartScreenModalGroup = forwardRef(
       onDeletePoFile,
       deletePoFileLineIdsInThePoFile,
       showCheckOutModal,
+      showOrderLineDetailModal,
     }));
 
     const onManualDelete = () => {
@@ -291,6 +304,10 @@ export const CartScreenModalGroup = forwardRef(
         )}
 
         <SearchBottomSheetModal ref={searchModalRef} />
+        <OrderLineDetailModal
+          ref={orderLineDetailModalRef}
+          orderLine={selectedLine}
+        />
       </React.Fragment>
     );
   }

@@ -19,6 +19,7 @@ export enum Notifications {
   WEB = 'Web',
   SMS = 'SMS',
   APP = 'App',
+  WhatsApp = 'WhatsApp',
 }
 
 export const NotificationItem: React.FC<NotificationItemProps> = ({
@@ -35,6 +36,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     Notifications.WEB,
     Notifications.SMS,
     Notifications.APP,
+    Notifications.WhatsApp,
   ];
   const notification = notificationList.find(
     (x) => x?.notificationType === notificationType
@@ -84,6 +86,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           !x.webSelected &&
           !x.smsSelected &&
           !x.appSelected &&
+          !x.whatsappSelected &&
           !newValue
         ) {
           return { ...x, isSelected: false, isDisabled: true };
@@ -259,7 +262,6 @@ const styles = StyleSheet.create({
     color: '#9295A5',
     fontSize: 14,
     textAlign: 'left',
-    width: '65%',
   },
   notificationType: {
     fontSize: 16,

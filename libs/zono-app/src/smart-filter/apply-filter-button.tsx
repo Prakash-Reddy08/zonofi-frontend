@@ -5,6 +5,7 @@ import {
   getFilters,
   isInitialSort,
   updateAppliedFilters,
+  updateFiltersActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -34,9 +35,11 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
         (filterState.listInputItem as ListInputItem) || {}
       )?.reduce?.((acc, listItems: InputItem[]) => {
         if (listItems) {
-          acc +=
-            listItems?.filter?.((listItem: InputItem) => listItem?.selected)
+          const selectedCount =
+            listItems?.filter((listItem: InputItem) => listItem?.selected)
               .length || 0;
+
+          acc += selectedCount;
         }
         return acc;
       }, 0) || 0;
@@ -129,6 +132,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       <GradientButton
         onPress={() => {
           dispatch(updateAppliedFilters());
+          dispatch(updateFiltersActive(true));
           handleCloseModalPress();
         }}
         text={buttonText}

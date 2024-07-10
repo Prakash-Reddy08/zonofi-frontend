@@ -167,6 +167,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     acceptPrincipalInvite({
       inviteId: customerDetails?.id,
       workspaceId: workspace?.id,
+      phoneNumber: customerDetails?.phone,
     }).then(() => {
       principleInviteRef.current?.close();
     });

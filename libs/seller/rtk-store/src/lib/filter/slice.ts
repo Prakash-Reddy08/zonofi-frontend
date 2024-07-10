@@ -19,6 +19,11 @@ import _, { isEmpty, isUndefined } from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
+interface ClearFilter {
+  defaultSortfield?: SortField;
+  resetAllFilters?: boolean;
+}
+
 export interface FiltersState {
   filters: FilterInputs;
   appliedFilters: FilterInputs;
@@ -39,6 +44,7 @@ export interface FiltersState {
     ledger: string[];
     invoice: string[];
     threads: string[];
+    customers: string[];
   };
 }
 
@@ -56,6 +62,7 @@ const initialState: FiltersState = {
     ledger: [],
     invoice: [],
     threads: [],
+    customers: [],
   },
   appliedFilters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
@@ -221,7 +228,8 @@ export const filtersSlice = createSlice({
             k,
             [...v]?.map((item) => ({
               ...item,
-              selected: item?.id === 'all',
+              // selected: resetAllFilters && item?.id === 'all',
+              selected: false,
             })) || [],
           ]) || []
         ) as ListInputItem;
@@ -296,16 +304,17 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
     ) {
-      if (
-        !state.recentSearches[action.payload.typed]?.includes(
-          action.payload.searchTerm
-        )
-      ) {
-        state.recentSearches[action.payload.typed] = [
-          ...state.recentSearches[action.payload.typed],
-          action.payload.searchTerm,
+      const { typed, searchTerm } = action.payload;
+      if (!state.recentSearches[typed]?.includes(searchTerm)) {
+        state.recentSearches[typed] = [
+          ...state.recentSearches[typed],
+          searchTerm,
         ];
       }
+    },
+    clearRecentSearches(state, action: PayloadAction<RecentSearchTypes>) {
+      const typed = action.payload;
+      state.recentSearches[typed] = [];
     },
     addOperationInputItem(
       state,
@@ -365,6 +374,7 @@ export const {
   updateRecentSearches,
   updateSortField,
   updateInitialSortField,
+  clearRecentSearches,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

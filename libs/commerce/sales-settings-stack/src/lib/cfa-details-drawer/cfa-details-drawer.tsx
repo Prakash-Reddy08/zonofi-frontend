@@ -12,11 +12,11 @@ import {
   useLazyGetCfaTeamMembersQuery,
   useLazyGetLocationDetailsByIdQuery,
   useUpdateCfaMutation,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
-  ErrorVariants,
   fontConfig,
   TabNavigator,
   DrawerTab,
@@ -232,12 +232,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   ];
 
   const onSave = () => {
-  //   if (!_.isEmpty(locationId)) {
-  //     update(details);
-  //   } else {
-  //     create({ ...details, workspaceId: workspaceId });
-  //   }
-  //   setEditable(false);
+    //   if (!_.isEmpty(locationId)) {
+    //     update(details);
+    //   } else {
+    //     create({ ...details, workspaceId: workspaceId });
+    //   }
+    //   setEditable(false);
   };
 
   useEffect(() => {

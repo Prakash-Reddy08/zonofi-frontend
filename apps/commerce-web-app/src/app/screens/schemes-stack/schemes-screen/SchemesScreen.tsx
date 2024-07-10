@@ -3,6 +3,7 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
+  SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
 import {
   Button,
@@ -13,9 +14,10 @@ import {
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
-  SchemeTypes,
+  SuccessModal,
   TableSkeleton,
   ThemeContext,
+  WarningModal,
 } from '@zonofi/shared';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -27,17 +29,23 @@ import {
   getSearchKey,
   getSearchActive,
   useUpdateActiveOrderItemMutation,
+  SchemeTypes,
   POLineData,
   getActiveManualPOOrderLines,
   getNavigateFunctions,
-  useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
+  isOpenDrawerProps,
+  useGetLoggedInUserType,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -47,6 +55,7 @@ import {
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -56,6 +65,7 @@ export const SchemesScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const [popup, setPopup] = useState(false);
   const [open, setOpen] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
@@ -71,19 +81,24 @@ export const SchemesScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [schemesData, setSchemesData] = useState([]);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const userType = useGetLoggedInUserType();
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const cfaView = pricipalWorkspaceDetails.isCfa;
+  const loggedInUserType = useGetLoggedInUserType();
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
+  const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
@@ -97,6 +112,17 @@ export const SchemesScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const columnConfig = UseTableConfigSelector('Schemes');
+
+  const onClickEdit = (selectedSchemeId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    schemeDetailsAPI({
+      principalWorkspaceId: sellerWorkspaceId,
+      id: selectedSchemeId,
+    });
+  };
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -395,9 +421,15 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'calendar', 'pagination']
-    : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
+  const isUserPermittedToCreateSchemes = loggedInUserType === 'principal';
+  // const isUserPermittedToCreateSchemes = useGetIsUserPermitted([
+  //   'promotion_write',
+  // ]);
+
+  const headerRight: HeaderFeatures[] =
+    loggedInUserType === 'cfa'
+      ? ['search', 'filter', 'calendar', 'pagination']
+      : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -407,69 +439,118 @@ export const SchemesScreen: React.FC = () => {
 
   const CreateSchemeDropdown = () => {
     return (
-      <CustomPopUp
-        icon={
-          <>
-            Add Scheme&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: colors.steelBlue.color,
-              }}
-            />
-          </>
-        }
-        iconStyles={{
-          padding: 10,
-          marginHorizontal: 2,
-          marginVertical: 4,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-          color: colors.steelBlue.color,
-          cursor: 'pointer',
-          flexDirection: 'row',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          borderRadius: 4,
-        }}
-        event="click"
-        arrow={false}
-        position={['bottom left', 'bottom right']}
-        content={
-          <View
-            style={{
-              backgroundColor: theme.dropDown.background,
-              borderWidth: 1,
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: 6,
-              borderStyle: 'solid',
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
+              <View
+                style={[
+                  {
+                    flexDirection: 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 38,
+                    borderWidth: 1.2,
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    width: 130,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
+              >
+                <View
+                  style={{
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
+                  }}
+                >
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  Add Scheme
+                </Text>
+              </View>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
             }}
-          >
-            <Pressable
-              // onPress={() => setIsOpenAddScheme(true)}
-              style={{
-                flexDirection: 'row',
-                paddingHorizontal: 15,
-                paddingVertical: 10,
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.AddCircle}
-                colors={{
-                  fill: colors.steelBlue.color,
-                }}
-              />
-              <Text
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
                 style={{
-                  color: colors.steelBlue.color,
-                  fontSize: 16,
-                  marginLeft: 5,
-                  ...theme.fontConfig.bold,
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
                 }}
               >
-                Add Scheme
-              </Text>
-            </Pressable>
-            <Pressable onPress={goToUploadScheme} style={[]}>
+                <Pressable
+                  onPress={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                    setPopup(false);
+                  }}
+                  style={[
+                    {
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      alignItems: 'center',
+                      flexDirection: 'row',
+                    },
+                  ]}
+                >
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+                  />
+                  <Text
+                    style={[
+                      {
+                        paddingLeft: 8,
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Add Scheme
+                  </Text>
+                </Pressable>
+                {/* <Pressable onPress={goToUploadScheme} style={[]}>
               <View
                 style={[
                   {
@@ -497,10 +578,12 @@ export const SchemesScreen: React.FC = () => {
                   Bulk Upload
                 </Text>
               </View>
-            </Pressable>
-          </View>
-        }
-      />
+            </Pressable> */}
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
     );
   };
 
@@ -561,10 +644,7 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isZonoDigital && userType === 'principal'
-                ? []
-                : // ? [<CreateSchemeDropdown />]
-                  []
+              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -601,6 +681,7 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
+              onClickEdit={onClickEdit}
             />
           ) : (
             <EmptyView
@@ -651,6 +732,35 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+      />
+      <SchemeAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        refreshList={() => {
+          setSchemeFilters();
+          setShowSuccessModal(true);
+        }}
+        schemeDetailsResponseData={schemeDetailsAPIResponse?.data}
+        schemeDetailsResponseIsLoading={schemeDetailsAPIResponse?.isFetching}
+        schemeDetailsResponseIsError={schemeDetailsAPIResponse?.isError}
+      />
+      <SuccessModal
+        open={showSuccessModal}
+        onClose={() => setShowSuccessModal(false)}
+        heading={
+          schemeDetailsAPIResponse?.data?.id
+            ? 'Scheme Updated!'
+            : 'Scheme Created!'
+        }
+        content={
+          schemeDetailsAPIResponse?.data?.id
+            ? 'The scheme has been successfully updated'
+            : 'The scheme has been successfully created'
+        }
+        primaryButton={{
+          text: 'Done',
+          onPress: () => setShowSuccessModal(false),
+        }}
       />
     </>
   );

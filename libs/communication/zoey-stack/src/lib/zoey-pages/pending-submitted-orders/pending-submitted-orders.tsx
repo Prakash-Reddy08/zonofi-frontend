@@ -19,15 +19,14 @@ import {
   getZoeyChannel,
   MessagePayload,
   getChatActionDrawer,
+  ChatActionType,
+  OrderStatusEnum,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
-  ChatActionType,
   LoadingSpinner,
-  MessageType,
-  OrderStatusEnum,
-  OrderStatusTags,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -36,6 +35,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -307,7 +307,6 @@ export const PendingSubmittedOrders: React.FC = () => {
       if (
         [
           OrderStatusEnum.SUBMITTED,
-          OrderStatusEnum.SUBMITTEDBYCUSTOMER,
           OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
         ].includes(status)
       ) {

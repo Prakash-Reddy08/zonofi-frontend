@@ -42,6 +42,7 @@ export interface Miscellaneous {
   runTour?: boolean;
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
+  topHeaderHeight: number;
   tabsCurrentIndex: {
     [screen: string]: number;
   };
@@ -71,4 +72,5 @@ export interface NavigateFunctions {
   navigateToUploadHeadDivisions: () => void;
   navigateToUploadSchemes: () => void;
   navigateToUploadCfa: () => void;
+  navigateToUploadLedgers: () => void;
 }

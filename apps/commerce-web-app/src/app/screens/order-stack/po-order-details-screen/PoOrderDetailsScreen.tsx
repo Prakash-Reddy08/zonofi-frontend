@@ -6,16 +6,16 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
   CFA_COMMERCE_APP_ROUTES,
-  ErrorVariants,
   Modal,
   Button,
   colors,
   SHARED_SVGS,
-  OrderStatusEnum,
   CustomSvg,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import {
+  ErrorVariants,
+  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
   TableKey,
   getSelectedFilterIds,
   ListInputItemOptions,
@@ -88,8 +88,6 @@ interface HandleDiscountPayload {
   discountType: DiscountType;
 }
 
-
-
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -133,1330 +131,1373 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [editDiscount, editDiscountResponse] = useEditOrderMutation();
+
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
 
-   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
-   const coPopUpRef = useRef<any>();
+  const coPopUpRef = useRef<any>();
 
-   const orderId = useMemo(() => {
-     return response?.data?.lines?.find((x) => x.orderId)?.orderId;
-   }, [response]);
+  const orderId = useMemo(() => {
+    return response?.data?.lines?.find((x) => x.orderId)?.orderId;
+  }, [response]);
 
-   const getFilteredObj = (line: POLines): EditLineData => ({
-     sequence: line?.sequence,
-     skuCode: line?.productVariant?.sku,
-     uploadedProductName: line?.uploadedProductName,
-     productTitle: {
-       text: line?.productVariant?.translations[0]?.name,
-       promotionId: line?.promotionIds?.length
-         ? Number(line?.promotionIds[0])
-         : 0,
-     },
-     pts: Number(line?.unitPrice),
-     uploadedQty: line?.uploadedQty,
-     orderedAmt: Number(line?.proratedLinePriceWithTax),
-     productVariantId: line?.productVariantId,
-     id: line?.orderLineId,
-     newQty: line?.quantity,
-     orderLineId: line?.orderLineId,
-     poFileLineId: line?.poFileLineId,
-     isEdited: false,
-     divisionId: line?.divisionId,
-     divisionName: line?.divisionName,
-     minOrderQty: line?.MOQ || 1,
-     remapped: false,
-     deleted: false,
-     moqError: line?.moqError,
-   });
+  const getFilteredObj = (line: POLines): EditLineData => ({
+    sequence: line?.sequence,
+    skuCode: line?.productVariant?.sku,
+    uploadedProductName: line?.uploadedProductName,
+    productTitle: {
+      text: line?.productVariant?.translations[0]?.name,
+      promotionId: line?.promotionIds?.length
+        ? Number(line?.promotionIds[0])
+        : 0,
+    },
+    pts: Number(line?.unitPrice),
+    uploadedQty: line?.uploadedQty,
+    orderedAmt: Number(line?.proratedLinePriceWithTax),
+    productVariantId: line?.productVariantId,
+    id: line?.orderLineId,
+    newQty: line?.quantity,
+    orderLineId: line?.orderLineId,
+    poFileLineId: line?.poFileLineId,
+    isEdited: false,
+    divisionId: line?.divisionId,
+    divisionName: line?.divisionName,
+    minOrderQty: line?.MOQ || 1,
+    remapped: false,
+    deleted: false,
+    moqError: line?.moqError,
+  });
 
-   const getFilteredList = (lines: POLines[]): EditLineData[] => {
-     const filteredList = lines?.map((item: POLines) => getFilteredObj(item));
-     return filteredList;
-   };
+  const getFilteredList = (lines: POLines[]): EditLineData[] => {
+    const filteredList = lines?.map((item: POLines) => getFilteredObj(item));
+    return filteredList;
+  };
 
-   const getStatus = (status: string) => {
-     switch (status?.toUpperCase()) {
-       case 'SUBMITTEDBYCUSTOMER':
-         return 'SUBMITTED';
-       case 'APPROVED':
-         return 'APPROVED BY CFA';
-       case 'MAPPED':
-       case 'MAPPING':
-         return 'DRAFT';
-       default:
-         return status;
-     }
-   };
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
+      default:
+        return status;
+    }
+  };
 
-   const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
-     'sales_order_write',
-   ]);
+  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
+    'sales_order_write',
+  ]);
 
-   const isUserPermittedToWrite = useGetIsUserPermitted(['order_write']);
+  const isUserPermittedToWrite = useGetIsUserPermitted(['order_write']);
 
-   const isEditable = useMemo(() => {
-     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
-       if (['distributor'].includes(loggedInUserType)) {
-         return isUserPermittedToWrite;
-       } else if (['sales'].includes(loggedInUserType)) {
-         return isCFAPermittedToCreateOrder;
-       } else {
-         return isUserPermittedToWrite;
-       }
-     }
-     return false;
-   }, [
-     loggedInUserType,
-     response?.data?.orderState,
-     isCFAPermittedToCreateOrder,
-   ]);
+  const isEditable = useMemo(() => {
+    if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
+      if (['distributor'].includes(loggedInUserType)) {
+        return isUserPermittedToWrite;
+      } else if (['sales'].includes(loggedInUserType)) {
+        return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
+      }
+    }
+    return false;
+  }, [
+    loggedInUserType,
+    response?.data?.orderState,
+    isCFAPermittedToCreateOrder,
+  ]);
 
-   const showAcknowledgeBtn = useMemo(() => {
-     if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
-       if (['distributor'].includes(loggedInUserType)) {
-         return isUserPermittedToWrite;
-       } else if (['sales'].includes(loggedInUserType)) {
-         return isCFAPermittedToCreateOrder;
-       } else {
-         return isUserPermittedToWrite;
-       }
-     }
-     return false;
-   }, [
-     loggedInUserType,
-     response?.data?.orderState,
-     isCFAPermittedToCreateOrder,
-   ]);
+  const showAcknowledgeBtn = useMemo(() => {
+    if (BeforeConfirmedOrderStatuses.includes(response?.data?.orderState)) {
+      if (['distributor'].includes(loggedInUserType)) {
+        return isUserPermittedToWrite;
+      } else if (['sales'].includes(loggedInUserType)) {
+        return isCFAPermittedToCreateOrder;
+      } else {
+        return isUserPermittedToWrite;
+      }
+    }
+    return false;
+  }, [
+    loggedInUserType,
+    response?.data?.orderState,
+    isCFAPermittedToCreateOrder,
+  ]);
 
-   const showNotifyBtn = useMemo(() => {
-     if (
-       !['distributor'].includes(loggedInUserType) &&
-       [OrderStatusEnum.ADDING_ITEMS].includes(response?.data?.orderState)
-     ) {
-       return isCFAPermittedToCreateOrder;
-     }
-     return false;
-   }, [
-     loggedInUserType,
-     response?.data?.orderState,
-     isCFAPermittedToCreateOrder,
-   ]);
+  const showNotifyBtn = useMemo(() => {
+    if (
+      !['distributor'].includes(loggedInUserType) &&
+      [OrderStatusEnum.ADDING_ITEMS].includes(response?.data?.orderState)
+    ) {
+      return isCFAPermittedToCreateOrder;
+    }
+    return false;
+  }, [
+    loggedInUserType,
+    response?.data?.orderState,
+    isCFAPermittedToCreateOrder,
+  ]);
 
-   const enableNotifyButton = useMemo(() => {
-     return (
-       response?.data?.notifyToBuyer ||
-       editOrderResponse?.data?.order?.notifyToBuyer
-     );
-   }, [response, editOrderResponse]);
+  const enableNotifyButton = useMemo(() => {
+    return (
+      response?.data?.notifyToBuyer ||
+      editOrderResponse?.data?.order?.notifyToBuyer
+    );
+  }, [response, editOrderResponse]);
 
-   const columnKey: TableKey =
-     loggedInUserType === 'cfa' || loggedInUserType === 'principal'
-       ? isEditable
-         ? 'cfaTrackPODetailsEdit'
-         : 'cfaTrackPODetailsView'
-       : 'customerTrackPODetails';
+  const columnKey: TableKey =
+    loggedInUserType === 'cfa' || loggedInUserType === 'principal'
+      ? isEditable
+        ? 'cfaTrackPODetailsEdit'
+        : 'cfaTrackPODetailsView'
+      : 'customerTrackPODetails';
 
-   function findUniqueValues(array, key) {
-     const uniqueValues = new Set();
-     array.map((item) => uniqueValues.add(item[key]));
-     return Array.from(uniqueValues)?.filter((item) => item !== undefined);
-   }
+  function findUniqueValues(array, key) {
+    const uniqueValues = new Set();
+    array.map((item) => uniqueValues.add(item[key]));
+    return Array.from(uniqueValues)?.filter((item) => item !== undefined);
+  }
 
-   const unfilteredColumnConfig = useAppSelector(
-     getConfigByTableKey(columnKey)
-   );
+  const unfilteredColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
 
-   const columnConfig = useMemo(() => {
-     if (
-       response?.data?.lines?.length > 0 &&
-       findUniqueValues(response?.data?.lines, 'orderId')?.length === 1
-     ) {
-       const { orderNo, status, ...rest } = unfilteredColumnConfig;
-       return rest;
-     } else {
-       return unfilteredColumnConfig;
-     }
-   }, [response, unfilteredColumnConfig]);
+  const columnConfig = useMemo(() => {
+    if (
+      response?.data?.lines?.length > 0 &&
+      findUniqueValues(response?.data?.lines, 'orderId')?.length === 1
+    ) {
+      const { orderNo, status, ...rest } = unfilteredColumnConfig;
+      return rest;
+    } else {
+      return unfilteredColumnConfig;
+    }
+  }, [response, unfilteredColumnConfig]);
 
-   const poFileId =
-     loggedInUserType !== 'distributor'
-       ? location?.pathname?.split('/')[4]
-       : location?.pathname?.split('/')[6];
+  const poFileId =
+    loggedInUserType !== 'distributor'
+      ? location?.pathname?.split('/')[4]
+      : location?.pathname?.split('/')[6];
 
-   const goBack = () => {
-     if (loggedInUserType === 'distributor') {
-       navigate(
-         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
-         {
-           state: location.state,
-         }
-       );
-     } else if (
-       loggedInUserType === 'cfa' ||
-       loggedInUserType === 'principal'
-     ) {
-       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
-         state: location.state,
-       });
-     }
-   };
-   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const goBack = () => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
+        {
+          state: location.state,
+        }
+      );
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
+    }
+  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-   const getPayload = () => {
-     return {
-       workspaceId: workspaceId,
-       body: {
-         pofileId: poFileId,
-         includeInvoice: true,
-         includePromotion: true,
-         includeTax: true,
-         filter: {
-           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-           status: getSelectedIds(ListInputItemOptions.poOrderStatus),
-           scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
-           invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
-           orderNumber: getSelectedIds(ListInputItemOptions.orderNumber),
-         },
-         searchKey: '',
-         sortBy,
-         sortDirection,
-       },
-       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-     };
-   };
+  const getPayload = () => {
+    return {
+      workspaceId: workspaceId,
+      body: {
+        pofileId: poFileId,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true,
+        filter: {
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          status: getSelectedIds(ListInputItemOptions.poOrderStatus),
+          scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
+          invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
+          orderNumber: getSelectedIds(ListInputItemOptions.orderNumber),
+        },
+        searchKey: '',
+        sortBy,
+        sortDirection,
+      },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+    };
+  };
 
-   const onSubmitOrder = () => {
-     submitOrder({
-       workspaceId: workspaceId,
-       body: [
-         {
-           orderId: orderId,
-           status: OrderStatusEnum.APPROVED,
-         },
-       ],
-     });
-   };
+  const onSubmitOrder = () => {
+    submitOrder({
+      workspaceId: workspaceId,
+      body: [
+        {
+          orderId: orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
+    });
+  };
 
-   const onNotifyBuyer = () => {
-     notifyToBuyer({
-       sellerWorkspaceId: workspaceId,
-       poFileId: poFileId,
-     });
-   };
+  const onNotifyBuyer = () => {
+    notifyToBuyer({
+      sellerWorkspaceId: workspaceId,
+      poFileId: poFileId,
+    });
+  };
 
-   const renderWarningModal = (content: {
-     type: 'warning' | 'success';
-     title: string;
-     description: string;
-     singleBtn: boolean;
-     btnLeftText: string;
-     btnLeftOnClick: any;
-     btnRightText: string;
-     btnRightOnClick: any;
-   }) => {
-     return (
-       <View>
-         <View style={styles.warningModalContentSectionOne}>
-           <View style={styles.warningModalIconContainer}>
-             {content.type === 'warning' ? (
-               <Image
-                 source={{ uri: SHARED_SVGS.WarningIcon }}
-                 style={{
-                   height: 100,
-                   width: 100,
-                 }}
-               />
-             ) : (
-               <Image
-                 source={{ uri: SVGS.AcceptTickPath }}
-                 style={{
-                   height: 100,
-                   width: 100,
-                 }}
-               />
-             )}
-           </View>
-           <View style={[styles.warningModalTitleContainer]}>
-             <Text
-               style={[
-                 styles.warningModalTitle,
-                 {
-                   fontFamily: theme.fontConfig.semiBold.fontFamily,
-                   color: theme.text.primary,
-                 },
-               ]}
-             >
-               {content.title}
-             </Text>
-           </View>
-           <View style={[styles.warningModalDescriptionContainer, {}]}>
-             <Text
-               style={[
-                 styles.warningModalDescription,
-                 {
-                   fontFamily: theme.fontConfig.regular.fontFamily,
-                   color: theme.text.primary,
-                 },
-               ]}
-             >
-               {content.description}
-             </Text>
-           </View>
-         </View>
-         <View
-           style={
-             content.singleBtn
-               ? styles.warningModalButtonContainerSingle
-               : styles.warningModalButtonContainer
-           }
-         >
-           {content.singleBtn ? (
-             <Button
-               variant={'gradient'}
-               text={content.btnRightText}
-               onPress={content.btnRightOnClick}
-               gradientColors={Object.values(theme.gradientButton)}
-               textStyle={[
-                 {
-                   fontFamily: theme.fontConfig.medium.fontFamily,
-                   color: colors.white.color,
-                 },
-                 { ...styles.warningModalButton },
-               ]}
-               outerStyle={styles.warningModalButtonOuterStyleSingle}
-             />
-           ) : (
-             <>
-               <TouchableOpacity
-                 style={[styles.warningModalReturnButton]}
-                 onPress={content.btnLeftOnClick}
-               >
-                 <Text
-                   style={[
-                     {
-                       fontFamily: theme.fontConfig.semiBold.fontFamily,
-                       color: '#5281B0',
-                     },
-                   ]}
-                 >
-                   {content.btnLeftText}
-                 </Text>
-               </TouchableOpacity>
-               <Button
-                 variant={'gradient'}
-                 text={content.btnRightText}
-                 onPress={content.btnRightOnClick}
-                 gradientColors={Object.values(theme.gradientButton)}
-                 textStyle={[
-                   {
-                     fontFamily: theme.fontConfig.medium.fontFamily,
-                     color: colors.white.color,
-                   },
-                   { ...styles.warningModalButton },
-                 ]}
-                 outerStyle={styles.warningModalButtonOuterStyle}
-               />
-             </>
-           )}
-         </View>
-       </View>
-     );
-   };
+  const renderWarningModal = (content: {
+    type: 'warning' | 'success';
+    title: string;
+    description: string;
+    singleBtn: boolean;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            {content.type === 'warning' ? (
+              <Image
+                source={{ uri: SHARED_SVGS.WarningIcon }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.AcceptTickPath }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.title}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.description}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={
+            content.singleBtn
+              ? styles.warningModalButtonContainerSingle
+              : styles.warningModalButtonContainer
+          }
+        >
+          {content.singleBtn ? (
+            <Button
+              variant={'gradient'}
+              text={content.btnRightText}
+              onPress={content.btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyleSingle}
+            />
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
+              >
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
+                >
+                  {content.btnLeftText}
+                </Text>
+              </TouchableOpacity>
+              <Button
+                variant={'gradient'}
+                text={content.btnRightText}
+                onPress={content.btnRightOnClick}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={styles.warningModalButtonOuterStyle}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  };
 
-   const getActiveModal = () => {
-     if (activeModalType === 'saveSuccess') {
-       return renderWarningModal({
-         type: 'success',
-         title: 'Success',
-         description: 'PO has been updated successfully.',
-         singleBtn: true,
-         btnLeftText: '',
-         btnLeftOnClick: undefined,
-         btnRightText: 'Done',
-         btnRightOnClick: () => setShowWarningModal(false),
-       });
-     } else if (activeModalType === 'deleteLine') {
-       return renderWarningModal({
-         type: 'warning',
-         title: 'Warning',
-         description: 'Are you sure, you want to delete this product?',
-         singleBtn: false,
-         btnLeftText: editOrderResponse?.isLoading
-           ? 'Please Wait...'
-           : 'Remove',
-         btnLeftOnClick: () => {
-           onDelete();
-         },
-         btnRightText: 'Cancel',
-         btnRightOnClick: () => {
-           setDeletingLine(undefined);
-           setShowWarningModal(false);
-         },
-       });
-     }
-     return <></>;
-   };
+  const getActiveModal = () => {
+    if (activeModalType === 'saveSuccess') {
+      return renderWarningModal({
+        type: 'success',
+        title: 'Success',
+        description: 'PO has been updated successfully.',
+        singleBtn: true,
+        btnLeftText: '',
+        btnLeftOnClick: undefined,
+        btnRightText: 'Done',
+        btnRightOnClick: () => setShowWarningModal(false),
+      });
+    } else if (activeModalType === 'deleteLine') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to delete this product?',
+        singleBtn: false,
+        btnLeftText: editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove',
+        btnLeftOnClick: () => {
+          onDelete();
+        },
+        btnRightText: 'Cancel',
+        btnRightOnClick: () => {
+          setDeletingLine(undefined);
+          setShowWarningModal(false);
+        },
+      });
+    }
+    return <></>;
+  };
 
-   const currentTheme = useContext(ThemeContext);
-   const { theme } = currentTheme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
-   const invoiceFilterItems = [
-     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
-     {
-       id: 'notInvoiced',
-       value: 'Not Invoiced',
-       selected: false,
-       eitherOr: true,
-     },
-   ];
+  const invoiceFilterItems = [
+    { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
+    {
+      id: 'notInvoiced',
+      value: 'Not Invoiced',
+      selected: false,
+      eitherOr: true,
+    },
+  ];
 
-   const schemeFilterItems = [
-     { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
-     {
-       id: 'NotApplied',
-       value: 'Not Applied',
-       selected: false,
-       eitherOr: true,
-     },
-   ];
+  const schemeFilterItems = [
+    { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
+    {
+      id: 'NotApplied',
+      value: 'Not Applied',
+      selected: false,
+      eitherOr: true,
+    },
+  ];
 
-   useEffect(() => {
-     dispatch(
-       addListInputItems({
-         inputItems: invoiceFilterItems,
-         key: ListInputItemOptions.invoice,
-       })
-     );
-     dispatch(
-       addListInputItems({
-         inputItems: schemeFilterItems,
-         key: ListInputItemOptions.scheme,
-       })
-     );
-   }, []);
+  useEffect(() => {
+    dispatch(
+      addListInputItems({
+        inputItems: invoiceFilterItems,
+        key: ListInputItemOptions.invoice,
+      })
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: schemeFilterItems,
+        key: ListInputItemOptions.scheme,
+      })
+    );
+  }, []);
 
-   useEffect(() => {
-     console.log(workspaceId, poFileId, 'why tf u dont work');
-     if (workspaceId && poFileId) {
-       dispatch(updateSearchActive(false));
-       dispatch(updateSearchKey(''));
-       fetch(getPayload());
-     }
-   }, [
-     workspaceId,
-     poFileId,
-     sortDirection,
-     sortBy,
-     appliedFilters,
-     sortDirection,
-   ]);
+  useEffect(() => {
+    console.log(workspaceId, poFileId, 'why tf u dont work');
+    if (workspaceId && poFileId) {
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      fetch(getPayload());
+    }
+  }, [
+    workspaceId,
+    poFileId,
+    sortDirection,
+    sortBy,
+    appliedFilters,
+    sortDirection,
+  ]);
 
-   const handleNavigate = (id: number) => {
-     if (loggedInUserType === 'distributor') {
-       navigate(
-         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
-           id,
-           selectedPrincipalName
-         ),
-         { state: location.state }
-       );
-     } else if (loggedInUserType === 'principal') {
-       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
-         state: location.state,
-       });
-     } else if (loggedInUserType === 'cfa') {
-       navigate(
-         `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${
-           location.state?.customerId
-         }`,
-         { state: location.state }
-       );
-     }
+  const handleNavigate = (id: number) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
+        { state: location.state }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
+        state: location.state,
+      });
+    } else if (loggedInUserType === 'cfa') {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${
+          location.state?.customerId
+        }`,
+        { state: location.state }
+      );
+    }
 
-     dispatch(updateHeaderVisible(false));
-   };
+    dispatch(updateHeaderVisible(false));
+  };
 
-   useEffect(() => {
-     if (!_.isEmpty(response?.data?.lines)) {
-       setFilteredData(response?.data?.lines);
-       setFilterEmpty(false);
-     } else if (response.isSuccess && isEmpty(response?.data?.lines)) {
-       setFilteredData([]);
-     } else {
-       setFilterEmpty(true);
-     }
-     if (response?.data) {
-       setSummaryData({
-         totalWithTax: response?.data?.totalWithTax,
-         tax: response?.data?.tax,
-         skuCount: response?.data?.skuCount,
-         importSource: response?.data?.importSource,
-         orderedBy: response?.data?.orderedBy,
-         userType: response?.data?.userType,
-         discount: response?.data?.discount,
-         invoiceSummary: {
-           totalAmount: response?.data?.invoiceSummary?.totalAmount,
-           discount: response?.data?.invoiceSummary?.discount,
-           taxAmount: response?.data?.invoiceSummary?.taxAmount,
-           totalQty: response?.data?.invoiceSummary?.totalQty?.toString(),
-         },
-         uploadedDate: response?.data?.uploadedDate,
-         orderStatus: response?.data?.orderState,
-       });
-     }
-   }, [response, appliedFilters]);
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilteredData(response?.data?.lines);
+      setFilterEmpty(false);
+    } else if (response.isSuccess && isEmpty(response?.data?.lines)) {
+      setFilteredData([]);
+    } else {
+      setFilterEmpty(true);
+    }
+    if (response?.data) {
+      setSummaryData({
+        totalWithTax: response?.data?.totalWithTax,
+        tax: response?.data?.tax,
+        skuCount: response?.data?.skuCount,
+        importSource: response?.data?.importSource,
+        orderedBy: response?.data?.orderedBy,
+        userType: response?.data?.userType,
+        discount: response?.data?.discount,
+        invoiceSummary: {
+          totalAmount: response?.data?.invoiceSummary?.totalAmount,
+          discount: response?.data?.invoiceSummary?.discount,
+          taxAmount: response?.data?.invoiceSummary?.taxAmount,
+          totalQty: response?.data?.invoiceSummary?.totalQty?.toString(),
+        },
+        uploadedDate: response?.data?.uploadedDate,
+        orderStatus: response?.data?.orderState,
+      });
+    }
+  }, [response, appliedFilters]);
 
-   const additionalColumns = Object.keys(columnConfig)
-     .filter((key) => columnConfig[key].isAdditional)
-     .map((filteredKey) => ({
-       ...columnConfig[filteredKey],
-       key: filteredKey,
-     }));
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({
+      ...columnConfig[filteredKey],
+      key: filteredKey,
+    }));
 
-   // clear the applied filters on unmount
-   useEffect(() => {
-     return () => {
-       dispatch(clearAppliedFilter());
-       dispatch(updateSearchKey(''));
-       dispatch(updateSearchActive(false));
-     };
-   }, []);
+  // clear the applied filters on unmount
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+  }, []);
 
-   useEffect(() => {
-     if (searchKey.length !== 0 && !isOpenAddProduct) {
-       let searchTerm = searchKey?.toLowerCase();
-       setFilteredData(
-         response?.data?.lines?.filter((item) => {
-           return (
-             item?.productVariant?.sku?.toLowerCase().includes(searchTerm) ||
-             item?.productVariant?.translations[0]?.name
-               ?.toLowerCase()
-               .includes(searchTerm) ||
-             item?.refOrderNumberL?.toLowerCase().includes(searchTerm) ||
-             item?.erpOrderNumber?.toLowerCase().includes(searchTerm)
-           );
-         })
-       );
-     } else {
-       setFilteredData(response?.data?.lines);
-     }
-   }, [searchKey]);
+  useEffect(() => {
+    if (searchKey.length !== 0 && !isOpenAddProduct) {
+      let searchTerm = searchKey?.toLowerCase();
+      setFilteredData(
+        response?.data?.lines?.filter((item) => {
+          return (
+            item?.productVariant?.sku?.toLowerCase().includes(searchTerm) ||
+            item?.productVariant?.translations[0]?.name
+              ?.toLowerCase()
+              .includes(searchTerm) ||
+            item?.refOrderNumberL?.toLowerCase().includes(searchTerm) ||
+            item?.erpOrderNumber?.toLowerCase().includes(searchTerm)
+          );
+        })
+      );
+    } else {
+      setFilteredData(response?.data?.lines);
+    }
+  }, [searchKey]);
 
-   useEffect(() => {
-     if (downloadResponse?.isSuccess) {
-       const blob = new Blob([downloadResponse?.data?.data], {
-         type: 'text/csv',
-       });
-       const filename = downloadResponse?.data?.fileName;
-       const url = URL.createObjectURL(blob);
-       const link = document.createElement('a');
-       link.href = url;
-       link.download = filename;
-       link.click();
-       URL.revokeObjectURL(url);
-     }
-   }, [downloadResponse]);
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      const blob = new Blob([downloadResponse?.data?.data], {
+        type: 'text/csv',
+      });
+      const filename = downloadResponse?.data?.fileName;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadResponse]);
 
-   useEffect(() => {
-     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-       Linking.openURL(downloadPoFileResponse?.data);
-     }
-   }, [downloadPoFileResponse]);
+  useEffect(() => {
+    if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
+      Linking.openURL(downloadPoFileResponse?.data);
+    }
+  }, [downloadPoFileResponse]);
 
-   const isDownLoading = useMemo(
-     () => downloadResponse.isLoading || downloadResponse.isFetching,
-     [downloadResponse]
-   );
+  const isDownLoading = useMemo(
+    () => downloadResponse.isLoading || downloadResponse.isFetching,
+    [downloadResponse]
+  );
 
-   const unconfirmedLines = useMemo(() => {
-     let temp = false;
-     if (response?.data?.lines?.length) {
-       response?.data?.lines?.forEach((line) => {
-         if (!line?.erpOrderNumber) {
-           temp = true;
-         }
-       });
-     }
-     return temp;
-   }, [response, response?.data]);
+  const unconfirmedLines = useMemo(() => {
+    let temp = false;
+    if (response?.data?.lines?.length) {
+      response?.data?.lines?.forEach((line) => {
+        if (!line?.erpOrderNumber) {
+          temp = true;
+        }
+      });
+    }
+    return temp;
+  }, [response, response?.data]);
 
-   const onConfirmOrder = (coNo: string) => {
-     const orderLines = [];
-     selectedIds?.forEach((item: string) => {
-       const selectedLine = response?.data?.lines?.find(
-         (line) => line?.poFileLineId === item
-       );
-       orderLines?.push({
-         sku: selectedLine?.productVariant?.sku,
-         erpOrderNumber: coNo,
-       });
-     });
-     updateCoNumber({
-       body: [
-         {
-           status: 'Confirmed',
-           // distributorCode: '',
-           refOrderNumber: response?.data?.refOrderNumber?.toString(),
-           orderLine: orderLines,
-         },
-       ],
-       workspaceId: workspaceId,
-     });
-   };
+  const onConfirmOrder = (coNo: string) => {
+    const orderLines = [];
+    selectedIds?.forEach((item: string) => {
+      const selectedLine = response?.data?.lines?.find(
+        (line) => line?.poFileLineId === item
+      );
+      orderLines?.push({
+        sku: selectedLine?.productVariant?.sku,
+        erpOrderNumber: coNo,
+      });
+    });
+    updateCoNumber({
+      body: [
+        {
+          status: 'Confirmed',
+          // distributorCode: '',
+          refOrderNumber: response?.data?.refOrderNumber?.toString(),
+          orderLine: orderLines,
+        },
+      ],
+      workspaceId: workspaceId,
+    });
+  };
 
-   const onSave = (updatedLineData: {
-     orderId: string;
-     qty: string;
-     productVariantId: number;
-     price?: number;
-     orderLineId?: number;
-     poFileLineId?: string;
-     discount?: number;
-     discountType: DiscountType;
-   }) => {
-     setEditingLineId(updatedLineData?.poFileLineId);
-     let lines: UpdatedLine = {
-       quantity: updatedLineData?.qty,
-       productVariantId: updatedLineData?.productVariantId,
-       orderLineId: updatedLineData?.orderLineId,
-       poFileLineId: updatedLineData?.poFileLineId,
-       discount: updatedLineData?.discount,
-       discountType: updatedLineData?.discountType,
-     };
-     if (updatedLineData?.price) {
-       lines = {
-         quantity: updatedLineData?.qty,
-         productVariantId: updatedLineData?.productVariantId,
-         ...{ unitPrice: updatedLineData?.price },
-       };
-     }
-     let body = {
-       customerId: response?.data?.customerId,
-       lines: [lines],
-       poFileId: response?.data?.pofileId,
-       orderId: orderId?.toString(),
-     };
-     if (updatedLineData?.orderId !== '') {
-       body = {
-         ...body,
-         orderId: updatedLineData?.orderId,
-       };
-     }
-     editOrder({
-       workspaceId: workspaceId,
-       body: body,
-     });
-   };
+  const onSave = (updatedLineData: {
+    orderId: string;
+    qty: string;
+    productVariantId: number;
+    price?: number;
+    orderLineId?: number;
+    poFileLineId?: string;
+    discount?: number;
+    discountType: DiscountType;
+  }) => {
+    setEditingLineId(updatedLineData?.poFileLineId);
+    let lines: UpdatedLine = {
+      quantity: updatedLineData?.qty,
+      productVariantId: updatedLineData?.productVariantId,
+      orderLineId: updatedLineData?.orderLineId,
+      poFileLineId: updatedLineData?.poFileLineId,
+      discount: updatedLineData?.discount,
+      discountType: updatedLineData?.discountType,
+    };
+    if (updatedLineData?.price) {
+      lines = {
+        quantity: updatedLineData?.qty,
+        productVariantId: updatedLineData?.productVariantId,
+        ...{ unitPrice: updatedLineData?.price },
+      };
+    }
+    let body = {
+      customerId: response?.data?.customerId,
+      lines: [lines],
+      poFileId: response?.data?.pofileId,
+      orderId: orderId?.toString(),
+    };
+    if (updatedLineData?.orderId !== '') {
+      body = {
+        ...body,
+        orderId: updatedLineData?.orderId,
+      };
+    }
+    editOrder({
+      workspaceId: workspaceId,
+      body: body,
+    });
+  };
 
-   const onDelete = () => {
-     editOrder({
-       workspaceId: workspaceId,
-       body: {
-         customerId: response?.data?.customerId,
-         lines: [
-           {
-             quantity: '0',
-             productVariantId: deletingLine?.productVariantId,
-             poFileLineId: deletingLine?.poFileLineId,
-           },
-         ],
-         orderId: deletingLine?.orderId?.toString(),
-         poFileId: response?.data?.pofileId,
-       },
-     });
-   };
+  const onDelete = () => {
+    editOrder({
+      workspaceId: workspaceId,
+      body: {
+        customerId: response?.data?.customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: deletingLine?.productVariantId,
+            poFileLineId: deletingLine?.poFileLineId,
+          },
+        ],
+        orderId: deletingLine?.orderId?.toString(),
+        poFileId: response?.data?.pofileId,
+      },
+    });
+  };
 
-   const onAddNewProduct = (selectedProduct: EditLineData) => {
-     let body: any = {
-       customerId: response?.data?.customerId,
-       lines: [
-         {
-           quantity: selectedProduct?.minOrderQty,
-           productVariantId: selectedProduct?.productVariantId,
-           unitPrice: selectedProduct?.unitPrice * 100,
-         },
-       ],
-       orderId: orderId,
-     };
-     editOrder({
-       workspaceId: workspaceId,
-       body: body,
-     });
-   };
+  const onAddNewProduct = (selectedProduct: EditLineData) => {
+    let body: any = {
+      customerId: response?.data?.customerId,
+      lines: [
+        {
+          quantity: selectedProduct?.minOrderQty,
+          productVariantId: selectedProduct?.productVariantId,
+          unitPrice: selectedProduct?.unitPrice * 100,
+        },
+      ],
+      orderId: orderId,
+    };
+    editOrder({
+      workspaceId: workspaceId,
+      body: body,
+    });
+  };
 
-   const onAddMultipleNewProducts = (selectedProducts: EditLineData[]) => {
-     const lines = selectedProducts?.map((line) => {
-       return {
-         quantity: line?.minOrderQty,
-         productVariantId: line?.productVariantId,
-         unitPrice: line?.unitPrice * 100,
-       };
-     });
+  const onAddMultipleNewProducts = (selectedProducts: EditLineData[]) => {
+    const lines = selectedProducts?.map((line) => {
+      return {
+        quantity: line?.minOrderQty,
+        productVariantId: line?.productVariantId,
+        unitPrice: line?.unitPrice * 100,
+      };
+    });
 
-     let body: any = {
-       customerId: response?.data?.customerId,
-       lines: lines,
-       orderId: orderId,
-     };
-     editOrder({
-       workspaceId: workspaceId,
-       body: body,
-     });
-   };
+    let body: any = {
+      customerId: response?.data?.customerId,
+      lines: lines,
+      orderId: orderId,
+    };
+    editOrder({
+      workspaceId: workspaceId,
+      body: body,
+    });
+  };
 
-   const renderSearchCard = (item: POLines, searchKey: string) => {
-     return (
-       <PODetailsSearchCard
-         key={item?.sku}
-         id={item?.productVariant?.sku?.toString()}
-         date={moment(item?.createdAt).format('DD/MM/YYYY')}
-         title={
-           item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'
-         }
-         pts={getFormattedAmount(Number(item?.unitPrice))}
-         tax={getFormattedAmount(Number(item?.taxAmount))}
-         status={item?.status ?? '-'}
-         orderedAmt={getFormattedAmount(Number(item.linePriceWithTax))}
-         orderedQty={item?.quantity?.toString()}
-         invoicedItems={item?.invoice?.totalItems?.toString() ?? '-'}
-         invoiceAmt={
-           getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'
-         }
-         enableDivider={true}
-       />
-     );
-   };
+  const renderSearchCard = (item: POLines, searchKey: string) => {
+    return (
+      <PODetailsSearchCard
+        key={item?.sku}
+        id={item?.productVariant?.sku?.toString()}
+        date={moment(item?.createdAt).format('DD/MM/YYYY')}
+        title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        tax={getFormattedAmount(Number(item?.taxAmount))}
+        status={item?.status ?? '-'}
+        orderedAmt={getFormattedAmount(Number(item.linePriceWithTax))}
+        orderedQty={item?.quantity?.toString()}
+        invoicedItems={item?.invoice?.totalItems?.toString() ?? '-'}
+        invoiceAmt={
+          getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'
+        }
+        enableDivider={true}
+      />
+    );
+  };
 
-   const onDownload = () =>
-     download({
-       workspaceId: workspaceId,
-       pofileId: response?.data?.pofileId,
-       downloadContentType: 'CSV',
-     });
+  const onDownload = () =>
+    download({
+      workspaceId: workspaceId,
+      pofileId: response?.data?.pofileId,
+      downloadContentType: 'CSV',
+    });
 
-   useEffect(() => {
-     if (editOrderResponse?.isSuccess) {
-       const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
-       const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
+  useEffect(() => {
+    if (editDiscountResponse?.isSuccess) {
+      const updatedLine = editDiscountResponse?.data?.order?.lines?.[0];
+      const updatedLine2 = editDiscountResponse?.data?.orderLines?.[0];
+      // Update case
 
-       if (updatedLine && editOrderResponse?.data?.order?.lines?.length > 1) {
-         // Multiple lines added case
-         setFilteredData([
-           ...filteredData,
-           ...editOrderResponse?.data?.order?.lines?.map((line) => {
-             return {
-               ...line,
-               listPrice: line?.listPrice?.toString(),
-               packSize: line?.productVariant?.packSize,
-               productVariantId: line?.productVariant?.id,
-               poFileLineId: line?.productVariant?.id?.toString(),
-             };
-           }),
-         ]);
-       } else if (
-         updatedLine &&
-         editOrderResponse?.data?.order?.lines?.length === 1
-       ) {
-         if (
-           editingLineId &&
-           filteredData?.find(
-             (line) =>
-               editingLineId === line?.poFileLineId ||
-               editingLineId === line?.productVariantId?.toString()
-           )
-         ) {
-           // Update case
-           setFilteredData([
-             ...(filteredData?.map((line) => {
-               if (
-                 editingLineId === line?.poFileLineId ||
-                 editingLineId === line?.productVariantId?.toString()
-               ) {
-                 return {
-                   ...updatedLine,
-                   listPrice: updatedLine?.listPrice?.toString(),
-                   status: line?.status,
-                   packSize: updatedLine?.productVariant?.packSize,
-                   productVariantId: updatedLine?.productVariant?.id,
-                   uploadedProductName: line?.uploadedProductName,
-                   uploadedQty: line?.uploadedQty,
-                   quantity: updatedLine2?.quantity,
-                 };
-               }
-               return line;
-             }) || []),
-           ]);
-         } else if (
-           replacingLine &&
-           filteredData?.find(
-             (line) => line?.poFileLineId === replacingLine?.poFileLineId
-           )
-         ) {
-           // Replace case
-           setFilteredData([
-             ...(filteredData?.map((line) => {
-               if (line?.poFileLineId === replacingLine?.poFileLineId) {
-                 return {
-                   ...updatedLine,
-                   listPrice: updatedLine?.listPrice?.toString(),
-                   status: line?.status,
-                   packSize: updatedLine?.productVariant?.packSize,
-                   productVariantId: updatedLine?.productVariant?.id,
-                   uploadedProductName: line?.uploadedProductName,
-                   uploadedQty: line?.uploadedQty,
-                   quantity: updatedLine2?.quantity,
-                 };
-               }
-               return line;
-             }) || []),
-           ]);
-         } else {
-           // Add new case
-           setFilteredData([
-             ...filteredData,
-             {
-               ...updatedLine,
-               listPrice: updatedLine?.listPrice?.toString(),
-               packSize: updatedLine?.productVariant?.packSize,
-               productVariantId: updatedLine?.productVariant?.id,
-               poFileLineId: updatedLine?.productVariant?.id?.toString(),
-             },
-           ]);
-         }
-       } else {
-         // Delete case
-         setFilteredData([
-           ...filteredData?.filter(
-             (line) => line?.productVariantId !== deletingLine?.productVariantId
-           ),
-         ]);
-       }
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      setShowWarningModal(false);
+      setEditingLineId(undefined);
+      setReplacingLine(undefined);
+      setDeletingLine(undefined);
 
-       dispatch(updateSearchActive(false));
-       dispatch(updateSearchKey(''));
-       setShowWarningModal(false);
-       setEditingLineId(undefined);
-       setReplacingLine(undefined);
-       setDeletingLine(undefined);
+      setSummaryData({
+        totalWithTax: editDiscountResponse?.data?.order?.totalWithTax,
+        tax: editDiscountResponse?.data?.order?.taxAmount?.toString(),
+        skuCount: editDiscountResponse?.data?.order?.skucount?.toString(),
+        importSource: response?.data?.importSource,
+        orderedBy: response?.data?.orderedBy,
+        userType: editDiscountResponse?.data?.order?.userType,
+        discount: editDiscountResponse?.data?.order?.discount?.toString(),
+        invoiceSummary: {
+          totalAmount: '0',
+          discount: '0',
+          taxAmount: '0',
+          totalQty: '0',
+        },
+        uploadedDate: response?.data?.uploadedDate,
+        orderStatus: response?.data?.orderState,
+      });
+    }
+    if (editDiscountResponse?.isError) {
+      if (!_.isEmpty(editDiscountResponse?.data?.errors?.[0])) {
+        dispatch(
+          showToast({
+            message: editDiscountResponse?.data?.errors?.[0],
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+    }
+  }, [editDiscountResponse]);
 
-       setSummaryData({
-         totalWithTax: editOrderResponse?.data?.order?.totalWithTax,
-         tax: editOrderResponse?.data?.order?.taxAmount?.toString(),
-         skuCount: editOrderResponse?.data?.order?.skucount?.toString(),
-         importSource: response?.data?.importSource,
-         orderedBy: response?.data?.orderedBy,
-         userType: editOrderResponse?.data?.order?.userType,
-         discount: editOrderResponse?.data?.order?.discount?.toString(),
-         invoiceSummary: {
-           totalAmount: '0',
-           discount: '0',
-           taxAmount: '0',
-           totalQty: '0',
-         },
-         uploadedDate: response?.data?.uploadedDate,
-         orderStatus: response?.data?.orderState,
-       });
-     }
-     if (editOrderResponse?.isError) {
-       if (!_.isEmpty(editOrderResponse?.data?.errors?.[0])) {
-         dispatch(
-           showToast({
-             message: editOrderResponse?.data?.errors?.[0],
-             type: ErrorVariants.DANGER,
-             canDisplay: true,
-             responseStatus: 'Error',
-           })
-         );
-       } else {
-         dispatch(
-           showToast({
-             message: 'Something went wrong!',
-             type: ErrorVariants.DANGER,
-             canDisplay: true,
-             responseStatus: 'Error',
-           })
-         );
-       }
-     }
-   }, [editOrderResponse]);
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
+      const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
 
-   useEffect(() => {
-     if (notifyToBuyerResponse?.isSuccess) {
-       dispatch(
-         showToast({
-           message: `Notification sent to Buyer`,
-           type: ErrorVariants.SUCCESS,
-           canDisplay: true,
-           responseStatus: 'Success',
-         })
-       );
-       goBack();
-     } else if (notifyToBuyerResponse.isError) {
-       dispatch(
-         showToast({
-           message: (notifyToBuyerResponse.error as any)?.data?.message,
-           type: ErrorVariants.DANGER,
-           canDisplay: true,
-           responseStatus: 'Error',
-         })
-       );
-     }
-   }, [notifyToBuyerResponse]);
+      if (updatedLine && editOrderResponse?.data?.order?.lines?.length > 1) {
+        // Multiple lines added case
+        setFilteredData([
+          ...filteredData,
+          ...editOrderResponse?.data?.order?.lines?.map((line) => {
+            return {
+              ...line,
+              listPrice: line?.listPrice?.toString(),
+              packSize: line?.productVariant?.packSize,
+              productVariantId: line?.productVariant?.id,
+              poFileLineId: line?.productVariant?.id?.toString(),
+            };
+          }),
+        ]);
+      } else if (
+        updatedLine &&
+        editOrderResponse?.data?.order?.lines?.length === 1
+      ) {
+        if (
+          editingLineId &&
+          filteredData?.find(
+            (line) =>
+              editingLineId === line?.poFileLineId ||
+              editingLineId === line?.productVariantId?.toString()
+          )
+        ) {
+          // Update case
+          setFilteredData([
+            ...(filteredData?.map((line) => {
+              if (
+                editingLineId === line?.poFileLineId ||
+                editingLineId === line?.productVariantId?.toString()
+              ) {
+                return {
+                  ...updatedLine,
+                  listPrice: updatedLine?.listPrice?.toString(),
+                  status: line?.status,
+                  packSize: updatedLine?.productVariant?.packSize,
+                  productVariantId: updatedLine?.productVariant?.id,
+                  uploadedProductName: line?.uploadedProductName,
+                  uploadedQty: line?.uploadedQty,
+                  quantity: updatedLine2?.quantity,
+                };
+              }
+              return line;
+            }) || []),
+          ]);
+        } else if (
+          replacingLine &&
+          filteredData?.find(
+            (line) => line?.poFileLineId === replacingLine?.poFileLineId
+          )
+        ) {
+          // Replace case
+          setFilteredData([
+            ...(filteredData?.map((line) => {
+              if (line?.poFileLineId === replacingLine?.poFileLineId) {
+                return {
+                  ...updatedLine,
+                  listPrice: updatedLine?.listPrice?.toString(),
+                  status: line?.status,
+                  packSize: updatedLine?.productVariant?.packSize,
+                  productVariantId: updatedLine?.productVariant?.id,
+                  uploadedProductName: line?.uploadedProductName,
+                  uploadedQty: line?.uploadedQty,
+                  quantity: updatedLine2?.quantity,
+                };
+              }
+              return line;
+            }) || []),
+          ]);
+        } else {
+          // Add new case
+          setFilteredData([
+            ...filteredData,
+            {
+              ...updatedLine,
+              listPrice: updatedLine?.listPrice?.toString(),
+              packSize: updatedLine?.productVariant?.packSize,
+              productVariantId: updatedLine?.productVariant?.id,
+              poFileLineId: updatedLine?.productVariant?.id?.toString(),
+            },
+          ]);
+        }
+      } else {
+        // Delete case
+        setFilteredData([
+          ...filteredData?.filter(
+            (line) => line?.productVariantId !== deletingLine?.productVariantId
+          ),
+        ]);
+      }
 
-   useEffect(() => {
-     if (submitResponse.isSuccess) {
-       dispatch(
-         showToast({
-           message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
-           type: ErrorVariants.SUCCESS,
-           canDisplay: true,
-           responseStatus: 'Success',
-         })
-       );
-       goBack();
-     } else if (submitResponse.isError) {
-       dispatch(
-         showToast({
-           message: (submitResponse.error as any)?.data?.message,
-           type: ErrorVariants.DANGER,
-           canDisplay: true,
-           responseStatus: 'Error',
-         })
-       );
-     }
-   }, [submitResponse]);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      setShowWarningModal(false);
+      setEditingLineId(undefined);
+      setReplacingLine(undefined);
+      setDeletingLine(undefined);
 
-   useEffect(() => {
-     if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
-       fetch(getPayload());
-       setSelectedIds([]);
-       dispatch(updateSearchActive(false));
-       dispatch(updateSearchKey(''));
-       coPopUpRef?.current?.close();
-       dispatch(
-         showToast({
-           message: `Order ${response?.data?.refOrderNumber?.toString()} Confirmed Successfully`,
-           type: ErrorVariants.SUCCESS,
-           canDisplay: true,
-           responseStatus: 'Success',
-         })
-       );
-     }
-   }, [updateCoNumberResponse]);
+      setSummaryData({
+        totalWithTax: editOrderResponse?.data?.order?.totalWithTax,
+        tax: editOrderResponse?.data?.order?.taxAmount?.toString(),
+        skuCount: editOrderResponse?.data?.order?.skucount?.toString(),
+        importSource: response?.data?.importSource,
+        orderedBy: response?.data?.orderedBy,
+        userType: editOrderResponse?.data?.order?.userType,
+        discount: editOrderResponse?.data?.order?.discount?.toString(),
+        invoiceSummary: {
+          totalAmount: '0',
+          discount: '0',
+          taxAmount: '0',
+          totalQty: '0',
+        },
+        uploadedDate: response?.data?.uploadedDate,
+        orderStatus: response?.data?.orderState,
+      });
+    }
+    if (editOrderResponse?.isError) {
+      if (!_.isEmpty(editOrderResponse?.data?.errors?.[0])) {
+        dispatch(
+          showToast({
+            message: editOrderResponse?.data?.errors?.[0],
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+    }
+  }, [editOrderResponse]);
 
-   const accessToken = useAppSelector(getToken);
+  useEffect(() => {
+    if (notifyToBuyerResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Notification sent to Buyer`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (notifyToBuyerResponse.isError) {
+      dispatch(
+        showToast({
+          message: (notifyToBuyerResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [notifyToBuyerResponse]);
 
-   useEffect(() => {
-     console.log('useEffect running');
-     let ctrl = new AbortController();
-     const fetchData = async () => {
-       try {
-         await fetchEventSource(
-           getConfigValue('API_ENDPOINT') +
-             'communication/listen?customerId=' +
-             response?.data?.customerId,
-           {
-             headers: {
-               Accept: 'text/event-stream',
-               Authorization: 'Bearer ' + accessToken,
-             },
-             signal: ctrl.signal,
-             onopen: async (res) => {
-               console.log('connection established');
-               console.log('res: ', res);
-               const contentType = res.headers.get('content-type');
-               console.log('contentType: ', contentType);
-               if (
-                 !contentType &&
-                 !contentType?.includes('text/event-stream')
-               ) {
-                 console.log('Content type is not event stream');
-                 console.log('aborting connection');
-                 ctrl.abort();
-               }
-             },
-             onmessage(event) {
-               console.log('received event');
-               console.log('event: ', event);
-               if (event?.data !== '') {
-                 const eventResponse: MappingEventResponse = JSON.parse(
-                   event?.data
-                 );
-                 const eventData = eventResponse?.data;
-                 if (isArray(eventData)) {
-                   // Kafka Response
-                   console.log('eventData: ', eventData);
-                   if (eventData && eventData?.length) {
-                     eventData?.forEach((obj) => {
-                       console.log('obj: ', obj);
-                       const updatedLine = {
-                         sequence: obj?.sequence,
-                         productVariant: {
-                           sku: obj?.principalErpSku,
-                           translations: [
-                             { name: obj?.distributorProductName },
-                           ],
-                         },
-                         erpOrderNumber: '',
-                         distributorProductName: obj?.uploadedProductName,
-                         refOrderNumber: obj?.refOrderNumber,
-                         orderId: obj?.orderLine?.orderId,
-                         status: obj?.status,
-                         packSize: obj?.packSize,
-                         uploadedQty: obj?.quantity,
-                         quantity: obj?.orderLine?.quantity,
-                         MOQ: obj?.moq,
-                         roundedAmount: '',
-                         discountedLinePriceWithTax: obj?.orderLine
-                           ?.discountedLinePriceWithTax
-                           ? (
-                               obj?.orderLine?.discountedLinePriceWithTax / 100
-                             )?.toString()
-                           : '',
-                         unitPrice: obj?.pts,
-                         linePriceWithTax: obj?.orderLine?.linePriceWithTax
-                           ? (
-                               obj?.orderLine?.linePriceWithTax / 100
-                             )?.toString()
-                           : '',
-                         linePrice: obj?.orderLine?.linePrice
-                           ? (obj?.orderLine?.linePrice / 100)?.toString()
-                           : '',
-                         discountedLinePrice: obj?.orderLine
-                           ?.discountedLinePrice
-                           ? (
-                               obj?.orderLine?.discountedLinePrice / 100
-                             )?.toString()
-                           : '',
-                         divisionName: obj?.divisionName,
-                         cfa: '',
-                       };
-                       setFilteredData((prevState) => {
-                         if (prevState) {
-                           return prevState?.map((line) => {
-                             if (line?.poFileLineId === obj?.id) {
-                               return updatedLine;
-                             }
-                             return line;
-                           });
-                         }
-                         return [];
-                       });
-                     });
-                   }
-                 }
-               }
-             },
-             onclose() {
-               console.log('Connection closed by the server');
-               console.log('aborting connection');
-               ctrl.abort();
-               // New instance of ctrl will discard the earlier connection completely
-               ctrl = new AbortController();
-             },
-             onerror(err) {
-               console.log('onerror triggered');
-               console.log('err', err);
-               throw new Error(err);
-             },
-           }
-         );
-       } catch (error) {
-         console.log('error: ', error);
-         console.log('aborting connection');
-         ctrl.abort();
-         // New instance of ctrl will discard the earlier connection completely
-         ctrl = new AbortController();
-         fetchData();
-       }
-     };
+  useEffect(() => {
+    if (submitResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (submitResponse.isError) {
+      dispatch(
+        showToast({
+          message: (submitResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [submitResponse]);
 
-     if (loggedInUserType === 'cfa' || loggedInUserType === 'principal') {
-       fetchData();
-     }
+  useEffect(() => {
+    if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
+      fetch(getPayload());
+      setSelectedIds([]);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      coPopUpRef?.current?.close();
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Confirmed Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }
+  }, [updateCoNumberResponse]);
 
-     return () => {
-       console.log('aborting connection');
-       ctrl.abort();
-     };
-   }, []);
+  const accessToken = useAppSelector(getToken);
 
-   return (
-     <LinearGradient
-       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-       style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
-     >
-       <OrderDetailsHeader
-         value={response?.data?.refOrderNumber ?? '-'}
-         isDownloading={isDownLoading}
-         goBack={goBack}
-         invoices={response?.data?.invoiceSummary?.invoices?.map(
-           (curInvoice) => ({
-             id: curInvoice.invoiceId,
-             invoiceNumber: curInvoice.invoiceNumber,
-           })
-         )}
-         onDownload={onDownload}
-         onSubmit={onSubmitOrder}
-         showReOrderIcon={false}
-         showOrderLogs={false}
-         showAcknowledgeBtn={showAcknowledgeBtn}
-         showNotifyBtn={showNotifyBtn}
-         enableNotifyButton={enableNotifyButton}
-         isDataEmpty={response?.data?.lines?.length === 0}
-         coPopUpRef={coPopUpRef}
-         tagRequired={true}
-         status={getStatus(response?.data?.orderState)}
-         poFileDetails={{
-           importSource: response?.data?.importSource,
-           documentDate: response?.data?.uploadedDate,
-         }}
-         onPoFileDownload={
-           response?.data?.importSource === 'upload'
-             ? () =>
-                 downloadPoFileDetails({
-                   workspaceId,
-                   poFileId: response?.data?.pofileId,
-                 })
-             : undefined
-         }
-         onNotifyBuyer={onNotifyBuyer}
-         selectedIds={selectedIds}
-         onConfirmOrder={onConfirmOrder}
-         isConfirming={updateCoNumberResponse?.isLoading}
-         unconfirmedLines={unconfirmedLines}
-       />
-       <PoOrderDetailsSummary
-         summary={summaryData}
-         onDownload={
-           response?.data?.importSource === 'upload'
-             ? () =>
-                 downloadPoFileDetails({
-                   workspaceId,
-                   poFileId: response?.data?.pofileId,
-                 })
-             : undefined
-         }
-         handleApplyDiscount={(payload: HandleDiscountPayload) => {
-           editOrder({
-             workspaceId:
-               selectedPrincipalAccount?.principalWorkspaceId || workspaceId,
-             body: {
-               customerId: response?.data?.customerId,
-               lines: [
-                 {
-                   productVariantId: filteredData[0]?.productVariantId,
-                   quantity: filteredData[0]?.quantity?.toString(),
-                 },
-               ],
-               discount: payload.discount,
-               discountType: payload.discountType,
-               orderId: filteredData[0]?.orderId?.toString(),
-             },
-           });
-         }}
-       />
-       <LinearGradientCard
-         cardStyle={{
-           flex: 1,
-           borderRadius: 4,
-           marginBottom: 10,
-         }}
-       >
-         <View style={{ paddingHorizontal: 20 }}>
-           <CustomHeader
-             heading={{ text: 'Purchase Order Details' }}
-             left={['heading']}
-             right={['search', 'filter', 'columns', 'other']}
-             filter={{
-               listInputItemOptions: [
-                 ListInputItemOptions.invoice,
-                 ListInputItemOptions.scheme,
-                 ListInputItemOptions.divisions,
-                 ListInputItemOptions.poOrderStatus,
-                 ListInputItemOptions.orderNumber,
-               ],
-               stringInputItemOptions: [],
-             }}
-             columnsFilter={{
-               columns: additionalColumns,
-               setColumns: (val) => {
-                 dispatch(
-                   updateColumnToggleState({
-                     key: columnKey,
-                     toggleColumn: val.key,
-                   })
-                 );
-               },
-             }}
-             extraJSXElements={
-               isEditable
-                 ? [
-                     <Pressable
-                       onPress={() => {
-                         dispatch(updateSearchActive(false));
-                         dispatch(updateSearchKey(''));
-                         // dispatch(clearAppliedFilter());
-                         setIsOpenAddProduct(true);
-                       }}
-                       style={{
-                         flexDirection: 'row',
-                         paddingHorizontal: 15,
-                         paddingVertical: 10,
-                       }}
-                     >
-                       <CustomSvg
-                         svg={SVGS.AddCircle}
-                         colors={{
-                           fill: colors.steelBlue.color,
-                         }}
-                       />
-                       <Text
-                         style={{
-                           color: colors.steelBlue.color,
-                           fontSize: 16,
-                           marginLeft: 5,
-                           ...theme.fontConfig.bold,
-                         }}
-                       >
-                         Add Product
-                       </Text>
-                     </Pressable>,
-                   ]
-                 : []
-             }
-             search={{
-               renderSearchCard: renderSearchCard,
-               searchData: [],
-               handleKeyEnter: () => {},
-               showSearchCard: false,
-               isLoading: false,
-               onCancelSearch: () => dispatch(updateSearchKey('')),
-               placeholderText:
-                 'Search by SKU, CO Number, Product Title and Order Number',
-             }}
-           />
-           <AppliedSmartFilterView />
-         </View>
-         {response?.isLoading ? (
-           <TableSkeleton columnCount={5} />
-         ) : !_.isEmpty(filteredData) ? (
-           <PoOrderDetailsList
-             data={filteredData}
-             setSortBy={setSortBy}
-             sortDirection={sortDirection}
-             setSortDirection={setSortDirection}
-             columnConfig={columnConfig}
-             handleNavigate={handleNavigate}
-             setIsOpen={setIsOpen}
-             setSelectedProductId={setSelectedProductId}
-             isEditable={isEditable}
-             poFileId={poFileId}
-             modeOfOrder={response?.data?.importSource}
-             onSave={onSave}
-             onDelete={(selectedLine: POLines) => {
-               setDeletingLine(selectedLine);
-               setActiveModalType('deleteLine');
-               setShowWarningModal(true);
-             }}
-             isLoading={editOrderResponse?.isLoading}
-             editingLineId={editingLineId}
-             replacingLine={replacingLine}
-             setReplacingLine={setReplacingLine}
-             selectedIds={selectedIds}
-             setSelectedIds={setSelectedIds}
-             status={summaryData.orderStatus}
-           />
-         ) : (
-           <EmptyView
-             image={SVGS.NoProducts}
-             header={
-               filterEmpty
-                 ? 'Sorry, we couldn’t find any Track PO’s.'
-                 : 'No matching track PO’s for the applied filter'
-             }
-             subHeader={''}
-           />
-         )}
-       </LinearGradientCard>
-       <AddProductDrawer
-         open={isOpenAddProduct}
-         closeDrawer={() => {
-           setIsOpenAddProduct(false);
-         }}
-         editableData={getFilteredList(filteredData)}
-         updateEditableData={(
-           actionType,
-           productVariantId,
-           updatedLineData,
-           poFileLineId,
-           addMultipleLines,
-           fromAddProduct
-         ) => {
-           if (actionType === 'addLine') {
-             onAddNewProduct(updatedLineData);
-           }
-           if (actionType === 'updateLine') {
-             onSave({
-               orderId: '',
-               qty: updatedLineData?.newQty?.toString(),
-               productVariantId: updatedLineData?.productVariantId,
-               orderLineId: updatedLineData?.orderLineId,
-               poFileLineId: updatedLineData?.poFileLineId,
-               discountType: updatedLineData?.discountType,
-             });
-           }
-           if (actionType === 'deleteLine') {
-             setDeletingLine(updatedLineData);
-             setActiveModalType('deleteLine');
-             setShowWarningModal(true);
-           }
-           if (actionType === 'addMultipleLines') {
-             onAddMultipleNewProducts(addMultipleLines);
-           }
-         }}
-         setSelectedId={(val) => setSelectedProductId(val)}
-         setIsOpen={(val) => {
-           setIsOpen(val);
-         }}
-         poCustomerId={response?.data?.customerId}
-         addingProductToOrder={editOrderResponse?.isLoading}
-       />
-       <ProductDetailsDrawer
-         open={isOpen}
-         closeDrawer={() => {
-           setIsOpen(false);
-           setSelectedProductId(undefined);
-         }}
-         selectedSku={selectedProductId?.toString()}
-         includeSku={true}
-       />
-       <Modal
-         open={showWarningModal}
-         onClickClose={() => setShowWarningModal(false)}
-         modalContent={getActiveModal()}
-         customModalStyle={{
-           width: '30%',
-           padding: '2%',
-           borderRadius: 15,
-         }}
-         customModalCloseButtonStyle={{
-           color: '#9295A5',
-         }}
-       />
-       <Toast
-         open={toast}
-         setToast={() => setToast(false)}
-         showButton={false}
-         title={'Error'}
-         description={errorMessage}
-         toastType={ToastType.ERROR}
-       />
-     </LinearGradient>
-   );
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?userId=' +
+            response?.data?.customerId +
+            '&sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: MappingEventResponse = JSON.parse(
+                  event?.data
+                );
+                const eventData = eventResponse?.data;
+                if (isArray(eventData)) {
+                  // Kafka Response
+                  console.log('eventData: ', eventData);
+                  if (eventData && eventData?.length) {
+                    eventData?.forEach((obj) => {
+                      console.log('obj: ', obj);
+                      const updatedLine = {
+                        sequence: obj?.sequence,
+                        productVariant: {
+                          sku: obj?.principalErpSku,
+                          translations: [{ name: obj?.distributorProductName }],
+                        },
+                        erpOrderNumber: '',
+                        distributorProductName: obj?.uploadedProductName,
+                        refOrderNumber: obj?.refOrderNumber,
+                        orderId: obj?.orderLine?.orderId,
+                        status: obj?.status,
+                        packSize: obj?.packSize,
+                        uploadedQty: obj?.quantity,
+                        quantity: obj?.orderLine?.quantity,
+                        MOQ: obj?.moq,
+                        roundedAmount: '',
+                        discountedLinePriceWithTax: obj?.orderLine
+                          ?.discountedLinePriceWithTax
+                          ? (
+                              obj?.orderLine?.discountedLinePriceWithTax / 100
+                            )?.toString()
+                          : '',
+                        unitPrice: obj?.pts,
+                        linePriceWithTax: obj?.orderLine?.linePriceWithTax
+                          ? (obj?.orderLine?.linePriceWithTax / 100)?.toString()
+                          : '',
+                        linePrice: obj?.orderLine?.linePrice
+                          ? (obj?.orderLine?.linePrice / 100)?.toString()
+                          : '',
+                        discountedLinePrice: obj?.orderLine?.discountedLinePrice
+                          ? (
+                              obj?.orderLine?.discountedLinePrice / 100
+                            )?.toString()
+                          : '',
+                        divisionName: obj?.divisionName,
+                        cfa: '',
+                      };
+                      setFilteredData((prevState) => {
+                        if (prevState) {
+                          return prevState?.map((line) => {
+                            if (line?.poFileLineId === obj?.id) {
+                              return updatedLine;
+                            }
+                            return line;
+                          });
+                        }
+                        return [];
+                      });
+                    });
+                  }
+                }
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      response?.isSuccess &&
+      response?.data?.customerId
+    ) {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [response]);
+
+  return (
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
+    >
+      <OrderDetailsHeader
+        value={response?.data?.refOrderNumber ?? '-'}
+        isDownloading={isDownLoading}
+        goBack={goBack}
+        invoices={response?.data?.invoiceSummary?.invoices?.map(
+          (curInvoice) => ({
+            id: curInvoice.invoiceId,
+            invoiceNumber: curInvoice.invoiceNumber,
+          })
+        )}
+        onDownload={onDownload}
+        onSubmit={onSubmitOrder}
+        showReOrderIcon={false}
+        showOrderLogs={false}
+        showAcknowledgeBtn={showAcknowledgeBtn}
+        showNotifyBtn={showNotifyBtn}
+        enableNotifyButton={enableNotifyButton}
+        isDataEmpty={response?.data?.lines?.length === 0}
+        coPopUpRef={coPopUpRef}
+        tagRequired={true}
+        status={getStatus(response?.data?.orderState)}
+        poFileDetails={{
+          importSource: response?.data?.importSource,
+          documentDate: response?.data?.uploadedDate,
+        }}
+        onPoFileDownload={
+          response?.data?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.pofileId,
+                })
+            : undefined
+        }
+        onNotifyBuyer={onNotifyBuyer}
+        selectedIds={selectedIds}
+        onConfirmOrder={onConfirmOrder}
+        isConfirming={updateCoNumberResponse?.isLoading}
+        unconfirmedLines={unconfirmedLines}
+      />
+      <PoOrderDetailsSummary
+        summary={summaryData}
+        onDownload={
+          response?.data?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.pofileId,
+                })
+            : undefined
+        }
+        handleApplyDiscount={(payload: HandleDiscountPayload) => {
+          editDiscount({
+            workspaceId:
+              selectedPrincipalAccount?.principalWorkspaceId || workspaceId,
+            body: {
+              customerId: response?.data?.customerId,
+              lines: [
+                {
+                  productVariantId: filteredData[0]?.productVariantId,
+                  quantity: filteredData[0]?.quantity?.toString(),
+                },
+              ],
+              discount: payload.discount,
+              discountType: payload.discountType,
+              orderId: filteredData[0]?.orderId?.toString(),
+            },
+          });
+        }}
+      />
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          borderRadius: 4,
+          marginBottom: 10,
+        }}
+      >
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            heading={{ text: 'Purchase Order Details' }}
+            left={['heading']}
+            right={['search', 'filter', 'columns', 'other']}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.invoice,
+                ListInputItemOptions.scheme,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.poOrderStatus,
+                ListInputItemOptions.orderNumber,
+              ],
+              stringInputItemOptions: [],
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: columnKey,
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+            extraJSXElements={
+              isEditable
+                ? [
+                    <Pressable
+                      onPress={() => {
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey(''));
+                        // dispatch(clearAppliedFilter());
+                        setIsOpenAddProduct(true);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
+            search={{
+              renderSearchCard: renderSearchCard,
+              searchData: [],
+              handleKeyEnter: () => {},
+              showSearchCard: false,
+              isLoading: false,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText:
+                'Search by SKU, CO Number, Product Title and Order Number',
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
+        {response?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : !_.isEmpty(filteredData) ? (
+          <PoOrderDetailsList
+            data={filteredData}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+            handleNavigate={handleNavigate}
+            setIsOpen={setIsOpen}
+            setSelectedProductId={setSelectedProductId}
+            isEditable={isEditable}
+            poFileId={poFileId}
+            modeOfOrder={response?.data?.importSource}
+            onSave={onSave}
+            onDelete={(selectedLine: POLines) => {
+              setDeletingLine(selectedLine);
+              setActiveModalType('deleteLine');
+              setShowWarningModal(true);
+            }}
+            isLoading={editOrderResponse?.isLoading}
+            editingLineId={editingLineId}
+            replacingLine={replacingLine}
+            setReplacingLine={setReplacingLine}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            status={summaryData.orderStatus}
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={
+              filterEmpty
+                ? 'Sorry, we couldn’t find any Track PO’s.'
+                : 'No matching track PO’s for the applied filter'
+            }
+            subHeader={''}
+          />
+        )}
+      </LinearGradientCard>
+      <AddProductDrawer
+        open={isOpenAddProduct}
+        closeDrawer={() => {
+          setIsOpenAddProduct(false);
+        }}
+        editableData={getFilteredList(filteredData)}
+        updateEditableData={(
+          actionType,
+          productVariantId,
+          updatedLineData,
+          poFileLineId,
+          addMultipleLines,
+          fromAddProduct
+        ) => {
+          if (actionType === 'addLine') {
+            onAddNewProduct(updatedLineData);
+          }
+          if (actionType === 'updateLine') {
+            onSave({
+              orderId: '',
+              qty: updatedLineData?.newQty?.toString(),
+              productVariantId: updatedLineData?.productVariantId,
+              orderLineId: updatedLineData?.orderLineId,
+              poFileLineId: updatedLineData?.poFileLineId,
+              discountType: updatedLineData?.discountType,
+            });
+          }
+          if (actionType === 'deleteLine') {
+            setDeletingLine(updatedLineData);
+            setActiveModalType('deleteLine');
+            setShowWarningModal(true);
+          }
+          if (actionType === 'addMultipleLines') {
+            onAddMultipleNewProducts(addMultipleLines);
+          }
+        }}
+        setSelectedId={(val) => setSelectedProductId(val)}
+        setIsOpen={(val) => {
+          setIsOpen(val);
+        }}
+        poCustomerId={response?.data?.customerId}
+        addingProductToOrder={editOrderResponse?.isLoading}
+      />
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedProductId(undefined);
+        }}
+        selectedSku={selectedProductId?.toString()}
+        includeSku={true}
+      />
+      <Modal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={getActiveModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Error'}
+        description={errorMessage}
+        toastType={ToastType.ERROR}
+      />
+    </LinearGradient>
+  );
 };
 
 export default PoOrderDetailsScreen;

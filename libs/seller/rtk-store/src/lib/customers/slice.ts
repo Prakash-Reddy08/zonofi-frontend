@@ -14,6 +14,7 @@ import {
   MessageHistory,
   CustomerSummaryResponse,
   CustomerAssignedDetail,
+  CustomerSearchResponse,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -59,6 +60,7 @@ export interface CustomersState {
   divsionSortDirection: string;
   allAssignedCustomers: CustomerAssignedDetail[];
   selectedAssignedCustomer: CustomerAssignedDetail | null;
+  sellerCustomerDetail: CustomerSearchResponse | null;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -95,6 +97,7 @@ export const initialCustomerState: CustomersState = {
   divsionSortDirection: 'DESC',
   allAssignedCustomers: [],
   selectedAssignedCustomer: null,
+  sellerCustomerDetail: null,
 };
 
 export const customersSlice = createSlice({
@@ -358,6 +361,12 @@ export const customersSlice = createSlice({
     ) {
       state.selectedAssignedCustomer = action.payload;
     },
+    updateSellerCustomerDetails(
+      state,
+      action: PayloadAction<CustomerSearchResponse>
+    ) {
+      state.sellerCustomerDetail = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -414,6 +423,7 @@ export const {
   setDivisionSortDirection,
   updateAllAssignedCustomers,
   updateSelectedAssignedCustomer,
+  updateSellerCustomerDetails,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -457,4 +467,9 @@ export const getAllAssignedCustomers = createSelector(
 export const getSelectedAssignedCustomer = createSelector(
   getCustomersSliceState,
   (state) => state.selectedAssignedCustomer
+);
+
+export const getSellerCustomerDetail = createSelector(
+  getCustomersSliceState,
+  (state) => state.sellerCustomerDetail
 );

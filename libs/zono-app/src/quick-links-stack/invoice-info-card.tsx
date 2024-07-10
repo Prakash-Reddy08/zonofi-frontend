@@ -13,12 +13,19 @@ import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
+import { camelCase, startCase } from 'lodash';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
+  isShowCustomerName?: boolean;
+  screen?: string;
 }
 
-export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
+export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
+  item,
+  isShowCustomerName,
+  screen = '',
+}) => {
   const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
@@ -78,19 +85,23 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
   return (
     <ThreeVerticalSectionsCard
       onPress={onPress}
+      containerStyles={[globalStyles.mV5]}
       firstSection={
         <>
           <View
             style={[
               { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.pH12,
               globalStyles.borderRd8,
               globalStyles.flexRowAlCenterJcSpaceBetn,
             ]}
           >
             <View style={[globalStyles.gap12, globalStyles.flexRow]}>
               {getInvoiceIcon(item?.invoiceStatus)}
-              <View>
+              <View
+                style={{
+                  width: '70%',
+                }}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
@@ -102,10 +113,16 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                    },
                   ]}
                 >
-                  {Strings.INVOICE_NUMBER}
+                  {isShowCustomerName
+                    ? startCase(camelCase(item.customerName || ''))
+                    : screen === 'Daybook'
+                    ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
+                    : Strings.INVOICE_NUMBER}
                 </Text>
               </View>
             </View>
@@ -122,14 +139,14 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
             style={{
               height: 1,
               backgroundColor: colors['lightTheme'].background,
-              marginTop: 20,
+              marginTop: 16,
             }}
           />
         </>
       }
       secondSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT20]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
         >
           <HeaderWithSub
             header={Strings.INVOICE_AMOUNT}
@@ -150,7 +167,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
       }
       thirdSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV20]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
         >
           <HeaderWithSub
             header={Strings.AMOUNT_PAID}
@@ -168,7 +185,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           />
           <HeaderWithSub
             header={Strings.PAYMENT_ID}
-            sub={'-'}
+            sub={item?.payments?.[0]?.paymentRefCode || '-'}
             containerStyle={globalStyles.flex1}
           />
         </View>

@@ -11,12 +11,9 @@ import {
   useUpdateUserMutation,
   dispatch,
   showToast,
-} from '@zonofi/seller-rtk-store';
-import {
   ErrorVariants,
-  isValidName,
-  isValidPostcode,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Text, ScrollView, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';

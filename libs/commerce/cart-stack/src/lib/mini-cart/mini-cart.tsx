@@ -18,6 +18,7 @@ import {
   useGetProductsListMutation,
   useGetTrackPODetailsMutation,
   useLazyListCartQuery,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
@@ -27,13 +28,7 @@ import React, {
   useCallback,
   useEffect,
 } from 'react';
-import {
-  Environment,
-  OrderImportSourceEnum,
-  ThemeContext,
-  colors,
-  highlight,
-} from '@zonofi/shared';
+import { ThemeContext, colors, highlight } from '@zonofi/shared';
 import { TouchableOpacity, View, Dimensions, ScrollView } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
 import CartFilters from '../cart-filters/cart-filters';

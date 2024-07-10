@@ -1,8 +1,12 @@
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import {
+  ChannelTypeEnum,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
 import { colors } from '../styles';
+import { AdminType, InviteUserType } from '../types';
 
 interface BottomThreadOption {
   leftIcon: JSX.Element;
@@ -20,23 +24,25 @@ interface CreateBottomThreadOptionsParams {
   memberSelected: any;
   customerSelected: any;
   isLoading: boolean;
-  setSnapPoints: (snapPoints: string[]) => void;
+  infoLoader: boolean;
   setModalNum: (modalNum: number) => void;
-  snapPoints: string[];
   ChangeMemberRole: (role: string) => void;
+  handleViewInfo: () => void;
 }
 
 export const createBottomThreadOptions = ({
   type,
   channelRole,
   memberSelected,
+  customerSelected,
   isLoading,
-  setSnapPoints,
+  infoLoader,
   setModalNum,
-  snapPoints,
   ChangeMemberRole,
+  handleViewInfo,
 }: CreateBottomThreadOptionsParams): BottomThreadOption[] => {
   const bottomOptions: BottomThreadOption[] = [];
+  const loggedInUserType = useGetLoggedInUserType();
 
   const addAction = (
     leftIcon: JSX.Element,
@@ -61,12 +67,18 @@ export const createBottomThreadOptions = ({
   addAction(
     <SVGS.SmallInfoIcon />,
     Strings.VIEW_INFO,
-    () => console.log('----VIEW_INFO pressed'),
+    handleViewInfo,
     colors['lightTheme'].secondaryBlack,
-    false
+    false,
+    infoLoader
   );
+
+  const isRoleAdmin =
+    memberSelected?.role === AdminType.ADMIN ||
+    memberSelected?.role === AdminType.CUSTOMERADMIN;
+
   const handleRemoveAdmin = () => {
-    memberSelected?.role === 'ADMIN' || memberSelected?.role === 'CUSTOMERADMIN'
+    isRoleAdmin
       ? ChangeMemberRole('RemoveAdmin')
       : ChangeMemberRole('MakeAdmin');
   };
@@ -76,7 +88,6 @@ export const createBottomThreadOptions = ({
       <SVGS.RemoveThread />,
       Strings.REMOVE_THREAD,
       () => {
-        setSnapPoints(snapPoints);
         setModalNum(2);
       },
       colors['lightTheme'].red70Opacity,
@@ -84,31 +95,17 @@ export const createBottomThreadOptions = ({
     );
   };
 
-  if (
-    type === ChannelTypeEnum.CUSTOMERTHREAD &&
-    (channelRole === 'ADMIN' || channelRole === 'CUSTOMERADMIN') &&
-    hasValue(memberSelected)
-  ) {
+  const addAdminOptions = () => {
     addAction(
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN' ? (
-        <SVGS.RemoveAsAdmin />
-      ) : (
-        <SVGS.MakeAsAdmin />
-      ),
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
-        ? Strings.REMOVE_AS_ADMIN
-        : Strings.MAKE_AS_ADMIN,
+      isRoleAdmin ? <SVGS.RemoveAsAdmin /> : <SVGS.MakeAsAdmin />,
+      isRoleAdmin ? Strings.REMOVE_AS_ADMIN : Strings.MAKE_AS_ADMIN,
       handleRemoveAdmin,
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
+      isRoleAdmin
         ? colors['lightTheme'].red70Opacity
         : colors['lightTheme'].secondaryBlack,
       false,
       isLoading,
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
+      isRoleAdmin
         ? colors['lightTheme'].red70Opacity
         : colors['lightTheme'].secondaryBlack
     );
@@ -116,40 +113,30 @@ export const createBottomThreadOptions = ({
     if (memberSelected?.role === 'MEMBER' || memberSelected?.role === null) {
       handleRemoveThread();
     }
+  };
+
+  if (
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    (type === ChannelTypeEnum.CUSTOMERTHREAD &&
+      (channelRole === AdminType.ADMIN ||
+        channelRole === AdminType.CUSTOMERADMIN) &&
+      hasValue(memberSelected))
+  ) {
+    if (!hasValue(customerSelected)) {
+      addAdminOptions();
+    }
   }
 
   if (
-    (type === ChannelTypeEnum.ISSUETHREAD ||
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    ((type === ChannelTypeEnum.ISSUETHREAD ||
       type === ChannelTypeEnum.GROUPTHREAD) &&
-    hasValue(memberSelected)
+      hasValue(memberSelected))
   ) {
-    addAction(
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN' ? (
-        <SVGS.RemoveAsAdmin />
-      ) : (
-        <SVGS.MakeAsAdmin />
-      ),
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
-        ? Strings.REMOVE_AS_ADMIN
-        : Strings.MAKE_AS_ADMIN,
-      handleRemoveAdmin,
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
-        ? colors['lightTheme'].red70Opacity
-        : colors['lightTheme'].secondaryBlack,
-      false,
-      isLoading,
-      memberSelected?.role === 'ADMIN' ||
-        memberSelected?.role === 'CUSTOMERADMIN'
-        ? colors['lightTheme'].red70Opacity
-        : colors['lightTheme'].secondaryBlack
-    );
-
-    if (memberSelected?.role === 'MEMBER' || memberSelected?.role === null) {
-      handleRemoveThread();
+    if (!hasValue(customerSelected)) {
+      addAdminOptions();
     }
   }
+
   return bottomOptions;
 };

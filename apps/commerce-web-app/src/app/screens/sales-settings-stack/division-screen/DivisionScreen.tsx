@@ -27,6 +27,7 @@ import {
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   useGetLoggedInUserType,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   DivisionAddDrawer,
@@ -49,6 +50,7 @@ export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
+  const [popup, setPopup] = useState(false)
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -73,10 +75,7 @@ export const DivisionScreen: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [selectedTab, setSelectedTab] = useState(1);
   const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -246,58 +245,78 @@ export const DivisionScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadDivisions();
   };
 
-  const CreateDropdown = (props: { name: string; label: string }) => {
+  const CreateDropdown = (props: { name: string; label: string, width: number }) => {
     return (
       <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            icon={
-              <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
+      {({ hovered }) => (
+        <CustomPopUp
+          open={popup}
+          onOpen={() => setPopup(true)}
+          onClose={() => setPopup(false)}
+          icon={
+            <View
+              style={[
+                {
+                  flexDirection: 'row',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: 38,
+                  borderWidth: 1.2,
                   borderRadius: 4,
                   borderStyle: 'solid',
-                  padding: 8,
+                  width: props?.width,
+                  backgroundColor:
+                    hovered || popup ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                },
+              ]}
+            >
+              <View
+                style={{
+                  backgroundColor: '#33A7E8',
+                  borderRadius: 15,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  marginRight: 4,
+                  paddingBottom: 0.3,
+                  height: 18,
+                  width: 18,
                 }}
               >
-                <Text
-                  style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
-                  }}
-                >
-                  + {props.label}&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
-                    }}
-                  />
-                </Text>
+                <span style={{ color: '#fff' }}>+</span>
               </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
+              <Text
+                style={{
+                  color: '#33A7E8',
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  fontSize: 16,
+                  marginBottom: 3,
+                }}
+              >
+                {props.label}
+              </Text>
+            </View>
+          }
+          iconStyles={{
+            padding: 10,
+            marginHorizontal: 2,
+            marginVertical: 4,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: colors.steelBlue.color,
+            cursor: 'pointer',
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            borderRadius: 4,
+            backgroundColor: 'inherit',
+          }}
+          event="click"
+          arrow={false}
+          position={['bottom left', 'bottom right']}
+          content={
+            <View
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
@@ -362,10 +381,10 @@ export const DivisionScreen: React.FC = () => {
                   </View>
                 </Pressable>
               </View>
-            }
-          />
-        )}
-      </Hoverable>
+          }
+        />
+      )}
+    </Hoverable>
     );
   };
 
@@ -401,9 +420,9 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [location]);
 
-   const isUserPermittedToCreateDivisions = useGetIsUserPermitted([
-     'division_write',
-   ]);
+  const isUserPermittedToCreateDivisions = useGetIsUserPermitted([
+    'division_write',
+  ]);
 
   return (
     <>
@@ -462,12 +481,14 @@ export const DivisionScreen: React.FC = () => {
                       <CreateDropdown
                         name={'headDivision'}
                         label={'Add New Head Division'}
+                        width={210}
                       />,
                     ]
                   : [
                       <CreateDropdown
                         name="division"
                         label="Add New Division"
+                        width={168}
                       />,
                     ]
                 : []

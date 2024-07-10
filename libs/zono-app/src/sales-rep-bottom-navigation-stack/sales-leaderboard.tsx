@@ -2,30 +2,47 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
 import { Avatar } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import { DateRange } from '../types';
+import Icon from 'react-native-easy-icon';
+import { useNavigation } from '@react-navigation/native';
+import { getFormattedName } from '../helpers';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   dateRange: DateRange;
+  isRefetch: boolean;
 }
 
-export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
+export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+  const loggedInUser = useGetLoggedInUserType();
+  const navigation = useNavigation();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
 
@@ -40,33 +57,56 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
     });
   }, [dateRange]);
 
+  React.useEffect(() => {
+    if (isRefetch) {
+      fetchSalesLeaderBoard({
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+        teamMemberId: customerId,
+        sellerWorkspaceId,
+        pageNo: 1,
+        pageSize: 3,
+      });
+    }
+  }, [isRefetch]);
+  const isTeamMemberPresent = !isEmpty(salesLeaderBoardRes.data?.teamMember);
+
+  const onPressViewAll = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.SALES_LEADERBOARD_SCREEN,
+    });
+  };
+
   return (
-    <View>
+    <View style={[globalStyles.mH16]}>
       <View
         style={[
           globalStyles.p16,
           globalStyles.gap24,
           globalStyles.topBorderR16,
+          !isTeamMemberPresent && globalStyles.borderRdBottom16,
           { backgroundColor: colors['lightTheme'].frenchPassBlue },
         ]}
       >
         <SalesChartHeader
           headerText={Strings.SALES_LEADERBOARD}
           containerStyles={[globalStyles.pH6]}
+          dateRange={dateRange}
         />
         <View
           style={[
             salesLeaderBoardRes.data?.leaderboard?.length < 3
-              ? globalStyles.flexRowAlCenterJcCenter
+              ? globalStyles.flexRowAlCenterJcSpaceAr
               : globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.gap24,
-            globalStyles.pH26,
+            globalStyles.pH18,
           ]}
         >
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.84}
+              width={ACTUAL_WIDTH * 0.7}
               visible={false}
               shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
             />
@@ -78,7 +118,10 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
                   <Avatar
                     title={data.name}
                     size={60}
-                    styles={[{ borderWidth: 2, borderColor: '#FFD25F' }]}
+                    styles={[
+                      globalStyles.borderWidth2,
+                      { borderColor: colors['lightTheme'].dandelion },
+                    ]}
                     labelStyles={[
                       globalStyles.ttHovesDemiBold18,
                       { color: colors['lightTheme'].cocoaBrown },
@@ -112,8 +155,34 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
               ))
           )}
         </View>
+        {!isTeamMemberPresent && (
+          <TouchableOpacity
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.alignSelfCenter,
+              globalStyles.flexRow,
+            ]}
+            onPress={onPressViewAll}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].tertiaryTextBlack },
+                globalStyles.textUnderline,
+              ]}
+            >
+              {Strings.VIEW_ALL}
+            </Text>
+            <Icon
+              type={'antdesign'}
+              name={'right'}
+              color={colors['lightTheme'].tertiaryTextBlack}
+              size={14}
+            />
+          </TouchableOpacity>
+        )}
       </View>
-      {salesLeaderBoardRes.data?.teamMember && (
+      {isTeamMemberPresent && (
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -136,8 +205,8 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
                   { color: colors['lightTheme'].white },
                 ]}
               >
-                {startCase(
-                  camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
+                {getFormattedName(
+                  salesLeaderBoardRes.data?.teamMember?.name || ''
                 )}
               </Text>
               <Text
@@ -156,7 +225,10 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
               </Text>
             </View>
           </View>
-          {/* <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+          <TouchableOpacity
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
+            onPress={onPressViewAll}
+          >
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
@@ -171,7 +243,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange }) => {
               color={colors['lightTheme'].orange}
               size={18}
             />
-          </View> */}
+          </TouchableOpacity>
         </View>
       )}
     </View>

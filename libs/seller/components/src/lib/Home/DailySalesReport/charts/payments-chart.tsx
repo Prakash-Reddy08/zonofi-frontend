@@ -8,9 +8,11 @@ import {
   VictoryTooltip,
 } from 'victory';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
   useDailyPaymentsReportMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { getChartDateLabel } from './helpers';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
@@ -22,10 +24,13 @@ export const PaymentsChart: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchDailyPayments, fetchDailyPaymentsResponse] =
     useDailyPaymentsReportMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
@@ -54,11 +59,20 @@ export const PaymentsChart: React.FC<{
   ];
 
   useEffect(() => {
-    fetchDailyPayments({
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchDailyPayments({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchDailyPayments({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, [startDate, endDate]);
 
   return (

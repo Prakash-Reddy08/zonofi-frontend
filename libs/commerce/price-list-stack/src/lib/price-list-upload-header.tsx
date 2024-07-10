@@ -3,6 +3,12 @@ import './list.scss';
 import Icon from 'react-native-easy-icon';
 import { CFA_COMMERCE_APP_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import {
+  CriteriaEnum,
+  addEditPriceListDetails,
+  dispatch,
+  updatePriceListFormData,
+} from '@zonofi/seller-rtk-store';
 
 interface PriceListUploadHeaderProps {
   page: number;
@@ -15,9 +21,35 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
+  const updateOnBack = () => {
+    dispatch(
+      updatePriceListFormData({
+        name: '',
+        code: '',
+        type: '',
+        criteria: CriteriaEnum.CFA,
+        startDate: '',
+        endDate: '',
+        codeErr: false,
+      })
+    );
+    dispatch(
+      addEditPriceListDetails({
+        priceList: [],
+        getPriceListProducts: [],
+      })
+    );
+  };
+
   const onClikBackButton = () => {
     if (page === 1) {
       navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+      updateOnBack();
       return;
     }
     onClickBack();
@@ -41,7 +73,9 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          Upload Pricing List
+          {getUpdatePriceListValue()
+            ? 'Update Price List'
+            : 'Create Price List'}
         </span>
       </div>
       <div className="center">
@@ -79,7 +113,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
               color: `${page > 2 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
             }}
           >
-            Upload & Map
+            Select Products
           </div>
         </div>
         <div className="header-divider" />

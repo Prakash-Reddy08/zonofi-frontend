@@ -1,18 +1,16 @@
 import {
-  AnimatedTextInput,
-  AnimatedTextInputRef,
   ErrorVariants,
   FirmDetailsFieldErrors,
   FirmDetailsStatus,
-  InputField,
-  InputKeyboardType,
+  FirmSection,
+  SVGS,
   Strings,
   Toast,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   PhysicalAddress,
@@ -27,61 +25,55 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { lowerCase, isEmpty } from 'lodash';
-import moment from 'moment';
 
 interface FirmDetails {
-  gstin: string | null;
   companyName: string | null;
   spaceName: string | null;
   companyEmail: string | null;
+  customerCode?: string;
+  companyPhone1?: string;
+  companyPhone2?: string;
+}
+
+interface FirmAddress {
   address: string | null;
   postcode: string | null;
   city: string | null;
   state: string | null;
-  country: string;
-  dlNumber: string;
-  dlExpiry: string;
   formatted?: string;
   physicalAddress?: PhysicalAddress;
+}
+
+interface FirmOther {
+  gstin: string | null;
 }
 
 export const FirmDetailsScreen: React.FC<
   AccountStackNavProps<'FirmDetailsScreen'>
 > = ({ navigation }) => {
   const workSpaceDetails = useAppSelector(getWorkspace);
-  const inputRef = React.useRef<AnimatedTextInputRef>();
 
-  const [edit, setEdit] = useState(false);
-  const [details, setDetails] = useState<FirmDetails>();
+  const [editfirmDetails, setEditfirmDetails] = useState(false);
+  const [editfirmAddress, setEditfirmAddress] = useState(false);
+  const [editfirmOthers, setEditfirmOthers] = useState(false);
+
+  const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
+  const [firmAddressState, setFirmAddress] = useState<FirmAddress>();
+  const [firmOtherState, setFirmOther] = useState<FirmOther>();
+
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
 
   const isValidPostcode = (str: string) => str.match(/^[1-9]{1}[0-9]{5}$/);
-
   const isValidName = (str: string | any[]) => str.length > 3;
 
   const [fieldError, setFieldError] = useState({
     address: { isShow: false, msg: '' },
     postcode: { isShow: false, msg: '' },
     city: { isShow: false, msg: '' },
-    companyEmail: { isShow: false, msg: '' },
     state: { isShow: false, msg: '' },
     companyName: { isShow: false, msg: '' },
   });
-
-  const pick = (obj, keys) => {
-    return keys.reduce((acc, key) => {
-      if (obj?.hasOwnProperty(key)) {
-        acc[key] = obj[key];
-      }
-      return acc;
-    }, {});
-  };
-
-  const validateEmail = (email) => {
-    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-    return emailPattern.test(email);
-  };
 
   const setErrorMessage = (key: string, msg: string) => {
     setFieldError({
@@ -92,17 +84,7 @@ export const FirmDetailsScreen: React.FC<
   };
 
   const isValidate = (details) => {
-    if (isEmpty(details?.companyEmail)) {
-      return setErrorMessage(
-        Strings.COMPANY_EMAIL,
-        FirmDetailsFieldErrors.EMAIL_EMPTY
-      );
-    } else if (!validateEmail(details?.companyEmail)) {
-      return setErrorMessage(
-        Strings.COMPANY_EMAIL,
-        FirmDetailsFieldErrors.INVALID_EMAIL
-      );
-    } else if (isEmpty(details?.companyName)) {
+    if (isEmpty(details?.companyName)) {
       return setErrorMessage(
         Strings.COMPANY_NAME,
         FirmDetailsFieldErrors.NAME_EMPTY
@@ -157,22 +139,7 @@ export const FirmDetailsScreen: React.FC<
 
   const firm = { ...workSpaceDetails?.businessDetails?.physicalAddress };
 
-  const keysToPick = [
-    lowerCase(Strings.ADDRESS),
-    lowerCase(Strings.CITY),
-    lowerCase(Strings.STATE),
-    lowerCase(Strings.POST_CODE),
-    lowerCase(Strings.COUNTRY),
-  ];
-  const pickedFirmObject = pick(details, keysToPick);
-
-  const firmAddress = () => {
-    return Object.values(pickedFirmObject ?? {})
-      .filter((value) => value)
-      .join(', ');
-  };
-
-  const getAddress = (firm) => {
+  const getAddress = (firm: string[]) => {
     return Object.values(firm ?? {})
       .filter((value) => value)
       .join(', ');
@@ -180,29 +147,33 @@ export const FirmDetailsScreen: React.FC<
 
   useEffect(() => {
     const firmData = {
-      gstin: workSpaceDetails?.businessDetails?.gstin,
-      companyName: workSpaceDetails?.businessDetails?.legalName,
-      spaceName: workSpaceDetails?.spaceName ? workSpaceDetails?.spaceName : '',
-      companyEmail: workSpaceDetails?.businessDetails?.companyEmail,
+      companyName: workSpaceDetails?.businessDetails?.legalName ?? 'N.A',
+      spaceName: workSpaceDetails?.spaceName ?? 'N.A',
+      companyEmail: workSpaceDetails?.businessDetails?.companyEmail ?? 'N.A',
+      companyPhone1: `+91 ${workSpaceDetails?.user?.mobile.slice(3)}` ?? 'N.A',
+    };
+    setFirmdetails(firmData);
+
+    const firmAddress = {
       address: getAddress([firm.neighborhood, firm?.formatted, firm?.suburb]),
       postcode: firm?.postcode,
       city: firm?.city,
       state: firm?.state,
       country: 'India',
-      dlNumber:
-        workSpaceDetails?.principal?.length > 0
-          ? workSpaceDetails?.principal[0]?.dlNumber
-          : '',
-      dlExpiry: workSpaceDetails?.principal?.[0]?.dlExpiry
-        ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
-        : '',
-      physicalAddress: workSpaceDetails?.businessDetails?.physicalAddress,
     };
-    setDetails(firmData);
+    setFirmAddress(firmAddress);
+
+    const firmOtherDetails = {
+      gstin: workSpaceDetails?.businessDetails?.gstin,
+    };
+    setFirmOther(firmOtherDetails);
   }, [workSpaceDetails]);
 
   useEffect(() => {
     if (updateWorkspaceDetailsResponse?.isSuccess) {
+      setEditfirmAddress(false);
+      setEditfirmDetails(false);
+      setEditfirmOthers(false);
       dispatch(
         updateWorkspaceBusinessDetails({
           ...workSpaceDetails.businessDetails,
@@ -245,126 +216,141 @@ export const FirmDetailsScreen: React.FC<
 
   const workspaceId = workSpaceDetails.id;
 
+  const nonEditableFields = [
+    Strings.EMAIL_ID,
+    Strings.PHONE_NUMBER,
+    Strings.GST_NO,
+    Strings.COUNTRY,
+  ];
+
+  const firmDetails = [
+    {
+      icon: <SVGS.FirmName />,
+      label: Strings.FIRM_NAME,
+      value: firmDetailsState?.companyName || '',
+      field: Strings.COMPANY_NAME,
+    },
+    {
+      icon: <SVGS.FirmMail />,
+      label: Strings.EMAIL_ID,
+      value: firmDetailsState?.companyEmail ?? '',
+      field: Strings.COMPANY_EMAIL,
+    },
+    {
+      icon: <SVGS.FirmCall />,
+      label: Strings.PHONE_NUMBER,
+      value: firmDetailsState?.companyPhone1 ?? '',
+      field: Strings.COMPANY_PHONE,
+    },
+  ];
+
+  const firmAddresDetails = [
+    {
+      icon: <SVGS.FirmAddress />,
+      label: Strings.FIRM_ADRESS,
+      value: firmAddressState?.address || '',
+      field: Strings.ADDRESS.toLowerCase(),
+    },
+    {
+      label: Strings.PIN_CODE,
+      value: firmAddressState?.postcode || '',
+      field: Strings.POST_CODE,
+    },
+    {
+      label: Strings.CITY,
+      value: firmAddressState?.city ?? '',
+      field: Strings.CITY.toLowerCase(),
+    },
+    {
+      label: Strings.STATE,
+      value: firmAddressState?.state ?? '',
+      field: Strings.STATE.toLowerCase(),
+    },
+  ];
+
+  const firmOtherDetails = [
+    {
+      icon: <SVGS.FirmGST />,
+      label: Strings.GST_NO,
+      value: firmOtherState?.gstin || '',
+      field: Strings.GST_NO,
+    },
+  ];
+
+  const firmSections = [
+    {
+      data: firmDetails,
+      editMode: editfirmDetails,
+      setEditMode: setEditfirmDetails,
+      setFieldState: setFirmdetails,
+      title: Strings.FIRM_DETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
+      state: firmDetailsState,
+    },
+    {
+      data: firmAddresDetails,
+      editMode: editfirmAddress,
+      setEditMode: setEditfirmAddress,
+      setFieldState: setFirmAddress,
+      title: Strings.FIRM_ADRESS,
+      buttonTitle: Strings.EDIT_FADDRESS,
+      state: firmAddressState,
+    },
+    {
+      data: firmOtherDetails,
+      editMode: editfirmOthers,
+      setEditMode: setEditfirmOthers,
+      setFieldState: setFirmOther,
+      title: Strings.OTHER_DETAILS,
+      state: firmOtherState,
+    },
+  ];
+
   const saveFirmDetails = () => {
-    if (isValidate(details)) {
+    const { companyName = '', companyEmail = '' } = firmDetailsState || {};
+    const {
+      address = '',
+      postcode = '',
+      city = '',
+      state = '',
+    } = firmAddressState || {};
+    const { gstin = '' } = firmOtherState || {};
+
+    const {
+      businessDetails: { companyRefCode = '' } = {},
+      defaultCurrencyCode = '',
+      timeZone = '',
+    } = workSpaceDetails || {};
+
+    if (
+      isValidate({
+        ...firmDetailsState,
+        ...firmAddressState,
+        ...firmOtherState,
+      })
+    ) {
       const detailsData = {
         physicalAddress: {
-          postcode: details?.postcode ?? '',
-          city: details?.city ?? '',
-          state: details?.state ?? '',
+          postcode: postcode ?? '',
+          city: city ?? '',
+          state: state ?? '',
           neighborhood: '',
-          formatted: details?.address ?? '',
+          formatted: address ?? '',
           suburb: '',
         },
         workspaceId,
-        legalName: details?.companyName ?? '',
-        companyRefCode: workSpaceDetails?.businessDetails?.companyRefCode ?? '',
-        defaultCurrencyCode: workSpaceDetails?.defaultCurrencyCode ?? '',
-        timeZone: workSpaceDetails?.timeZone ?? '',
-        spaceName: details.spaceName,
-        companyEmail: details.companyEmail,
-        gstin: details.gstin,
+        legalName: companyName ?? '',
+        companyRefCode: companyRefCode ?? '',
+        defaultCurrencyCode: defaultCurrencyCode ?? '',
+        timeZone: timeZone ?? '',
+        spaceName: firmDetailsState?.spaceName,
+        companyEmail: companyEmail,
+        gstin: gstin,
       };
+
       updateWorkspaceDetails(detailsData);
-      setEdit(false);
     }
   };
-
-  const nonEditableFields = [Strings.GST_NO, Strings.COUNTRY];
-
-  const firmDetails = edit
-    ? [
-        {
-          label: Strings.GST_NO,
-          value: details?.gstin ?? '',
-          field: Strings.GST_IN,
-        },
-        {
-          label: Strings.FIRM_NAME,
-          value: details?.companyName || '',
-          field: Strings.COMPANY_NAME,
-        },
-        {
-          label: Strings.FIRM_SHORT_NAME,
-          value: details?.spaceName || '',
-          field: Strings.SPACE_NAME,
-        },
-        {
-          label: Strings.FIRM_EMAIL_ID,
-          value: details?.companyEmail ?? '',
-          field: Strings.COMPANY_EMAIL,
-        },
-        {
-          label: Strings.ADDRESS,
-          value: details?.address,
-          field: lowerCase(Strings.ADDRESS),
-        },
-        {
-          label: Strings.PIN_CODE,
-          value: details?.postcode,
-          field: lowerCase(Strings.POST_CODE),
-        },
-        {
-          label: Strings.CITY,
-          value: details?.city,
-          field: lowerCase(Strings.CITY),
-        },
-        {
-          label: Strings.STATE,
-          value: details?.state,
-          field: lowerCase(Strings.STATE),
-        },
-        {
-          label: Strings.COUNTRY,
-          value: Strings.INDIA,
-          field: lowerCase(Strings.COUNTRY),
-        },
-      ]
-    : [
-        {
-          label: Strings.GST_NO,
-          value: details?.gstin ?? '',
-          field: Strings.GST_IN,
-        },
-        {
-          label: Strings.FIRM_NAME,
-          value: details?.companyName || '',
-          field: Strings.COMPANY_NAME,
-        },
-        {
-          label: Strings.FIRM_SHORT_NAME,
-          value: details?.spaceName || '',
-          field: Strings.SPACE_NAME,
-        },
-        {
-          label: Strings.FIRM_EMAIL_ID,
-          value: details?.companyEmail ?? '',
-          field: Strings.COMPANY_EMAIL,
-        },
-        {
-          label: Strings.FIRM_ADRESS,
-          value: firmAddress(),
-          field: lowerCase(Strings.ADDRESS),
-        },
-      ];
-
-  const firmLicenseDetails = [
-    {
-      label: Strings.DRUG_LICENSE_NO,
-      value:
-        workSpaceDetails?.principal?.length > 0
-          ? workSpaceDetails?.principal[0]?.dlNumber
-          : '',
-      field: Strings.DL_NUMBER,
-    },
-    {
-      label: Strings.EXPIRY_DATE,
-      value: workSpaceDetails?.principal?.[0]?.dlExpiry
-        ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
-        : '',
-      field: Strings.DL_EXPIRY,
-    },
-  ];
 
   return (
     <SafeAreaView
@@ -376,115 +362,32 @@ export const FirmDetailsScreen: React.FC<
       <TopHeader
         headerText={Strings.FIRM_DETAILS}
         onGoBack={() => navigation.goBack()}
-        showEditIcon={!edit}
-        onEditClick={() => setEdit(true)}
-        showCheckIcon={edit}
-        onCheckIconClick={() => saveFirmDetails()}
       />
-      <ScrollView>
-        <Text
-          style={[
-            { color: colors['lightTheme'].charcoal },
-            globalStyles.poppinSemiBold12,
-            globalStyles.mH16,
-            globalStyles.mV6,
-          ]}
-        >
-          {Strings.FIRM_DETAILS}
-        </Text>
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.mH16,
-            globalStyles.borderRd8,
-            globalStyles.shadowLight,
-          ]}
-        >
-          {firmDetails.map((option, index) =>
-            edit ? (
-              <>
-                {option?.label === Strings?.ADDRESS && (
-                  <Text
-                    style={[
-                      { color: colors['lightTheme'].charcoal },
-                      globalStyles.ttHovesDemiBold12,
-                      globalStyles.mH16,
-                      globalStyles.mT20,
-                    ]}
-                  >
-                    {Strings.FIRM_ADRESS}
-                  </Text>
-                )}
-                <View
-                  style={[
-                    globalStyles.p20,
-                    globalStyles.pB10,
-                    index === firmDetails?.length - 1 && globalStyles.pB30,
-                  ]}
-                >
-                  <AnimatedTextInput
-                    ref={inputRef}
-                    editable={!nonEditableFields?.includes(option.label)}
-                    value={option.value}
-                    label={option.label}
-                    onChangeText={(text) => {
-                      setDetails({ ...details, [option.field]: text });
-                      setErrorMessage(option?.field, '');
-                    }}
-                    maxLength={undefined}
-                    containerStyle={[globalStyles.width100]}
-                    keyboardType={InputKeyboardType.EMAIL}
-                  />
-                </View>
-                {fieldError[option.field]?.isShow &&
-                  fieldError[option.field]?.msg && (
-                    <View style={[globalStyles.pH20]}>
-                      <Text
-                        style={[
-                          { color: colors['lightTheme'].danger },
-                          globalStyles.ttHovesMedium14,
-                        ]}
-                      >
-                        {fieldError[option.field]?.msg}
-                      </Text>
-                    </View>
-                  )}
-              </>
-            ) : (
-              <InputField
-                key={index}
-                label={option.label}
-                value={option.value}
-              />
-            )
-          )}
-        </View>
-        <Text
-          style={[
-            { color: colors['lightTheme'].charcoal },
-            globalStyles.poppinSemiBold12,
-            globalStyles.mH16,
-            globalStyles.mB6,
-            globalStyles.mT20,
-          ]}
-        >
-          {Strings.FIRM_LICENSE_DETAILS}
-        </Text>
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.mH16,
-            globalStyles.mB10,
-            globalStyles.borderRd8,
-            globalStyles.shadowLight,
-          ]}
-        >
-          {firmLicenseDetails.map((option) => (
-            <InputField label={option.label} value={option.value} />
-          ))}
-        </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: 50 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {firmSections.map((section, index) => (
+          <FirmSection
+            key={index}
+            data={section.data}
+            editMode={section.editMode}
+            setErrorMessage={setErrorMessage}
+            setEditMode={section.setEditMode}
+            onSave={saveFirmDetails}
+            fieldError={fieldError}
+            setFieldState={section.setFieldState}
+            title={section.title}
+            buttonTitle={section.buttonTitle}
+            state={section.state}
+            condition={[Strings.PIN_CODE, Strings.CITY]}
+            nonEditableFields={nonEditableFields}
+            isCustomer={false}
+          />
+        ))}
       </ScrollView>
-      <Toast position={{ top: 40 }} />
+      <Toast />
     </SafeAreaView>
   );
 };

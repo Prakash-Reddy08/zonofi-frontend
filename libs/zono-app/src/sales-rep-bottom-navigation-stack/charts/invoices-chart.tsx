@@ -21,10 +21,10 @@ import { SalesInvoicesReportRes } from '@zonofi/seller-rtk-store';
 import { LoadingChartView } from './commons/loading-chart-view';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { isEmpty } from 'lodash';
+import { InvoiceChartData } from '../../types';
 
 interface Props {
-  isLoading: boolean;
-  data: SalesInvoicesReportRes;
+  data: InvoiceChartData;
 }
 
 const invoicesResponse = {
@@ -61,7 +61,7 @@ const invoicesResponse = {
   ],
 };
 
-export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
+export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
     React.useState(true);
 
@@ -73,7 +73,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
 
   const chartData = React.useMemo(
     () =>
-      data?.data.map((item) => {
+      data?.data?.map((item) => {
         const dateRange = item.invoice_date_range.split(' - ');
         return {
           ...item,
@@ -130,7 +130,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {data?.invoicesRaised}
+            {data?.invoicesRaised || '0'}
           </Text>
           <Text
             style={[
@@ -143,7 +143,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </Text>
         </View>
       </View>
-      {isLoading ? (
+      {data?.isLoading ? (
         <LoadingChartView />
       ) : maxInvoice <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
@@ -206,8 +206,9 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
           />
         </VictoryChart>
       )}
-      {!isLoading && maxInvoice > 0 && <ChartLegend data={chartLegendData} />}
+      {!data?.isLoading && maxInvoice > 0 && (
+        <ChartLegend data={chartLegendData} />
+      )}
     </View>
   );
 };
-

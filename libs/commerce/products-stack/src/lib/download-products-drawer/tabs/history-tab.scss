@@ -1,0 +1,44 @@
+.history-tab {
+  overflow: auto;
+  flex: 1;
+
+  .history-tab-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .history-tab-item {
+    padding: 22px 0px;
+    margin-left: 18px;
+    margin-right: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #aeaeae;
+  }
+
+  .history-tab-item-name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .history-tab-item-btn {
+    cursor: pointer;
+    color: #33a7e8;
+    font-size: 13px;
+  }
+
+  .history-tab-item-btn:hover {
+    text-decoration: underline;
+  }
+
+  .history-tab-item-icon {
+    padding: 5px;
+    width: 18px;
+    height: 18px;
+    background-color: #dcdcdc;
+    border-radius: 24px;
+  }
+}

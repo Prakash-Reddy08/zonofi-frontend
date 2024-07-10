@@ -10,6 +10,7 @@ import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
+import { Switch } from '../common';
 
 export interface ThreadDetailItemProps {
   leftIcon: ReactJSXElement;
@@ -23,6 +24,9 @@ export interface ThreadDetailItemProps {
   textColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
   loaderColor?: ColorValue;
+  showRightSwiper?: boolean;
+  isEnabled?: boolean;
+  onSwitchChange?: () => void;
 }
 
 export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
@@ -33,6 +37,9 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     containerStyle,
     isloading,
     loaderColor,
+    showRightSwiper = false,
+    isEnabled,
+    onSwitchChange,
   } = props;
 
   return (
@@ -79,6 +86,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
+                  globalStyles.mT2,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
@@ -106,10 +114,14 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             <Icon
               type={'entypo'}
               name={'chevron-thin-right'}
+              color={colors['lightTheme'].textSecondaryGRey}
               size={18}
               style={[globalStyles.mT2, globalStyles.mL3]}
             />
           ))}
+        {showRightSwiper && (
+          <Switch value={isEnabled} onValueChange={onSwitchChange} />
+        )}
       </View>
     </TouchableOpacity>
   );

@@ -7,30 +7,26 @@ import {
   ChannelCustomer,
   ChannelDetails,
   ChannelTeamMember,
-  ChannelTypeEnum,
   RemoveThreadAction,
 } from '@zonofi/seller-rtk-store';
 import { hasValue } from '../helpers';
-import { ModalWrapper } from '../common';
+import {
+  EmptyStateView,
+  ModalWrapper,
+  ThreadMemberItem,
+  ThreadMemberList,
+} from '../common';
 import { Strings } from '../constants';
 import { ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  ForwardItem,
-  ForwardThreadList,
-  RemoveThreadBottomSheet,
-} from '../chat-stack';
+import { RemoveThreadBottomSheet } from '../chat-stack';
 import { ThreadDetailSection } from './thread-detail-section';
+import { SVGS } from '../assets';
 
 interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
   customerSelected: ChannelCustomer | undefined;
-  type?: ChannelTypeEnum;
-  snapPointscustomer: string[];
-  snapPointsremove: string[];
-  snapPoints: string[];
   onRightPress: () => void;
-  initialSelectedIds: Array<string>;
   selectedIds: Array<string>;
   setSelectedIds: (ids: Array<string>) => void;
   dataloading: boolean;
@@ -52,12 +48,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     const {
       memberSelected,
       customerSelected,
-      type,
-      snapPointscustomer,
-      snapPointsremove,
-      snapPoints,
       onRightPress,
-      initialSelectedIds,
       selectedIds,
       setSelectedIds,
       dataloading,
@@ -73,7 +64,6 @@ export const ThreadDetailsModalGroup = forwardRef(
       removeLoading,
       rightLoader,
     } = props;
-
     const customerMemberRef = React.useRef<BottomSheetModal>(null);
     const addmemberModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -93,7 +83,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     }, []);
 
     // ----- Mmember/Admin info and functionality modal with role change options -----
-    const CustomerMemberInfo = () => {
+    const CustomerMembernNameView = () => {
       return (
         <View>
           <View style={[globalStyles.flexRow, globalStyles.mB10]}>
@@ -121,6 +111,7 @@ export const ThreadDetailsModalGroup = forwardRef(
           </View>
           <ThreadDetailSection items={mainOption} />
           <ThreadDetailSection items={bottomOptions} />
+          <View style={[globalStyles.pB20]} />
         </View>
       );
     };
@@ -167,7 +158,7 @@ export const ThreadDetailsModalGroup = forwardRef(
     };
 
     // ----- Remove modal with functionality -----
-    const RemoveFromThread = () => {
+    const RemoveFromThreadBottomModal = () => {
       return (
         <RemoveThreadBottomSheet
           title={
@@ -181,7 +172,11 @@ export const ThreadDetailsModalGroup = forwardRef(
             resetSelectedData();
             customerMemberRef.current?.close();
           }}
-          rightButtonText={Strings.REMOVE}
+          rightButtonText={
+            leaveType === RemoveThreadAction.MAIN
+              ? Strings.LEAVE
+              : Strings.REMOVE
+          }
           onRightButtonPress={removeFromThreadPress}
           content={<LeaveRemoveThread />}
         />
@@ -192,11 +187,11 @@ export const ThreadDetailsModalGroup = forwardRef(
       setSearchText(text);
     };
 
-    const filteredList: { title: string; data: ForwardItem[] }[] =
+    const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
         const filteredMembers = !!searchText
           ? list.filter((member) =>
-              member.name.toLowerCase().includes(searchText.toLowerCase())
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
             )
           : list;
 
@@ -207,32 +202,23 @@ export const ThreadDetailsModalGroup = forwardRef(
               id: id,
               name: name || '-',
               isFirst: index === 0,
-              isLast: index === filteredMembers.length - 1,
-              disabled: initialSelectedIds.includes(id),
+              isLast: index === filteredMembers?.length - 1,
             })),
           },
         ];
-      }, [list, initialSelectedIds, searchText]);
+      }, [list, searchText]);
 
     return (
       <>
         <MemberBottomSheetModal
           ref={customerMemberRef}
-          snapPoints={
-            channel?.channelRole === 'ADMIN' ||
-            channel?.channelRole === 'CUSTOMERADMIN'
-              ? memberSelected?.role === 'ADMIN' ||
-                memberSelected?.role === 'CUSTOMERADMIN'
-                ? snapPointscustomer
-                : type === ChannelTypeEnum.ISSUETHREAD ||
-                  type === ChannelTypeEnum.GROUPTHREAD
-                ? snapPointsremove
-                : snapPoints
-              : snapPointsremove
-          }
           onBackdropPress={onBackdropPress}
           content={
-            modalNum === 1 ? <CustomerMemberInfo /> : <RemoveFromThread />
+            modalNum === 1 ? (
+              <CustomerMembernNameView />
+            ) : (
+              <RemoveFromThreadBottomModal />
+            )
           }
         />
 
@@ -261,12 +247,21 @@ export const ThreadDetailsModalGroup = forwardRef(
                 style={[globalStyles.mT20]}
               />
             ) : (
-              <ForwardThreadList
-                selectedIds={[...initialSelectedIds, ...selectedIds]}
-                onItemPress={onItemPress}
-                showSpace={filteredList.length - 1}
-                list={filteredList}
-              />
+              <>
+                {filteredList[0].data.length > 0 ? (
+                  <ThreadMemberList
+                    selectedIds={[...selectedIds]}
+                    onItemPress={onItemPress}
+                    showSpace={filteredList.length - 1}
+                    list={filteredList}
+                  />
+                ) : (
+                  <EmptyStateView
+                    icon={<SVGS.NoProduct />}
+                    headerText={Strings.SORRY_NO_MEMBERS}
+                  />
+                )}
+              </>
             )
           }
         />

@@ -12,7 +12,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
   MessageCard,
@@ -21,7 +21,14 @@ import {
   WarningModalData,
   displayDateTime,
 } from '@zonofi/pubnub-common';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
@@ -36,6 +43,7 @@ interface PaymentRequestCardProps {
   actions?: MessageAction;
   isForwarded?: boolean;
   onZoomImage: (url: string) => void;
+  onLongPress?: () => void;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -51,6 +59,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   actions = {},
   isForwarded,
   onZoomImage,
+  onLongPress,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -175,7 +184,11 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <TouchableOpacity activeOpacity={1} onPress={onImageZoomHander}>
+      <Pressable
+        onLongPress={onLongPress}
+        onPress={onImageZoomHander}
+        pointerEvents="box-none"
+      >
         <Image
           source={{ uri: cardData?.image }}
           style={[
@@ -185,8 +198,9 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
               height: ACTUAL_HEIGHT * 0.7,
             },
           ]}
+          alt={startCase(camelCase(variant))}
         />
-      </TouchableOpacity>
+      </Pressable>
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[

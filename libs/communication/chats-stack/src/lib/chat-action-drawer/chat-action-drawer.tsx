@@ -1,7 +1,7 @@
 import React from 'react';
-import { ChatActionType, MessageType } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import {
+  ChatActionType,
   MessagePayload,
   TrackEventType,
   getChatActionDrawer,
@@ -11,6 +11,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -125,6 +126,8 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.SEND_SCHEMES:
       return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.CREATE_INVOICE:
+      return <ChatActionCreateInvoiceDrawer />;
+    case ChatActionType.CREATE_INVOICE_ACTION:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
       return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;

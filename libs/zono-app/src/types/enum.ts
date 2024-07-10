@@ -10,47 +10,6 @@ export enum Status {
   INACTIVE = 'Inactive',
 }
 
-export enum OrderStatusEnum {
-  CREATED = 'OrderCreated',
-  ADDING_ITEMS = 'AddingItems',
-  ARRANGING_PAYMENT = 'ArrangingPayment',
-  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
-  PAYMENT_SETTLED = 'PaymentSettled',
-  PARTIALLY_SHIPPED = 'PartiallyShipped',
-  SHIPPED = 'Shipped',
-  PARTIALLY_DELIVERED = 'PartiallyDelivered',
-  MODIFYING = 'Modifying',
-  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
-  CANCELLED = 'Cancelled',
-  CONFIRMED = 'Confirmed',
-  BILLED = 'Billed',
-  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
-  SUBMITTED_BY_SALES = 'SubmittedBySales',
-  SUBMITTED_BY_CFA = 'SubmittedByCFA',
-  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
-  SUBMITTED = 'SUBMITTED',
-  ORDER_CREATED = 'ORDER_CREATED',
-  ORDER_SUBMITTED = 'ORDER_SUBMITTED',
-  MAPPED = 'MAPPED',
-  RE_MAPPED = 'RE_MAPPED',
-  UNMAPPED = 'UNMAPPED',
-  APPROVED = 'Approved',
-  APPROVED_BY_CFA = 'APPROVED BY CFA',
-  REJECTED_BY_CFA = 'REJECTED_BY_CFA',
-  PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND',
-  TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
-  TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
-  WAITING_FOR_CONFIRMATION_ = 'WAITING_FOR_CONFIRMATION',
-  TICKET_CREATED = 'TICKET CREATED',
-  TICKET_RESOLVED = 'TICKET RESOLVED',
-  BILLED_ = 'BILLED',
-  DISPATCHED = 'DISPATCHED',
-  PARSING_FAILED = 'PARSING_FAILED',
-  MAPPING_FAILED = 'MAPPING_FAILED',
-  DRAFT = 'DRAFT',
-  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
-}
-
 export enum LatestOrderCardEnum {
   UPLOAD = 'UPLOAD',
   MANUAL = 'MANUAL',
@@ -152,6 +111,7 @@ export enum OrderStatus {
   SUBMITTED_BY_SALES = 'SubmittedBySales',
   APPROVED = 'Approved',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  SUBMITTED = 'Submitted',
   DRAFT = 'Draft',
 }
 
@@ -236,11 +196,14 @@ export enum AppName {
   PHARMCONNECT = 'pharmconnect',
   ZONO_DIGITAL = 'zono-digital',
   SALES_REP = 'sales-rep',
+  SELLER = 'SELLER',
 }
 
 export enum InviteUserType {
   CFA = 'CFA',
   SALES = 'Sales',
+  DISTRIBUTOR = 'distributor',
+  PRINCIPAL = 'principal',
 }
 
 export enum PromotionType {
@@ -279,4 +242,29 @@ export enum AccountDetailsFieldErrors {
 export enum AccountDetailsStatus {
   UPDATE_SUCCESS = 'User details updated successfully',
   UPDATE_FAILED = 'User details update failed',
+}
+
+export enum AdminType {
+  CUSTOMERADMIN = 'CUSTOMERADMIN',
+  ADMIN = 'ADMIN',
+}
+
+export enum ProductCardType {
+  ORDER = 'Order',
+  PRODUCT = 'Product',
+}
+
+export enum AddProductToOrderModalType {
+  ADD_PRODUCT = 'addProduct',
+  REMAP_PRODUCT = 'remapProduct',
+}
+
+export enum DiscountType {
+  PERCENT = 'percent',
+  DIRECT = 'direct',
+}
+
+export enum OrderDiscountLevel {
+  ITEM = 'item',
+  ORDER = 'order',
 }

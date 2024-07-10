@@ -1,16 +1,18 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import {
   ColumnKey,
   ColumnConfig,
-  useLazyPriceListQuery,
+  Pricing,
+  useUpdatePriceListMutation,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
-  getAppliedFilters,
-  CriteriaEnum,
-  getSelectedFilterIds,
-  ListInputItemOptions,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text } from 'react-native';
@@ -19,110 +21,154 @@ import { Hoverable } from 'react-native-web-hover';
 import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
-
+import { useNavigate } from 'react-router-dom';
+import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
 export interface PriceListStackProps {
+  priceListApiCall: () => void;
+  configName?: string;
+  priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
 export function PriceListTable(props: PriceListStackProps) {
-  const { columnConFig } = props;
+  const navigate = useNavigate();
+  const { columnConFig, priceListData, configName, priceListApiCall } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
-  const [priceListReq, PriceListResonse] = useLazyPriceListQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
+  const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
-
-  useEffect(() => {
-    priceListReq({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-      criteria: getSelectedIds(ListInputItemOptions.criteria),
-      customerIds: [],
-    });
-  }, [priceListReq, selectedPrincipal.sellerId, appliedFilters]);
-
-  const EditAction = () => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-        cursor: 'pointer',
-      }}
-    >
-      <Popup
-        trigger={
-          <View>
-            <Icon
-              type={'feather'}
-              name={'more-vertical'}
-              color={colors.manatee.color}
-              size={25}
-            />
-          </View>
-        }
-        on={['click']}
-        position={['bottom right', 'top right']}
-        closeOnDocumentClick
-        arrowStyle={{ color: theme.tag }}
+  const editAction = (priceListId: string) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          cursor: 'pointer',
+        }}
       >
-        <View
-          style={{
-            shadowColor: colors.black.color,
-            shadowOpacity: 0.29,
-            shadowRadius: 12,
-            shadowOffset: { height: 4, width: 0 },
-            backgroundColor: colors.white.color,
-            borderWidth: 1,
-            borderColor: '#C9CCD680',
-            borderRadius: 4,
-            paddingVertical: 6,
-            minWidth: 100,
-          }}
+        <Popup
+          trigger={
+            <View>
+              <Icon
+                type={'feather'}
+                name={'more-vertical'}
+                color={colors.manatee.color}
+                size={25}
+              />
+            </View>
+          }
+          on={['click']}
+          position={['bottom right', 'top right']}
+          closeOnDocumentClick
+          arrowStyle={{ color: theme.tag }}
         >
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
-                  paddingLeft: 8,
-                  paddingVertical: 6,
-                  paddingRight: 12,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 10,
-                  alignItems: 'center',
-                }}
-                onPress={() => console.log('ABCDE')}
-              >
-                <Icon
-                  type={'antdesign'}
-                  name={'download'}
-                  size={14}
-                  color="#8D9198"
-                />
-                <Text
-                  style={[
-                    {
-                      fontSize: 14,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    },
-                  ]}
+          <View
+            style={{
+              shadowColor: colors.black.color,
+              shadowOpacity: 0.29,
+              shadowRadius: 12,
+              shadowOffset: { height: 4, width: 0 },
+              backgroundColor: colors.white.color,
+              borderWidth: 1,
+              borderColor: '#C9CCD680',
+              borderRadius: 4,
+              paddingVertical: 6,
+              minWidth: 100,
+            }}
+          >
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    paddingLeft: 8,
+                    paddingVertical: 6,
+                    paddingRight: 12,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                  onPress={() =>
+                    {updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal,
+                      priceListId: priceListId,
+                      isDeactivate: true,
+                    })
+                    priceListApiCall()
+                  }
+                  }
                 >
-                  Download List
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-        </View>
-      </Popup>
-    </div>
-  );
+                  <Icon
+                    type={'font-awesome'}
+                    name={'toggle-off'}
+                    size={14}
+                    color="#DD360C"
+                  />
+                  <Text
+                    style={[
+                      {
+                        fontSize: 14,
+                        color: '#DD360C',
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Deactivate
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    paddingLeft: 8,
+                    paddingVertical: 6,
+                    paddingRight: 12,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                  onPress={() =>
+                    {updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal,
+                      priceListId: priceListId,
+                      isDelete: true,
+                    });
+                    priceListApiCall()}
+                  }
+                >
+                  <Icon
+                    type={'antdesign'}
+                    name={'delete'}
+                    size={14}
+                    color="#DD360C"
+                  />
+                  <Text
+                    style={[
+                      {
+                        fontSize: 14,
+                        color: `#DD360C`,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </View>
+        </Popup>
+      </div>
+    );
+  };
 
   const getColor = (status: string) => {
     if (status === 'EXPIRED') {
@@ -144,40 +190,156 @@ export function PriceListTable(props: PriceListStackProps) {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
-  const getRowData = () => {
-    return PriceListResonse?.data?.map((item, index) => ({
-      name: {
-        title: item.name,
-        isHyperLink: true,
-        navigate: () => console.log('Item index', index),
+
+  const [open, setOpen] = React.useState(false);
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
+
+  const getFilterBy = (item: Pricing) => {
+    const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
+      <Tooltip {...props} classes={{ popper: className }} />
+    ))(({ theme }) => ({
+      [`& .${tooltipClasses.tooltip}`]: {
+        backgroundColor: 'white',
+        color: 'black',
+        boxShadow: '0px 3px 12px #0000001F',
       },
-      code: (
-        <IconWithText
-          title={item.code}
-          iconProps={{
-            text: item.Criteria === 'CFA-customer' ? 'Applied' : 'Not Apllied',
-            textColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#8C5E00',
-            size: 14,
-            iconName:
-              item.Criteria === 'CFA-customer' ? 'checkcircle' : 'warning',
-            iconType: 'antdesign',
-            iconColor: item.Criteria === 'CFA-customer' ? '#249F6C' : '#DA9100',
-          }}
-        />
-      ),
-      type: item.Type,
-      status: (
-        <TexitWithBgColor
-          text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
-        />
-      ),
-      numProducts: item.noOfProducts,
-      createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
-      criteria: item.Criteria,
-      options: <EditAction />,
     }));
+
+    if (item.filterBy.length === 1) {
+      return (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#414854',
+          }}
+        >
+          {item.filterBy[0]}
+        </span>
+      );
+    }
+    if (item.filterBy.length > 1) {
+      return (
+        <LightTooltip
+          title={
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: 8,
+              }}
+            >
+              {item.filterBy
+                ?.filter((item, index) => index !== 0)
+                ?.map((item) => (
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '14px',
+                      color: '#414854',
+                    }}
+                    className="comms-font-size-regular"
+                  >
+                    {item}
+                  </span>
+                ))}
+            </span>
+          }
+        >
+          <span
+            onClick={handleToggle}
+            ref={anchorRef}
+            style={{ textDecoration: 'underline', cursor: 'pointer' }}
+          >
+            {item.filterBy[0]} +{item.filterBy.length - 1}{' '}
+          </span>
+        </LightTooltip>
+      );
+    }
+
+    return '';
+  };
+  const getRowData = () => {
+    return priceListData?.map((item) => {
+      return {
+        name: {
+          title: item.name,
+          isHyperLink: true,
+          navigate: () =>
+            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+              state: {
+                id: item.priceListId,
+              },
+            }),
+        },
+        filterby: getFilterBy(item),
+        code: (
+          <div
+            onClick={() => {
+              navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+                state: {
+                  id: item.priceListId,
+                },
+              });
+            }}
+          >
+            <IconWithText
+              title={item.code}
+              iconProps={
+                item.status !== 'Draft'
+                  ? {
+                      text:
+                        item.criteria === configName
+                          ? 'Applied'
+                          : 'Not Apllied',
+                      textColor:
+                        item.criteria === configName ? '#249F6C' : '#8C5E00',
+                      size: 14,
+                      iconName:
+                        item.criteria === configName
+                          ? 'checkcircle'
+                          : 'warning',
+                      iconType: 'antdesign',
+                      iconColor:
+                        item.criteria === configName ? '#249F6C' : '#DA9100',
+                    }
+                  : {}
+              }
+            />
+          </div>
+        ),
+        type: item.type,
+        status: (
+          <TexitWithBgColor
+            text={item.status.toUpperCase()}
+            bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+            fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
+          />
+        ),
+        numProducts: item.noOfProducts,
+        createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
+        criteria: item.criteria,
+        options: editAction(item.priceListId.toString()),
+        cfa: `${item?.cfas[0]?.cfaName || '-'} ${
+          item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
+        }`,
+        customer: `${item?.customers[0]?.customerName || '-'} ${
+          item?.customers?.length > 1 ? `+${item?.customers?.length - 1}` : ''
+        } `,
+      };
+    });
   };
 
   return (

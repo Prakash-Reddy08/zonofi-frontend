@@ -1,4 +1,4 @@
-import { POLines } from '@zonofi/seller-rtk-store';
+import { ComOrderData, POLines } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
@@ -12,6 +12,8 @@ interface PoProductsListProps {
   freshDeskTicketId?: number;
   onDeletePress: (val: POLines[]) => void;
   importSource: string;
+  onInfoModalOpenPress?: (val: any) => void;
+  orderSummary?: ComOrderData;
 }
 
 export const PoProductsList: React.FC<PoProductsListProps> = ({
@@ -20,6 +22,8 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
   freshDeskTicketId,
   onDeletePress,
   importSource,
+  onInfoModalOpenPress,
+  orderSummary,
 }) => {
   const { polines } = useGroupPoData<POLines>(data, importSource);
 
@@ -49,6 +53,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
           };
           return (
             <PoDetailsProductListItem
+              item={item}
               name={item?.productVariant?.translations[0]?.name ?? '-'}
               code={item?.productVariant?.sku}
               gstPercent={
@@ -70,6 +75,15 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
               freshDeskTicketId={freshDeskTicketId}
               lineStatus={item?.status}
               isLastItem={isLastItem}
+              discountAmount={String(
+                ((item?.unitPrice * item?.quantity) / 100) *
+                  Number(item?.lineDiscount?.discount)
+              )}
+              isPercentDiscount={item?.lineDiscount?.discountType === 'percent'}
+              lineDiscount={item?.lineDiscount}
+              onInfoModalOpenPress={() => onInfoModalOpenPress(item)}
+              promotionNames={item?.promotionNames}
+              orderSummary={orderSummary}
             />
           );
         }}

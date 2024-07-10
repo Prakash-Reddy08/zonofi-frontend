@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
   AllInclusiveDrawer,
-  ErrorVariants,
   ThemeContext,
   WarningModal,
   colors,
@@ -25,6 +24,7 @@ import {
   ProductFormDetails,
   ProductVariantList,
   dispatch,
+  ErrorVariants,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -36,6 +36,7 @@ import {
   getWorkspaceId,
   useAssignCategoryToProductMutation,
   Categories,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
 import { isArray, isObject } from 'lodash';
@@ -51,10 +52,6 @@ import Icon from 'react-native-easy-icon';
 type ExtendedCategory = {
   [key: string]: CategoryObj[];
 };
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
 
 type AllCategories = {
   [key: string]: CategoryObj;
@@ -246,20 +243,21 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
     let categoriesObjData: CategoryItem = {};
-    listCategoriesAPIResponse?.data?.categories.forEach((item) => {
+    listCategoriesAPIResponse?.data?.individualCategories?.forEach((item) => {
       categoriesObjData = {
         ...categoriesObjData,
         [item?.id]: {
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
         },
       };
     });
     const children = category?.childrenData?.map((item) => {
-      const selected = listCategoriesAPIResponse?.data?.categories?.find(
-        (x) => x?.id === item?.id
-      );
+      const selected =
+        listCategoriesAPIResponse?.data?.individualCategories?.find(
+          (x) => x?.id === item?.id
+        );
       return {
         id: item?.id,
         categoryName: categoriesObjData[item?.id]?.categoryName,
@@ -291,6 +289,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           divisionCFACodes?.push({
             cfaCode: cfa?.fulfillmentLocationCode,
             divisionCode: productDetails?.division?.value,
+            minOrderQty: cfa?.minOrderQty,
             isActive: cfa?.isActive,
           });
         });
@@ -313,6 +312,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               cfaCode: cfa?.fulfillmentLocationCode,
               divisionCode: productDetails?.division?.value,
               isActive: cfa?.isActive,
+              minOrderQty: cfa?.minOrderQty,
             });
           });
         }
@@ -421,9 +421,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       body: createBody,
     });
-   
-    setProductDetails(detailsInitialState)
-    setCategoriesList([])
+
+    setProductDetails(detailsInitialState);
+    setCategoriesList([]);
   };
 
   const onBulkSave = () => {
@@ -477,8 +477,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     handleEdit && handleEdit(newObj);
     onCloseAddProductDrawer(true);
     setFormEdited(false);
-    setProductDetails(detailsInitialState)
-    setCategoriesList([])
+    setProductDetails(detailsInitialState);
+    setCategoriesList([]);
   };
 
   const onChange = (
@@ -952,6 +952,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 numberOfDivisions: 0,
                 phone: cfa?.phone,
                 isActive: cfa?.isActive,
+                minOrderQty: cfa?.minOrderQty || 1,
               };
             })
           : [],
@@ -1034,29 +1035,28 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     if (
       listCategoriesAPIResponse?.data &&
       listCategoriesAPIResponse?.isSuccess &&
-      !_.isEmpty(listCategoriesAPIResponse?.data?.categories)
+      !_.isEmpty(listCategoriesAPIResponse?.data?.individualCategories)
     ) {
       let categoriesObjData: CategoryItem = {};
-      listCategoriesAPIResponse?.data?.categories.forEach((item) => {
+      listCategoriesAPIResponse?.data?.individualCategories.forEach((item) => {
         categoriesObjData = {
           ...categoriesObjData,
           [item?.id]: {
             id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
+            categoryName: item?.name,
+            categoryCode: item?.categoryCode,
           },
         };
       });
 
-      const categoriesRoots = listCategoriesAPIResponse?.data?.categories.map(
-        (item) => ({
+      const categoriesRoots =
+        listCategoriesAPIResponse?.data?.individualCategories?.map((item) => ({
           id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
+          categoryName: item?.name,
+          categoryCode: item?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          parentData: categoriesObjData[item?.parent?.id] ?? null,
-        })
-      );
+          parentData: categoriesObjData[item?.parentId] ?? null,
+        }));
 
       let allCategories: AllCategories = {};
       categoriesRoots?.forEach((item) => {
@@ -1084,7 +1084,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       let extendedIds: number[] = [];
       let tempExtendedIds: number[] = [];
       let extendCategory: ExtendedCategory = {};
-      let tempExtendCategory:  ExtendedCategory = {};
+      let tempExtendCategory: ExtendedCategory = {};
       const checkIsSelected = (category: CategoryObj) => {
         if (!existingCategoryIds?.includes(category.id)) {
           tempExtendedIds = [...tempExtendedIds, category.id];
@@ -1092,7 +1092,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             allCategories[category.id],
             true
           );
-          tempExtendCategory = { ...tempExtendCategory, [category.id]: categoryChild };
+          tempExtendCategory = {
+            ...tempExtendCategory,
+            [category.id]: categoryChild,
+          };
         }
 
         if (category?.childrenData && category?.childrenData?.length > 0) {
@@ -1101,7 +1104,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               extendedIds = [...tempExtendedIds, each.id];
               tempExtendedIds = [];
               extendCategory = tempExtendCategory;
-              tempExtendCategory = {}
+              tempExtendCategory = {};
             } else {
               const extendCategoryChild = returnChildernData(
                 allCategories[each?.id],
@@ -1122,7 +1125,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
       rootCategories?.forEach((category) => {
         checkIsSelected(category);
-      }); 
+      });
       setExtendCategoryList(extendCategory);
       setExtendedIds(extendedIds);
 

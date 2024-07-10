@@ -1,16 +1,16 @@
+import { MultiToast } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActionToastData,
   updateActionToastData,
   updateActionToastDataVisibility,
   useAppSelector,
+  MultiToastType,
+  actionToastContent,
 } from '@zonofi/seller-rtk-store';
 import {
-  MultiToast,
-  MultiToastType,
   SHARED_SVGS,
   ThemeContext,
-  actionToastContent,
   colors,
   globalStyles,
 } from '@zonofi/shared';
@@ -77,7 +77,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             color: theme.text.primary,
             fontSize: 16,
             whiteSpace: 'nowrap',
-            overflow: 'auto'
+            overflow: 'auto',
           }}
         >
           {`${window.location.hostname === 'localhost' ? 'http' : 'https'}://${

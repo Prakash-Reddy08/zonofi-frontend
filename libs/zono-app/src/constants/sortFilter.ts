@@ -114,8 +114,61 @@ const freeQtySchemesFilter: SortFilter = {
   sortField: 'freeQty',
 };
 
+const customerSortByOrder: SortFilter = {
+  name: 'BY ORDER',
+  ascText: 'Active',
+  descText: 'Inactive',
+  sortField: 'order',
+};
+
+const customerSortByValue: SortFilter = {
+  name: 'BY VALUED CUSTOMERS',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'value',
+};
+
+const customerSortByOutstanding: SortFilter = {
+  name: 'BY OUTSTANDING',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'outstand',
+};
+
+const invoiceDate: SortFilter = {
+  name: 'BY INVOICE DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'invoiceDate',
+};
+
+const invoiceAmount: SortFilter = {
+  name: 'BY INVOICE AMOUNT',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'invoiceAmount',
+};
+
+const dueDate: SortFilter = {
+  name: 'BY DUE DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'dueDate',
+};
+
+const amountPaid: SortFilter = {
+  name: 'BY AMOUNT PAID',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'amountPaid',
+};
+
 export const SortFilters = {
   dateFilter,
+  invoiceDate,
+  invoiceAmount,
+  dueDate,
+  amountPaid,
   batchCountFilter,
   returnAmountFilter,
   orderAmountFilter,
@@ -131,6 +184,9 @@ export const SortFilters = {
   ptsReturnDetailsFilter,
   byTransactionDate,
   byAmount,
+  customerSortByOrder,
+  customerSortByValue,
+  customerSortByOutstanding,
 };
 
 const initialOrderSort: SortField = {

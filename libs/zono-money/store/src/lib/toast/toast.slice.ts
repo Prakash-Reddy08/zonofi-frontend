@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants } from '@zonofi/shared';
 import { RootState } from '../root/ReduxStore.store';
-import { Toast } from './toast-model';
+import { ErrorVariants, Toast } from './toast-model';
+import { stat } from 'fs';
 
 export const TOAST_FEATURE_KEY = 'toast';
 
@@ -10,6 +10,7 @@ export const initialToastState: Toast = {
   message: '',
   responseStatus: '',
   type: ErrorVariants.SUCCESS,
+  dismissText: 'DISMISS',
 };
 
 export const toastSlice = createSlice({
@@ -21,9 +22,12 @@ export const toastSlice = createSlice({
       state.message = action.payload.message;
       state.responseStatus = action.payload.responseStatus;
       state.type = action.payload.type;
+      state.dismissText =
+        action.payload.dismissText || initialToastState.dismissText;
     },
     hideToast(state) {
       state.canDisplay = false;
+      state.dismissText = initialToastState.dismissText;
     },
   },
 });

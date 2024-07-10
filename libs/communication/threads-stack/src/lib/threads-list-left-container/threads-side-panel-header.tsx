@@ -1,5 +1,13 @@
 import * as React from 'react';
-import { Modal, SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  Modal,
+  SHARED_SVGS,
+  ThemeContext,
+  globalStyles,
+  CustomFilters,
+  FilterOption,
+  CustomSvg,
+} from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -10,17 +18,57 @@ import {
   useAppSelector,
   useTrackEventMutation,
   useGetLoggedInUserType,
+  useLazyTeamsSearchQuery,
+  getWorkspaceId,
+  getUserData,
+  OrderAction,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
-import { Button } from '@mui/material';
+import {
+  Button,
+  ClickAwayListener,
+  Grow,
+  MenuItem,
+  MenuList,
+  Paper,
+  Popper,
+} from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
+import { MoreVertIcon } from '@zonofi/seller-components';
+import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 
-export const ThreadsSidePanelHeader: React.FC = () => {
+export const orderTags = [
+  OrderAction.orderToBeApproved,
+  OrderAction.toBeInvoiced,
+  OrderAction.sendPaymentRequest,
+  OrderAction.paymentReceived,
+];
+
+interface ThreadsSidePanelHeaderProps {
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedIds: string[];
+}
+
+export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
+  selectedIds,
+  setSelectedIds,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
-
+  const [selectedTab, setSelectedTab] = React.useState(0);
+  const [tagsList, setTagsList] = React.useState<FilterOption[]>([]);
+  const [teamsList, setTeamsList] = React.useState<FilterOption[]>([]);
+  const userData = useAppSelector(getUserData);
+  const [fetchTeamMember, teamMemberResponse] = useLazyTeamsSearchQuery();
+  const uuid = useAppSelector(getUserData)?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const token = useAppSelector(getToken);
   const loggedInUserType = useGetLoggedInUserType();
+
+  const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
+    React.useState(false);
+  const tabs = ['Tags', 'Team Members'];
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -35,12 +83,75 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   };
 
   React.useEffect(() => {
+    fetchTeamMember({
+      key: '',
+      channel: '',
+      invite: userData?.inviteId ?? '',
+    });
+    const tagsData = orderTags.map((x) => ({
+      id: x,
+      text: x === OrderAction.orderToBeApproved ? 'Order To Be Accepted' : x,
+    }));
+    setTagsList(tagsData);
+  }, []);
+
+  React.useEffect(() => {
+    if (teamMemberResponse?.isSuccess) {
+      const data = teamMemberResponse?.data?.map((x) => ({
+        id: x?.id,
+        text: x?.name,
+        avatarName: x?.name?.slice(0, 2),
+        avatarUrl: '',
+        subText: x?.userType ?? '',
+      }));
+      setTeamsList(data);
+    }
+  }, [teamMemberResponse]);
+
+  React.useEffect(() => {
     if (copied) {
       setTimeout(() => {
         setCopied(false);
       }, 1500);
     }
   }, [copied]);
+
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+
+  const handleClose = (event: Event | React.SyntheticEvent) => {
+    if (
+      anchorRef.current &&
+      anchorRef.current.contains(event.target as HTMLElement)
+    ) {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  function handleListKeyDown(event: React.KeyboardEvent) {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  }
+
+  // return focus to the button when we transitioned from !open -> open
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
 
   return (
     <div
@@ -51,28 +162,179 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       }}
     >
       <ThreadsSidePanelSearch />
-      {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
-        <div className="thread-left-panel-zoey-btn-container">
-          <Button
-            className="thread-left-panel-zoey-btn comms-font-size-regular"
-            variant="contained"
-            onClick={onClick}
-            style={{ ...theme.fontConfig.medium }}
-          >
-            <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            ZöAI
-          </Button>
-        </div>
-      ) : null}
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.alignItemsCenter,
+        }}
+      >
+        {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
+          <CustomFilters
+            multiSelection={true}
+            options={selectedTab === 0 ? tagsList : teamsList}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            searchInput={{
+              isSearchIncludes: selectedTab === 1,
+              placeholderText: selectedTab === 1 ? 'Search team member' : '',
+            }}
+            textWithImage={selectedTab === 1}
+            tabs={{
+              tabWidth: 130,
+              tabSpace: 10,
+              tabs,
+              selectedTab,
+              setSelectedTab,
+            }}
+          />
+        )}
 
-      {loggedInUserType === 'principal' && (
-        <div
-          className="thread-left-wapp-container"
-          onClick={() => setOpenModal(true)}
-        >
-          <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-        </div>
-      )}
+        {loggedInUserType !== 'distributor' ? (
+          <div className="thread-left-panel-zoey-btn-container">
+            <Button
+              className="thread-left-panel-zoey-btn comms-font-size-regular"
+              variant="contained"
+              onClick={onClick}
+              style={{ ...theme.fontConfig.medium, ...globalStyles.mL16 }}
+            >
+              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI
+            </Button>
+          </div>
+        ) : null}
+
+        {loggedInUserType === 'principal' && (
+          <>
+            <Button
+              ref={anchorRef}
+              id="composition-button"
+              aria-controls={open ? 'composition-menu' : undefined}
+              aria-expanded={open ? 'true' : undefined}
+              aria-haspopup="true"
+              onClick={handleToggle}
+              style={{ minWidth: 'unset' }}
+              sx={
+                open
+                  ? {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      padding: '0px 0px',
+
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+                  : {
+                      '&.MuiButton-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      padding: '0px 0px',
+                      minWidth: '32px',
+                      marginRight: '12px',
+                    }
+              }
+            >
+              {/* <img
+                src={SHARED_SVGS.KebabMenuIcon2}
+                style={{ width: 30, height: 30 }}
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={30}
+                width={30}
+                colors={{
+                  fill: open ? theme.filter.highlight : theme.filter.text,
+                }}
+              />
+              {/* <MoreVertIcon /> */}
+            </Button>
+            <Popper
+              open={open}
+              anchorEl={anchorRef.current}
+              role={undefined}
+              placement="bottom-start"
+              transition
+              disablePortal
+              sx={{ zIndex: 9999999 }}
+            >
+              {({ TransitionProps, placement }) => (
+                <Grow
+                  {...TransitionProps}
+                  style={{
+                    transformOrigin:
+                      placement === 'bottom-start' ? 'left top' : 'left bottom',
+                  }}
+                >
+                  <Paper>
+                    <ClickAwayListener onClickAway={handleClose}>
+                      <MenuList
+                        autoFocusItem={open}
+                        id="composition-menu"
+                        aria-labelledby="composition-button"
+                        onKeyDown={handleListKeyDown}
+                      >
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setAsssignTeamMembersDrawerOpen(true);
+                          }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.AssignTeamMemberIcon}
+                            width={27}
+                            height={27}
+                            style={{ marginRight: 6 }}
+                          />{' '}
+                          Assign Team Members
+                        </MenuItem>
+                        <MenuItem
+                          onClick={(e) => {
+                            handleClose(e);
+                            setOpenModal(true);
+                          }}
+                          className="comms-font-size-regular"
+                          sx={{
+                            '&.MuiMenuItem-root:hover': {
+                              background: '#DCF0FB 0% 0% no-repeat padding-box',
+                            },
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.WhatsAppIcon}
+                            width={27}
+                            height={27}
+                            style={{ marginRight: 6 }}
+                          />{' '}
+                          Invite Customers
+                        </MenuItem>
+                      </MenuList>
+                    </ClickAwayListener>
+                  </Paper>
+                </Grow>
+              )}
+            </Popper>
+          </>
+          // <div
+          //   className="thread-left-wapp-container"
+          //   onClick={() => setOpenModal(true)}
+          // >
+          //   <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+          // </div>
+        )}
+      </div>
+      <AssignTeamMembersThreadsDrawer
+        open={assignTeamMembersDrawerOpen}
+        setOpen={setAsssignTeamMembersDrawerOpen}
+      />
 
       <Modal
         open={openModal}

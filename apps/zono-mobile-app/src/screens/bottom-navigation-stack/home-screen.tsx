@@ -10,7 +10,6 @@ import {
   Pressable,
   Linking,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
   EmitterKeys,
@@ -23,7 +22,6 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
   TopHeader,
@@ -39,7 +37,6 @@ import {
 import {
   EntityType,
   dispatch,
-  getBottomTabBarHeight,
   getCampaigns,
   getDefaultCategory,
   getSelectedAssignedCustomer,
@@ -49,14 +46,16 @@ import {
   store,
   updateCategoriesChipList,
   updateSelectedChipCategory,
+  updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
+  useGetLoggedInUserType,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
-import { camelCase, startCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -65,20 +64,14 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
-  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
-  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
-
-  const bottomInsets = React.useMemo(
-    () => bottomTabBarHeight,
-    [bottomTabBarHeight]
-  );
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSales = loggedInUserType === 'sales';
+  const isPrincipal = loggedInUserType === 'principal';
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
+
   const handlePressCheckinModal = React.useCallback(() => {
     checkinBottomSheetModalRef.current?.present();
   }, []);
@@ -138,11 +131,13 @@ export const HomeScreen: React.FC<
 
   const navigateToProducts = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
     });
   };
   const navigateToSchemes = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
       params: {
         id: 1,
@@ -152,6 +147,7 @@ export const HomeScreen: React.FC<
 
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
@@ -165,16 +161,22 @@ export const HomeScreen: React.FC<
     });
   };
   const navigateToCart = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
   };
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: { orderId, poFileId, importSource, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {
@@ -231,35 +233,63 @@ export const HomeScreen: React.FC<
     </View>
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
+
+  const subHeaderText = () => {
+    if (isPrincipal) {
+      return selectedPrincipalAccount.address;
+    } else if (isSales) {
+      return selectedAssignedCustomer?.physicalAddress?.address1;
+    } else {
+      return SubHeader;
+    }
+  };
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const onClickInfo = () => {
+    getCustomerDetails({
+      workspaceId: selectedPrincipalAccount?.workspaceId,
+      inviteId: String(selectedPrincipalAccount?.inviteId),
+      includeInactive: true,
+      includeCFA: true,
+    })
+      .unwrap()
+      .then((data) => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+          screen: ZONOAPPROUTES.SELLER_CUSTOMER_SCREEN,
+        });
+        dispatch(updateSellerCustomerDetails(data));
+      });
+  };
+
+  const onWhatsAppClick = () => {
+    Linking.openURL(
+      `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+    );
+  };
+
+  const onshowCallClick = () => {
+    Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+  };
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        // globalStyles.mT24,
-        // globalStyles.mB24,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
-        subHeaderText={
-          isSalesRoleEnabled
-            ? selectedAssignedCustomer?.physicalAddress?.address1
-            : SubHeader
-        }
+        subHeaderText={subHeaderText()}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartClick={navigateToCart}
-        onWhatsAppClick={
-          isSalesRoleEnabled
-            ? false
-            : () =>
-                Linking.openURL(
-                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-                )
-        }
+        onCartClick={!isPrincipal && navigateToCart}
+        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
+        onClikInfoIcon={isPrincipal && onClickInfo}
+        onshowCallClick={isPrincipal && onshowCallClick}
       />
       <ScrollView>
         <View
@@ -270,12 +300,12 @@ export const HomeScreen: React.FC<
             }
           }}
         >
-          {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
+          {isSales && !foundCurrentCustomerInVisitedList && (
             <MissedCheckinButton onPress={handlePressCheckinModal} />
           )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
-          <View style={[globalStyles.mT16]}>
+          <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
           {filteredCampaigns?.length > 0 && (
@@ -311,7 +341,10 @@ export const HomeScreen: React.FC<
               ))}
             </ScrollView>
           )}
-          <QuickLinksGroup navigation={navigation} />
+          <QuickLinksGroup
+            navigation={navigation}
+            containerStyle={[globalStyles.mT8]}
+          />
           <View
             style={[
               globalStyles.flexRow,
@@ -330,7 +363,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 0
@@ -362,7 +395,7 @@ export const HomeScreen: React.FC<
                 globalStyles.borderRd8,
                 globalStyles.alignItemsCenter,
                 globalStyles.justifyContentCenter,
-                globalStyles.pV10,
+                globalStyles.pV8,
                 {
                   backgroundColor:
                     selectedTab === 1
@@ -409,40 +442,10 @@ export const HomeScreen: React.FC<
               textStyles={[fonts.ttHovesRegular]}
             />
           )}
-          {UltimateConfig.APP === AppName.PHARMCONNECT && (
-            <View
-              style={[
-                globalStyles.flexColAlFlexStartJcCenter,
-                globalStyles.mB10,
-                globalStyles.mH10,
-                globalStyles.gap12,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.calibriBoldItalic50,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.EMPOWER_DIST
-                  : Strings.DIGITIZE_DIST}
-              </Text>
-              <PoweredBy
-                textStyle={[
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? globalStyles.poppinRegular12
-                    : globalStyles.poppinRegular10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              />
-            </View>
-          )}
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+            navigation={navigation}
           />
           <CheckInModal
             type={CheckinModalType.HOME_SCREEN}
