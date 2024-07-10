@@ -8,7 +8,7 @@ import {
   titleTruncate,
 } from '@zonofi/common';
 import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
-import { isEmpty, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 
 type MessageVariant = 'sender' | 'receiver';
@@ -33,7 +33,7 @@ const getUserNameColor = (title: string) => {
   return color;
 };
 
-export const useGetMessageData = (envelope?: MessageEnvelope) => {
+export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
     message,
@@ -42,11 +42,9 @@ export const useGetMessageData = (envelope?: MessageEnvelope) => {
     timetoken = 0,
   } = envelope || {};
   const {
-    template,
     user,
     source,
     type = MessageType.TEXT,
-    data,
     text,
     fileUrl,
     media = [],
@@ -67,28 +65,20 @@ export const useGetMessageData = (envelope?: MessageEnvelope) => {
     return { ...media, text: text || '' };
   };
 
-  const customTemplate = useGetTemplateFromData(
-    type,
-    [MessageType.TEXT, MessageType.WHATSAPP_TEMPLATE].includes(type)
-      ? text
-      : type === MessageType.MEDIA
-      ? getMediaUrl(media[0], fileUrl, text)
-      : { ...data, fileUrl }
-  );
-  const reqTemplate =
-    (isEmpty(template) || type === MessageType.WHATSAPP_TEMPLATE
-      ? customTemplate
-      : template) || {};
-  const { components = [] } = reqTemplate;
-  console.log('customTemplate: ', customTemplate);
+  const template = useGetTemplateFromData(message, timetoken as string);
+  // console.log(timetoken, template);
+
   const delivered =
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen =
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
   const msgTime = displayDateTime(String(timetoken), 'time');
-  // const msgTime = '';
-  const buttons = components.find((x) => x.type === 'BUTTONS')?.buttons || [];
+
+  // const buttons = components.find((x) => x.type === 'BUTTONS')?.buttons || [];
+  const buttons: any[] = [];
   const shortText = titleTruncate(startCase(text || type), 50);
+
+  const isForwarded = type === MessageType.FORWARD;
 
   return {
     variant,
@@ -96,11 +86,12 @@ export const useGetMessageData = (envelope?: MessageEnvelope) => {
     userName,
     avatarVariant: isBot ? 'bot' : isWhatsapp ? 'whatsapp' : 'user',
     userNameColor,
-    components,
     delivered,
     seen,
     msgTime,
     buttons,
     shortText,
+    template,
+    isForwarded,
   };
 };

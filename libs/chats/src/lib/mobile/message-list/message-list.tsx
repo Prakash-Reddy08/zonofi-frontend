@@ -1,6 +1,121 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
+import { UnreadCountBubble } from './unread-count-bubble';
+import { isEmpty } from 'lodash';
+import {
+  chatStyles,
+  displayDateTime,
+  groupMessagesByDay,
+  useMessageListCore,
+} from '../../common';
+import { FlashList } from '@shopify/flash-list/src';
+import { colors, MessageEnvelope } from '@zonofi/common';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { conversationStyles } from '../styles';
+import { msgListStyles } from './styles';
+import { MessageTemplate } from '../message-template';
 
 export const MessageList: React.FC = () => {
-  return <EmptyConversationView />;
+  const {
+    setScrolledBottom,
+    setUnreadMessages,
+    unreadMessages,
+    messages,
+    channelId,
+    initMessagesLoaded,
+    fetchHistory,
+    fetchingMessages,
+  } = useMessageListCore({ isZoey: false });
+
+  const flatlistRef =
+    React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
+  const [loadMore, setLoadMore] = useState(false);
+
+  const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
+    groupMessagesByDay(messages)
+  ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+    acc.push(...v);
+    acc.push(k);
+    return acc;
+  }, []);
+
+  const renderItem = ({ item }: { item: MessageEnvelope | string }) => {
+    if (typeof item === 'string') {
+      // Rendering header
+      return (
+        <View
+          style={[
+            conversationStyles.flexRowAlCenterJcCenter,
+            msgListStyles.dateContainer,
+          ]}
+        >
+          <Text
+            style={[
+              msgListStyles.dateSeparator,
+              chatStyles.fontMedium16Secondary,
+            ]}
+          >
+            {displayDateTime(item || '0', 'date')}
+          </Text>
+        </View>
+      );
+    } else {
+      // Render item
+      return <MessageTemplate envelope={item} />;
+    }
+  };
+
+  return (
+    <>
+      <UnreadCountBubble
+        unreadMessages={0}
+        scrollToBottom={function (): void {
+          throw new Error('Function not implemented.');
+        }}
+      />
+      {!fetchingMessages && isEmpty(messages) ? (
+        <EmptyConversationView />
+      ) : (
+        <FlashList
+          ref={flatlistRef}
+          data={groupedMessages}
+          renderItem={renderItem}
+          getItemType={(item) => {
+            // To achieve better performance, specify the type based on the item
+            return typeof item === 'string' ? 'sectionHeader' : 'row';
+          }}
+          inverted={fetchingMessages || isEmpty(messages) ? false : true}
+          estimatedItemSize={300}
+          keyExtractor={(_, index) => index.toString()}
+          onEndReached={() => {
+            fetchingMessages && isEmpty(messages)
+              ? setLoadMore(false)
+              : setLoadMore(true);
+          }}
+          keyboardShouldPersistTaps={'handled'}
+          // ListEmptyComponent={ListEmptyComponent}
+          ListFooterComponent={
+            loadMore ? (
+              <ActivityIndicator size="large" color={colors.textSecondary} />
+            ) : null
+          }
+          // onScroll={handleScroll}
+          // onContentSizeChange={(_, contentHeight) => {
+          //   if (
+          //     contentHeight <= listHeight.current &&
+          //     !paginationEnd &&
+          //     !currentChannelInitMessagesLoaded
+          //   ) {
+          //     if (!fetchingMessages) fetchHistory();
+          //   } else {
+          //     setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
+          //   }
+          // }}
+          // onLayout={(ev) => {
+          //   listHeight.current = ev.nativeEvent.layout.height;
+          // }}
+        />
+      )}
+    </>
+  );
 };

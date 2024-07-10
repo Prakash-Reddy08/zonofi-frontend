@@ -2,9 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import './message-list.scss';
 import { isEmpty } from 'lodash';
-import { ChatSVGS, chatStyles, useMessageListCore } from '../../common';
+import {
+  ChatSVGS,
+  chatStyles,
+  displayDateTime,
+  groupMessagesByDay,
+  useMessageListCore,
+} from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, groupMessagesByDay } from '@zonofi/pubnub-common';
 import { theme } from '@zonofi/common';
 import { MessageTemplate } from '../message-template';
 
@@ -17,6 +22,7 @@ export const MessageList: React.FC = () => {
     channelId,
     initMessagesLoaded,
     fetchHistory,
+    fetchingMessages,
   } = useMessageListCore({ isZoey: false });
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -66,7 +72,7 @@ export const MessageList: React.FC = () => {
         unreadMessages={unreadMessages}
         scrollToBottom={scrollToBottom}
       />
-      {isEmpty(messages) ? (
+      {!fetchingMessages && isEmpty(messages) ? (
         <EmptyConversationView />
       ) : (
         <div

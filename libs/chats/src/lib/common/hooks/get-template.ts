@@ -6,478 +6,677 @@ import {
   store,
   useAppSelector,
   useGetLoggedInUserType,
-  ChatActionType,
-  OrderImportSourceEnum,
-  dispatch,
-  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
-  ImageFileExtentions,
   InvoiceMessage,
-  Media,
-  MessageType,
   OrderMessage,
   PaymentMessage,
-  Template,
-  invoiceMessageSchema,
-  mediaSchema,
-  orderMessageSchema,
-  paymentMessageSchema,
+  MsgTemplate,
+  MessagePayload,
+  messageTemplateSchema,
+  TemplateParams,
+  TemplateComponents,
+  templateParams,
+  MessageType,
+  InvoiceListItem,
+  Media,
 } from '@zonofi/common';
 import moment from 'moment';
-import { z } from 'zod';
-import { isArray, isUndefined } from 'lodash';
+import { isArray, isEmpty, isUndefined } from 'lodash';
 
-export const onViewOrder = (data: OrderMessage | InvoiceMessage) => {
-  dispatch(
-    updateChatActionDrawer({
-      open: true,
-      type: ChatActionType.VIEW_ORDER,
-      entityId:
-        data?.orderType === OrderImportSourceEnum.MANUAL
-          ? String(data?.orderId)
-          : data?.poFileId || (data as OrderMessage)?.poNumber,
-      customerId: data?.inviteId || '',
-    })
-  );
+// export const onViewOrder = (data: OrderMessage | InvoiceMessage) => {
+//   dispatch(
+//     updateChatActionDrawer({
+//       open: true,
+//       type: ChatActionType.VIEW_ORDER,
+//       entityId:
+//         data?.orderType === OrderImportSourceEnum.MANUAL
+//           ? String(data?.orderId)
+//           : data?.poFileId || (data as OrderMessage)?.poNumber,
+//       customerId: data?.inviteId || '',
+//     })
+//   );
+// };
+
+// export const onUploadInvoice = (data: OrderMessage) => {
+//   dispatch(
+//     updateChatActionDrawer({
+//       open: true,
+//       type: ChatActionType.CREATE_INVOICE,
+//       entityId: String(data?.orderId),
+//       customerId: data?.inviteId || '',
+//     })
+//   );
+// };
+
+// export const onViewInvoice = (data: InvoiceMessage) => {
+//   dispatch(
+//     updateChatActionDrawer({
+//       open: true,
+//       type: ChatActionType.VIEW_INVOICE,
+//       entityId: data?.invoiceId,
+//       customerId: data?.inviteId || '',
+//     })
+//   );
+// };
+
+// export const onReviewInvoice = (data: PaymentMessage) => {
+//   dispatch(
+//     updateChatActionDrawer({
+//       open: true,
+//       type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+//       suggestions: isArray(data?.invoice)
+//         ? data?.invoice?.map(({ invoiceId }) => invoiceId) || []
+//         : [],
+//       customerId: isArray(data?.invoice)
+//         ? data?.invoice?.[0]?.inviteId
+//         : data?.invoice?.inviteId || '',
+//     })
+//   );
+// };
+
+const getTextTemplate = (text: string): MsgTemplate => {
+  return {
+    text: {
+      params: [],
+      components: [{ type: 'BODY', text: text.split('/n').join('\n') }],
+    },
+  };
 };
 
-export const onUploadInvoice = (data: OrderMessage) => {
-  dispatch(
-    updateChatActionDrawer({
-      open: true,
-      type: ChatActionType.CREATE_INVOICE,
-      entityId: String(data?.orderId),
-      customerId: data?.inviteId || '',
-    })
-  );
+const getUnknownTemplate = (text: string): MsgTemplate => {
+  if (!isEmpty(text)) return getTextTemplate(text);
+  return {
+    unknown: {
+      params: [],
+      components: [
+        { type: 'BODY', text: 'Content for this message is unavailable' },
+      ],
+    },
+  };
 };
 
-export const onViewInvoice = (data: InvoiceMessage) => {
-  dispatch(
-    updateChatActionDrawer({
-      open: true,
-      type: ChatActionType.VIEW_INVOICE,
-      entityId: data?.invoiceId,
-      customerId: data?.inviteId || '',
-    })
-  );
+const getMediaTemplateFromUrl = (url: string, text: string): MsgTemplate => {
+  return {
+    media: {
+      params: [
+        {
+          type: 'header',
+          parameters: [{ type: 'image', image: { link: url } }],
+        },
+      ],
+      components: [
+        { type: 'HEADER', format: 'IMAGE' },
+        { type: 'BODY', text: text },
+      ],
+    },
+  };
 };
 
-export const onReviewInvoice = (data: PaymentMessage) => {
-  dispatch(
-    updateChatActionDrawer({
-      open: true,
-      type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-      suggestions: isArray(data?.invoice)
-        ? data?.invoice?.map(({ invoiceId }) => invoiceId) || []
-        : [],
-      customerId: isArray(data?.invoice)
-        ? data?.invoice?.[0]?.inviteId
-        : data?.invoice?.inviteId || '',
-    })
-  );
+const getMediaTemplateFromObject = (
+  media: Media[],
+  text: string
+): MsgTemplate => {
+  const mediaParams = media.map(({ cUrl, path }) => ({
+    type: 'header',
+    parameters: [{ type: 'image', image: { link: path || cUrl } }],
+  })) as TemplateParams;
+  const mediaComponents = Array.from({ length: media.length }, () => ({
+    type: 'HEADER',
+    format: 'IMAGE',
+  })) as TemplateComponents;
+  return {
+    media: {
+      params: mediaParams,
+      components: [...mediaComponents, { type: 'BODY', text: text }],
+    },
+  };
 };
 
-const getOrderTemplate = (data: OrderMessage, sellerName: string): Template => {
-  const { status } = data;
-  switch (status) {
-    case 'AddingItems':
-      return {
-        name: 'order_draft',
-        components: [
+type TemplateKeys =
+  | 'billed_order'
+  | 'order_confirmed_seller'
+  | 'order_submitted'
+  | 'order_modified'
+  | 'new_order_created'
+  | 'payment_request_with_invoices'
+  | 'payment_request_with_amount'
+  | 'payment_confirmation'
+  | 'invoice_list'
+  | 'unknown';
+
+const getOrderTemplateParams = (
+  data: OrderMessage,
+  sellerName: string
+): Partial<Record<TemplateKeys, TemplateParams>> => {
+  return {
+    new_order_created: [
+      {
+        type: 'header',
+        parameters: [
           {
-            type: 'HEADER',
-            format: 'IMAGE',
-            parameters: [
-              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
-            ],
+            type: 'image',
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
+            },
           },
+        ],
+      },
+      {
+        type: 'body',
+        parameters: [
+          { type: 'text', text: data?.itemCount?.toString() || '-' },
           {
-            type: 'BODY',
-            text: '🏠 {{3}}\n-------------------------------------------------\n🛒 New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n*Your Requirement is*\n{{2}}\n\n📦 Total SKU’s: *{{1}}*\n\nTeam {{3}}',
-            parameters: [
-              data?.itemCount?.toString() || '-',
+            type: 'text',
+            text:
               data?.orderLines
                 ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
                 .join('\n') || '',
-              sellerName,
-            ],
           },
+          { type: 'text', text: '' },
+          { type: 'text', text: '' },
+          { type: 'text', text: sellerName },
+        ],
+      },
+    ],
+    order_submitted: [
+      {
+        type: 'header',
+        parameters: [
           {
-            type: 'BUTTONS',
-            buttons: [
-              {
-                type: 'ACTION',
-                text: 'View Order',
-                action: () => onViewOrder(data),
-              },
-            ],
+            type: 'image',
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+Received.png',
+            },
           },
         ],
-      };
-    case 'SubmittedByCustomer':
-      if (data.isModified)
-        return {
-          name: 'order_modified',
-          components: [
-            {
-              type: 'HEADER',
-              format: 'IMAGE',
-              parameters: [
-                'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
-              ],
-            },
-            {
-              type: 'BODY',
-              text: '🏠 {{5}}\n-------------------------------------------------\n*📋Modified Order Estimate*\n\nYour order has been modified. Here is the updated estimate.\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-              parameters: [
-                data?.refOrderNumber || '-',
-                data?.itemCount?.toString() || '-',
-                `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-                  Number(data?.orderSaving)
-                    ? `| Discount: ${getFormattedAmount(
-                        Number(data?.orderSaving) / 100 || 0
-                      )}`
-                    : ''
-                } ${
-                  Number(data?.tax)
-                    ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                    : ''
-                }`,
-                getFormattedAmount(Number(data?.netAmount) || 0),
-                sellerName,
-              ],
-            },
-            {
-              type: 'BUTTONS',
-              buttons: [
-                {
-                  type: 'ACTION',
-                  text: 'View Order',
-                  action: () => onViewOrder(data),
-                },
-              ],
-            },
-          ],
-        };
-      return {
-        name: 'order_submitted',
-        components: [
+      },
+      {
+        type: 'body',
+        parameters: [
+          { type: 'text', text: data?.refOrderNumber || '-' },
+          { type: 'text', text: data?.itemCount?.toString() || '-' },
           {
-            type: 'HEADER',
-            format: 'IMAGE',
-            parameters: [
-              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+Received.png',
-            ],
+            type: 'text',
+            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
+              Number(data?.orderSaving)
+                ? `| Discount: ${getFormattedAmount(
+                    Number(data?.orderSaving) / 100 || 0
+                  )}`
+                : ''
+            } ${
+              Number(data?.tax)
+                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
+                : ''
+            }`,
           },
           {
-            type: 'BODY',
-            text: '🏠 {{5}}\n-------------------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-            parameters: [
-              data?.refOrderNumber || '-',
-              data?.itemCount?.toString() || '-',
-              `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-                Number(data?.orderSaving)
-                  ? `| Discount: ${getFormattedAmount(
-                      Number(data?.orderSaving) / 100 || 0
-                    )}`
-                  : ''
-              } ${
-                Number(data?.tax)
-                  ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                  : ''
-              }`,
-              getFormattedAmount(Number(data?.netAmount) || 0),
-              sellerName,
-            ],
+            type: 'text',
+            text: getFormattedAmount(Number(data?.netAmount) || 0),
           },
+          { type: 'text', text: sellerName },
+        ],
+      },
+    ],
+    order_modified: [
+      {
+        type: 'header',
+        parameters: [
           {
-            type: 'BUTTONS',
-            buttons: [
-              {
-                type: 'ACTION',
-                text: 'View Order',
-                action: () => onViewOrder(data),
-              },
-            ],
+            type: 'image',
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
+            },
           },
         ],
-      };
-    case 'Approved':
-      return {
-        name: 'order_accepted',
-        components: [
+      },
+      {
+        type: 'body',
+        parameters: [
+          { type: 'text', text: data?.refOrderNumber || '-' },
+          { type: 'text', text: data?.itemCount?.toString() || '-' },
           {
-            type: 'HEADER',
-            format: 'IMAGE',
-            parameters: [
-              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Confirmed.png',
-            ],
+            type: 'text',
+            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
+              Number(data?.orderSaving)
+                ? `| Discount: ${getFormattedAmount(
+                    Number(data?.orderSaving) / 100 || 0
+                  )}`
+                : ''
+            } ${
+              Number(data?.tax)
+                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
+                : ''
+            }`,
           },
           {
-            type: 'BODY',
-            text: '🏠 {{5}}\n----------------------------------------\n*✅ Final Order Estimate*\n \nYour order is confirmed!\n \n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-            parameters: [
-              data?.refOrderNumber || '-',
-              data?.itemCount?.toString() || '-',
-              `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-                Number(data?.orderSaving)
-                  ? `| Discount: ${getFormattedAmount(
-                      Number(data?.orderSaving) / 100 || 0
-                    )}`
-                  : ''
-              } ${
-                Number(data?.tax)
-                  ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                  : ''
-              }`,
-              getFormattedAmount(Number(data?.netAmount) || 0),
-              sellerName,
-            ],
+            type: 'text',
+            text: getFormattedAmount(Number(data?.netAmount) || 0),
           },
+          { type: 'text', text: sellerName },
+        ],
+      },
+    ],
+    order_confirmed_seller: [
+      {
+        type: 'header',
+        parameters: [
           {
-            type: 'BUTTONS',
-            buttons: [
-              {
-                type: 'ACTION',
-                text: 'Upload Invoices',
-                action: () => onUploadInvoice(data),
-              },
-              {
-                type: 'ACTION',
-                text: 'View Order',
-                action: () => onViewOrder(data),
-              },
-            ],
+            type: 'image',
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Confirmed.png',
+            },
           },
         ],
-      };
-    default:
-      return {
-        name: '',
-        components: [],
-      };
-  }
+      },
+      {
+        type: 'body',
+        parameters: [
+          { type: 'text', text: data?.refOrderNumber || '-' },
+          { type: 'text', text: data?.itemCount?.toString() || '-' },
+          {
+            type: 'text',
+            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
+              Number(data?.orderSaving)
+                ? `| Discount: ${getFormattedAmount(
+                    Number(data?.orderSaving) / 100 || 0
+                  )}`
+                : ''
+            } ${
+              Number(data?.tax)
+                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
+                : ''
+            }`,
+          },
+          {
+            type: 'text',
+            text: getFormattedAmount(Number(data?.netAmount) || 0),
+          },
+          { type: 'text', text: sellerName },
+        ],
+      },
+    ],
+  };
 };
 
-const getInvoiceTemplate = (
+const getInvoiceTemplateParams = (
   data: InvoiceMessage,
   sellerName: string
-): Template => {
+): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
-    name: 'invoice',
-    components: [
+    billed_order: [
       {
-        type: 'HEADER',
-        format: 'IMAGE',
+        type: 'header',
         parameters: [
-          'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Group+377488.png',
+          {
+            type: 'image',
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Group+377488.png',
+            },
+          },
         ],
       },
       {
-        type: 'BODY',
-        text: '🏠 {{6}}\n-------------------------------------------------\n💵 Invoice Details*\n\nA new invoice is created!\n\n🛍️ Order Id: *{{1}}*\n📄 Invoice No. : *{{2}}*\n💸 Total Invoiced Value: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n⏰ Due Date: *{{5}}*\n\nTeam {{6}}',
+        type: 'body',
         parameters: [
-          data?.refOrderNumber || '-',
-          data?.invoiceNumber || '-',
-          getFormattedAmount(Number(data?.invoiceAmount) || 0),
-          data?.invoiceDate
-            ? moment(data?.invoiceDate).format('DD/MM/YYYY')
-            : '-',
-          data?.dueDate ? moment(data?.dueDate).format('DD/MM/YYYY') : '-',
-          sellerName,
-        ],
-      },
-      {
-        type: 'BUTTONS',
-        buttons: [
+          { type: 'text', text: data?.refOrderNumber || '-' },
+          { type: 'text', text: data?.invoiceNumber || '-' },
           {
-            type: 'ACTION',
-            text: 'View Order',
-            action: () => onViewOrder(data),
+            type: 'text',
+            text: getFormattedAmount(Number(data?.invoiceAmount) || 0),
           },
           {
-            type: 'ACTION',
-            text: 'View Invoice',
-            action: () => onViewInvoice(data),
+            type: 'text',
+            text: data?.invoiceDate
+              ? moment(data?.invoiceDate).format('DD/MM/YYYY')
+              : '-',
           },
           {
-            type: 'ACTION',
-            text: 'Download Invoice',
+            type: 'text',
+            text: data?.dueDate
+              ? moment(data?.dueDate).format('DD/MM/YYYY')
+              : '-',
           },
+          { type: 'text', text: sellerName },
         ],
       },
     ],
   };
 };
 
-const getTextTemplate = (text: string): Template => {
-  return { name: 'text', components: [{ type: 'BODY', text: text }] };
-};
-
-const getMediaTemplate = (file: Media, text?: string): Template => {
-  return {
-    name: 'media',
-    components: [
-      {
-        type: 'BODY',
-        format: ImageFileExtentions.includes(file.cntType) ? 'IMAGE' : 'FILE',
-        parameters: [file.cUrl || '', file.name],
-      },
-      {
-        type: 'BODY',
-        text: text,
-      },
-    ],
-  };
-};
-
-const getPaymentTemplate = (
+const getPaymentTemplateParams = (
   data: PaymentMessage,
   sellerName: string,
-  customerName: string
-): Template => {
-  const { status, invoice, fileUrl = '' } = data;
-  switch (status) {
-    case 'sendPaymentRequest':
-      if (isArray(invoice)) {
-        return {
-          name: 'payment_request_with_invoice',
-          components: [
-            { type: 'HEADER', text: 'Sent Payment Request' },
-            { type: 'BODY', format: 'IMAGE', parameters: [fileUrl] },
-            {
-              type: 'BODY',
-              text: '🏠 {{6}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{5}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-              parameters: [
-                customerName,
-                getFormattedAmount(data?.amount),
-                `${invoice
-                  ?.map(({ docNumber }) => docNumber)
-                  .slice(0, 2)
-                  .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}` ||
-                  '-',
-                invoice[0]?.invoiceDate || '-',
-                getFormattedAmount(data?.amount),
-                sellerName,
-              ],
-            },
-            {
-              type: 'BUTTONS',
-              buttons: [
-                {
-                  type: 'ACTION',
-                  text: 'Review Invoices',
-                  action: () => onReviewInvoice(data),
-                },
-              ],
-            },
-          ],
-        };
-      } else {
-        return {
-          name: 'payment_request_without_invoice',
-          components: [
-            { type: 'HEADER', text: 'Sent Payment Request' },
-            { type: 'BODY', format: 'IMAGE', parameters: [fileUrl] },
-            {
-              type: 'BODY',
-              text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-              parameters: [
-                customerName,
-                getFormattedAmount(data?.amount),
-                sellerName,
-              ],
-            },
-          ],
-        };
-      }
-    case 'SNT':
-      return {
-        name: 'payment_sent',
-        components: [
+  customerName: string,
+  fileUrl: string = ''
+): Partial<Record<TemplateKeys, TemplateParams>> => {
+  const invoice = isArray(data?.invoice) ? data?.invoice : [];
+  return {
+    payment_request_with_invoices: [
+      {
+        type: 'body',
+        parameters: [
           {
-            type: 'HEADER',
-            format: 'IMAGE',
-            parameters: [
-              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Payment+Received.png',
-            ],
+            text: customerName,
+            type: 'text',
           },
           {
-            type: 'BODY',
-            text: `🏠 {{6}}\n----------------------------------------\nThanks for making the payment! We'll confirm the receipt shortly!\n \n *Your Payment Details* \n \n🗓️ Date:  *{{1}}*\n💲Amount Received: *{{2}}*\n🏛️ Bank Transaction Id: *{{3}}*\n🆔 UPI ID: *{{4}}*\n🔁 UPI Transaction Id: *{{5}}*\n\nTeam {{6}}`,
-            parameters: [
-              moment(data.paymentDate)
-                .add(-5, 'hours')
-                .add(-30, 'minutes')
-                .format('DD/MM/YYYY, h:mm a'),
-              getFormattedAmount(Number(data?.amountReceived) || 0),
-              data?.bankTransactionId || '-',
-              data?.upiId || '-',
-              data?.paymentRefCode || '-',
-              sellerName,
-            ],
+            text: getFormattedAmount(data?.amount),
+            type: 'text',
           },
           {
-            type: 'BUTTONS',
-            buttons: [
-              { type: 'ACTION', text: 'Confirm Payment Received' },
-              { type: 'ACTION', text: 'Payment Not Received' },
-            ],
+            text:
+              `${invoice
+                ?.map(({ docNumber }) => docNumber)
+                .slice(0, 2)
+                .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}` ||
+              '-',
+
+            type: 'text',
+          },
+          {
+            text: invoice[0]?.invoiceDate || '-',
+            type: 'text',
+          },
+          {
+            text: sellerName,
+            type: 'text',
+          },
+          {
+            text: '   ',
+            type: 'text',
           },
         ],
-      };
-    case 'CNF':
-      return {
-        name: 'payment_confirmed',
-        components: [
+      },
+      {
+        type: 'header',
+        parameters: [
           {
-            type: 'HEADER',
-            format: 'IMAGE',
-            parameters: [
-              'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/paymentConfirmation.png',
-            ],
-          },
-          {
-            type: 'BODY',
-            text: `🏠 {{6}}\n----------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n *Payment Details Confirmed* \n \n🗓️ Date:  *{{1}}*\n💲Amount Received: *{{2}}*\n🏛️ Bank Transaction Id: *{{3}}*\n🆔 UPI ID: *{{4}}*\n🔁 UPI Transaction Id: *{{5}}*\n\nTeam {{6}}`,
-            parameters: [
-              moment(data.paymentDate)
-                .add(-5, 'hours')
-                .add(-30, 'minutes')
-                .format('DD/MM/YYYY, h:mm a'),
-              getFormattedAmount(data?.amountReceived || 0),
-              data?.bankTransactionId || '-',
-              data?.upiId || '-',
-              data?.paymentRefCode || '-',
-              sellerName,
-            ],
+            image: {
+              link: fileUrl,
+            },
+            type: 'image',
           },
         ],
-      };
-    default:
-      return {
-        name: '',
-        components: [],
-      };
-  }
+      },
+      {
+        index: '0',
+        type: 'button',
+        sub_type: 'url',
+        parameters: [
+          {
+            type: 'payload',
+            payload:
+              'invite/a663d63b-1ad0-456e-89a4-2226d0b77b25?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMzAxMDNkZTEtZTU2ZC00MTYzLWI5YmQtYTU5ZjM2ZGM5NDgzIiwid29ya3NwYWNlSWQiOiI5MTI0OTNlMS1hMDVmLTRlZjktYThjNS1hNzBjMWUwMmQ2MmMiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxOTgxMjg2NCwiZXhwIjoxNzIyMjMyMDY0fQ.zqtwusSC6ZGZTd3iY7yRJymYxJJQsV3R0MEiIWMa_tk&docNumber=020701, 020702, 020703, 1555855&redirectUrl=https://stage.app.zono.money/invite/a663d63b-1ad0-456e-89a4-2226d0b77b25?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMzAxMDNkZTEtZTU2ZC00MTYzLWI5YmQtYTU5ZjM2ZGM5NDgzIiwid29ya3NwYWNlSWQiOiI5MTI0OTNlMS1hMDVmLTRlZjktYThjNS1hNzBjMWUwMmQ2MmMiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxOTgxMjg2NCwiZXhwIjoxNzIyMjMyMDY0fQ.zqtwusSC6ZGZTd3iY7yRJymYxJJQsV3R0MEiIWMa_tk&docNumber=020701, 020702, 020703, 1555855',
+          },
+        ],
+      },
+    ],
+    payment_confirmation: [
+      {
+        type: 'body',
+        parameters: [
+          {
+            text: moment(data.paymentDate)
+              .add(-5, 'hours')
+              .add(-30, 'minutes')
+              .format('DD/MM/YYYY, h:mm a'),
+            type: 'text',
+          },
+          {
+            text: getFormattedAmount(data?.amountReceived || 0),
+            type: 'text',
+          },
+          {
+            text: data?.bankTransactionId || '-',
+            type: 'text',
+          },
+          {
+            text: data?.upiId || '-',
+            type: 'text',
+          },
+          {
+            text: data?.paymentRefCode || '-',
+            type: 'text',
+          },
+          {
+            text: sellerName,
+            type: 'text',
+          },
+        ],
+      },
+      {
+        type: 'header',
+        parameters: [
+          {
+            image: {
+              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/MicrosoftTeams-image(1).png',
+            },
+            type: 'image',
+          },
+        ],
+      },
+    ],
+    payment_request_with_amount: [
+      {
+        type: 'body',
+        parameters: [
+          {
+            text: customerName,
+            type: 'text',
+          },
+          {
+            text: getFormattedAmount(data?.amount),
+            type: 'text',
+          },
+          {
+            text: sellerName,
+            type: 'text',
+          },
+        ],
+      },
+      {
+        type: 'header',
+        parameters: [
+          {
+            image: {
+              link: fileUrl,
+            },
+            type: 'image',
+          },
+        ],
+      },
+    ],
+  };
 };
 
-const dataSchema: Partial<Record<MessageType, any>> = {
-  [MessageType.ORDER]: orderMessageSchema,
-  [MessageType.INVOICE]: invoiceMessageSchema,
-  [MessageType.TEXT]: z.string(),
-  [MessageType.WHATSAPP_TEMPLATE]: z.string(),
-  [MessageType.MEDIA]: mediaSchema,
-  [MessageType.PAYMENT]: paymentMessageSchema,
+const getListTemplateParams = (
+  data: any
+): Partial<Record<TemplateKeys, TemplateParams>> => {
+  if (isArray(data))
+    return {
+      invoice_list: [
+        {
+          type: 'header',
+          parameters: [{ type: 'text', text: data?.length?.toString() }],
+        },
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              text: data
+                .map(
+                  (item: InvoiceListItem, index) =>
+                    `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
+                      item.docNumber
+                    } | Due Date: ${moment(item.dueDate).format(
+                      'Do MMM'
+                    )} | Amount: ${getFormattedAmount(
+                      Number(item.invoiceAmount)
+                    )}`
+                )
+                .join('\n'),
+            },
+          ],
+        },
+      ],
+    };
+  return {
+    invoice_list: [],
+  };
+};
+
+const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
+  billed_order: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{6}}\n-------------------------------------------------\n💵 Invoice Details*\n\nA new invoice is created!\n\n🛍️ Order Id: *{{1}}*\n📄 Invoice No. : *{{2}}*\n💸 Total Invoiced Value: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n⏰ Due Date: *{{5}}*\n\nTeam {{6}}',
+    },
+  ],
+  order_confirmed_seller: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n----------------------------------------\n*✅ Final Order Estimate*\n \nYour order is confirmed!\n \n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+    },
+  ],
+  order_submitted: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n----------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+    },
+  ],
+  order_modified: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: '🏠 {{4}}\n----------------------------------------\n📋 Modified Order Estimate\n \nYour order has been modified, Here is the updated estimate.\n \n📦 Total SKUs: *{{1}}*\n💰 Total Order Value: {{2}}\n💳 Net Order Value: *{{3}}*\n\nTeam {{4}}',
+      type: 'BODY',
+    },
+    // {
+    //   buttons: [
+    //     {
+    //       url: 'https://app.zono.money/{{1}}',
+    //       text: 'View Order',
+    //       type: 'URL',
+    //     },
+    //     {
+    //       text: 'I Confirm',
+    //       type: 'QUICK_REPLY',
+    //     },
+    //   ],
+    //   type: 'BUTTONS',
+    // },
+  ],
+  new_order_created: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n📦 Total SKUs: {{1}}\n\n*Your Requirement is*\n{{2}}\n{{3}}\n{{4}}\n\nTeam {{5}}',
+      type: 'BODY',
+    },
+    {
+      buttons: [
+        {
+          url: 'https://app.zono.money/{{1}}',
+          text: 'Review And Edit',
+          type: 'URL',
+        },
+        {
+          text: 'I Confirm',
+          type: 'QUICK_REPLY',
+        },
+      ],
+      type: 'BUTTONS',
+    },
+  ],
+  payment_request_with_invoices: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+      text: 'Payment Request',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+    },
+  ],
+  payment_request_with_amount: [
+    { type: 'HEADER', format: 'IMAGE', text: 'Payment Request' },
+    {
+      type: 'BODY',
+      text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+    },
+  ],
+  payment_confirmation: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: "🏠 {{6}}\n---------------------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n*Payment Details Confirmed*\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
+      type: 'BODY',
+    },
+  ],
+  invoice_list: [
+    { type: 'HEADER', text: `Sent {{1}} Invoices` },
+    { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
+  ],
+  unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
+};
+
+const getTemplateKey = (status: string): TemplateKeys => {
+  switch (status) {
+    case 'AddingItems':
+      return 'new_order_created';
+    case 'SubmittedByCustomer':
+      return 'order_submitted';
+    case 'Modified':
+      return 'order_modified';
+    case 'Approved':
+      return 'order_confirmed_seller';
+    case 'Invoice':
+      return 'billed_order';
+    case 'requestWithInvoice':
+      return 'payment_request_with_invoices';
+    case 'requestWithoutInvoice':
+      return 'payment_request_with_amount';
+    case MessageType.INVOICE_LIST:
+      return 'invoice_list';
+    default:
+      return 'unknown';
+  }
 };
 
 export const useGetTemplateFromData = (
-  type: MessageType,
-  data: any
-): Template => {
+  msg: MessagePayload,
+  timetoken: string
+): MsgTemplate => {
+  const {
+    template = {},
+    text = '',
+    data,
+    fileUrl,
+    type,
+    media = [],
+  } = msg || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -497,35 +696,81 @@ export const useGetTemplateFromData = (
     return '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  if (isUndefined(data)) return { name: '', components: [] };
+  // console.log(
+  //   timetoken,
+  //   Object.values(template)?.[0]?.params,
+  //   templateParams.safeParse(Object.values(template)?.[0]?.params)
+  // );
 
-  const currentSchema = dataSchema?.[type];
-  if (currentSchema) {
-    const parseSchema = currentSchema.safeParse(data);
-    console.log(
-      'parseSchema: ',
-      parseSchema.success ? parseSchema.data : parseSchema.error?.issues
-    );
-    if (parseSchema.success) {
-      switch (type) {
-        case MessageType.ORDER:
-          return getOrderTemplate(data, sellerName);
-        case MessageType.INVOICE:
-          return getInvoiceTemplate(data, sellerName);
-        case MessageType.TEXT:
-        case MessageType.WHATSAPP_TEMPLATE:
-          return getTextTemplate(data);
-        case MessageType.MEDIA:
-          return getMediaTemplate(data);
-        case MessageType.PAYMENT:
-          return getPaymentTemplate(data, sellerName, channel?.channelName);
-        default:
-          return { name: '', components: [] };
-      }
-    } else {
-      return { name: '', components: [] };
+  if (template && !isEmpty(template)) {
+    if (messageTemplateSchema.safeParse(template).success) return template;
+    else if (
+      templateParams.safeParse(Object.values(template)?.[0]?.params).success
+    ) {
+      const currentTemplate = Object.entries(template)?.[0] || {};
+      const name = currentTemplate[0];
+      const templateParams = currentTemplate[1]?.params || [];
+      const templateComponents =
+        TemplateComponentsMap?.[name as TemplateKeys] || [];
+      return {
+        [name]: {
+          params: templateParams,
+          components: templateComponents,
+        },
+      };
     }
+  } else if (!isUndefined(data)) {
+    const currData = data as any;
+    const status =
+      (currData?.isModified
+        ? 'Modified'
+        : currData?.status === 'sendPaymentRequest'
+        ? isArray(currData?.invoice)
+          ? 'requestWithInvoice'
+          : 'requestWithoutInvoice'
+        : currData?.status) || type;
+    const templateName = getTemplateKey(status);
+
+    const orderTemplates = getOrderTemplateParams(
+      data as OrderMessage,
+      sellerName
+    );
+
+    const invoiceTemplate = getInvoiceTemplateParams(
+      data as InvoiceMessage,
+      sellerName
+    );
+
+    const paymentTempate = getPaymentTemplateParams(
+      data as PaymentMessage,
+      sellerName,
+      channel?.channelName || '',
+      fileUrl
+    );
+
+    const listTemplate = getListTemplateParams(data);
+
+    const TemplateParamsMap = {
+      ...orderTemplates,
+      ...invoiceTemplate,
+      ...paymentTempate,
+      ...listTemplate,
+      unknown: [],
+    } as Record<TemplateKeys, TemplateParams>;
+
+    return {
+      [templateName]: {
+        params: TemplateParamsMap[templateName],
+        components: TemplateComponentsMap[templateName],
+      },
+    };
   } else {
-    return { name: '', components: [] };
+    if (fileUrl) {
+      return getMediaTemplateFromUrl(fileUrl, text);
+    } else if (media.length > 0) {
+      return getMediaTemplateFromObject(media, text);
+    }
+    return getUnknownTemplate(text);
   }
+  return getUnknownTemplate(text);
 };

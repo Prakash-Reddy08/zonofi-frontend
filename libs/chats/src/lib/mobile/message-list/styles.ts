@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { ACTUAL_HEIGHT } from '../styles';
-import { theme } from '@zonofi/common';
+import { colors, theme } from '@zonofi/common';
 
 export const msgListStyles = StyleSheet.create({
   emptyContainer: {
@@ -22,5 +22,14 @@ export const msgListStyles = StyleSheet.create({
     position: 'absolute',
     top: 20,
     zIndex: 10,
+  },
+  dateContainer: {
+    marginVertical: 8,
+  },
+  dateSeparator: {
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    borderRadius: 16,
+    backgroundColor: colors.gainsboro,
   },
 });

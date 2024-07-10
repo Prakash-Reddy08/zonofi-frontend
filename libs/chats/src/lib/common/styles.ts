@@ -45,4 +45,20 @@ export const chatStyles = StyleSheet.create({
     fontSize: 10,
     color: theme.text.secondary,
   },
+  fontRegular10SecondaryItalic: {
+    ...theme.fontConfig.regular,
+    fontSize: 10,
+    color: theme.text.secondary,
+    fontStyle: 'italic',
+  },
+  fontSemiBold14Highlight: {
+    ...theme.fontConfig.regular,
+    fontSize: 14,
+    color: theme.text.highlight,
+  },
+  fontMedium16Secondary: {
+    ...theme.fontConfig.medium,
+    fontSize: 16,
+    color: theme.text.secondary,
+  },
 });

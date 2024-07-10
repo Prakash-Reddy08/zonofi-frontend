@@ -35,6 +35,8 @@ import AirplaneNative from './airplane.svg';
 import ChatBackground from './chat-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
+import { ReactComponent as ForwardArrowWeb } from './forward.svg';
+import ForwardArrowNative from './forward.svg';
 
 export const ChatSVGS = {
   WhatsappIcon,
@@ -59,4 +61,5 @@ export const ChatSVGS = {
   Airplane: isWeb() ? AirplaneWeb : AirplaneNative,
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
+  ForwardArrow: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
 };

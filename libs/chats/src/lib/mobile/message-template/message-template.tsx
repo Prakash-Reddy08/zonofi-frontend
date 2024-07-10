@@ -1,0 +1,214 @@
+import React from 'react';
+import { theme } from '@zonofi/common';
+import { Avatar } from '../avatar';
+import Icon from 'react-native-easy-icon';
+import {
+  AvatarVariant,
+  ChatSVGS,
+  MessageTemplateProps,
+  TemplateComponentsProps,
+  chatStyles,
+  renderComponent,
+  useGetMessageData,
+} from '../../common';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { conversationStyles } from '../styles';
+import { ImageWithAlt } from './image-with-alt';
+
+export const MessageTemplate: React.FC<MessageTemplateProps> = ({
+  envelope,
+}) => {
+  const {
+    chat: { message: msgTheme },
+  } = theme;
+  const {
+    variant,
+    userId,
+    userName,
+    avatarVariant,
+    userNameColor,
+    seen,
+    delivered,
+    msgTime,
+    buttons,
+    template,
+    isForwarded,
+  } = useGetMessageData(envelope);
+
+  return (
+    <View
+      style={[
+        conversationStyles.flexRowAlEnd,
+        styles.root,
+        styles[`${variant}Root`],
+      ]}
+    >
+      {variant === 'receiver' && (
+        <Avatar
+          id={userId}
+          title={userName}
+          variant={avatarVariant as AvatarVariant}
+          size="mini"
+        />
+      )}
+      <View
+        style={[
+          styles.container,
+          styles[variant],
+          { backgroundColor: msgTheme.background[variant] },
+        ]}
+      >
+        {isForwarded && (
+          <View style={[conversationStyles.flexRowAlCenter]}>
+            <ChatSVGS.ForwardArrow />
+            <Text style={chatStyles.fontRegular10SecondaryItalic}>
+              {'FORWARDED'}
+            </Text>
+          </View>
+        )}
+        {variant === 'receiver' && (
+          <Text
+            style={[
+              chatStyles.fontSemiBold12,
+              styles.userName,
+              { color: userNameColor },
+            ]}
+          >
+            {userName}
+          </Text>
+        )}
+        {renderComponent(template, TemplateComponents)}
+        <View style={[conversationStyles.flexRowAlCenter, styles.footer]}>
+          <ChatSVGS.Eye height={6} width={12} />
+          <Text style={[chatStyles.fontRegular10Secondary]}>
+            {`${seen}/${delivered}`}
+          </Text>
+          <Icon
+            name="dot-single"
+            type="entypo"
+            size={12}
+            color={theme.text.secondary}
+          />
+          <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+        </View>
+        {buttons.map((x) => {
+          return (
+            <TouchableOpacity
+              style={[
+                conversationStyles.flexRowAlCenterJcCenter,
+                styles.actionButton,
+              ]}
+            >
+              <Text style={[chatStyles.fontSemiBold14Highlight]}>{x.text}</Text>
+              {x.url && (
+                <Icon
+                  name="external-link"
+                  type="feather"
+                  size={14}
+                  color={theme.text.highlight}
+                />
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+const TemplateComponents: TemplateComponentsProps = {
+  header: (_: string, text: string) => (
+    <Text style={[styles.footer, chatStyles.fontSemiBold14Primary]}>
+      {text}
+    </Text>
+  ),
+  imageWithHeader: (templateName: string, url: string, text?: string) => (
+    <View>
+      <Text style={[styles.footer, chatStyles.fontSemiBold14Primary]}>
+        {text}
+      </Text>
+      <ImageWithAlt
+        source={{ uri: url }}
+        style={styles.image}
+        resizeMode="cover"
+        alt={templateName}
+      />
+    </View>
+  ),
+  image: (templateName: string, url: string) => (
+    <ImageWithAlt
+      source={{ uri: url }}
+      style={styles.image}
+      resizeMode="cover"
+      alt={templateName}
+    />
+  ),
+  body: (_: string, text: string) => {
+    const parseText = (): React.ReactNode[] => {
+      const parts = (text || '').split(/(\*.*?\*)/g);
+      return parts.map((part, index) => {
+        if (part.startsWith('*') && part.endsWith('*')) {
+          return (
+            <Text key={index} style={theme.fontConfig.semiBold}>
+              {part.slice(1, -1)}
+            </Text>
+          );
+        } else {
+          return (
+            <Text key={index} style={theme.fontConfig.regular}>
+              {part}
+            </Text>
+          );
+        }
+      });
+    };
+
+    return (
+      <Text style={[styles.body, chatStyles.fontRegular14Primary]}>
+        {parseText()}
+      </Text>
+    );
+  },
+};
+
+export const styles = StyleSheet.create({
+  root: {
+    marginVertical: 8,
+  },
+  senderRoot: { justifyContent: 'flex-end' },
+  receiverRoot: { justifyContent: 'flex-start' },
+  container: {
+    borderRadius: 12,
+    padding: 4,
+    maxWidth: 250,
+  },
+  sender: {
+    borderBottomRightRadius: 0,
+  },
+  receiver: {
+    borderBottomLeftRadius: 0,
+  },
+  image: {
+    width: '100%',
+    height: 100,
+    borderRadius: 12,
+  },
+  body: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    lineHeight: 24,
+  },
+  userName: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  footer: {
+    paddingHorizontal: 12,
+  },
+  actionButton: {
+    borderTopWidth: 1,
+    borderTopColor: '#00000029',
+    padding: 12,
+    gap: 8,
+  },
+});

@@ -1,5 +1,5 @@
-import { MessageEnvelope } from '@zonofi/common';
-import { setMessageDelivered } from '@zonofi/pubnub-common';
+import { Media, MessageEnvelope, MessagePayload } from '@zonofi/common';
+import { setMessageDelivered, usePrevious } from '@zonofi/pubnub-common';
 import {
   getCurrentChannel,
   getCurrentChannelMessages,
@@ -15,7 +15,8 @@ import {
 import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { getPresignedUrl } from '../helpers';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -40,8 +41,10 @@ export const useMessageListCore = ({
   const user = getUserData(store.getState());
   const userId = user?.id;
   const channel = useAppSelector(getCurrentChannel);
+
   const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
   const channelId = isZoey ? zoeyChannel : channel?.id;
+  const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
     getCurrentChannelMessages(channelId)
   ) as MessageEnvelope[];
@@ -71,6 +74,33 @@ export const useMessageListCore = ({
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
 
+  const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
+    const message = envelope?.message as unknown as MessagePayload;
+    if (message?.media?.length) {
+      const { media = [] } = message || {};
+      try {
+        const filePromises = media.map(async (file) => {
+          const { path, cUrl, cntType, name } = file;
+          if (path || cUrl) return file;
+          const presignedUrl = await getPresignedUrl(
+            envelope?.channel,
+            message?._id,
+            { name, cntType },
+            'get'
+          );
+          return { ...file, cUrl: presignedUrl };
+        });
+        const allFiles = await Promise.all(filePromises);
+        message.media = allFiles;
+      } catch (error) {
+        console.error(error);
+        return envelope;
+      }
+    }
+    envelope.message = message;
+    return envelope;
+  }, []);
+
   const fetchHistory = async () => {
     if (paginationEnd) return;
     setFetchingMessages(true);
@@ -94,7 +124,8 @@ export const useMessageListCore = ({
             )
           )
             setMessageDelivered(pubnub, m);
-          return m;
+
+          return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );
       const allMessages = [
@@ -112,6 +143,18 @@ export const useMessageListCore = ({
     }
   };
 
+  useEffect(() => {
+    if (!pubnub || !channelId) return;
+    if (channelId === prevChannelId) return;
+    if (messages.length === 0) {
+      fetchHistory()
+        .then(() => {
+          setInitMessagesLoaded((curr) => ({ ...curr, [channelId]: true }));
+        })
+        .catch((e) => console.error(e));
+    }
+  }, [channelId, initMessagesLoaded, messages.length, prevChannelId]);
+
   return {
     channelId,
     setScrolledBottom,
@@ -120,5 +163,6 @@ export const useMessageListCore = ({
     messages,
     initMessagesLoaded,
     fetchHistory,
+    fetchingMessages,
   };
 };

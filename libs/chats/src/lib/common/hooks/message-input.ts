@@ -1,8 +1,4 @@
-import {
-  getPresignedUrl,
-  timeDiffIs24Hrs,
-  usePublishMessage,
-} from '@zonofi/pubnub-common';
+import { timeDiffIs24Hrs, usePublishMessage } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   FileUploadOutput,
@@ -28,6 +24,7 @@ import {
   MessagePayload,
   MessageType,
 } from '@zonofi/common';
+import { getPresignedUrl } from '../helpers';
 
 export const useMessageInputCore = () => {
   const pubnub = usePubNub();
@@ -120,14 +117,14 @@ export const useMessageInputCore = () => {
               }
               const fileId = uuid.v4() as string;
               const fileInfo = {
+                _id: fileId,
                 name: file.name,
                 cntType: file.type,
               };
 
               const presignedUrl = await getPresignedUrl(
-                message?._id,
                 channelId,
-                pubnub.getUUID(),
+                message?._id,
                 fileInfo,
                 'put'
               );

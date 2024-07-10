@@ -1,61 +1,76 @@
 import React from 'react';
-import sampleData from './message-data.json';
 import './message-template.scss';
-import '../styles/chat-styles.scss';
 import { theme } from '@zonofi/common';
-import { chatStyles } from '../styles';
-import {
-  TemplateComponentsProps,
-  renderComponent,
-  replacePlaceholders,
-} from './message-template-common';
 import { Avatar } from '../avatar';
-import { ChatSVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { MessageEnvelope } from '../schema';
-import { useGetMessageData } from '../hooks';
+import {
+  AvatarVariant,
+  ChatSVGS,
+  MessageTemplateProps,
+  TemplateComponentsProps,
+  chatStyles,
+  renderComponent,
+  useGetMessageData,
+} from '../../common';
 
-export const MessageTemplate: React.FC = () => {
-  const envelope = sampleData as unknown as MessageEnvelope;
-  const { message: msgTheme } = theme;
+export const MessageTemplate: React.FC<MessageTemplateProps> = ({
+  envelope,
+}) => {
+  const {
+    chat: { message: msgTheme },
+  } = theme;
   const {
     variant,
     userId,
     userName,
     avatarVariant,
     userNameColor,
-    components,
     seen,
     delivered,
     msgTime,
     buttons,
+    template,
+    isForwarded,
   } = useGetMessageData(envelope);
+
   return (
-    <div className="chat-flexRowAlEnd">
-      <Avatar
-        id={userId}
-        title={userName}
-        variant={avatarVariant}
-        size="mini"
-      />
+    <div className={`chat-flexRowAlEnd template-root ${variant}`}>
+      {variant === 'receiver' && (
+        <Avatar
+          id={userId}
+          title={userName}
+          variant={avatarVariant as AvatarVariant}
+          size="mini"
+        />
+      )}
       <div
         className={`message-template ${variant}`}
         style={{ background: msgTheme.background[variant] }}
       >
+        {isForwarded && (
+          <div
+            className="forwarded-msg comms-font-size-small"
+            style={chatStyles.fontRegular10SecondaryItalic}
+          >
+            <ChatSVGS.ForwardArrow height={16} width={16} /> Forwarded
+          </div>
+        )}
         {variant === 'receiver' && (
           <div
-            className="user-name comms-font-size-mini"
+            className="user-name comms-font-size-small"
             style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
           >
             {userName}
           </div>
         )}
-        {components.map((component) =>
+        {renderComponent(template, TemplateComponents)}
+        {/* {components.map((component) =>
           renderComponent(component, TemplateComponents)
-        )}
+        )} */}
+        {/* {isEmpty(template) ? 'template not found' : 'template found'} */}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
-          style={{ ...chatStyles.fontRegular10, color: theme.text.secondary }}
+          style={chatStyles.fontRegular10Secondary}
         >
           <ChatSVGS.Eye height={6} width={12} />
           {`${seen}/${delivered}`}
@@ -71,10 +86,7 @@ export const MessageTemplate: React.FC = () => {
           return (
             <div
               className="chat-flexRowAlCenterJcCenter action-button comms-font-size-regular"
-              style={{
-                ...chatStyles.fontSemiBold14,
-                color: theme.text.highlight,
-              }}
+              style={chatStyles.fontSemiBold14Highlight}
             >
               {x.text}
               {x.url && (
@@ -94,29 +106,31 @@ export const MessageTemplate: React.FC = () => {
 };
 
 const TemplateComponents: TemplateComponentsProps = {
-  header: ({ text = '', parameters = [] }) => {
-    const result = replacePlaceholders(text, parameters);
-    return (
-      <div
-        className="message-header comms-font-size-regular"
-        style={chatStyles.fontSemiBold14}
-      >
-        {result}
-      </div>
-    );
-  },
-  image: ({ parameters = [] }) => (
-    <img
-      className="template-image"
-      src={parameters?.[0]}
-      alt={parameters?.[1] || 'template'}
-    />
+  header: (_: string, text: string) => (
+    <div
+      className="message-header comms-font-size-regular"
+      style={chatStyles.fontSemiBold14Primary}
+    >
+      {text}
+    </div>
   ),
-  body: ({ text = '', parameters = [] }) => {
-    const result = replacePlaceholders(text, parameters);
-
+  imageWithHeader: (templateName: string, url: string, text?: string) => (
+    <div>
+      <div
+        className="message-header comms-font-size-medium"
+        style={theme.fontConfig.semiBold}
+      >
+        {text}
+      </div>
+      <img className="template-image" src={url} alt={templateName} />
+    </div>
+  ),
+  image: (templateName: string, url: string) => (
+    <img className="template-image" src={url} alt={templateName} />
+  ),
+  body: (_: string, text: string) => {
     const parseText = (): React.ReactNode[] => {
-      const parts = result.split(/(\*.*?\*)/g);
+      const parts = (text || '').split(/(\*.*?\*)/g);
       return parts.map((part, index) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
@@ -137,7 +151,7 @@ const TemplateComponents: TemplateComponentsProps = {
     return (
       <div
         className="message-body comms-font-size-regular"
-        style={chatStyles.fontRegular14}
+        style={chatStyles.fontRegular14Primary}
       >
         {parseText()}
       </div>
