@@ -238,7 +238,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
           key={item.route}
           style={[
             globalStyles.ttHovesMedium14,
-            globalStyles.lineHeight18,
+            globalStyles.textAlignCenter,
             index === 0 && styles.borderLeftRadius,
             index === 2 && styles.borderRightRadius,
             props.navigationState.index === index

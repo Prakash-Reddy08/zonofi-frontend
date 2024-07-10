@@ -54,7 +54,7 @@ export const BottomView = (props: BottomViewProps) => {
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.pts);
+        return !(item.ptr && item.price);
       });
 
       setDisableButton(disable);

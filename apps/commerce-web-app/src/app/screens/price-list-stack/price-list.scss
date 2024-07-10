@@ -39,7 +39,7 @@
 .edit-column-header {
   background-color: white;
   padding: 10px 16px;
-  overflow: auto;
+  overflow: hidden;
   border-radius: 4px;
 }
 
@@ -62,4 +62,13 @@
   padding: 14px 16px;
   display: flex;
   justify-content: space-between;
+}
+
+.create-price-list {
+  position: relative;
+  &:hover {
+    border-radius: 4px;
+    background-color: #e8f4fb;
+    border: 1px solid #2C9AD9;
+  }
 }

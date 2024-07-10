@@ -344,6 +344,26 @@
             font: var(--font-regular-8-italic);
           }
         }
+
+        .template {
+          img.template-image {
+            width: 100%;
+            border-radius: 12px;
+          }
+
+          .message-header {
+            background: #0000001a;
+            margin: -4px;
+            border-radius: 12px 12px 0px 0px;
+            padding: 8px;
+          }
+
+          .message-body {
+            padding: 8px 12px;
+            white-space: pre-line;
+            line-height: 18px;
+          }
+        }
       }
 
       .view-thread {

@@ -1,17 +1,15 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   ColumnKey,
   ColumnConfig,
   Pricing,
   useUpdatePriceListMutation,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
-  CriteriaEnum,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
-  PricingStrategy,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -26,6 +24,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
 export interface PriceListStackProps {
+  priceListApiCall: () => void;
   configName?: string;
   priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
@@ -33,11 +32,11 @@ export interface PriceListStackProps {
 
 export function PriceListTable(props: PriceListStackProps) {
   const navigate = useNavigate();
-  const { columnConFig, priceListData, configName } = props;
+  const { columnConFig, priceListData, configName, priceListApiCall } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
   const editAction = (priceListId: string) => {
@@ -94,11 +93,13 @@ export function PriceListTable(props: PriceListStackProps) {
                     alignItems: 'center',
                   }}
                   onPress={() =>
-                    updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                    {updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
                       isDeactivate: true,
                     })
+                    priceListApiCall()
+                  }
                   }
                 >
                   <Icon
@@ -135,11 +136,12 @@ export function PriceListTable(props: PriceListStackProps) {
                     alignItems: 'center',
                   }}
                   onPress={() =>
-                    updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                    {updatePriceListReq({
+                      sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
                       isDelete: true,
-                    })
+                    });
+                    priceListApiCall()}
                   }
                 >
                   <Icon

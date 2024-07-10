@@ -89,11 +89,7 @@ export const AddProductToOrderModal = forwardRef(
           searchType={type}
           customerId={customerId}
         />
-        <Toast
-          position={{
-            top: 80,
-          }}
-        />
+        <Toast />
       </BottomSheetModalWrapper>
     );
   }

@@ -47,6 +47,7 @@ export interface Miscellaneous {
     [screen: string]: number;
   };
   selectedPos: string[];
+  isDistributorFlow: boolean;
 }
 
 export interface AppParams {

@@ -327,4 +327,8 @@ export enum PricingStrategy {
   CFA_CUSTOMER_PRICE = 'cfa-customer-price',
   CUSTOMER = 'customer-price',
   BASE_PRICE = 'base-price',
+  PINCODE_PRICE = 'pinCode-price',
+  PINCODE_CFA = 'pinCode-cfa-price',
+  PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
+  PINCODE_CUSTOMER = 'pinCode-customer-price'
 }

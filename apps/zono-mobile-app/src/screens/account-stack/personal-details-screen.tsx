@@ -179,10 +179,10 @@ export const PersonalDetailsScreen: React.FC<
                 </Text>
               </View>
             )}
-            <Toast position={{ top: -35 }} />
           </>
         ))}
       </View>
+      <Toast />
     </SafeAreaView>
   );
 };

@@ -62,6 +62,8 @@ export const initialMiscellaneousState: Miscellaneous = {
     ProductsScreen: 0,
   },
   selectedPos: [],
+  // Mobile: a flag to show salesman or seller is checked-in as distributor
+  isDistributorFlow: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -188,6 +190,9 @@ export const miscellaneousSlice = createSlice({
     clearSelectedPos(state) {
       state.selectedPos = [];
     },
+    updateIsDistributorFlow(state, action: PayloadAction<boolean>) {
+      state.isDistributorFlow = action.payload;
+    },
   },
 });
 
@@ -218,6 +223,7 @@ export const {
   updateTabsCurrentIndex,
   updateSelectedPos,
   clearSelectedPos,
+  updateIsDistributorFlow,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -323,4 +329,9 @@ export const getSelectedPos = createSelector(
 export const getTopHeaderHeight = createSelector(
   getMiscellaneousSliceState,
   (state) => state.topHeaderHeight
+);
+
+export const getIsDistributorFlow = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.isDistributorFlow
 );

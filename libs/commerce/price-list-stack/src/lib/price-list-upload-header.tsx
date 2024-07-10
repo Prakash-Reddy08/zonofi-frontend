@@ -24,7 +24,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
-}
+  }
 
   const updateOnBack = () => {
     dispatch(
@@ -73,7 +73,9 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          { getUpdatePriceListValue() ? 'Update Price List' : 'Create Price List'}
+          {getUpdatePriceListValue()
+            ? 'Update Price List'
+            : 'Create Price List'}
         </span>
       </div>
       <div className="center">
@@ -108,7 +110,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${page > 2 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
+              color: `${page > 2 ? '#2ABB7F' : page === 2 ? colors.raisinBlack.secondary : '#758195'}`,
             }}
           >
             Select Products
@@ -126,7 +128,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
+              color: `${page === 3 ?colors.raisinBlack.secondary :"#758195"}`,
             }}
           >
             Review

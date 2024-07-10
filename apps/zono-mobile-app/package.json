@@ -109,6 +109,7 @@
     "react-native-uuid": "*",
     "pubnub-react": "*",
     "redux-flipper": "*",
-    "react-native-shadow-2": "*"
+    "react-native-shadow-2": "*",
+    "zod": "*"
   }
 }
