@@ -295,7 +295,12 @@ export const EditPriceList = () => {
           onClick={() =>
             !disableEdit &&
             navigate(
-              `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`
+              `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+              {
+                state: {
+                  id: priceListId
+                },
+              }
             )
           }
           style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
