@@ -10,7 +10,7 @@ import React, {
 import Icon from 'react-native-easy-icon';
 import './drop-down-item.scss';
 
-interface DropDownProps {
+export interface DropDownProps {
   name: string;
   icon?: { iconType: IconType; iconName: string; size?: number };
   onClick: () => void;
