@@ -19,7 +19,7 @@ import {
   useCreatePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
@@ -85,7 +85,7 @@ export const PriceListUpload = () => {
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.pts),
+          pts: Number(item.price),
           ptr: Number(item.ptr),
         })),
         priceConditions: {
@@ -162,7 +162,7 @@ export const PriceListUpload = () => {
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
-}
+  }
 
   const isUpdated = getUpdatePriceListValue() ? 'Updated' : 'Created';
 
@@ -221,6 +221,8 @@ export const PriceListUpload = () => {
     );
   };
 
+  const priceListId = useLocation().state?.id;
+
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -229,6 +231,7 @@ export const PriceListUpload = () => {
       case 2:
         return (
           <PriceProductList
+            priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
           />

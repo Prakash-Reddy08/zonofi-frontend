@@ -174,6 +174,7 @@ export interface Product {
   source?: string;
   preview?: string;
   workspaceId?: string;
+  isModified?: boolean;
 }
 
 export interface ProductSKUsRequest {
