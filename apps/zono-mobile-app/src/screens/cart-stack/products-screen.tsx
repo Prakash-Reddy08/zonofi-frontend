@@ -43,7 +43,6 @@ export const ProductsScreen: React.FC<
   const forceRender = new RNAnimated.Value(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  console.log('-=-=-userData-=-=-=->', userData);
   const FirstRoute = (props) => {
     return (
       <ProductsView
