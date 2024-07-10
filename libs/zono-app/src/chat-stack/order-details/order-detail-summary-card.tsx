@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { Tag } from '../../common';
@@ -19,6 +19,9 @@ import moment from 'moment';
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
 }
+
+const ICON_SIZE = 18;
+
 export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   data,
 }) => {
@@ -28,7 +31,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     <View
       style={[
         globalStyles.borderRd8,
-        globalStyles.mH12,
+        globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
         globalStyles.mV6,
@@ -37,17 +40,17 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <View style={[globalStyles.flexColumn]}>
+          <View style={[globalStyles.alignSelfFlexStart]}>
             <SVGS.LatestOrder />
             <View
               style={[
+                globalStyles.posAbsolute,
                 {
-                  position: 'absolute',
-                  bottom: 23,
+                  bottom: 0,
                   right: 0,
                   backgroundColor: colors['lightTheme'].white,
-                  width: 18,
-                  height: 18,
+                  width: ICON_SIZE,
+                  height: ICON_SIZE,
                 },
                 globalStyles.flexRowAlCenterJcCenter,
                 globalStyles.borderRd4,
@@ -56,7 +59,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
               {getOrderSvg(importSource?.text)}
             </View>
           </View>
-          <View>
+          <View style={globalStyles.gap2}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
@@ -68,7 +71,6 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                globalStyles.lineHeight24,
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >
@@ -140,3 +142,5 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     </View>
   );
 };
+
+const style = StyleSheet.create;

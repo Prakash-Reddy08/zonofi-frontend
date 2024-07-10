@@ -260,9 +260,9 @@ export const OrderedProductsListItem: React.FC<
 
                   <Icon
                     onPress={() => setMore(!more)}
-                    name={more ? 'down' : 'up'}
+                    name={!more ? 'down' : 'up'}
                     type="antdesign"
-                    color={colors['lightTheme'].textFour}
+                    color={colors['lightTheme'].brandiesBlue}
                     size={23}
                     style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
                   />

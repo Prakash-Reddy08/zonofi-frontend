@@ -164,7 +164,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               },
             ]}
           >
-            {titleTruncate(startCase(camelCase(headerText)), 30)}
+            {titleTruncate(startCase(camelCase(headerText)), 18)}
           </Text>
           {getSubHeaderText()}
         </View>
@@ -242,7 +242,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         )}
         {onFilterClick && (
           <TouchableOpacity onPress={() => onFilterClick?.()}>
-            {showAppliedFilter && <View style={globalStyles.filterActive} />}
+            {showAppliedFilter && (
+              <Icon
+                name="dot-single"
+                type="entypo"
+                color="red"
+                size={40}
+                style={[
+                  globalStyles.posAbsolute,
+                  { bottom: 6, right: -5, zIndex: 999 },
+                ]}
+              />
+            )}
             <SVGS.FilterIconBold />
           </TouchableOpacity>
         )}

@@ -56,7 +56,7 @@ export const PoDetails: React.FC<{
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
-  const orderSummary  = extractDataFromPO(poFile);
+  const orderSummary = extractDataFromPO(poFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const navigation = useNavigation();
 

@@ -46,12 +46,16 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         val: zoAiReportResponse?.data?.totalOrders || '0',
       },
       {
-        text: Strings.ORDERS_PENDING_APPROVAL,
+        text: Strings.NEED_ORDERS_APPROVAL,
         val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
       },
       {
         text: Strings.ORDERS_INVOICED,
         val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
+      },
+      {
+        text: Strings.OVERDUE_INVOICES,
+        val: zoAiReportResponse?.data?.dueInvoices || '0',
       },
     ],
     [zoAiReportResponse]
@@ -87,7 +91,6 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
         {insights.map((item) => (
           <HeaderWithSub
-            containerStyle={globalStyles.flex1}
             header={item.text}
             headerFontStyle={[
               globalStyles.flex1,
@@ -95,7 +98,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
               globalStyles.textAlignLeft,
             ]}
             sub={item.val?.toString()}
-            subFontStyle={globalStyles.ttHovesDemiBold24}
+            subFontStyle={[globalStyles.ttHovesDemiBold24]}
             headerColor={colors['lightTheme'].white60Opacity}
             subColor={colors['lightTheme'].white}
           />

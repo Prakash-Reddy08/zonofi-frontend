@@ -24,7 +24,7 @@ export interface ModifiedList {
   sellingPrice: string;
   isModified: boolean;
   marginPrice: string;
-  pts?: string;
+  price?: string;
   ptr?: string;
 }
 

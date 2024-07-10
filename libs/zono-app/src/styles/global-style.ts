@@ -17,6 +17,9 @@ export const globalStyles = StyleSheet.create({
   flex40Percent: {
     flex: 0.4,
   },
+  flex45Percent: {
+    flex: 0.45,
+  },
   flex50Percent: {
     flex: 0.5,
   },
@@ -413,6 +416,7 @@ export const globalStyles = StyleSheet.create({
   mV30: {
     marginVertical: 30,
   },
+  mTMinus10: { marginTop: -10 },
   mTMinus30: { marginTop: -30 },
   mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
@@ -456,15 +460,15 @@ export const globalStyles = StyleSheet.create({
   mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH6: { marginHorizontal: 6 },
-  mH12: { marginHorizontal: 12 },
+  mH8: { marginHorizontal: 8 },
   mH10: { marginHorizontal: 10 },
+  mH12: { marginHorizontal: 12 },
+  mH16: { marginHorizontal: 16 },
+  mH18: { marginHorizontal: 18 },
   mH20: { marginHorizontal: 20 },
   mH30: { marginHorizontal: 30 },
   mH32: { marginHorizontal: 32 },
   mH24: { marginHorizontal: 24 },
-  mH8: { marginHorizontal: 8 },
-  mH16: { marginHorizontal: 16 },
-  mH18: { marginHorizontal: 18 },
   mH60: { marginHorizontal: 60 },
   /*  ---  Paddings --- */
   padding0: {

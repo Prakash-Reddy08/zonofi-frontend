@@ -22,13 +22,14 @@ import {
   getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
-  useLazyGetPriceListQuery,
+  useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 interface EditColumnData {
   sNo: number;
@@ -66,7 +67,7 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
-  const [editPirceListReq, editPriceListRes] = useLazyGetPriceListQuery();
+  const [editPirceListReq, editPriceListRes] = useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
@@ -100,10 +101,14 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     editPirceListReq({
-      sellerWorkspaceId: selectedPrincipal,
-      priceListId: priceListId,
+      productPriceList: {
+        priceListId: priceListId,
+        isDetails: true,
+        sellerWorkspaceId: selectedPrincipal,
+      },
+      dispatchFilters:false,
     });
-  }, [priceListId, selectedPrincipal]);
+  }, []);
 
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
@@ -116,10 +121,20 @@ export const EditPriceList = () => {
       setDetails({
         name: editPriceListRes?.data?.priceList[0].name,
         code: editPriceListRes?.data?.priceList[0].code,
+        startDate: editPriceListRes.data.priceList[0].startDate
+          ? moment(editPriceListRes.data.priceList[0].startDate).format(
+              'DD/MM/YYYY'
+            )
+          : '-',
+        endDate: editPriceListRes.data.priceList[0].endDate
+          ? moment(editPriceListRes.data.priceList[0].endDate).format(
+              'DD/MM/YYYY'
+            )
+          : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes(editPriceListRes.data.priceList[0].pinCodes)
+      setPincodes(editPriceListRes.data.priceList[0].pinCodes);
 
       const data: any = editPriceListRes.data?.getPriceListProducts
         ?.flatMap((x) => x.productVariants)
@@ -133,8 +148,8 @@ export const EditPriceList = () => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            newBuyingPrice: pvItems.price,
-            newSellingPrice: pvItems.PTR,
+            newBuyingPrice: pvItems.price / 100,
+            newSellingPrice: pvItems.PTR / 100,
           };
         });
 
@@ -228,7 +243,7 @@ export const EditPriceList = () => {
     return filteredData.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.newSellingPrice)),
+      newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
       newSellingPrice: getFormattedAmount(Number(item.newSellingPrice)),
       skuCode: {
         title: item.skuCode,
@@ -278,7 +293,15 @@ export const EditPriceList = () => {
         <div
           className="header-right"
           onClick={() =>
-            !disableEdit && navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
+            !disableEdit &&
+            navigate(
+              `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+              {
+                state: {
+                  id: priceListId
+                },
+              }
+            )
           }
           style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
         >
@@ -315,7 +338,11 @@ export const EditPriceList = () => {
           endDate={details.endDate}
         />
         <div className="divider" />
-        <Criteria cfaNames={cfaNames} pincodes={pincodes} customerNames={customerNames} />
+        <Criteria
+          cfaNames={cfaNames}
+          pincodes={pincodes}
+          customerNames={customerNames}
+        />
       </div>
       <div className="edit-column-header">
         <CustomHeader

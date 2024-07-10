@@ -19,7 +19,7 @@ import {
   useCreatePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
@@ -59,6 +59,11 @@ export const PriceListUpload = () => {
       cfaAndCustomerIds.customerIds.length !== 0
     ) {
       return CriteriaEnum.CFA_CUSTOMER;
+    } else if (
+      cfaAndCustomerIds.pincode.length !== 0 &&
+      cfaAndCustomerIds.customerName.length !== 0
+    ) {
+      return CriteriaEnum.PINCODE_CUSTOMER;
     } else if (cfaAndCustomerIds.customerIds.length !== 0) {
       return CriteriaEnum.CUSTOMER;
     } else if (cfaAndCustomerIds.pincode.length !== 0) {
@@ -80,8 +85,8 @@ export const PriceListUpload = () => {
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.pts),
-          ptr: Number(item.ptr),
+          pts: Number(item.ptr),
+          ptr: Number(item.price),
         })),
         priceConditions: {
           cfaIds: cfaAndCustomerIds.cfaIds,
@@ -154,6 +159,13 @@ export const PriceListUpload = () => {
     );
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
+  const isUpdated = getUpdatePriceListValue() ? 'Updated' : 'Created';
+
   const successModal = () => {
     return (
       <SuccessModal
@@ -172,7 +184,7 @@ export const PriceListUpload = () => {
                 marginBottom: '18px',
               }}
             >
-              Price List Created
+              Price List {isUpdated}
             </span>
             <span
               style={{
@@ -182,7 +194,7 @@ export const PriceListUpload = () => {
               }}
             >
               {`Price list with name “${formDetails.name}” and code
-              “${formDetails.code}” has been created successfully.`}
+              “${formDetails.code}” has been ${isUpdated} successfully.`}
             </span>
           </>
         }
@@ -209,6 +221,8 @@ export const PriceListUpload = () => {
     );
   };
 
+  const priceListId = useLocation().state?.id;
+
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -217,6 +231,7 @@ export const PriceListUpload = () => {
       case 2:
         return (
           <PriceProductList
+            priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
           />

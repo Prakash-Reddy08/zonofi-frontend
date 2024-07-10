@@ -28,6 +28,7 @@ const extractDataFromOrder = (
     customerName,
     customerId,
     total,
+    distributorName,
     notifyToBuyer,
   } = data || {};
   const orderlines: ComOrderDataLine[] = lines?.map((line) => {
@@ -95,9 +96,9 @@ const extractDataFromOrder = (
     orderNumber: refOrderNumber,
     tax: Number(taxAmount),
     customerId,
-    customerName,
+    customerName: customerName || distributorName || '',
     total: Number(total),
-    notifyToBuyer,
+    notifyToBuyer: Boolean(notifyToBuyer),
   };
 };
 

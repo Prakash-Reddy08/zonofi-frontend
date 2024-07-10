@@ -18,11 +18,13 @@ import { camelCase, startCase } from 'lodash';
 interface InvoiceInfoCardProps {
   item: Invoice;
   isShowCustomerName?: boolean;
+  screen?: string;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   item,
   isShowCustomerName,
+  screen = '',
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -95,7 +97,11 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
           >
             <View style={[globalStyles.gap12, globalStyles.flexRow]}>
               {getInvoiceIcon(item?.invoiceStatus)}
-              <View>
+              <View
+                style={{
+                  width: '70%',
+                }}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
@@ -107,11 +113,15 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                    },
                   ]}
                 >
                   {isShowCustomerName
                     ? startCase(camelCase(item.customerName || ''))
+                    : screen === 'Daybook'
+                    ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
                     : Strings.INVOICE_NUMBER}
                 </Text>
               </View>

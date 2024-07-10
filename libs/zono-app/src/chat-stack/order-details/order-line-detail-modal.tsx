@@ -92,7 +92,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
                   header={Strings.QUANTITY}
-                  sub={getFormattedAmount(orderLine?.quantity)}
+                  sub={orderLine?.quantity?.toString() || '0'}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}

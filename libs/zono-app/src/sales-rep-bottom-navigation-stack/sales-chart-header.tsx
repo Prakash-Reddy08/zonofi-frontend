@@ -34,7 +34,7 @@ export const SalesChartHeader: React.FC<Props> = ({
         {subHeaderText && (
           <Text
             style={[
-              globalStyles.ttHovesMedium10,
+              globalStyles.ttHovesMedium12,
               {
                 color: colors['lightTheme'].primaryTextBlack,
               },

@@ -183,7 +183,7 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
       />
-      <Toast position={{ top: 140 }} />
+      <Toast position={{ top: 120 }} />
     </React.Fragment>
   );
 };

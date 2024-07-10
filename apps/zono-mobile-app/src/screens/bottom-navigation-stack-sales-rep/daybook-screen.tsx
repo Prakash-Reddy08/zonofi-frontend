@@ -16,15 +16,13 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  getFormattedName,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
-  getUserData,
-  store,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -56,9 +54,7 @@ export const DayBookScreen: React.FC<
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
-
-  const userData = getUserData(store.getState());
-  const userName = getFormattedName(userData?.firstName || '');
+  const subHeaderText = useGetHeaderText().subHeaderText;
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
@@ -119,7 +115,8 @@ export const DayBookScreen: React.FC<
     orderId: number,
     poFileId?: string,
     importSource?: string,
-    customerId?: string
+    customerId?: string,
+    fromDaybook?: boolean
   ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -129,6 +126,7 @@ export const DayBookScreen: React.FC<
         poFileId,
         importSource,
         customerId,
+        fromDaybook: true,
       },
     });
   };
@@ -161,6 +159,7 @@ export const DayBookScreen: React.FC<
         <InvoiceView
           paddingTop={props?.absoluteHeaderHeight}
           dateRange={dateRange}
+          screen={'Daybook'}
         />
       );
     } else if (isSales) {
@@ -247,7 +246,7 @@ export const DayBookScreen: React.FC<
             (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
           showCalender: true,
           showMenuDrawer: true,
-          subHeaderText: userName,
+          subHeaderText: subHeaderText,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

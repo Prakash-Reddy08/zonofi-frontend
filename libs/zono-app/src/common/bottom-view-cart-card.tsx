@@ -1,8 +1,9 @@
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fonts, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { StyleProp } from 'react-native';
 
 interface CartProps {
   totalSkuCounts?: number;
@@ -10,17 +11,23 @@ interface CartProps {
   schemeSavings?: string;
   selectedCount?: number;
   gradientColors?: any;
+  topGradientColors?: any;
   onPress?: () => void;
   disabled: boolean;
   buttonText?: string;
   screen?: string;
+  topGradientStyles?: StyleProp<ViewStyle>;
+  gradientStyles?: StyleProp<ViewStyle>;
 }
 
 export const ViewCart: React.FC<CartProps> = ({
   totalSkuCounts = 0,
   totalOrderValue = 0,
   schemeSavings = 0,
-  gradientColors = {},
+  gradientColors = [],
+  topGradientColors = [],
+  topGradientStyles = [],
+  gradientStyles = [],
   selectedCount = 0,
   onPress,
   disabled = false,
@@ -30,9 +37,9 @@ export const ViewCart: React.FC<CartProps> = ({
   return (
     <LinearGradient
       colors={
-        screen === 'products'
-          ? Object.values(colors['lightTheme'].shadowWhiteGradient)
-          : [colors['lightTheme'].white, colors['lightTheme'].white]
+        topGradientColors?.length
+          ? topGradientColors
+          : Object.values(colors['lightTheme'].shadowWhiteGradient)
       }
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 1 }}
@@ -47,16 +54,14 @@ export const ViewCart: React.FC<CartProps> = ({
         globalStyles.p12,
         globalStyles.pL16,
         globalStyles.pV14,
-        screen === 'cart' && {
-          height: ACTUAL_HEIGHT * 0.11,
-          borderRadius: 15,
-        },
+        topGradientStyles,
       ]}
     >
       <LinearGradient
         colors={
-          gradientColors ??
-          Object.values(colors['lightTheme'].shadowGreenGradient)
+          gradientColors?.length
+            ? gradientColors
+            : Object.values(colors['lightTheme'].shadowGreenGradient)
         }
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 1 }}
@@ -65,19 +70,13 @@ export const ViewCart: React.FC<CartProps> = ({
             position: 'absolute',
             width: ACTUAL_WIDTH * 0.95,
             maxWidth: ACTUAL_WIDTH * 0.95,
-            opacity: disabled ? 0.5 : 1,
-          },
-          screen === 'products' && {
-            bottom: 2,
-          },
-          screen === 'cart' && {
-            top: 12,
           },
           globalStyles.alignSelfCenter,
           globalStyles.p12,
           globalStyles.borderRd12,
           globalStyles.pL16,
           globalStyles.pV14,
+          gradientStyles,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -120,6 +119,19 @@ export const ViewCart: React.FC<CartProps> = ({
                 ]}
               >
                 <Text>{` ${selectedCount} Orders selected`}</Text>
+              </Text>
+            </View>
+          ) : screen === 'reorder' ? (
+            <View style={[globalStyles.flexColumn]}>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white, fontSize: 14 },
+                  fonts.ttHovesMedium,
+                ]}
+              >
+                {`${totalSkuCounts} Product${
+                  totalSkuCounts === 1 ? '' : 's'
+                } Selected`}
               </Text>
             </View>
           ) : null}
