@@ -88,16 +88,6 @@ export const ThreadsListScreen: React.FC = () => {
       {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}
-
-      {/* <ChannelDetailsDrawer
-        isThread={true}
-        open={detailsDrawerState}
-        onClose={() => setDetailsDrawerState(false)}
-        onOpenAddChannelMembers={(val: string) => {
-          // setTabSelection(val);
-          // setOpenModal(true);
-        }}
-      /> */}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

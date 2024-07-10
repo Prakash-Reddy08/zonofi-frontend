@@ -14,12 +14,14 @@ import {
   TostMsg,
   ThreadOrders,
   ThreadInvoices,
+  ThreadSummary,
   ThreadMediaLinkDoc,
 } from '@zonofi/comms-threads-stack';
-import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
+import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
@@ -51,6 +53,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+  const [tab, setTab] = React.useState(0);
+
+  const tabs = [
+    { tabName: 'Summary', tabIcon:  SHARED_SVGS.detailsBlue },
+    { tabName: 'Details', tabIcon: SHARED_SVGS.otherInfoBlue },
+  ];
 
   React.useEffect(() => {
     const payloadObj = {
@@ -113,6 +121,41 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel]);
 
+  const renderThreadHeader = () => (
+    <ThreadHeader
+      onClose={onClose}
+      headerText={'Thread Details'}
+      showTabs={true}
+      tabsData={{
+        tabs,
+        setSelectedTab: setTab,
+        selectedTab: tab,
+      }}
+      goBack={() => {
+        if (
+          _.isEmpty(channel?.customers) ||
+          !channel?.customers?.some(
+            (item) => item?.inviteId === channel?.customerId
+          )
+        ) {
+          setSelectedTeamMember({
+            inviteId: channel?.customerId,
+            employeeName: channel?.channelName,
+            isActive: channel?.isActive,
+            role: 'ADMIN',
+          });
+        } else {
+          setSelctedCustomer(
+            channel.customers?.find(
+              (item) => item?.inviteId === channel.customerId
+            )
+          );
+        }
+      }}
+      isBackShow={false}
+    />
+  );
+
   const returnDetailsItems = () => {
     switch (selectedTab) {
       case SelectedTabEnum.MEDIA_LINKS_DOCS:
@@ -138,32 +181,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       default:
         return (
           <>
-            <ThreadHeader
-              onClose={onClose}
-              headerText={'Thread Details'}
-              goBack={() => {
-                if (
-                  _.isEmpty(channel?.customers) ||
-                  !channel?.customers?.some(
-                    (item) => item?.inviteId === channel?.customerId
-                  )
-                ) {
-                  setSelectedTeamMember({
-                    inviteId: channel?.customerId,
-                    employeeName: channel?.channelName,
-                    isActive: channel?.isActive,
-                    role: 'ADMIN',
-                  });
-                } else {
-                  setSelctedCustomer(
-                    channel.customers?.find(
-                      (item) => item?.inviteId === channel.customerId
-                    )
-                  );
-                }
-              }}
-              isBackShow={_.isUndefined(selectedCustomer)}
-            />
+            {renderThreadHeader()}
             <div
               style={{
                 ...globalStyles.flexColumn,
@@ -197,5 +215,16 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   };
 
-  return <div className="threads-details-root">{returnDetailsItems()}</div>;
+  return (
+    <div className="threads-details-root">
+      {tab === 0 ? (
+        <>
+          {renderThreadHeader()}
+          <ThreadSummary channel={channel} />
+        </>
+      ) : (
+        returnDetailsItems()
+      )}
+    </div>
+  );
 };

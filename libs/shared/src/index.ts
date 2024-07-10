@@ -94,3 +94,4 @@ export * from './lib/list-skeleton/list-skeleton';
 export * from './lib/InputText/InputText';
 export * from './lib/custom-filters/custom-filters';
 export * from './lib/success-modal/success-modal';
+export * from './lib/new-switch-tabs/new-switch-tabs';

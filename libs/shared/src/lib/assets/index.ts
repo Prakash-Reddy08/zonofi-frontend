@@ -157,7 +157,8 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
-
+import { ReactComponent as  detailsBlue  }from './svgs/detailsBlue.svg';
+import { ReactComponent as  otherInfoBlue  }from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
 
@@ -319,4 +320,6 @@ export const SHARED_SVGS = {
   searchIcon,
   InvoiceIcon,
   OrderIcon,
+  detailsBlue,
+  otherInfoBlue
 };

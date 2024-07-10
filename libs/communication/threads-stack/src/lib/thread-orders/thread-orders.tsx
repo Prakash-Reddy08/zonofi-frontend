@@ -13,6 +13,7 @@ import {
   useListOrdersMutation,
   updateChatActionDrawer,
   ChatActionType,
+  PrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import {
@@ -28,11 +29,51 @@ import _ from 'lodash';
 import './styles.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
+import { EmptyView } from '@zonofi/seller-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ThreadOrdersProps {
   channel: ChannelDetails;
   goBack: () => void;
 }
+
+export const getOrderListPyload = (
+  selectedPrincipal: PrincipalWorkspaceDetails,
+  channel: ChannelDetails
+) => {
+  const ListOrderRequest: ListOrderRequest = {
+    params: {
+      customerWorkspaceId: selectedPrincipal?.customerId,
+      workspaceId: selectedPrincipal?.sellerId,
+    },
+    body: {
+      workspaceId: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal?.inviteId,
+      pageNo: 1,
+      skip: 0,
+      pageSize: 100,
+      sortBy: 'orderDate',
+      sortDirection: 'DESC',
+      includeCustomer: true,
+      includeSummary: true,
+      includeInvoice: true,
+      includeStatus: true,
+      startDate: moment(new Date(moment().subtract(365, 'days').format()))
+        .format()
+        .toString(),
+      endDate: moment(new Date(moment().format())).format().toString(),
+      searchKeyword: '',
+      filterModel: {
+        customerIds: [channel.customerId ?? ''],
+      },
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    },
+    dispatchFilters: false,
+  };
+  return ListOrderRequest;
+};
 
 export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
   channel,
@@ -44,39 +85,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
   const [ordersData, setOrdersData] = React.useState<any>();
 
   useEffect(() => {
-    const params: ListOrderRequest = {
-      params: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-      },
-      body: {
-        workspaceId: selectedPrincipal.sellerId,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: 1,
-        skip: 0,
-        pageSize: 100,
-        sortBy: 'orderDate',
-        sortDirection: 'DESC',
-        includeCustomer: true,
-        includeSummary: true,
-        includeInvoice: true,
-        includeStatus: true,
-        startDate: moment(new Date(moment().subtract(365, 'days').format()))
-          .format()
-          .toString(),
-        endDate: moment(new Date(moment().format())).format().toString(),
-        searchKeyword: '',
-        filterModel: {
-          customerIds: [channel.customerId ?? ''],
-        },
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-      },
-      dispatchFilters: false,
-    };
-
-    fetch(params);
+    fetch(getOrderListPyload(selectedPrincipal, channel));
   }, []);
 
   const formatTime = (inputDateString: string) => {
@@ -174,6 +183,12 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
               // ariaLabel="loading"
             />
           </div>
+        ) : response?.data?.order?.length === 0 ? (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'Sorry, we couldn’t find any Invoices'}
+            subHeader={''}
+          />
         ) : (
           !_.isUndefined(ordersData) &&
           Object.keys(ordersData)?.map((x) => (
@@ -216,7 +231,6 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
                           },
                         })
                       );
-                      // setOpenOrderDetails(true);
                     }}
                   >
                     <div
