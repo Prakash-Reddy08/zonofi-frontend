@@ -387,7 +387,7 @@ export const FirmDetailsScreen: React.FC<
           />
         ))}
       </ScrollView>
-      <Toast position={{ top: 40 }} />
+      <Toast />
     </SafeAreaView>
   );
 };

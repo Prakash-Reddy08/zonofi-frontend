@@ -834,5 +834,7 @@
   "NO_CFAS": "This customer do not have any CFA's",
   "REMOVE_CFA": "Remove CFA",
   "COMMON_THREAD": "THREADS IN COMMON",
-  "SORRY_NO_MEMBERS":"Sorry! We coundn't find any members"
+  "SORRY_NO_MEMBERS": "Sorry! We coundn't find any members",
+  "INVOICED_FOR": "Invoiced for",
+  "CUSTOMER_ADD": "Add a customer"
 }

@@ -155,6 +155,7 @@ export const CustomerCard: React.FC<Props> = ({
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
+      activeOpacity={0.7}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
         <View>
