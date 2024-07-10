@@ -1,10 +1,10 @@
-import { MsgTemplate } from '@zonofi/pubnub-common';
-import { ThemeContext } from '@zonofi/shared';
+import { displayDateTime, MsgTemplate } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
-import React, { ReactNode, useContext } from 'react';
+import React, { ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { ImageWithAlt } from '../../common';
+import { ACTUAL_WIDTH } from '../../constants';
 
 type TemplateComponentsType = 'image' | 'header' | 'body' | 'imageWithHeader';
 type TemplateComponentsProps = Record<
@@ -70,12 +70,18 @@ const replacePlaceholders = (text: string, params: string[]) => {
 
 interface MessageTemplateProps {
   template: MsgTemplate;
+  isOwn: boolean;
+  latestTimeToken?: string;
+  fname?: string;
 }
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   template,
+  isOwn,
+  fname,
+  latestTimeToken,
 }) => {
-  const { theme } = useContext(ThemeContext);
+  const part = isOwn ? 'right' : 'left';
 
   const TemplateComponents: TemplateComponentsProps = {
     header: (_: string, text: string) => (
@@ -122,16 +128,12 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         return parts.map((part, index) => {
           if (part.startsWith('*') && part.endsWith('*')) {
             return (
-              <Text key={index} style={theme.fontConfig.semiBold}>
+              <Text key={index} style={[globalStyles.ttHovesDemiBold14]}>
                 {part.slice(1, -1)}
               </Text>
             );
           } else {
-            return (
-              <Text key={index} style={theme.fontConfig.regular}>
-                {part}
-              </Text>
-            );
+            return <Text key={index}>{part}</Text>;
           }
         });
       };
@@ -151,9 +153,37 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   };
 
   return (
-    <div className="pn-msg message-container bubble template">
+    <View
+      style={[
+        globalStyles.gap4,
+        globalStyles.chatBox,
+        isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
+        {
+          maxWidth: ACTUAL_WIDTH * 0.8,
+        },
+      ]}
+    >
+      {!isOwn && fname && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].chat[part].headerName },
+          ]}
+        >
+          {fname}
+        </Text>
+      )}
       {renderComponent(template, TemplateComponents)}
-    </div>
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          globalStyles.mT4,
+          { color: colors['lightTheme'].chat[part].time },
+        ]}
+      >
+        {displayDateTime(latestTimeToken || '0', 'time')}
+      </Text>
+    </View>
   );
 };
 
