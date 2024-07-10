@@ -46,7 +46,7 @@ export const Toast: React.FC<ToastProps> = ({
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
-  const { backgroundColor, icon } = ToastVariantConfig[ErrorVariants.DANGER];
+  const { backgroundColor, icon } = ToastVariantConfig[toast.type];
   const viewStyle = useAnimatedStyle(() => {
     return {
       opacity: withSpring(canDisplay ? 1 : 0),
