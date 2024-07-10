@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="17.937" height="18" viewBox="0 0 17.937 18">
-  <g id="Group_42" data-name="Group 42" transform="translate(-127 -622)">
-    <g id="Ellipse_9" data-name="Ellipse 9" transform="translate(127 622)" fill="none" stroke="#fff" stroke-width="1">
-      <ellipse cx="8.969" cy="9" rx="8.969" ry="9" stroke="none"/>
-      <ellipse cx="8.969" cy="9" rx="8.469" ry="8.5" fill="none"/>
-    </g>
-    <path id="Union" d="M135.075,635v-.7H132.4v-1.091l2.677-2.23V629.15h-2.6v-1.179h2.6V626.64h1.389v1.331h2.671v1.066l-2.671,2.227v1.848h2.809V634.3h-2.809v.7Zm-.827-1.888h.827v-.69Zm2.216-3.287.81-.675h-.81Z" fill="#fff"/>
-  </g>
-</svg>
