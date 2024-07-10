@@ -49,8 +49,8 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { OrderStackNavProps, ThreadsStackNavProps } from '../../navigation';
-import { camelCase, startCase } from 'lodash';
+import { OrderStackNavProps } from '../../navigation';
+import { camelCase, isUndefined, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -642,19 +642,26 @@ export const OrderDetailsEditScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <TopHeader
-        headerText={Strings.ORDER_DETAILS}
-        subHeaderText={subHeaderText}
-        onGoBack={navigation.canGoBack && navigation.goBack}
-        onAddIconClick={allowEdit && onOpenAddProductModal}
-        onReorderClick={
-          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
-          !isDaybook &&
-          handleReorderClick
-        }
-        onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
-        onSearchClick={showSearchModal}
-      />
+      {
+        <TopHeader
+          headerText={Strings.ORDER_DETAILS}
+          subHeaderText={subHeaderText}
+          showActions={
+            !isUndefined(orderDetailsSummary?.status) &&
+            orderResponse?.isSuccess
+          }
+          onGoBack={navigation.canGoBack && navigation.goBack}
+          onAddIconClick={allowEdit && onOpenAddProductModal}
+          onReorderClick={
+            !isUndefined(orderDetailsSummary?.status) &&
+            getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+            !isDaybook &&
+            handleReorderClick
+          }
+          onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
+          onSearchClick={showSearchModal}
+        />
+      }
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
