@@ -125,6 +125,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           marginTop: insets.top,
           backgroundColor: colors['lightTheme'].white,
           borderBottomColor: colors['lightTheme'].background,
+          zIndex: 9999,
         },
         containerStyles,
       ]}

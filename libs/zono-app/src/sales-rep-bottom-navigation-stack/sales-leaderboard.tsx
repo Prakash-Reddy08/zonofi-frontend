@@ -157,7 +157,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 ))
             )}
           </View>
-          {!isTeamMemberPresent && (
+          {!isTeamMemberPresent && salesLeaderBoardRes.isSuccess && (
             <>
               <Divider
                 style={[
