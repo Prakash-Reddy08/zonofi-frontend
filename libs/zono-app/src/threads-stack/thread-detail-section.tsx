@@ -3,18 +3,18 @@ import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 export interface ThreadSectionProps {
   title?: string;
   items: ThreadDetailItemProps[];
   showAll?: boolean | 'always';
   onShowAllToggle?: () => void;
-  showRemainingCount?: boolean;
+  showRemainingText?: string;
 }
 
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
-  const { title, items, showAll, onShowAllToggle, showRemainingCount } = props;
+  const { title, items, showAll, onShowAllToggle, showRemainingText } = props;
 
   const allItemsToShow = useMemo(() => {
     return showAll || showAll === 'always' ? items : items.slice(0, 5);
@@ -62,11 +62,11 @@ export const ThreadDetailSection = (props: ThreadSectionProps) => {
             <Text style={[...textStyle, globalStyles.mL20]}>
               {Strings.SEE_ALL}
             </Text>
-            {showRemainingCount && (
+            {!!showRemainingText && (
               <Text style={textStyle}>
-                {` ${Number(items?.length) - Number(allItemsToShow?.length)} ${
-                  Strings.MEMBER
-                }`}
+                {` ${
+                  Number(items?.length) - Number(allItemsToShow?.length)
+                } ${showRemainingText}`}
               </Text>
             )}
           </TouchableOpacity>

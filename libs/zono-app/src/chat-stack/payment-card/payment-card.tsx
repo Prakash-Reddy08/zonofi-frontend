@@ -33,6 +33,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
 import { ForwardMessageView } from '../forward-message';
+import { ImageWithAlt } from '../../common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -189,7 +190,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         onPress={onImageZoomHander}
         pointerEvents="box-none"
       >
-        <Image
+        <ImageWithAlt
           source={{ uri: cardData?.image }}
           style={[
             imageDimension,
