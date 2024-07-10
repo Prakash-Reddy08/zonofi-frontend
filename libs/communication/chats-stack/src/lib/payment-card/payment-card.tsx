@@ -5,7 +5,7 @@ import {
   BotMessage,
   ChatActionType,
   MessageAction,
-  PaymentMesssage,
+  PaymentMessage,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -14,7 +14,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
-  PaymentMesssageInvoice
+  PaymentMesssageInvoice,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button } from '@mui/material';
@@ -29,7 +29,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
-  data: PaymentMesssage;
+  data: PaymentMessage;
   media?: string;
   messageId: string;
   messageTimetoken: string;
@@ -89,12 +89,15 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     if (_.isArray(data)) {
       data?.forEach((x) => {
         if (x?.isReminder) {
-          const temp = x?.docNumber?.replace(' ', '')?.replace(' ', '').split(',')
-           docNumbers = [...docNumbers, ...temp]
+          const temp = x?.docNumber
+            ?.replace(' ', '')
+            ?.replace(' ', '')
+            .split(',');
+          docNumbers = [...docNumbers, ...temp];
         } else {
-          docNumbers = [...docNumbers, x?.docNumber] 
+          docNumbers = [...docNumbers, x?.docNumber];
         }
-      })
+      });
     }
     dispatch(
       updateChatActionDrawer({
@@ -104,7 +107,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         customerId: customerId || '',
       })
     );
-  }
+  };
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
@@ -117,7 +120,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         setWarningModal(true);
         break;
       case 'reviewInvoice':
-        getReviewInvoice(data?.invoice ?? [])
+        getReviewInvoice(data?.invoice ?? []);
         break;
       default:
         break;

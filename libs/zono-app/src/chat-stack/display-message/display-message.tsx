@@ -6,7 +6,7 @@ import {
   MessagePayload,
   MessageType,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
   getAllChannelsAndThreads,
@@ -18,6 +18,7 @@ import { OrderCard } from '../order-card';
 import { LayoutChangeEvent, Text, Vibration } from 'react-native';
 import {
   MessageActionKeys,
+  getMessageTemplate,
   isOwnMessage,
   useGetMessageActionsMap,
 } from '@zonofi/pubnub-common';
@@ -34,6 +35,7 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
+import { isEmpty } from 'lodash';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -127,10 +129,13 @@ export const DisplayMessage: React.FC<Props> = ({
   const onZoomImage = (url: string) => {
     onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
   };
+
+  const msgTemplate = getMessageTemplate(message);
+
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
-    }
+    } else if (!isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
     return (
       <View
         style={[
@@ -209,10 +214,7 @@ export const DisplayMessage: React.FC<Props> = ({
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
-    // orderApp: (
-    //     <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
-    //   ),
-    //   productApp: <ProductAppMsg />,
+    msgTemplate: <View />,
     [MessageType.TEXT]: (
       <TextMessage
         text={initialText}
@@ -306,7 +308,7 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
-        data={data as PaymentMesssage}
+        data={data as PaymentMessage}
         media={message?.fileUrl}
         messageId={message._id}
         messageTimetoken={messageTimetoken}
