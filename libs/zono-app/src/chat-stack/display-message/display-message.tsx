@@ -329,6 +329,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
     nonEditableMedia: (
@@ -340,6 +341,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
 
