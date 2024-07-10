@@ -1,7 +1,6 @@
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  HeaderWithSub,
   ImageZoomModal,
   InvoiceDownloadModal,
   InvoiceInfoCard,
@@ -71,17 +70,29 @@ export const InvoiceDetailsScreen: React.FC<
   };
 
   React.useEffect(() => {
-    const invoiceId = route.params.id;
-    fetchInvoiceDetails({
-      inviteId: invoiceId,
-      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
-    });
-    getUploadedMedia({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      documentType: 'invoice',
-      entityId: invoiceId,
-      subType: 'invoice_copy',
-    });
+    const fetchDetailsAndMedia = async () => {
+      const invoiceId = route.params?.id;
+      try {
+        await fetchInvoiceDetails({
+          inviteId: invoiceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+        });
+
+        getUploadedMedia({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          documentType: 'invoice',
+          entityId: invoiceId,
+          subType: 'invoice_copy',
+        });
+      } catch (error) {
+        console.error(
+          'Error fetching invoice details or uploaded media: ',
+          error
+        );
+      }
+    };
+
+    fetchDetailsAndMedia();
   }, [route.params.id, selectedPrincipal, workspaceId, fetchInvoiceDetails]);
 
   const invoicedProducts = React.useMemo(
