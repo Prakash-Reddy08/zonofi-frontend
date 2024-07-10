@@ -171,7 +171,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 globalStyles.textUnderline,
               ]}
             >
-              {Strings.VIEW_ALL}
+              {Strings.VIEW_FULL}
             </Text>
             <Icon
               type={'antdesign'}
@@ -235,7 +235,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                 { color: colors['lightTheme'].orange },
               ]}
             >
-              {Strings.VIEW_ALL}
+              {Strings.VIEW_FULL}
             </Text>
             <Icon
               type={'antdesign'}

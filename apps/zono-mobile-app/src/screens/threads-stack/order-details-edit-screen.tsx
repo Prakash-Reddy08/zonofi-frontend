@@ -30,6 +30,7 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
+  ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
@@ -47,12 +48,12 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Text, View } from 'react-native';
-import { ThreadsStackNavProps } from '../../navigation';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { OrderStackNavProps, ThreadsStackNavProps } from '../../navigation';
 import { camelCase, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
-  ThreadsStackNavProps<'OrderDetailsEditScreen'>
+  OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ navigation, route }) => {
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
@@ -155,7 +156,11 @@ export const OrderDetailsEditScreen: React.FC<
   ]);
 
   const isLoading = React.useMemo(() => {
-    return orderResponse.isLoading || poFileResponse.isLoading;
+    if (route?.params?.importSource === OrderImportSourceEnum.MANUAL) {
+      return orderResponse.isLoading || orderResponse.isUninitialized;
+    }
+
+    return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
   const moreOptionActionItems = [
@@ -310,7 +315,7 @@ export const OrderDetailsEditScreen: React.FC<
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
         const foundIndex = editLines.findIndex(
-          (line) => line?.poFileLineId === replacedLine.poFileLineId
+          (line) => line?.productVariantId === replacedLine.productVariantId
         );
 
         const newLines = [...editLines];
@@ -433,7 +438,7 @@ export const OrderDetailsEditScreen: React.FC<
 
         // update lines
         const filteredEditLines = editLines.filter(
-          (line) => line?.poFileLineId !== item.poFileLineId
+          (line) => line?.productVariantId !== item?.productVariantId
         );
         setEditLines(filteredEditLines);
 
@@ -583,24 +588,32 @@ export const OrderDetailsEditScreen: React.FC<
 
   const renderHeader = () => (
     <View>
-      <OrderDetailSummaryCard data={orderDetailsSummary} />
-      <Text
-        style={[
-          globalStyles.pL12,
-          globalStyles.pT24,
-          globalStyles.pB12,
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.lineHeight18,
-          globalStyles.letterSpaceOneAndtwoTenth,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-          },
-        ]}
-      >
-        {`${getFormattedNumber(data?.lines?.length || 0)} ${
-          Strings.PRODUCTS_ORDERED
-        }`}
-      </Text>
+      {isLoading ? (
+        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+      ) : (
+        <>
+          <OrderDetailSummaryCard data={orderDetailsSummary} />
+          {Boolean(editLines?.length) && (
+            <Text
+              style={[
+                globalStyles.pL16,
+                globalStyles.pT24,
+                globalStyles.pB12,
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.lineHeight18,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                },
+              ]}
+            >
+              {`${getFormattedNumber(editLines?.length || 0)} ${
+                Strings.PRODUCTS_ORDERED
+              }`}
+            </Text>
+          )}
+        </>
+      )}
     </View>
   );
   const renderFooter = () => {
@@ -632,7 +645,7 @@ export const OrderDetailsEditScreen: React.FC<
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
-        onGoBack={() => navigation.canGoBack && navigation.goBack()}
+        onGoBack={navigation.canGoBack && navigation.goBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
           getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
@@ -645,6 +658,9 @@ export const OrderDetailsEditScreen: React.FC<
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
+        contentContainerStyle={{
+          paddingTop: 16,
+        }}
         renderItem={({ item }) => {
           return (
             <ProductEditCard
@@ -660,6 +676,11 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         estimatedItemSize={40}
         keyboardShouldPersistTaps={'always'}
+        ListEmptyComponent={
+          isLoading && (
+            <ActivityIndicator size={'large'} style={globalStyles.mT16} />
+          )
+        }
       />
       {allowEdit && renderFooter()}
       <OrderDetailsEditModalGroup
