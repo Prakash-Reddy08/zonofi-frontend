@@ -15,6 +15,7 @@ import React, { useEffect } from 'react';
 import { getOrderListPyload } from '../thread-orders/thread-orders';
 import { getInvoicePayload } from '../thread-invoices/thread-invoices';
 
+
 interface ThreadPaymentProps {
   channel: ChannelDetails;
 }
@@ -80,6 +81,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({ channel }) => {
             >
               {'Malakpet, Hyderabad'}
             </div>
+          </div>
+          <div className='thread-summarty-top-container'>
+          {/* <SummaryCard
+                heading={x?.heading}
+                value={x?.value?.toString()}
+                color={x?.color ?? theme.text.primary}
+              /> */}
           </div>
         </div>
       </div>

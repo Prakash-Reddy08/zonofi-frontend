@@ -56,8 +56,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [tab, setTab] = React.useState(0);
 
   const tabs = [
-    { tabName: 'Summary', tabIcon:  SHARED_SVGS.detailsBlue },
-    { tabName: 'Details', tabIcon: SHARED_SVGS.otherInfoBlue },
+    { tabName: 'Summary', tabIcon:  SHARED_SVGS.otherInfoBlue  },
+    { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
   ];
 
   React.useEffect(() => {
@@ -152,7 +152,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           );
         }
       }}
-      isBackShow={false}
+      isBackShow={_.isUndefined(selectedCustomer)}
     />
   );
 
