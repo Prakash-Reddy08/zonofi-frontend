@@ -24,7 +24,6 @@ import {
   dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
-  hideToast,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';

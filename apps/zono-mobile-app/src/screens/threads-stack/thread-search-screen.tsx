@@ -2,7 +2,6 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
-  hideToast,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {

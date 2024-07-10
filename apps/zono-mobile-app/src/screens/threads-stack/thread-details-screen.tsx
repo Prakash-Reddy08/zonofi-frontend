@@ -32,7 +32,6 @@ import {
   RemoveThreadAction,
   dispatch,
   updateSelectedPrincipal,
-  hideToast,
   showToast,
   allCommonTheads,
   useLazyTeamsSearchQuery,

@@ -14,7 +14,6 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  hideToast,
   showToast,
   store,
   updateReOrderProductList,

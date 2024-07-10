@@ -22,9 +22,7 @@ import {
   Header,
 } from '@zonofi/zono-app';
 import {
-  dispatch,
   getSelectedPrincipalAccount,
-  hideToast,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';

@@ -2,7 +2,6 @@ import {
   clearAppliedFilter,
   dispatch,
   getSelectedPrincipalAccount,
-  hideToast,
   updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';

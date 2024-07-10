@@ -25,9 +25,7 @@ import Icon from 'react-native-easy-icon';
 import {
   ProductVariants,
   Scheme,
-  dispatch,
   getSelectedPrincipalAccount,
-  hideToast,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
