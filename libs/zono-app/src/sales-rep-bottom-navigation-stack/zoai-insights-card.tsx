@@ -98,10 +98,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
               globalStyles.textAlignLeft,
             ]}
             sub={item.val?.toString()}
-            subFontStyle={[
-              globalStyles.ttHovesDemiBold24,
-              globalStyles.textUnderline,
-            ]}
+            subFontStyle={[globalStyles.ttHovesDemiBold24]}
             headerColor={colors['lightTheme'].white60Opacity}
             subColor={colors['lightTheme'].white}
           />
