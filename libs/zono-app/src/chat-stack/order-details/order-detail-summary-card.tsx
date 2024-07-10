@@ -31,7 +31,7 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     <View
       style={[
         globalStyles.borderRd8,
-        globalStyles.mH12,
+        globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
         globalStyles.mV6,

@@ -290,6 +290,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}
+          gradientStyles={[
+            {
+              bottom: 2,
+            },
+          ]}
         />
       )}
     </>

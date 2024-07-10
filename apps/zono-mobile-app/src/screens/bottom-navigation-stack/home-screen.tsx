@@ -45,6 +45,7 @@ import {
   getVisitedCustomers,
   store,
   updateCategoriesChipList,
+  updateIsDistributorFlow,
   updateSelectedChipCategory,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
@@ -111,6 +112,9 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
+    if (isSales || isPrincipal) {
+      dispatch(updateIsDistributorFlow(true));
+    }
   }, []);
 
   React.useEffect(() => {
@@ -272,6 +276,13 @@ export const HomeScreen: React.FC<
     Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
   };
 
+  const onGoBack = () => {
+    if (isSales || isPrincipal) {
+      dispatch(updateIsDistributorFlow(false));
+    }
+    navigation?.canGoBack && navigation?.goBack();
+  };
+
   return (
     <View
       style={[
@@ -283,9 +294,7 @@ export const HomeScreen: React.FC<
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
-        onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
-        }}
+        onGoBack={onGoBack}
         onCartClick={!isPrincipal && navigateToCart}
         onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
         onClikInfoIcon={isPrincipal && onClickInfo}

@@ -318,7 +318,7 @@ export const OrderDetailsScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
+       <Toast />
     </React.Fragment>
   );
 };

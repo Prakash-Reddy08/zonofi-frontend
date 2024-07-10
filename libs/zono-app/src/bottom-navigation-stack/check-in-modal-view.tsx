@@ -325,8 +325,19 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
         {startCase(camelCase(selectedAssignedCustomer?.name || ''))}
       </Text>
       <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-        <Icon name="map-pin" type="feather" style={[globalStyles.pV10]} />
-        <Text style={[globalStyles.poppinRegular14, globalStyles.pL8]}>
+        <Icon
+          name="map-pin"
+          type="feather"
+          style={[globalStyles.pV10]}
+          color={colors['lightTheme'].textPrimaryGrey}
+        />
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            globalStyles.pL4,
+            { color: colors['lightTheme'].textPrimaryGrey },
+          ]}
+        >
           {startCase(
             camelCase(
               Object.values(
@@ -395,23 +406,32 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
       <SVGS.SuccessCheckIn />
       <Text
         style={[
-          globalStyles.poppinBold20,
+          globalStyles.ttHovesBold20,
           globalStyles.pT20,
           { color: colors['lightTheme'].cashyGreen },
         ]}
       >
         {Strings.CHECKED_IN}
       </Text>
-      <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          globalStyles.flexWrap,
+          { color: colors['lightTheme'].textPrimaryGrey },
+        ]}
+      >
         {formatDateTime(visitedDateTime)}
       </Text>
 
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <Text
           style={[
-            globalStyles.poppinRegular14,
+            globalStyles.ttHovesRegular14,
             globalStyles.flexWrap,
             globalStyles.pT12,
+            {
+              color: colors['lightTheme'].textPrimaryGrey,
+            },
           ]}
         >
           {Strings.COMPLETED_CHECKIN_TXT}
@@ -422,16 +442,27 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
         >
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
             <SVGS.ShopLocation />
-            <Text style={[globalStyles.poppinMedium14, globalStyles.pL8]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.pL8,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
               {selectedAssignedCustomer?.name || ''}
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-            <Icon name="map-pin" type="feather" style={[globalStyles.pV10]} />
+            <Icon
+              name="map-pin"
+              type="feather"
+              style={[globalStyles.pV10]}
+              color={colors['lightTheme'].textPrimaryGrey}
+            />
             <TouchableOpacity onPress={onPressLocation}>
               <Text
                 style={[
-                  globalStyles.poppinRegular14,
+                  globalStyles.ttHovesRegular14,
                   globalStyles.pV10,
                   globalStyles.pL8,
                   globalStyles.textUnderline,

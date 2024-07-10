@@ -127,7 +127,7 @@ export const ProductDetailsScreen: React.FC<
           />
         )}
       </View>
-      <Toast position={{ top: 100 }} />
+      <Toast />
     </React.Fragment>
   );
 };

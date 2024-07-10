@@ -3,7 +3,7 @@ import {
   BotMessage,
   ChatActionType,
   MessageAction,
-  PaymentMesssage,
+  PaymentMessage,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -36,7 +36,7 @@ import { titleTruncate } from '@zonofi/common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
-  data: PaymentMesssage;
+  data: PaymentMessage;
   media?: string;
   messageId: string;
   messageTimetoken: string;

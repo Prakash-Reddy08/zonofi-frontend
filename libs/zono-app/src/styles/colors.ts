@@ -86,6 +86,7 @@ const common = {
   brightGray: '#EAEAEA',
   brightGrayOpacity70: 'rgba(234, 234, 234, 0.7)',
   grey: '#808285',
+  greyOpacity10: '#8082851A',
   grey25Opacity: '#DFE0E0',
   grey97Opacity: '#F7F7F7',
   lightGreyOpacity50: '#DFE0E080',
@@ -198,6 +199,7 @@ const common = {
   dandelion: '#FFD25F',
   pumpkinOrange: '#F39C26',
   raddishOrange: '#dd360c1a',
+  disabledGrey: '#555555',
   threadTags: {
     background: [
       '#fac4b7',

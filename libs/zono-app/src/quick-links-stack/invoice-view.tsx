@@ -34,11 +34,13 @@ import { ScrollView } from 'react-native';
 interface InvoiceViewProps {
   dateRange: DateRange;
   paddingTop?: number;
+  screen?: string;
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
   paddingTop = 0,
   dateRange,
+  screen = '',
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -164,7 +166,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   };
 
   const renderItem = React.useCallback(({ item, index }) => {
-    return <InvoiceInfoCard key={index} item={item} />;
+    return <InvoiceInfoCard key={index} item={item} screen={screen} />;
   }, []);
 
   return (

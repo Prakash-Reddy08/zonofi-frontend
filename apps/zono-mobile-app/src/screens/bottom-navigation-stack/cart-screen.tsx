@@ -171,7 +171,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         navigation={navigation}
       />
-      <Toast position={{ top: 120 }} />
+      <Toast />
     </React.Fragment>
   );
 };

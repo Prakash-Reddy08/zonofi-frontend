@@ -111,7 +111,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           onSelectValue(newValue);
         }}
         getOptionLabel={(option: any) => option.name}
-        isOptionEqualToValue={(option, value) => option.name === value.name}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
         filterOptions={(options: any, params: any) => {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
