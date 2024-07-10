@@ -1,7 +1,5 @@
 import {
   ChannelTypeEnum,
-  MessageEnvelope,
-  MessageType,
   getAllChannelsAndThreads,
   getUserData,
   store,
@@ -10,7 +8,7 @@ import {
 import { isOwnMessage } from '../functions';
 import { isUndefined } from 'lodash';
 import { useMemo } from 'react';
-import { isWeb } from '@zonofi/common';
+import { MessageEnvelope, MessageType, isWeb } from '@zonofi/common';
 
 export type MessageActionKeys =
   | 'copy'

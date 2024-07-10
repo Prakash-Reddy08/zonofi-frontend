@@ -1,8 +1,5 @@
-import {
-  MessageEnvelope,
-  getWorkspaceTimezone,
-  store,
-} from '@zonofi/seller-rtk-store';
+import { MessageEnvelope } from '@zonofi/common';
+import { getWorkspaceTimezone, store } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export const groupMessagesByDay = (messages: MessageEnvelope[]) => {

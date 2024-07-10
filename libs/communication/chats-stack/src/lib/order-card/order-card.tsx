@@ -3,7 +3,6 @@ import './order-card.scss';
 import {
   ChatActionType,
   InvoiceMessage,
-  MessageAction,
   OrderImportSourceEnum,
   OrderMessage,
   dispatch,
@@ -14,13 +13,13 @@ import {
   useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
   OrderStatusEnum,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { getOrderCardVariant, MessageCard } from '@zonofi/pubnub-common';
+import { MessageAction, MessageType } from '@zonofi/common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

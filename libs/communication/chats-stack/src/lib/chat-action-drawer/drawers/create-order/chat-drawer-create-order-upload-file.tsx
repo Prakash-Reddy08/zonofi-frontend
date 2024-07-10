@@ -13,7 +13,6 @@ import _ from 'lodash';
 import {
   actionToastContent,
   MultiToastType,
-  MessageType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -22,6 +21,7 @@ import {
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
+import { MessageType } from '@zonofi/common';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;

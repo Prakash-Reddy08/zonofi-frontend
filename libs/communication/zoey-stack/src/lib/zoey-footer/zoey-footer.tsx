@@ -12,14 +12,13 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './zoey-footer.scss';
 import uuid from 'react-native-uuid';
 import {
-  MessagePayload,
   getUserData,
   getZoeyChannel,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 
 export const ZoeyFooter: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -54,7 +53,7 @@ export const ZoeyFooter: React.FC = () => {
         chnType: 'zo.ai',
         isZoey: true,
         _v: 2,
-      } as MessagePayload;
+      } as unknown as MessagePayload;
       setLoader(true);
 
       publishMessage(zoeyChannel, message, userDetails?.id);

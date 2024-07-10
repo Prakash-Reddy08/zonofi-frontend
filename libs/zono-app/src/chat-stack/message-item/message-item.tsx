@@ -1,14 +1,11 @@
-import {
-  MessageEnvelope,
-  getAllChannelsAndThreads,
-  store,
-} from '@zonofi/seller-rtk-store';
+import { getAllChannelsAndThreads, store } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Avatar } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { isOwnMessage } from '@zonofi/pubnub-common';
 import { ActionsTooltip } from '../actions-tooltip';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface TooltipPosition {
   x: number;

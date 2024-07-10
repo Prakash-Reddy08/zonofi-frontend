@@ -1,9 +1,4 @@
-import {
-  MessageEnvelope,
-  getCurrentChannel,
-  useAppSelector,
-  MessageType,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
@@ -12,6 +7,7 @@ import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from './message-content';
 import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope, MessageType } from '@zonofi/common';
 
 interface MessageItemProps {
   envelope: MessageEnvelope;

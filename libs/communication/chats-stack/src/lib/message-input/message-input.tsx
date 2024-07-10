@@ -23,8 +23,7 @@ import {
   CommonMessageInputProps,
   useMessageInputCore,
 } from '@zonofi/pubnub-common';
-import { MessageType } from '@zonofi/seller-rtk-store';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, MessageType } from '@zonofi/common';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */

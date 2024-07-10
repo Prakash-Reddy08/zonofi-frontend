@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
+import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';

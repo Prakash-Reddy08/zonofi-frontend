@@ -1,4 +1,5 @@
-import { Media, dispatch, mediaApi } from '@zonofi/seller-rtk-store';
+import { Media } from '@zonofi/common';
+import { dispatch, mediaApi } from '@zonofi/seller-rtk-store';
 
 export const getPresignedUrl = async (
   messageId: string,

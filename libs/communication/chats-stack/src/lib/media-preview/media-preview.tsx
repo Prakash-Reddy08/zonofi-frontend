@@ -1,8 +1,7 @@
 import React from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './media-preview.scss';
-import { MessageType } from '@zonofi/seller-rtk-store';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, MessageType } from '@zonofi/common';
 
 interface MediaPreviewProps {
   type: MessageType;

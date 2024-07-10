@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
-  MessageAction,
-  MessageType,
   OrderMessage,
   OrderStatusEnum,
   dispatch,
@@ -27,6 +25,7 @@ import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
 import { InviteUserType } from '../../types';
+import { MessageAction, MessageType } from '@zonofi/common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

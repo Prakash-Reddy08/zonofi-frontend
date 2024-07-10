@@ -16,8 +16,8 @@ import {
   getChannelsAndFolders,
 } from './helpers';
 import _, { isNull, isUndefined } from 'lodash';
-import { MessageAction, MessagePayload } from '../message';
-import { MessageType, MultiToastType, UnreadMessageCount } from '../helpers';
+import { MultiToastType, UnreadMessageCount } from '../helpers';
+import { MessageType, MessagePayload, MessageAction } from '@zonofi/common';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 

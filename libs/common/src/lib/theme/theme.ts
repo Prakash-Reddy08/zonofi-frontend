@@ -40,6 +40,7 @@ const themeConfig: ThemeConfig = {
           receiver: colors.msgBg,
         },
       },
+      dateSeparator: colors.lavenderGray,
       header: colors.white,
       input: { container: colors.white, background: colors.msgInputBg },
       unreadCount: { background: colors.gray90Opacity, text: colors.white },

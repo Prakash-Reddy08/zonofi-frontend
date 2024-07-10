@@ -1,16 +1,10 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
-  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
-  MessageAction,
-  MessagePayload,
   OrderMessage,
-  PaymentMessage,
-  PriceListMessageItem,
   SchemeListMessageItem,
-  TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelMessages,
@@ -19,8 +13,8 @@ import {
   useAppSelector,
   ChannelTypeEnum,
   ChatActionType,
-  MessageType,
   AppId,
+  PaymentMessage,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
@@ -39,6 +33,7 @@ import { UnknownMessage } from './unknown-message';
 import { getMessageTemplate } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
 import _ from 'lodash';
+import { MessageAction, MessagePayload, MessageType } from '@zonofi/common';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -197,16 +192,17 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isEdit={false}
         action={messageType}
         onActionButton={(type: ChatActionType) =>
-          openActionDrawer(type, data as string[], timetoken)
+          openActionDrawer(type, data as unknown as string[], timetoken)
         }
       />
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          []
+          // data?.isBatmanFlow
+          //   ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+          //   : (data as PriceListMessageItem[])
         }
         text={msgText}
         isOwn={isOwn}
@@ -342,7 +338,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.WHATSAPP_TEMPLATE]: (
       <TemplateMessage
-        messageData={template as TemplateFormat}
+        messageData={template}
         templateData={whatsappTemplateData}
         className={className}
         text={initialText}

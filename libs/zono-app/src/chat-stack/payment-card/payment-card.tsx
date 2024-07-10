@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   BotMessage,
   ChatActionType,
-  MessageAction,
   PaymentMessage,
   dispatch,
   getCurrentChannel,
@@ -32,7 +31,7 @@ import {
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { ForwardMessageView } from '../forward-message';
-import { titleTruncate } from '@zonofi/common';
+import { MessageAction, titleTruncate } from '@zonofi/common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

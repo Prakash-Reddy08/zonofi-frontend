@@ -14,7 +14,6 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
-  MessageType,
   ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
@@ -42,7 +41,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { isEmpty, isNaN } from 'lodash';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;

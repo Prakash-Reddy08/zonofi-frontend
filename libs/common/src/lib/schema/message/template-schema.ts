@@ -7,36 +7,65 @@ export const componentTypeSchema = z.union([
   z.literal('BUTTONS'),
 ]);
 
-export const formatTypeSchema = z.union([
-  z.literal('IMAGE'),
-  z.literal('FILE'),
+export const paramsTypeSchema = z.union([
+  z.literal('header'),
+  z.literal('body'),
+  z.literal('button'),
 ]);
 
-export const buttonTypeSchema = z.union([
-  z.literal('REPLY'),
-  z.literal('ACTION'),
+const formatTypeSchema = z.literal('IMAGE');
+
+export const parameterTypeSchema = z.union([
+  z.literal('image'),
+  z.literal('text'),
+  z.literal('payload'),
 ]);
 
-const buttonSchema = z.object({
-  type: buttonTypeSchema,
-  text: z.string(),
-  url: z.string().optional(),
-  action: z.function().args().returns(z.void()).optional(),
+const exampleSchema = z.object({
+  header_handle: z.array(z.string()).optional(),
+  body_text: z.array(z.array(z.string())).optional(),
 });
 
-export const componentsSchema = z.object({
+const buttonSchema = z.object({
+  url: z.string().optional(),
+  text: z.string(),
+  type: z.string(),
+  example: z.array(z.string()).optional(),
+});
+
+export const imageSchema = z.object({
+  link: z.string(),
+});
+
+const componentSchema = z.object({
   type: componentTypeSchema,
+  example: exampleSchema.optional(),
   format: formatTypeSchema.optional(),
-  parameters: z.array(z.string()).optional(),
   text: z.string().optional(),
   buttons: z.array(buttonSchema).optional(),
 });
 
-export const templateSchema = z.object({
-  name: z.string(),
-  components: z.array(componentsSchema),
-  language: z.string().optional(),
-  status: z.string().optional(),
-  category: z.string().optional(),
-  id: z.string().optional(),
+const parameterSchema = z.object({
+  text: z.coerce.string().optional(),
+  type: parameterTypeSchema,
+  payload: z.string().optional(),
+  image: imageSchema.optional(),
 });
+
+const paramsSchema = z.object({
+  type: paramsTypeSchema,
+  parameters: z.array(parameterSchema),
+  index: z.string().optional(),
+  sub_type: z.string().optional(),
+});
+
+export const templateParams = z.array(paramsSchema);
+
+export const templateComponents = z.array(componentSchema);
+
+export const templateSchema = z.object({
+  params: templateParams,
+  components: templateComponents,
+});
+
+export const messageTemplateSchema = z.record(templateSchema);

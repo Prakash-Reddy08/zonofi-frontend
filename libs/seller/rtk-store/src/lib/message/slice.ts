@@ -1,15 +1,10 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  ActionDrawer,
-  ChatActionType,
-  Media,
-  MessageEnvelope,
-  UserData,
-} from './model';
+import { ActionDrawer, ChatActionType } from './model';
 import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
+import { Media, MessageEnvelope, MsgUsrData } from '@zonofi/common';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -18,13 +13,14 @@ export interface MsgState {
   msgPagination: { [channel: string]: boolean };
   typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
   typingIndicatorTimeout: number;
-  usersMetaData: { [userId: string]: UserData };
+  usersMetaData: { [userId: string]: MsgUsrData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
   deleteMessage?: MessageEnvelope;
   forwardMessage?: MessageEnvelope;
+  selectedMessage?: MessageEnvelope;
 }
 
 export const initialMsgState: MsgState = {
@@ -83,7 +79,7 @@ export const msgSlice = createSlice({
       const updated = { ...typingIndicator, ...action.payload };
       state.typingIndicator = updated;
     },
-    addUserMetaData(state, action: PayloadAction<UserData>) {
+    addUserMetaData(state, action: PayloadAction<MsgUsrData>) {
       state.usersMetaData[action.payload.id] = action.payload;
     },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
@@ -207,6 +203,12 @@ export const msgSlice = createSlice({
     ) {
       state.forwardMessage = action.payload;
     },
+    updateSelectedMessage(
+      state,
+      action: PayloadAction<MessageEnvelope | undefined>
+    ) {
+      state.selectedMessage = action.payload;
+    },
   },
 });
 
@@ -225,6 +227,7 @@ export const {
   closeChatActionDrawer,
   updateDeleteMessage,
   updateForwardMessage,
+  updateSelectedMessage,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -296,4 +299,9 @@ export const getDeleteMessage = createSelector(
 export const getForwardMessage = createSelector(
   getMsgSliceState,
   (state) => state.forwardMessage
+);
+
+export const getSelectedMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.selectedMessage
 );

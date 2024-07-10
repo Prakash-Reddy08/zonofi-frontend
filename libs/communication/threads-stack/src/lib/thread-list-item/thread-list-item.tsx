@@ -45,6 +45,7 @@ import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
+import { titleTruncate } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;
@@ -881,7 +882,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     50
   );
 
-  const topListItems = []
+  const topListItems = [];
   //   {
   //     icon: SHARED_SVGS.Order,
   //     name: 'Order',

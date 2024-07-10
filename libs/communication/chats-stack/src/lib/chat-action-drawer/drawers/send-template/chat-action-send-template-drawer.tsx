@@ -9,8 +9,6 @@ import {
 import uuid from 'react-native-uuid';
 import { Avatar } from '../../../avatar';
 import {
-  MessageType,
-  MessagePayload,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -33,6 +31,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (
@@ -462,7 +461,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       },
       chnType: channel?.channelType,
       _v: 2,
-      template: templateData,
+      template: templateData as any,
       text: textData?.join(''),
     };
 

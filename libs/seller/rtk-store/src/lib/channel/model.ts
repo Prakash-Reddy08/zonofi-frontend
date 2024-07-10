@@ -1,4 +1,4 @@
-import { MessagePayload } from '../message';
+import { MessagePayload } from '@zonofi/common';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -49,7 +49,7 @@ export interface Channel {
   ownerId: null;
   appId: string;
   type: string;
-  customerId: null;
+  customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;

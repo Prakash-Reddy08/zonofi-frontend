@@ -5,13 +5,10 @@ import {
   getTypingIndicatorTimeout,
   getUserData,
   useAppSelector,
-  Media,
-  MessagePayload,
   getCurrentChannel,
   getReplyingToMessage,
   dispatch,
   updateReplyingToMessage,
-  MessageType,
   ChannelTypeEnum,
   getAllMessages,
   useGetLoggedInUserType,
@@ -19,7 +16,14 @@ import {
 import moment from 'moment';
 import { usePublishMessage } from '../hooks';
 import { getPresignedUrl, timeDiffIs24Hrs } from '../functions';
-import { FileUploadOutput, ResizeImages, UploadToS3 } from '@zonofi/common';
+import {
+  FileUploadOutput,
+  Media,
+  MessagePayload,
+  MessageType,
+  ResizeImages,
+  UploadToS3,
+} from '@zonofi/common';
 import { isUndefined } from 'lodash';
 
 export interface CommonMessageInputProps {

@@ -17,10 +17,10 @@ import {
   View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
 import { Strings } from '../constants';
 import { WelcomeMessage } from './welcome-message';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageListProps {
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;

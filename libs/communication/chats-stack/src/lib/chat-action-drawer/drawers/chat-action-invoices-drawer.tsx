@@ -8,7 +8,6 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
-  MessageType,
   ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,
@@ -30,7 +29,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;

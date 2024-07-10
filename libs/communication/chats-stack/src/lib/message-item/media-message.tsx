@@ -1,13 +1,12 @@
 import React, { useCallback } from 'react';
-import { Media } from '@zonofi/seller-rtk-store';
 import { downloadFile, openFileInNewTab } from '@zonofi/shared';
 import TextMessage from './text-message';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Media } from '@zonofi/common';
 
 interface MediaMessageProps {
   text?: string;
   mediaUrl?: string;
-
   media: Media[];
   scrollToBottom?: () => void;
   className: string;

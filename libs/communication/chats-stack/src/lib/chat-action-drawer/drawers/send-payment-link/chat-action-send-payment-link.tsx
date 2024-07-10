@@ -7,7 +7,6 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
@@ -20,7 +19,7 @@ import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import moment from 'moment';
-import Item from 'libs/seller/components/src/lib/Events/Item';
+import { MessageType } from '@zonofi/common';
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;

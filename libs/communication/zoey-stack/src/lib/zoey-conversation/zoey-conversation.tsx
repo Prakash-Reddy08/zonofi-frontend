@@ -4,7 +4,6 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import './zoey-conversation.scss';
 import {
-  MessagePayload,
   TrackEventType,
   dispatch,
   getIsScrollToBottom,
@@ -18,7 +17,6 @@ import {
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
@@ -27,6 +25,7 @@ import {
 } from '../zoey-pages';
 import moment from 'moment';
 import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();

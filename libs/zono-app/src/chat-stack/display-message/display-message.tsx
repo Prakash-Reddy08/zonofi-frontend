@@ -1,9 +1,6 @@
 import {
   InvoiceListMessageItem,
   InvoiceMessage,
-  MessageEnvelope,
-  MessagePayload,
-  MessageType,
   OrderMessage,
   PaymentMessage,
   PriceListMessageItem,
@@ -35,6 +32,7 @@ import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
 import { isEmpty } from 'lodash';
+import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 
 interface Props {
   messageEnvelope: MessageEnvelope;

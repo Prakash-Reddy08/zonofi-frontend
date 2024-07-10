@@ -2,7 +2,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCreateIssueThreadMutation,
-  MessageEnvelope,
   getSelectedPrincipalAccount,
   getCurrentChannel,
   CreateIssueThread,
@@ -29,6 +28,7 @@ import { usePubNub } from 'pubnub-react';
 import { useNavigate } from 'react-router-dom';
 import { AddThreadMembersHeader } from '../add-thread-members-header/add-thread-members-header';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
 
 export interface AddThreadMembersProps {
   open: boolean;

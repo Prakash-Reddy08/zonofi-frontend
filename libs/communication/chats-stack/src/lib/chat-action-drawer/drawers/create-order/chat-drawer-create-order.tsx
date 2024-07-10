@@ -8,12 +8,12 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   useAppSelector,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
+import { MessageType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 

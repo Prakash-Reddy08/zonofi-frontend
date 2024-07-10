@@ -2,11 +2,6 @@ import {
   AddInfoChannelInfo,
   ChannelDetails,
   ChannelTypeEnum,
-  MessageEnvelope,
-  MessagePayload,
-  MessageType,
-  PnGcmMessageType,
-  UserData,
   addUserMetaData,
   dispatch,
   getAllMessages,
@@ -34,6 +29,13 @@ import Pubnub, {
 import { useCallback, useEffect, useMemo } from 'react';
 import _, { cloneDeep, set as setDeep } from 'lodash';
 import { getPresignedUrl, setMessageDelivered } from '../functions';
+import {
+  MessageEnvelope,
+  MessagePayload,
+  MessageType,
+  MsgUsrData,
+  PnGcmMessageType,
+} from '@zonofi/common';
 
 export const usePubnubListener = (pubnub: Pubnub) => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -43,7 +45,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
     selectedPrincipal?.principalWorkspaceId || workspaceId || '';
   const loggedInUserType = useGetLoggedInUserType();
   const usersMeta = useAppSelector(getAllUsersMetaData);
-  const requestMissingUser = (user: UserData) => {
+  const requestMissingUser = (user: MsgUsrData) => {
     dispatch(addUserMetaData(user));
   };
   const messages = useAppSelector(getAllMessages);

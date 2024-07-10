@@ -2,16 +2,28 @@ import { z } from 'zod';
 import {
   invoiceMessageSchema,
   mediaSchema,
+  messageActionSchema,
   messageEnvelopeSchema,
   messagePayloadSchema,
   orderMessageSchema,
   paymentMessageSchema,
+  userSchema,
 } from './message-schema';
-import { componentsSchema, templateSchema } from './template-schema';
+import {
+  messageTemplateSchema,
+  templateComponents,
+  templateParams,
+  templateSchema,
+} from './template-schema';
+import { invoiceListItemSchema } from './list-message-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
 export type MessagePayload = z.infer<typeof messagePayloadSchema>;
+
+export type MessageAction = z.infer<typeof messageActionSchema>;
+
+export type MsgUsrData = z.infer<typeof userSchema>;
 
 export type OrderMessage = z.infer<typeof orderMessageSchema>;
 
@@ -21,6 +33,12 @@ export type PaymentMessage = z.infer<typeof paymentMessageSchema>;
 
 export type Media = z.infer<typeof mediaSchema>;
 
+export type MsgTemplate = z.infer<typeof messageTemplateSchema>;
+
+export type TemplateParams = z.infer<typeof templateParams>;
+
+export type TemplateComponents = z.infer<typeof templateComponents>;
+
 export type Template = z.infer<typeof templateSchema>;
 
-export type Components = z.infer<typeof componentsSchema>;
+export type InvoiceListItem = z.infer<typeof invoiceListItemSchema>;

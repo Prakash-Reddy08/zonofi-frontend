@@ -2,9 +2,14 @@
 import { z } from 'zod';
 import { MessageType } from './enum';
 import { orderSchema } from './order-message';
-import { templateSchema } from './template-schema';
+import { messageTemplateSchema } from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
+import { pngcmSchema } from './pngcm-schema';
+import {
+  invoiceListItemSchema,
+  pricelistItemSchema,
+} from './list-message-schema';
 
 const actionSchema = z.object({
   uuid: z.string(),
@@ -18,7 +23,7 @@ const buyerDetailsSchema = z.object({
   spaceName: z.string(),
 });
 
-const userSchema = z.object({
+export const userSchema = z.object({
   city: z.string().optional().nullable(),
   contentType: z.string().optional().nullable(),
   firstName: z.string().optional().nullable(),
@@ -32,6 +37,8 @@ const userSchema = z.object({
   profilePic: z.string().optional().nullable(),
   email: z.string().optional().nullable(),
   fName: z.string().optional(),
+  lName: z.string().optional(),
+  mbl: z.string().optional(),
 });
 
 export const orderMessageSchema = orderSchema.extend({
@@ -47,8 +54,18 @@ export const paymentMessageSchema = paymentSchema.extend({
   userDetails: userSchema.optional(),
 });
 
+export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
+
+export const priceListMessageSchema = z.array(pricelistItemSchema);
+
 const dataSchema = z
-  .union([orderMessageSchema, invoiceMessageSchema, paymentMessageSchema])
+  .union([
+    orderMessageSchema,
+    invoiceMessageSchema,
+    paymentMessageSchema,
+    invoiceListMessageSchema,
+    priceListMessageSchema,
+  ])
   .optional();
 
 export const mediaSchema = z.object({
@@ -81,12 +98,15 @@ export const messagePayloadSchema = z.object({
   status: z.string().optional(),
   productNotFound: z.boolean().optional(),
   token: z.string().optional(),
-  template: templateSchema.optional(),
+  template: messageTemplateSchema.optional(),
   data: dataSchema.optional(),
   media: z.array(mediaSchema).optional(),
   fileUrl: z.string().optional(),
   rFor: z.string().optional(),
   isZoey: z.boolean().optional(),
+  pn_gcm: pngcmSchema.optional(),
+  sType: messageTypeSchema.optional(),
+  inviteId: z.string().optional(),
 });
 
 export const messageActionSchema = z.record(z.record(z.array(actionSchema)));

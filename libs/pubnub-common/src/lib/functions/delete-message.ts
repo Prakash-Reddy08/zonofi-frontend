@@ -1,5 +1,5 @@
+import { MessageEnvelope } from '@zonofi/common';
 import {
-  MessageEnvelope,
   getUnreadMesssageCount,
   dispatch,
   updateUnreadMessageCount,

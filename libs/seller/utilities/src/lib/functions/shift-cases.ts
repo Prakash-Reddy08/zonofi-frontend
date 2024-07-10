@@ -4,7 +4,7 @@ import {
   MessageAdditionalInfo,
   PaymentAdditionalInfo,
 } from '../types';
-import { PnGcmMessageType } from '@zonofi/seller-rtk-store';
+import { PnGcmMessageType } from '@zonofi/common';
 
 export const getConditionalNavigationShiftCases = (
   navigateToScreen: (stack: string, screen: string, params?: object) => void,

@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import _ from 'lodash';
 import {
-  MessageEnvelope,
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
@@ -28,6 +27,7 @@ import {
   useGetMessageActionsMap,
   usePublishMessage,
 } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;

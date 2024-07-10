@@ -110,6 +110,8 @@
     "pubnub-react": "*",
     "redux-flipper": "*",
     "zod": "*",
-    "react-native-shadow-2": "*"
+    "react-native-shadow-2": "*",
+    "@emoji-mart/data": "*",
+    "@emoji-mart/react": "*"
   }
 }

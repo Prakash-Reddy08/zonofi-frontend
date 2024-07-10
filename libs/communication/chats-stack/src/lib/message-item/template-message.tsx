@@ -1,9 +1,10 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { TemplateFormat, WhatsappTemplateData } from '@zonofi/seller-rtk-store';
+import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
+import { Template } from '@zonofi/common';
 
 interface TemplateMessageProps {
-  messageData: TemplateFormat;
+  messageData: Template;
   className: string;
   templateData: WhatsappTemplateData[];
   text: string;
@@ -17,12 +18,14 @@ const TemplateMessage: React.FC<TemplateMessageProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const currentTemplateName = messageData.name;
+  const currentTemplateName = '';
   const str = text;
 
   // Split the string into lines and handle components enclosed within double curly braces
   const parts = str.split('\n').map((line, index) => {
-    const paramsValueArray = messageData?.components?.body?.parameters.map(
+    const paramsValueArray = (
+      messageData as any
+    )?.components?.body?.parameters.map(
       //@ts-ignore
       (item) => item.text
     );

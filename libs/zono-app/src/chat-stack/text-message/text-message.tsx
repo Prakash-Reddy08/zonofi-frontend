@@ -3,13 +3,10 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
-import {
-  MessageEnvelope,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ForwardMessageView } from '../forward-message';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface Props {
   isOwn: boolean;

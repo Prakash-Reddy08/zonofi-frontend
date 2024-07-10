@@ -1,7 +1,6 @@
 import { timeDiffIs24Hrs, usePublishMessage } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
-  FileUploadOutput,
   dispatch,
   getAllMessages,
   getCurrentChannel,
@@ -23,6 +22,7 @@ import {
   Media,
   MessagePayload,
   MessageType,
+  FileUploadOutput,
 } from '@zonofi/common';
 import { getPresignedUrl } from '../helpers';
 

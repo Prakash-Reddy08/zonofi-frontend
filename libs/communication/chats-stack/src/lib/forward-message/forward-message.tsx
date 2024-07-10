@@ -1,6 +1,5 @@
 import React, { useContext, useState } from 'react';
 import './forward-message.scss';
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import {
   CustomSvg,
@@ -12,6 +11,7 @@ import { TextInput } from '../text-input';
 import { MessageItem } from '../message-item';
 import { ForwardOptions, ForwardSelectionList } from './forward-selection-list';
 import { useForwardMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;

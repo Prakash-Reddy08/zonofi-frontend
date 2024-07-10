@@ -2,7 +2,6 @@ import React from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   ChatActionType,
-  MessagePayload,
   TrackEventType,
   getChatActionDrawer,
   getCurrentChannel,
@@ -11,7 +10,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useTrackEventMutation,
-  MessageType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -31,6 +29,7 @@ import {
 } from './drawers';
 import './chat-action-drawer.scss';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload, MessageType } from '@zonofi/common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

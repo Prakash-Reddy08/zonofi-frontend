@@ -10,16 +10,11 @@ import {
 import {
   ConversationModalGroup,
   ConversationModalRef,
-  MessageInput,
-  MessageList,
-  TopHeader,
   ZONOAPPROUTES,
-  colors,
-  globalStyles,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { Conversation } from '@zonofi/chats-native';
 
 type MessageActionsPressProps = Partial<
   Record<MessageActionKeys, () => void>
@@ -74,31 +69,13 @@ export const ConversationScreen: React.FC = () => {
 
   return (
     <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <TopHeader
-          headerText={channelName}
-          subHeaderText={subHeaderText}
-          onGoBack={onGoBack}
-          onClikInfoIcon={() =>
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
-          }
-          onGoBack={onGoBack}
-          showBorderBottom={true}
-        />
-
-        <View style={[globalStyles.flex1]}>
-          <MessageList onMessageActionPress={onMessageActionPress} />
-        </View>
-        <View style={[globalStyles.topBorderR12]}>
-          <MessageInput hidden={!canType} />
-        </View>
-      </View>
+      <Conversation
+        onOpenDetails={() =>
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
+        }
+        onGoBack={onGoBack}
+      />
       <ConversationModalGroup ref={ref} />
     </>
   );

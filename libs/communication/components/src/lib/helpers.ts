@@ -1,10 +1,10 @@
+import Pubnub from 'pubnub';
 import {
   MessagePayload,
   MessageEnvelope,
   MessageAction,
   MessageType,
-} from '@zonofi/seller-rtk-store';
-import Pubnub from 'pubnub';
+} from '@zonofi/common';
 
 export const getPredefinedColor = (uuid: string): string => {
   if (!uuid || !uuid.length) return '';
