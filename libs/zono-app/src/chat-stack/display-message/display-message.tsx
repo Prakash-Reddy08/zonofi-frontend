@@ -1,4 +1,5 @@
 import {
+  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
@@ -259,7 +260,11 @@ export const DisplayMessage: React.FC<Props> = ({
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
-        data={data as PriceListMessageItem[]}
+        data={
+          data?.isBatmanFlow
+            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as PriceListMessageItem[])
+        }
         text={initialText}
         isOwn={isOwn}
         fname={fname}
