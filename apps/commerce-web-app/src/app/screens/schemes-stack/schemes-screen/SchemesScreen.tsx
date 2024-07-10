@@ -19,7 +19,9 @@ import {
 import {
   CustomFooter,
   DropDownItem,
+  DropDownProps,
   EmptyView,
+  HeaderDropDown,
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
@@ -43,10 +45,7 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -454,75 +453,34 @@ export const SchemesScreen: React.FC = () => {
     };
   }, []);
 
+  const schemeDropDownItems: DropDownProps[] = [
+    {
+      name: 'Add Scheme',
+      icon: {
+        iconType: 'feather',
+        iconName: 'plus-circle',
+        size: 18,
+      },
+      onClick: () => {
+        setIsOpenDrawer({ open: true, type: 'new' });
+      },
+    },
+  ];
+
   const schemeDropDown = () => {
     return (
-      <div ref={divRef} style={{ position: 'relative' }}>
-        <div
-          onClick={() => setPopup(!popup)}
-          onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
-          onMouseLeave={() => setSchemeBgColor('transparent')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: (popup && '#e8f4fb') || schemeBgColor,
-            border:
-              (schemeBgColor !== 'transparent' || popup) && '1px solid #2C9AD9',
-            borderRadius: '4px',
-            padding: '8px',
-            width: '130px',
-            height: '38px',
-            gap: '8px',
-          }}
-        >
+      <HeaderDropDown
+        leftIcon={
           <Icon
             type={'antdesign'}
             color="#33a7e8"
             name={'pluscircle'}
             size={18}
           />
-          <span
-            style={{
-              color: '#2C9AD9',
-              fontSize: '16px',
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              fontWeight: theme.fontConfig.semiBold.fontWeight,
-            }}
-          >
-            Add Scheme
-          </span>
-        </div>
-        {popup && (
-          <div
-            onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
-            onMouseLeave={() => setSchemeBgColor('transparent')}
-            style={{
-              width: '100%',
-              position: 'absolute',
-              backgroundColor: theme.dropDown.background,
-              borderWidth: '1px',
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: '6px',
-              borderStyle: 'solid',
-            }}
-          >
-            <DropDownItem
-              name={'Add Scheme'}
-              icon={{
-                iconType: 'feather',
-                iconName: 'plus-circle',
-                size: 18,
-              }}
-              onClick={() => setIsOpenDrawer({ open: true, type: 'new' })}
-            />
-            {/* <DropDownItem
-              name="Bulk Upload"
-              svgIcon={{ svg: SVGS.UploadIcon, color: theme.text.primary }}
-              onClick={() => goToUploadScheme()}
-            /> */}
-          </div>
-        )}
-      </div>
+        }
+        dropDownTitle={'Add Scheme'}
+        doropDownItems={schemeDropDownItems}
+      />
     );
   };
 
@@ -539,56 +497,54 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <div style={{ padding: '8px 12px' }}>
-          <CustomHeader
-            left={['heading']}
-            right={headerRight}
-            heading={{ text: 'Schemes' }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
-            }}
-            filter={
-              !response?.isLoading && {
-                listInputItemOptions: [
-                  ListInputItemOptions.schemeActiveStatus,
-                  ListInputItemOptions.schemeType,
-                  response?.data?.division?.length > 0
-                    ? ListInputItemOptions.divisions
-                    : null,
-                  // ListInputItemOptions.cfa,
-                ],
-                stringInputItemOptions: [StringInputItemOptions.skuCode],
-              }
+        <CustomHeader
+          left={['heading']}
+          right={headerRight}
+          heading={{ text: 'Schemes' }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={
+            !response?.isLoading && {
+              listInputItemOptions: [
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                response?.data?.division?.length > 0
+                  ? ListInputItemOptions.divisions
+                  : null,
+                // ListInputItemOptions.cfa,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
             }
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            search={{
-              searchData: searchSchemesResponse?.data?.promotions,
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              showSearchCard: showSearchCard,
-              isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by SKU Code, Title',
-              searchKeyboardHandler: true,
-            }}
-            extraJSXElements={
-              isUserPermittedToCreateSchemes ? [schemeDropDown()] : []
-            }
-            iconViewColor={theme.table.linearGradient.primary}
-          />
-          <AppliedSmartFilterView />
-        </div>
+          }
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          search={{
+            searchData: searchSchemesResponse?.data?.promotions,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            showSearchCard: showSearchCard,
+            isLoading: searchSchemesResponse?.isLoading,
+            placeholderText: 'Search by SKU Code, Title',
+            searchKeyboardHandler: true,
+          }}
+          extraJSXElements={
+            isUserPermittedToCreateSchemes ? [schemeDropDown()] : []
+          }
+          iconViewColor={theme.table.linearGradient.primary}
+        />
+        <AppliedSmartFilterView />
         <LinearGradientCard
           cardStyle={{
             flex: 1,

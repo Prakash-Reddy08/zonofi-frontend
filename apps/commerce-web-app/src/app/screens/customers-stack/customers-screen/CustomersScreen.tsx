@@ -7,9 +7,6 @@ import {
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import {
-  TouchableOpacity,
-} from 'react-native';
-import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
@@ -57,25 +54,20 @@ import {
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
   ColumnConfig,
-  CustomerActions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomPopUp,
-  CustomSvg,
   Environment,
+  LinearGradientCard,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  colors,
-  globalStyles,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
-import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
@@ -85,6 +77,7 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import './customers.scss';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -150,7 +143,6 @@ const Customers: React.FC = () => {
     useState<Record<any, ColumnConfig>>();
   const [bulkInvite, setBulkInvite] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
-  const [selectedAction, setSelectedAction] = useState('');
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -586,17 +578,24 @@ const Customers: React.FC = () => {
     setPopup(false);
   };
 
+  const ledgerDropdownItems: DropDownProps[] = [
+    {
+      name: 'Bulk Upload',
+      svgIcon: {
+        svg: SVGS.UploadIcon,
+      },
+      onClick: () => {
+        goToBulkLedgerUpload();
+      },
+    },
+  ];
+
   const customerDropDownItems: DropDownProps[] = [
     {
-      name: CustomerActions.AddCustomer,
+      name: 'Add Customer',
       onClick: () => {
         setIsOpenDrawer({ open: true, type: 'new' });
         setPopup(false);
-        setSelectedAction(
-          selectedAction === CustomerActions.AddCustomer
-            ? ''
-            : CustomerActions.AddCustomer
-        );
       },
       icon: {
         iconType: 'feather',
@@ -605,31 +604,19 @@ const Customers: React.FC = () => {
       },
     },
     {
-      name: CustomerActions.BulkUpload,
+      name: 'Bulk Upload',
       svgIcon: {
         svg: SVGS.UploadIcon,
       },
       onClick: () => {
         goToUploadOrder();
-        setSelectedAction(
-          selectedAction === CustomerActions.BulkUpload
-            ? ''
-            : CustomerActions.BulkUpload
-        );
       },
     },
     {
       name: 'Bulk Invite',
       svgIcon: { svg: SHARED_SVGS.AssignTeamMember_, size: '24px' },
       onClick: () => {
-        setSelectedAction(
-          selectedAction === CustomerActions.BulkInvite
-            ? ''
-            : CustomerActions.BulkInvite
-        );
-        setBulkInvite(
-          selectedAction === CustomerActions.BulkInvite ? false : true
-        );
+        setBulkInvite(!bulkInvite);
       },
     },
     {
@@ -639,17 +626,28 @@ const Customers: React.FC = () => {
         size: 18.5,
       },
       onClick: () => {
-        setSelectedAction(
-          selectedAction === CustomerActions.DownloadCustomers
-            ? ''
-            : CustomerActions.DownloadCustomers
-        );
         downloadCustomerList();
       },
     },
   ];
 
-  const customerDropDown = () => {
+  const addCustomerDropdown = () => {
+    if (isLedgerFlow) {
+      return (
+        <HeaderDropDown
+          leftIcon={
+            <Icon
+              type={'antdesign'}
+              color="#33a7e8"
+              name={'pluscircle'}
+              size={18}
+            />
+          }
+          dropDownTitle={'Bulk Upload'}
+          doropDownItems={ledgerDropdownItems}
+        />
+      );
+    }
     return (
       <HeaderDropDown
         leftIcon={
@@ -908,7 +906,7 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   return (
-    <div>
+    <>
       {isCfaOrdersToManualOrderFlow ? (
         <SearchAndAddProductsHeader
           goBack={() => navigate(-1)}
@@ -936,149 +934,100 @@ const Customers: React.FC = () => {
               ? 0
               : 8,
           borderRadius: 4,
+
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
-        <div style={{ padding: '10px 12px' }}>
-          <CustomHeader
-            left={['heading']}
-            right={customHeaderRightOptions}
-            heading={{
-              text: isCfaReturnsToManualOrUploadReturnFlow
-                ? 'Find customer & create return'
-                : isCfaOrdersToManualOrderFlow
-                ? 'Find Customer & add to cart'
-                : isLedgerFlow
-                ? 'Select Customer & Go to Ledger'
-                : 'Customers',
-            }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ],
-              stringInputItemOptions: [
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ],
-              sales: editIcon,
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: showSearchCard,
-              isLoading: customerSearchListRes?.isLoading,
-              placeholderText:
-                'Search by Customer Name, Customer Code, Mobile Number',
-            }}
-            download={{
-              onClick: () => setIsOpenDownloads(true),
-            }}
-            extraJSXElements={
-              isZonoDigital &&
-              loggedInUser !== 'distributor' &&
-              !isLedgerFlow &&
-              isUserPermittedToCreateCustomers
-                ? [customerDropDown()]
-                : isZonoDigital && loggedInUser !== 'distributor'
-                ? [
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity onPress={goToBulkLedgerUpload}>
-                          <div
-                            className="customer-button-style"
-                            style={{
-                              width: '140px',
-                              backgroundColor:
-                                hovered || popup ? '#e8f4fb' : 'transparent',
-                              borderColor:
-                                hovered || popup ? '#78c4ef' : 'transparent',
-                            }}
-                          >
-                            <div
-                              style={{
-                                backgroundColor: '#33A7E8',
-                                borderRadius: '15px',
-                                flexDirection: 'row',
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'flex-end',
-                                marginRight: '4px',
-                                paddingBottom: '0.3px',
-                                height: '18px',
-                                width: '18px',
-                              }}
-                            >
-                              <span style={{ color: '#fff' }}>+</span>
-                            </div>
-                            <span
-                              style={{
-                                color: '#33A7E8',
-                                fontFamily: theme.fontConfig.medium.fontFamily,
-                                fontSize: '16px',
-                                marginBottom: '3px',
-                              }}
-                            >
-                              Bulk Upload
-                            </span>
-                          </div>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>,
-                  ]
-                : []
-            }
-          />
-          <AppliedSmartFilterView
-            extraJSXElements={{
-              left:
-                customerSearchListRes?.data?.customers?.length === 0
-                  ? null
-                  : [filterDownloadProduct()],
-            }}
-          />
-        </div>
-        {response?.isFetching ? (
-          <div
-            // @ts-ignore
-            style={{ height: '100vh', display: 'flex' }}
-          >
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
-          </div>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-          response?.isSuccess && (
+        <CustomHeader
+          left={['heading']}
+          right={customHeaderRightOptions}
+          heading={{
+            text: isCfaReturnsToManualOrUploadReturnFlow
+              ? 'Find customer & create return'
+              : isCfaOrdersToManualOrderFlow
+              ? 'Find Customer & add to cart'
+              : isLedgerFlow
+              ? 'Select Customer & Go to Ledger'
+              : 'Customers',
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              // ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ],
+            stringInputItemOptions: [
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ],
+            sales: editIcon,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: customerSearchListRes?.data?.customers ?? [],
+            showSearchCard: showSearchCard,
+            isLoading: customerSearchListRes?.isLoading,
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
+          }}
+          download={{
+            onClick: () => setIsOpenDownloads(true),
+          }}
+          extraJSXElements={
+            loggedInUser !== 'distributor' && isUserPermittedToCreateCustomers
+              ? [addCustomerDropdown()]
+              : []
+          }
+        />
+        <AppliedSmartFilterView
+          extraJSXElements={{
+            left:
+              customerSearchListRes?.data?.customers?.length === 0
+                ? null
+                : [filterDownloadProduct()],
+          }}
+        />
+        <LinearGradientCard
+          cardStyle={{
+            flex: 1,
+            zIndex: -1,
+          }}
+        >
+          {response?.isFetching ? (
+            <div style={{ height: '100vh', display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+            response?.isSuccess && (
+              <EmptyView
+                image={PNGS.People}
+                header={'No customers added'}
+                subHeader={' '}
+                minHeight="84vh"
+                action={{ text: 'Add Customer', function: () => {} }}
+              />
+            )
+          ) : isEmptyView ? (
             <EmptyView
-              image={PNGS.People}
-              header={'No customers added'}
+              image={SVGS.NoSearchResults}
+              header={'No Search Results Found.'}
               subHeader={' '}
               minHeight="84vh"
-              action={{ text: 'Add Customer', function: () => {} }}
             />
-          )
-        ) : isEmptyView ? (
-          <EmptyView
-            image={SVGS.NoSearchResults}
-            header={'No Search Results Found.'}
-            subHeader={' '}
-            minHeight="84vh"
-          />
-        ) : (
-          <div style={{ zIndex: -1, flex: 1 }}>
+          ) : (
             <CustomersData
               customersList={listData}
               buildData={buildData}
@@ -1103,8 +1052,8 @@ const Customers: React.FC = () => {
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
             />
-          </div>
-        )}
+          )}
+        </LinearGradientCard>
       </LinearGradient>
       <AddActionModal
         isOpen={openAddActionModal}
@@ -1165,7 +1114,7 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
-    </div>
+    </>
   );
 };
 

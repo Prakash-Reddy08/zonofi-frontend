@@ -458,7 +458,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             >
               <div
                 style={{
-                  display:'flex',
+                  display: 'flex',
                   backgroundColor: '#33A7E8',
                   borderRadius: 15,
                   flexDirection: 'row',
@@ -485,9 +485,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             </div>
           }
           iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -562,7 +559,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                         }}
                         disabled={item?.disabled}
                         style={{
-                          display:'flex',
+                          display: 'flex',
                           flex: 1,
                           marginLeft: 5,
                           marginRight: 5,
@@ -650,48 +647,46 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         height: '100%',
       }}
     >
-      <div style={{ padding: ' 8px 0px 12px' }}>
-        <CustomHeader
-          left={['heading', 'newTabs']}
-          right={
-            selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
-          }
-          heading={{ text: '' }}
-          pagination={{
-            startRecord: 0,
-            endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
-            totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              categoriesResponse?.data?.categoriesCount / pageDetails
-            ),
-            setPageSize: onSelectPage,
-            pageSize: pageDetails,
-          }}
-          filter={{}}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: filteredCategoryList,
-            showSearchCard: showSearchCard,
-            placeholderText: 'Search by Category Name, Category Code ....',
-            isLoading: false,
-          }}
-          iconViewColor={theme.table.linearGradient.primary}
-          textJsxElement={renderTotalCount()}
-          extraJSXElements={
-            isZonoDigital &&
-            loggedInUserType === 'principal' && [createCategoryPopup()]
-          }
-        />
-        <AppliedSmartFilterView />
-      </div>
+      <CustomHeader
+        left={['heading', 'newTabs']}
+        right={
+          selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
+        }
+        heading={{ text: '' }}
+        pagination={{
+          startRecord: 0,
+          endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
+          totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            categoriesResponse?.data?.categoriesCount / pageDetails
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageDetails,
+        }}
+        filter={{}}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
+        search={{
+          handleKeyEnter: handleKeyEnter,
+          renderSearchCard: renderSearchCard,
+          searchData: filteredCategoryList,
+          showSearchCard: showSearchCard,
+          placeholderText: 'Search by Category Name, Category Code ....',
+          isLoading: false,
+        }}
+        iconViewColor={theme.table.linearGradient.primary}
+        textJsxElement={renderTotalCount()}
+        extraJSXElements={
+          isZonoDigital &&
+          loggedInUserType === 'principal' && [createCategoryPopup()]
+        }
+      />
+      <AppliedSmartFilterView />
       <LinearGradientCard
         cardStyle={{
           borderRadius: 4,
@@ -756,11 +751,11 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 38,
     width: 135,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderRadius: 4,
     borderStyle: 'solid',
+    padding: 4,
   },
   button2: {
     height: 42,

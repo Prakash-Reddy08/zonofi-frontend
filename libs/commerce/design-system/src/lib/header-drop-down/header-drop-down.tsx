@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import DropDownItem, { DropDownProps } from '../drop-down-Item/DropDownItem';
 import { ThemeContext, colors } from '@zonofi/shared';
+import './header-drop-down.scss';
+
 interface HeaderDropDownProps {
   /**
    * Provide the dropdonn title,
@@ -24,7 +26,7 @@ export const HeaderDropDown = (props: HeaderDropDownProps) => {
   const { dropDownTitle, doropDownItems, leftIcon, rightIcon } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [schemeBgColor, setSchemeBgColor] = useState('transparent');
+  const [bgColor, setBgColor] = useState('transparent');
   const [popup, setPopup] = useState(false);
   const divRef = useRef(null);
 
@@ -46,20 +48,12 @@ export const HeaderDropDown = (props: HeaderDropDownProps) => {
     <div ref={divRef} style={{ position: 'relative' }}>
       <div
         onClick={() => setPopup(!popup)}
-        onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
-        onMouseLeave={() => setSchemeBgColor('transparent')}
+        onMouseEnter={() => setBgColor('#e8f4fb')}
+        onMouseLeave={() => setBgColor('transparent')}
+        className="header-drop-down-select"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: (popup && '#e8f4fb') || schemeBgColor,
-          border:
-            schemeBgColor !== 'transparent' || popup ? '1px solid #2C9AD9' : '',
-          borderRadius: '4px',
-          padding: '8px',
-          width: '130px',
-          height: '38px',
-          gap: '8px',
+          backgroundColor: bgColor !== 'transparent' || popup ? '#e8f4fb' : '',
+          border: bgColor !== 'transparent' || popup ? '1px solid #2C9AD9' : '',
         }}
       >
         {leftIcon && leftIcon}
@@ -78,23 +72,20 @@ export const HeaderDropDown = (props: HeaderDropDownProps) => {
       </div>
       {popup && (
         <div
-          onMouseEnter={() => setSchemeBgColor('#e8f4fb')}
-          onMouseLeave={() => setSchemeBgColor('transparent')}
-          style={{
-            position: 'absolute',
-            backgroundColor: theme.dropDown.background,
-            borderWidth: '1px',
-            borderColor: colors.chineseWhite.primary,
-            borderRadius: '6px',
-            borderStyle: 'solid',
-          }}
+          onMouseEnter={() => setBgColor('#e8f4fb')}
+          onMouseLeave={() => setBgColor('transparent')}
+          className="header-drop-down-popup"
         >
           {doropDownItems.map((item: DropDownProps) => (
             <DropDownItem
               name={item.name}
               icon={item.icon}
               svgIcon={item.svgIcon}
-              onClick={() => {item.onClick(); setPopup(false);}}
+              onClick={() => {
+                item.onClick();
+                setPopup(false);
+                setBgColor('transparent');
+              }}
             />
           ))}
         </div>

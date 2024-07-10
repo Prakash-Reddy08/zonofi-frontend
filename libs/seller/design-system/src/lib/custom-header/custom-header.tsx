@@ -360,7 +360,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <Tooltip title="Download History">
           <div
             onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5 }}
+            style={{ paddingRight: 5, paddingLeft: 5, display: 'flex' }}
           >
             <CustomSvg
               svg={Z_SVGS.DownloadFile}
@@ -515,7 +515,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading ? 100 : 50;
+  const containerHeight = subHeading ? 100 : 'auto';
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>
@@ -569,7 +569,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // @ts-ignore
     maxWidth: '110vw',
-    paddingVertical: 5,
+    paddingVertical: 13,
+    paddingHorizontal: 12,
   },
   heading: {
     marginRight: 10,

@@ -53,7 +53,9 @@ import {
 import {
   CustomFooter,
   DropDownItem,
+  DropDownProps,
   EmptyView,
+  HeaderDropDown,
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
@@ -438,106 +440,78 @@ export const ProductsScreen: React.FC = () => {
     };
   }, []);
 
+  const productsDropDownItems: DropDownProps[] = [
+    {
+      name: 'Add Product',
+      icon: {
+        iconType: 'feather',
+        iconName: 'plus-circle',
+        size: 18,
+      },
+      onClick: () => {
+        setIsOpenDrawer({ open: true, type: 'new' });
+        setPopup(false);
+      },
+    },
+    {
+      name: 'Bulk Upload',
+      svgIcon: {
+        svg: SVGS.UploadIcon,
+      },
+      onClick: () => {
+        goToUploadProduct();
+      },
+    },
+    {
+      name: 'Assign Category',
+      onClick: () => {
+        setCategoryEdit(true);
+        setCategoryActionType('assign');
+        setPopup(false);
+      },
+      svgIcon: {
+        svg: Z_SVGS.PencilLarge,
+        size: '24px',
+      },
+    },
+    {
+      name: 'Remove Category',
+      onClick: () => {
+        setCategoryEdit(true);
+        setCategoryActionType('remove');
+        setPopup(false);
+      },
+      svgIcon: {
+        svg: SVGS.DeleteIcon,
+        size: '24px',
+      },
+    },
+    {
+      name: 'Download Products',
+      onClick: () => {
+        downloadProductList();
+      },
+      svgIcon: {
+        svg: SVGS.Download,
+        size: '24px',
+      },
+    },
+  ];
+
   const createProductDropdown = () => {
     return (
-      <div ref={divRef} style={{ position: 'relative' }}>
-        <div
-          onClick={() => setPopup(!popup)}
-          style={{
-            backgroundColor: '#E8F4FA',
-            borderWidth: '2px',
-            borderColor: '#2C9AD9',
-            borderRadius: '4px',
-            borderStyle: 'solid',
-            padding: '8px',
-          }}
-        >
-          <span
-            style={{
-              color: '#2C9AD9',
-              fontSize: '15px',
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              fontWeight: theme.fontConfig.semiBold.fontWeight,
-            }}
-          >
-            + Add Products&nbsp;
-            <CustomSvg
-              svg={SVGS.SmallDropdown}
-              colors={{
-                fill: '#2C9AD9',
-              }}
-            />
-          </span>
-        </div>
-        {popup && (
-          <div
-            style={{
-              position: 'absolute',
-              backgroundColor: theme.dropDown.background,
-              borderWidth: '1px',
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: '6px',
-              borderStyle: 'solid',
-            }}
-          >
-            <DropDownItem
-              name={'Add Product'}
-              icon={{
-                iconType: 'feather',
-                iconName: 'plus-circle',
-              }}
-              onClick={() => {
-                setIsOpenDrawer({
-                  open: true,
-                  type: 'new',
-                });
-                setPopup(false);
-              }}
-            />
-            <DropDownItem
-              onClick={() => goToUploadProduct()}
-              name={'Bulk Upload'}
-              svgIcon={{
-                svg: SVGS.UploadIcon,
-              }}
-            />
-            <DropDownItem
-              name="Assign Category"
-              onClick={() => {
-                setCategoryEdit(true);
-                setCategoryActionType('assign');
-                setPopup(false);
-              }}
-              svgIcon={{
-                svg: Z_SVGS.PencilLarge,
-                size: '24px',
-              }}
-            />
-            <DropDownItem
-              name="Remove Category"
-              onClick={() => {
-                setCategoryEdit(true);
-                setCategoryActionType('remove');
-                setPopup(false);
-              }}
-              svgIcon={{
-                svg: SVGS.DeleteIcon,
-                size: '24px',
-              }}
-            />
-            <DropDownItem
-              name="Download Products"
-              onClick={() => {
-                downloadProductList();
-              }}
-              svgIcon={{
-                svg: SVGS.Download,
-                size: '24px',
-              }}
-            />
-          </div>
-        )}
-      </div>
+      <HeaderDropDown
+        leftIcon={
+          <Icon
+            type={'antdesign'}
+            color="#33a7e8"
+            name={'pluscircle'}
+            size={18}
+          />
+        }
+        dropDownTitle={'Add Product'}
+        doropDownItems={productsDropDownItems}
+      />
     );
   };
 
@@ -1022,13 +996,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         {selectedTab === 0 && (
-          <div
-            style={{
-              padding: '8px 0px',
-              paddingRight: '12px',
-              paddingLeft: userType === 'distributor' ? '12px' : '0px',
-            }}
-          >
+          <>
             <CustomHeader
               left={
                 userType === 'distributor'
@@ -1113,7 +1081,7 @@ export const ProductsScreen: React.FC = () => {
                     : [filterDownloadProduct()],
               }}
             />
-          </div>
+          </>
         )}
 
         <LinearGradientCard
@@ -1126,14 +1094,8 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <div
-                // @ts-ignore
-                style={{ height: '100vh', display: 'flex' }}
-              >
-                <TableSkeleton
-                  // columnCount={Object?.keys(columnConfig)?.length}
-                  columnCount={5}
-                />
+              <div style={{ height: '100vh', display: 'flex' }}>
+                <TableSkeleton columnCount={5} />
               </div>
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
