@@ -416,6 +416,7 @@ export const globalStyles = StyleSheet.create({
   mV30: {
     marginVertical: 30,
   },
+  mTMinus10: { marginTop: -10 },
   mTMinus30: { marginTop: -30 },
   mTMinus20: { marginTop: -20 },
   mT12: { marginTop: 12 },
