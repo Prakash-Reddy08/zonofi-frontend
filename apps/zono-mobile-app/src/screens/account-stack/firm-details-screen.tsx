@@ -226,19 +226,19 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
-      value: firmDetailsState?.companyName || '',
+      value: firmDetailsState?.companyName || 'N.A.',
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail ?? '',
+      value: firmDetailsState?.companyEmail ?? 'N.A.',
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1 ?? '',
+      value: firmDetailsState?.companyPhone1 ?? 'N.A.',
       field: Strings.COMPANY_PHONE,
     },
   ];
@@ -247,22 +247,22 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.FIRM_ADRESS,
-      value: firmAddressState?.address || '',
+      value: firmAddressState?.address || 'N.A.',
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: firmAddressState?.postcode || '',
+      value: firmAddressState?.postcode ?? 'N.A.',
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: firmAddressState?.city ?? '',
+      value: firmAddressState?.city ?? 'N.A.',
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: firmAddressState?.state ?? '',
+      value: firmAddressState?.state ?? 'N.A.',
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -271,7 +271,7 @@ export const FirmDetailsScreen: React.FC<
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmOtherState?.gstin || '',
+      value: firmOtherState?.gstin ?? 'N.A.',
       field: Strings.GST_NO,
     },
   ];

@@ -116,23 +116,34 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               salesLeaderBoardRes.data?.leaderboard
                 ?.slice(0, 3)
                 .map((data, index) => (
-                  <View key={index} style={[globalStyles.gap24]}>
-                    <Avatar
-                      title={data.name}
-                      size={60}
-                      styles={[
-                        globalStyles.borderWidth2,
-                        { borderColor: colors['lightTheme'].dandelion },
-                      ]}
-                      labelStyles={[
-                        globalStyles.ttHovesDemiBold18,
-                        { color: colors['lightTheme'].cocoaBrown },
-                      ]}
-                    />
-                    <StarView
-                      style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
-                      value={data.position}
-                    />
+                  <View
+                    key={index}
+                    style={[
+                      globalStyles.gap24,
+                      globalStyles.alCentJcCenter,
+                    ]}
+                  >
+                    <View>
+                      <Avatar
+                        title={data.name}
+                        size={60}
+                        styles={[
+                          globalStyles.borderWidth2,
+                          { borderColor: colors['lightTheme'].dandelion },
+                        ]}
+                        labelStyles={[
+                          globalStyles.ttHovesDemiBold18,
+                          { color: colors['lightTheme'].cocoaBrown },
+                        ]}
+                      />
+                      <StarView
+                        style={[
+                          globalStyles.posAbsolute,
+                          { top: 44, left: 20 },
+                        ]}
+                        value={data.position}
+                      />
+                    </View>
                     <View style={[globalStyles.alignItemsCenter]}>
                       <Text
                         style={[

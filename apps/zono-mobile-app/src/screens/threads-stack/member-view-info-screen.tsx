@@ -255,6 +255,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
               items={myComonThreads}
               showAll={showAll}
               onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+              showRemainingText={Strings.THREADS}
             />
           </>
         )}
