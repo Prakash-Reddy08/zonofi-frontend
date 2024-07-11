@@ -109,6 +109,7 @@ const common = {
   lightGoldernRod: '#FDF6D6',
   azureishWhite: '#D4DEF6',
   paleLavender: '#DBD1F5',
+  paleAzure: '#9CD9F6',
   boysenBerry: '#853071',
   classicRose: '#EED3E9',
   classicPurple: '#E8D6FE',

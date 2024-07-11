@@ -39,7 +39,6 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
-  Toast,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -457,7 +456,7 @@ export const OrderDetailsEditScreen: React.FC<
         //show notification
         dispatch(
           showToast({
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.SUCCESS,
             message: 'Product deleted successfully!',
             canDisplay: true,
             responseStatus: '',
@@ -719,7 +718,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 30 }} />
     </View>
   );
 };
