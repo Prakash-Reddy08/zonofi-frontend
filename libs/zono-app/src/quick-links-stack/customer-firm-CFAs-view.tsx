@@ -30,7 +30,7 @@ interface Cfa {
 export const CustomerFirmCFAsDivisionView: React.FC = () => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const { cfa = [] } = getSellerCustomer;
-  
+
   const totalCFAs = cfa.length;
   const totalDivisions = cfa.reduce(
     (sum, cfa) => sum + cfa.divisions.length,
@@ -53,7 +53,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
   const renderDivisionItem = useCallback(
     (item: Division, cfaIndex: number) => (
       <TouchableOpacity
-        key={item.name}
+        key={item?.name}
         activeOpacity={0.7}
         disabled={!(isEdit && itemIndex === cfaIndex)}
         style={globalStyles.m4}
@@ -73,7 +73,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {item.name}
+            {item?.name}
           </Text>
           {isEdit && itemIndex === cfaIndex && (
             <View style={globalStyles.mL4}>
@@ -93,7 +93,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
 
   const renderCfaItem = useCallback(
     ({ item, index }: { item: Cfa; index: number }) => (
-      <View key={item.id} style={globalStyles.mB8}>
+      <View key={item?.id} style={globalStyles.mB8}>
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -117,7 +117,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
                 { color: colors['lightTheme'].secondaryTextBlack },
               ]}
             >
-              {item.name}
+              {item?.name}
             </Text>
           </View>
           {/* {!isEdit || index !== itemIndex ? (
@@ -152,7 +152,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
             },
           ]}
         >
-          {item.divisions.map((division) =>
+          {item?.divisions?.map((division) =>
             renderDivisionItem(division, index)
           )}
         </View>
