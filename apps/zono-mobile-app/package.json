@@ -108,6 +108,8 @@
     "moment-timezone": "*",
     "react-native-uuid": "*",
     "pubnub-react": "*",
-    "redux-flipper": "*"
+    "redux-flipper": "*",
+    "react-native-shadow-2": "*",
+    "zod": "*"
   }
 }

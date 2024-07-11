@@ -17,6 +17,7 @@ import {
   EditLineData,
   LineData,
   OrderLine,
+  LineDiscount,
   POLines,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -68,7 +69,7 @@ export interface DiscountDetails {
   newPrice: number;
   quantity: number;
   discount: number | undefined;
-  lineDetails: OrderDataLine | EditLineData | LineData | POLines;
+  lineDiscount?: LineDiscount;
 }
 
 export interface DiscountPayloadData {
@@ -95,6 +96,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   ]);
 
   const { theme } = currentTheme;
+  console.log(discountDetails, 'discountDetails wer is discount');
   const productName = () => {
     return text?.length > textOverflowLimit ? (
       <CustomPopUp
@@ -218,7 +220,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           }}
           className="comms-font-size-small"
         >
-          {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+          {titleTruncate(`Parsed: ${uploadedProductNLineDiscoame}` ?? '', 20)}
         </span> */}
       </>
     );

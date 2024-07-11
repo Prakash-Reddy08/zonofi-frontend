@@ -1,67 +1,28 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { isEmpty } from 'lodash';
 import React from 'react';
-import moment from 'moment';
+import { Text, View } from 'react-native';
 import {
+  VictoryAxis,
   VictoryBar,
   VictoryChart,
-  VictoryAxis,
-  VictoryGroup,
-  VictoryLabel,
-  VictoryTheme,
+  VictoryLabel
 } from 'victory-native';
-import { colors, globalStyles } from '../../styles';
-import { ChartLegend } from './commons';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import {
   checkIfDateIsOfCurrentYear,
-  getChartDateLabel,
-  getFormattedDate,
+  getChartDateLabel
 } from '../../helpers';
-import { SalesInvoicesReportRes } from '@zonofi/seller-rtk-store';
-import { LoadingChartView } from './commons/loading-chart-view';
+import { colors, globalStyles } from '../../styles';
+import { InvoiceChartData } from '../../types';
+import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
-import { isEmpty } from 'lodash';
+import { LoadingChartView } from './commons/loading-chart-view';
 
 interface Props {
-  isLoading: boolean;
-  data: SalesInvoicesReportRes;
+  data: InvoiceChartData;
 }
 
-const invoicesResponse = {
-  invoicesRaised: 31,
-  data: [
-    {
-      invoice_date_range: '13-04-2024 - 26-04-2024',
-      invoicesRaised: 10,
-    },
-    {
-      invoice_date_range: '14-04-2024 - 14-04-2024',
-      invoicesRaised: 2,
-    },
-    {
-      invoice_date_range: '15-04-2024 - 15-04-2024',
-      invoicesRaised: 3,
-    },
-    {
-      invoice_date_range: '16-04-2024 - 16-04-2024',
-      invoicesRaised: 3,
-    },
-    {
-      invoice_date_range: '17-04-2024 - 17-04-2024',
-      invoicesRaised: 40,
-    },
-    {
-      invoice_date_range: '18-04-2024 - 18-04-2024',
-      invoicesRaised: 0,
-    },
-    {
-      invoice_date_range: '19-04-2024 - 19-04-2024',
-      invoicesRaised: 0,
-    },
-  ],
-};
-
-export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
+export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
     React.useState(true);
 
@@ -73,7 +34,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
 
   const chartData = React.useMemo(
     () =>
-      data?.data.map((item) => {
+      data?.data?.map((item) => {
         const dateRange = item.invoice_date_range.split(' - ');
         return {
           ...item,
@@ -88,13 +49,6 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
       }) || [],
     [data?.data, isAllDatesOfCurrentYear]
   );
-
-  const chartLegendData = [
-    {
-      boxFillColor: colors['lightTheme'].brandiesBlue,
-      label: Strings.INVOICES_RAISED,
-    },
-  ];
 
   React.useEffect(() => {
     if (!isEmpty(data?.data)) {
@@ -130,20 +84,23 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {data?.invoicesRaised}
+            {data?.invoicesRaised || '0'}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.lineHeight18,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {Strings.INVOICES_RAISED}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <Box fillColor={colors['lightTheme'].brandiesBlue} size={10} />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight18,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {Strings.INVOICES_RAISED}
+            </Text>
+          </View>
         </View>
       </View>
-      {isLoading ? (
+      {data?.isLoading ? (
         <LoadingChartView />
       ) : maxInvoice <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
@@ -151,7 +108,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
         <VictoryChart
           domainPadding={{ x: [20, 0] }}
           width={ACTUAL_WIDTH * 0.9}
-          height={ACTUAL_HEIGHT * 0.35}
+          height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxInvoice] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
@@ -206,8 +163,6 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
           />
         </VictoryChart>
       )}
-      {!isLoading && maxInvoice > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };
-

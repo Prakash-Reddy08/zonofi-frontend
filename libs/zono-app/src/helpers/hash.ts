@@ -6,7 +6,6 @@ export const hash = (text: string, size: number) => {
     }
     total = total % size;
     return total;
-  } else {
-    return 0;
   }
+  return 0;
 };

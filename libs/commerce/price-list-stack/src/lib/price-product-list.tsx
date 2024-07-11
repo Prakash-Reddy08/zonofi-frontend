@@ -4,7 +4,9 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   InputText,
+  SHARED_SVGS,
   Switch,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -12,13 +14,28 @@ import {
   getConfigByTableKey,
   StringInputItemOptions,
   ListInputItemOptions,
-  useLazyProductPriceListQuery,
+  useProductPriceListMutation,
   getCfaCustomerIds,
-  getPrincipalWorkspaceDetails,
+  dispatch,
+  addModifiedList,
+  getModifiedList,
+  getSelectedFilterIds,
+  getAppliedFilters,
+  getSearchKey,
+  getPaginationKey,
+  updatePaginationKey,
+  ModifiedList,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { TexitWithBgColor } from './text-with-bg-color';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
+import { getFormattedAmount } from '@zonofi/common';
+import { useLocation } from 'react-router-dom';
+import _ from 'lodash';
 
 interface ColumnData {
   sNo: number;
@@ -29,26 +46,31 @@ interface ColumnData {
   id: number;
   sellingPrice: string;
   marginPrice: string;
+  price?: string;
+  ptr?: string;
 }
 interface InputSet {
   id: string;
-  pts: string;
+  price: string;
   ptr: string;
   isModified: boolean;
 }
 
 interface PriceProductListProps {
+  priceListId?: string;
   setAllProductNumber?: (val: number) => void;
+  page?: number;
 }
 
 export const PriceProductList = (props: PriceProductListProps) => {
-  const {setAllProductNumber} = props;
+  const { setAllProductNumber, page, priceListId } = props;
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
+  const [modifiedRows, setModifiedRow] = useState<number[]>([]);
   const [allInputData, setAllInputData] = useState<InputSet[]>([
     {
       id: '',
-      pts: '',
+      price: '',
       ptr: '',
       isModified: false,
     },
@@ -57,28 +79,156 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [selectedId, setSelectedId] = useState(0);
   const [modifiedData, setModifiedData] = useState<any>([]);
   const currentTheme = useContext(ThemeContext);
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const [modified, setModified] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
+  const location = useLocation();
+  const [sortBy, setSortBy] = useState(
+    location?.state?.importSource === 'manual' ? 'price' : ''
+  );
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
   const [productPriceListReq, productPriceListRes] =
-    useLazyProductPriceListQuery();
+    useProductPriceListMutation();
   const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds } = getCfaAndCustomerId;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columns = useReactTableCell(columnConfig);
+  const { cfaIds, customerIds, pincode } = getCfaAndCustomerId;
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    () => {}
+  );
+  const modifiedColumns = useAppSelector(getModifiedList);
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [filteredData, setFilteredData] = useState(modifiedColumns);
+  const searchKey = useAppSelector(getSearchKey) || '';
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const pagination = useAppSelector(getPaginationKey) || 0;
+  const [pageSize, setPageSize] = useState(pagination);
 
   useEffect(() => {
-    if (cfaIds.length !== 0 || customerIds.length !== 0) {
-      productPriceListReq({
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        cfaIds: cfaIds,
-        customerIds: customerIds,
-      });
+    if (page === 3) {
+      let tempData = [...modifiedColumns];
+      if (sortBy === 'newBuyingPrice') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort(
+            (a, b) => Number(a?.price) - Number(b?.price)
+          );
+        } else {
+          tempData = tempData?.sort(
+            (a, b) => Number(b?.price) - Number(a?.price)
+          );
+        }
+      }
+
+      if (sortBy === 'newSellingPrice') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => Number(a?.ptr) - Number(b?.ptr));
+        } else {
+          tempData = tempData?.sort((a, b) => Number(b?.ptr) - Number(a?.ptr));
+        }
+      }
+      tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
+      setFilteredData(tempData);
     }
-  }, [cfaIds, customerIds, productPriceListReq, selectedPrincipal.sellerId]);
+  }, [modifiedColumns, page, sortBy, sortDirection]);
+
+  useEffect(() => {
+    if (page === 3) {
+      if (searchKey.length > 2) {
+        const tempData = modifiedColumns.filter(
+          (item: ModifiedList) =>
+            item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
+            item.skuCode.toLowerCase().includes(searchKey.toLowerCase())
+        );
+        setFilteredData(tempData);
+      } else {
+        setFilteredData(modifiedColumns);
+      }
+    }
+  }, [searchKey, modifiedColumns, page]);
+
+  const isFilterEmpty = () => {
+    if (
+      getSelectedIds(ListInputItemOptions.cfa).length === 0 &&
+      getSelectedIds(ListInputItemOptions.divisions).length === 0
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    if (page === 2) {
+      if (searchKey.length >= 3) {
+        productPriceListReq({
+          productPriceList: {
+            sellerWorkspaceId: selectedPrincipal,
+            searchKey: searchKey,
+            priceListId: priceListId,
+          },
+          dispatchFilters: isFilterEmpty(),
+        });
+      }
+    }
+  }, [selectedPrincipal, searchKey, productPriceListReq]);
+
+  useEffect(() => {
+    if (page === 2) {
+      if (searchKey?.length === 0) {
+        productPriceListReq({
+          productPriceList: {
+            priceListId: priceListId,
+            sellerWorkspaceId: selectedPrincipal,
+            categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+            skuCode:
+              appliedFilters?.stringInputItem?.[
+                StringInputItemOptions.skuCode
+              ] || '',
+            cfaIds:
+              getSelectedIds(ListInputItemOptions.cfa).length === 0
+                ? cfaIds
+                : getSelectedIds(ListInputItemOptions.cfa),
+            customerIds: customerIds,
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            pincode: pincode,
+            includeDivisions: true,
+            includeCfas: true,
+            pageNo: pageNo,
+            pageSize: pageSize,
+            includeCategoryCodesList: true,
+            statusFilter: selectedStatus
+              ?.filter((x) => x.selected)
+              .map((x) => x.id)
+              .toString(),
+          },
+          dispatchFilters: isFilterEmpty(),
+        });
+      }
+    }
+  }, [
+    cfaIds,
+    customerIds,
+    productPriceListReq,
+    selectedPrincipal,
+    page,
+    appliedFilters,
+    searchKey,
+    pageNo,
+    pageSize,
+  ]);
 
   useEffect(() => {
     if (productPriceListRes.isSuccess) {
@@ -88,12 +238,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
         .map((pvItems, index) => {
           inputData.push({
             id: pvItems.productVariantId.toString(),
-            pts: '',
+            price: '',
             ptr: '',
             isModified: false,
           });
           return {
-            sNo: index + 1,
+            sNo: (pageNo - 1) * pageSize + index + 1,
             skuCode: pvItems.sku,
             productTitle: pvItems.name || '-',
             status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
@@ -101,14 +251,26 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: pvItems.MRP.toString() || '',
-            marginPrice: pvItems.PTR?.toString() || '',
+            sellingPrice: ((pvItems.PTR || 0) / 100).toString() || '',
+            marginPrice: ((pvItems.price || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
       setTemp(data);
       setAllInputData(inputData);
-      setAllProductNumber && setAllProductNumber(productPriceListRes.data?.endRecord || 0);
+      setAllProductNumber &&
+        setAllProductNumber(productPriceListRes.data?.total || 0);
+
+      const modifiedIndices = productPriceListRes.data.products.map(
+        (item, index) => {
+          const arr = [];
+          if (item.isModified) {
+            arr.push(index);
+          }
+          return arr;
+        }
+      );
+      setModifiedRow(modifiedIndices[0]);
     }
   }, [productPriceListRes]);
 
@@ -137,7 +299,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         isEnable={modified}
         onChange={() => {
           setModified(!modified);
-          setTemp(modified ? columnData : modifiedData);
+          setTemp(modified ? columnData : modifiedColumns);
         }}
       />
       <span
@@ -173,80 +335,174 @@ export const PriceProductList = (props: PriceProductListProps) => {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   const handleInputChange = useCallback(
     (
-      index: number,
-      field: 'pts' | 'ptr',
+      id: string,
+      field: 'price' | 'ptr',
       value: string,
       productItem: ColumnData
     ) => {
-      const newData = [...allInputData];
-      newData[index][field] = value;
-      newData[index].isModified = true;
+      const newData = allInputData.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      );
+
+      const updatedItem = newData.find((item) => item.id === id);
+
+      if (updatedItem) {
+        updatedItem.isModified = !(
+          updatedItem.price === '' && updatedItem.ptr === ''
+        );
+      }
+
       setAllInputData(newData);
+
+      const tempArr =
+        newData
+          .filter(
+            (item) => item.isModified && item.id === productItem.id.toString()
+          )
+          .map((item) => ({
+            ...item,
+            ...productItem,
+            price: item.price,
+            ptr: item.ptr,
+          }))[0] || null;
+
+      let modifiedArr = [...modifiedData];
+      const exists = modifiedArr.findIndex(
+        (data) => data?.id === productItem.id
+      );
+
+      if (exists !== -1) {
+        if (tempArr) {
+          modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
+        } else {
+          modifiedArr.splice(exists, 1);
+        }
+      } else if (tempArr) {
+        modifiedArr.push(tempArr);
+      }
+      modifiedArr = modifiedArr.map((item, index) => ({
+        ...item,
+        sNo: index + 1,
+      }));
+      setModifiedData(modifiedArr);
     },
-    [allInputData]
+    [allInputData, modifiedData, setAllInputData, setModifiedData]
   );
 
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   const getRowData = useCallback(() => {
-    return temp.map((item: ColumnData, index) => ({
-      sNo: item.sNo,
-      productTitle: item.productTitle,
-      skuCode: {
-        title: item.skuCode,
-        isHyperLink: true,
-        navigate: () => {
-          onOpenDrawer(item.id);
+    const tableData = page === 3 ? filteredData : temp;
+    return tableData?.map((item: ColumnData, index) => {
+      const modifiedItem: any =
+        modifiedColumns.find((col) => col.id === item.id) || {};
+      const handleBlur = (field: 'price' | 'ptr', value: string) => {
+        handleInputChange(item.id.toString(), field, value, item);
+      };
+
+      return {
+        sNo: item.sNo,
+        productTitle: item.productTitle,
+        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
+        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
+        skuCode: {
+          title: item.skuCode,
+          isHyperLink: true,
+          navigate: () => {
+            onOpenDrawer(item.id);
+          },
         },
-      },
-      status: (
-        <TexitWithBgColor
-          text={item.status.toUpperCase()}
-          bgColor={getColor(item.status).bgColor}
-          fontColor={getColor(item.status).fontColor}
-        />
-      ),
-      categories: (
-        <TexitWithBgColor
-          text={item.categories}
-          bgColor={'#FFF3DC'}
-          fontColor={'#B27800'}
-        />
-      ),
-      sellingPrice: (
-        <InputText
-          key={index}
-          name={'sellingPrice'}
-          placeholder={item.marginPrice}
-          error={
-            allInputData[item.sNo - 1]?.ptr !== '' &&
-            allInputData[item.sNo - 1]?.pts === ''
-          }
-          onChange={(e) => {
-            e.preventDefault();
-            handleInputChange(item.sNo - 1, 'pts', e.target.value, item);
-          }}
-          value={allInputData[item.sNo - 1]?.pts}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-      marginPrice: (
-        <InputText
-          name={'marginPrice'}
-          error={
-            allInputData[item.sNo - 1]?.pts !== '' &&
-            allInputData[item.sNo - 1]?.ptr === ''
-          }
-          placeholder={item.marginPrice}
-          onChange={(e) =>
-            handleInputChange(item.sNo - 1, 'ptr', e.target.value, item)
-          }
-          value={allInputData[item.sNo - 1]?.ptr}
-          startAdornment={<RupeeSymbol />}
-        />
-      ),
-    }));
-  }, [allInputData, columnData, handleInputChange, temp]);
+        status: (
+          <TexitWithBgColor
+            text={item.status.toUpperCase()}
+            bgColor={getColor(item.status).bgColor}
+            fontColor={getColor(item.status).fontColor}
+          />
+        ),
+        categories: (
+          <TexitWithBgColor
+            text={item.categories}
+            bgColor={'#FFF3DC'}
+            fontColor={'#B27800'}
+          />
+        ),
+        sellingPrice: (
+          <div onBlur={(e) => e.stopPropagation()}>
+            <InputText
+              key={item.id}
+              name={'sellingPrice'}
+              placeholder={item.sellingPrice}
+              error={
+                !getUpdatePriceListValue() &&
+                modifiedItem.ptr !== '' &&
+                modifiedItem.price === ''
+              }
+              onChange={(e) => {
+                e.preventDefault();
+                handleInputChange(
+                  item.id.toString(),
+                  'price',
+                  e.target.value,
+                  item
+                );
+              }}
+              inputFieldProps={{
+                onFocus: () => {
+                  setActiveRow(index);
+                },
+                onBlur: (e) => {
+                  e.preventDefault();
+                  handleBlur('price', e.target.value);
+                },
+              }}
+              value={modifiedItem.price || ''}
+              startAdornment={<RupeeSymbol />}
+            />
+          </div>
+        ),
+        marginPrice: (
+          <InputText
+            name={'marginPrice'}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.price !== '' &&
+              modifiedItem.ptr === ''
+            }
+            placeholder={item.marginPrice}
+            onChange={(e) => {
+              e.preventDefault();
+              handleInputChange(
+                item.id.toString(),
+                'ptr',
+                e.target.value,
+                item
+              );
+            }}
+            inputFieldProps={{
+              onFocus: () => setActiveRow(index),
+              onBlur: (e) => {
+                e.preventDefault();
+                handleBlur('ptr', e.target.value);
+              },
+            }}
+            value={modifiedItem.ptr || ''}
+            startAdornment={<RupeeSymbol />}
+          />
+        ),
+      };
+    });
+  }, [filteredData, handleInputChange, temp, modifiedColumns]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -258,12 +514,20 @@ export const PriceProductList = (props: PriceProductListProps) => {
     setSelectedId(0);
   };
 
+  useEffect(() => {
+    if (page === 2) {
+      dispatch(addModifiedList(modifiedData));
+    }
+  }, [modifiedData, page]);
+
   return (
     <div className="from-header">
       <CustomHeader
         left={['heading']}
-        right={['search', 'other']}
-        heading={{ text: 'Price List' }}
+        right={
+          page === 2 ? ['search', 'filter', 'other', 'pagination'] : ['search']
+        }
+        heading={{ text: 'Product List' }}
         filter={{
           stringInputItemOptions: [StringInputItemOptions.skuCode],
           listInputItemOptions: [
@@ -274,19 +538,40 @@ export const PriceProductList = (props: PriceProductListProps) => {
           ],
         }}
         search={{
-          handleKeyEnter: () => {},
-          // renderSearchCard: renderSearchCard,
-          // searchData: SearchResponse?.data?.cfas,
-          placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-          showSearchCard: showSearchCard,
+          placeholderText: 'Search by SKU Code and Product Title ',
         }}
-        extraJSXElements={[<SwitchButton />]}
+        pagination={{
+          startRecord: productPriceListRes?.data?.startRecord ?? 0,
+          endRecord: productPriceListRes?.data?.endRecord ?? 0,
+          totalRecords: productPriceListRes.data?.total ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (productPriceListRes.data?.total || 0) / pageSize
+          ),
+          setPageSize: onSelectPage,
+          pageSize: pageSize,
+        }}
+        extraJSXElements={page === 2 ? [<SwitchButton />] : []}
       />
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowData()}
-        wrapperClassName={'fixActionColumn'}
-      />
+      {page === 2 && (
+        <div style={{ zIndex: 1, position: 'relative' }}>
+          <AppliedSmartFilterView />
+        </div>
+      )}
+      {productPriceListRes.isLoading ? (
+        <div style={{ height: '100vh', display: 'flex' }}>
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowData()}
+          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
+          wrapperClassName={'fixActionColumn'}
+          currentActiveIndex={page === 2 ? activeRow : null}
+        />
+      )}
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

@@ -9,6 +9,7 @@ import {
   getUserData,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import _ from 'lodash';
@@ -30,8 +31,10 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const isSalesRoleEnabled =
-    useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
+  // const isSalesRoleEnabled =
+  //   useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   return (
     <SafeAreaView
@@ -44,7 +47,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         },
       ]}
     >
-      {isSalesRoleEnabled ? (
+      {isSalesOrPricipal ? (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
           <Avatar
             profileUrl={selectedPrincipalAccount?.profilePic}

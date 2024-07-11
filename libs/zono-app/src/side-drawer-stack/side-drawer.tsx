@@ -23,27 +23,29 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName } from '../helpers';
+import { getFormattedName, titleTruncate } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { useGetHeaderText } from '../hooks';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = useAppSelector(getUserData);
-  const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
+  // const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
+
   const workspace = getWorkspace(store.getState());
   const workspaceName = workspace?.spaceName;
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
-  const firmNameWithLabel = `${
-    isSalesRoleEnabled ? 'Sales Rep · ' : ''
-  }${getFormattedName(workspaceName || '')}`;
+  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+
+  const { subHeaderText } = useGetHeaderText();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -78,18 +80,6 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
-    // {
-    //   name: Strings.MY_TEAM,
-    //   icon: <SVGS.TeamDarkBlue />,
-    //   onPress: () => {},
-    // },
-  ];
-  const bottomItem = [
-    // {
-    //   name: Strings.CONFIG_SETTINGS,
-    //   icon: <SVGS.SettingsGrey />,
-    //   onPress: () => {},
-    // },
     {
       name: Strings.NOTIFICATION_SETTINGS,
       icon: <SVGS.BellGrey />,
@@ -117,13 +107,25 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
+    // {
+    //   name: Strings.MY_TEAM,
+    //   icon: <SVGS.TeamDarkBlue />,
+    //   onPress: () => {},
+    // },
+  ];
+  const bottomItem = [
+    // {
+    //   name: Strings.CONFIG_SETTINGS,
+    //   icon: <SVGS.SettingsGrey />,
+    //   onPress: () => {},
+    // },
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
       onPress: () => {
         dispatch(logOut());
       },
-      color: '#DE350B',
+      color: colors['lightTheme'].danger,
     },
   ];
 
@@ -165,7 +167,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   },
                 ]}
               >
-                {getFormattedName(user?.firstName)}
+                {titleTruncate(getFormattedName(user?.firstName), 20)}
               </Text>
               {profilePicTag && (
                 <Text
@@ -221,7 +223,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               },
             ]}
           >
-            {firmNameWithLabel}
+            {subHeaderText}
           </Text>
         </View>
       </View>

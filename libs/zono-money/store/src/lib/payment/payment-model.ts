@@ -1,5 +1,11 @@
-import { ErrorVariants, PaymentMedium } from '@zonofi/shared';
 import { Invoice } from '../invoice';
+
+export enum PaymentMedium {
+  CASH = 'CASH',
+  CHEQUE = 'CHQ',
+  ONLINE = 'ONLINE',
+  UPI = 'UPI',
+}
 
 export interface Order {
   id: string;
@@ -16,12 +22,6 @@ export interface PaymentLinkResponse {
   responseStatus: string;
 }
 
-export interface Toast {
-  message: string;
-  type: ErrorVariants;
-  canDisplay: boolean;
-  responseStatus: string;
-}
 interface Customer {
   name: string;
   phone: string;
@@ -43,7 +43,7 @@ export interface CreatePaymentResponseWeb {
   paymentLink: string;
   orderToken: string;
   paymentRequestId: string;
-  paymentSessionId:string;
+  paymentSessionId: string;
   currencyCode: string;
   statusCode: number;
   responseStatus: string;
@@ -510,4 +510,15 @@ export interface PaymentSettings {
   upi: number;
   netBanking: number;
   wallet: number;
+}
+
+export interface FormValue {
+  value?: any;
+  key: string;
+  isValid?: boolean;
+}
+
+export enum ManualTabs {
+  CHQ = 'Cheque',
+  CASH = 'Cash',
 }

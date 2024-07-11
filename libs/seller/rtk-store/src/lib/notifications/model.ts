@@ -10,6 +10,7 @@ export interface NotificationPreferences {
   isSms: boolean;
   isWeb: boolean;
   isNative: boolean;
+  isWhatsappNotificationEnabled: boolean;
 }
 
 export interface NotificationsResponse {
@@ -32,11 +33,16 @@ export enum NotificationType {
   ORDER_UPDATES = 'Order Updates',
   RETURNS_UPDATES = 'Returns Updates',
   TICKETS_UPDATES = 'Ticket Updates',
+  ZOAI = 'ZoAi Updates',
 }
 
-enum AppId {
+export enum AppId {
   order = 'ORDAPP01',
   claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+  zoai = 'zo-ai',
 }
 export interface Notification_ {
   notificationType: NotificationType;
@@ -46,5 +52,6 @@ export interface Notification_ {
   smsSelected: boolean;
   appSelected: boolean;
   isDisabled: boolean;
+  whatsappSelected: boolean;
   appId: NotificationType | AppId;
 }

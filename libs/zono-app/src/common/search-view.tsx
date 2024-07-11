@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
   RecentSearchTypes,
+  clearRecentSearches,
   dispatch,
   getRecentSearches,
   getSearchKey,
@@ -26,6 +27,7 @@ interface SearchViewProps<T> {
   recordsFound?: number;
   isSearchListHeaderPresent?: boolean;
   isDividerVisible?: boolean;
+  extraData?: any;
 }
 export const SearchView = <T,>({
   recentSearchType,
@@ -36,16 +38,18 @@ export const SearchView = <T,>({
   searchListHeader,
   isSearchListHeaderPresent,
   isDividerVisible,
+  extraData,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
 
-  const renderItem = React.useCallback(({ item, index }) => {
+  const renderItem = ({ item, index }) => {
     if (typeof item === 'string' && isSearchListHeaderPresent) {
       return searchListHeader(item, index);
     }
     return searchListElement(item, index);
-  }, []);
+  };
+
   return (
     <Animated.View
       entering={SlideInRight.duration(300)}
@@ -56,36 +60,58 @@ export const SearchView = <T,>({
       ]}
     >
       <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.mT16,
-          globalStyles.borderRd8,
-          // globalStyles.pH12,
-        ]}
+        style={[globalStyles.flex1, globalStyles.mT16, globalStyles.borderRd8]}
       >
         {searchedKey === '' ? (
-          <Text
+          <View
             style={[
-              globalStyles.ttHovesDemiBold10,
-              globalStyles.pH12,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pL16,
+              globalStyles.pR18,
             ]}
           >
-            {Strings.RECENT_SEARCH}
-          </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                {
+                  color: colors['lightTheme'].textPrimary,
+                  letterSpacing: 1,
+                },
+              ]}
+            >
+              {Strings.RECENT_SEARCH}
+            </Text>
+
+            {recentSearches[recentSearchType]?.length > 0 && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => dispatch(clearRecentSearches(recentSearchType))}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.CLEAR_ALL}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         ) : (
           recordsFound !== 0 && (
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pH16,
+                globalStyles.pL16,
+                globalStyles.pR18,
                 globalStyles.mB6,
               ]}
             >
               <Text
                 style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimary },
+                  globalStyles.ttHovesDemiBold10,
+                  { color: colors['lightTheme'].textPrimary, letterSpacing: 1 },
                 ]}
               >
                 {Strings.X_RECORDS_FOUND.replace(
@@ -93,28 +119,36 @@ export const SearchView = <T,>({
                   recordsFound?.toString()
                 ).replace('Y', recentSearchType.toUpperCase())}
               </Text>
-              <Text
+              <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => dispatch(updateSearchKey(''))}
-                style={[
-                  { color: colors['lightTheme'].textFour },
-                  globalStyles.ttHovesDemiBold12,
-                ]}
               >
-                {Strings.CLEAR_ALL}
-              </Text>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].brandiesBlue },
+                    globalStyles.ttHovesDemiBold12,
+                  ]}
+                >
+                  {Strings.CLEAR_ALL}
+                </Text>
+              </TouchableOpacity>
             </View>
           )
         )}
         {searchedKey === '' ? (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={recentSearches[recentSearchType]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item, index }) => (
-              <RecentSearchItem item={item} index={index} />
-            )}
-            style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            renderItem={({ item, index }) => {
+              let isLast =
+                index === recentSearches[recentSearchType]?.length - 1;
+              return (
+                <RecentSearchItem item={item} index={index} islast={isLast} />
+              );
+            }}
+            contentContainerStyle={{ padding: 16 }}
           />
         ) : isLoading ? (
           <ActivityIndicator
@@ -130,16 +164,17 @@ export const SearchView = <T,>({
           />
         ) : (
           <FlashList
+            keyboardShouldPersistTaps={'handled'}
             data={searchedResponseItems}
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
             ListEmptyComponent={<SearchEmptyView />}
-            style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 16 }}
             ItemSeparatorComponent={() => (
               <Divider style={[isDividerVisible && globalStyles.divider]} />
             )}
+            extraData={extraData}
           />
         )}
       </View>
@@ -149,31 +184,69 @@ export const SearchView = <T,>({
 
 interface RecentSearchProps {
   item: string;
+  index?: number;
+  islast?: boolean;
 }
 
-const RecentSearchItem: React.FC<RecentSearchProps> = ({ item }) => {
+const RecentSearchItem: React.FC<RecentSearchProps> = ({
+  item,
+  index,
+  islast,
+}) => {
   return (
-    <TouchableOpacity
-      onPress={() => {
-        dispatch(updateSearchKey(item));
-      }}
-      style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}
-    >
-      <Icon
-        name="back-in-time"
-        type="entypo"
-        color={colors['lightTheme'].grey}
-        size={16}
-      />
-      <Text
+    <>
+      <TouchableOpacity
+        onPress={() => {
+          dispatch(updateSearchKey(item));
+        }}
         style={[
-          globalStyles.poppinMedium16,
-          globalStyles.mL8,
-          { color: colors['lightTheme'].grey },
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH16,
+          globalStyles.pV12,
+          index === 0 && globalStyles.topBorderR16,
+          islast && globalStyles.bottomBorderR16,
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        {item}
-      </Text>
-    </TouchableOpacity>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <View
+            style={[
+              globalStyles.p12,
+              globalStyles.borderRd100,
+              {
+                backgroundColor: colors['lightTheme'].cloudedPearl,
+              },
+            ]}
+          >
+            <Icon
+              name="back-in-time"
+              type="entypo"
+              color={colors['lightTheme'].primaryTextBlack}
+              size={18}
+            />
+          </View>
+
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              globalStyles.mL8,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {item}
+          </Text>
+        </View>
+
+        <View>
+          <Icon
+            type={'entypo'}
+            name={'chevron-thin-right'}
+            color={colors['lightTheme'].textSecondaryGRey}
+            size={18}
+          />
+        </View>
+      </TouchableOpacity>
+      {!islast && <Divider style={[globalStyles.divider]} />}
+    </>
   );
 };

@@ -1,15 +1,14 @@
+import { FileUploadOutput } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ChatActionType,
   dispatch,
+  getCurrentChannel,
   updateChatActionDrawer,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  FileUploadOutput,
-  ThemeContext,
-  getDocumentAsync,
-} from '@zonofi/shared';
+import { ThemeContext, getDocumentAsync } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
@@ -32,11 +31,15 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const location = useLocation();
   const isChannelsPage = location.pathname.includes('communication');
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { customerId } = currentChannel || {};
+
   const openActionDrawer = (type: ChatActionType) => {
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type,
+        customerId: customerId,
         suggestions: [],
       })
     );
@@ -87,7 +90,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-        // openActionDrawer(ChatActionType.SEND_LEDGER)
+        openActionDrawer(ChatActionType.SEND_LEDGER);
       },
     },
     sendPaymentRequest: {
@@ -104,6 +107,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Upload Media',
       image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
       onPress: handleUpload,
+    },
+    uploadInvoice: {
+      text: 'Upload Invoice',
+      image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
+      onPress: () => openActionDrawer(ChatActionType.CREATE_INVOICE_ACTION),
     },
   };
 
@@ -131,7 +139,6 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     onClickOption();
   };
 
-
   return (
     <Popup
       open={iconClass?.length !== 0}
@@ -153,9 +160,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     >
       <div className="options-menu" style={{ marginBottom: 8 }}>
         {OPTIONS.map(({ image, onPress, text }, index) => {
-          const isOptionDisabled = ['Send Schemes', 'Send Ledger'].includes(
-            text
-          );
+          const isOptionDisabled = ['Send Schemes'].includes(text);
 
           return (
             <div
@@ -172,15 +177,12 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
             >
               {image}
               <span
-                className={
-                  isOptionDisabled ? '' : 'text comms-font-size-regular'
-                }
+                className="comms-font-size-regular text"
                 style={
-                  ['Send Schemes', 'Send Ledger'].includes(text)
+                  ['Send Schemes'].includes(text)
                     ? {
                         ...theme.fontConfig.regular,
                         color: 'gray',
-                        fontSize: 14,
                       }
                     : { ...theme.fontConfig.regular }
                 }

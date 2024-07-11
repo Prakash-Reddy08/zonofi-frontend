@@ -19,11 +19,12 @@ import { isEmpty, isNull } from 'lodash';
 
 interface ThreadsModalGroupProps {
   isSales: boolean;
+  navigation: any;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { isSales } = props;
+    const { isSales, navigation } = props;
 
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
@@ -88,9 +89,9 @@ export const ThreadsModalGroup = forwardRef(
     }));
 
     const listInputItemOptions = isSales
-      ? [ListInputItemOptions.threadTransactionTags]
+      ? [ListInputItemOptions.threadActionsTags]
       : [
-          ListInputItemOptions.threadTransactionTags,
+          ListInputItemOptions.threadActionsTags,
           ListInputItemOptions.principal,
         ];
 
@@ -99,6 +100,7 @@ export const ThreadsModalGroup = forwardRef(
         <FeedsModal
           ref={feedsModalRef}
           entityTypes={[EntityType.Order, EntityType.Claim]}
+          navigation={navigation}
         />
         <RNSmartFilter
           ref={filterRef}

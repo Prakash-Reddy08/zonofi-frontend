@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -9,25 +9,21 @@ import {
   dispatch,
   updateReOrderProductList,
   getReOrderProductsList,
-  LineData,
+  ComOrderDataLine,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CheckBox } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React, { useEffect, useState } from 'react';
-import { AddToCartVariant } from '../types';
 import _ from 'lodash';
-import Divider from '../common/divider';
-import { QuantityHandlerButton } from './reorder-quantity-button';
 
 interface OrderedProductInfoCardViewProps {
-  item: LineData;
-  onPress: (id: number) => void;
+  item: ComOrderDataLine;
   index?: number;
 }
 const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   item,
-  onPress,
   index,
 }) => {
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
@@ -35,7 +31,9 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   const productsList = useAppSelector(getReOrderProductsList);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const [isItemSelected, setItemSelected] = useState(false);
 
@@ -50,7 +48,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   useEffect(() => {
     const isItemIncludes = productsList?.filter(
-      (i) => i?.productVariant?.id === item?.productVariant?.id && i?.selected
+      (i) => i?.productVariantId === item?.productVariantId && i?.selected
     );
     setItemSelected(isItemIncludes?.length > 0);
   }, [productsList]);
@@ -58,7 +56,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
   const handleCheck = (checked) => {
     if (!checked) {
       const newData = productsList?.map((i) => {
-        if (item?.productVariant?.id === i?.productVariant?.id) {
+        if (item?.productVariantId === i?.productVariantId) {
           return { ...i, selected: true };
         } else {
           return i;
@@ -67,7 +65,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
       dispatch(updateReOrderProductList(newData));
     } else {
       const newData = productsList?.map((i) => {
-        if (item?.productVariant?.id === i?.productVariant?.id) {
+        if (item?.productVariantId === i?.productVariantId) {
           return { ...i, selected: false };
         } else {
           return i;
@@ -106,7 +104,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
       </View>
       <ThreeVerticalSectionsCard
         border={true}
-        onPress={() => onPress(item?.id)}
         isShowDefaultContainerStyle={false}
         containerStyles={[
           globalStyles.mV6,
@@ -115,7 +112,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
           },
         ]}
         firstSection={
-          <View style={[globalStyles.flexColumn]}>
+          <View style={[globalStyles.flexColumn, globalStyles.mT2]}>
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
               <Text
                 style={[
@@ -130,7 +127,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                     { color: colors['lightTheme'].textPrimaryGrey },
                   ]}
                 >
-                  {item?.productVariant?.sku?.toString()}
+                  {item?.skuCode?.toString()}
                 </Text>
               </Text>
               {item?.promotionIds?.map((item) => (
@@ -146,21 +143,22 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
             <Text
               style={[
                 globalStyles.ttHovesDemiBold16,
+                globalStyles.mT4,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
-              {item?.divisionName
-                ? `${_.startCase(_.camelCase(item?.divisionName))} - `
-                : ''}
-              {`${_.startCase(
-                _.camelCase(item?.productVariant?.translations?.[0]?.name)
-              )}`}
+              {`${_.startCase(_.camelCase(item?.title))}`}
             </Text>
           </View>
         }
         secondSection={
           <View
-            style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT4]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT8,
+              { width: ACTUAL_WIDTH * 0.6 },
+              globalStyles.flexWrap,
+            ]}
           >
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
@@ -172,42 +170,36 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                   { color: colors['lightTheme'].secondaryBlack },
                 ]}
               >
-                {` ${item?.minOrderQty}`}
+                {` ${item?.moq}`}
+              </Text>
+            </View>
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                {Strings.PTS}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {` : ${getFormattedAmount(Number(item?.price))}`}
+              </Text>
+            </View>
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                {Strings.QUANTITY}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {` : ${getFormattedAmount(Number(item?.quantity))}`}
               </Text>
             </View>
           </View>
-        }
-        thirdSection={
-          <>
-            <Divider style={[globalStyles.divider, globalStyles.mT14]} />
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mT12,
-              ]}
-            >
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                  {Strings.PTS}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold18,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {getFormattedAmount(Number(item?.unitPrice))}
-                </Text>
-              </View>
-              {item?.selected && Boolean(item?.selected) && (
-                <QuantityHandlerButton
-                  selectedOrder={item}
-                  variant={AddToCartVariant.LIST}
-                />
-              )}
-            </View>
-          </>
         }
       />
     </View>

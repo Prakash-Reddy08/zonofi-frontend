@@ -51,12 +51,13 @@ export type OrdersPlacedBySalesmanRes = OrdersPlaced[];
 
 export interface OrdersPlaced {
   ordersPlaced: string;
+  teamMemberId: string;
 }
 
 export interface OrdersPlacedbySalesmanReq {
   startDate: string;
   endDate: string;
-  teamMemberId: string;
+  teamMemberIds: string[];
   sellerWorkspaceId: string;
 }
 export type SalesOrdersReportRes = SalesOrdersData[];
@@ -95,3 +96,17 @@ export interface SalesReportRequest {
 export type SalesOrdersReportReq = SalesReportRequest;
 export type SalesInvoicesReportReq = SalesReportRequest;
 export type SalesPaymentsReportReq = SalesReportRequest;
+export interface OrdersPlacedBySalesManForCustomerReq {
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+export type OrdersPlacedBySalesManForCustomerRes =
+  OrdersPlacedBySalesManForCustomer[];
+
+export interface OrdersPlacedBySalesManForCustomer {
+  ordersPlaced: string;
+  teamMemberId: string;
+  customerId: string;
+}

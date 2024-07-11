@@ -1,25 +1,25 @@
 import {
   InvoiceMessage,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   getCurrentChannel,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { isString, isUndefined, min } from 'lodash';
+import { isString, isUndefined, max } from 'lodash';
 import { ImageUrl } from './image-url';
 import { getFormattedAmount, isWeb } from '@zonofi/common';
 import moment from 'moment';
 import { MessageCardData } from '../types';
 
 export const MessageCard = (
-  data: string | OrderMessage | InvoiceMessage | PaymentMesssage,
+  data: string | OrderMessage | InvoiceMessage | PaymentMessage,
   image?: string
 ): Record<string, MessageCardData> => {
   const loggedInUserType = useGetLoggedInUserType();
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-  const payment = data as PaymentMesssage;
+  const payment = data as PaymentMessage;
   const channelName = useAppSelector(getCurrentChannel)?.channelName || '-';
   return {
     requirement: {
@@ -296,7 +296,7 @@ export const MessageCard = (
       ],
     },
     sendPaymentRequest: {
-      header: 'Sent Payment Request',
+      header: 'Payment Request',
       image: image,
       title: '💳 Payment Request:',
       data:
@@ -313,13 +313,7 @@ export const MessageCard = (
               },
               {
                 key: '🗓️ Invoice Date: ',
-                value: moment(
-                  min(
-                    payment.invoice?.map(
-                      ({ invoiceDate }) => new Date(invoiceDate)
-                    )
-                  )
-                ).format('Do MMM YYYY'),
+                value: payment?.invoice ? payment?.invoice[0]?.invoiceDate : '',
               },
               {
                 key: '💲 Amount Pending: ',

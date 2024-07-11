@@ -2,13 +2,9 @@ import {
   CreateOrderResponse,
   DiscountType,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  DetailsItem,
-  titleTruncate,
   OrderStatusEnum,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, DetailsItem, titleTruncate } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
@@ -24,6 +20,7 @@ export interface OrderDetailsSummaryProps {
   showCreditLimit?: boolean;
   creditLimit?: string;
   handleApplyDiscount?: (data: HandleDiscountPayload) => void;
+  orderValue?: number;
 }
 
 interface SummaryItem {
@@ -216,7 +213,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
             orderLevelDiscountData={{
+              orderValue: Number(summary?.total),
               enableDiscount: () => {
+                if (loggedInUserType === 'distributor') {
+                  return false;
+                }
                 if (
                   summary?.status &&
                   [

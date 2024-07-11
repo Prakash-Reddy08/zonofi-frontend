@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
-import { SVGS } from '@zonofi/commerce-design-system';
-import { SchemeCfa } from '@zonofi/seller-rtk-store';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { SchemeCfa, SchemeCfaData } from '@zonofi/seller-rtk-store';
 import {
   UseTableConfigSelector,
   useReactTableCell,
@@ -20,7 +20,7 @@ import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 
 export interface SchemeCfaListProps {
-  data: SchemeCfa[];
+  data: SchemeCfaData[];
   isLoading: boolean;
 }
 
@@ -39,8 +39,8 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     if (value !== '') {
       let result = cfaDetails?.filter(
         (x) =>
-          x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
-          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase())
+          x?.supplierName?.toLowerCase()?.includes(value?.toLowerCase()) ||
+          x?.cfaCode?.toLowerCase()?.includes(value?.toLowerCase())
       );
       setCfaDetails(result);
     } else {
@@ -58,32 +58,21 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     SHARED_SVGS.SortIcon
   );
 
-  const getRowCellDataMap = (List: SchemeCfa[]) => {
+  const getRowCellDataMap = (List: SchemeCfaData[]) => {
     return List?.map((item) => {
       return {
-        cfa: [
-          item?.supplierName,
-          <Text
-            style={{
-              color: colors.metallicSilver.primaryShade,
-            }}
-          >
-            {`#${item?.fulfillmentLocationCode}`}
-          </Text>,
-        ],
-        currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
+        cfa: [item?.supplierName],
+        code: item?.cfaCode,
       };
     });
   };
 
   return (
-    <View style={{ flex: 1, maxHeight: '85%' }}>
+    <View style={{ flex: 1, maxHeight: '85%', margin: 12, gap: 12 }}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          {/* {!_.isEmpty(cfaDetails) ? (
-            <> */}
           <View
             style={{
               borderWidth: 1,
@@ -92,11 +81,7 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               flexDirection: 'row',
               borderRadius: 6,
               paddingHorizontal: 10,
-              marginTop: 20,
-              marginLeft: 15,
               alignItems: 'center',
-              marginHorizontal: 20,
-              marginVertical: 15,
             }}
           >
             <Icon
@@ -106,51 +91,30 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               style={{ marginRight: 10 }}
               color={colors.gray.primary}
             />
-            <TextInput
-              style={{ width: '100%' }}
-              theme={{
-                colors: {
-                  primary: colors.transparent.color,
-                  text: theme.text.primary,
-                  accent: colors.transparent.color,
-                  background: colors.transparent.color,
-                },
-                fonts: {
-                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                },
-              }}
-              underlineColor={colors.transparent.color}
+            <input
               value={value}
-              onChangeText={(text) => {
-                if (textInputValidate(text).success) {
-                  setValue(text);
+              onChange={(e) => {
+                if (textInputValidate(e?.target?.value).success) {
+                  setValue(e?.target?.value);
                 }
               }}
+              style={{
+                width: '100%',
+                ...theme.fontConfig.regular,
+                border: 'none',
+              }}
+              placeholder="Search CFAs"
             />
           </View>
-          <View style={{ width: '94%', marginLeft: 15, marginTop: 10 }}>
+          {cfaDetails?.length === 0 ? (
+            <EmptyView image={SVGS.NoCFA} header={'No CFAs'} subHeader={''} />
+          ) : (
             <AllInclusiveTable
               columns={columnsSet}
               data={getRowCellDataMap(cfaDetails)}
             />
-          </View>
+          )}
         </>
-        //   ) : (
-        //     <View
-        //       style={{
-        //         justifyContent: 'center',
-        //         alignItems: 'center',
-        //         marginTop: '50%',
-        //       }}
-        //     >
-        //       <EmptyView
-        //         image={SVGS.NoCFA}
-        //         header={'No CFAs linked for the Product'}
-        //         subHeader={''}
-        //       />
-        //     </View>
-        //   )}
-        // </>
       )}
     </View>
   );

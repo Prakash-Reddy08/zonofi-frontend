@@ -1,5 +1,6 @@
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
+import { globalStyles } from '../styles';
 
 interface BlurBackgroundProps {
   onPress?: () => void;
@@ -15,11 +16,12 @@ export const BlurBackground: React.FC<BlurBackgroundProps> = ({
       activeOpacity={1}
       onPress={onPress}
     >
-      <BlurView
-        style={[styles.absolute, { bottom: bottomOffset ? bottomOffset : 0 }]}
-        blurType="dark"
-        blurAmount={7}
-        reducedTransparencyFallbackColor="white"
+      <View
+        style={[
+          globalStyles.blurBackgroundStyle,
+          styles.absolute,
+          { bottom: bottomOffset ? bottomOffset : 0 },
+        ]}
       />
     </TouchableOpacity>
   );

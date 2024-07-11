@@ -14,15 +14,10 @@ import {
   store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  AppName,
-  CartScreenModalGroupRefObject,
-  ImportSourceEnum,
-} from '../types';
-import { Strings } from '../constants';
+import { CartScreenModalGroupRefObject, ImportSourceEnum } from '../types';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import UltimateConfig from 'react-native-ultimate-config';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { PoDetails } from './po-details-order-view';
@@ -36,6 +31,7 @@ interface CartScreenOrderViewProps {
   getCartList: () => void;
   importSource: ImportSourceEnum;
   headerTransparentOnScroll?: RNAnimated.Value;
+  onInfoModalOpenPress?: (item: any) => void;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -45,6 +41,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   getCartList,
   importSource,
   headerTransparentOnScroll,
+  onInfoModalOpenPress,
 }) => {
   const cartData = getActivePoOrderFiles(store.getState());
 
@@ -136,18 +133,9 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   return (
     <>
       <AnimatedFlashList
-        onScroll={RNAnimated.event(
-          [
-            {
-              nativeEvent: { contentOffset: { y: headerTransparentOnScroll } },
-            },
-          ],
-          { useNativeDriver: true }
-        )}
         data={data}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{
-          paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 110,
           paddingHorizontal: globalStyles.pH6.paddingHorizontal,
         }}
         ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
@@ -197,7 +185,10 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
             bottomSheetModalRef?.current?.close();
           }}
         />
-        <PoDetails poId={poFileId} />
+        <PoDetails
+          poId={poFileId}
+          onInfoModalOpenPress={onInfoModalOpenPress}
+        />
       </BottomSheetModalWrapper>
       <CartScreenModalGroup
         navigation={navigation}
@@ -212,6 +203,21 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
           selectedCount={selectedUploads?.length}
           disabled={selectedUploads?.length === 0}
           buttonText={Strings.CHECK_OUT}
+          topGradientStyles={[
+            {
+              height: ACTUAL_HEIGHT * 0.11,
+              borderRadius: 15,
+            },
+          ]}
+          gradientStyles={[
+            {
+              top: 12,
+            },
+          ]}
+          topGradientColors={[
+            colors['lightTheme'].white,
+            colors['lightTheme'].white,
+          ]}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}

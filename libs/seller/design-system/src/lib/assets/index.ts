@@ -112,12 +112,15 @@ import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
 import DeleteIcon from './svgs/deleteicon.svg';
+import { ReactComponent as DeleteIconComponent } from './svgs/deleteicon.svg';
 import DeleteIcon_ from './svgs/deleteicon1.svg';
 import WalletIcon from './svgs/walletIcon.svg';
 import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
-
+import DownloadApp from './svgs/download-app.svg';
+import UnReadBellIcon from './svgs/unread-bellicon.svg'
+import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
 import PauseBotton from './svgs/pauseButton.svg';
 import SandTimer from './svgs/sandTimer.svg';
@@ -145,6 +148,8 @@ import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
+import LogoutCircleRed from './svgs/logout-circle-red.svg';
+import Profile from './svgs/profile.svg';
 import ActionNeeded from './svgs/action_needed.svg';
 import BilledOrders from './svgs/billed_orders.svg';
 import ReturnsCreditNote from './svgs/cn_returns.svg';
@@ -171,8 +176,12 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
+import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 
 export const Z_SVGS = {
+  DownloadApp: DownloadApp,
+  UnReadBellIcon: UnReadBellIcon,
+  BellIcon: BellIcon,
   ZonoMoneyIcon: Zono_Money_Icon,
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
   GooglePayIcon: GooglePayIcon,
@@ -285,6 +294,7 @@ export const Z_SVGS = {
   Offer: Offer,
   Document: Document,
   DeleteIcon: DeleteIcon,
+  DeleteIconComponent,
   PencilIcon: PencilIcon,
 
   WalletIcon: WalletIcon,
@@ -319,6 +329,8 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  LogoutCircleRed: LogoutCircleRed,
+  Profile: Profile,
   LogoutCircle: LogoutCircle,
   ActionNeeded: ActionNeeded,
   BilledOrders: BilledOrders,
@@ -341,6 +353,7 @@ export const Z_SVGS = {
   NotificationThreadIcon,
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
+  DownloadFile,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

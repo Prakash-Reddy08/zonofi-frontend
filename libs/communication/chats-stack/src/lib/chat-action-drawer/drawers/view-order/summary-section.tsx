@@ -22,7 +22,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
       color: '#6BBE4E',
     },
     {
-      header: '(+) Tax',
+      header: '(+) Tax Value',
       value: getFormattedAmount(data?.tax || 0),
       color: '#EA0500',
     },

@@ -9,14 +9,15 @@ import { SVGS } from '../assets';
 
 interface TeamInviteWelcomeModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
-  snapPoints: string[];
   userName: string;
   workspaceName: string;
   onOkayPress: () => void;
 }
 export const TeamInviteWelcomeModal = forwardRef(
   (props: TeamInviteWelcomeModalProps, ref: Ref<BottomSheetModal>) => {
-    const { snapPoints, userName, workspaceName, onOkayPress } = props;
+    const { userName, workspaceName, onOkayPress } = props;
+    const snapPoints = React.useMemo(() => ['60%'], []);
+
     return (
       <BottomSheetModalWrapper
         ref={ref}

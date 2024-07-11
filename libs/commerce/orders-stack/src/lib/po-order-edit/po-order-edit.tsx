@@ -3,21 +3,20 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
   ThemeContext,
-  OrderStatusTags,
   ProductQuantityInfo,
   CustomSvg,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { TouchableOpacity, View, Image, Text } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import {
   EditLineData,
   ColumnConfig,
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ReplaceProduct } from '../replace-product/replace-product';
 import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 export interface PoOrderEditListProps {
   data: EditLineData[];
   setData: (value: EditLineData[]) => void;
@@ -175,7 +174,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
               </View>
             )}
 
-            {item?.poFileLineId && (
+            {/* {item?.poFileLineId && (
               <ReplaceProduct
                 currentLineData={item}
                 parentListData={data}
@@ -184,7 +183,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 isMapped={item?.skuCode?.length > 0}
                 fromPODetails={true}
               />
-            )}
+            )} */}
             {item?.skuCode?.length > 1 && (
               <TouchableOpacity
                 onPress={() =>

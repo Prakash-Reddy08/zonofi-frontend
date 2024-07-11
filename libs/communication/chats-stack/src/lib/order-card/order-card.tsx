@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useEffect } from 'react';
 import './order-card.scss';
 import {
+  ChatActionType,
   InvoiceMessage,
   MessageAction,
   OrderImportSourceEnum,
@@ -12,13 +13,10 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  MessageType,
   OrderStatusEnum,
-  ThemeContext,
-} from '@zonofi/shared';
+  MessageType,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -42,8 +40,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const { theme } = useContext(ThemeContext);
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
-
-  console.log('order: ', order);
 
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
@@ -83,7 +79,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             customerId: invoice?.inviteId || '',
           })
         );
-
         break;
       case 'createInvoice':
         dispatch(

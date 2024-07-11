@@ -1,10 +1,11 @@
 import React, { useContext } from 'react';
-import { MessageType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
 import {
   dispatch,
+  MessageType,
   updateActiveZoAIMessageData,
   updateZoeyOrderStatus,
   updateZoeyScreen,

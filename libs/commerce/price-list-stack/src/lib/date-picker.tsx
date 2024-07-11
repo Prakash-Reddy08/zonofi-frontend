@@ -40,6 +40,10 @@ interface DatePickerProps {
    * By defalut false value is given
    */
   error?: boolean;
+  /**
+   * Minimal selectable date.
+   */
+  minDate?: any;
 }
 
 const DatePickers = (props: DatePickerProps) => {
@@ -52,6 +56,7 @@ const DatePickers = (props: DatePickerProps) => {
     disabled = false,
     disablePast = false,
     error = false,
+    minDate,
   } = props;
   const [open, setOpen] = useState(false);
   const CalenderIcon = (
@@ -81,10 +86,11 @@ const DatePickers = (props: DatePickerProps) => {
         label={label}
         format="DD-MM-YYYY"
         disablePast={disablePast}
+        minDate={minDate}
         open={open}
         onClose={() => setOpen(false)}
         onChange={(value) => onChange(value)}
-        value={dayjs(value)}
+        value={ value ? dayjs(value) : null}
         slotProps={{
           textField: {
             onClick: () => {
@@ -105,7 +111,7 @@ const DatePickers = (props: DatePickerProps) => {
                   color: `${open ? '#091E42' : '#BFC0C2'}`,
                   opacity: 1,
                   fontSize: '14px',
-                  display: 'block !important'
+                  display: 'block !important',
                 },
               },
               style: {
@@ -119,7 +125,7 @@ const DatePickers = (props: DatePickerProps) => {
             InputProps: {
               startAdornment: CalenderIcon,
               endAdornment: DonwIcon,
-              placeholder:placeholder,
+              placeholder: placeholder,
               error: error,
               sx: {
                 height: '44px',

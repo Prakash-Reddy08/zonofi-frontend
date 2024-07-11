@@ -166,7 +166,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         />
         <ScrollView>
           {docsList?.length ? (
-            <ThreadDetailSection items={docsList} key={2} />
+            <ThreadDetailSection showAll={'always'} items={docsList} key={2} />
           ) : (
             <EmptyStateView
               headerText={Strings.NO_DOC_FOUND}
@@ -201,7 +201,13 @@ const TabView: React.FC<TabViewProps> = ({
   tabBarData,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mH16]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcFlexStart,
+        globalStyles.pH16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
       {tabBarData.map(({ headerText }, index) => (
         <View
           key={index}

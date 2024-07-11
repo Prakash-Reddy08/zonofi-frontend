@@ -7,7 +7,6 @@ import {
 import {
   ErrorVariants,
   PaymentProvider,
-  SelectedUPIApp,
   Strings,
   TransactionStatus,
   UrlParamKeys,
@@ -16,6 +15,7 @@ import {
 import {
   getCustomerInvite,
   getPaymentDetails,
+  SelectedUPIApp,
   showToast,
   store,
   updateSelectedUPIApp,

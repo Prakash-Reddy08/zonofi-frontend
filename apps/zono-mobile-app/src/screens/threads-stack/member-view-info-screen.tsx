@@ -1,10 +1,13 @@
 import { NavigationProp, RouteProp } from '@react-navigation/native';
 import {
+  getCommonThreads,
+  useAppSelector,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AdminType,
-  ChannelInfo,
+  Avatar,
+  ChannelMmeberInfo,
   RouteDataType,
   SVGS,
   Strings,
@@ -12,11 +15,11 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  generateTransactionDetails,
   globalStyles,
   hasValue,
+  useFetchChannelDetails,
 } from '@zonofi/zono-app';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ScrollView,
   TouchableOpacity,
@@ -43,38 +46,70 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     customerSelected,
     memberSelected,
     channelRole,
-  } = route.params?.data;
+  } =
+    //@ts-ignore
+    route.params?.data;
 
+  const [showAll, setShowAll] = useState(false);
+  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+  const [loader, setLoader] = useState(false);
   const [removeChannelMember, removeChannelMemberResponse] =
     useRemoveChannelMemberMutation();
+  const commonThreads = useAppSelector(getCommonThreads);
 
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
   };
 
-  const channelName = hasValue(memberSelected)
-    ? memberSelected?.employeeName
-    : customerSelected?.companyName;
-  const profilePic = hasValue(memberSelected)
-    ? memberSelected?.profilePic
-    : customerSelected?.profilePic;
-  const role = hasValue(memberSelected) ? memberSelected?.role : channelRole;
-  const inviteId = hasValue(memberSelected)
-    ? memberSelected?.inviteId
-    : customerSelected?.inviteId;
-  const phone = hasValue(memberSelected)
-    ? memberSelected?.phone
-    : customerSelected?.phone;
+  const { fetchChannelDetails } = useFetchChannelDetails();
 
-  // ----- Order and invoice fucntionality -----
-  const onOrderPress = () => {};
+  const channelName =
+    memberSelected?.employeeName ??
+    customerSelected?.name ??
+    customerSelected?.employeeName ??
+    'NA';
+  const profilePic = memberSelected?.profilePic ?? customerSelected?.profilePic;
+  const role =
+    memberSelected?.role ?? (customerSelected?.userType || channelRole);
+  const inviteId = memberSelected?.inviteId ?? customerSelected?.inviteId;
+  const phone = memberSelected?.phone ?? customerSelected?.phone;
 
-  const onInvoicePress = () => {};
+  const myComonThreads = commonThreads?.map((channel) => ({
+    leftIcon: (
+      <Avatar
+        size={42}
+        title={channel?.name}
+        styles={{ marginHorizontal: 0 }}
+      />
+    ),
+    descText: channel?.name || 'NA',
+    subDescText: '',
+    onPress: () => {
+      onThreadPress(channel);
+    },
+    showRightIcon: true,
+    isloading: loader && loadingUserId === channel.id,
+  }));
 
-  const TransactionDetailsObj = generateTransactionDetails({
-    onOrderPress,
-    onInvoicePress,
-  });
+  const onThreadPress = ({ id }) => {
+    setLoadingUserId(id);
+    setLoader(true);
+    const sellerWorkspaceID = sellerWorkspaceId || workSpaceId;
+    fetchChannelDetails(
+      id,
+      workSpaceId,
+      sellerWorkspaceID,
+      () => {
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setLoadingUserId('');
+        setLoader(false);
+      },
+      () => {
+        setLoadingUserId('');
+        setLoader(false);
+      }
+    );
+  };
 
   const MediaDetailObj = [
     {
@@ -116,6 +151,13 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     }
   }, [removeChannelMemberResponse.isSuccess]);
 
+  const shouldShowRemoveButton =
+    !hasValue(customerSelected) &&
+    (!hasValue(memberSelected) ||
+      (hasValue(memberSelected) &&
+        'role' in memberSelected &&
+        ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
+
   return (
     <View
       style={[
@@ -124,12 +166,16 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText={Strings.MEMBER_INFO} onGoBack={onGoBack} />
+      <TopHeader
+        headerText={Strings.MEMBER_INFO}
+        onGoBack={onGoBack}
+        headerTextStyle={[globalStyles.centerHeaderText]}
+      />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelInfo
+        <ChannelMmeberInfo
           channelName={channelName}
           profilePic={profilePic}
           teamMember={!!role}
@@ -144,9 +190,10 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
         >
           {!!phone && (
             <TouchableOpacity
+              activeOpacity={0.7}
               style={[
                 globalStyles.width49,
-                globalStyles.pV18,
+                globalStyles.pV16,
                 globalStyles.borderRd16,
                 globalStyles.alignItemsCenter,
                 {
@@ -168,9 +215,10 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           )}
 
           <TouchableOpacity
+            activeOpacity={0.7}
             style={[
-              globalStyles.width49,
-              globalStyles.pV18,
+              !!phone ? globalStyles.width49 : globalStyles.width100,
+              globalStyles.pV16,
               globalStyles.borderRd16,
               globalStyles.alignItemsCenter,
               {
@@ -191,9 +239,28 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           </TouchableOpacity>
         </View>
 
-        {/* <ThreadDetailSection items={TransactionDetailsObj} /> */}
         <ThreadDetailSection items={MediaDetailObj} />
-        {role !== AdminType.ADMIN && role !== AdminType.CUSTOMERADMIN && (
+        {myComonThreads?.length > 0 && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.mT22,
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                },
+              ]}
+            >{`${myComonThreads?.length} ${Strings.COMMON_THREAD}`}</Text>
+            <ThreadDetailSection
+              items={myComonThreads}
+              showAll={showAll}
+              onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+              showRemainingText={Strings.THREADS}
+            />
+          </>
+        )}
+
+        {shouldShowRemoveButton && (
           <TouchableOpacity
             activeOpacity={0.7}
             style={[
@@ -226,7 +293,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
                     },
                   ]}
                 >
-                  {Strings.REMOVE_THREAD}
+                  {Strings.LEAVE_THREAD}
                 </Text>
               </>
             )}

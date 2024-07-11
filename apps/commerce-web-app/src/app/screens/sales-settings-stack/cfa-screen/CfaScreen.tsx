@@ -24,6 +24,7 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetLocationDetailsByIdQuery,
   ListInputItemOptions,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -41,6 +42,7 @@ import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { Hoverable } from 'react-native-web-hover';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -51,6 +53,7 @@ export const CfaScreen: React.FC = () => {
   const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
   const [cfaDetailsAPI, cfaDetailsAPIResponse] =
     useLazyGetLocationDetailsByIdQuery();
+  const [popup, setPopup] = useState(false)  
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -68,10 +71,7 @@ export const CfaScreen: React.FC = () => {
     return isZonoDigital ? columnConfig : rest;
   }, [isZonoDigital]);
 
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -238,53 +238,76 @@ export const CfaScreen: React.FC = () => {
 
   const CreateCFADropdown = () => {
     return (
-      <CustomPopUp
-        icon={
-          <View
-            style={{
-              backgroundColor: '#E8F4FA',
-              borderWidth: 2,
-              borderColor: '#2C9AD9',
-              borderRadius: 4,
-              borderStyle: 'solid',
-              padding: 8,
-            }}
-          >
-            <Text
-              style={{
-                color: '#2C9AD9',
-                fontSize: 15,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: theme.fontConfig.semiBold.fontWeight,
-              }}
+      <Hoverable>
+      {({ hovered }) => (
+        <CustomPopUp
+          open={popup}
+          onOpen={() => setPopup(true)}
+          onClose={() => setPopup(false)}
+          icon={
+            <View
+              style={[
+                {
+                  flexDirection: 'row',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: 38,
+                  borderWidth: 1.2,
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  width: 100,
+                  backgroundColor:
+                    hovered || popup ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                },
+              ]}
             >
-              + Add CFA&nbsp;
-              <CustomSvg
-                svg={SVGS.SmallDropdown}
-                colors={{
-                  fill: '#2C9AD9',
+              <View
+                style={{
+                  backgroundColor: '#33A7E8',
+                  borderRadius: 15,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  marginRight: 4,
+                  paddingBottom: 0.3,
+                  height: 18,
+                  width: 18,
                 }}
-              />
-            </Text>
-          </View>
-        }
-        iconStyles={{
-          padding: 10,
-          marginHorizontal: 2,
-          marginVertical: 4,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-          color: colors.steelBlue.color,
-          cursor: 'pointer',
-          flexDirection: 'row',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          borderRadius: 4,
-        }}
-        event="click"
-        arrow={false}
-        position={['bottom left', 'bottom right']}
-        content={
-          <View
+              >
+                <span style={{ color: '#fff' }}>+</span>
+              </View>
+              <Text
+                style={{
+                  color: '#33A7E8',
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  fontSize: 16,
+                  marginBottom: 3,
+                }}
+              >
+                Add CFA
+              </Text>
+            </View>
+          }
+          iconStyles={{
+            padding: 10,
+            marginHorizontal: 2,
+            marginVertical: 4,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: colors.steelBlue.color,
+            cursor: 'pointer',
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            borderRadius: 4,
+            backgroundColor: 'inherit',
+          }}
+          event="click"
+          arrow={false}
+          position={['bottom left', 'bottom right']}
+          content={
+            <View
             style={{
               backgroundColor: theme.dropDown.background,
               borderWidth: 1,
@@ -353,8 +376,10 @@ export const CfaScreen: React.FC = () => {
               </View>
             </Pressable>
           </View>
-        }
-      />
+          }
+        />
+      )}
+    </Hoverable>
     );
   };
 
@@ -366,7 +391,7 @@ export const CfaScreen: React.FC = () => {
     cfaDetailsAPI(selectedCFAId);
   };
 
-    const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
+  const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
 
   return (
     <LinearGradientCard

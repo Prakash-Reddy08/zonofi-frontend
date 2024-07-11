@@ -24,6 +24,8 @@ import {
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
   CheckWhatsAppSyncStatusResponse,
+  CommonThreadsRequest,
+  CommonThreadsResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
@@ -45,14 +47,16 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          dispatch(
-            showToast({
-              message: `${request.numOfMember} members added to thread`,
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
+          if (request?.showToast) {
+            dispatch(
+              showToast({
+                message: `${request.numOfMember} members added to thread`,
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          }
         });
       },
     }),
@@ -72,7 +76,12 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          if (request?.members && request?.members.length > 0) {
+
+          if (
+            request?.members &&
+            request?.members.length > 0 &&
+            request?.showToast
+          ) {
             dispatch(
               showToast({
                 message:
@@ -103,14 +112,18 @@ export const communicationApi = Api.injectEndpoints({
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
-          dispatch(
-            showToast({
-              message: `${request?.employeeName} is removed from the thread.`,
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
+          if (request?.showToast) {
+            dispatch(
+              showToast({
+                message: `${
+                  request?.employeeName ?? 'N.A'
+                } is removed from the thread.`,
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          }
         });
       },
     }),
@@ -488,6 +501,19 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
+
+    getCommonThreads: builder.query<
+      CommonThreadsResponse,
+      CommonThreadsRequest
+    >({
+      query(payload) {
+        return {
+          url: `hub/communication-v2/api/threads/commonThreads`,
+          method: 'GET',
+          params: { ...payload, random: Math.random() },
+        };
+      },
+    }),
   }),
 });
 
@@ -515,4 +541,5 @@ export const {
   useLazyPreviewWhatsAppSyncQuery,
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
+  useLazyGetCommonThreadsQuery,
 } = communicationApi;

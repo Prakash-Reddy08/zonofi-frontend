@@ -8,16 +8,15 @@ import {
   updateActionToastData,
   useAppSelector,
   useEditOrderMutation,
+  useGetLoggedInUserType,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  MultiToastType,
   OrderStatusEnum,
-  ThemeContext,
+  MultiToastType,
   actionToastContent,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -187,17 +186,18 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
-    'order_write',
-    'sales_order_write',
-  ]);
+  const isUserAllowedToEditDiscount =
+    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    loggedInUserType !== 'distributor';
 
   return (
     <footer>
       {discountPopupOpen && (
         <OrderLevelDiscount
           openDiscountPopup={discountPopupOpen}
+          orderValue={orderSummaryDetails?.netOrderValue}
           handleClose={handleClose}
           handleApplyDiscount={(payload) => {
             console.log(lineData, 'LINE DATA');
@@ -305,7 +305,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   //  setOpenDiscountPopup(true);
                 }}
               >
-                + add discount
+                + Add discount
               </button>
             )}
           </span>

@@ -7,7 +7,7 @@ import {
   MessageAction,
   MessagePayload,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
   TemplateFormat,
@@ -18,14 +18,11 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   ChannelTypeEnum,
-} from '@zonofi/seller-rtk-store';
-import {
-  AppId,
   ChatActionType,
   MessageType,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+  AppId,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
@@ -39,6 +36,9 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
+import { getMessageTemplate } from '@zonofi/pubnub-common';
+import { MessageTemplate } from './message-template';
+import _ from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -179,7 +179,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
+  const msgTemplate = getMessageTemplate(message);
+
   const MessageTemplates: { [key: string]: JSX.Element } = {
+    msgTemplate: <MessageTemplate template={msgTemplate} />,
     orderApp: (
       <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
     ),
@@ -232,23 +235,46 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
-        data={data as PaymentMesssage}
+        data={data as PaymentMessage}
         media={fileUrl}
         messageId={message._id}
         messageTimetoken={timetoken}
         actions={actions}
       />
     ),
-    [MessageType.INVOICE]: (
+    [MessageType.INVOICE]: (data as InvoiceMessage)?.orderId ? (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
       />
+    ) : (
+      <InvoiceListMessage
+        data={[
+          {
+            id: (data as InvoiceMessage)?.invoiceId,
+            docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            dueDate: (data as InvoiceMessage)?.dueDate,
+            invoiceAmount: (data as InvoiceMessage)?.invoiceAmount,
+          },
+        ]}
+        isOwn={isOwn}
+        onItemClick={(id) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_INVOICE,
+              entityId: id,
+              customerId: currentChannel?.customerId || '',
+            })
+          );
+        }}
+      />
     ),
     [MessageType.MEDIA]: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}
@@ -262,6 +288,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     nonEditableMedia: (
       <MediaMessage
         text={initialText}
+        mediaUrl={fileUrl}
         media={media}
         scrollToBottom={scrollToBottom}
         className={className}
@@ -283,6 +310,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       <InvoiceListMessage
         data={data as InvoiceListMessageItem[]}
         isOwn={isOwn}
+        onItemClick={(id) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_INVOICE,
+              entityId: id,
+              customerId: currentChannel?.customerId || '',
+            })
+          );
+        }}
       />
     ),
     [MessageType.CUSTOMER_NOT_FOUND]: (
@@ -314,8 +351,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const getMessageContents = () => {
-    if (!Object.values(MessageType).includes(messageType))
+    if (!Object.values(MessageType).includes(messageType)) {
+      if (!_.isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
       return <UnknownMessage />;
+    }
     switch (channelType) {
       case ChannelTypeEnum.APP:
         switch (appId) {

@@ -8,23 +8,15 @@ import {
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
+  isOpenDrawerProps,
   showToast,
   useAppSelector,
   useCreateCfaMutation,
   useLazyGetAllStatesQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import {
-  AllInclusiveDrawer,
-  ErrorVariants,
-  ThemeContext,
-  WarningModal,
-} from '@zonofi/shared';
-
-interface isOpenDrawerProps {
-  open: boolean;
-  type: 'edit' | 'details' | 'new';
-}
+import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
 
 interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;

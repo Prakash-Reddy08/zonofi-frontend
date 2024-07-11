@@ -191,7 +191,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
               onPress={onDeletePress}
               style={[
                 globalStyles.padding7,
-                globalStyles.mR16,
+                globalStyles.mR10,
                 {
                   borderWidth: 1,
                   borderRadius: 50,
@@ -203,7 +203,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                 name="trash-2"
                 type="feather"
                 color={colors['lightTheme'].danger}
-                size={22}
+                size={20}
               />
             </TouchableOpacity>
           )}
@@ -212,7 +212,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
               name="chevron-thin-down"
               type="entypo"
               color={colors['lightTheme'].primary}
-              size={27}
+              size={24}
             />
           </Animated.View>
         </View>

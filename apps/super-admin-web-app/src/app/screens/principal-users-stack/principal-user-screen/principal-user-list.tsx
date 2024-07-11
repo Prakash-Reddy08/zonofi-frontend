@@ -161,7 +161,6 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
           style={{
             display: 'flex',
             justifyContent: 'center',
-            marginRight: -50,
           }}
         >
           <Popup

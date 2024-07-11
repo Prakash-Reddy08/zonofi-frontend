@@ -1,7 +1,13 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
-import { ChatActionType, UnreadMessageCount } from '../helpers';
+import {
+  ActionDrawer,
+  ChatActionType,
+  Media,
+  MessageEnvelope,
+  UserData,
+} from './model';
+import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
 

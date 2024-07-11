@@ -6,7 +6,6 @@ import {
   Route,
   SceneMap,
   Strings,
-  Toast,
   TabView,
   CartScreenOrderView,
   ZONOAPPROUTES,
@@ -21,14 +20,13 @@ import {
   POLineData,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getUserData,
   store,
+  useAppSelector,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
-import {
-  Animated as RNAnimated,
-} from 'react-native';
 import UltimateConfig from 'react-native-ultimate-config';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -37,8 +35,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const userData = useAppSelector(getUserData);
 
   const getCartList = () => {
     if (
@@ -90,8 +87,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const FirstRoute = () => (
     <ManualOrderView
       onDeletePress={onDeletePress}
-      headerTransparentOnScroll={headerTransparentOnScroll}
       paddingTop={globalStyles.pT120.paddingTop}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -100,7 +99,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
       importSource={ImportSourceEnum.UPLOAD}
-      headerTransparentOnScroll={headerTransparentOnScroll}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -108,12 +109,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      importSource={
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? ImportSourceEnum.EMAIL
-          : ImportSourceEnum.WHATSAPP
-      }
-      headerTransparentOnScroll={headerTransparentOnScroll}
+      importSource={ImportSourceEnum.WHATSAPP}
+      onInfoModalOpenPress={(item) => {
+        cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
+      }}
     />
   );
 
@@ -153,27 +152,23 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabContainerStyle: [globalStyles.mV12],
+          tabContainerStyle: [globalStyles.mT10],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: true,
-          ...(UltimateConfig.APP === AppName.PHARMCONNECT
-            ? { belowTabBarComponent }
-            : {}),
         }}
         headerProps={{
           headerText: Strings.CART,
           showNavigator: true,
+          subHeaderText: selectedPrincipal?.spaceName,
         }}
-        // bottomInsets={route?.params?.bottomInsets}
-        headerTransparentOnScroll={headerTransparentOnScroll}
       />
-
-      <CartScreenModalGroup
-        ref={cartScreenModalGroupRef}
-        navigation={navigation}
-      />
-      <Toast position={{ top: 120 }} />
+      {userData?.workspaceRoles[0] !== 'member' && (
+        <CartScreenModalGroup
+          ref={cartScreenModalGroupRef}
+          navigation={navigation}
+        />
+      )}
     </React.Fragment>
   );
 };

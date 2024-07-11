@@ -6,16 +6,18 @@ import {
   useAppSelector,
   updateZoeyScreen,
   SignedUrlResponse,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import './send-payment-request.scss';
-import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
+import moment from 'moment';
 
 interface SendPaymentRequestItem {
   amount: number;
@@ -117,14 +119,27 @@ export const ChatActionSendPaymentRequest: React.FC<
       invoiceDate: item.invoiceDate,
     }));
 
+    const sortedPaymentRequestPayload = sentPaymentRequestPayload
+      .sort((a, b) => {
+        const dateA = moment(a.invoiceDate);
+        const dateB = moment(b.invoiceDate);
+        //@ts-ignore
+        return dateB - dateA;
+      })
+      .map((item) => ({
+        ...item,
+        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+      }));
+
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
+      intent: 'PaymentRequest',
       conversation: { id: selectedCustomers[0] ?? '' },
       channelId: currentChannel?.id,
       inviteId: selectedCustomers[0] ?? '',
       workspaceId: workspaceId,
       text: 'Payment Request',
-      sendPaymentRequest: sentPaymentRequestPayload,
+      sendPaymentRequest: sortedPaymentRequestPayload,
       fileUrl: url,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
@@ -135,7 +150,7 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   return (
     <ZoeyPageContainer>
-      <div className="zoey-pending-invoices">
+      <div className="zoey-pending-invoices" style={{ width: '100%' }}>
         <div className="zoey-pending-invoices-header">
           <div
             className="zoey-pending-invoices-header-action"

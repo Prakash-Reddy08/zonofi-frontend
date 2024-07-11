@@ -75,6 +75,7 @@ export const ChannelDetailsMembersTable: React.FC<
       channelId: channel.id,
       workspaceId: workspaceId,
       userId: userId,
+      showToast: true,
       customerIds: [],
       memberIds: [],
       inviteId,

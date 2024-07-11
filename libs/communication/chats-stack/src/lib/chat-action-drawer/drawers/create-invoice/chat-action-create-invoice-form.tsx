@@ -4,9 +4,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
-  FileUploadOutput,
   LoadingSpinner,
-  OrderStatusEnum,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -14,14 +12,16 @@ import {
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ChatActionType,
   CreateOrderResponse,
   getChatActionDrawer,
   getWorkspaceId,
   useAppSelector,
+  OrderStatusEnum,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, FileUploadOutput } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -69,7 +69,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
-  console.log('uploadedFiles: ', uploadedFiles);
   const getOrders = () => {
     fetchOrders({
       params: {
@@ -344,16 +343,16 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 sx: { borderRadius: '10px' },
               }}
               onChange={(e) => onSearch(e?.target?.value)}
-              required={true}
+              required={
+                actionDrawer?.type === ChatActionType.CREATE_INVOICE || false
+              }
             />
           )}
+          loading={isFetching}
           renderOption={(props, option: OrderNumbers) => {
             const isSelected = invoiceDetails?.orderNumbers?.find(
               (order) => order?.orderId === option?.orderId
             );
-            if (isFetching) {
-              return <LoadingSpinner size={'small'} />;
-            }
             return (
               <li
                 key={props?.id}
@@ -517,7 +516,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
             slotProps={{
               textField: {
-                required: true,
+                required:
+                  actionDrawer?.type === ChatActionType.CREATE_INVOICE || false,
                 error: errorInput === 'dueDate' || false,
                 helperText: errorInput === 'dueDate' ? 'Required field' : null,
               },

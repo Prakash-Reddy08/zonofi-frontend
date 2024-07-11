@@ -28,6 +28,8 @@ interface AnimatedSearchBarProps {
   hideCancel?: boolean;
   showSearchIcon?: boolean;
   searchBarBackGroundColor?: string;
+  showTag?: boolean;
+  tagText?: string;
   onCrossIconPress?: () => void;
 }
 const ICON_SIZE = 25;
@@ -40,6 +42,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   hideCancel = false,
   showSearchIcon = false,
   searchBarBackGroundColor,
+  showTag = false,
+  tagText,
   onCrossIconPress,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
@@ -60,7 +64,6 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     <Animated.View
       style={[
         globalStyles.flexRowAlCenter,
-        !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
       ]}
       entering={SlideInRight.duration(300)}
@@ -74,8 +77,11 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
         onCrossIconPress={() => {
-          dispatch(updateSearchKey('')), onCrossIconPress?.();
+          dispatch(updateSearchKey(''));
+          onCrossIconPress?.();
         }}
+        showTag={showTag}
+        tagText={tagText}
         containerStyle={
           Platform.OS === 'ios'
             ? [globalStyles.p12]

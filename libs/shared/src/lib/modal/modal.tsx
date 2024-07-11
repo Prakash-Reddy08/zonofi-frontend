@@ -12,7 +12,13 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 import MuiModal from '@mui/material/Modal';
 import { colors } from '../colors/colors';
-import { ModalType } from '../types';
+import { SxProps, Theme } from '@mui/material';
+
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
 export interface ModalProps {
   open: boolean;
   onClickClose: () => void;
@@ -20,6 +26,7 @@ export interface ModalProps {
   customModalStyle?: StyleProp<ViewStyle>;
   customModalCloseButtonStyle?: StyleProp<TextStyle>;
   type?: ModalType;
+  customModalTypeStyles?: SxProps<Theme>;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -29,6 +36,7 @@ export const Modal: React.FC<ModalProps> = ({
   customModalStyle,
   customModalCloseButtonStyle,
   type = ModalType.NATIVE,
+  customModalTypeStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -69,6 +77,7 @@ export const Modal: React.FC<ModalProps> = ({
         height: 495,
         top: '20%',
         left: '35%',
+        ...customModalTypeStyles,
       }}
       open={open}
       onClose={onClickClose}

@@ -23,6 +23,12 @@ import {
   EditOrderResponse,
 } from './order-model';
 
+export interface NotifyToBuyerRequest {
+  sellerWorkspaceId: string;
+  poFileId: string;
+  customerId: string;
+}
+
 export const OrderApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getOrderDetails: builder.mutation<
@@ -184,6 +190,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }
     ),
+    notifyToBuyer: builder.mutation<any, NotifyToBuyerRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/orders/notify-to-buyer/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -197,4 +213,5 @@ export const {
   useEditOrderMutation,
   useSuggestedMappingMutation,
   useMapProductMutation,
+  useNotifyToBuyerMutation,
 } = OrderApi;

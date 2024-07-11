@@ -1,11 +1,12 @@
 import {
+  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
   MessagePayload,
   MessageType,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
   getAllChannelsAndThreads,
@@ -14,8 +15,13 @@ import {
 import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
-import { Text } from 'react-native';
-import { MessageActionKeys, isOwnMessage } from '@zonofi/pubnub-common';
+import { LayoutChangeEvent, Text, Vibration } from 'react-native';
+import {
+  MessageActionKeys,
+  getMessageTemplate,
+  isOwnMessage,
+  useGetMessageActionsMap,
+} from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
@@ -27,6 +33,10 @@ import {
   SchemeListMessage,
 } from '../list-message';
 import React from 'react';
+import { TooltipItem } from '../actions-tooltip';
+import { getMessageActionIcons } from '../messageActions';
+import { isEmpty } from 'lodash';
+import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -35,6 +45,9 @@ interface Props {
   allMessages: (string | MessageEnvelope)[];
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
 }
+
+const YOffSet = 100;
+const XOffSet = 16;
 
 export const DisplayMessage: React.FC<Props> = ({
   messageEnvelope,
@@ -49,6 +62,12 @@ export const DisplayMessage: React.FC<Props> = ({
   const messageTimetoken = String(timetoken);
 
   const initialType = message.type;
+  const { text } = message;
+
+  const itemRef = React.useRef(null);
+  const [showToolTip, setShowToolTip] = React.useState(false);
+  const onShowToolTip = () => setShowToolTip(true);
+  const onHideTooltip = () => setShowToolTip(false);
 
   const getModifiedMessage = React.useCallback((): MessagePayload => {
     let modifiedMessage = message;
@@ -76,11 +95,11 @@ export const DisplayMessage: React.FC<Props> = ({
   const msgMedia = media || [];
   const messageType = type === MessageType.ISSUE ? sType : type;
   const messageUpdated = actions?.['updated'] || {};
-  // const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
-  //   .actionTimetoken as string;
+
   const editedText = (
     Object.entries(messageUpdated).pop() || []
   ).shift() as string;
+
   const initialText = editedText || msgText || '';
 
   // To Do
@@ -111,10 +130,13 @@ export const DisplayMessage: React.FC<Props> = ({
   const onZoomImage = (url: string) => {
     onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
   };
+
+  const msgTemplate = getMessageTemplate(message);
+
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
-    }
+    } else if (!isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
     return (
       <View
         style={[
@@ -138,11 +160,69 @@ export const DisplayMessage: React.FC<Props> = ({
     );
   };
 
+  const [tooltipPosition, setTooltipPosition] = React.useState({
+    y: YOffSet,
+    x: XOffSet,
+  });
+
+  const copyEditedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const onLayoutChange = (e: LayoutChangeEvent) => {
+    setTooltipPosition({
+      y: e.nativeEvent.layout.y,
+      x: e.nativeEvent.layout.x,
+    });
+  };
+
+  const updateToolTipPosition = () => {
+    if (itemRef.current) {
+      itemRef.current.measure((fx, fy, width, height, pageX, pageY) => {
+        setTooltipPosition({
+          x: pageX,
+          y: pageY,
+        });
+      });
+    }
+  };
+
+  const messageActionIcons = getMessageActionIcons({
+    messageEnvelope,
+    onHideTooltip,
+    onMessageActionPress,
+    copyEditedText,
+    text,
+  });
+
+  const actionItems = Object.fromEntries(
+    Object.entries(messageActionIcons).map(([key, { icon, onPress }]) => [
+      key,
+      <TooltipItem onPress={onPress} icon={icon} name={key} />,
+    ])
+  ) as Record<MessageActionKeys, JSX.Element>;
+
+  const msgActions = Object.values(
+    useGetMessageActionsMap(actionItems, messageEnvelope)
+  );
+
+  const onLongPress = () => {
+    updateToolTipPosition();
+    if (msgActions.length) {
+      Vibration.vibrate(200);
+      setTimeout(() => onShowToolTip(), 10);
+    }
+  };
+
   const MessageTemplates: { [key: string]: JSX.Element } = {
-    // orderApp: (
-    //     <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
-    //   ),
-    //   productApp: <ProductAppMsg />,
+    msgTemplate: (
+      <MessageTemplate
+        template={msgTemplate}
+        isOwn={isOwn}
+        fname={fname}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
     [MessageType.TEXT]: (
       <TextMessage
         text={initialText}
@@ -190,7 +270,11 @@ export const DisplayMessage: React.FC<Props> = ({
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
-        data={data as PriceListMessageItem[]}
+        data={
+          data?.isBatmanFlow
+            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as PriceListMessageItem[])
+        }
         text={initialText}
         isOwn={isOwn}
         fname={fname}
@@ -232,13 +316,14 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
-        data={data as PaymentMesssage}
+        data={data as PaymentMessage}
         media={message?.fileUrl}
         messageId={message._id}
         messageTimetoken={messageTimetoken}
         actions={actions}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
     [MessageType.INVOICE]: (
@@ -259,6 +344,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
     nonEditableMedia: (
@@ -270,6 +356,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
 
@@ -306,11 +393,17 @@ export const DisplayMessage: React.FC<Props> = ({
 
   return (
     <MessageItem
+      ref={itemRef}
       children={getMessageContents()}
       envelope={messageEnvelope}
       replyMessageEnvelope={replyForMessage}
       onPressReplyMessage={onPressReplyMessage}
-      onMessageActionPress={onMessageActionPress}
+      onLongPress={onLongPress}
+      onLayoutChange={onLayoutChange}
+      onHideTooltip={onHideTooltip}
+      showToolTip={showToolTip}
+      tooltipPosition={tooltipPosition}
+      msgActions={msgActions}
     />
   );
 };

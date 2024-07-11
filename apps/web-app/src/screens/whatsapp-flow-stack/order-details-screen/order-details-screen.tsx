@@ -1,10 +1,4 @@
-import {
-  Button,
-  LoadingSpinner,
-  OrderStatusEnum,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -13,12 +7,16 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import {
   getCustomerInvite,
-  useCheckoutOrdersMutation,
+  showToast,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
 import {
+  ErrorVariants,
   OrderData,
+  OrderStatusEnum,
+  dispatch,
   extractDataFromOrder,
   extractDataFromPO,
   useAppSelector,
@@ -26,6 +24,8 @@ import {
 import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 import { isEmpty } from 'lodash';
+import { ToastComponent } from '@zonofi/zono-money-design-system';
+import { getConfigValue } from '@zonofi/common';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -40,7 +40,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
-  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
 
   const isPoFile = isNaN(Number(orderId));
 
@@ -100,18 +100,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onConfirm = () => {
     if (data?.poFileId)
-      checkout({
-        customerId: inviteId,
+      notifyToBuyer({
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [data?.poFileId],
+        poFileId: data?.poFileId,
+        customerId: inviteId,
       });
   };
 
   useEffect(() => {
-    if (checkoutResponse?.isSuccess && checkoutResponse?.data?.orders?.length) {
-      getOrder();
+    if (notifyToBuyerResponse?.isSuccess) {
+      console.log('SHOW TOAST');
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Redirecting to Whatsapp...',
+          responseStatus: 'Order Modified',
+          type: ErrorVariants.SUCCESS,
+          dismissText: 'GO TO WHATSAPP',
+        })
+      );
     }
-  }, [checkoutResponse]);
+  }, [notifyToBuyerResponse]);
 
   const showLoader = useMemo(
     () =>
@@ -127,6 +136,10 @@ export const OrderDetailsScreen: React.FC = () => {
       isPoFile,
     ]
   );
+
+  const onDismiss = () => {
+    window.location.href = getConfigValue('WAPP_REDIRECT');
+  };
 
   return (
     <div
@@ -164,6 +177,7 @@ export const OrderDetailsScreen: React.FC = () => {
           onPress={onConfirm}
         />
       )}
+      {/* <ToastComponent onDismiss={onDismiss} /> */}
     </div>
   );
 };

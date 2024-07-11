@@ -3,9 +3,11 @@ import {
   PoFile,
   PoOrderDetailsResponse,
   dispatch,
+  extractDataFromPO,
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
+  getUserData,
   store,
   updateSelectedPos,
   useAppSelector,
@@ -16,7 +18,6 @@ import {
   CartPoDetailsCheckoutButton,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
-  CheckoutButton,
   HeaderWithSub,
   PoFileTemplateStatus,
   PoProductsList,
@@ -25,25 +26,26 @@ import {
   Tag,
   Toast,
   colors,
-  formatDateTimeWithYearCheck,
   globalStyles,
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ActivityIndicator } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 
-export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
+export const PoDetails: React.FC<{
+  poId: string;
+  onInfoModalOpenPress?: (val: any) => void;
+}> = ({ poId, onInfoModalOpenPress }) => {
   const poFileId = poId;
 
   const allPoFiles = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
+  const userData = useAppSelector(getUserData);
 
   const onDeletePoFile = (id: string) => {
     cartScreenModalGroupRef?.current?.onDeletePoFile(id);
@@ -56,8 +58,8 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
+  const orderSummary = extractDataFromPO(poFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
-
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -89,7 +91,13 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
 
   return (
     <>
-      <ScrollView contentContainerStyle={[globalStyles.pB120]}>
+      <ScrollView
+        contentContainerStyle={[
+          userData?.workspaceRoles[0] !== 'member'
+            ? globalStyles.pB80
+            : globalStyles.pB120,
+        ]}
+      >
         <ScrollView nestedScrollEnabled style={[globalStyles.mH12]}>
           {!_.isNil(foundPoDetail) && (
             <View
@@ -120,6 +128,8 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
                   freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
                   onDeletePress={onDeletePress}
                   importSource={foundPoDetail?.importSource}
+                  onInfoModalOpenPress={onInfoModalOpenPress}
+                  orderSummary={orderSummary}
                 />
               </View>
             </View>
@@ -132,10 +142,12 @@ export const PoDetails: React.FC<{ poId: string }> = ({ poId }) => {
         />
         <Toast />
       </ScrollView>
-      <CartPoDetailsCheckoutButton
-        onPress={onCheckoutPress}
-        total={Number(poFile?.totalWithTax) || 0}
-      />
+      {userData?.workspaceRoles[0] !== 'member' && (
+        <CartPoDetailsCheckoutButton
+          onPress={onCheckoutPress}
+          total={Number(poFile?.totalWithTax) || 0}
+        />
+      )}
     </>
   );
 };

@@ -19,6 +19,7 @@ import {
   MappingEventData,
   OrderData as OrderData1,
   LineData,
+  ComOrderDataLine,
 } from './model';
 import _ from 'lodash';
 
@@ -43,7 +44,8 @@ interface OrderData {
   pofilesDetailMap: Map<string, PoOrderDetailsResponse>;
   currentPOFile?: PoOrderDetailsResponse;
   latestOrder?: OrderData1;
-  reOrderProductsList: LineData[];
+  reOrderProductsList: ComOrderDataLine[];
+  reOrderCustomerId: string;
   reOrderProductsSelectedList: LineData[];
   selectedOrders: PoFile[];
 }
@@ -81,6 +83,7 @@ export const initialOrderState: OrderData = {
     grossOrderNumber: 0,
   },
   pofilesDetailMap: new Map<string, PoOrderDetailsResponse>(),
+  reOrderCustomerId: '',
   reOrderProductsList: [],
   reOrderProductsSelectedList: [],
   selectedOrders: [],
@@ -400,7 +403,7 @@ export const ordersSlice = createSlice({
     updateLatestOrder(state, action: PayloadAction<OrderData1>) {
       state.latestOrder = action.payload;
     },
-    updateReOrderProductList(state, action: PayloadAction<LineData[]>) {
+    updateReOrderProductList(state, action: PayloadAction<ComOrderDataLine[]>) {
       state.reOrderProductsList = action.payload;
     },
     updateReOrderProductsSelectedList(
@@ -408,6 +411,9 @@ export const ordersSlice = createSlice({
       action: PayloadAction<LineData[]>
     ) {
       state.reOrderProductsSelectedList = action.payload;
+    },
+    updateReorderCustomerId(state, action: PayloadAction<string>) {
+      state.reOrderCustomerId = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -479,6 +485,7 @@ export const {
   updateReOrderProductList,
   updateSelectedOrder,
   updateReOrderProductsSelectedList,
+  updateReorderCustomerId,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -590,4 +597,9 @@ export const getReOrderProductsList = createSelector(
 export const getReOrderProductsSelectedList = createSelector(
   getOrdersSliceState,
   (state) => state?.reOrderProductsSelectedList
+);
+
+export const getReOrderCustomerId = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderCustomerId
 );

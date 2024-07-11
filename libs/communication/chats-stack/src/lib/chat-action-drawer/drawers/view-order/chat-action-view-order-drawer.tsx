@@ -14,15 +14,11 @@ import {
   OrderLine,
   showToast,
   UpdateOrderRequest,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
   ErrorVariants,
+  useGetLoggedInUserType,
   OrderStatusEnum,
-  TableSkeleton,
-  ThemeContext,
-  WarningModal,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
@@ -589,6 +585,7 @@ const extractDataFromOrder = (
       promotionNames,
       uploadedProductName,
       uploadedQty,
+      lineDiscount,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -614,6 +611,7 @@ const extractDataFromOrder = (
       promotionNames,
       uploadedProductName,
       uploadedQuantity: uploadedQty,
+      lineDiscount,
     };
   });
 
@@ -674,6 +672,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionIds,
       packSize,
       promotionNames,
+      lineDiscount,
     } = line || {};
     return {
       sequence: line?.sequence,
@@ -699,6 +698,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       promotionIds: promotionIds,
       packSize,
       uploadedQuantity: uploadedQty,
+      lineDiscount,
     };
   });
 

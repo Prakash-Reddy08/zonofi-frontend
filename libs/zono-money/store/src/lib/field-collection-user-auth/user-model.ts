@@ -1,4 +1,4 @@
-import { AppType } from '@zonofi/shared';
+import { AppType } from '../user-auth';
 
 export interface SendOTPResponse {
   status: string;

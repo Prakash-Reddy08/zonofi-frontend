@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { Strings } from '../constants';
 import { colors } from '../styles';
-import { OrderStatusEnum } from '../types';
+import { OrderStatusEnum } from '@zonofi/seller-rtk-store';
 
 export const getOrderStatus = (status: string) => {
   switch (status) {
@@ -37,7 +37,12 @@ export const getOrderStatus = (status: string) => {
 };
 
 export const getOrderStyle = (status: string) => {
-  switch (status?.toUpperCase()) {
+  switch (status) {
+    case OrderStatusEnum.ADDING_ITEMS:
+      return {
+        backgroundColor: colors['lightTheme'].greyOpacity10,
+        text: colors['lightTheme'].grey,
+      };
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
     case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:

@@ -50,16 +50,20 @@ export const initialMiscellaneousState: Miscellaneous = {
     navigateToUploadHeadDivisions: () => {},
     navigateToUploadSchemes: () => {},
     navigateToUploadCfa: () => {},
+    navigateToUploadLedgers: () => {},
   },
   runTour: false,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
+  topHeaderHeight: 0,
   tabsCurrentIndex: {
     CartScreen: 0,
     OrdersScreen: 0,
     ProductsScreen: 0,
   },
   selectedPos: [],
+  // Mobile: a flag to show salesman or seller is checked-in as distributor
+  isDistributorFlow: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -161,6 +165,11 @@ export const miscellaneousSlice = createSlice({
         state.bottomTabBarHeight = action.payload;
       }
     },
+    updateTopHeaderHeight(state, action: PayloadAction<number>) {
+      if (state.topHeaderHeight !== action.payload) {
+        state.topHeaderHeight = action.payload;
+      }
+    },
     updateTabsCurrentIndex(
       state,
       action: PayloadAction<{ screen: string; currIndex: number }>
@@ -180,6 +189,9 @@ export const miscellaneousSlice = createSlice({
     },
     clearSelectedPos(state) {
       state.selectedPos = [];
+    },
+    updateIsDistributorFlow(state, action: PayloadAction<boolean>) {
+      state.isDistributorFlow = action.payload;
     },
   },
 });
@@ -207,9 +219,11 @@ export const {
   updateRunTour,
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
+  updateTopHeaderHeight,
   updateTabsCurrentIndex,
   updateSelectedPos,
   clearSelectedPos,
+  updateIsDistributorFlow,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -310,4 +324,14 @@ export const getTabsCurrentIndex = createSelector(
 export const getSelectedPos = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedPos
+);
+
+export const getTopHeaderHeight = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.topHeaderHeight
+);
+
+export const getIsDistributorFlow = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.isDistributorFlow
 );

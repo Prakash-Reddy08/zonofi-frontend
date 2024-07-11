@@ -9,7 +9,7 @@ export const getFormattedAmount = (amt?: number | null) => {
       return roundedCurrencyFormat.format(amt).replace(/^(\D+)/, '$1 ');
     }
   }
-  return '₹ 0';
+  return '₹0';
 };
 
 export const getCalculatedAmount = (val: string) => {
@@ -22,5 +22,5 @@ export const getCalculatedAmount = (val: string) => {
     i++;
   }
 
-  return `₹ ${amount.toFixed(2) + units[i]}`;
+  return `₹${amount.toFixed(2) + units[i]}`;
 };

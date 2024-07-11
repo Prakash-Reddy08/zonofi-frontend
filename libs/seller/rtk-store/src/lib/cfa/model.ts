@@ -65,6 +65,7 @@ export interface CfaRequest {
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
+  pinCodes?: string[];
 }
 
 export interface CfaResponse {
@@ -94,6 +95,7 @@ export interface Location {
   divisionData: DivisionDaum[];
   city?: string;
   cityName?: string;
+  minOrderQty?: number;
 }
 export interface DivisionDaum {
   id: string;
@@ -104,6 +106,7 @@ export interface DivisionDaum {
   isActive: boolean;
   createdDate: string;
   updatedDate: string;
+  isAssignedToCustomer?: boolean;
   headDivisionId: any;
 }
 
@@ -214,6 +217,23 @@ export interface UpdateProps {
   cfaCode: string;
 }
 
+export interface LedgerFormDetails {
+  customerCode: string;
+  customerFirmName: string;
+  transactionType: string;
+  docNumber: string;
+  transactionAmount?: number;
+  narration: string;
+  transactionRefCode: string;
+  invoiceRefNumber: string;
+  clearingDocNumber: string;
+  clearingDate: string;
+  chequeRefNumber: string;
+  amountCleared: string;
+  dueDate: string;
+  rpOrderNumber: string;
+}
+
 export interface CfaFormDetails {
   id?: string;
   name: string;
@@ -234,9 +254,7 @@ export interface CfaFormDetails {
   businessPan: string;
 }
 
-export interface MakeCFADefaultResponse {
-
-}
+export interface MakeCFADefaultResponse {}
 export interface MakeCFADefaultRequest {
   workspaceId: string;
   fulfillmentLocationCode: string;

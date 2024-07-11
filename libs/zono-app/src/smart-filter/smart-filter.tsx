@@ -68,6 +68,7 @@ export const RNSmartFilter = forwardRef(
         ref={ref}
         index={1}
         snapPoints={snapPoints}
+        onBackdropPress={() => ref?.current?.close()}
         activeOffsetY={[-100, 100]}
       >
         <FilterContainer

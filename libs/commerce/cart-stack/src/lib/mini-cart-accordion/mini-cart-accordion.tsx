@@ -1,16 +1,12 @@
 import React, { useMemo } from 'react';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
-import {
-  AccordionItem,
-  CustomAccordianList,
-  OrderImportSourceEnum,
-  colors,
-} from '@zonofi/shared';
+import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
+  OrderImportSourceEnum,
   CartPOFileDisplayData,
   POLineData,
   PoFile,

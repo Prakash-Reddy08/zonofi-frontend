@@ -5,11 +5,17 @@ import { ThemeContext } from '@zonofi/shared';
 export const HomeCard: React.FC<{
   children: ReactNode | ReactElement;
   title: string;
-}> = ({ children, title }) => {
+  bgColor?: string;
+  headerBtnText?: string;
+  onClickTitleBtn?: () => any;
+}> = ({ children, title, bgColor, headerBtnText, onClickTitleBtn }) => {
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div className="home-card">
+    <div
+      className="home-card"
+      style={bgColor ? { backgroundColor: bgColor } : {}}
+    >
       <div className="home-card-header">
         <span
           className="home-card-title"
@@ -17,6 +23,11 @@ export const HomeCard: React.FC<{
         >
           {title}
         </span>
+        {headerBtnText && (
+          <button className="home-card-btn" onClick={onClickTitleBtn}>
+            {headerBtnText}
+          </button>
+        )}
       </div>
       {children}
     </div>

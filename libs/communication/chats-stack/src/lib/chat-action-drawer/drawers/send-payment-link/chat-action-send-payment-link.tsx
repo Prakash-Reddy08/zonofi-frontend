@@ -7,17 +7,20 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  MessageType,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
+import moment from 'moment';
+import Item from 'libs/seller/components/src/lib/Events/Item';
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;
@@ -91,7 +94,7 @@ export const ChatActionSendPaymentLink: React.FC<
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
-    let sentPaymentRequestPayload = mode.invoices?.map((item) => ({
+    const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
       amount: item.invoiceAmount,
       inviteId: item.inviteId,
       invoiceId: item.id,
@@ -99,8 +102,20 @@ export const ChatActionSendPaymentLink: React.FC<
       invoiceDate: item.invoiceDate,
     }));
 
+    let sortedPaymentRequestPayload = sentPaymentRequestPayload
+      .sort((a, b) => {
+        const dateA = moment(a.invoiceDate);
+        const dateB = moment(b.invoiceDate);
+        //@ts-ignore
+        return dateB - dateA;
+      })
+      .map((item) => ({
+        ...item,
+        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+      }));
+
     if (mode.invoices.length === 0) {
-      sentPaymentRequestPayload = {
+      sortedPaymentRequestPayload = {
         //@ts-ignore
         amount,
         inviteId: currentChannel?.customerId,
@@ -108,13 +123,14 @@ export const ChatActionSendPaymentLink: React.FC<
     }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
+      intent: 'PaymentRequest',
       conversation: { id: currentChannel?.customerId },
       channelId: currentChannel?.id,
       inviteId: currentChannel?.customerId,
       workspaceId: workspaceId,
       text: 'Payment Request',
       //@ts-ignore
-      sendPaymentRequest: sentPaymentRequestPayload,
+      sendPaymentRequest: sortedPaymentRequestPayload,
       fileUrl: url,
       //@ts-ignore
       amount,

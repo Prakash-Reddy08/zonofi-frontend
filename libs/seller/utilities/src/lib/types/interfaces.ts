@@ -1,5 +1,4 @@
-import { PnGcmMessageType } from '@zonofi/shared';
-// import { Message } from '@zonofi/seller-rtk-store';
+import { PnGcmMessageType } from '@zonofi/seller-rtk-store';
 
 export interface UnpaidInvoiceItem {
   id: string;

@@ -17,6 +17,9 @@ import {
   useLazyGetChannelDetailsQuery,
   closeChatActionDrawer,
   ThreadListItem,
+  OrderAction,
+  Enquiry,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -25,6 +28,7 @@ import { ListItem, ListItemButton } from '@mui/material';
 import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
+import { orderTags } from './threads-side-panel-header';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -112,8 +116,68 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [selectedRow, setSelectedRow] = React.useState(-1);
+
+  const renderColor = (action: string) => {
+    switch (action) {
+      case OrderAction.orderToBeApproved:
+        return '#fac4b7';
+      case OrderAction.paymentReceived:
+        return '#bcf0db';
+      case OrderAction.sendPaymentRequest:
+        return '#e8d8ff';
+      case OrderAction.toBeInvoiced:
+        return '#dbe9ff';
+      case Enquiry.priceEnquiry:
+        return '#ffe7b6';
+      default:
+        return '#5F81C4';
+    }
+  };
+
+  const renderTextColor = (action: string) => {
+    switch (action) {
+      case OrderAction.orderToBeApproved:
+        return '#7b3826';
+      case OrderAction.paymentReceived:
+        return '#377058';
+      case OrderAction.sendPaymentRequest:
+        return '#654594';
+      case OrderAction.toBeInvoiced:
+        return '#34568b';
+      case Enquiry.priceEnquiry:
+        return '#826222';
+      default:
+        return '#4500FF';
+    }
+  };
+
+  const convertToCamelCase = (snakeCase: string) => {
+    return snakeCase
+      .toLowerCase()
+      .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
+  };
+  
+  const convertCamelCaseToRegularCase = (name: string) => {
+    let value;
+    let name__ = name;
+
+    if (name.includes('-')) {
+      name__ = convertToCamelCase(name);
+    }
+    if (name__.includes('_')) {
+      value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+        c ? c.toUpperCase() : ' ' + d.toUpperCase()
+      );
+    } else {
+      const name_ = name__?.replace(/([A-Z])/g, ' $1');
+      value = name_.charAt(0).toUpperCase() + name_.slice(1);
+    }
+    return value;
+  };
+  
 
   const onPress = () => {
     const threadId = tab.id;
@@ -216,7 +280,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                   style={{ display: 'flex', justifyContent: 'space-between' }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    {tab?.hasLatestOrder && (
+                    {/* {tab?.hasLatestOrder && (
                       <div style={{ ...styles.tag, marginRight: 4 }}>
                         <PulseDot
                           color="#4500FF"
@@ -233,13 +297,34 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                         />{' '}
                         {'Payment'}
                       </div>
-                    )}
+                    )} */}
+
+                    {loggedInUserType === 'principal' &&
+                      tab?.action &&
+                      orderTags?.includes(tab?.action as OrderAction) && (
+                        <div
+                          style={{
+                            ...styles.tag,
+                            marginRight: 4,
+                            backgroundColor: renderColor(tab?.action),
+                            color: renderTextColor(tab?.action),
+                            padding: '2px 6px',
+                            ...theme.fontConfig.semiBold,
+                          }}
+                        >
+                          {tab?.action === OrderAction.orderToBeApproved
+                            ? 'Order To Be Accepted'
+                            : convertCamelCaseToRegularCase(tab?.action)}
+                        </div>
+                      )}
                     {tab?.hasPriceListEnquiry && (
                       <div
                         style={{
                           ...styles.tag,
                           background: '#F1EFE6',
                           color: '#A38E4E',
+                          padding: '2px 6px',
+                          ...theme.fontConfig.semiBold,
                         }}
                       >
                         <PulseDot

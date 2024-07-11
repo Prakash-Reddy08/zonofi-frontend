@@ -1,18 +1,18 @@
 import React, { useEffect } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { currencyFormat, getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
-  getAppliedFilters,
-  ListInputItemOptions,
-  getSelectedFilterIds,
+  getSelectedTransactionType,
+  getIsDistributorFlow,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';
@@ -24,81 +24,92 @@ interface LedgerSummaryProps {
 export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
-  const getFormattedString = (value: number) => {
-    return currencyFormat
-      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
-      .toString();
-  };
-
+  const transactionType = useAppSelector(getSelectedTransactionType);
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const isPrincipal = useGetLoggedInUserType() === 'principal';
+  const isConditionTrue = isDistributorFlow && isPrincipal;
   useEffect(() => {
-    const transactionTypeFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.ledgerTransactionType
-    );
     fetchSummary({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
       filter:
-        transactionTypeFilter.length > 0
+        transactionType.value !== ''
           ? JSON.stringify({
-              transactionType: transactionTypeFilter,
+              transactionType: [transactionType.value],
             })
           : '',
       includeOpeningBalance: true,
     });
-  }, [dateRange, appliedFilters]);
+  }, [dateRange, transactionType]);
 
   const summaryData = summaryResponse?.data?.customers[0];
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={[globalStyles.mR12]}
-    >
-      <IconInfoBox
-        Icon={<SVGS.SpeedoMeter />}
-        headerText={Strings.CREDIT_LIMIT}
-        subText={getFormattedString(summaryData?.creditLimit)}
-        subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={false}
-      />
-      <IconInfoBox
-        Icon={<SVGS.OpeningBalance />}
-        headerText={Strings.OPEN_BALN}
-        subText={getFormattedString(summaryData?.openingBalance)}
-        subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={false}
-      />
-      <IconInfoBox
-        Icon={<SVGS.TotalCredit />}
-        headerText={Strings.TOTAL_CREDIT}
-        subText={getFormattedAmount(summaryData?.totalCredit)}
-        subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={summaryResponse?.isLoading}
-      />
-      <IconInfoBox
-        Icon={<SVGS.DebitCash />}
-        headerText={Strings.TOTAL_DEBIT}
-        subText={getFormattedAmount(summaryData?.totalDebit)}
-        subTextColor={colors['lightTheme'].cashyGreen}
-        isLoading={summaryResponse?.isLoading}
-      />
-      <IconInfoBox
-        Icon={<SVGS.LendMoney />}
-        headerText={
-          summaryData?.outStandingBalance <= 0
-            ? Strings.OUTSTANDING_AMOUNT
-            : Strings.TO_RECEIVE
-        }
-        subText={getFormattedString(summaryData?.outStandingBalance)}
-        subTextColor={colors['lightTheme'].cherryRed}
-        isLoading={summaryResponse?.isLoading}
-      />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <View
+        style={[
+          globalStyles.pV6,
+          globalStyles.mR12,
+          globalStyles.mL4,
+          globalStyles.flexRow,
+        ]}
+      >
+        <IconInfoBox
+          Icon={<SVGS.SpeedoMeter />}
+          headerText={Strings.CREDIT_LIMIT}
+          subText={getCalculatedAmount(summaryData?.creditLimit?.toString())}
+          subTextColor={colors['lightTheme'].textPrimary}
+          isLoading={summaryResponse?.isLoading}
+        />
+        <IconInfoBox
+          Icon={<SVGS.OpeningBalance />}
+          headerText={Strings.OPEN_BALN}
+          subText={getCalculatedAmount(summaryData?.openingBalance?.toString())}
+          subTextColor={colors['lightTheme'].textPrimary}
+          isLoading={summaryResponse?.isLoading}
+        />
+        <IconInfoBox
+          Icon={<SVGS.TotalCredit />}
+          headerText={Strings.TOTAL_CREDIT}
+          subText={getCalculatedAmount(
+            isConditionTrue
+              ? summaryData?.totalDebit?.toString()
+              : summaryData?.totalCredit?.toString()
+          )}
+          subTextColor={colors['lightTheme'].textPrimary}
+          isLoading={summaryResponse?.isLoading}
+        />
+        <IconInfoBox
+          Icon={<SVGS.DebitCash />}
+          headerText={Strings.TOTAL_DEBIT}
+          subText={getCalculatedAmount(
+            isConditionTrue
+              ? summaryData?.totalCredit?.toString()
+              : summaryData?.totalDebit?.toString()
+          )}
+          subTextColor={colors['lightTheme'].cashyGreen}
+          isLoading={summaryResponse?.isLoading}
+        />
+        <IconInfoBox
+          Icon={<SVGS.LendMoney />}
+          headerText={
+            summaryData?.outStandingBalance <= 0 || isConditionTrue
+              ? Strings.OUTSTANDING_AMOUNT
+              : Strings.TO_RECEIVE
+          }
+          subText={getCalculatedAmount(
+            summaryData?.outStandingBalance?.toString()
+          )}
+          subTextColor={
+            summaryData?.outStandingBalance <= 0 || isConditionTrue
+              ? colors['lightTheme'].cherryRed
+              : colors['lightTheme'].limeGreen
+          }
+          isLoading={summaryResponse?.isLoading}
+        />
+      </View>
     </ScrollView>
   );
 };

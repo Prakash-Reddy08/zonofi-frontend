@@ -1,9 +1,11 @@
 import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
+import { ThemeContext } from '../contexts/ThemeContext'; 
+import './avatar.scss'
 
 /* eslint-disable-next-line */
 export interface AvatarProps {
@@ -11,6 +13,7 @@ export interface AvatarProps {
   title: string;
   size?: number;
   cfa?: boolean;
+  emoji?: string;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -18,7 +21,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   title,
   size = 32,
   cfa,
+  emoji
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const backGrounds = [
     colors.lightGoldenrodYellow.color,
     colors.paleLavenderPink.color,
@@ -56,6 +61,8 @@ export const Avatar: React.FC<AvatarProps> = ({
         uri: profileUrl,
       }}
       size={hvp(size)}
+      
+      style={{backgroundColor: emoji ? bgColor : 'transparent', }}
     />
   ) : (
     <RNPAvatar.Text
@@ -63,6 +70,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.regular,
+        fontFamily: theme.fontConfig.regular.fontFamily,
         color: textColor ?? colors.white.color,
       }}
       style={{ backgroundColor: bgColor }}

@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
-import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
+  ThreadListItem,
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
@@ -13,19 +13,37 @@ import {
   updateCurrentChannel,
   upsertChannel,
   useAppSelector,
+  useFilterCustomerThreadMutation,
+  getUserData,
+  Enquiry,
 } from '@zonofi/seller-rtk-store';
-import { List } from '@mui/material';
+import { orderTags } from './threads-side-panel-header';
 
-export const ThreadsSidePanelList: React.FC = () => {
-  const pubnub = usePubNub();
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import { List } from '@mui/material';
+import _ from 'lodash';
+
+interface ThreadsSidePanelListProps {
+  selectedIds: string[];
+}
+
+export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
+  selectedIds,
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
   const { channelMetadata } = useGetAllChannelsMetaData(
-    pubnub,
     sellerWorkspaceId || workspaceId
   );
+  const userData = useAppSelector(getUserData);
+  const [filteredThreadData, setFilteredThreadData] =
+    useState<ThreadListItem[]>();
+
+  const { theme } = React.useContext(ThemeContext);
+  const [fetchFilteredCustomerThread, filteredCustomerThreadResponse] =
+    useFilterCustomerThreadMutation();
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
@@ -35,7 +53,12 @@ export const ThreadsSidePanelList: React.FC = () => {
   const allThreads = Object.values(useAppSelector(getAllThreads));
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
-  const threadData = useMemo(
+  const isUUID = (str) => {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return uuidPattern.test(str);
+  };
+  const threadData: any[] = useMemo(
     () =>
       allThreads
         ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
@@ -46,6 +69,7 @@ export const ThreadsSidePanelList: React.FC = () => {
           hasLatestOrder: thread.hasLatestOrder,
           hasLatestPayment: thread.hasLatestPayment,
           hasPriceListEnquiry: thread.hasPriceListEnquiry,
+          action: thread.action,
         }))
         .sort(
           (a, b) =>
@@ -55,9 +79,65 @@ export const ThreadsSidePanelList: React.FC = () => {
     [allThreads, switchState, unReadMessagesCount]
   );
 
+  const getFilteredTagsData = (data: any[]) => {
+    const tags = orderTags;
+    const isTagsApplied = selectedIds?.some((x: any) => tags?.includes(x));
+    if (isTagsApplied) {
+      const filteredTagsData = data?.filter(
+        (x) =>
+          selectedIds?.includes(x?.action) ||
+          (selectedIds?.includes(Enquiry.priceEnquiry) &&
+            x?.hasPriceListEnquiry)
+      );
+      return filteredTagsData;
+    } else {
+      return data;
+    }
+  };
+
+  React.useEffect(() => {
+    if (
+      filteredCustomerThreadResponse?.data &&
+      filteredCustomerThreadResponse?.isSuccess
+    ) {
+      const threadIds = filteredCustomerThreadResponse?.data?.map((x) => x?.id);
+      if (filteredCustomerThreadResponse?.data) {
+      }
+      const filteredData = threadData?.filter((thread) =>
+        threadIds?.includes(thread?.id)
+      );
+      const filterResults = getFilteredTagsData(filteredData);
+      setFilteredThreadData(filterResults);
+    } else if (filteredCustomerThreadResponse?.isError) {
+      const filterResults = getFilteredTagsData(threadData);
+      setFilteredThreadData(filterResults);
+    }
+  }, [filteredCustomerThreadResponse]);
+
+  const data =
+    !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'
+      ? filteredThreadData
+      : threadData;
+
   useEffect(() => {
     if (switchState) dispatch(updateCurrentChannel(''));
   }, [switchState]);
+
+  useEffect(() => {
+    if (selectedIds?.some((x) => isUUID(x))) {
+      fetchFilteredCustomerThread({
+        inviteId: userData?.inviteId ?? '',
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+        channelType: 'C',
+        teamMemberIds: selectedIds,
+      });
+    } else if (selectedIds?.length > 0 && !selectedIds?.includes('all')) {
+      const filterResults = getFilteredTagsData(threadData);
+      setFilteredThreadData(filterResults);
+    } else if (_.isEmpty(selectedIds)) {
+      setFilteredThreadData(threadData);
+    }
+  }, [selectedIds]);
 
   return (
     <List
@@ -67,9 +147,31 @@ export const ThreadsSidePanelList: React.FC = () => {
         overflow: 'auto',
       }}
     >
-      {threadData.map((tab, index) => (
-        <ThreadsTab key={tab.id} tab={tab} index={index} />
-      ))}
+      {_.isEmpty(data) ? (
+        <div
+          style={{
+            ...globalStyles.flexColAlCenterJcCenter,
+            ...globalStyles.displayFlex,
+            height: '80vh',
+          }}
+        >
+          <img
+            src={SHARED_SVGS.NoSearchResults}
+            alt=""
+            style={{ width: 40, height: 40 }}
+          />
+          <h1
+            style={theme.fontConfig.regular}
+            className="comms-font-size-regular"
+          >
+            No Customer Thread Found.
+          </h1>
+        </div>
+      ) : (
+        data.map((tab, index) => (
+          <ThreadsTab key={tab.id} tab={tab} index={index} />
+        ))
+      )}
     </List>
   );
 };

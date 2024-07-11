@@ -5,10 +5,7 @@ import BottomSheet, {
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
 import {
-  getBottomTabBarHeight,
   getCartSummary,
-  getWorkspace,
-  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
@@ -21,7 +18,6 @@ interface OrderDetailsCheckoutModalProps {
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const { onPress } = props;
-    const workspace = getWorkspace(store.getState());
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -30,11 +26,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-    const bottomInsets = React.useMemo(
-      () => bottomTabBarHeight,
-      [bottomTabBarHeight]
-    );
     return (
       <BottomSheet
         ref={ref}

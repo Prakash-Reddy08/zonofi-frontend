@@ -43,6 +43,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
+  const isNavigationFromThread = route?.params?.isThread;
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const ordersScreenSearchFilterBottomSheetModalRef =
@@ -97,11 +98,21 @@ export const OrdersScreen: React.FC<
     }, [])
   );
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (
+    orderId: number,
+    poFileId?: string,
+    importSource?: string,
+    customerId?: string
+  ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: {
+        orderId,
+        poFileId,
+        importSource,
+        customerId,
+      },
     });
   };
 
@@ -181,6 +192,9 @@ export const OrdersScreen: React.FC<
             showBack: true,
           }}
           bottomInsets={route?.params?.bottomInsets}
+          headerProps={{
+            subHeaderText: selectedPrincipalAccount.spaceName,
+          }}
         />
       ) : (
         <View
@@ -191,7 +205,11 @@ export const OrdersScreen: React.FC<
         >
           <TopHeader
             headerText={Strings.ORDERS}
-            subHeaderText={selectedPrincipalAccount.spaceName}
+            subHeaderText={
+              isNavigationFromThread
+                ? `in ${selectedPrincipalAccount.spaceName} Thread`
+                : `${selectedPrincipalAccount.spaceName}`
+            }
             onGoBack={() => {
               navigation?.canGoBack && navigation?.goBack();
             }}
@@ -200,9 +218,6 @@ export const OrdersScreen: React.FC<
             onCalendarClick={() => {
               setOpenDateRange(true);
             }}
-            showSearch={true}
-            showFilter={true}
-            showCalender={true}
           />
           <AppliedFilters
             openFilters={() => {

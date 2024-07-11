@@ -8,6 +8,7 @@ import {
   ACTUAL_WIDTH,
   AddCustomerThreadModal,
   AnimatedSearchBar,
+  PNGS,
   Strings,
   ThreadSearchView,
   Toast,
@@ -15,10 +16,8 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ImageBackground, StatusBar } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PNGS } from '../../assets/pngs';
 import { ThreadsStackNavProps } from '../../navigation';
 
 export const ThreadSearchScreen: React.FC<
@@ -45,18 +44,9 @@ export const ThreadSearchScreen: React.FC<
           },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
+          globalStyles.pB20,
         ]}
       >
-        <ImageBackground
-          source={PNGS.HeaderBackgroundSmall}
-          style={{
-            height: 100,
-            width: ACTUAL_WIDTH,
-            position: 'absolute',
-            top: -StatusBar.currentHeight,
-          }}
-          resizeMode="stretch"
-        />
         <AnimatedSearchBar
           onPress={() => {
             dispatch(updateSearchKey(''));
@@ -77,7 +67,7 @@ export const ThreadSearchScreen: React.FC<
         ref={addCustomerModalRef}
         navigation={navigation}
       />
-      <Toast position={{ top: 100 }} />
+      <Toast />
     </>
   );
 };
