@@ -53,6 +53,7 @@ export interface PriceListRequest {
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
+  status?: string;
 }
 
 export interface FormRequest {
@@ -93,6 +94,7 @@ export interface PriceListFilterResponse {
   criteria: CriteriaEnum[];
   customers: Customer[];
   cfa: CfaItem[];
+  status: string[];
 }
 
 interface CfaItem {

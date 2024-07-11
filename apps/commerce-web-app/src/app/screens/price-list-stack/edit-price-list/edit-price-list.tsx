@@ -30,7 +30,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface EditColumnData {
@@ -77,6 +80,7 @@ export const EditPriceList = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
+  const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
   const columns = useReactTableCell(
     columnConfig,
@@ -303,40 +307,42 @@ export const EditPriceList = () => {
             CFA and Customers HYD
           </span>
         </div>
-        <div
-          className="header-right"
-          onClick={() => {
-            !disableEdit &&
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
-                {
-                  state: {
-                    id: priceListId,
-                  },
-                }
-              );
-            removeSearchKey();
-          }}
-          style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
-        >
-          <CustomSvg
-            svg={Z_SVGS.PencilLarge}
-            colors={{
-              fill: '#33A7E8',
+        {priceListPermission && (
+          <div
+            className="header-right"
+            onClick={() => {
+              !disableEdit &&
+                navigate(
+                  `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+                  {
+                    state: {
+                      id: priceListId,
+                    },
+                  }
+                );
+              removeSearchKey();
             }}
-            height={24}
-            width={24}
-          />
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: '#33A7E8',
-            }}
+            style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
           >
-            Edit Price List
-          </span>
-        </div>
+            <CustomSvg
+              svg={Z_SVGS.PencilLarge}
+              colors={{
+                fill: '#33A7E8',
+              }}
+              height={24}
+              width={24}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#33A7E8',
+              }}
+            >
+              Edit Price List
+            </span>
+          </div>
+        )}
       </div>
       <div
         style={{
