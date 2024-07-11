@@ -97,6 +97,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     getSelectedFilterIds(appliedFilters, key);
   const getSelevtedVal = (key: string) =>
     getSelectedFilterValues(appliedFilters, key);
+
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
@@ -302,7 +303,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   );
 
   const SwitchButton = () => (
-    <div style={{ display: 'flex', gap: '8px' }}>
+    <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
         isEnable={modified}
         onChange={() => {
@@ -323,7 +324,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   );
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -533,7 +534,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header" style={{ padding: '0px 16px' }}>
+    <div
+      className={`price-product-list ${
+        page === 3 && 'price-product-list-page-3'
+      }`}
+    >
       <CustomHeader
         left={['heading']}
         right={
@@ -579,7 +584,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
+          modifiedRowIndices={!modified ? modifiedRows : []}
           wrapperClassName={'fixActionColumn'}
           currentActiveIndex={page === 2 ? activeRow : null}
         />

@@ -49,7 +49,7 @@ export const Criteria = (props: CriteriaProps) => {
                 {pincodes?.map((item) => {
                   return (
                     <Chip
-                      avatar={<Avatar cfa={true} title={'title'} size={16} />}
+                      avatar={<Avatar cfa={true} title={item} size={16} />}
                       label={item}
                       style={{
                         border: '0.5px solid #CFD3D8',
@@ -89,7 +89,7 @@ export const Criteria = (props: CriteriaProps) => {
                 {cfaNames?.map((item) => {
                   return (
                     <Chip
-                      avatar={<Avatar cfa={true} title={'title'} size={16} />}
+                      avatar={<Avatar cfa={true} title={item} size={16} />}
                       label={item}
                       style={{
                         border: '0.5px solid #CFD3D8',
@@ -129,7 +129,7 @@ export const Criteria = (props: CriteriaProps) => {
                 {customerNames?.map((item) => {
                   return (
                     <Chip
-                      avatar={<Avatar cfa={true} title={'title'} size={16} />}
+                      avatar={<Avatar cfa={true} title={item} size={16} />}
                       label={item}
                       style={{
                         border: '0.5px solid #CFD3D8',

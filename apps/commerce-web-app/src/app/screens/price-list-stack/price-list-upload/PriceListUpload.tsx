@@ -267,14 +267,14 @@ export const PriceListUpload: React.FC = () => {
         );
       case 3:
         return (
-          <>
+          <div className="price-list-upload-page-3">
             <PriceListDetails priceListData={priceListData} />
             <PriceProductList
               priceListData={priceListData}
               onChange={onChange}
               page={page}
             />
-          </>
+          </div>
         );
       default:
         return;

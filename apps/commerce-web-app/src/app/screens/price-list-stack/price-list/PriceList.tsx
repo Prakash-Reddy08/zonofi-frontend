@@ -41,6 +41,7 @@ import {
   PriceListTable,
 } from '@zonofi/commerce-price-list-stack';
 import { useNavigate } from 'react-router-dom';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const PriceList: React.FC = () => {
   const currentTheme = useContext(ThemeContext); // theme context
@@ -69,6 +70,7 @@ export const PriceList: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const priceListPermission = useGetIsUserPermitted(['price_list_write'])
 
   useEffect(() => {
     getConigDetails({
@@ -95,6 +97,7 @@ export const PriceList: React.FC = () => {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           criteria: getSelectedIds(ListInputItemOptions.criteria),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
+          status: getSelectedIds(ListInputItemOptions.priceListStatus)[0]
         },
       });
     }
@@ -334,7 +337,7 @@ export const PriceList: React.FC = () => {
               ListInputItemOptions.cfa,
               ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
-              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.priceListStatus,
             ],
           }}
           columnsFilter={{
@@ -357,7 +360,7 @@ export const PriceList: React.FC = () => {
             showSearchCard: showSearchCard,
             isLoading: priceListResonse?.isLoading,
           }}
-          extraJSXElements={[<CreatePriceList />]}
+          extraJSXElements={ priceListPermission? [<CreatePriceList />] : null}
         />
       </div>
       {showWarning && (

@@ -14,7 +14,7 @@ export const PriceListDetails: React.FC<PriceListDetailsProps> = ({
   page,
 }) => {
   return (
-    <div className="from-header" style={{ height: 'unset', overflow: 'unset' }}>
+    <div className="price-list-details">
       <Details
         name={priceListData?.name}
         code={priceListData?.code}
