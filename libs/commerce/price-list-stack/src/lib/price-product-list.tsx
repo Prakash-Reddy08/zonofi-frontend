@@ -89,7 +89,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const getSelevtedVal = (key) => getSelectedFilterValues(appliedFilters,key);
+  const getSelevtedVal = (key) => getSelectedFilterValues(appliedFilters, key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
@@ -296,7 +296,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const SwitchButton = () => (
-    <div style={{ display: 'flex', gap: '8px' }}>
+    <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
         isEnable={modified}
         onChange={() => {
@@ -416,8 +416,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
+        newBuyingPrice: getFormattedAmount(
+          Number(item.ptr === '' ? item.marginPrice : item.ptr)
+        ),
+        newSellingPrice: getFormattedAmount(
+          Number(item.price === '' ? item.sellingPrice : item.price)
+        ),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -523,7 +527,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header" style={{padding:'0px 16px'}}>
+    <div className="from-header" style={{ padding: '0px 16px' }}>
       <CustomHeader
         left={['heading']}
         right={
@@ -569,7 +573,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
+          modifiedRowIndices={!modified ? modifiedRows : []}
           wrapperClassName={'fixActionColumn'}
           currentActiveIndex={page === 2 ? activeRow : null}
         />

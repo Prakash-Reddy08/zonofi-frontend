@@ -344,6 +344,8 @@ export function PriceListTable(props: PriceListStackProps) {
 
   return (
     <AllInclusiveTable
+      headerPaddingLeft={32}
+      rowPaddingLeft = {32}
       columns={columns}
       data={getRowData() || []}
       wrapperClassName={'fixActionColumn'}
