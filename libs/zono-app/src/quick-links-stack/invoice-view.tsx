@@ -91,11 +91,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    const invoiceStatusFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    );
-
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
@@ -170,7 +165,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   }, []);
 
   return (
-    <>
+    <ScrollView>
       <View style={[{ height: 'auto' }]}>
         <ScrollView
           horizontal={true}
@@ -255,6 +250,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           }
         />
       )}
-    </>
+    </ScrollView>
   );
 };
