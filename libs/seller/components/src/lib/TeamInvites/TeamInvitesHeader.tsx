@@ -168,7 +168,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
   const userRoleOptions = rolesResponse?.data?.roles
     ?.map((x) => x?.title)
-    ?.filter((y) => y === 'Member' || y === 'Admin');
+    ?.filter(
+      (y) => y === 'Member' || y === 'Admin' || y === 'Catalogue Manager'
+    );
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
