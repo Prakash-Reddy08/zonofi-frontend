@@ -261,6 +261,8 @@ export const PriceListUpload = () => {
     }
   };
 
+  console.log('formDetails: ', formDetails);
+
   return (
     <div className="price-list-upload">
       <PriceListUploadHeader
