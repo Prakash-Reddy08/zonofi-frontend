@@ -86,7 +86,7 @@ export const FilterSelectionSideView: React.FC<
           }}
         />
       )}
-      {totalFilterOptions?.length && (
+      {Boolean(totalFilterOptions?.length) && (
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,

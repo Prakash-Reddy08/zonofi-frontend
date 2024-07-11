@@ -11,6 +11,8 @@ import {
   store,
   useAppSelector,
   getSelectedTransactionType,
+  getIsDistributorFlow,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';
@@ -23,7 +25,9 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const transactionType = useAppSelector(getSelectedTransactionType);
-
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const isPrincipal = useGetLoggedInUserType() === 'principal';
+  const isConditionTrue = isDistributorFlow && isPrincipal;
   useEffect(() => {
     fetchSummary({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -69,28 +73,40 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         <IconInfoBox
           Icon={<SVGS.TotalCredit />}
           headerText={Strings.TOTAL_CREDIT}
-          subText={getCalculatedAmount(summaryData?.totalCredit?.toString())}
+          subText={getCalculatedAmount(
+            isConditionTrue
+              ? summaryData?.totalDebit?.toString()
+              : summaryData?.totalCredit?.toString()
+          )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.DebitCash />}
           headerText={Strings.TOTAL_DEBIT}
-          subText={getCalculatedAmount(summaryData?.totalDebit?.toString())}
+          subText={getCalculatedAmount(
+            isConditionTrue
+              ? summaryData?.totalCredit?.toString()
+              : summaryData?.totalDebit?.toString()
+          )}
           subTextColor={colors['lightTheme'].cashyGreen}
           isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.LendMoney />}
           headerText={
-            summaryData?.outStandingBalance <= 0
+            summaryData?.outStandingBalance <= 0 || isConditionTrue
               ? Strings.OUTSTANDING_AMOUNT
               : Strings.TO_RECEIVE
           }
           subText={getCalculatedAmount(
             summaryData?.outStandingBalance?.toString()
           )}
-          subTextColor={colors['lightTheme'].cherryRed}
+          subTextColor={
+            summaryData?.outStandingBalance <= 0 || isConditionTrue
+              ? colors['lightTheme'].cherryRed
+              : colors['lightTheme'].limeGreen
+          }
           isLoading={summaryResponse?.isLoading}
         />
       </View>
