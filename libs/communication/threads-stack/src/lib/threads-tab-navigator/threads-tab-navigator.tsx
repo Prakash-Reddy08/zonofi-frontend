@@ -45,12 +45,12 @@ const ThreadsTabNavigator: React.FC = () => {
         key={index}
         style={{
           ...theme.fontConfig.semiBold,
-          color: selectedTabValue === value ? '#4481B4' : theme.text.tertiary,
+          color: selectedTabValue === value ? '#32A7E8' : theme.text.tertiary,
           textTransform: 'none',
           flex: 1,
           borderBottomWidth: '1px',
           borderStyle: 'solid',
-          borderColor: selectedTabValue === value ? 'transparent' : '#DFE0E0',
+          borderColor: selectedTabValue === value ? 'transparent' : '#bfc0c2',
         }}
         className="comms-threads-list-tab"
         value={value}
@@ -65,9 +65,7 @@ const ThreadsTabNavigator: React.FC = () => {
           >
             <Icon
               color={
-                selectedTabValue === value
-                  ? theme.secondary
-                  : theme.text.tertiary
+                selectedTabValue === value ? '#32A7E8' : theme.text.tertiary
               }
               className="comms-threads-list-tab-icon"
             />
@@ -92,7 +90,7 @@ const ThreadsTabNavigator: React.FC = () => {
       }}
       TabIndicatorProps={{
         sx: {
-          backgroundColor: theme.secondary,
+          backgroundColor: '#32A7E8',
           fontSize: 14,
         },
       }}

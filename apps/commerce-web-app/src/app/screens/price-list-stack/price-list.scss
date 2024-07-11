@@ -20,9 +20,10 @@
 .price-list-upload {
   display: flex;
   flex: 1;
+  height: 100vh;
+  overflow: hidden;
   flex-direction: column;
   gap: 8px;
-  overflow: hidden;
   background-color: #ECF0F5;
   border-radius: 6px;
   margin: 10px;
@@ -36,9 +37,13 @@
 }
 
 .edit-column-header {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   background-color: white;
   padding: 10px 16px;
-  overflow: auto;
+  overflow: hidden;
   border-radius: 4px;
 }
 
@@ -61,4 +66,14 @@
   padding: 14px 16px;
   display: flex;
   justify-content: space-between;
+}
+
+.create-price-list {
+  position: relative;
+  border: 1px solid transparent;
+  &:hover {
+    border-radius: 4px;
+    background-color: #e8f4fb;
+    border: 1px solid #2C9AD9;
+  }
 }

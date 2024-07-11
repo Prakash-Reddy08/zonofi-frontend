@@ -26,19 +26,13 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   }, delay + 2000);
 
   return (
-    <View style={[styles.toastPostionContainer, { marginHorizontal: 20 }]}>
+    <View style={[styles.toastPostionContainer]}>
       <AppearAnimatedComponent delay={delay} trigger={trigger}>
         <LinearGradient
-          style={[
-            {
-              ...styles.toastContainer,
-              borderRadius: borderRadius,
-            },
-            isWeb() && {
-              width: 500,
-              right: 0,
-            },
-          ]}
+          style={{
+            ...styles.toastContainer,
+            borderRadius: borderRadius,
+          }}
           colors={colors}
         >
           {children}
@@ -50,8 +44,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
 
 const styles = StyleSheet.create({
   toastContainer: {
-    margin: wp(5),
-    padding: 7,
+    padding: 10,
     shadowColor: 'black',
     shadowOffset: {
       width: 0,
@@ -63,8 +56,8 @@ const styles = StyleSheet.create({
   },
   toastPostionContainer: {
     position: 'absolute',
-    bottom: 100,
-    left: 0,
-    right: 0,
+    bottom: 20,
+    right: 20,
+    left: 20,
   },
 });

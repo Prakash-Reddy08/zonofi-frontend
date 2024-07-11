@@ -1,29 +1,31 @@
 import React from 'react';
 import {
-  AppId,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  OrderImportSourceEnum,
-  OrderStatusEnum,
   SHARED_SVGS,
   Tag,
   TagStyle,
   ThemeContext,
   colors,
-  getOrderStatusTagStyle,
-  getOrderStatusText,
   globalStyles,
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
+  AppId,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetLoggedInUserType,
+  OrderImportSourceEnum,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import {
+  getOrderStatusTagStyle,
+  getOrderStatusText,
+} from '@zonofi/commerce-common';
 
 interface OrderAppMsg {
   appId: AppId;

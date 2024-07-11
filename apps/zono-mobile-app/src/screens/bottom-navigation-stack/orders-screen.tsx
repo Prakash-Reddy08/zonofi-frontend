@@ -192,6 +192,9 @@ export const OrdersScreen: React.FC<
             showBack: true,
           }}
           bottomInsets={route?.params?.bottomInsets}
+          headerProps={{
+            subHeaderText: selectedPrincipalAccount.spaceName,
+          }}
         />
       ) : (
         <View
@@ -202,9 +205,11 @@ export const OrdersScreen: React.FC<
         >
           <TopHeader
             headerText={Strings.ORDERS}
-            subHeaderText={`${isNavigationFromThread ? 'Thread · ' : ''}${
-              selectedPrincipalAccount.spaceName
-            }`}
+            subHeaderText={
+              isNavigationFromThread
+                ? `in ${selectedPrincipalAccount.spaceName} Thread`
+                : `${selectedPrincipalAccount.spaceName}`
+            }
             onGoBack={() => {
               navigation?.canGoBack && navigation?.goBack();
             }}
@@ -213,9 +218,6 @@ export const OrdersScreen: React.FC<
             onCalendarClick={() => {
               setOpenDateRange(true);
             }}
-            showSearch={true}
-            showFilter={true}
-            showCalender={true}
           />
           <AppliedFilters
             openFilters={() => {

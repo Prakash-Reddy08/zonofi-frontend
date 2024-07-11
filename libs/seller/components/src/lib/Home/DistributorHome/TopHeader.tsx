@@ -138,7 +138,8 @@ export const TopHeader: React.FC<Props> = ({
             </Animated.Text>
           )}
         </View>
-        <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
+        {/* To show the top header remove the comment */}
+        {/* <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
           <HelpMenu showBorder={scrollValue === 0} />
           <FeedsButton showBorder={scrollValue === 0} nativeId="dt-tour-feed" />
           <LogoutMenu
@@ -146,7 +147,7 @@ export const TopHeader: React.FC<Props> = ({
             showBorder={scrollValue === 0}
             toggleKeyboardShortcutsModal={toggleKeyboardShortcutsModal}
           />
-        </View>
+        </View> */}
       </Animated.View>
     </Animated.View>
   );

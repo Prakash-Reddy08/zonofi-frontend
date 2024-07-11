@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { TableSkeleton } from '@zonofi/shared';
 import {
   AssignedCustomer,
+  CustomerListResponse,
   NotificationTypeEnum,
   PreviewWhatsAppSyncCustomer,
   PreviewWhatsAppSyncGroup,
@@ -12,6 +13,7 @@ import {
   useAppSelector,
   useCheckWhatsAppSyncStatusMutation,
   useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetCustomerListQuery,
   useLazyPreviewWhatsAppSyncQuery,
   useSyncWhatsAppGroupsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -22,8 +24,12 @@ import { AssignTeamMembersTable } from './assign-team-members-table';
 // import { PreviewHeader } from './preview-header';
 // import { PreviewList } from './preview-list';
 // import { PreviewTable } from './preview-table';
-import { isUndefined } from 'lodash';
-import { triggerToast } from '@zonofi/seller-design-system';
+
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
 
 export const AssignTeamMembersList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -33,9 +39,17 @@ export const AssignTeamMembersList: React.FC = () => {
   const [selectedCustomers, setSelectedCustomers] = React.useState<
     AssignedCustomer[]
   >([]);
+  const [pageNo, setPageNo] = useState(1);
+    const [customerSearchText, setCustomerSearchText] = useState('');
 
+  const [hasMoreCustomers, setHasMoreCustomers] = useState(true);
+  const [customerData, setCustomerData] = useState<AssignedCustomer[]>([]);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [fetchCustomerList, fetchCustomerListResponse] =
+    useLazyGetCustomerListQuery();
+  const [customerAssignedTeamMembersMap, setCustomerAssignedTeamMembersMap] =
+    useState({});
 
   const fetchTeams = () => {
     fetchTeamMembers({
@@ -46,11 +60,92 @@ export const AssignTeamMembersList: React.FC = () => {
     });
   };
 
+  const fetchCustomers = () => {
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: pageNo,
+      pageSize: 20,
+    };
+    setPageNo(pageNo + 1);
+    fetchCustomerList(payloadObj);
+  };
+
+  useEffect(() => {
+    if (teamMembersResponse?.isSuccess && selectedTeamMember) {
+      const findTM = teamMembersResponse?.data?.find(
+        (item) => item.id === selectedTeamMember?.id
+      );
+      findTM && setSelectedTeamMember(findTM);
+    }
+    if (teamMembersResponse?.isSuccess) {
+      let map = customerAssignedTeamMembersMap;
+      teamMembersResponse?.data?.map((tm) => {
+        if (tm?.teamCustomers) {
+          tm?.teamCustomers?.map((tCustomer) => {
+            //@ts-ignore
+            if (!map[tCustomer?.id]) {
+              //@ts-ignore
+              map[tCustomer?.id] = [{ id: tm?.id, name: tm?.name }];
+            } else {
+              //@ts-ignore
+              console.log('im here', map, tCustomer, tm);
+              //@ts-ignore
+              const newTeamMembersArray = map[tCustomer?.id];
+              newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+              const uniqueArray = newTeamMembersArray.filter(
+                (obj, index, self) =>
+                  index === self.findIndex((o) => o.id === obj.id)
+              );
+              //@ts-ignore
+              map[tCustomer?.id] = uniqueArray;
+            }
+          });
+        }
+      });
+      console.log(map, 'mai hu map');
+      setCustomerAssignedTeamMembersMap({ ...map });
+    }
+  }, [teamMembersResponse]);
+
+  useEffect(() => {
+    if (fetchCustomerListResponse?.data?.customers?.length === 0) {
+      setHasMoreCustomers(false);
+    }
+    if (
+      fetchCustomerListResponse?.isSuccess &&
+      fetchCustomerListResponse?.status === 'fulfilled'
+    ) {
+      const convertDataToAssignedCustomer: AssignedCustomer[] =
+        fetchCustomerListResponse?.data.customers?.map((item) => ({
+          customerCode: item?.customerCode || '',
+          id: item?.id || '',
+          name: item?.name || '',
+          phone: item?.phone || '',
+          state: item?.cityName || '',
+          teamMemberId: '',
+        })) || [];
+      console.log(
+        fetchCustomerListResponse,
+        customerData,
+        convertDataToAssignedCustomer,
+        'DEBUG CUSTOMERS'
+      );
+
+      setCustomerData([...customerData, ...convertDataToAssignedCustomer]);
+    }
+  }, [fetchCustomerListResponse]);
+
   React.useEffect(() => {
     fetchTeams();
   }, []);
 
-  //   useEffect(() => {
+  React.useEffect(() => {
+    fetchCustomers();
+  }, []);
+
   //     if (
   //       fetchWhatsAppSyncPreviewResponse?.isSuccess &&
   //       fetchWhatsAppSyncPreviewResponse?.data?.groups?.length !== 0
@@ -150,8 +245,13 @@ export const AssignTeamMembersList: React.FC = () => {
     <div className="sync-wapp-groups-main">
       <AssignTeamMembersHeader
         isLoading={false}
-        selectedTeamMember={{ name: 'Test', customerCount: 23 }}
+        selectedTeamMember={{
+          name: selectedTeamMember?.name || '',
+          customerCount: selectedTeamMember?.teamCustomers?.length || 0,
+        }}
         teamMemberCount={2}
+        customerSearchText={customerSearchText}
+        setCustomerSearchText={setCustomerSearchText}
       />
       <div className="sync-wapp-groups-main-content">
         <AssignTeamMembersListLeft
@@ -164,6 +264,10 @@ export const AssignTeamMembersList: React.FC = () => {
             teamMembersResponse?.data?.filter(
               (tm) => tm.userType === 'Member'
             ) || []
+          }
+          cfas={
+            teamMembersResponse?.data?.filter((tm) => tm.userType === 'CFA') ||
+            []
           }
           selectedMemberId={selectedTeamMember?.id || ''}
           isLoading={teamMembersResponse?.isLoading}
@@ -182,9 +286,27 @@ export const AssignTeamMembersList: React.FC = () => {
             setSelectedCustomers={setSelectedCustomers}
             teamMembers={teamMembersResponse?.data || []}
             isReassignAPILoading={false}
-            selectedTeamMemberId={selectedTeamMember?.id}
+            selectedTeamMemberId={selectedTeamMember?.id || ''}
+            customerData={
+              customerData.filter(
+                (item) =>
+                  !selectedTeamMember?.teamCustomers
+                    ?.map((item) => item.id)
+                    ?.includes(item?.id)
+              ) ?? []
+            }
             updateName={() => {}}
             onSubmit={() => {}}
+            handleLoadMoreCustomers={() => {
+              fetchCustomers();
+            }}
+            isFetchingCustomers={fetchCustomerListResponse?.isLoading}
+            fetchCustomersResponseData={fetchCustomerListResponse?.data}
+            hasMoreCustomers={hasMoreCustomers}
+            //@ts-ignore
+            customerAssignedTeamMembersMap={customerAssignedTeamMembersMap}
+            customerSearchText={customerSearchText}
+            setCustomerSearchText={setCustomerSearchText}
           />
           {/* )} */}
         </div>

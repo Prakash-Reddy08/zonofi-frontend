@@ -25,8 +25,18 @@ export const OrderLineDetailModal = React.forwardRef(
     const onClose = () => {
       ref?.current.close();
     };
+    const isDiscountApplied = Boolean(orderLine?.lineDiscount?.discount);
     const isPercentDiscount =
       orderLine?.lineDiscount?.discountType === 'percent';
+
+    const discount = isDiscountApplied
+      ? isPercentDiscount
+        ? orderLine?.price *
+          orderLine?.newQty *
+          0.01 *
+          Number(orderLine?.lineDiscount?.discount)
+        : Number(orderLine?.lineDiscount?.discount) * 0.01
+      : 0;
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -92,7 +102,7 @@ export const OrderLineDetailModal = React.forwardRef(
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
                   header={Strings.QUANTITY}
-                  sub={getFormattedAmount(orderLine?.quantity)}
+                  sub={orderLine?.quantity?.toString() || '0'}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
@@ -108,28 +118,27 @@ export const OrderLineDetailModal = React.forwardRef(
                 containerStyle={globalStyles.flex1}
                 header={Strings.SCHEMES.slice(0, -1)}
                 subColor={colors['lightTheme'].limeGreen}
-                sub={`+ ${getFormattedAmount(
-                  Number(orderLine?.lineDiscount?.discount || 0) /
-                    (!isPercentDiscount ? 100 : 1)
-                )}`}
+                sub={`- ${getFormattedAmount(discount)}`}
               />
               <HeaderWithSub
                 containerStyle={globalStyles.flex1}
                 header={Strings.TAX}
                 subColor={colors['lightTheme'].danger}
-                sub={`- ${getFormattedAmount(
+                sub={`+ ${getFormattedAmount(
                   Number(orderLine?.lineTax || '0')
                 )}`}
               />
               <HeaderWithSub
                 containerStyle={globalStyles.flex1}
                 header={Strings.TOTAL_AMNT.slice(0, -2)}
-                sub={getFormattedAmount(Number(orderLine?.linePrice))}
+                sub={getFormattedAmount(
+                  orderLine?.discountedTotal || orderLine?.total || 0
+                )}
               />
             </View>
           }
           thirdSection={
-            Boolean(orderLine?.lineDiscount?.discount) && (
+            isDiscountApplied && (
               <LineDiscountDetails data={orderLine} isEdit={false} />
             )
           }

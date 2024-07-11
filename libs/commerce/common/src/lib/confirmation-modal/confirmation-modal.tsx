@@ -1,12 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { PoFile } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  Modal,
-  OrderImportSourceEnum,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';

@@ -3,12 +3,9 @@ import { colors, globalStyles } from '../../styles';
 import { GradientButton } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import {
-  ComOrderDataLine,
-  InputKeyboardType,
-  ProductVariants,
-} from '@zonofi/seller-rtk-store';
+import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
+import { InputKeyboardType } from '../../types';
 
 interface Props {
   data: ComOrderDataLine;

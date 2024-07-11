@@ -38,6 +38,7 @@ import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductsViewProps {
   navigation: any;
+  route?: any;
   headerTransparentOnScroll?: RNAnimated.Value;
   absoluteHeaderHeight?: number;
 }
@@ -45,6 +46,7 @@ interface ProductsViewProps {
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const ProductsView: React.FC<ProductsViewProps> = ({
   navigation,
+  route,
   headerTransparentOnScroll,
   absoluteHeaderHeight,
 }) => {
@@ -89,6 +91,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const FetchProducts = isSalesOrPricipal
     ? fetchProductsByTeamMember
     : fetchProducts;
+
   const FetchProductsResponse = isSalesOrPricipal
     ? productsByTeamMemberResponse
     : fetchProductsResponse;
@@ -211,6 +214,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             params: { id: id },
           });
         }}
+        isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
         item={item}
         index={index}
       />
@@ -287,6 +291,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}
+          gradientStyles={[
+            {
+              bottom: 2,
+            },
+          ]}
         />
       )}
     </>

@@ -1,9 +1,4 @@
-import {
-  AccordionItem,
-  CustomAccordianList,
-  OrderImportSourceEnum,
-  colors,
-} from '@zonofi/shared';
+import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
@@ -11,6 +6,7 @@ import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
+  OrderImportSourceEnum,
   POLineData,
   PoFile,
   useAppSelector,

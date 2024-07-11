@@ -40,7 +40,7 @@ export function App() {
             </ThemeContextProvider>
           </PersistGate>
         </PubNubProvider>
-        <ToastComponent />
+        {/* <ToastComponent /> */}
       </Provider>
     </SafeAreaView>
   );

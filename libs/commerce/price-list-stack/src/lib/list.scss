@@ -45,8 +45,10 @@
   }
 
   .from-header {
-    height: 100vh;
-    overflow: auto;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    flex: 1;
     border-radius: 4px;
     padding: 24px 20px 24px 20px;
     background-color: #ffffff;
@@ -132,6 +134,7 @@
   .details-section {
     display: flex;
     gap: 16px;
+    overflow: auto;
   }
 
   .detail-con {

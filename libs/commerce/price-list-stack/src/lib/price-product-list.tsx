@@ -6,6 +6,7 @@ import {
   InputText,
   SHARED_SVGS,
   Switch,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -45,29 +46,31 @@ interface ColumnData {
   id: number;
   sellingPrice: string;
   marginPrice: string;
-  pts?: string;
+  price?: string;
   ptr?: string;
 }
 interface InputSet {
   id: string;
-  pts: string;
+  price: string;
   ptr: string;
   isModified: boolean;
 }
 
 interface PriceProductListProps {
+  priceListId?: string;
   setAllProductNumber?: (val: number) => void;
   page?: number;
 }
 
 export const PriceProductList = (props: PriceProductListProps) => {
-  const { setAllProductNumber, page } = props;
+  const { setAllProductNumber, page, priceListId } = props;
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
+  const [modifiedRows, setModifiedRow] = useState<number[]>([]);
   const [allInputData, setAllInputData] = useState<InputSet[]>([
     {
       id: '',
-      pts: '',
+      price: '',
       ptr: '',
       isModified: false,
     },
@@ -81,7 +84,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [sortDirection, setSortDirection] = useState<string>('DESC');
   const location = useLocation();
   const [sortBy, setSortBy] = useState(
-    location?.state?.importSource === 'manual' ? 'pts' : ''
+    location?.state?.importSource === 'manual' ? 'price' : ''
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -92,7 +95,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds } = getCfaAndCustomerId;
+  const { cfaIds, customerIds, pincode } = getCfaAndCustomerId;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
@@ -103,6 +106,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     () => {}
   );
   const modifiedColumns = useAppSelector(getModifiedList);
+  const [activeRow, setActiveRow] = useState<number>(0);
   const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
   const selectedFilters =
@@ -119,9 +123,13 @@ export const PriceProductList = (props: PriceProductListProps) => {
       let tempData = [...modifiedColumns];
       if (sortBy === 'newBuyingPrice') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => Number(a?.pts) - Number(b?.pts));
+          tempData = tempData?.sort(
+            (a, b) => Number(a?.price) - Number(b?.price)
+          );
         } else {
-          tempData = tempData?.sort((a, b) => Number(b?.pts) - Number(a?.pts));
+          tempData = tempData?.sort(
+            (a, b) => Number(b?.price) - Number(a?.price)
+          );
         }
       }
 
@@ -169,6 +177,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           productPriceList: {
             sellerWorkspaceId: selectedPrincipal,
             searchKey: searchKey,
+            priceListId: priceListId,
           },
           dispatchFilters: isFilterEmpty(),
         });
@@ -181,7 +190,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
       if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
+            priceListId: priceListId,
             sellerWorkspaceId: selectedPrincipal,
+            categoryCodes: getSelectedIds(ListInputItemOptions.categories),
             skuCode:
               appliedFilters?.stringInputItem?.[
                 StringInputItemOptions.skuCode
@@ -190,10 +201,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
               getSelectedIds(ListInputItemOptions.cfa).length === 0
                 ? cfaIds
                 : getSelectedIds(ListInputItemOptions.cfa),
-            customerIds:
-              getSelectedIds(ListInputItemOptions.divisions).length === 0
-                ? customerIds
-                : getSelectedIds(ListInputItemOptions.divisions),
+            customerIds: customerIds,
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            pincode: pincode,
             includeDivisions: true,
             includeCfas: true,
             pageNo: pageNo,
@@ -228,7 +238,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         .map((pvItems, index) => {
           inputData.push({
             id: pvItems.productVariantId.toString(),
-            pts: '',
+            price: '',
             ptr: '',
             isModified: false,
           });
@@ -241,8 +251,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: (pvItems.price / 100).toString() || '',
-            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+            sellingPrice: ((pvItems.PTR || 0) / 100).toString() || '',
+            marginPrice: ((pvItems.price || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -250,6 +260,17 @@ export const PriceProductList = (props: PriceProductListProps) => {
       setAllInputData(inputData);
       setAllProductNumber &&
         setAllProductNumber(productPriceListRes.data?.total || 0);
+
+      const modifiedIndices = productPriceListRes.data.products.map(
+        (item, index) => {
+          const arr = [];
+          if (item.isModified) {
+            arr.push(index);
+          }
+          return arr;
+        }
+      );
+      setModifiedRow(modifiedIndices[0]);
     }
   }, [productPriceListRes]);
 
@@ -314,10 +335,15 @@ export const PriceProductList = (props: PriceProductListProps) => {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   const handleInputChange = useCallback(
     (
       id: string,
-      field: 'pts' | 'ptr',
+      field: 'price' | 'ptr',
       value: string,
       productItem: ColumnData
     ) => {
@@ -329,7 +355,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
       if (updatedItem) {
         updatedItem.isModified = !(
-          updatedItem.pts === '' && updatedItem.ptr === ''
+          updatedItem.price === '' && updatedItem.ptr === ''
         );
       }
 
@@ -343,7 +369,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           .map((item) => ({
             ...item,
             ...productItem,
-            pts: item.pts,
+            price: item.price,
             ptr: item.ptr,
           }))[0] || null;
 
@@ -378,18 +404,18 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   const getRowData = useCallback(() => {
     const tableData = page === 3 ? filteredData : temp;
-    return tableData?.map((item: ColumnData) => {
+    return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
-      const handleBlur = (field: 'pts' | 'ptr', value: string) => {
+      const handleBlur = (field: 'price' | 'ptr', value: string) => {
         handleInputChange(item.id.toString(), field, value, item);
       };
 
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.pts)),
-        newSellingPrice: getFormattedAmount(Number(item.ptr)),
+        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
+        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -417,23 +443,30 @@ export const PriceProductList = (props: PriceProductListProps) => {
               key={item.id}
               name={'sellingPrice'}
               placeholder={item.sellingPrice}
-              error={modifiedItem.ptr !== '' && modifiedItem.pts === ''}
+              error={
+                !getUpdatePriceListValue() &&
+                modifiedItem.ptr !== '' &&
+                modifiedItem.price === ''
+              }
               onChange={(e) => {
                 e.preventDefault();
                 handleInputChange(
                   item.id.toString(),
-                  'pts',
+                  'price',
                   e.target.value,
                   item
                 );
               }}
               inputFieldProps={{
+                onFocus: () => {
+                  setActiveRow(index);
+                },
                 onBlur: (e) => {
                   e.preventDefault();
-                  handleBlur('pts', e.target.value);
+                  handleBlur('price', e.target.value);
                 },
               }}
-              value={modifiedItem.pts || ''}
+              value={modifiedItem.price || ''}
               startAdornment={<RupeeSymbol />}
             />
           </div>
@@ -441,7 +474,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
         marginPrice: (
           <InputText
             name={'marginPrice'}
-            error={modifiedItem.pts !== '' && modifiedItem.ptr === ''}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.price !== '' &&
+              modifiedItem.ptr === ''
+            }
             placeholder={item.marginPrice}
             onChange={(e) => {
               e.preventDefault();
@@ -453,6 +490,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
               );
             }}
             inputFieldProps={{
+              onFocus: () => setActiveRow(index),
               onBlur: (e) => {
                 e.preventDefault();
                 handleBlur('ptr', e.target.value);
@@ -521,13 +559,19 @@ export const PriceProductList = (props: PriceProductListProps) => {
           <AppliedSmartFilterView />
         </div>
       )}
-      <div style={{ zIndex: -1 }}>
+      {productPriceListRes.isLoading ? (
+        <div style={{ height: '100vh', display: 'flex' }}>
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : (
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
+          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
           wrapperClassName={'fixActionColumn'}
+          currentActiveIndex={page === 2 ? activeRow : null}
         />
-      </div>
+      )}
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}

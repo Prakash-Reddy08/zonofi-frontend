@@ -10,6 +10,8 @@ import {
 import moment from 'moment';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 import { getSelectedFilterChip } from '../slice';
+import { getWorkspaceId } from '../../workspace';
+import { useGetLoggedInUserType } from '../../helpers';
 
 interface useGetSchemesListProps {
   fetchSchemes: (
@@ -30,6 +32,9 @@ export const useGetSchemesList = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedFilterChip = useAppSelector(getSelectedFilterChip);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isSalesOrPrincipal = loggedInUserType !== 'distributor';
   const selectedSortField = appliedFilters?.sortField;
   const pageSize = 20;
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
@@ -56,7 +61,9 @@ export const useGetSchemesList = ({
       filter.promotionType = 'product_discount';
     }
     fetchSchemes({
-      principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
+      principalWorkspaceId: isSalesOrPrincipal
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: pageSize || 0,

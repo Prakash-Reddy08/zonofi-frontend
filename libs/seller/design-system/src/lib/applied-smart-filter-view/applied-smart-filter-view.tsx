@@ -27,7 +27,16 @@ interface DropDown {
   isOpen: boolean;
 }
 
-export const AppliedSmartFilterView: React.FC = () => {
+interface AppliedSmartFilterViewProps {
+  extraJSXElements?: {
+    left?: React.JSX.Element[];
+    right?: React.JSX.Element[];
+  };
+}
+
+export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
+  extraJSXElements,
+}) => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -452,43 +461,53 @@ export const AppliedSmartFilterView: React.FC = () => {
         style={[
           styles.container,
           {
+            marginHorizontal: 16,
             backgroundColor: theme.enableEdit
               ? theme.header.primary
               : theme.primary,
           },
         ]}
       >
-        <Text
-          style={[
-            styles.regularText,
-            {
-              ...theme.fontConfig.bold,
-              color: theme.text.primary,
-            },
-          ]}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+          }}
         >
-          Applied Filters
-        </Text>
-        {filterInputs &&
-          Object.keys(filterInputs)
-            .filter((k) => k !== 'sortField')
-            .map((filter) => {
-              return FilterOptions(filterInputs[filter as never]);
-            })}
-        <TouchableOpacity
-          onPress={() => dispatch(clearAppliedFilter())}
-          style={{ position: 'absolute', right: 20 }}
-        >
-          <Text
+          <span
             style={{
-              color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+              ...theme.fontConfig.bold,
               fontSize: 12,
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              whiteSpace: 'nowrap',
             }}
           >
-            Clear All Filters
-          </Text>
-        </TouchableOpacity>
+            Applied Filters
+          </span>
+
+          {filterInputs &&
+            Object.keys(filterInputs)
+              .filter((k) => k !== 'sortField')
+              .map((filter) => {
+                return FilterOptions(filterInputs[filter as never]);
+              })}
+          <TouchableOpacity
+            onPress={() => dispatch(clearAppliedFilter())}
+            style={{}}
+          >
+            <Text
+              style={{
+                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+                fontSize: 12,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Clear All Filters
+            </Text>
+          </TouchableOpacity>
+        </div>
+        {extraJSXElements?.left && extraJSXElements.left.map((item) => item)}
       </View>
     </>
   ) : null;
@@ -496,6 +515,7 @@ export const AppliedSmartFilterView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
+    justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: 44,

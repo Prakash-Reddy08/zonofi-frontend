@@ -2,7 +2,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  BeforeConfirmedOrderStatuses,
   LoadingSpinner,
   SHARED_SVGS,
   Theme,
@@ -17,7 +16,7 @@ import Popup from 'reactjs-popup';
 import {
   useGetLoggedInUserType,
   ColumnConfig,
-  OrderStatusEnum,
+  BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
@@ -135,6 +134,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
+        console.log(item, status, 'Order details item');
         return {
           ...item,
           sNo: index + 1,

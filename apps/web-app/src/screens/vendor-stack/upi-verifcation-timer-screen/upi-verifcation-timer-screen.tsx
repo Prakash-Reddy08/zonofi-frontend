@@ -10,7 +10,6 @@ import {
   getUPIAppString,
   isUpiAppCheck,
   PaymentRequestStatusEnum,
-  SelectedUPIApp,
   Strings,
   UrlParamKeys,
   WEBROUTES,
@@ -19,7 +18,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getPaymentDetails, store } from '@zonofi/zono-money-store';
+import {
+  SelectedUPIApp,
+  getPaymentDetails,
+  store,
+} from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { UpiVerificationTimer } from '@zonofi/zono-money-vendor-stack';
 

@@ -151,6 +151,8 @@ export const initialUserPreferenceState: userPreferenceState = {
     spaceName: '',
     workspaceId: '',
     referenceNumber: 0,
+    address: '',
+    phone: '',
   },
   selectedPreferences: {
     activeTab: 'COMMUNICATION',

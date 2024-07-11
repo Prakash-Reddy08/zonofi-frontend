@@ -21,14 +21,17 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateMultipleColumnsState,
+  updateSearchActive,
+  updateSearchKey,
   useAppSelector,
-  useLazyGetPriceListQuery,
+  useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 interface EditColumnData {
   sNo: number;
@@ -46,6 +49,7 @@ interface EditColumnData {
 export const EditPriceList = () => {
   const navigate = useNavigate();
   const [cfaNames, setCfaNames] = useState([]);
+  const [pincodes, setPincodes] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
   const [disableEdit, setDisableEdit] = useState(true);
   const [filteredData, setFilteredData] = useState(tableData);
@@ -65,7 +69,7 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
-  const [editPirceListReq, editPriceListRes] = useLazyGetPriceListQuery();
+  const [editPirceListReq, editPriceListRes] = useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
@@ -99,10 +103,14 @@ export const EditPriceList = () => {
 
   useEffect(() => {
     editPirceListReq({
-      sellerWorkspaceId: selectedPrincipal,
-      priceListId: priceListId,
+      productPriceList: {
+        priceListId: priceListId,
+        isDetails: true,
+        sellerWorkspaceId: selectedPrincipal,
+      },
+      dispatchFilters: false,
     });
-  }, [priceListId, selectedPrincipal]);
+  }, []);
 
   useEffect(() => {
     if (editPriceListRes.isSuccess) {
@@ -115,9 +123,20 @@ export const EditPriceList = () => {
       setDetails({
         name: editPriceListRes?.data?.priceList[0].name,
         code: editPriceListRes?.data?.priceList[0].code,
+        startDate: editPriceListRes.data.priceList[0].startDate
+          ? moment(editPriceListRes.data.priceList[0].startDate).format(
+              'DD/MM/YYYY'
+            )
+          : '-',
+        endDate: editPriceListRes.data.priceList[0].endDate
+          ? moment(editPriceListRes.data.priceList[0].endDate).format(
+              'DD/MM/YYYY'
+            )
+          : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
+      setPincodes(editPriceListRes.data.priceList[0].pinCodes);
 
       const data: any = editPriceListRes.data?.getPriceListProducts
         ?.flatMap((x) => x.productVariants)
@@ -131,8 +150,8 @@ export const EditPriceList = () => {
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            newBuyingPrice: pvItems.price,
-            newSellingPrice: pvItems.PTR,
+            newBuyingPrice: pvItems.price / 100,
+            newSellingPrice: pvItems.PTR / 100,
           };
         });
 
@@ -226,7 +245,7 @@ export const EditPriceList = () => {
     return filteredData.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.newSellingPrice)),
+      newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
       newSellingPrice: getFormattedAmount(Number(item.newSellingPrice)),
       skuCode: {
         title: item.skuCode,
@@ -251,11 +270,22 @@ export const EditPriceList = () => {
       ),
     }));
   }, [filteredData]);
+
+  const removeSearchKey = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+  };
+
   return (
     <div className="price-list-upload">
       <div className="edit-header">
         <div className="header-left">
-          <div onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST)}>
+          <div
+            onClick={() => {
+              navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+              removeSearchKey();
+            }}
+          >
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -275,9 +305,18 @@ export const EditPriceList = () => {
         </div>
         <div
           className="header-right"
-          onClick={() =>
-            !disableEdit && navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
-          }
+          onClick={() => {
+            !disableEdit &&
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+                {
+                  state: {
+                    id: priceListId,
+                  },
+                }
+              );
+            removeSearchKey();
+          }}
           style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
         >
           <CustomSvg
@@ -313,7 +352,11 @@ export const EditPriceList = () => {
           endDate={details.endDate}
         />
         <div className="divider" />
-        <Criteria cfaNames={cfaNames} customerNames={customerNames} />
+        <Criteria
+          cfaNames={cfaNames}
+          pincodes={pincodes}
+          customerNames={customerNames}
+        />
       </div>
       <div className="edit-column-header">
         <CustomHeader

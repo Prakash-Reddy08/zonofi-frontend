@@ -2,12 +2,12 @@ import { Media } from '@zonofi/seller-rtk-store';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { TextMessage } from '../text-message';
 import { displayDateTime } from '@zonofi/pubnub-common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DownloadItem } from '../../order-stack';
 import React from 'react';
 import { ForwardMessageView } from '../forward-message';
+import { ImageWithAlt } from '../../common';
 
 interface Props {
   text?: string;
@@ -17,6 +17,7 @@ interface Props {
   fname: string;
   isForwarded?: boolean;
   onZoomImage: (url: string) => void;
+  onLongPress?: () => void;
 }
 
 export const MediaMessage: React.FC<Props> = ({
@@ -27,6 +28,7 @@ export const MediaMessage: React.FC<Props> = ({
   fname,
   isForwarded,
   onZoomImage,
+  onLongPress,
 }) => {
   const firstMedia = media?.[0];
   const name = firstMedia?.name;
@@ -47,7 +49,7 @@ export const MediaMessage: React.FC<Props> = ({
       ]}
     >
       {isForwarded && (
-        <View style={[globalStyles.mL10,globalStyles.mT10]}>
+        <View style={[globalStyles.mL10, globalStyles.mT10]}>
           <ForwardMessageView />
         </View>
       )}
@@ -93,12 +95,14 @@ export const MediaMessage: React.FC<Props> = ({
             onPress={() => {
               onZoomImage(firstMedia?.path || firstMedia?.cUrl);
             }}
+            onLongPress={onLongPress}
           >
-            <Image
+            <ImageWithAlt
               source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
               width={ACTUAL_WIDTH * 0.6}
               height={ACTUAL_HEIGHT * 0.2}
               style={[isOwn && globalStyles.borderRdTop16]}
+              alt={firstMedia?.name}
             />
           </TouchableOpacity>
         ) : (

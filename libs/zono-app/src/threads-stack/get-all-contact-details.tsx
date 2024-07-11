@@ -1,3 +1,4 @@
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
@@ -33,7 +34,10 @@ export const generateContactDetails = ({
 }: GenerateContactDetailsProps) => {
   let contactDetails = [];
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   if (
+    loggedInUserType === 'principal' ||
     channelRole === AdminType.ADMIN ||
     channelRole === AdminType.CUSTOMERADMIN
   ) {

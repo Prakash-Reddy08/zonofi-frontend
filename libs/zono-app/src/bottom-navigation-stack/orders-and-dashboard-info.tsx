@@ -12,6 +12,7 @@ import {
   useGetReturnsMutation,
   useListOrdersMutation,
   useLazyGetInvoiceListQuery,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
@@ -138,7 +139,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   return (
     <React.Fragment>
-      <View style={[globalStyles.mH10, globalStyles.pB14]}>
+      <View style={[globalStyles.mH16, globalStyles.pB14]}>
         <LatestOrderCard
           orderItem={latestOrder && latestOrder}
           isLatest={true}

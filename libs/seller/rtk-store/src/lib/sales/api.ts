@@ -12,6 +12,8 @@ import {
   SalesOrdersReportRes,
   SalesPaymentsReportReq,
   SalesPaymentsReportRes,
+  OrdersPlacedBySalesManForCustomerRes,
+  OrdersPlacedBySalesManForCustomerReq,
 } from '.';
 
 export const salesApi = Api.injectEndpoints({
@@ -86,6 +88,16 @@ export const salesApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
+    getOrdersPlacedBySalesManForCustomer: builder.mutation<
+      OrdersPlacedBySalesManForCustomerRes,
+      OrdersPlacedBySalesManForCustomerReq
+    >({
+      query: (arg) => ({
+        url: 'hub/reports/api/v2/sales-order-report/orders/by-salesmen-for-customers',
+        method: 'POST',
+        body: arg,
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -97,4 +109,5 @@ export const {
   useGetSalesOrdersReportMutation,
   useGetSalesInvoicesReportMutation,
   useGetSalesPaymentsReportMutation,
+  useGetOrdersPlacedBySalesManForCustomerMutation,
 } = salesApi;

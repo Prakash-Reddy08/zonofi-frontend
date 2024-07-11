@@ -12,7 +12,6 @@ import {
   dispatch,
   updateReplyingToMessage,
   MessageType,
-  FileUploadOutput,
   ChannelTypeEnum,
   getAllMessages,
   useGetLoggedInUserType,
@@ -20,7 +19,7 @@ import {
 import moment from 'moment';
 import { usePublishMessage } from '../hooks';
 import { getPresignedUrl, timeDiffIs24Hrs } from '../functions';
-import { ResizeImages, UploadToS3 } from '@zonofi/common';
+import { FileUploadOutput, ResizeImages, UploadToS3 } from '@zonofi/common';
 import { isUndefined } from 'lodash';
 
 export interface CommonMessageInputProps {

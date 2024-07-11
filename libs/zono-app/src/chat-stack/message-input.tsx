@@ -96,18 +96,18 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       <View
         style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH16]}
       >
-        <Icon
+        {/* <Icon
           type="antdesign"
           name="pluscircle"
           color={colors['lightTheme'].brandiesBlue}
           size={34}
-        />
+        /> */}
 
         <View
           style={[
             globalStyles.flex1,
             globalStyles.flexRowAlCenterJcFlexStart,
-            globalStyles.mH16,
+            // globalStyles.mH16,
             globalStyles.pH16,
             globalStyles.borderRd8,
             {

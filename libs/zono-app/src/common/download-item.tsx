@@ -182,7 +182,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
           // Share.open({ url: base64Data });
         }
         setLoading && setLoading(false);
-        onClose?.();
+        // onClose?.();
         checkFileExists();
       })
       .catch((ex) => {
@@ -233,6 +233,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         onPress={onPressViewDocument}
         disabled={disabled || isLoading}
         style={[globalStyles.pH4]}
+        activeOpacity={0.7}
       >
         {isDownloading ? (
           <ActivityIndicator

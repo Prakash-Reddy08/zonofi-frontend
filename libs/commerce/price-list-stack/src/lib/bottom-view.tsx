@@ -22,14 +22,19 @@ interface BottomViewProps {
 export const BottomView = (props: BottomViewProps) => {
   const { onContinue, page, bottomData } = props;
   const [disableButton, setDisableButton] = useState(true);
-  const [showUploadFile, setShowUploadFile] = useState(false);
+  const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds } = cfaAndCustomerIds;
+  const { cfaIds, customerIds, pincode } = cfaAndCustomerIds;
   const formData = useAppSelector(getPriceListFormData);
   const { code, name, codeErr } = formData;
   const modifiedList = useAppSelector(getModifiedList);
+
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
 
   useEffect(() => {
     if (page === 1) {
@@ -37,14 +42,14 @@ export const BottomView = (props: BottomViewProps) => {
         code &&
         !codeErr &&
         name &&
-        (cfaIds.length !== 0 || customerIds.length !== 0)
+        ( pincode?.length !== 0 || cfaIds.length !== 0 || customerIds.length !== 0)
       );
       setDisableButton(disable);
     }
   }, [cfaIds, code, name, page, codeErr]);
 
   useEffect(() => {
-    if (page === 2) {
+    if (page === 2 && !getUpdatePriceListValue()) {
       // const isModified = modifiedList.some((item) => item.isModified);
 
       // if (!isModified) {
@@ -54,7 +59,7 @@ export const BottomView = (props: BottomViewProps) => {
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.pts);
+        return !(item.ptr && item.price);
       });
 
       setDisableButton(disable);
@@ -201,7 +206,7 @@ export const BottomView = (props: BottomViewProps) => {
           onPress={() => onContinue()}
           plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={page === 3 ? 'Create Rule' : 'Continue'}
+          text={page === 3 ? getUpdatePriceListValue() ? 'Update Rule' :'Create Rule' : 'Continue'}
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

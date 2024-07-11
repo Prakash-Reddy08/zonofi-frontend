@@ -3,8 +3,10 @@ import './RevenueMetrics.scss';
 import { MiniHomeCard } from '../MiniHomeCard/MiniHomeCard';
 import { ThemeContext, TogglePopUp, globalStyles } from '@zonofi/shared';
 import {
+  getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useRevenueReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -17,9 +19,11 @@ export const RevenueMetrics: React.FC<any> = () => {
   const [fetchRevenueReport, fetchRevenueReportResponse] =
     useRevenueReportMutation();
 
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const getValue = (value: any, heading: string) => {
+  const getValue = (value: number, heading: string) => {
     return (
       <div
         style={{
@@ -35,12 +39,12 @@ export const RevenueMetrics: React.FC<any> = () => {
           {fetchRevenueReportResponse?.isLoading ? (
             <Skeleton animation="wave" variant="text" width={100} />
           ) : (
-            getCalculatedAmount(value?.toString())
+            getCalculatedAmount((value / 100)?.toString())
           )}
         </span>
         <TogglePopUp
           heading={heading}
-          value={getFormattedAmount(Number(value))}
+          value={getFormattedAmount(Number(value) / 100)}
         />
       </div>
     );
@@ -93,10 +97,18 @@ export const RevenueMetrics: React.FC<any> = () => {
   };
 
   useEffect(() => {
-    fetchRevenueReport({
-      revenueDate: moment().format('yyyy-MM-DD'),
-      sellerWorkspaceId: workspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchRevenueReport({
+        revenueDate: moment().format('yyyy-MM-DD'),
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, []);
 
   return (

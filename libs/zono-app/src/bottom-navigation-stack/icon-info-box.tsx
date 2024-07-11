@@ -6,10 +6,9 @@ import {
   ActivityIndicator,
   StyleProp,
   ViewStyle,
+  TextStyle,
 } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { ACTUAL_WIDTH } from '../constants';
 
 /* eslint-disable-next-line */
@@ -20,6 +19,12 @@ export interface IconInfoBoxProps {
   Icon: React.ReactNode;
   isLoading: boolean;
   containerStyles?: StyleProp<ViewStyle>;
+  headerStyle?: StyleProp<ViewStyle>;
+  headerTextStyle?: StyleProp<TextStyle>;
+  subSubView?: React.ReactNode;
+  subHeaderText?: string;
+  subHeaderTextStyle?: StyleProp<TextStyle>;
+  isShowSubSubView?: boolean;
 }
 
 export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
@@ -29,9 +34,13 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   subTextColor = colors['lightTheme'].textPrimary,
   isLoading,
   containerStyles,
+  headerStyle,
+  headerTextStyle,
+  subHeaderText,
+  subHeaderTextStyle,
+  subSubView,
+  isShowSubSubView,
 }) => {
-  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
-
   return (
     <View
       style={[
@@ -42,40 +51,63 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
       ]}
     >
       <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB18]}
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.mB18,
+          headerStyle,
+        ]}
       >
-        <Text
-          style={[
-            styles.header,
-            isZonoDigital && globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].grey },
-          ]}
-          ellipsizeMode="tail"
-          numberOfLines={2}
-        >
-          {headerText}
-        </Text>
-        <Text> {Icon}</Text>
+        <View>
+          <Text
+            style={[
+              styles.header,
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].grey },
+              headerTextStyle,
+            ]}
+            ellipsizeMode="tail"
+            numberOfLines={2}
+          >
+            {headerText}
+          </Text>
+          {subHeaderText && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].grey87Opacity,
+                },
+                subHeaderTextStyle,
+              ]}
+            >
+              {subHeaderText}
+            </Text>
+          )}
+        </View>
+        {Icon}
       </View>
-      {isLoading ? (
-        <ActivityIndicator
-          color={colors?.lightTheme?.grey75Opacity}
-          size={'large'}
-          style={globalStyles.flexColumnAlFlexStart}
-        />
-      ) : (
-        <Text
-          style={[
-            styles.subText,
-            isZonoDigital && globalStyles.ttHovesDemiBold24,
-            {
-              color: subTextColor,
-            },
-          ]}
-        >
-          {subText}
-        </Text>
-      )}
+      <View style={[globalStyles.gap6]}>
+        {isLoading ? (
+          <ActivityIndicator
+            color={colors?.lightTheme?.grey75Opacity}
+            size={'large'}
+            style={globalStyles.flexColumnAlFlexStart}
+          />
+        ) : (
+          <Text
+            style={[
+              styles.subText,
+              globalStyles.ttHovesDemiBold24,
+              {
+                color: subTextColor,
+              },
+            ]}
+          >
+            {subText}
+          </Text>
+        )}
+        {isShowSubSubView && subSubView}
+      </View>
     </View>
   );
 };
@@ -89,12 +121,10 @@ const styles = StyleSheet.create({
     minWidth: ACTUAL_WIDTH * 0.4,
   },
   header: {
-    fontSize: 14,
     lineHeight: 18,
-    ...fonts.ttHovesMedium,
     flexWrap: 'wrap',
     flexShrink: 1,
-    maxWidth: '50%',
+    // maxWidth: '50%',
   },
   subText: { ...fonts.ttHovesBold, fontSize: 24 },
 });

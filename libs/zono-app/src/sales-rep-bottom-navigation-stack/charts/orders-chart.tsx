@@ -1,7 +1,9 @@
-import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType
+} from '@zonofi/seller-rtk-store';
 import { isEmpty, sumBy } from 'lodash';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   VictoryAxis,
   VictoryBar,
@@ -12,63 +14,33 @@ import {
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
-import { ChartLegend } from './commons';
+import { OrderChartData } from '../../types';
+import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
 interface Props {
-  isLoading: boolean;
-  data: SalesOrdersReportRes;
+  data: OrderChartData;
 }
 
-const mockData = [
-  {
-    order_date_range: '14-04-2024 - 14-04-2024',
-    totalOrdersBySalesman: 0,
-    totalOrderByCustomer: 0,
-  },
-  {
-    order_date_range: '15-04-2024 - 15-04-2024',
-    totalOrdersBySalesman: 3,
-    totalOrderByCustomer: 5,
-  },
-  {
-    order_date_range: '16-04-2024 - 16-04-2024',
-    totalOrdersBySalesman: 9,
-    totalOrderByCustomer: 11,
-  },
-  {
-    order_date_range: '17-04-2024 - 17-04-2024',
-    totalOrdersBySalesman: 5,
-    totalOrderByCustomer: 8,
-  },
-  {
-    order_date_range: '18-04-2024 - 18-04-2024',
-    totalOrdersBySalesman: 2,
-    totalOrderByCustomer: 6,
-  },
-  {
-    order_date_range: '19-04-2024 - 19-04-2024',
-    totalOrdersBySalesman: 0,
-    totalOrderByCustomer: 4,
-  },
-];
-
-export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
+export const OrdersBarChart: React.FC<Props> = ({ data }) => {
+  const loggedInUser = useGetLoggedInUserType();
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
     React.useState(true);
   const orderSummary = React.useMemo(
     () => ({
-      totalOrdersBySalesman: sumBy(data, 'totalOrdersBySalesman') || 0,
-      totalOrderByCustomer: sumBy(data, 'totalOrderByCustomer') || 0,
+      totalOrdersBySalesman: sumBy(data.data, 'salesmenOrdersCount') || 0,
+      totalOrderByCustomer: sumBy(data.data, 'customerOrderCount') || 0,
     }),
     [data]
   );
   const chartData = React.useMemo(
     () =>
-      data?.map((item) => {
+      data?.data?.map((item) => {
         const dateRange = item.order_date_range.split(' - ');
         return {
-          ...item,
+          totalOrdersBySalesman: item.salesmenOrdersCount || 0,
+          totalOrderByCustomer: item.customerOrderCount || 0,
+          totalOrderByCfa: item.cfaOrderCount || 0,
           order_date_range: getChartDateLabel(
             dateRange[0],
             dateRange[1],
@@ -91,32 +63,26 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   const headingData = React.useMemo(
     () => [
       {
-        label: 'Total Your Orders',
+        label: Strings.TOTAl_X_ORDERS.replace(
+          'X',
+          loggedInUser === 'sales' ? 'Your' : 'Salesmen'
+        ),
         value: orderSummary.totalOrdersBySalesman,
+        boxFillColor: colors['lightTheme'].brandiesBlue,
       },
       {
         label: 'Total Customer Orders',
         value: orderSummary.totalOrderByCustomer,
+        boxFillColor: colors['lightTheme'].limeGreen,
       },
     ],
     [data]
   );
 
-  const chartLegendData = [
-    {
-      boxFillColor: colors['lightTheme'].brandiesBlue,
-      label: Strings.YOUR_ORDERS,
-    },
-    {
-      boxFillColor: colors['lightTheme'].limeGreen,
-      label: Strings.CUSTOMER_ORDERS,
-    },
-  ];
-
   React.useEffect(() => {
     if (!isEmpty(data)) {
       setIsAllDatesOfCurrentYear(
-        data.every((item) => {
+        data.data?.every((item) => {
           const dateRange = item.order_date_range.split(' - ');
           return (
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
@@ -149,19 +115,22 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
             >
               {data.value}
             </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.lineHeight18,
-                { color: colors['lightTheme'].textPrimaryGrey },
-              ]}
-            >
-              {data.label}
-            </Text>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+              <Box fillColor={data.boxFillColor} size={10} />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight18,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {data.label}
+              </Text>
+            </View>
           </View>
         ))}
       </View>
-      {isLoading ? (
+      {data.isLoading ? (
         <LoadingChartView />
       ) : maxOrders <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
@@ -169,7 +138,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
           width={ACTUAL_WIDTH * 0.92}
-          height={ACTUAL_HEIGHT * 0.35}
+          height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
@@ -239,7 +208,6 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </VictoryGroup>
         </VictoryChart>
       )}
-      {!isLoading && maxOrders > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };

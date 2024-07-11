@@ -61,11 +61,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
 
   const svgPadding = isLatest
     ? [globalStyles.pH18, globalStyles.pV8, globalStyles.pB18]
-    : [globalStyles.pH18, globalStyles.pB14];
+    : [globalStyles.pB14];
 
   const lastSection = isLatest
     ? [globalStyles.pH20, globalStyles.pV18]
-    : [globalStyles.pH20, globalStyles.pV2, globalStyles.pT16];
+    : [globalStyles.pV2, globalStyles.pT16];
 
   const importSource =
     orderItem?.userType === Strings.UPC_SALES
@@ -100,7 +100,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           orderItem?.customerId
         )
       }
-      isShowDefaultContainerStyle={false}
+      isShowDefaultContainerStyle={!isLatest}
       firstSection={
         <>
           {isLatest && (
@@ -156,7 +156,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mT6,
               !isLatest && globalStyles.mB4,
               svgPadding,
             ]}
@@ -202,7 +201,13 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     ]}
                   >
                     {isShowCustomerName
-                      ? startCase(camelCase(orderItem?.customerName || ''))
+                      ? startCase(
+                          camelCase(
+                            orderItem?.customerName ||
+                              orderItem?.createdByName ||
+                              ''
+                          )
+                        )
                       : importSource.text}
                   </Text>
                   <Text

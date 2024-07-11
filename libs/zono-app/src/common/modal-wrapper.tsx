@@ -112,9 +112,8 @@ export const ModalWrapper = forwardRef(
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
-        hasBlur={false}
+        hasBlur={true}
         enablePanDownToClose={false}
-        containerStyle={[globalStyles.blurBackgroundStyle]}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View style={[globalStyles.pH20]}>

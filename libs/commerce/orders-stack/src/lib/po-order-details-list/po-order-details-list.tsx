@@ -3,17 +3,15 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
   ThemeContext,
-  OrderStatusTags,
   LoadingSpinner,
   Theme,
   CustomSvg,
   SHARED_SVGS,
-  OrderStatusEnum,
-  BeforeConfirmedOrderStatuses,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
 import {
   EditLineData,
+  BeforeConfirmedOrderStatuses,
   POLines,
   ColumnConfig,
   ColumnKey,
@@ -29,6 +27,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export interface PoOrderDetailsListProps {
   data: POLines[];

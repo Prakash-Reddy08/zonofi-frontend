@@ -6,8 +6,10 @@ import {
   SortDirection,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import { LatestOrderCard } from './latest-order-card';
@@ -29,7 +31,8 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
   parentScreenType,
 }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
-
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const isSalesOrPrincipal = useGetLoggedInUserType() !== 'distributor';
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const sortField = {
@@ -46,10 +49,14 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
       fetchOrders({
         params: {
           customerWorkspaceId: selectedPrincipal.workspaceId,
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: isSalesOrPrincipal
+            ? workspaceId
+            : selectedPrincipal.principalWorkspaceId,
         },
         body: {
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: isSalesOrPrincipal
+            ? workspaceId
+            : selectedPrincipal.principalWorkspaceId,
           customerId: selectedPrincipal.inviteId,
           pageNo: 1,
           pageSize: 20,

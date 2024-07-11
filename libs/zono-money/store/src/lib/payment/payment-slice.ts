@@ -1,8 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { FormValue, ManualTabs, CheckOutType } from '@zonofi/shared';
+import { CheckOutType } from '@zonofi/shared';
 import { RootState } from '../root/ReduxStore.store';
 import {
   FieldCollectionPayments,
+  FormValue,
+  ManualTabs,
   OfflinePaymentDetails,
   PaymentSlice,
 } from './payment-model';

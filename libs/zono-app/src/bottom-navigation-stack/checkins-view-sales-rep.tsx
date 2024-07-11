@@ -5,6 +5,7 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useGetOrdersPlacedBySalesManForCustomerMutation,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { camelCase, startCase } from 'lodash';
@@ -51,7 +52,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-
+  const [fetchOrdersPlacedBySalesMan, ordersPlacedBySalesManRes] =
+    useGetOrdersPlacedBySalesManForCustomerMutation();
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
@@ -61,6 +63,13 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
         startDate: moment(dateRange?.startDate?.toString()).format().toString(),
         endDate: moment(dateRange?.endDate?.toString()).format().toString(),
         userId: inviteId,
+      });
+
+      fetchOrdersPlacedBySalesMan({
+        teamMemberId: inviteId,
+        sellerWorkspaceId: workspaceId,
+        startDate: moment(dateRange?.startData).format('YYYY-MM-DD'),
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       });
     }
   }, [inviteId, dateRange]);
@@ -77,9 +86,17 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       );
     }
   }, [visitsResponse]);
-  const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
-    return <VisitListItem item={item} />;
-  }, []);
+  
+  const renderItem = React.useCallback(
+    ({ item }: { item: VisitResponse }) => {
+      const ordersCount =
+        ordersPlacedBySalesManRes?.data?.find(
+          (data) => data?.customerId === item?.id
+        )?.ordersPlaced || '-';
+      return <VisitListItem item={item} ordersCount={ordersCount} />;
+    },
+    [ordersPlacedBySalesManRes]
+  );
 
   return visitsResponse?.isLoading ? (
     <ListShimmerLoader paddingTop={paddingTop} />
@@ -133,7 +150,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
         paddingBottom: globalStyles.pB20.paddingBottom,
         backgroundColor: colors['lightTheme'].background,
       }}
-      renderItem={({ item }) => <VisitListItem item={item} />}
+      renderItem={renderItem}
       ListEmptyComponent={() =>
         !(visitsResponse?.isUninitialized || visitsResponse?.isLoading) &&
         _.isEmpty(visitsResponse?.data) && (
@@ -152,9 +169,10 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
 
 interface VisitListItemProps {
   item: VisitResponse;
+  ordersCount: string;
 }
 
-const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
+const VisitListItem: React.FC<VisitListItemProps> = ({ item, ordersCount }) => {
   return (
     <Pressable
       onPress={() => {}}
@@ -168,10 +186,6 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-
-        globalStyles.shadowGrey90Effect,
-        globalStyles.borderSolid,
-        { borderColor: colors['lightTheme'].gainsboro },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
@@ -226,7 +240,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
         />
         <HeaderWithSub
           header="Orders"
-          sub={'-'}
+          sub={ordersCount}
           headerFontStyle={[
             globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textSecondary },

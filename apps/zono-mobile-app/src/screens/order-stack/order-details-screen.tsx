@@ -11,7 +11,6 @@ import {
   OrderInformationDetailsCard,
   OrderedProductsListItem,
   Strings,
-  Toast,
   colors,
   globalStyles,
   OrderDetailsModalGroup,
@@ -42,10 +41,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { BlurView } from '@react-native-community/blur';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {
@@ -265,9 +261,6 @@ export const OrderDetailsScreen: React.FC<
           subHeaderText={
             subHeaderText ? subHeaderText : selectedPrincipalAccount?.spaceName
           }
-          showSearch
-          showReorder={true}
-          showMenuOptions
           onReorderClick={() => {
             dispatch(updateReOrderProductList(response?.data?.lines));
             handleReorderModalPress();
@@ -324,7 +317,6 @@ export const OrderDetailsScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
     </React.Fragment>
   );
 };

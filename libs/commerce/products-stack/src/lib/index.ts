@@ -9,3 +9,4 @@ export * from './products-list/products-list';
 export * from './category-list/category-list';
 export * from './product-category-map/product-category-map';
 export * from './category-search-card/category-search-card';
+export * from './download-products-drawer/download-products-drawer';

@@ -275,6 +275,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}
+          errorTextStyle={[globalStyles.alignSelfFlexStart, globalStyles.textAlignLeft]}
         />
 
         <View style={[globalStyles.pV4]}>

@@ -23,13 +23,14 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName } from '../helpers';
+import { getFormattedName, titleTruncate } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { useGetHeaderText } from '../hooks';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
@@ -44,9 +45,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const firmNameWithLabel = `${
-    isSalesOrPricipal ? 'Sales Rep · ' : ''
-  }${getFormattedName(workspaceName || '')}`;
+  const { subHeaderText } = useGetHeaderText();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -168,7 +167,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   },
                 ]}
               >
-                {getFormattedName(user?.firstName)}
+                {titleTruncate(getFormattedName(user?.firstName), 20)}
               </Text>
               {profilePicTag && (
                 <Text
@@ -224,7 +223,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               },
             ]}
           >
-            {firmNameWithLabel}
+            {subHeaderText}
           </Text>
         </View>
       </View>

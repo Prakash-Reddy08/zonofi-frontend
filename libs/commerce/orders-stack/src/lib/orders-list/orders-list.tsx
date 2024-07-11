@@ -6,11 +6,7 @@ import {
   ColumnConfig,
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
-import {
-  AllInclusiveTable,
-  OrderStatusTags,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -19,7 +15,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
-import { DownloadButton } from '@zonofi/commerce-common';
+import { OrderStatusTags, DownloadButton } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */

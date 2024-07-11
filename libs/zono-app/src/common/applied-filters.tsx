@@ -100,10 +100,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
     <View
       style={[
         {
-          backgroundColor:
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? colors['lightTheme'].white
-              : colors['lightTheme'].transparent,
+          backgroundColor: colors['lightTheme'].transparent,
         },
         globalStyles.flexRow,
         globalStyles.bottomBorderR8,

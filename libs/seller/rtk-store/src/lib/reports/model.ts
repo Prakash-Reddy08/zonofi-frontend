@@ -82,6 +82,7 @@ export interface DailyOrdersReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyOrdersReportResponse {
@@ -99,6 +100,7 @@ export interface DailyPaymentsReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyPaymentsReportResponse {
@@ -116,6 +118,7 @@ export interface DailyInvoicesReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+  cfaId?: string;
 }
 
 export interface DailyInvoicesReportResponse {
@@ -136,11 +139,13 @@ export interface CustomersByOrderValueRequest {
   pageNo: number;
   pageSize: number;
   sortDirection: string;
+  cfaId?: string;
 }
 
 export interface CustomersByOrderValueResponse {
   customerName: string;
   totalValue: string;
+  totalOrders?: string;
   companyName: string;
 }
 
@@ -151,6 +156,7 @@ export interface ProductsByQuantitySoldRequest {
   pageNo: number;
   pageSize: number;
   sortDirection: string;
+  cfaId?: string;
 }
 
 export interface ProductsByQuantitySoldResponse {
@@ -168,18 +174,20 @@ export interface ReceivedOrdersReportRequest {
   startDate: string;
   endDate: string;
   viewField: string;
+  cfaId?: string;
 }
 
 export interface ReceivedOrdersReportResponse {
   order_date_range: string;
-  cfaOrderValue: number;
-  customerOrderValue: number;
-  salesmenOrdersValue: number;
+  cfaOrderCount: number;
+  customerOrderCount: number;
+  salesmenOrdersCount: number;
 }
 
 export interface RevenueReportRequest {
   sellerWorkspaceId: string;
   revenueDate: string;
+  cfaId?: string;
 }
 
 export interface RevenueReportResponse {
@@ -191,13 +199,13 @@ export interface RevenueReportResponse {
 }
 
 export interface RevenueFy {
-  totalValue: string;
+  totalValue: number;
   percentIncrease: number;
 }
 
 export interface RevenueCurrentMonth {
-  totalValue: string;
-  percentIncrease: string;
+  totalValue: number;
+  percentIncrease: number;
 }
 
 export interface AovFy {
@@ -206,7 +214,7 @@ export interface AovFy {
 }
 
 export interface AovCurrentMonth {
-  avgOrderValue: string;
+  avgOrderValue: number;
   percentIncrease: number;
 }
 
@@ -214,6 +222,7 @@ export interface SalesLeaderboardRequest {
   startDate: string;
   endDate: string;
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface SalesLeaderBoardResponse {
@@ -237,21 +246,24 @@ interface TeamMember {
 
 export interface RecentOrdersReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentInvoicesReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentPaymentsReportRequest {
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface RecentOrdersReportResponse {
   numproducts: string;
   customername: string;
-  customerid:string;
-  refordernumber:string;
+  customerid: string;
+  refordernumber: string;
   orderdate: string;
   orderid: string;
   totalvalue: string;
@@ -263,8 +275,8 @@ export interface RecentInvoicesReportResponse {
   qty: string;
   customername: string;
   invoicedate: string;
-  inviteid:string;
-  docnumber:string;
+  inviteid: string;
+  docnumber: string;
   invoiceid: string;
   totalvalue: string;
   sellerworkspaceid: string;
@@ -276,7 +288,7 @@ export interface RecentPaymentsReportResponse {
   paymentdate: string;
   paymentid: string;
   totalvalue: string;
-  paymentcode:string;
+  paymentcode: string;
   sellerworkspaceid: string;
   status: string;
 }
@@ -284,6 +296,7 @@ export interface RecentPaymentsReportResponse {
 export interface ZoAiReportRequest {
   dueDate: string;
   sellerWorkspaceId: string;
+  cfaId?: string;
 }
 
 export interface ZoAiReportResponse {

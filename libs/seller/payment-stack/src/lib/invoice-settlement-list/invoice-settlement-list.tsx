@@ -15,10 +15,10 @@ import {
   useGetInvoiceDetailsBySellerMutation,
   SelectedInvoices,
   getAmountToPay,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   areNil,
-  ErrorVariants,
   formatDueDay,
   UnpaidItemInvoice,
   usePagination,

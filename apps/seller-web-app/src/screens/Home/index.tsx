@@ -11,8 +11,9 @@ import {
   useAppSelector,
   useUpdateFCMTokenMutation,
   useGetLoggedInUserType,
+  AppName,
+  DevicePlatform,
 } from '@zonofi/seller-rtk-store';
-import { AppName, DevicePlatform } from '@zonofi/shared';
 import { Environment } from '@zonofi/shared';
 import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/common';

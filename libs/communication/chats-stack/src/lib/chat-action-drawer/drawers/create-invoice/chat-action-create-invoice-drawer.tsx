@@ -1,7 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  ErrorVariants,
-  FileUploadOutput,
   Strings,
   ThemeContext,
   colors,
@@ -12,6 +10,7 @@ import {
   ItemList,
   LineData,
   closeChatActionDrawer,
+  ErrorVariants,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -36,7 +35,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
-import { UploadToS3 } from '@zonofi/common';
+import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -141,7 +140,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     if (!_.isEmpty(uploadedFiles)) {
       const formData = new FormData();
       const activity = {
-        type: 'invoice',
+        type: 'upload',
+        intent: 'invoice',
         conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
         channelId: '59bfbbf8-0205-41fd-bf1e-b37503488350',
         inviteId: '6057496b-152a-4396-9eeb-56e1b3f28abc',
@@ -289,7 +289,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
           : ['note', 'presignedUrls', 'dueDate', 'orderNumbers'];
       if (
         !ignoreKeys?.includes(key) &&
-        (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
+        (invoiceDetails[key]?.length === 0 ||
+          invoiceDetails[key] === null ||
+          invoiceDetails[key] === '0')
       ) {
         isValid = false;
         setErrorInput(key);

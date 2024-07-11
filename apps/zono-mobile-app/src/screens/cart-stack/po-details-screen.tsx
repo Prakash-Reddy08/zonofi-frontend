@@ -9,7 +9,7 @@ import {
   store,
   updateSelectedPos,
   useAppSelector,
-  useGetTrackPODetailsMutation
+  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CartScreenModalGroup,
@@ -24,7 +24,7 @@ import {
   Toast,
   colors,
   formatDateTimeWithYearCheck,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
 import React, { useEffect, useMemo } from 'react';

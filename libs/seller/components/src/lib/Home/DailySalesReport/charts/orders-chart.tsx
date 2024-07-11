@@ -9,8 +9,10 @@ import {
 } from 'victory';
 import {
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   useDailyOrdersReportMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { getChartDateLabel } from './helpers';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
@@ -22,11 +24,13 @@ export const OrdersChart: React.FC<{
   endDate: string;
 }> = ({ startDate, endDate }) => {
   const { theme } = useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchDailyOrders, fetchDailyOrdersResponse] =
     useDailyOrdersReportMutation();
-  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
-    useAppSelector(getUserData);
 
   const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] = useState(true);
 
@@ -55,11 +59,20 @@ export const OrdersChart: React.FC<{
   );
 
   useEffect(() => {
-    fetchDailyOrders({
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: sellerWorkspaceId,
-    });
+    if (loggedInUserType === 'cfa') {
+      fetchDailyOrders({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+        cfaId: cfaId,
+      });
+    } else {
+      fetchDailyOrders({
+        startDate: startDate,
+        endDate: endDate,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, [startDate, endDate]);
 
   return (
