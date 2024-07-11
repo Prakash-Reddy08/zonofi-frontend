@@ -606,6 +606,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             items={ContactDetails}
             showAll={showAll}
             onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+            showRemainingText={Strings.MEMBERS}
           />
         )}
 

@@ -79,19 +79,19 @@ export const AddCustomerThreadModal = React.forwardRef(
       () => [
         {
           key: 'firmName',
-          label: Strings.FIRM_NAME,
+          label: `${Strings.FIRM_NAME} *`,
           keyboardType: InputKeyboardType.TEXT,
           validationRules: [valueRequired],
         },
         {
           key: 'contactName',
-          label: Strings.CONTACT_NAME,
+          label: `${Strings.CUSTOMER_NAME} *`,
           keyboardType: InputKeyboardType.TEXT,
           validationRules: [valueRequired],
         },
         {
           key: 'mobile',
-          label: Strings.MOBILE_NUM,
+          label: `${Strings.MOBILE_NUM} *`,
           keyboardType: InputKeyboardType.PHONE,
           prefix: '+91',
           validationRules: [valueRequired, mobileNumberValidate],
@@ -99,7 +99,7 @@ export const AddCustomerThreadModal = React.forwardRef(
         },
         {
           key: 'customerCode',
-          label: Strings.CUSTOMER_CODE,
+          label: `${Strings.CUSTOMER_CODE} *`,
           keyboardType: InputKeyboardType.TEXT,
           validationRules: [valueRequired],
         },

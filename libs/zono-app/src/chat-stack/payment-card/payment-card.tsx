@@ -23,7 +23,6 @@ import {
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   TouchableOpacity,
   Pressable,
@@ -32,6 +31,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { ForwardMessageView } from '../forward-message';
 import { MessageAction, titleTruncate } from '@zonofi/common';
+import { ImageWithAlt } from '../../common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -188,7 +188,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         onPress={onImageZoomHander}
         pointerEvents="box-none"
       >
-        <Image
+        <ImageWithAlt
           source={{ uri: cardData?.image }}
           style={[
             imageDimension,

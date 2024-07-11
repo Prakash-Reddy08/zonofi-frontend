@@ -75,6 +75,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         display: 'flex',
         flexDirection: 'column',
         gap: '6px',
+        flex: 1,
       }}
     >
       <span
@@ -90,9 +91,9 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         multiple
         value={value}
         disableCloseOnSelect
-        ListboxProps={{
-          style: { maxHeight: '10rem' },
-        }}
+        // ListboxProps={{
+        //   style: { maxHeight: '10rem' },
+        // }}
         limitTags={4}
         options={options}
         sx={{
@@ -100,7 +101,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
             border: 'none',
           },
         }}
-        style={{ width: '350px' }}
+        style={{ width: '100%' }}
         clearIcon={null}
         onChange={(event, newValue) => {
           if (newValue.find((option) => option.all))
@@ -140,7 +141,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 ) : (
                   <Avatar cfa={true} title={option.name} size={16} />
                 )}
-                {option.name}
+                <span style={{fontFamily:'Segoe-UI', fontSize:'14px'}}>{option.name} </span>
               </div>
             </li>
           );
@@ -155,7 +156,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
               endAdornment: null,
               sx: {
                 minHeight: '88px',
-                maxHeight: '176px',
+                maxHeight: '88px',
                 alignItems: 'flex-start',
                 border: '1px solid #B3B9C4',
                 overflow: 'auto',
@@ -190,6 +191,8 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{
+                fontSize: '12px',
+                fontFamily: 'Segoe-UI',
                 border: '0.5px solid #CFD3D8',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '4px',

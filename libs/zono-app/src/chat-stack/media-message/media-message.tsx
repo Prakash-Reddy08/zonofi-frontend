@@ -1,4 +1,4 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { displayDateTime } from '@zonofi/pubnub-common';
@@ -7,6 +7,7 @@ import { DownloadItem } from '../../order-stack';
 import React from 'react';
 import { ForwardMessageView } from '../forward-message';
 import { Media } from '@zonofi/common';
+import { ImageWithAlt } from '../../common';
 
 interface Props {
   text?: string;
@@ -96,11 +97,12 @@ export const MediaMessage: React.FC<Props> = ({
             }}
             onLongPress={onLongPress}
           >
-            <Image
+            <ImageWithAlt
               source={{ uri: firstMedia?.path || firstMedia?.cUrl }}
               width={ACTUAL_WIDTH * 0.6}
               height={ACTUAL_HEIGHT * 0.2}
               style={[isOwn && globalStyles.borderRdTop16]}
+              alt={firstMedia?.name}
             />
           </TouchableOpacity>
         ) : (

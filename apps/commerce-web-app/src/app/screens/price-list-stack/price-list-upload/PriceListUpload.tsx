@@ -85,8 +85,8 @@ export const PriceListUpload = () => {
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.price),
-          ptr: Number(item.ptr),
+          pts: Number(item.ptr),
+          ptr: Number(item.price),
         })),
         priceConditions: {
           cfaIds: cfaAndCustomerIds.cfaIds,
