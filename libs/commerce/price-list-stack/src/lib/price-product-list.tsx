@@ -26,6 +26,7 @@ import {
   updatePaginationKey,
   ModifiedList,
   getWorkspaceId,
+  getSelectedFilterValues,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -88,6 +89,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelevtedVal = (key) => getSelectedFilterValues(appliedFilters, key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
@@ -192,7 +194,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           productPriceList: {
             priceListId: priceListId,
             sellerWorkspaceId: selectedPrincipal,
-            categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+            categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
             skuCode:
               appliedFilters?.stringInputItem?.[
                 StringInputItemOptions.skuCode
@@ -294,7 +296,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const SwitchButton = () => (
-    <div style={{ display: 'flex', gap: '8px' }}>
+    <div style={{ display: 'flex', gap: '8px', marginRight: '12px' }}>
       <Switch
         isEnable={modified}
         onChange={() => {
@@ -315,7 +317,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -414,8 +416,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
+        newBuyingPrice: getFormattedAmount(
+          Number(item.ptr === '' ? item.marginPrice : item.ptr)
+        ),
+        newSellingPrice: getFormattedAmount(
+          Number(item.price === '' ? item.sellingPrice : item.price)
+        ),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -521,7 +527,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header">
+    <div
+      className={`price-product-list ${
+        page === 3 && 'price-product-list-page-3'
+      }`}
+    >
       <CustomHeader
         left={['heading']}
         right={
@@ -567,7 +577,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
+          modifiedRowIndices={!modified ? modifiedRows : []}
           wrapperClassName={'fixActionColumn'}
           currentActiveIndex={page === 2 ? activeRow : null}
         />

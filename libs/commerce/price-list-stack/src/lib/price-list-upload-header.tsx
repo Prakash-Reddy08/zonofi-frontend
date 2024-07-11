@@ -57,8 +57,8 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
 
   return (
     <div className="header">
-      <div className="left">
-        <div style={{ cursor: 'pointer' }} onClick={() => onClikBackButton()}>
+      <div className="left" onClick={() => onClikBackButton()}>
+        <div style={{ cursor: 'pointer' }}>
           <Icon
             type={'entypo'}
             name={'chevron-thin-left'}
