@@ -17,7 +17,6 @@ import {
   AnimatedTextInputRef,
   InputKeyboardType,
   Strings,
-  Toast,
   TopHeader,
   colors,
   globalStyles,
@@ -182,7 +181,6 @@ export const PersonalDetailsScreen: React.FC<
           </>
         ))}
       </View>
-      <Toast />
     </SafeAreaView>
   );
 };

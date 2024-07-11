@@ -50,12 +50,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
       </Text>
       <TouchableOpacity
         onPress={() => {
-          dispatch(
-            clearAppliedFilter({
-              defaultSortfield: initialSortField,
-              resetAllFilters: true,
-            })
-          );
+          dispatch(clearAppliedFilter(initialSortField));
           dispatch(updateFiltersActive(false));
         }}
       >

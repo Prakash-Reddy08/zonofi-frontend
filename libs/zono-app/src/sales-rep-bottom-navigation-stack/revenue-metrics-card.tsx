@@ -8,15 +8,18 @@ import { colors, globalStyles } from '../styles';
 import { ScrollView, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { useFocusEffect } from '@react-navigation/native';
 import { IconInfoBox } from '../bottom-navigation-stack';
+import { Image } from 'react-native';
 
 interface RevenueMetricsCardProps {
   isRefetch: boolean;
 }
+const IMAGE_SIZE = 36;
+
 export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   isRefetch,
 }) => {
@@ -96,7 +99,12 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   const revenueMetrics = React.useMemo(
     () => [
       {
-        icon: <SVGS.RevenuePurple />,
+        icon: (
+          <Image
+            source={PNGS.RuppeeIcon}
+            style={{ height: IMAGE_SIZE, width: IMAGE_SIZE }}
+          />
+        ),
         headerText: Strings.REVENUE,
         subHeaderText: `${
           revenueReportResponse?.data?.financialYear
@@ -114,7 +122,12 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         ),
       },
       {
-        icon: <SVGS.RevenuePurple />,
+        icon: (
+          <Image
+            source={PNGS.RuppeeIcon}
+            style={{ height: IMAGE_SIZE, width: IMAGE_SIZE }}
+          />
+        ),
         headerText: Strings.REVENUE,
         subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(

@@ -268,12 +268,11 @@ export const CustomersScreen = ({ navigation, route }) => {
         {isSales && (
           <Text
             style={[
-              globalStyles.ttHovesMedium14,
+              globalStyles.ttHovesMedium12,
               globalStyles.pV8,
-              globalStyles.pH16,
+              globalStyles.pB12,
               {
-                color: colors['lightTheme'].primaryTextBlack,
-                backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                color: colors['lightTheme'].textPrimaryGrey,
                 borderTopLeftRadius: 16,
                 borderTopRightRadius: 16,
               },
