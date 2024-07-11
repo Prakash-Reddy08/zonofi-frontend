@@ -106,6 +106,10 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           '& fieldset': {
             border: 'none',
           },
+          '& .MuiAutocomplete-tag': {
+            fontFamily: theme.fontConfig.semiBold,
+            fontSize: 14,
+          },
         }}
         style={{ width: '100%' }}
         clearIcon={null}
@@ -122,7 +126,10 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         filterOptions={(options: any, params: any) => {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
-          return [{ name: 'Select All', all: true }, ...filtered];
+          return [
+            // { name: 'Select All', all: true },
+            ...filtered,
+          ];
         }}
         renderOption={(props, option, { selected }) => {
           return (
