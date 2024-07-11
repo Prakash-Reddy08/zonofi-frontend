@@ -321,7 +321,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-  console.log('customerDetails', customerDetails);
 
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
