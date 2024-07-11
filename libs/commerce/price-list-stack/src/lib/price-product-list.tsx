@@ -201,7 +201,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
               getSelectedIds(ListInputItemOptions.cfa).length === 0
                 ? cfaIds
                 : getSelectedIds(ListInputItemOptions.cfa),
-            customerIds:customerIds,
+            customerIds: customerIds,
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             pincode: pincode,
             includeDivisions: true,
@@ -414,8 +414,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price)),
+        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
+        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
