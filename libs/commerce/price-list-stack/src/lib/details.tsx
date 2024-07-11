@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import './list.scss';
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
 interface DetailsProps {
   name: string;
   code: string;
@@ -28,7 +28,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
@@ -48,7 +48,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
@@ -81,42 +81,58 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
               Start Date
             </span>
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
-              }}
-            >
-              {startDate ? startDate : '-'}
-            </span>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <img
+                alt="calender-icon"
+                src={SHARED_SVGS.CalendarIcon}
+                width={'16px'}
+                height={'16px'}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '14px',
+                  color: `${colors.raisinBlack.secondary}`,
+                }}
+              >
+                {startDate ? startDate : '-'}
+              </span>
+            </div>
           </div>
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
             >
               End Date
             </span>
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
-              }}
-            >
-              {endDate ? endDate : '-'}
-            </span>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <img
+                alt="calender-icon"
+                src={SHARED_SVGS.CalendarIcon}
+                width={'16px'}
+                height={'16px'}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '14px',
+                  color: `${colors.raisinBlack.secondary}`,
+                }}
+              >
+                {endDate ? endDate : '-'}
+              </span>
+            </div>
           </div>
         </div>
       </div>

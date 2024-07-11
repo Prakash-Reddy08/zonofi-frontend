@@ -23,12 +23,14 @@ export const renderComponent = (
   const getParams = (type: string): string[] => {
     const { parameters = [] } =
       params.find((x) => x.type === type.toLowerCase()) || {};
-    return parameters.map(({ type, text = '', image }) => {
+    return parameters.map(({ type, text = '', image, document }) => {
       switch (type) {
         case 'text':
           return text;
         case 'image':
           return image?.link || '';
+        case 'document':
+          return document?.link || '';
         default:
           return '';
       }
@@ -41,6 +43,10 @@ export const renderComponent = (
         const result = replacePlaceholders(text, headerParams);
         const imgUrl = headerParams[0];
         if (format === 'IMAGE') {
+          if (isEmpty(text)) return templateUI['image'](templateName, imgUrl);
+          return templateUI['imageWithHeader'](templateName, imgUrl, result);
+        }
+        if (format === 'DOCUMENT') {
           if (isEmpty(text)) return templateUI['image'](templateName, imgUrl);
           return templateUI['imageWithHeader'](templateName, imgUrl, result);
         }

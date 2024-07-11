@@ -115,7 +115,7 @@ export const TabView: React.FC<TabViewProps> = ({
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
       dispatch(updateSelectedOrder([]));
-      dispatch(updateSelectedPos([]));
+      //  dispatch(updateSelectedPos([]));
     }
   };
 

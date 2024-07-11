@@ -19,6 +19,7 @@ export interface Pricing {
   noOfProducts: number;
   filterBy: string[];
   pinCodes: string[];
+  isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
@@ -53,6 +54,7 @@ export interface PriceListRequest {
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
+  status?: string;
 }
 
 export interface FormRequest {
@@ -93,6 +95,7 @@ export interface PriceListFilterResponse {
   criteria: CriteriaEnum[];
   customers: Customer[];
   cfa: CfaItem[];
+  status: string[];
 }
 
 interface CfaItem {
@@ -165,6 +168,7 @@ export interface GetPriceListProduct {
   preview: string;
   enabled: boolean;
   id: number;
+  isModified: boolean;
   productVariants: ProductVariants[];
   channelId: number;
   workspaceId: string;

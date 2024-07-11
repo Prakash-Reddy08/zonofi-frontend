@@ -51,7 +51,7 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const isDiscountEdit =
     isEditable &&
-    !['distributor'].includes(loggedInUser) &&
+    ['principal'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
@@ -301,7 +301,7 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isEditable &&
+          isDiscountEdit &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
