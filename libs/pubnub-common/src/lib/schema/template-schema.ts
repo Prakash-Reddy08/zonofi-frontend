@@ -13,12 +13,13 @@ export const paramsTypeSchema = z.union([
   z.literal('button'),
 ]);
 
-const formatTypeSchema = z.literal('IMAGE');
+const formatTypeSchema = z.union([z.literal('IMAGE'), z.literal('DOCUMENT')]);
 
 export const parameterTypeSchema = z.union([
   z.literal('image'),
   z.literal('text'),
   z.literal('payload'),
+  z.literal('document'),
 ]);
 
 const exampleSchema = z.object({
@@ -33,7 +34,7 @@ const buttonSchema = z.object({
   example: z.array(z.string()).optional(),
 });
 
-export const imageSchema = z.object({
+export const linkSchema = z.object({
   link: z.string(),
 });
 
@@ -49,7 +50,8 @@ const parameterSchema = z.object({
   text: z.coerce.string().optional(),
   type: parameterTypeSchema,
   payload: z.string().optional(),
-  image: imageSchema.optional(),
+  image: linkSchema.optional(),
+  document: linkSchema.optional(),
 });
 
 const paramsSchema = z.object({
