@@ -13,7 +13,6 @@ import {
   AddToCart,
   SchemeTypes,
   NewTag,
-  Toast,
   Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
@@ -441,7 +440,6 @@ export const SchemeDetailsScreen: React.FC<
           variant={AddToCartVariant.DETAILS}
         />
       </View>
-      <Toast />
     </SafeAreaView>
   );
 };

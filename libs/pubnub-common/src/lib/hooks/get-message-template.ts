@@ -6,11 +6,9 @@ import { MessagePayload } from '@zonofi/common';
 export const getMessageTemplate = (message: MessagePayload): MsgTemplate => {
   const { template } = message;
 
-  if (
-    template &&
-    !isEmpty(template) &&
-    messageTemplateSchema.safeParse(template).success
-  )
+  const validateTemplate = messageTemplateSchema.safeParse(template);
+
+  if (template && !isEmpty(template) && validateTemplate.success)
     return template as unknown as MsgTemplate;
   return {};
 };

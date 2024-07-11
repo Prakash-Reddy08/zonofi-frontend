@@ -30,7 +30,10 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
-import { getMessageTemplate } from '@zonofi/pubnub-common';
+import {
+  getMessageTemplate,
+  messageTemplateSchema,
+} from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
 import _ from 'lodash';
 import { MessageAction, MessagePayload, MessageType } from '@zonofi/common';

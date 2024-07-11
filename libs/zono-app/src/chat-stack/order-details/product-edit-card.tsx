@@ -348,7 +348,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
       >
         <Text>{`${!isPercentDiscount ? '₹' : ''} ${
           Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
-        }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+        }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
         {isPercentDiscount && (
           <Text>
             <Text style={{ color: colors['lightTheme'].textSecondary }}>

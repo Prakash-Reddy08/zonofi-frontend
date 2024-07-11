@@ -145,6 +145,7 @@ export interface CustomersByOrderValueRequest {
 export interface CustomersByOrderValueResponse {
   customerName: string;
   totalValue: string;
+  totalOrders?: string;
   companyName: string;
 }
 

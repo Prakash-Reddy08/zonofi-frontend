@@ -4,7 +4,7 @@ import TextField from '@mui/material/TextField';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface option {
   name: string;
@@ -40,7 +40,13 @@ interface MultiInputDropDwonProps {
 }
 
 const uncheckedIcon = (
-  <Icon type={'font-awesome'} name={'square-o'} size={16} />
+  <img
+    alt="uncheckedBox"
+    src={SHARED_SVGS.UncheckedBox}
+    width="16px"
+    height="16px"
+    style={{ marginTop: '2px' }}
+  />
 );
 const checkedIcon = (
   <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" />
@@ -130,6 +136,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 }}
               >
                 <Checkbox
+                style={{padding:'0px'}}
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
@@ -141,7 +148,9 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 ) : (
                   <Avatar cfa={true} title={option.name} size={16} />
                 )}
-                <span style={{fontFamily:'Segoe-UI', fontSize:'14px'}}>{option.name} </span>
+                <span style={{ fontFamily: 'Segoe-UI', fontSize: '14px' }}>
+                  {option.name}{' '}
+                </span>
               </div>
             </li>
           );
@@ -179,7 +188,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         renderTags={(value, getTagProps) =>
           value.map((option, index) => (
             <Chip
-              size='small'
+              size="small"
               avatar={
                 setAvatar ? (
                   setAvatar

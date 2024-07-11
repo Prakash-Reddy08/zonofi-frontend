@@ -127,7 +127,6 @@ export const ProductDetailsScreen: React.FC<
           />
         )}
       </View>
-      <Toast />
     </React.Fragment>
   );
 };

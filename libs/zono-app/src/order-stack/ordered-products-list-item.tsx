@@ -314,7 +314,7 @@ export const OrderedProductsListItem: React.FC<
                         ]}
                       >
                         ·
-                      </Text>{' '}
+                      </Text>
                       <Text
                         style={[
                           globalStyles.ttHovesBold14,

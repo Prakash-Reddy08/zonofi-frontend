@@ -247,7 +247,7 @@ export const DayBookScreen: React.FC<
           showSearch:
             (isSales && currentTabIndex === 0) ||
             (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
-          showCalender: true,
+          showCalender: currentTabIndex !== 2,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
         }}
