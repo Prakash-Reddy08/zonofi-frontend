@@ -314,6 +314,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
+            placeholder='Enter name'
             onChange={() => {}}
             endAdornment={endAdornment()}
             inputFieldProps={{
@@ -330,6 +331,7 @@ export const PriceListForm = (props: PriceListFormProps) => {
             value={details?.code}
             required={true}
             name={'code'}
+            placeholder='Enter code'
             error={validateCode.err}
             inputFieldProps={{
               disabled: priceList[0]?.code ? true : false,

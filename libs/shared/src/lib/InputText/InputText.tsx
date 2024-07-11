@@ -162,8 +162,40 @@ export const InputText = (props: InputTextProps) => {
         backgroundColor: 'white',
         ...textFeildStyleProps,
       }}
+      sx={{
+        input: {
+          '&::placeholder': {
+            color: '#BFC0C2',
+            opacity: 1,
+            fontSize: '14px',
+            fontFamily: 'Segoe-UI',
+            fontWeight: '400',
+          },
+        },
+        '& .MuiOutlinedInput-root': {
+          '& fieldset': {
+            borderColor: '#626F86', // Default border color
+            borderWidth: '1px',
+            borderRadius: '6px',
+          },
+          '&.Mui-focused fieldset': {
+            borderColor: '#33A7E8', // Border color when focused
+            borderWidth: '1px',
+            borderRadius: '6px',
+          },
+        },
+      }}
       FormHelperTextProps={helperTextProps}
-      InputLabelProps={{ style: { fontSize: '12px' } }}
+      InputLabelProps={{
+        shrink: true,
+        style: {
+          top: '2px',
+          fontSize: '12px',
+          fontFamily: 'Segoe-UI',
+          fontWeight: '600',
+          color: '#2C3E5D',
+        },
+      }}
       InputProps={{
         style: { height: '44px', paddingLeft: 0 },
         startAdornment: startAdornment && startAdornment,
