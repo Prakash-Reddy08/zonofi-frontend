@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   colors,
-  ColumnFilter,
   CustomPopUp,
   CustomSvg,
   KeyboardItemMetaData,
@@ -32,6 +31,7 @@ import { CalendarComponent } from '../date-range-calender-view/date-range-calend
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { Tooltip } from '@mui/material';
+import { ColumnFilter } from '../column-filter/column-filter';
 
 export type HeaderFeatures =
   | 'heading'
@@ -68,6 +68,7 @@ export interface CustomHeaderProps {
   right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number };
+  subHeaderRight?: boolean;
   tabs?: {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
@@ -158,6 +159,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   toggleEdit,
   editEnable,
   download,
+  subHeaderRight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -219,7 +221,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'heading',
       content: heading ? (
-        <View>
+        <View
+          style={
+            subHeaderRight
+              ? {
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
+              : {}
+          }
+        >
           <Text
             style={[
               styles.heading,
@@ -236,13 +250,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           >
             {heading.text}
           </Text>
-          {subHeading?.text ?? (
+          {subHeading?.text && (
             <Text
               style={[
                 styles.subHeading,
+                theme.fontConfig.regular,
                 {
                   color: theme.text.primary,
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
                   fontSize: 14,
                 },
               ]}
@@ -515,7 +529,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading ? 100 : 50;
+  const containerHeight = subHeading && !subHeaderRight ? 100 : 50;
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>

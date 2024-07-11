@@ -30,6 +30,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   LinearGradientCard,
   PricingStrategy,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -40,6 +41,7 @@ import {
   PriceListTable,
 } from '@zonofi/commerce-price-list-stack';
 import { useNavigate } from 'react-router-dom';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const PriceList: React.FC = () => {
   const currentTheme = useContext(ThemeContext); // theme context
@@ -68,11 +70,12 @@ export const PriceList: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const priceListPermission = useGetIsUserPermitted(['price_list_write'])
 
   useEffect(() => {
     getConigDetails({
       workspaceId: selectedPrincipal,
-      module: ConfigModule.PRICING,
+      module: ConfigModule.CATALOGUE,
       rollback: false,
     });
   }, [selectedPrincipal]);
@@ -94,6 +97,7 @@ export const PriceList: React.FC = () => {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           criteria: getSelectedIds(ListInputItemOptions.criteria),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
+          status: getSelectedIds(ListInputItemOptions.priceListStatus)[0]
         },
       });
     }
@@ -185,24 +189,24 @@ export const PriceList: React.FC = () => {
 
   const CreatePriceList = () => {
     return (
-      <div style={{ position: 'relative' }}>
+      <div className="create-price-list">
         <div
           className="dropDownBox"
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
         >
           <div className="dropDownList">
-            <Icon
-              type={'entypo'}
-              name={'circle-with-plus'}
-              size={14}
-              style={{ marginTop: 2 }}
-              color="#33A7E8"
+            <img
+              alt="add-circle"
+              src={SHARED_SVGS.AddCircle}
+              width="12px"
+              height="12px"
+              style={{marginTop:'2px'}}
             />
             <span
               style={{
                 fontSize: '16px',
                 lineHeight: '16px',
-                ...theme.fontConfig.medium,
+                ...theme.fontConfig.semiBold,
                 color: '#33A7E8',
               }}
             >
@@ -264,6 +268,14 @@ export const PriceList: React.FC = () => {
 
   const getConfigName = () => {
     switch (configName) {
+      case PricingStrategy.PINCODE_CFA_CUSTOMER:
+        return CriteriaEnum.PINCODE_CFA_CUSTOMER;
+      case PricingStrategy.PINCODE_PRICE:
+        return CriteriaEnum.PINCODE;
+      case PricingStrategy.PINCODE_CFA:
+        return CriteriaEnum.PINCODE_CFA;
+      case PricingStrategy.PINCODE_CUSTOMER:
+        return CriteriaEnum.PINCODE_CUSTOMER;
       case PricingStrategy.CFA_CUSTOMER_PRICE:
         return CriteriaEnum.CFA_CUSTOMER;
       case PricingStrategy.CFA_PRICE:
@@ -273,6 +285,15 @@ export const PriceList: React.FC = () => {
       default:
         return PricingStrategy.BASE_PRICE;
     }
+  };
+
+  const priceListApiCall = () => {
+    priceListReq({
+      priceListRequest: {
+        sellerWorkspaceId: selectedPrincipal,
+        workspaceId: selectedPrincipal,
+      },
+    });
   };
 
   return (
@@ -316,6 +337,7 @@ export const PriceList: React.FC = () => {
               ListInputItemOptions.cfa,
               ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
+              ListInputItemOptions.priceListStatus,
             ],
           }}
           columnsFilter={{
@@ -338,17 +360,17 @@ export const PriceList: React.FC = () => {
             showSearchCard: showSearchCard,
             isLoading: priceListResonse?.isLoading,
           }}
-          extraJSXElements={[<CreatePriceList />]}
+          extraJSXElements={ priceListPermission? [<CreatePriceList />] : null}
         />
       </div>
       {showWarning && (
         <div className="highlight-con">
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <Icon
-              type={'antdesign'}
-              name={'warning'}
-              color="#DA9100"
-              size={15}
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <img
+              alt="warning"
+              src={SHARED_SVGS.Warning}
+              width="15px"
+              height="15px"
             />
             <span
               style={{
@@ -374,6 +396,7 @@ export const PriceList: React.FC = () => {
           </div>
         ) : (
           <PriceListTable
+            priceListApiCall={priceListApiCall}
             configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}

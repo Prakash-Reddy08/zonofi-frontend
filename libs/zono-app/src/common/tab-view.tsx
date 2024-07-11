@@ -15,7 +15,11 @@ import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
 import { Route } from '../types';
 import { SceneView } from './scene-view';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import {
+  DrawerActions,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import { BlurView } from '@react-native-community/blur';
 import {
   dispatch,
@@ -111,7 +115,7 @@ export const TabView: React.FC<TabViewProps> = ({
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
       dispatch(updateSelectedOrder([]));
-      dispatch(updateSelectedPos([]));
+      //  dispatch(updateSelectedPos([]));
     }
   };
 
@@ -190,6 +194,13 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onCalendarClick
       : false,
   };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      pagerRef?.current?.setPage(initialPagePosition);
+    }, [initialPagePosition])
+  );
+
   return (
     <View
       style={[

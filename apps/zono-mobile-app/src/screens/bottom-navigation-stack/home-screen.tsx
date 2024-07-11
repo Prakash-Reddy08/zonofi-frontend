@@ -45,6 +45,7 @@ import {
   getVisitedCustomers,
   store,
   updateCategoriesChipList,
+  updateIsDistributorFlow,
   updateSelectedChipCategory,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
@@ -111,6 +112,9 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
+    if (isSales || isPrincipal) {
+      dispatch(updateIsDistributorFlow(true));
+    }
   }, []);
 
   React.useEffect(() => {
@@ -262,6 +266,23 @@ export const HomeScreen: React.FC<
       });
   };
 
+  const onWhatsAppClick = () => {
+    Linking.openURL(
+      `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+    );
+  };
+
+  const onshowCallClick = () => {
+    Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
+  };
+
+  const onGoBack = () => {
+    if (isSales || isPrincipal) {
+      dispatch(updateIsDistributorFlow(false));
+    }
+    navigation?.canGoBack && navigation?.goBack();
+  };
+
   return (
     <View
       style={[
@@ -273,22 +294,11 @@ export const HomeScreen: React.FC<
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
-        onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
-        }}
+        onGoBack={onGoBack}
         onCartClick={!isPrincipal && navigateToCart}
-        onWhatsAppClick={
-          !(isSales || isPrincipal) &&
-          (() =>
-            Linking.openURL(
-              `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-            ))
-        }
+        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
         onClikInfoIcon={isPrincipal && onClickInfo}
-        onshowCallClick={() => {
-          isPrincipal &&
-            Linking.openURL(`tel:${selectedPrincipalAccount?.phone || ''}`);
-        }}
+        onshowCallClick={isPrincipal && onshowCallClick}
       />
       <ScrollView>
         <View
@@ -440,37 +450,6 @@ export const HomeScreen: React.FC<
               ]}
               textStyles={[fonts.ttHovesRegular]}
             />
-          )}
-          {UltimateConfig.APP === AppName.PHARMCONNECT && (
-            <View
-              style={[
-                globalStyles.flexColAlFlexStartJcCenter,
-                globalStyles.mB10,
-                globalStyles.mH10,
-                globalStyles.gap12,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.calibriBoldItalic50,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.EMPOWER_DIST
-                  : Strings.DIGITIZE_DIST}
-              </Text>
-              <PoweredBy
-                textStyle={[
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? globalStyles.poppinRegular12
-                    : globalStyles.poppinRegular10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              />
-            </View>
           )}
           <FeedsModal
             ref={bottomSheetModalRef}

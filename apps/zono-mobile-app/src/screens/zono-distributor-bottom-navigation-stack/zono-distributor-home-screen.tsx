@@ -16,7 +16,7 @@ import {
   storeDataInAsyncStorage,
   AsyncStorageKeys,
   useMemberInvite,
-  MemberInviteModal,
+  ChannelMemberInviteModal,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -269,7 +269,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         )}
         <UpgradeToProCard />
       </ScrollView>
-      <MemberInviteModal
+      <ChannelMemberInviteModal
         ref={memberInviteWecomeRef}
         channelName={getChannelNameResponse?.data?.channelName}
         isLoading={acceptInviteResponse.isLoading}

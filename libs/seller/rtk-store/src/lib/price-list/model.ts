@@ -17,10 +17,14 @@ export interface Pricing {
   status: string;
   priceListId: number;
   noOfProducts: number;
-  filterBy?: string[];
+  filterBy: string[];
+  pinCodes: string[];
+  isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
+  startDate: string;
+  endDate: string;
 }
 export interface FilterBy {
   cfa: Cfa[];
@@ -29,14 +33,16 @@ export interface FilterBy {
 
 interface Cfa {
   id: string;
+  cfaId: string;
   cfaName: string;
-  cfaCount?: number
+  cfaCount?: number;
 }
 
 interface Customer {
   id: string;
+  customerId: string;
   customerName: string;
-  customerCount:number;
+  customerCount: number;
 }
 
 export interface PriceListRequest {
@@ -48,6 +54,7 @@ export interface PriceListRequest {
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
+  status?: string;
 }
 
 export interface FormRequest {
@@ -88,6 +95,7 @@ export interface PriceListFilterResponse {
   criteria: CriteriaEnum[];
   customers: Customer[];
   cfa: CfaItem[];
+  status: string[];
 }
 
 interface CfaItem {
@@ -111,9 +119,13 @@ interface Division {
 }
 
 export enum CriteriaEnum {
-  CFA_CUSTOMER = 'CFA-customer',
-  CFA = 'CFA',
-  CUSTOMER = 'customer',
+  CFA_CUSTOMER = 'cfa-customer-price',
+  CFA = 'cfa-price',
+  CUSTOMER = 'customer-price',
+  PINCODE = 'pinCode-price',
+  PINCODE_CFA = 'pinCode-cfa-price',
+  PINCODE_CUSTOMER = 'pinCode-customer-price',
+  PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
 }
 
 export interface CreatePriceListBody {
@@ -137,6 +149,7 @@ export interface UpdatedVlaue {
 export interface PriceConditions {
   cfaIds: string[];
   customerIds: string[];
+  pinCodes: string[];
 }
 
 export interface GetPriceListItemsRequest {
@@ -155,6 +168,7 @@ export interface GetPriceListProduct {
   preview: string;
   enabled: boolean;
   id: number;
+  isModified: boolean;
   productVariants: ProductVariants[];
   channelId: number;
   workspaceId: string;
@@ -175,9 +189,9 @@ export interface ValidatePriceListRes {
   timestamp: string;
 }
 
- export interface UpdatePriceListReq {
+export interface UpdatePriceListReq {
   sellerWorkspaceId: string;
-  priceListId: string
-  isDeactivate?: boolean
-  isDelete?: boolean
+  priceListId: string;
+  isDeactivate?: boolean;
+  isDelete?: boolean;
 }

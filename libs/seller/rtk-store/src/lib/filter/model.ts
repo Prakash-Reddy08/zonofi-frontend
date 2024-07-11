@@ -1,6 +1,7 @@
 export enum ListInputItemOptions {
   customers = 'Customers',
   status = 'status',
+  priceListStatus = 'Status  ',
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
@@ -51,6 +52,7 @@ export enum ListInputItemOptions {
   categories = 'Categories',
   threadActionsTags = 'Tags',
   principal = 'Principal',
+  ledgerAmount = 'Amount',
 }
 
 export enum StringInputItemOptions {

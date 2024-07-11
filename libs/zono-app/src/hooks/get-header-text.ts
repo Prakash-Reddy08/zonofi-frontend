@@ -19,7 +19,7 @@ export const useGetHeaderText = (headerTxt?: string, subHeaderTxt?: string) => {
     subHeaderText = 'Sales Rep · ' + getFormattedName(firmName);
   } else if (loggedInUser === 'principal') {
     headerText = getFormattedName(firmName);
-    subHeaderText = 'Seller Admin · ' + getFormattedName(userName);
+    subHeaderText = 'Admin · ' + getFormattedName(userName);
   }
 
   return React.useMemo(

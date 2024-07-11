@@ -20,6 +20,7 @@ export const ProductDrawerCfaSection: React.FC<{
   setFormEdited: (val: boolean) => any;
   setProductDetails: (val: ProductFormDetails) => void;
 }> = ({ productDetails, setFormEdited, setProductDetails }) => {
+  console.log('Product Details I am product product details', productDetails);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -36,7 +37,22 @@ export const ProductDrawerCfaSection: React.FC<{
     if (selectedCfa && productDetails?.cfas) {
       setProductDetails({
         ...productDetails,
-        cfas: [...productDetails?.cfas, selectedCfa],
+        cfas: [...productDetails?.cfas, { ...selectedCfa, minOrderQty: 1 }],
+      });
+    }
+  };
+
+  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
+    setFormEdited(true);
+
+    if (productDetails?.cfas && moqValue > 0) {
+      setProductDetails({
+        ...productDetails,
+        cfas: productDetails?.cfas.map((item) => {
+          if (item?.id === selectedCfaId)
+            return { ...item, minOrderQty: moqValue };
+          return item;
+        }),
       });
     }
   };
@@ -118,14 +134,26 @@ export const ProductDrawerCfaSection: React.FC<{
                   display: 'flex',
                 }}
               />
+
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
                   color: theme.status.success,
                   fontSize: 14,
                   display: 'flex',
+                  alignItems: 'center',
                 }}
               >
+                <TextField
+                  label="MOQ"
+                  id="outlined-size-small"
+                  defaultValue="Small"
+                  size="small"
+                  value={cfa?.minOrderQty || 0}
+                  onChange={(e) => onUpdateMOQ(Number(e.target.value), cfa?.id)}
+                  type="number"
+                  sx={{ marginRight: 8, maxWidth: 120 }}
+                />
                 <img
                   src={SVGS.Approval}
                   style={{

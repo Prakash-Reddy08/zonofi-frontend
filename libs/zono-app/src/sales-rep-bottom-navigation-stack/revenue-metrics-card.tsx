@@ -8,15 +8,18 @@ import { colors, globalStyles } from '../styles';
 import { ScrollView, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { useFocusEffect } from '@react-navigation/native';
 import { IconInfoBox } from '../bottom-navigation-stack';
+import { Image } from 'react-native';
 
 interface RevenueMetricsCardProps {
   isRefetch: boolean;
 }
+const IMAGE_SIZE = 36;
+
 export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   isRefetch,
 }) => {
@@ -96,23 +99,16 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   const revenueMetrics = React.useMemo(
     () => [
       {
-        icon: <SVGS.RevenuePurple />,
-        headerText: Strings.REVENUE,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
-        subText: getCalculatedAmount(
-          revenueReportResponse?.data?.revenueCurrentMonth?.totalValue || '0'
+        icon: (
+          <Image
+            source={PNGS.RuppeeIcon}
+            style={{ height: IMAGE_SIZE, width: IMAGE_SIZE }}
+          />
         ),
-        percentView: getPercentage(
-          revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
-          'Month'
-        ),
-      },
-      {
-        icon: <SVGS.RevenuePurple />,
         headerText: Strings.REVENUE,
         subHeaderText: `${
           revenueReportResponse?.data?.financialYear
-            ? `Fy ${revenueReportResponse?.data?.financialYear}`
+            ? `FY ${revenueReportResponse?.data?.financialYear}`
             : ''
         } `,
         percentView: getPercentage(
@@ -120,31 +116,56 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
           'Year'
         ),
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.revenueFY?.totalValue || '0'
+          String(
+            (revenueReportResponse?.data?.revenueFY?.totalValue || 0) / 100
+          )
         ),
       },
       {
-        icon: <SVGS.TVOrange />,
-        headerText: Strings.AOV,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
+        icon: (
+          <Image
+            source={PNGS.RuppeeIcon}
+            style={{ height: IMAGE_SIZE, width: IMAGE_SIZE }}
+          />
+        ),
+        headerText: Strings.REVENUE,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue || '0'
+          String(
+            (revenueReportResponse?.data?.revenueCurrentMonth?.totalValue ||
+              0) / 100
+          )
         ),
         percentView: getPercentage(
-          revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
+          revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
           'Month'
         ),
       },
       {
         icon: <SVGS.TVOrange />,
         headerText: Strings.AOV,
-        subHeaderText: `Fy ${revenueReportResponse?.data?.financialYear}`,
+        subHeaderText: `FY ${revenueReportResponse?.data?.financialYear}`,
         subText: getCalculatedAmount(
-          revenueReportResponse?.data?.aovFY?.avgTotalValue?.toString() || '0'
+          String((revenueReportResponse?.data?.aovFY?.avgTotalValue || 0) / 100)
         ),
         percentView: getPercentage(
           revenueReportResponse?.data?.aovFY?.percentIncrease,
           'Year'
+        ),
+      },
+      {
+        icon: <SVGS.TVOrange />,
+        headerText: Strings.AOV,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
+        subText: getCalculatedAmount(
+          String(
+            (revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue || 0) /
+              100
+          )
+        ),
+        percentView: getPercentage(
+          revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
+          'Month'
         ),
       },
     ],
@@ -184,11 +205,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         scrollEnabled={true}
       >
         <View
-          style={[
-            globalStyles.pB10,
-            globalStyles.mR20,
-            globalStyles.flexRow,
-          ]}
+          style={[globalStyles.pB10, globalStyles.mR20, globalStyles.flexRow]}
         >
           {revenueMetrics.map((item, index) => (
             <IconInfoBox

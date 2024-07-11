@@ -7,9 +7,11 @@ import {
   getActivePoOrderFiles,
   getCurrentPOFile,
   getSelectedPrincipalAccount,
+  getUserData,
   store,
   updateSelectedPos,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -44,7 +46,10 @@ export const PoDetails: React.FC<{
   const allPoFiles = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isNotShowCartCheckoutButton =
+    userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onDeletePoFile = (id: string) => {
     cartScreenModalGroupRef?.current?.onDeletePoFile(id);
   };
@@ -56,7 +61,7 @@ export const PoDetails: React.FC<{
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const poFile = useAppSelector(getCurrentPOFile);
-  const orderSummary  = extractDataFromPO(poFile);
+  const orderSummary = extractDataFromPO(poFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const navigation = useNavigation();
 
@@ -89,7 +94,11 @@ export const PoDetails: React.FC<{
 
   return (
     <>
-      <ScrollView contentContainerStyle={[globalStyles.pB120]}>
+      <ScrollView
+        contentContainerStyle={[
+          !isNotShowCartCheckoutButton ? globalStyles.pB80 : globalStyles.pB120,
+        ]}
+      >
         <ScrollView nestedScrollEnabled style={[globalStyles.mH12]}>
           {!_.isNil(foundPoDetail) && (
             <View
@@ -134,10 +143,12 @@ export const PoDetails: React.FC<{
         />
         <Toast />
       </ScrollView>
-      <CartPoDetailsCheckoutButton
-        onPress={onCheckoutPress}
-        total={Number(poFile?.totalWithTax) || 0}
-      />
+      {!isNotShowCartCheckoutButton && (
+        <CartPoDetailsCheckoutButton
+          onPress={onCheckoutPress}
+          total={Number(poFile?.totalWithTax) || 0}
+        />
+      )}
     </>
   );
 };

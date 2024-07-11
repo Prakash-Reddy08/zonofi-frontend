@@ -13,6 +13,7 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppliedFilters,
   CheckInModal,
   CheckinModalType,
   CustomerCard,
@@ -28,6 +29,7 @@ import {
 } from '@zonofi/zono-app';
 import React, { useState, useEffect } from 'react';
 import {
+  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -46,6 +48,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
@@ -163,7 +166,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         fetchAssignedCustomersResponse.isSuccess &&
         fetchAssignedCustomersResponse?.data?.data
       ) {
-        setDATA(fetchAssignedCustomersResponse.data.data);
+        setDATA(fetchAssignedCustomersResponse?.data?.data);
       }
     } else if (
       !config.loading &&
@@ -185,6 +188,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         }
       });
       setLastPageNo(currentPageNo);
+      setLoadingMore(false);
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -212,7 +216,8 @@ export const CustomersScreen = ({ navigation, route }) => {
   }, [fetchCustomersResponse]);
 
   const handleEndReached = () => {
-    if (!isEmpty(fetchCustomersResponse?.data?.customers)) {
+    if (!isEmpty(fetchCustomersResponse?.data?.customers) && !loadingMore) {
+      setLoadingMore(true);
       nextPage();
     }
   };
@@ -259,23 +264,15 @@ export const CustomersScreen = ({ navigation, route }) => {
         onSearchClick={onSearchModalPress}
         onFilterClick={isPrincipal && showFilter}
       />
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.m16,
-          globalStyles.borderRd16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
+      <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales && (
           <Text
             style={[
-              globalStyles.ttHovesMedium14,
+              globalStyles.ttHovesMedium12,
               globalStyles.pV8,
-              globalStyles.pH16,
+              globalStyles.pB12,
               {
-                color: colors['lightTheme'].primaryTextBlack,
-                backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                color: colors['lightTheme'].textPrimaryGrey,
                 borderTopLeftRadius: 16,
                 borderTopRightRadius: 16,
               },
@@ -284,7 +281,9 @@ export const CustomersScreen = ({ navigation, route }) => {
             {Strings.SElECT_CUSTOMER_TEXT}
           </Text>
         )}
-
+        <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
+          <AppliedFilters openFilters={showFilter} />
+        </View>
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (
@@ -296,7 +295,7 @@ export const CustomersScreen = ({ navigation, route }) => {
               <ShimmerView
                 key={val}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.84}
+                width={ACTUAL_WIDTH * 0.90}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />
@@ -316,12 +315,20 @@ export const CustomersScreen = ({ navigation, route }) => {
                 index={index}
                 data={item}
                 onOpenCheckInModal={onCheckInModalPress}
+                isLast={index === DATA?.length - 1}
               />
             )}
             onEndReachedThreshold={0.1}
             onEndReached={handleEndReached}
             ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+              <View
+                style={[
+                  globalStyles.pV16,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <Divider style={[globalStyles.divider]} />
+              </View>
             )}
             refreshControl={
               <RefreshControl
@@ -336,6 +343,14 @@ export const CustomersScreen = ({ navigation, route }) => {
                 headerText={Strings.NO_CUSTOMERS_FOUND}
               />
             )}
+            ListFooterComponent={
+              loadingMore && (
+                <ActivityIndicator
+                  size="large"
+                  color={colors['lightTheme'].black}
+                />
+              )
+            }
           />
         )}
       </View>

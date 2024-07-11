@@ -836,22 +836,12 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           ? renderAppSidebarOld()
           : renderAppSideBar()}
       </ScrollView>
-      {['super-admin', 'support'].includes(loggedInUser) && (
-        <img
-          src={
-            isPharmConnect
-              ? SHARED_SVGS.brandLogoWhite
-              : SHARED_SVGS.PoweredByZonoNavLogo
-          }
-          style={{ width: 55 }}
-        />
-      )}
 
-      {!['super-admin', 'support'].includes(loggedInUser) && (
+      {
         <View style={styles.sideBarBottom}>
           <WorkspaceList setIsOpen={setIsOpen} />
         </View>
-      )}
+      }
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
     </View>
   );

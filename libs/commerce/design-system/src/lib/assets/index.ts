@@ -147,6 +147,7 @@ import CheckBoxGrey from './svgs/checkboxGrey.svg';
 import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.svg';
 import SchemeDiscount from './svgs/scheme-discount.svg';
 import SchemeFreeProduct from './svgs/scheme-free-product.svg';
+import CfaDivision from './svgs/cfaDivision.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -290,6 +291,7 @@ export const SVGS = {
   DownloadInprogress,
   SchemeDiscount,
   SchemeFreeProduct,
+  CfaDivision,
 };
 
 export const PNGS = {

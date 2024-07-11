@@ -26,6 +26,9 @@ import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
 import { isObject } from 'lodash';
 import _ from 'lodash';
+import { CustomerDrawerCfaAccordionSection } from './customer-drawer-cfa-accordion-section';
+
+import './customer-add-drawer.scss';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface CustomerAddDrawerProps {
@@ -318,6 +321,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
+
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
@@ -351,7 +355,14 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingState: getStatesAPIResponse?.isLoading,
     },
     customSectionComponent: {
-      cfaDivisionLink: linkCustomComponent(),
+      cfaDivisionLink: (
+        <CustomerDrawerCfaAccordionSection
+          setFormEdited={setFormEdited}
+          setCustomerDetails={setCustomerDetails}
+          customerDetails={customerDetails}
+          cfaDivisions={customerDetails?.cfa}
+        />
+      ),
     },
     customBlockComponent: {
       addressCheckBox: (
@@ -365,6 +376,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           }}
         >
           <img
+            alt=""
             src={
               bulkEditRow?.shippingSameAsPhysical ||
               customerDetails?.shippingSameAsPhysical
@@ -418,19 +430,19 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     //   return;
     // }
 
-    const divisions: CreateCustomerDivisionCode[] =
-      customerDetails?.division?.map((selectedVal) => {
-        return {
-          code: selectedVal?.value,
-        };
-      });
+    // const divisions: CreateCustomerDivisionCode[] =
+    //   customerDetails?.division?.map((selectedVal) => {
+    //     return {
+    //       code: selectedVal?.value,
+    //     };
+    //   });
 
     let cfa: CreateCustomerCfa[] = [];
 
-    if (divisions?.length !== 0) {
+    if (customerDetails?.cfa?.length > 0) {
       cfa = customerDetails?.cfa?.map((cfa) => {
         return {
-          divisionCodes: divisions,
+          divisionCodes: cfa?.divisions?.map((x) => ({ code: x?.code })),
           cfaCode: cfa?.cfaCode,
           salesOrg: cfa?.salesOrg,
         };

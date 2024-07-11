@@ -1,5 +1,8 @@
 import {
+  clearAppliedFilter,
+  dispatch,
   getSelectedPrincipalAccount,
+  updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -12,16 +15,16 @@ import {
   SVGS,
   ScreenHeaderModalGroupRefObject,
   Strings,
-  Toast,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { QuickLinksStackNavProps } from '../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -74,6 +77,15 @@ export const LedgerScreen: React.FC<
     },
   ];
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSelectedTransactionType({ key: 'All', value: '' }));
+      };
+    }, [])
+  );
+
   return (
     <SafeAreaView
       style={[
@@ -101,7 +113,7 @@ export const LedgerScreen: React.FC<
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
+              globalStyles.mH16,
               globalStyles.mT16,
               globalStyles.mB8,
             ]}
@@ -123,7 +135,7 @@ export const LedgerScreen: React.FC<
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
-            { color: colors['lightTheme'].textPrimary },
+            { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
           {Strings.Transactions}
@@ -148,7 +160,6 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
     </SafeAreaView>
   );
 };

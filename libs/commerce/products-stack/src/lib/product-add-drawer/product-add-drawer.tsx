@@ -228,6 +228,21 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         return true;
       }
     }
+    let isMOQUpdated = false;
+    //@ts-ignore
+    existingCfas.forEach((cfa) => {
+      const editedMOQ = editedCfas.find(
+        (item) => item.id === cfa.cfaId
+      )?.minOrderQty;
+
+      if (cfa.minOrderQty !== editedMOQ) {
+        isMOQUpdated = true;
+      }
+    });
+
+    if (isMOQUpdated) {
+      return isMOQUpdated;
+    }
 
     return false;
   };
@@ -289,6 +304,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           divisionCFACodes?.push({
             cfaCode: cfa?.fulfillmentLocationCode,
             divisionCode: productDetails?.division?.value,
+            minOrderQty: cfa?.minOrderQty,
             isActive: cfa?.isActive,
           });
         });
@@ -304,17 +320,22 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       let editedCfas = productDetails?.cfas;
       let existingCfas =
         productDetailsResponse?.[0]?.productVariants?.[0]?.cfas;
-      if (editedCfas && existingCfas && isCfaEdited(editedCfas, existingCfas)) {
-        if (productDetails?.cfas?.length) {
-          productDetails?.cfas?.forEach((cfa) => {
-            divisionCFACodes?.push({
-              cfaCode: cfa?.fulfillmentLocationCode,
-              divisionCode: productDetails?.division?.value,
-              isActive: cfa?.isActive,
-            });
-          });
-        }
-      }
+      if (
+              editedCfas &&
+              existingCfas &&
+              isCfaEdited(editedCfas, existingCfas)
+            ) {
+              if (productDetails?.cfas?.length) {
+                productDetails?.cfas?.forEach((cfa) => {
+                  divisionCFACodes?.push({
+                    cfaCode: cfa?.fulfillmentLocationCode,
+                    divisionCode: productDetails?.division?.value,
+                    isActive: cfa?.isActive,
+                    minOrderQty: cfa?.minOrderQty,
+                  });
+                });
+              }
+            }
     }
 
     return divisionCFACodes?.length > 0 ? divisionCFACodes : [];
@@ -950,6 +971,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 numberOfDivisions: 0,
                 phone: cfa?.phone,
                 isActive: cfa?.isActive,
+                minOrderQty: cfa?.minOrderQty || 1,
               };
             })
           : [],
