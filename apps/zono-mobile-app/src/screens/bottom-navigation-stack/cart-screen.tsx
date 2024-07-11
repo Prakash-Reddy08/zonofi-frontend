@@ -23,6 +23,7 @@ import {
   getUserData,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
@@ -36,7 +37,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const userData = useAppSelector(getUserData);
-
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isNotShowCartCheckoutButton =
+    userData?.workspaceRoles[0] === 'member' && isSales;
   const getCartList = () => {
     if (
       !_.isNull(selectedPrincipal?.inviteId) &&
@@ -163,12 +166,11 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
-      {userData?.workspaceRoles[0] !== 'member' && (
-        <CartScreenModalGroup
-          ref={cartScreenModalGroupRef}
-          navigation={navigation}
-        />
-      )}
+      <CartScreenModalGroup
+        ref={cartScreenModalGroupRef}
+        navigation={navigation}
+        enableOrderDetailsCheckOutModal={!isNotShowCartCheckoutButton}
+      />
     </React.Fragment>
   );
 };
