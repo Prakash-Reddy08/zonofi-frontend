@@ -21,7 +21,9 @@ import {
   POLineData,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getUserData,
   store,
+  useAppSelector,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
@@ -35,6 +37,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const userData = useAppSelector(getUserData);
 
   const getCartList = () => {
     if (
@@ -108,11 +111,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      importSource={
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? ImportSourceEnum.EMAIL
-          : ImportSourceEnum.WHATSAPP
-      }
+      importSource={ImportSourceEnum.WHATSAPP}
       onInfoModalOpenPress={(item) => {
         cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
       }}
@@ -166,11 +165,12 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
-
-      <CartScreenModalGroup
-        ref={cartScreenModalGroupRef}
-        navigation={navigation}
-      />
+      {userData?.workspaceRoles[0] !== 'member' && (
+        <CartScreenModalGroup
+          ref={cartScreenModalGroupRef}
+          navigation={navigation}
+        />
+      )}
       <Toast />
     </React.Fragment>
   );
