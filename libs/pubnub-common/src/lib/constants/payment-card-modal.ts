@@ -8,12 +8,12 @@ export const WarningModalData: Record<
     heading: 'Confirm Payment',
     content:
       'Are you sure, you want to confirm payment? This action cannot be undone.',
-    actionType: 'confirmPaymentReceived',
+    actionType: 'confirm',
   },
   reject: {
     heading: 'Reject Payment',
     content:
       'Are you sure, you want to reject payment? This action cannot be undone.',
-    actionType: 'paymentNotReceived',
+    actionType: 'reject',
   },
 };
