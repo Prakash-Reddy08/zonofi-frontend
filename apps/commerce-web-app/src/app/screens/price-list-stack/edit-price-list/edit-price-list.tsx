@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
@@ -15,7 +21,6 @@ import {
   TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
 import {
-  addEditPriceListDetails,
   dispatch,
   getConfigByTableKey,
   getSearchKey,
@@ -72,7 +77,8 @@ export const EditPriceList = () => {
     startDate: '-',
     endDate: '-',
   });
-  const [editPirceListReq, editPriceListRes] = useProductPriceListMutation();
+  const [priceListDetails, priceListDetailsResponse] =
+    useProductPriceListMutation();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
@@ -106,7 +112,7 @@ export const EditPriceList = () => {
   const priceListId = useLocation().state.id;
 
   useEffect(() => {
-    editPirceListReq({
+    priceListDetails({
       productPriceList: {
         priceListId: priceListId,
         isDetails: true,
@@ -117,59 +123,48 @@ export const EditPriceList = () => {
   }, []);
 
   useEffect(() => {
-    if (editPriceListRes.isSuccess) {
-      const allCfalNames = editPriceListRes?.data?.priceList[0].cfas.map(
-        (item) => item.cfaName
-      );
-      const allCustomerNames = editPriceListRes.data.priceList[0].customers.map(
-        (item) => item.customerName
+    if (priceListDetailsResponse.isSuccess) {
+      const details = priceListDetailsResponse?.data?.priceList[0];
+      const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
+      const allCustomerNames = details?.customers?.map(
+        (item) => item?.customerName
       );
       setDetails({
-        name: editPriceListRes?.data?.priceList[0].name,
-        code: editPriceListRes?.data?.priceList[0].code,
-        startDate: editPriceListRes.data.priceList[0].startDate
-          ? moment(editPriceListRes.data.priceList[0].startDate).format(
-              'DD/MM/YYYY'
-            )
+        name: details.name,
+        code: details.code,
+        startDate: details?.startDate
+          ? moment(details?.startDate).format('DD/MM/YYYY')
           : '-',
-        endDate: editPriceListRes.data.priceList[0].endDate
-          ? moment(editPriceListRes.data.priceList[0].endDate).format(
-              'DD/MM/YYYY'
-            )
+        endDate: details?.endDate
+          ? moment(details?.endDate).format('DD/MM/YYYY')
           : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes(editPriceListRes.data.priceList[0].pinCodes);
+      setPincodes(details?.pinCodes);
 
-      const data: any = editPriceListRes.data?.getPriceListProducts
+      const data: any = priceListDetailsResponse?.data?.getPriceListProducts
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           return {
             sNo: index + 1,
-            skuCode: pvItems.sku,
-            productTitle: pvItems.name || '-',
-            status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
+            skuCode: pvItems?.sku,
+            productTitle: pvItems?.name || '-',
+            status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
             categories:
-              pvItems.categories?.map((category) => category.categoryName)[0] ||
-              '-',
-            id: pvItems.productVariantId,
-            newBuyingPrice: pvItems.price / 100,
-            newSellingPrice: pvItems.PTR / 100,
+              pvItems?.categories?.map(
+                (category) => category.categoryName
+              )[0] || '-',
+            id: pvItems?.productVariantId,
+            newBuyingPrice: pvItems?.price / 100,
+            newSellingPrice: pvItems?.PTR / 100,
           };
         });
 
       setTableData(data);
       setDisableEdit(false);
-
-      dispatch(
-        addEditPriceListDetails({
-          priceList: editPriceListRes?.data?.priceList,
-          getPriceListProducts: editPriceListRes?.data?.getPriceListProducts,
-        })
-      );
     }
-  }, [editPriceListRes]);
+  }, [priceListDetailsResponse]);
 
   useEffect(() => {
     dispatch(
@@ -280,18 +275,20 @@ export const EditPriceList = () => {
     dispatch(updateSearchActive(false));
   };
 
-  const countModifiedIndices = useMemo(()=>{
-   let res = 0;
+  const countModifiedIndices = useMemo(() => {
+    let res = 0;
 
-   if(editPriceListRes?.isSuccess){
-    editPriceListRes?.data?.getPriceListProducts?.forEach((product) =>{
-      if(product?.isModified){
-        res++;
-      }
-    })
-   }
-   return res;
-  },[editPriceListRes])
+    if (priceListDetailsResponse?.isSuccess) {
+      priceListDetailsResponse?.data?.getPriceListProducts?.forEach(
+        (product) => {
+          if (product?.isModified) {
+            res++;
+          }
+        }
+      );
+    }
+    return res;
+  }, [priceListDetailsResponse]);
 
   return (
     <div className="price-list-upload">
@@ -321,15 +318,15 @@ export const EditPriceList = () => {
             {details.name}
           </span>
           <TexitWithBgColor
-            text={editPriceListRes?.data?.priceList[0]?.status.toUpperCase()}
+            text={priceListDetailsResponse?.data?.priceList[0]?.status.toUpperCase()}
             bgColor={
               getColor(
-                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+                priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
               ).bgColor
             }
             fontColor={
               getColor(
-                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+                priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
               ).fontColor
             }
           />
@@ -340,12 +337,7 @@ export const EditPriceList = () => {
             onClick={() => {
               !disableEdit &&
                 navigate(
-                  `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
-                  {
-                    state: {
-                      id: priceListId,
-                    },
-                  }
+                  `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
                 );
               removeSearchKey();
             }}
@@ -399,7 +391,10 @@ export const EditPriceList = () => {
             heading={{ text: 'Price List' }}
             subHeaderRight={true}
             subHeading={{
-              text: `${editPriceListRes?.data?.getPriceListProducts?.length || 0} of ${countModifiedIndices} showing modified`,
+              text: `${
+                priceListDetailsResponse?.data?.getPriceListProducts?.length ||
+                0
+              } of ${countModifiedIndices} showing modified`,
             }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',

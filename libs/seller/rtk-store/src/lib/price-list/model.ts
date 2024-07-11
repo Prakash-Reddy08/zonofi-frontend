@@ -13,9 +13,9 @@ export interface Pricing {
   name: string;
   createdOn: string;
   type: string;
-  criteria: string;
+  criteria: CriteriaEnum;
   status: string;
-  priceListId: number;
+  priceListId: string;
   noOfProducts: number;
   filterBy: string[];
   pinCodes: string[];
@@ -211,6 +211,7 @@ export interface ModifiedList {
 }
 
 export interface PriceListState {
+  id?: string;
   name: string;
   code: string;
   type: string;
@@ -232,7 +233,4 @@ export interface PriceListState {
   customerName: string[];
 
   modifiedList: ModifiedList[];
-  priceListItems: PriceListItem[];
-  priceConditions: PriceCondition[];
-  editPriceListDetails: GetPriceListItemsRsponse;
 }

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { InputText, Strings, ThemeContext, colors } from '@zonofi/shared';
 import MultiInputDropDwon from './multi-input-drop-down';
@@ -9,7 +9,6 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyValidatePriceListQuery,
-  getEditPriceListDetails,
   getWorkspaceId,
   useLazyPincodeQuery,
   PriceListState,
@@ -61,11 +60,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   const [validatePriceListReq, validatePriceListRes] =
     useLazyValidatePriceListQuery();
 
-  const editPriceListData = useAppSelector(getEditPriceListDetails);
-  const { priceList } = editPriceListData;
-
   useEffect(() => {
-    if (!priceList[0]?.code && priceListData?.code !== '') {
+    if (priceListData?.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal,
         priceListCode: parseInt(priceListData?.code),
@@ -113,37 +109,6 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
     }
-
-    // if (priceList) {
-    //   setDetails({
-    //     code: priceList[0]?.code,
-    //     name: priceList[0]?.name,
-    //     startDate: priceList[0]?.startDate ?? '',
-    //     endDate: priceList[0]?.endDate ?? '',
-    //   });
-    //   const getCfaArr = Array.isArray(priceList[0]?.cfas)
-    //     ? priceList[0]?.cfas.map((item) => ({
-    //         id: item.cfaId,
-    //         name: item.cfaName,
-    //       }))
-    //     : [];
-    //   const getCustomerArr = Array.isArray(priceList[0]?.customers)
-    //     ? priceList[0]?.customers.map((item) => ({
-    //         id: item.customerId,
-    //         name: item.customerName,
-    //       }))
-    //     : [];
-    //   setCfaValue(getCfaArr);
-    //   setCustomerValue(getCustomerArr);
-    //   dispatch(
-    //     addCfaCustomerId({
-    //       cfaIds: getCfaArr.map((item) => item.id),
-    //       customerIds: getCustomerArr.map((item) => item.id),
-    //       cfaName: getCfaArr.map((item) => item.name),
-    //       customerName: getCustomerArr.map((item) => item.name),
-    //     })
-    //   );
-    // }
   }, []);
 
   const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
@@ -250,7 +215,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }
                 onChange('name', e?.target?.value);
               },
-              disabled: priceList[0]?.name ? true : false,
+              disabled: priceListData?.id ? true : false,
             }}
           />
           <InputText
@@ -260,7 +225,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             name={'code'}
             error={validateCode.err}
             inputFieldProps={{
-              disabled: priceList[0]?.code ? true : false,
+              disabled: priceListData?.id ? true : false,
             }}
             onChange={(e) => onChange('code', e?.target?.value)}
             helperText={
