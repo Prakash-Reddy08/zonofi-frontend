@@ -98,23 +98,9 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       {
         icon: <SVGS.RevenuePurple />,
         headerText: Strings.REVENUE,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
-        subText: getCalculatedAmount(
-          String(
-            revenueReportResponse?.data?.revenueCurrentMonth?.totalValue / 100
-          ) || '0'
-        ),
-        percentView: getPercentage(
-          revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
-          'Month'
-        ),
-      },
-      {
-        icon: <SVGS.RevenuePurple />,
-        headerText: Strings.REVENUE,
         subHeaderText: `${
           revenueReportResponse?.data?.financialYear
-            ? `Fy ${revenueReportResponse?.data?.financialYear}`
+            ? `FY ${revenueReportResponse?.data?.financialYear}`
             : ''
         } `,
         percentView: getPercentage(
@@ -122,34 +108,51 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
           'Year'
         ),
         subText: getCalculatedAmount(
-          String(revenueReportResponse?.data?.revenueFY?.totalValue / 100) ||
-            '0'
+          String(
+            (revenueReportResponse?.data?.revenueFY?.totalValue || 0) / 100
+          )
         ),
       },
       {
-        icon: <SVGS.TVOrange />,
-        headerText: Strings.AOV,
-        subHeaderText: `${Strings.THIS_MONTH} (${moment().format('MMM')})`,
+        icon: <SVGS.RevenuePurple />,
+        headerText: Strings.REVENUE,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
-            revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue / 100
-          ) || '0'
+            (revenueReportResponse?.data?.revenueCurrentMonth?.totalValue ||
+              0) / 100
+          )
         ),
         percentView: getPercentage(
-          revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
+          revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
           'Month'
         ),
       },
       {
         icon: <SVGS.TVOrange />,
         headerText: Strings.AOV,
-        subHeaderText: `Fy ${revenueReportResponse?.data?.financialYear}`,
+        subHeaderText: `FY ${revenueReportResponse?.data?.financialYear}`,
         subText: getCalculatedAmount(
-          String(revenueReportResponse?.data?.aovFY?.avgTotalValue / 100) || '0'
+          String((revenueReportResponse?.data?.aovFY?.avgTotalValue || 0) / 100)
         ),
         percentView: getPercentage(
           revenueReportResponse?.data?.aovFY?.percentIncrease,
           'Year'
+        ),
+      },
+      {
+        icon: <SVGS.TVOrange />,
+        headerText: Strings.AOV,
+        subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
+        subText: getCalculatedAmount(
+          String(
+            (revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue || 0) /
+              100
+          )
+        ),
+        percentView: getPercentage(
+          revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
+          'Month'
         ),
       },
     ],

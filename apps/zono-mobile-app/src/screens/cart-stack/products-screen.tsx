@@ -12,10 +12,7 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   AppliedFilters,
-  ComingSoonPlaceholder,
-  AppName,
   CategoriesComponent,
   SchemeChipsComponent,
 } from '@zonofi/zono-app';
@@ -24,6 +21,7 @@ import {
   dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -32,7 +30,6 @@ import {
   ProductsScreenSearchFilterModal,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
-import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
@@ -40,6 +37,7 @@ export const ProductsScreen: React.FC<
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
+  const userData = useAppSelector(getUserData);
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
@@ -60,18 +58,6 @@ export const ProductsScreen: React.FC<
       navigation={navigation}
       headerTransparentOnScroll={forceRender}
     />
-  );
-
-  const ThirdRoute = () => (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcCenter,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-    >
-      <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
-    </View>
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -100,29 +86,15 @@ export const ProductsScreen: React.FC<
     );
   };
 
-  const renderScene =
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? SceneMap({
-          first: FirstRoute,
-          second: SecondRoute,
-          third: ThirdRoute,
-        })
-      : SceneMap({
-          first: FirstRoute,
-          second: SecondRoute,
-        });
+  const renderScene = SceneMap({
+    first: FirstRoute,
+    second: SecondRoute,
+  });
 
-  const sceneList: Route[] =
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? [
-          { key: 'first', title: Strings.PRODUCTS },
-          { key: 'second', title: Strings.SCHEMES },
-          { key: 'third', title: Strings.RECOMMEND },
-        ]
-      : [
-          { key: 'first', title: Strings.PRODUCTS },
-          { key: 'second', title: Strings.SCHEMES },
-        ];
+  const sceneList: Route[] = [
+    { key: 'first', title: Strings.PRODUCTS },
+    { key: 'second', title: Strings.SCHEMES },
+  ];
 
   useFocusEffect(
     useCallback(() => {
@@ -183,7 +155,7 @@ export const ProductsScreen: React.FC<
         navigation={navigation}
         route={route}
       />
-      <Toast position={{ top: 140 }} />
+      <Toast position={{ top: 120 }} />
     </React.Fragment>
   );
 };

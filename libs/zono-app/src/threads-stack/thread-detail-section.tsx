@@ -3,65 +3,75 @@ import { ThreadDetailItem, ThreadDetailItemProps } from './thread-detail-item';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { useMemo } from 'react';
 
 export interface ThreadSectionProps {
   title?: string;
   items: ThreadDetailItemProps[];
   showAll?: boolean | 'always';
   onShowAllToggle?: () => void;
+  showRemainingText?: string;
 }
 
 export const ThreadDetailSection = (props: ThreadSectionProps) => {
-  const ItemFun = () => {
-    const itemsToShow =
-      (Boolean(props?.showAll) || (props?.showAll === 'always'))
-        ? props?.items
-        : props?.items.slice(0, 5);
+  const { title, items, showAll, onShowAllToggle, showRemainingText } = props;
 
-    return itemsToShow.map((item, index) => (
+  const allItemsToShow = useMemo(() => {
+    return showAll || showAll === 'always' ? items : items.slice(0, 5);
+  }, [showAll, items]);
+
+  const ItemFun = () => {
+    return allItemsToShow?.map((item, index) => (
       <View key={index}>
         <ThreadDetailItem {...item} />
-        {index !== itemsToShow.length - 1 && (
+        {index !== allItemsToShow?.length - 1 && (
           <Divider style={[globalStyles.divider, globalStyles.mV16]} />
         )}
       </View>
     ));
   };
 
+  const textStyle = [
+    globalStyles.mV6,
+    globalStyles.ttHovesMedium16,
+    { color: colors['lightTheme'].secondaryBlack },
+  ];
+
   return (
     <View style={styles.container}>
-      {props?.title && (
+      {title && (
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
             globalStyles.mL16,
             globalStyles.mB24,
-            { color: colors['lightTheme'].secondaryBlack },
+            { color: colors['lightTheme'].secondaryBlack, letterSpacing: 1 },
           ]}
         >
-          {props?.title}
+          {title}
         </Text>
       )}
       {ItemFun()}
-      {props?.showAll !== 'always' &&
-        props?.items.length > 5 &&
-        !props?.showAll && (
-          <>
-            <Divider style={[globalStyles.divider, globalStyles.mV16]} />
-            <TouchableOpacity onPress={props?.onShowAllToggle}>
-              <Text
-                style={[
-                  globalStyles.mV6,
-                  globalStyles.ttHovesMedium16,
-                  globalStyles.mL20,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {Strings.SEE_ALL}
+      {showAll !== 'always' && items.length > 5 && !showAll && (
+        <>
+          <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+          <TouchableOpacity
+            onPress={onShowAllToggle}
+            style={globalStyles.flexRow}
+          >
+            <Text style={[...textStyle, globalStyles.mL20]}>
+              {Strings.SEE_ALL}
+            </Text>
+            {!!showRemainingText && (
+              <Text style={textStyle}>
+                {` ${
+                  Number(items?.length) - Number(allItemsToShow?.length)
+                } ${showRemainingText}`}
               </Text>
-            </TouchableOpacity>
-          </>
-        )}
+            )}
+          </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 };

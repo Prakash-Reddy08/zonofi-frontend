@@ -1,62 +1,55 @@
-import React, { useEffect } from 'react';
-import { ACTUAL_WIDTH } from '../constants';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { AppName, ErrorVariants } from '../types';
+import Icon from 'react-native-easy-icon';
 import {
+  ErrorVariants,
   dispatch,
   getToast,
   hideToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import Animated, {
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
-import { Text } from 'react-native';
-import UltimateConfig from 'react-native-ultimate-config';
+import { useEffect } from 'react';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
-    backgroundColor: colors['lightTheme'].americanGreen,
-    icon: <SVGS.TickWhite />,
+    backgroundColor: colors['lightTheme'].green10,
+    //@ts-ignore
+    icon: <SVGS.Verified width={20} height={20} />,
   },
   [ErrorVariants.DANGER]: {
-    backgroundColor: colors['lightTheme'].cherryRed,
-    icon: <SVGS.WarningWhite />,
+    backgroundColor: colors['lightTheme'].red10,
+    //@ts-ignore
+    icon: <SVGS.ThreadWarning width={24} height={24} />,
   },
   [ErrorVariants.WARNING]: {
-    backgroundColor: colors['lightTheme'].tangerine,
-    icon: <SVGS.WarningWhite />,
+    backgroundColor: colors['lightTheme'].red10,
+    //@ts-ignore
+    icon: <SVGS.ThreadWarning width={24} height={24} />,
   },
 };
 
 interface ToastProps {
   position?: {
     top?: number;
-    bottom?: number;
+    zIndex?: number;
   };
 }
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: 30,
-    bottom: 0,
+    top: 90,
+    zIndex: 1000,
   },
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
   const { backgroundColor, icon } = ToastVariantConfig[toast.type];
-  const viewStyle = useAnimatedStyle(() => {
-    return {
-      opacity: withSpring(canDisplay ? 1 : 0),
-    };
-  });
 
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(hideToast());
-    }, 2000);
+    }, 3000);
 
     return () => {
       clearTimeout(timer);
@@ -70,36 +63,47 @@ export const Toast: React.FC<ToastProps> = ({
     };
   }, []);
 
+  const onCrossPress = () => {
+    dispatch(hideToast());
+  };
   return (
-    <Animated.View
+    <View
       style={[
-        globalStyles.alignSelfCenter,
+        globalStyles.shadowGreylightEffect,
+        globalStyles.width100,
+        globalStyles.p14,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.bottomBorderR10,
         globalStyles.posAbsolute,
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? globalStyles.borderRd8
-          : globalStyles.borderRd24,
-        globalStyles.flexRowAlCenterJcCenter,
-        globalStyles.pH8,
+        position,
         {
           backgroundColor: backgroundColor,
-          height: 40,
-          maxWidth: ACTUAL_WIDTH * 0.75,
+          opacity: canDisplay ? 1 : 0,
         },
-        position,
-        viewStyle,
       ]}
     >
-      {icon}
-      <Text
-        style={[
-          globalStyles.poppinMedium12,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].textTertiary },
-          icon && globalStyles.mL4,
-        ]}
+      <View style={[globalStyles.flexRowAlCenter]}>
+        {icon}
+        <View style={[globalStyles.width86]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.mL10,
+              {
+                color: colors['lightTheme'].secondaryBlack,
+              },
+            ]}
+          >
+            {message}
+          </Text>
+        </View>
+      </View>
+      <TouchableOpacity
+        onPress={onCrossPress}
+        style={[globalStyles.alignItemsCenter]}
       >
-        {message}
-      </Text>
-    </Animated.View>
+        <Icon name="close" type="antdesign" color="black" size={22} />
+      </TouchableOpacity>
+    </View>
   );
 };

@@ -114,7 +114,7 @@ export const LedgerScreen: React.FC<
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
+              globalStyles.mH16,
               globalStyles.mT16,
               globalStyles.mB8,
             ]}
