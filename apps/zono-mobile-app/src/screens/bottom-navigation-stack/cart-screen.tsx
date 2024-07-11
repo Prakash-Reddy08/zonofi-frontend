@@ -20,12 +20,14 @@ import {
   POLineData,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getUserData,
   store,
+  useAppSelector,
+  useGetLoggedInUserType,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
-import { Animated as RNAnimated } from 'react-native';
 import UltimateConfig from 'react-native-ultimate-config';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -34,7 +36,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isNotShowCartCheckoutButton =
+    userData?.workspaceRoles[0] === 'member' && isSales;
   const getCartList = () => {
     if (
       !_.isNull(selectedPrincipal?.inviteId) &&
@@ -107,11 +112,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      importSource={
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? ImportSourceEnum.EMAIL
-          : ImportSourceEnum.WHATSAPP
-      }
+      importSource={ImportSourceEnum.WHATSAPP}
       onInfoModalOpenPress={(item) => {
         cartScreenModalGroupRef?.current?.showOrderLineDetailModal(item);
       }}
@@ -165,10 +166,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           subHeaderText: selectedPrincipal?.spaceName,
         }}
       />
-
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
         navigation={navigation}
+        enableOrderDetailsCheckOutModal={!isNotShowCartCheckoutButton}
       />
     </React.Fragment>
   );

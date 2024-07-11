@@ -2,7 +2,7 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -75,6 +75,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   };
 
   const onPress = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
       params: {
@@ -90,22 +91,22 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         <>
           <View
             style={[
-              { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.borderRd8,
+              {
+                backgroundColor: colors['lightTheme'].secondary,
+              },
               globalStyles.flexRowAlCenterJcSpaceBetn,
             ]}
           >
             <View style={[globalStyles.gap12, globalStyles.flexRow]}>
               {getInvoiceIcon(item?.invoiceStatus)}
-              <View
-                style={{
-                  width: '70%',
-                }}
-              >
+              <View>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      maxWidth: ACTUAL_WIDTH * 0.6,
+                    },
                   ]}
                 >
                   {item?.docNumber || ''}
