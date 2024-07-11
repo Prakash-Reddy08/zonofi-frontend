@@ -6,8 +6,10 @@ import {
   POLineData,
   dispatch,
   getActivePoOrderFiles,
+  getUserData,
   updateSelectedPos,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import _ from 'lodash';
@@ -33,6 +35,10 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
+  const userData = useAppSelector(getUserData);
+  const isSales = useGetLoggedInUserType() === 'sales';
+  const isNotShowCartModal =
+    userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -110,7 +116,11 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   ) : (
     <ScrollView
       nestedScrollEnabled={true}
-      style={[globalStyles.mH12, globalStyles.mT8, globalStyles.mB100]}
+      style={[
+        globalStyles.mH12,
+        globalStyles.mT8,
+        !isNotShowCartModal && globalStyles.mB100,
+      ]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
