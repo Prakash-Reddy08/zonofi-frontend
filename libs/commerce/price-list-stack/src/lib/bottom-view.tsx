@@ -31,6 +31,11 @@ export const BottomView = (props: BottomViewProps) => {
   const { code, name, codeErr } = formData;
   const modifiedList = useAppSelector(getModifiedList);
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   useEffect(() => {
     if (page === 1) {
       const disable = !(
@@ -44,7 +49,7 @@ export const BottomView = (props: BottomViewProps) => {
   }, [cfaIds, code, name, page, codeErr]);
 
   useEffect(() => {
-    if (page === 2) {
+    if (page === 2 && !getUpdatePriceListValue()) {
       // const isModified = modifiedList.some((item) => item.isModified);
 
       // if (!isModified) {
@@ -54,7 +59,7 @@ export const BottomView = (props: BottomViewProps) => {
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.pts);
+        return !(item.ptr && item.price);
       });
 
       setDisableButton(disable);
@@ -201,7 +206,7 @@ export const BottomView = (props: BottomViewProps) => {
           onPress={() => onContinue()}
           plainColor={disableButton ? '#E6E6E6' : '#33A7E8'}
           variant={'plain'}
-          text={page === 3 ? 'Create Rule' : 'Continue'}
+          text={page === 3 ? getUpdatePriceListValue() ? 'Update Rule' :'Create Rule' : 'Continue'}
           disabled={disableButton}
           outerStyle={{ width: 187 }}
           style={{

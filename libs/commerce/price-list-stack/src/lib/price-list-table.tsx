@@ -10,6 +10,7 @@ import {
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -39,7 +40,7 @@ export function PriceListTable(props: PriceListStackProps) {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
-  const editAction = (priceListId: string) => {
+  const editAction = (isActive:boolean,priceListId: string) => {
     return (
       <div
         style={{
@@ -86,38 +87,37 @@ export function PriceListTable(props: PriceListStackProps) {
                     backgroundColor: hovered ? '#4481B41F' : 'white',
                     paddingLeft: 8,
                     paddingVertical: 6,
-                    paddingRight: 12,
+                    paddingRight: 22,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
                     alignItems: 'center',
                   }}
-                  onPress={() =>
-                    {updatePriceListReq({
+                  onPress={() => {
+                    updatePriceListReq({
                       sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
                       isDeactivate: true,
-                    })
-                    priceListApiCall()
-                  }
-                  }
+                    });
+                    priceListApiCall();
+                  }}
                 >
                   <Icon
                     type={'font-awesome'}
                     name={'toggle-off'}
                     size={14}
-                    color="#DD360C"
+                    color= {isActive ? "#414854" :"#DD360C"}
                   />
                   <Text
                     style={[
                       {
                         fontSize: 14,
-                        color: '#DD360C',
+                        color: isActive ? '#414854' : '#DD360C',
                         ...theme.fontConfig.regular,
                       },
                     ]}
                   >
-                    Deactivate
+                    {isActive ? 'Activate' :'Deactivate'}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -129,27 +129,22 @@ export function PriceListTable(props: PriceListStackProps) {
                     backgroundColor: hovered ? '#4481B41F' : 'white',
                     paddingLeft: 8,
                     paddingVertical: 6,
-                    paddingRight: 12,
+                    paddingRight: 22,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
                     alignItems: 'center',
                   }}
-                  onPress={() =>
-                    {updatePriceListReq({
+                  onPress={() => {
+                    updatePriceListReq({
                       sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
                       isDelete: true,
                     });
-                    priceListApiCall()}
-                  }
+                    priceListApiCall();
+                  }}
                 >
-                  <Icon
-                    type={'antdesign'}
-                    name={'delete'}
-                    size={14}
-                    color="#DD360C"
-                  />
+                  <img alt="trash" src={SHARED_SVGS.TrashIcon} />
                   <Text
                     style={[
                       {
@@ -171,7 +166,7 @@ export function PriceListTable(props: PriceListStackProps) {
   };
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -331,7 +326,7 @@ export function PriceListTable(props: PriceListStackProps) {
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
-        options: editAction(item.priceListId.toString()),
+        options: editAction(item.isActive,item.priceListId.toString()),
         cfa: `${item?.cfas[0]?.cfaName || '-'} ${
           item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
         }`,
@@ -344,6 +339,8 @@ export function PriceListTable(props: PriceListStackProps) {
 
   return (
     <AllInclusiveTable
+      headerPaddingLeft={32}
+      rowPaddingLeft={32}
       columns={columns}
       data={getRowData() || []}
       wrapperClassName={'fixActionColumn'}

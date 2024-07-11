@@ -19,13 +19,15 @@ const mapDataToInputItems = (
   data: any,
   idKey: any,
   valueKey: any,
-  name: string
+  name: string,
+  eitherOr: boolean,
 ) => {
   const selectedOptions: any[] = [];
   return data?.map((x: any) => ({
     id: x[idKey],
     value: x?.[valueKey],
     selected: selectedOptions?.includes(x[idKey]) ? true : false,
+    eitherOr:eitherOr,
   }));
 };
 
@@ -49,7 +51,17 @@ export const priceListApi = Api.injectEndpoints({
       { productPriceList: ProductsRequestBody; dispatchFilters?: boolean }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/product/list/${args.productPriceList.sellerWorkspaceId}?${getQueryParams(args.productPriceList)}`,
+        url: `hub/commerce-v2/pricing/product/list/${
+          args.productPriceList.sellerWorkspaceId
+        }?${
+          args.productPriceList.priceListId
+            ? `priceListId=${args.productPriceList.priceListId}`
+            : ''
+        }${
+          args.productPriceList.isDetails
+            ? `&isDetails=${args.productPriceList.isDetails}`
+            : ''
+        }`,
         method: 'POST',
         body: args.productPriceList,
       }),
@@ -60,7 +72,8 @@ export const priceListApi = Api.injectEndpoints({
               response.data.cfaSummary,
               'cfaId',
               'supplierName',
-              ListInputItemOptions.cfa
+              ListInputItemOptions.cfa,
+              false,
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -69,11 +82,26 @@ export const priceListApi = Api.injectEndpoints({
               })
             );
 
+            const categoriesItem = mapDataToInputItems(
+              response.data.categoryCodes,
+              'categoryId',
+              'categoryCode',
+              ListInputItemOptions.categories,
+              false
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: categoriesItem,
+                key: ListInputItemOptions.categories,
+              })
+            );
+
             const divisionInputItems = mapDataToInputItems(
               response.data.divisionSummary,
               'divisionId',
               'divisionCode',
-              ListInputItemOptions.divisions
+              ListInputItemOptions.divisions,
+              false
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -103,7 +131,8 @@ export const priceListApi = Api.injectEndpoints({
             response?.data?.cfa,
             'id',
             'name',
-            ListInputItemOptions.cfa
+            ListInputItemOptions.cfa,
+            false
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -116,7 +145,8 @@ export const priceListApi = Api.injectEndpoints({
             response?.data?.customers,
             'id',
             'name',
-            ListInputItemOptions.customers
+            ListInputItemOptions.customers,
+            false
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
@@ -134,12 +164,31 @@ export const priceListApi = Api.injectEndpoints({
             criteria,
             'id',
             'name',
-            ListInputItemOptions.criteria
+            ListInputItemOptions.criteria,
+            false,
           )?.filter((x: any) => x.value);
           dispatch(
             addListInputItems({
               inputItems: criteriaItems,
               key: ListInputItemOptions.criteria,
+            })
+          );
+          const status = response.data.status.map((item) => ({
+            id: item,
+            name: item,
+          }));
+
+          const statusItems = mapDataToInputItems(
+            status,
+            'id',
+            'name',
+            ListInputItemOptions.priceListStatus,
+            true
+          )?.filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: statusItems,
+              key: ListInputItemOptions.priceListStatus,
             })
           );
         });

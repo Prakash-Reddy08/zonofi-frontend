@@ -20,7 +20,6 @@ import {
   ChannelMmeberInfo,
   useChannelDetails,
   useThreadApiCalls,
-  Toast,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -585,8 +584,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
-      <Toast />
-
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
@@ -606,6 +603,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             items={ContactDetails}
             showAll={showAll}
             onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+            showRemainingText={Strings.MEMBERS}
           />
         )}
 

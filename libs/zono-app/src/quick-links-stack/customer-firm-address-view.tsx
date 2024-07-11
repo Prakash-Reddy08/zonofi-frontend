@@ -90,22 +90,22 @@ export const CustomerFirmAddressView = () => {
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.ADDRESS,
-      value: physicalAddressState?.address,
+      value: physicalAddressState?.address || 'N.A.',
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: physicalAddressState?.postcode,
+      value: physicalAddressState?.postcode ?? 'N.A.',
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: physicalAddressState?.city,
+      value: physicalAddressState?.city ?? 'N.A.',
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: physicalAddressState?.state,
+      value: physicalAddressState?.state ?? 'N.A.',
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -114,22 +114,22 @@ export const CustomerFirmAddressView = () => {
     {
       icon: <SVGS.FirmAddress />,
       label: Strings.ADDRESS,
-      value: shippingAddressState?.address,
+      value: shippingAddressState?.address || 'N.A.',
       field: Strings.ADDRESS.toLowerCase(),
     },
     {
       label: Strings.PIN_CODE,
-      value: shippingAddressState?.postcode,
+      value: shippingAddressState?.postcode ?? 'N.A.',
       field: Strings.POST_CODE,
     },
     {
       label: Strings.CITY,
-      value: shippingAddressState?.city,
+      value: shippingAddressState?.city ?? 'N.A.',
       field: Strings.CITY.toLowerCase(),
     },
     {
       label: Strings.STATE,
-      value: shippingAddressState?.state,
+      value: shippingAddressState?.state ?? 'N.A.',
       field: Strings.STATE.toLowerCase(),
     },
   ];
@@ -143,7 +143,7 @@ export const CustomerFirmAddressView = () => {
       setEditMode: setEditPhysicalAddress,
       setFieldState: setPhysicalAddressState,
       title: Strings.PHYSICAL_ADDRESS,
-      buttonTitle: 'Physical Address',
+      // buttonTitle: 'Physical Address',
       state: physicalAddressState,
       requireCheck: false,
     },
@@ -153,7 +153,7 @@ export const CustomerFirmAddressView = () => {
       setEditMode: setEditShippingAddress,
       setFieldState: setShippingAddressState,
       title: Strings.SHIPPING_ADDRESS,
-      buttonTitle: 'Shipping Address',
+      // buttonTitle: 'Shipping Address',
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
@@ -178,7 +178,7 @@ export const CustomerFirmAddressView = () => {
             setErrorMessage={setErrorMessage}
             setFieldState={section.setFieldState}
             title={section.title}
-            buttonTitle={section.buttonTitle}
+            // buttonTitle={section.buttonTitle}
             state={section.state}
             condition={[Strings.PIN_CODE, Strings.CITY]}
             requireCheck={section.requireCheck}

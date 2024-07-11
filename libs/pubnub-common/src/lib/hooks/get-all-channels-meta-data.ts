@@ -18,7 +18,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
   const fetchMetaData = useCallback(
-    async (workspaceId: string | string[]) => {
+    async (workspaceId?: string | string[]) => {
       let hasNextPage = true;
       const filterId = workspaceId
         ? !isArray(workspaceId)
@@ -121,7 +121,7 @@ export const useGetAllChannelsMetaData = (workspaceId?: string | string[]) => {
       nextPageTokenRef.current = undefined;
       fetchMetaData(workspaceId);
     }
-  }, [fetchMetaData, pubnub, workspaceId]);
+  }, [fetchMetaData, pubnub, JSON.stringify(workspaceId)]);
 
   return { channelMetadata };
 };
