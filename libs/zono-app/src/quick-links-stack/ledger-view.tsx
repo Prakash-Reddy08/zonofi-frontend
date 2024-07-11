@@ -15,7 +15,6 @@ import {
 } from '../common';
 import { SVGS } from '../assets';
 import {
-  ListInputItemOptions,
   PartyAccountBook,
   getAppliedFilters,
   getSelectedPrincipalAccount,
@@ -23,7 +22,6 @@ import {
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
-  getSelectedFilterIds,
   dispatch,
   updateSelectedTransactionType,
   getSelectedTransactionType,
@@ -34,6 +32,7 @@ import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import { DateRange } from '../types';
 import { Text } from 'react-native';
+import { ACTUAL_HEIGHT } from '../constants';
 
 interface LedgerViewProps {
   dateRange: DateRange;
@@ -147,32 +146,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
     }
   }, [response?.data?.partyAccountBook, config?.loading]);
 
-  const renderItem = React.useCallback(({ item, index }) => {
+  const TransactionChips = () => {
     return (
-      <LedgerInfoCard
-        item={item}
-        index={index}
-        onPress={() => {
-          modalRef?.current?.present();
-          getPaymentDetails(item?.paymentId);
-        }}
-      />
-    );
-  }, []);
-
-  const getPaymentDetails = (id) => {
-    if (id) {
-      fetchPaymentDetails({
-        paymentId: String(id),
-        includeSettlement: true,
-        workspaceId: selectedPrincipal?.workspaceId ?? '',
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
-      });
-    }
-  };
-
-  return (
-    <>
       <View style={[{ height: 'auto' }]}>
         <ScrollView
           horizontal={true}
@@ -227,9 +202,43 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
           ))}
         </ScrollView>
       </View>
+    );
+  };
+
+  const renderItem = React.useCallback(({ item, index }) => {
+    return (
+      <LedgerInfoCard
+        item={item}
+        index={index}
+        onPress={() => {
+          modalRef?.current?.present();
+          getPaymentDetails(item?.paymentId);
+        }}
+      />
+    );
+  }, []);
+
+  const getPaymentDetails = (id) => {
+    if (id) {
+      fetchPaymentDetails({
+        paymentId: String(id),
+        includeSettlement: true,
+        workspaceId: selectedPrincipal?.workspaceId ?? '',
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
+      });
+    }
+  };
+
+  return (
+    <ScrollView>
+      <TransactionChips />
       {ledgerList?.length === 0 && config.loading ? (
         <View
-          style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}
+          style={[
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.flex1,
+            { height: ACTUAL_HEIGHT * 0.5 },
+          ]}
         >
           <ActivityIndicator size={'large'} />
         </View>
@@ -267,6 +276,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
           paymentDetailsResponse={paymentDetailsResponse}
         />
       </BottomSheetModalWrapper>
-    </>
+    </ScrollView>
   );
 };
