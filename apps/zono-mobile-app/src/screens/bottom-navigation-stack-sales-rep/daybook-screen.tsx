@@ -1,8 +1,9 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated, Text } from 'react-native';
 import {
   CheckInsView,
+  ComingSoonPlaceholder,
   InitialSortValues,
   InvoiceSearchModal,
   InvoiceView,
@@ -10,12 +11,14 @@ import {
   OrdersView,
   RNSmartFilter,
   Route,
+  SVGS,
   SceneMap,
   SortFilters,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
+  globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
@@ -175,7 +178,7 @@ export const DayBookScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <></>;
+    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
   };
 
   let renderScene: any;

@@ -8,17 +8,18 @@ import {
 } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import { Divider, FAB } from 'react-native-paper';
+import { Divider } from 'react-native-paper';
 import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
+import { EmptyStateView } from '../common';
 
 export const CustomerFirmCFAsDivisionView = () => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-  const { cfa } = getSellerCustomer;
+  const { cfa = [] } = getSellerCustomer;
 
   const totalCFAs = cfa?.length;
   const totalDivisions = cfa?.reduce(
@@ -230,29 +231,19 @@ export const CustomerFirmCFAsDivisionView = () => {
         Strings.DOT_SEPERATOR_M
       }  ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}</Text>
 
-      {totalCFAs === 0 ? (
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold16,
-            globalStyles.m16,
-            {
-              color: colors['lightTheme'].secondaryTextBlack,
-            },
-          ]}
-        >
-          {Strings.NO_CFAS}
-        </Text>
-      ) : (
-        <>
-          <View style={[globalStyles.pH16, { flex: 1 }]}>
-            <FlatList
-              data={cfa}
-              renderItem={renderCfaItem}
-              keyExtractor={(item) => item.id.toString()}
+      <View style={[globalStyles.pH16, { flex: 1 }]}>
+        <FlatList
+          data={cfa}
+          renderItem={renderCfaItem}
+          keyExtractor={(item) => item.id.toString()}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_CFAS}
             />
-          </View>
-        </>
-      )}
+          )}
+        />
+      </View>
     </ScrollView>
   );
 };
