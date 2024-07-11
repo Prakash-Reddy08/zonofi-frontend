@@ -37,6 +37,10 @@
 }
 
 .edit-column-header {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   background-color: white;
   padding: 10px 16px;
   overflow: hidden;
