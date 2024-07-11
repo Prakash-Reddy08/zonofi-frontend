@@ -19,6 +19,7 @@ import { TailSpin } from 'react-loader-spinner';
 import {
   SHARED_SVGS,
   SelectedTabEnum,
+  Theme,
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
@@ -75,6 +76,113 @@ export const getOrderListPyload = (
   return ListOrderRequest;
 };
 
+const getStatus = (status: string) => {
+  switch (status?.toUpperCase()) {
+    case 'SUBMITTEDBYCUSTOMER':
+      return 'SUBMITTED';
+    case 'APPROVED':
+      return 'APPROVED BY CFA';
+    case 'WaitingForCNF':
+      return 'WAITING FOR CNF';
+    default:
+      return status;
+  }
+};
+
+export const getThreadOrderItem = (order: OrderData, theme: Theme, width: string) => {
+  return (
+    <li
+      className="thread-orders-items-ul-item"
+      style={{width}}
+      onClick={() => {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.VIEW_ORDER,
+            entityId:
+              order?.poFile.importSource === OrderImportSourceEnum.MANUAL
+                ? String(order?.id)
+                : order?.poFile.id || order?.poFile?.poNumber,
+            customerId: order?.customerId,
+            onClicNavigation: () => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.DETAILS,
+                  subType: SelectedTabEnum.ORDERS,
+                  suggestions: [],
+                  entityId: '',
+                  customerId: '',
+                  timetoken: '',
+                })
+              );
+            },
+          })
+        );
+      }}
+    >
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenterJcCenter,
+        }}
+      >
+        <img
+          src={SHARED_SVGS.OrderIcon}
+          alt=""
+          style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+        />
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+          }}
+        >
+          <div
+            className="comms-font-size-semi-bold thread-orders-items-font"
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#676769',
+            }}
+          >{`Order ID: ${
+            order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
+          }`}</div>
+          <div
+            className="comms-font-size-semi-regular thread-orders-items-font"
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#676769',
+            }}
+          >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${
+            order?.skucount
+          }`}</div>
+        </div>
+      </div>
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexColumnAlFlexEnd,
+        }}
+      >
+        <div
+          className="comms-font-size-semi-bold thread-orders-items-font"
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: '#676769',
+          }}
+        >
+          {getFormattedAmount(Number(order?.totalWithTax))}
+        </div>
+        <OrderStatusTags
+          orderStatus={getStatus(order.status)}
+          inList={true}
+          fontSize={10}
+        />
+      </div>
+    </li>
+  );
+};
+
 export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
   channel,
   goBack,
@@ -96,19 +204,6 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
       hour12: true,
     });
     return formattedTime;
-  };
-
-  const getStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case 'SUBMITTEDBYCUSTOMER':
-        return 'SUBMITTED';
-      case 'APPROVED':
-        return 'APPROVED BY CFA';
-      case 'WaitingForCNF':
-        return 'WAITING FOR CNF';
-      default:
-        return status;
-    }
   };
 
   useEffect(() => {
@@ -202,98 +297,9 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
                 >
                   {x ?? ''}
                 </p>
-                {ordersData?.[x]?.map((order: OrderData) => (
-                  <li
-                    className="thread-orders-items-ul-item"
-                    onClick={() => {
-                      dispatch(
-                        updateChatActionDrawer({
-                          open: true,
-                          type: ChatActionType.VIEW_ORDER,
-                          entityId:
-                            order?.poFile.importSource ===
-                            OrderImportSourceEnum.MANUAL
-                              ? String(order?.id)
-                              : order?.poFile.id || order?.poFile?.poNumber,
-                          customerId: order?.customerId,
-                          onClicNavigation: () => {
-                            dispatch(
-                              updateChatActionDrawer({
-                                open: false,
-                                type: ChatActionType.DETAILS,
-                                subType: SelectedTabEnum.ORDERS,
-                                suggestions: [],
-                                entityId: '',
-                                customerId: '',
-                                timetoken: '',
-                              })
-                            );
-                          },
-                        })
-                      );
-                    }}
-                  >
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenterJcCenter,
-                      }}
-                    >
-                      <img
-                        src={SHARED_SVGS.OrderIcon}
-                        alt=""
-                        style={{ height: 24, width: 24, ...globalStyles.mR8 }}
-                      />
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumn,
-                        }}
-                      >
-                        <div
-                          className="comms-font-size-semi-bold thread-orders-items-font"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            color: '#676769',
-                          }}
-                        >{`Order ID: ${
-                          order?.orderMetaData?.refOrderNumber ??
-                          '<Not Available>'
-                        }`}</div>
-                        <div
-                          className="comms-font-size-semi-regular thread-orders-items-font"
-                          style={{
-                            ...theme.fontConfig.regular,
-                            color: '#676769',
-                          }}
-                        >{`${moment(order.documentDate).format(
-                          'Do MMM'
-                        )} • SKU's: ${order?.skucount}`}</div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexColumnAlFlexEnd,
-                      }}
-                    >
-                      <div
-                        className="comms-font-size-semi-bold thread-orders-items-font"
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          color: '#676769',
-                        }}
-                      >
-                        {getFormattedAmount(Number(order?.totalWithTax))}
-                      </div>
-                      <OrderStatusTags
-                        orderStatus={getStatus(order.status)}
-                        inList={true}
-                        fontSize={10}
-                      />
-                    </div>
-                  </li>
-                ))}
+                {ordersData?.[x]?.map((order: OrderData) =>
+                  getThreadOrderItem(order, theme, 'auto')
+                )}
               </ul>
             </div>
           ))

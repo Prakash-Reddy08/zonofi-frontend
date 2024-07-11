@@ -161,10 +161,12 @@ import { ReactComponent as  detailsBlue  }from './svgs/detailsBlue.svg';
 import { ReactComponent as  otherInfoBlue  }from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
+import Location from './svgs/location-pin.svg';
+import PhoneIcon from './svgs/phone-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
-};
+}; 
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -321,5 +323,7 @@ export const SHARED_SVGS = {
   InvoiceIcon,
   OrderIcon,
   detailsBlue,
-  otherInfoBlue
+  otherInfoBlue,
+  Location,
+  PhoneIcon
 };

@@ -220,7 +220,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       {tab === 0 ? (
         <>
           {renderThreadHeader()}
-          <ThreadSummary channel={channel} />
+          <ThreadSummary />
         </>
       ) : (
         returnDetailsItems()

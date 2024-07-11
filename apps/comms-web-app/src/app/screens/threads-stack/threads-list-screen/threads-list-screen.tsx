@@ -13,6 +13,7 @@ import {
   ChatActionType,
   updateChatActionDrawer,
   MultiToastType,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
@@ -22,7 +23,8 @@ import { MultiToast } from '@zonofi/seller-design-system';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
+  const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
+  const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const location = useLocation();
 
@@ -58,6 +60,7 @@ export const ThreadsListScreen: React.FC = () => {
       '--chat--light__hover--1',
       theme.secondary
     );
+    setDetailsDrawer(true)
   }, []);
 
   useEffect(() => {
@@ -85,7 +88,7 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
-      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
+      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && channel &&  (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}
       {actionToastData.visibility && (
