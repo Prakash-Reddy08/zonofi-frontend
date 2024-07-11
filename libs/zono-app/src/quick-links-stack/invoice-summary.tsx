@@ -36,8 +36,9 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
         inviteId: selectedPrincipal?.inviteId,
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+        startDate:
+          moment(dateRange.startDate).format('YYYY-MM-DD') + ' 00:00:00',
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
         ...(selectedPrincipal?.inviteId && isSales
           ? { inviteId: selectedPrincipal.inviteId }
           : []),

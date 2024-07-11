@@ -6,7 +6,6 @@ import {
   Route,
   SceneMap,
   Strings,
-  Toast,
   TabView,
   CartScreenOrderView,
   ZONOAPPROUTES,
@@ -171,7 +170,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         navigation={navigation}
       />
-      <Toast />
     </React.Fragment>
   );
 };

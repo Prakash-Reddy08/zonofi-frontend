@@ -50,9 +50,7 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.SALES_REP_HOME_SCREEN}
         component={SalesRepHomeScreen}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
+        initialParams={{ bottomInsets: bottomInsets }}
         options={{
           tabBarLabel: Strings.HOME,
           headerShown: false,
