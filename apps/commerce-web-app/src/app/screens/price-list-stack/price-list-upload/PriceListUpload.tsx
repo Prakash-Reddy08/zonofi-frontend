@@ -19,14 +19,14 @@ import {
   useCreatePriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
 
-export const PriceListUpload = () => {
+export const PriceListUpload: React.FC = () => {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
@@ -85,8 +85,8 @@ export const PriceListUpload = () => {
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.pts),
-          ptr: Number(item.ptr),
+          pts: Number(item.ptr),
+          ptr: Number(item.price),
         })),
         priceConditions: {
           cfaIds: cfaAndCustomerIds.cfaIds,
@@ -162,7 +162,7 @@ export const PriceListUpload = () => {
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
-}
+  }
 
   const isUpdated = getUpdatePriceListValue() ? 'Updated' : 'Created';
 
@@ -221,6 +221,8 @@ export const PriceListUpload = () => {
     );
   };
 
+  const priceListId = useLocation().state?.id;
+
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -229,16 +231,17 @@ export const PriceListUpload = () => {
       case 2:
         return (
           <PriceProductList
+            priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
           />
         );
       case 3:
         return (
-          <>
+          <div className="price-list-upload-page-3">
             <PriceListDetails />
             <PriceProductList page={page} />
-          </>
+          </div>
         );
       default:
         return;

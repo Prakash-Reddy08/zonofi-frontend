@@ -52,7 +52,6 @@ export * from './section-list';
 export * from './custom-text';
 export * from './more-option-tooltip';
 export * from './modal-wrapper';
-export * from './thread-toast';
 export * from './row-input-fields';
 export * from './contact-button';
 export * from './animated-switch';
@@ -60,4 +59,5 @@ export * from './firm-section';
 export * from './channel-member-info';
 export * from './connectivity-component';
 export * from './floating-button';
-export * from './thread-member-list'
+export * from './thread-member-list';
+export * from './image-with-alt';

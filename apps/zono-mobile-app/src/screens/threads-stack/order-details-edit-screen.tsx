@@ -30,6 +30,7 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
+  ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
@@ -38,7 +39,6 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
-  Toast,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -47,12 +47,12 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Text, View } from 'react-native';
-import { ThreadsStackNavProps } from '../../navigation';
-import { camelCase, startCase } from 'lodash';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { OrderStackNavProps } from '../../navigation';
+import { camelCase, isUndefined, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
-  ThreadsStackNavProps<'OrderDetailsEditScreen'>
+  OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ navigation, route }) => {
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
@@ -74,9 +74,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
   }, []);
-  const showFilterModal = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showFilterModal();
-  }, []);
+
   const showSearchModal = () => {
     orderDetailsEditModalGroupRef?.current?.showSearchModal();
   };
@@ -155,7 +153,11 @@ export const OrderDetailsEditScreen: React.FC<
   ]);
 
   const isLoading = React.useMemo(() => {
-    return orderResponse.isLoading || poFileResponse.isLoading;
+    if (route?.params?.importSource === OrderImportSourceEnum.MANUAL) {
+      return orderResponse.isLoading || orderResponse.isUninitialized;
+    }
+
+    return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
   const moreOptionActionItems = [
@@ -310,7 +312,7 @@ export const OrderDetailsEditScreen: React.FC<
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
         const foundIndex = editLines.findIndex(
-          (line) => line?.poFileLineId === replacedLine.poFileLineId
+          (line) => line?.productVariantId === replacedLine.productVariantId
         );
 
         const newLines = [...editLines];
@@ -433,7 +435,7 @@ export const OrderDetailsEditScreen: React.FC<
 
         // update lines
         const filteredEditLines = editLines.filter(
-          (line) => line?.poFileLineId !== item.poFileLineId
+          (line) => line?.productVariantId !== item?.productVariantId
         );
         setEditLines(filteredEditLines);
 
@@ -452,7 +454,7 @@ export const OrderDetailsEditScreen: React.FC<
         //show notification
         dispatch(
           showToast({
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.SUCCESS,
             message: 'Product deleted successfully!',
             canDisplay: true,
             responseStatus: '',
@@ -583,24 +585,32 @@ export const OrderDetailsEditScreen: React.FC<
 
   const renderHeader = () => (
     <View>
-      <OrderDetailSummaryCard data={orderDetailsSummary} />
-      <Text
-        style={[
-          globalStyles.pL12,
-          globalStyles.pT24,
-          globalStyles.pB12,
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.lineHeight18,
-          globalStyles.letterSpaceOneAndtwoTenth,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-          },
-        ]}
-      >
-        {`${getFormattedNumber(data?.lines?.length || 0)} ${
-          Strings.PRODUCTS_ORDERED
-        }`}
-      </Text>
+      {isLoading ? (
+        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+      ) : (
+        <>
+          <OrderDetailSummaryCard data={orderDetailsSummary} />
+          {Boolean(editLines?.length) && (
+            <Text
+              style={[
+                globalStyles.pL16,
+                globalStyles.pT24,
+                globalStyles.pB12,
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.lineHeight18,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                {
+                  color: colors['lightTheme'].primaryTextBlack,
+                },
+              ]}
+            >
+              {`${getFormattedNumber(editLines?.length || 0)} ${
+                Strings.PRODUCTS_ORDERED
+              }`}
+            </Text>
+          )}
+        </>
+      )}
     </View>
   );
   const renderFooter = () => {
@@ -632,9 +642,13 @@ export const OrderDetailsEditScreen: React.FC<
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
-        onGoBack={() => navigation.canGoBack && navigation.goBack()}
+        showActions={
+          !isUndefined(orderDetailsSummary?.status) && orderResponse?.isSuccess
+        }
+        onGoBack={navigation.canGoBack && navigation.goBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
+          !isUndefined(orderDetailsSummary?.status) &&
           getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
           !isDaybook &&
           handleReorderClick
@@ -645,6 +659,9 @@ export const OrderDetailsEditScreen: React.FC<
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
+        contentContainerStyle={{
+          paddingTop: 16,
+        }}
         renderItem={({ item }) => {
           return (
             <ProductEditCard
@@ -660,6 +677,11 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         estimatedItemSize={40}
         keyboardShouldPersistTaps={'always'}
+        ListEmptyComponent={
+          isLoading && (
+            <ActivityIndicator size={'large'} style={globalStyles.mT16} />
+          )
+        }
       />
       {allowEdit && renderFooter()}
       <OrderDetailsEditModalGroup
@@ -698,7 +720,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 120 }} />
     </View>
   );
 };

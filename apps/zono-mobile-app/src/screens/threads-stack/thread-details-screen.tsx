@@ -15,7 +15,6 @@ import {
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
-  ThreadToast,
   ErrorVariants,
   AdminType,
   ChannelMmeberInfo,
@@ -32,7 +31,6 @@ import {
   RemoveThreadAction,
   dispatch,
   updateSelectedPrincipal,
-  hideToast,
   showToast,
   allCommonTheads,
   useLazyTeamsSearchQuery,
@@ -586,8 +584,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         onGoBack={onGoBack}
         headerTextStyle={[globalStyles.centerHeaderText]}
       />
-      <ThreadToast onCrossPress={() => dispatch(hideToast())} />
-
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
@@ -607,6 +603,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             items={ContactDetails}
             showAll={showAll}
             onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+            showRemainingText={Strings.MEMBERS}
           />
         )}
 

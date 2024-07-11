@@ -16,7 +16,6 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ImageBackground, StatusBar } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -45,6 +44,7 @@ export const ThreadSearchScreen: React.FC<
           },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
+          globalStyles.pB20,
         ]}
       >
         <AnimatedSearchBar
@@ -67,7 +67,7 @@ export const ThreadSearchScreen: React.FC<
         ref={addCustomerModalRef}
         navigation={navigation}
       />
-      <Toast position={{ top: 100 }} />
+      <Toast />
     </>
   );
 };

@@ -387,18 +387,14 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   const showAcknowledgeBtn =
-    (loggedInUserType === 'cfa' ||
-      loggedInUserType === 'principal' ||
-      loggedInUserType === 'sales') &&
+    loggedInUserType !== 'distributor' &&
     isCFAPermittedToCreateOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum
     );
 
   const isEditable =
-    (loggedInUserType === 'cfa' ||
-      loggedInUserType === 'principal' ||
-      loggedInUserType === 'sales') &&
+    loggedInUserType !== 'distributor' &&
     isCFAPermittedToCreateOrder &&
     BeforeConfirmedOrderStatuses.includes(
       orderDetailsSummary?.status as OrderStatusEnum

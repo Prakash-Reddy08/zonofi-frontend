@@ -34,11 +34,13 @@ import { ScrollView } from 'react-native';
 interface InvoiceViewProps {
   dateRange: DateRange;
   paddingTop?: number;
+  screen?: string;
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
   paddingTop = 0,
   dateRange,
+  screen = '',
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -89,11 +91,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    const invoiceStatusFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    );
-
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
@@ -164,11 +161,11 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   };
 
   const renderItem = React.useCallback(({ item, index }) => {
-    return <InvoiceInfoCard key={index} item={item} />;
+    return <InvoiceInfoCard key={index} item={item} screen={screen} />;
   }, []);
 
   return (
-    <>
+    <ScrollView>
       <View style={[{ height: 'auto' }]}>
         <ScrollView
           horizontal={true}
@@ -253,6 +250,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           }
         />
       )}
-    </>
+    </ScrollView>
   );
 };

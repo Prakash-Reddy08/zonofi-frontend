@@ -2,7 +2,7 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -18,11 +18,13 @@ import { camelCase, startCase } from 'lodash';
 interface InvoiceInfoCardProps {
   item: Invoice;
   isShowCustomerName?: boolean;
+  screen?: string;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   item,
   isShowCustomerName,
+  screen = '',
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -73,6 +75,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   };
 
   const onPress = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
       params: {
@@ -88,8 +91,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         <>
           <View
             style={[
-              { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.borderRd8,
+              {
+                backgroundColor: colors['lightTheme'].secondary,
+              },
               globalStyles.flexRowAlCenterJcSpaceBetn,
             ]}
           >
@@ -99,7 +103,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      maxWidth: ACTUAL_WIDTH * 0.6,
+                    },
                   ]}
                 >
                   {item?.docNumber || ''}
@@ -107,11 +114,15 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
+                    {
+                      color: colors['lightTheme'].textSecondary,
+                    },
                   ]}
                 >
                   {isShowCustomerName
                     ? startCase(camelCase(item.customerName || ''))
+                    : screen === 'Daybook'
+                    ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
                     : Strings.INVOICE_NUMBER}
                 </Text>
               </View>

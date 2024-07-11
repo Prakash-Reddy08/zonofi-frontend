@@ -16,7 +16,7 @@ export const PriceListDetails = (props: PriceListDetailsProps) => {
   const formDetail = useAppSelector(getPriceListFormData);
   const cfaAndCustomerNames = useAppSelector(getCfaCustomerIds);
   return (
-    <div className="from-header" style={{ height: 'unset', overflow: 'unset' }}>
+    <div className="price-list-details">
       <Details
         name={formDetail.name}
         code={formDetail.code}

@@ -4,7 +4,6 @@ import {
   AppliedFilters,
   ScreenHeaderModalGroupRefObject,
   Strings,
-  Toast,
   colors,
   globalStyles,
   InvoiceSummary,
@@ -178,7 +177,6 @@ export const InvoiceScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-      <Toast />
     </SafeAreaView>
   );
 };

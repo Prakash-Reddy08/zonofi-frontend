@@ -83,30 +83,30 @@ export const CustomerFirmDetailsView = () => {
     {
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
-      value: firmDetailsState?.companyName,
+      value: firmDetailsState?.companyName || 'N.A.',
       field: Strings.COMPANY_NAME,
     },
     {
       icon: <SVGS.FormCode />,
       label: Strings.CUSTOMER_CODE,
-      value: firmDetailsState?.customerCode,
+      value: firmDetailsState?.customerCode ?? 'N.A.',
       field: Strings.CUSTOMER_DETAILCODE,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
-      value: firmDetailsState?.companyEmail,
+      value: firmDetailsState?.companyEmail ?? 'N.A.',
       field: Strings.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
-      value: firmDetailsState?.companyPhone1,
+      value: firmDetailsState?.companyPhone1 ?? 'N.A.',
       field: Strings.COMPANY_PHONE1,
     },
     {
       label: `${Strings.PHONE_NUMBER} 2`,
-      value: firmDetailsState?.companyPhone2,
+      value: firmDetailsState?.companyPhone2 ?? 'N.A.',
       field: Strings.COMPANY_PHONE2,
     },
   ];
@@ -115,24 +115,24 @@ export const CustomerFirmDetailsView = () => {
     {
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
-      value: firmLicenseState?.gstin,
+      value: firmLicenseState?.gstin ?? 'N.A.',
       field: Strings.GST_IN,
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
-      value: firmLicenseState?.cstnumber,
+      value: firmLicenseState?.cstnumber ?? 'N.A.',
       field: Strings.CSTNUMBER,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.DL_NUMBER,
-      value: firmLicenseState?.dlNumber,
+      value: firmLicenseState?.dlNumber ?? 'N.A.',
       field: Strings.DLNUMBER,
     },
     {
       label: Strings.DL_EXPIRY,
-      value: firmLicenseState?.dlExpiry,
+      value: firmLicenseState?.dlExpiry ?? 'N.A.',
       field: Strings.DLEXPIRY,
     },
   ];
@@ -144,7 +144,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmDetails,
       setFieldState: setFirmdetails,
       title: Strings.FIRM_DETAILS,
-      buttonTitle: Strings.EDIT_FDETAILS,
+      // buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
     },
     {
@@ -153,7 +153,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmLicense,
       setFieldState: setFirmLicense,
       title: Strings.LICENCSE_DETAILS,
-      buttonTitle: Strings.EDIT_FLICENSE,
+      // buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
     },
   ];
@@ -195,7 +195,7 @@ export const CustomerFirmDetailsView = () => {
             fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
-            buttonTitle={section.buttonTitle}
+            // buttonTitle={section.buttonTitle}
             state={section.state}
           />
         ))}

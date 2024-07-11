@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { getCalculatedAmount } from '@zonofi/common';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { Ref, useCallback, useMemo } from 'react';
 import {
   Keyboard,
@@ -37,7 +37,7 @@ export interface AddOrderDiscountModalHandle {
   close: () => void;
 }
 const formatNumberWithCommas = (number: number): string => {
-  return number.toString().replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
 export const AddOrderDiscountModal = React.forwardRef(
@@ -55,12 +55,24 @@ export const AddOrderDiscountModal = React.forwardRef(
     );
     const [discountValue, setDiscountValue] = React.useState('');
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
+    const [error, setError] = React.useState('');
+    const insets = useSafeAreaInsets();
     const handleClosePress = useCallback(() => {
       ref.current?.close();
       setDiscountValue('');
       setDiscountType(DiscountType.PERCENT);
     }, []);
 
+    const maxDiscountValue = React.useMemo(() => {
+      return orderDiscountType === OrderDiscountLevel.ITEM
+        ? data?.price * data?.newQty
+        : Number(orderSummary?.total) + Number(orderSummary?.discount);
+    }, [data, orderSummary, orderDiscountType]);
+
+    const discountPerQnty = React.useMemo(
+      () => Number(discountValue) / (data?.newQty || 1),
+      [discountValue, data?.newQty]
+    );
     const snapPoints = useMemo(
       () => (isKeyboardVisible ? ['100%'] : ['75%']),
       [isKeyboardVisible, orderDiscountType]
@@ -91,15 +103,19 @@ export const AddOrderDiscountModal = React.forwardRef(
       const price =
         orderDiscountType === OrderDiscountLevel.ITEM
           ? data?.price
-          : orderSummary?.total;
+          : Number(orderSummary?.total || 0) +
+            Number(orderSummary?.discount || 0);
 
       if (!price) {
         return 0;
       }
       if (discountType === 'percent') {
-        return price - (price * Number(discountValue)) / 100;
+        return price - price * Number(discountValue) * 0.01;
       }
 
+      if (orderDiscountType === OrderDiscountLevel.ITEM) {
+        return price - discountPerQnty;
+      }
       return price - Number(discountValue);
     }, [data, discountValue, discountType, orderSummary, orderDiscountType]);
 
@@ -111,10 +127,15 @@ export const AddOrderDiscountModal = React.forwardRef(
         onPress: handleClosePress,
       },
       {
-        textColor: colors['lightTheme'].white,
-        bgColor: colors['lightTheme'].black,
+        textColor: Boolean(error)
+          ? colors['lightTheme'].primaryTextBlack
+          : colors['lightTheme'].white,
+        bgColor: Boolean(error)
+          ? colors['lightTheme'].grayishblue
+          : colors['lightTheme'].black,
         text: Strings.APPLY,
         onPress: handleApply,
+        disabled: Boolean(error) && isEmpty(discountValue) ? true : false,
       },
     ];
 
@@ -124,7 +145,8 @@ export const AddOrderDiscountModal = React.forwardRef(
         value: `₹${
           orderDiscountType === OrderDiscountLevel.ITEM
             ? data?.price
-            : orderSummary.total || 0
+            : Number(orderSummary?.total || 0) +
+              Number(orderSummary?.discount || 0)
         }`,
       },
       {
@@ -135,11 +157,14 @@ export const AddOrderDiscountModal = React.forwardRef(
           discountType === 'percent' && discountValue
             ? `₹${
                 ((orderDiscountType === OrderDiscountLevel.ITEM
-                  ? data?.price
-                  : orderSummary.total) *
+                  ? Number(data?.price)
+                  : Number(orderSummary?.total || 0) +
+                    Number(orderSummary?.discount || 0)) *
                   Number(discountValue)) /
                 100
               }`
+            : orderDiscountType === OrderDiscountLevel.ITEM
+            ? `₹${discountPerQnty}`
             : `₹${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
@@ -244,19 +269,38 @@ export const AddOrderDiscountModal = React.forwardRef(
         </View>
       );
     };
-    const insets = useSafeAreaInsets();
+
+    React.useEffect(() => {
+      if (discountType === DiscountType.PERCENT) {
+        if (Number(discountValue) > 100) {
+          setError('percent discount should not be greater than 100');
+        } else {
+          setError('');
+        }
+      } else {
+        if (Number(discountValue) > maxDiscountValue) {
+          setError(
+            `discount value could not be greater than ${maxDiscountValue}`
+          );
+        } else {
+          setError('');
+        }
+      }
+    }, [discountValue, discountType, orderDiscountType]);
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
         hasBlur={true}
         snapPoints={snapPoints}
         topInset={insets.top}
+        onDismiss={handleClosePress}
       >
         <View
           style={[
             globalStyles.flex1,
             globalStyles.pH16,
-            globalStyles.flexColJcSpaceBetn,
+            globalStyles.gap16,
             globalStyles.mB16,
           ]}
         >
@@ -310,89 +354,117 @@ export const AddOrderDiscountModal = React.forwardRef(
                     ? Strings.DISCOUNT_INFO_LABEL_PERCENT
                     : Strings.DISCOUNT_INFO_LABEL_VALUE}
                 </Text>
-                <View
-                  style={[
-                    globalStyles.flexRow,
-                    globalStyles.alignItemsCenter,
-                    globalStyles.borderWidth1,
-                    globalStyles.borderRd8,
-                    {
-                      borderColor: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                >
+                <View>
                   <View
                     style={[
-                      globalStyles.pV2,
-                      globalStyles.pH6,
                       globalStyles.flexRow,
-                      globalStyles.borderRdLeft8,
+                      globalStyles.alignItemsCenter,
+                      globalStyles.borderWidth1,
+                      globalStyles.borderRd8,
                       {
-                        borderRightColor: colors['lightTheme'].grayishblue,
-                        backgroundColor: colors['lightTheme'].cloudedPearl,
-                        borderRightWidth: 1,
+                        borderColor: Boolean(error)
+                          ? colors['lightTheme'].danger
+                          : colors['lightTheme'].textSecondary,
                       },
                     ]}
                   >
-                    <TouchableOpacity
+                    <View
                       style={[
-                        styles.toggleButton,
-                        discountType === DiscountType.DIRECT &&
-                          styles.selectedButton,
+                        globalStyles.pV2,
+                        globalStyles.pH6,
+                        globalStyles.flexRow,
+                        globalStyles.borderRdLeft8,
+                        {
+                          borderRightColor: colors['lightTheme'].grayishblue,
+                          backgroundColor: colors['lightTheme'].cloudedPearl,
+                          borderRightWidth: 1,
+                        },
                       ]}
-                      onPress={() => onChangeDiscountType(DiscountType.DIRECT)}
                     >
-                      <Text
+                      <TouchableOpacity
                         style={[
-                          globalStyles.ttHovesMedium18,
-                          discountType === DiscountType.DIRECT
-                            ? styles.selecteButtonText
-                            : styles.buttonText,
+                          styles.toggleButton,
+                          discountType === DiscountType.DIRECT &&
+                            styles.selectedButton,
                         ]}
-                      >
-                        {Strings.RUPEE}
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.toggleButton,
-                        discountType === DiscountType.PERCENT &&
-                          styles.selectedButton,
-                      ]}
-                      onPress={() => onChangeDiscountType(DiscountType.PERCENT)}
-                    >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium18,
-                          discountType === DiscountType.PERCENT
-                            ? styles.selecteButtonText
-                            : styles.buttonText,
-                        ]}
-                      >
-                        {Strings.PERCENT}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <TextInput
-                    style={[
-                      globalStyles.flex1,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
-                    ]}
-                    placeholderTextColor={colors['lightTheme'].primaryTextBlack}
-                    placeholder="Enter value"
-                    keyboardType="numeric"
-                    value={discountValue}
-                    onChangeText={(text) => {
-                      if (discountType === 'percent') {
-                        if (Number(text) <= 100) {
-                          setDiscountValue(text);
+                        onPress={() =>
+                          onChangeDiscountType(DiscountType.DIRECT)
                         }
-                      } else {
-                        setDiscountValue(text);
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium18,
+                            discountType === DiscountType.DIRECT
+                              ? styles.selecteButtonText
+                              : styles.buttonText,
+                          ]}
+                        >
+                          {Strings.RUPEE}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.toggleButton,
+                          discountType === DiscountType.PERCENT &&
+                            styles.selectedButton,
+                        ]}
+                        onPress={() =>
+                          onChangeDiscountType(DiscountType.PERCENT)
+                        }
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium18,
+                            discountType === DiscountType.PERCENT
+                              ? styles.selecteButtonText
+                              : styles.buttonText,
+                          ]}
+                        >
+                          {Strings.PERCENT}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                    <TextInput
+                      style={[
+                        globalStyles.flex1,
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                      placeholderTextColor={
+                        colors['lightTheme'].primaryTextBlack
                       }
-                    }}
-                  />
+                      placeholder="Enter value"
+                      keyboardType="numeric"
+                      value={discountValue}
+                      onChangeText={(text) => {
+                        setDiscountValue(text);
+                        // if (discountType === 'percent') {
+                        //   if (Number(text) <= 100) {
+                        //     setDiscountValue(text);
+                        //   }
+                        // } else {
+                        //   if (
+                        //     orderDiscountType === OrderDiscountLevel.ITEM &&
+                        //     Number(text) < data.price * data.newQty
+                        //   ) {
+                        //     setDiscountValue(text);
+                        //   }
+                        //   if (
+                        //     orderDiscountType === OrderDiscountLevel.ORDER &&
+                        //     Number(text) <
+                        //       Number(orderSummary.discount) +
+                        //         Number(orderSummary.total)
+                        //   )
+                        //     setDiscountValue(text);
+                        // }
+                      }}
+                    />
+                  </View>
+                  {Boolean(error) && (
+                    <Text style={[{ color: colors['lightTheme'].danger }]}>
+                      {error}
+                    </Text>
+                  )}
                 </View>
               </View>
               {orderEstimate()}
@@ -409,6 +481,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                 <TouchableOpacity
                   style={[styles.button, { backgroundColor: button.bgColor }]}
                   onPress={button.onPress}
+                  disabled={button.disabled}
                 >
                   <Text
                     style={[

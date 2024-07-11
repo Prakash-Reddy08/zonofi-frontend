@@ -231,6 +231,11 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}
+          gradientStyles={[
+            {
+              bottom: 2,
+            },
+          ]}
         />
       )}
     </>
