@@ -26,6 +26,7 @@ import {
   updatePaginationKey,
   ModifiedList,
   getWorkspaceId,
+  getSelectedFilterValues,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -88,6 +89,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelevtedVal = (key) => getSelectedFilterValues(appliedFilters,key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
@@ -192,7 +194,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
           productPriceList: {
             priceListId: priceListId,
             sellerWorkspaceId: selectedPrincipal,
-            categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+            categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
             skuCode:
               appliedFilters?.stringInputItem?.[
                 StringInputItemOptions.skuCode
@@ -521,7 +523,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header">
+    <div className="from-header" style={{padding:'0px 16px'}}>
       <CustomHeader
         left={['heading']}
         right={

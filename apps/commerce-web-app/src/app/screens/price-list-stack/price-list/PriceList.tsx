@@ -30,6 +30,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   LinearGradientCard,
   PricingStrategy,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -191,12 +192,12 @@ export const PriceList: React.FC = () => {
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)}
         >
           <div className="dropDownList">
-            <Icon
-              type={'entypo'}
-              name={'circle-with-plus'}
-              size={14}
-              style={{ marginTop: 2 }}
-              color="#33A7E8"
+            <img
+              alt="add-circle"
+              src={SHARED_SVGS.AddCircle}
+              width="12px"
+              height="12px"
+              style={{marginTop:'2px'}}
             />
             <span
               style={{
@@ -333,6 +334,7 @@ export const PriceList: React.FC = () => {
               ListInputItemOptions.cfa,
               ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
+              ListInputItemOptions.activeStatus,
             ],
           }}
           columnsFilter={{
@@ -360,12 +362,12 @@ export const PriceList: React.FC = () => {
       </div>
       {showWarning && (
         <div className="highlight-con">
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <Icon
-              type={'antdesign'}
-              name={'warning'}
-              color="#DA9100"
-              size={15}
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <img
+              alt="warning"
+              src={SHARED_SVGS.Warning}
+              width="15px"
+              height="15px"
             />
             <span
               style={{
