@@ -35,7 +35,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   const theme = useContext(ThemeContext).theme;
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [openModal, setOpenModal] = useState(false)
+  const [openModal, setOpenModal] = useState(false);
 
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
 
@@ -51,7 +51,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   }, []);
 
   const onOpenCFADropdown = () => {
-    setOpenModal(true)
+    setOpenModal(true);
     cfaSearchAPI({
       workspaceId: selectedPrincipal.sellerId,
       searchKey: '',
@@ -71,8 +71,8 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   };
 
   const renderDivisionsData = () => {
-    const divisionsData: DivisionDaum[] = divisionsAPIResponse?.data?.divisions?.map(
-      (x) => ({
+    const divisionsData: DivisionDaum[] =
+      divisionsAPIResponse?.data?.divisions?.map((x) => ({
         id: x?.id,
         name: x?.name,
         code: x?.code,
@@ -83,19 +83,21 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
         updatedDate: x?.updatedDate ?? '',
         isAssignedToCustomer: false,
         headDivisionId: x?.headDivisionId,
-      })
-    ) ?? []
-    return divisionsData ?? []
-  }
+      })) ?? [];
+    return divisionsData ?? [];
+  };
 
   const onSelectCfa = (selectedCfaId: string) => {
     setFormEdited(true);
     const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find((cfa) => {
       return cfa?.id === selectedCfaId;
     });
-    setExpandedDivisionIds([...expandedCfaIds, selectedCfaId ])
+    setExpandedDivisionIds([...expandedCfaIds, selectedCfaId]);
     if (selectedCfa) {
-      const updatedData = {...selectedCfa, divisionData: renderDivisionsData()}
+      const updatedData = {
+        ...selectedCfa,
+        divisionData: renderDivisionsData(),
+      };
       setCfaDivisionData([...cfaDivisionData, updatedData]);
       const updatedCfas = {
         cfaCode: selectedCfa?.fulfillmentLocationCode,
@@ -112,10 +114,8 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
         });
       }
     }
-    setOpenModal(false)
+    setOpenModal(false);
   };
-
-
 
   useEffect(() => {
     if (
@@ -132,7 +132,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             ?.find((y) => y?.id === location?.id)
             ?.divisions?.map((z) => z?.id)
             ?.filter((z) => !_.isUndefined(z));
-       
+
           const filteredDivisionData = renderDivisionsData()?.map((x) => {
             if (selectedDivisionsIds?.includes(x?.id)) {
               return {
@@ -303,7 +303,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
             </div>
 
             <img
-              src={isExtended ? SHARED_SVGS.ArrowUp : SHARED_SVGS.ArrowDown}
+              src={isExtended ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
               alt=""
               style={{ height: 18, cursor: 'pointer', ...globalStyles.mL10 }}
               onClick={expandToggle}
@@ -453,14 +453,15 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
         open={openModal}
         options={
           cfaSearchAPIResponse?.isFetching
-            ? [{ label: '', value: '', totalDivisions: 0 }]
+            ? []
             : cfaSearchAPIResponse?.data?.cfas?.map((searchedCfa) => {
                 return {
                   label: searchedCfa?.supplierName,
                   value: searchedCfa?.id,
-                  totalDivisions: divisionsAPIResponse?.data?.divisions?.length ?? 0,
+                  totalDivisions:
+                    divisionsAPIResponse?.data?.divisions?.length ?? 0,
                 };
-              }) || [{ label: '', value: '', totalDivisions: 0 }]
+              }) || []
         }
         onOpen={() => onOpenCFADropdown()}
         onClose={() => setOpenModal(false)}
@@ -599,7 +600,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                   </span>
                 ) : (
                   <div
-                    onClick={() =>  onSelectCfa(option?.value)}
+                    onClick={() => onSelectCfa(option?.value)}
                     style={{
                       ...theme.fontConfig.semiBold,
                       color: '#33A7E8',

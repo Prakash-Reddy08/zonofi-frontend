@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
@@ -30,7 +30,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface EditColumnData {
@@ -77,6 +80,7 @@ export const EditPriceList = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
+  const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
   const columns = useReactTableCell(
     columnConfig,
@@ -211,7 +215,7 @@ export const EditPriceList = () => {
   }, [sortBy, sortDirection]);
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -276,16 +280,30 @@ export const EditPriceList = () => {
     dispatch(updateSearchActive(false));
   };
 
+  const countModifiedIndices = useMemo(()=>{
+   let res = 0;
+
+   if(editPriceListRes?.isSuccess){
+    editPriceListRes?.data?.getPriceListProducts?.forEach((product) =>{
+      if(product?.isModified){
+        res++;
+      }
+    })
+   }
+   return res;
+  },[editPriceListRes])
+
   return (
     <div className="price-list-upload">
       <div className="edit-header">
-        <div className="header-left">
-          <div
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
-              removeSearchKey();
-            }}
-          >
+        <div
+          className="header-left"
+          onClick={() => {
+            navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+            removeSearchKey();
+          }}
+        >
+          <div>
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -300,83 +318,104 @@ export const EditPriceList = () => {
               color: `${colors.raisinBlack.secondary}`,
             }}
           >
-            CFA and Customers HYD
+            {details.name}
           </span>
-        </div>
-        <div
-          className="header-right"
-          onClick={() => {
-            !disableEdit &&
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
-                {
-                  state: {
-                    id: priceListId,
-                  },
-                }
-              );
-            removeSearchKey();
-          }}
-          style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
-        >
-          <CustomSvg
-            svg={Z_SVGS.PencilLarge}
-            colors={{
-              fill: '#33A7E8',
-            }}
-            height={24}
-            width={24}
+          <TexitWithBgColor
+            text={editPriceListRes?.data?.priceList[0]?.status.toUpperCase()}
+            bgColor={
+              getColor(
+                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+              ).bgColor
+            }
+            fontColor={
+              getColor(
+                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+              ).fontColor
+            }
           />
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: '#33A7E8',
-            }}
-          >
-            Edit Price List
-          </span>
         </div>
+        {priceListPermission && (
+          <div
+            className="header-right"
+            onClick={() => {
+              !disableEdit &&
+                navigate(
+                  `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true`,
+                  {
+                    state: {
+                      id: priceListId,
+                    },
+                  }
+                );
+              removeSearchKey();
+            }}
+            style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
+          >
+            <CustomSvg
+              svg={Z_SVGS.PencilLarge}
+              colors={{
+                fill: '#33A7E8',
+              }}
+              height={24}
+              width={24}
+            />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#33A7E8',
+              }}
+            >
+              Edit Price List
+            </span>
+          </div>
+        )}
       </div>
-      <div
-        style={{
-          backgroundColor: 'white',
-          padding: '18px 16px',
-          borderRadius: '4px',
-        }}
-      >
-        <Details
-          name={details.name}
-          code={details.code}
-          startDate={details.startDate}
-          endDate={details.endDate}
-        />
-        <div className="divider" />
-        <Criteria
-          cfaNames={cfaNames}
-          pincodes={pincodes}
-          customerNames={customerNames}
-        />
-      </div>
-      <div className="edit-column-header">
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'other']}
-          heading={{ text: 'Price List' }}
-          search={{
-            placeholderText: 'Search by SKU Code and Product Title',
+      <div className="edit-price-list-details">
+        <div
+          style={{
+            backgroundColor: 'white',
+            padding: '18px 16px',
+            borderRadius: '4px',
           }}
-        />
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowData()}
-          wrapperClassName={'fixActionColumn'}
-        />
-        <ProductDetailsDrawer
-          open={isOpenDeatilsDrawer}
-          closeDrawer={onCloseDrawer}
-          selectedId={selectedId}
-        />
+        >
+          <Details
+            name={details.name}
+            code={details.code}
+            startDate={details.startDate}
+            endDate={details.endDate}
+          />
+          <div className="divider" />
+          <Criteria
+            cfaNames={cfaNames}
+            pincodes={pincodes}
+            customerNames={customerNames}
+          />
+        </div>
+        <div className="edit-column-header">
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'other']}
+            heading={{ text: 'Price List' }}
+            subHeaderRight={true}
+            subHeading={{
+              text: `${editPriceListRes?.data?.getPriceListProducts?.length || 0} of ${countModifiedIndices} showing modified`,
+            }}
+            search={{
+              placeholderText: 'Search by SKU Code and Product Title',
+            }}
+          />
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowData()}
+            wrapperClassName={'fixActionColumn'}
+          />
+          <ProductDetailsDrawer
+            open={isOpenDeatilsDrawer}
+            closeDrawer={onCloseDrawer}
+            selectedId={selectedId}
+          />
+        </div>
       </div>
     </div>
   );
