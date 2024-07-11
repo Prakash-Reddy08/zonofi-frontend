@@ -1,6 +1,5 @@
 import { getAllChannelsAndThreads, store } from '@zonofi/seller-rtk-store';
 import {
-  Media,
   MessageEnvelope,
   MessageType,
   hash,
@@ -46,8 +45,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     source,
     type = MessageType.TEXT,
     text,
-    fileUrl,
-    media = [],
     userDetails,
   } = message || {};
   const { id: userId = '', fName, firstName, mobile } = user || {};
@@ -58,14 +55,10 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
-  const getMediaUrl = (media: Media, url?: string, text?: string): Media => {
-    if (url) {
-      return { ...media, cUrl: url, text: text || '' };
-    }
-    return { ...media, text: text || '' };
-  };
-
-  const template = useGetTemplateFromData(message, timetoken as string);
+  const { template, buttons } = useGetTemplateFromData(
+    message,
+    timetoken as string
+  );
   // console.log(timetoken, template);
 
   const delivered =
@@ -73,9 +66,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const seen =
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
   const msgTime = displayDateTime(String(timetoken), 'time');
-
-  // const buttons = components.find((x) => x.type === 'BUTTONS')?.buttons || [];
-  const buttons: any[] = [];
   const shortText = titleTruncate(startCase(text || type), 50);
 
   const isForwarded = type === MessageType.FORWARD;

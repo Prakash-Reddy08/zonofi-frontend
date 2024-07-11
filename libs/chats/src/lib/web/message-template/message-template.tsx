@@ -70,7 +70,10 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         {/* {isEmpty(template) ? 'template not found' : 'template found'} */}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
-          style={chatStyles.fontRegular10Secondary}
+          style={{
+            ...chatStyles.fontRegular10Secondary,
+            marginBottom: buttons.length > 0 ? 8 : 0,
+          }}
         >
           <ChatSVGS.Eye height={6} width={12} />
           {`${seen}/${delivered}`}
@@ -82,14 +85,14 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
           />
           {msgTime}
         </span>
-        {buttons.map((x) => {
+        {buttons.map(({ text, url }) => {
           return (
             <div
               className="chat-flexRowAlCenterJcCenter action-button comms-font-size-regular"
               style={chatStyles.fontSemiBold14Highlight}
             >
-              {x.text}
-              {x.url && (
+              {text}
+              {url && (
                 <Icon
                   name="external-link"
                   type="feather"

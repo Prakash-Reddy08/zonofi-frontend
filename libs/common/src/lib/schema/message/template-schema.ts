@@ -15,6 +15,8 @@ export const paramsTypeSchema = z.union([
 
 const formatTypeSchema = z.literal('IMAGE');
 
+const buttonTypeSchema = z.literal('URL');
+
 export const parameterTypeSchema = z.union([
   z.literal('image'),
   z.literal('text'),
@@ -29,7 +31,7 @@ const exampleSchema = z.object({
 const buttonSchema = z.object({
   url: z.string().optional(),
   text: z.string(),
-  type: z.string(),
+  type: buttonTypeSchema,
   example: z.array(z.string()).optional(),
 });
 

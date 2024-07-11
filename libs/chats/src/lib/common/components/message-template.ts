@@ -1,6 +1,7 @@
 import { MsgTemplate } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { ReactNode } from 'react';
+import { replacePlaceholders } from '../helpers';
 
 type TemplateComponentsType = 'image' | 'header' | 'body' | 'imageWithHeader';
 export type TemplateComponentsProps = Record<
@@ -54,12 +55,4 @@ export const renderComponent = (
     }
   });
   return ui;
-};
-
-const replacePlaceholders = (text: string, params: string[]) => {
-  params.forEach((param, index) => {
-    const placeholder = `{{${index + 1}}}`;
-    text = text.split(placeholder).join(param);
-  });
-  return text;
 };

@@ -24,6 +24,7 @@ import {
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
+import { replacePlaceholders } from '../helpers';
 
 // export const onViewOrder = (data: OrderMessage | InvoiceMessage) => {
 //   dispatch(
@@ -665,10 +666,33 @@ const getTemplateKey = (status: string): TemplateKeys => {
   }
 };
 
+interface TemplateButton {
+  text: string;
+  url?: string;
+}
+
+const getTemplateButtons = (
+  components: TemplateComponents,
+  params: TemplateParams
+): TemplateButton[] => {
+  const component = components.find((x) => x.type === 'BUTTONS')?.buttons || [];
+  const param = params.find((x) => x.type === 'button')?.parameters || [];
+  const buttons = component.map(({ text, url }, index) => {
+    if (url) {
+      const reqParam = param?.[index];
+      const urlParam = reqParam.payload ? [reqParam.payload] : [];
+      const updatedUrl = replacePlaceholders(url, urlParam);
+      return { text, url: updatedUrl };
+    }
+    return { text, url };
+  });
+  return buttons;
+};
+
 export const useGetTemplateFromData = (
   msg: MessagePayload,
   timetoken: string
-): MsgTemplate => {
+): { template: MsgTemplate; buttons: TemplateButton[] } => {
   const {
     template = {},
     text = '',
@@ -703,8 +727,11 @@ export const useGetTemplateFromData = (
   // );
 
   if (template && !isEmpty(template)) {
-    if (messageTemplateSchema.safeParse(template).success) return template;
-    else if (
+    if (messageTemplateSchema.safeParse(template).success) {
+      const curr = Object.values(template)?.[0];
+      const buttons = getTemplateButtons(curr.components, curr.params);
+      return { template, buttons };
+    } else if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
     ) {
       const currentTemplate = Object.entries(template)?.[0] || {};
@@ -712,11 +739,16 @@ export const useGetTemplateFromData = (
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents =
         TemplateComponentsMap?.[name as TemplateKeys] || [];
+      const buttons = getTemplateButtons(templateComponents, templateParams);
+
       return {
-        [name]: {
-          params: templateParams,
-          components: templateComponents,
+        template: {
+          [name]: {
+            params: templateParams,
+            components: templateComponents,
+          },
         },
+        buttons,
       };
     }
   } else if (!isUndefined(data)) {
@@ -758,19 +790,24 @@ export const useGetTemplateFromData = (
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 
+    const params = TemplateParamsMap[templateName];
+    const components = TemplateComponentsMap[templateName];
+
+    const buttons = getTemplateButtons(components, params);
+
     return {
-      [templateName]: {
-        params: TemplateParamsMap[templateName],
-        components: TemplateComponentsMap[templateName],
+      template: {
+        [templateName]: { params, components },
       },
+      buttons,
     };
   } else {
     if (fileUrl) {
-      return getMediaTemplateFromUrl(fileUrl, text);
+      return { template: getMediaTemplateFromUrl(fileUrl, text), buttons: [] };
     } else if (media.length > 0) {
-      return getMediaTemplateFromObject(media, text);
+      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
     }
-    return getUnknownTemplate(text);
+    return { template: getUnknownTemplate(text), buttons: [] };
   }
-  return getUnknownTemplate(text);
+  return { template: getUnknownTemplate(text), buttons: [] };
 };
