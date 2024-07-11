@@ -25,6 +25,7 @@ import {
   ThreadSearchItemProps,
   ThreadSearchView,
 } from '../thread-search-view';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -138,8 +139,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
       },
     })) || [];
+  
+  const isUserPermittedToCreateCustomer = useGetIsUserPermitted([
+    'customer_write',
+  ]);
 
-  if (loggedInUser !== 'distributor') {
+  if (loggedInUser !== 'distributor' && isUserPermittedToCreateCustomer) {
     // pushing the AddMemberObj. It will be shown at last of the customer thread
     customerThread.push(AddMemberObj);
   }
