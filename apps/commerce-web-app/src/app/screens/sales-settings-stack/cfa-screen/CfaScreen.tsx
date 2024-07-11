@@ -293,10 +293,8 @@ export const CfaScreen: React.FC = () => {
       cardStyle={{
         flex: 1,
         overflow: 'hidden',
-        borderRadius: 6,
-        marginHorizontal: 10,
-        marginBottom: 10,
-        marginTop: 10,
+        borderRadius: 4,
+        margin: 8,
       }}
     >
       <CustomHeader

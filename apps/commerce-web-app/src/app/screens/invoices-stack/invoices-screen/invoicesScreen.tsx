@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
@@ -308,15 +307,13 @@ export const InvoicesScreen: React.FC = () => {
         height: '100%',
       }}
     >
-      <View
-        style={[
-          styles.summaryCard,
-          {
-            margin: 8,
-          },
-        ]}
+      <div
+        style={{
+          ...styles.summaryCard,
+          margin: 8,
+        }}
       >
-        <Text
+        <span
           style={{
             fontSize: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
@@ -325,9 +322,9 @@ export const InvoicesScreen: React.FC = () => {
           }}
         >
           Invoices
-        </Text>
+        </span>
         <InvoiceSummaryCardGroup summaryData={summaryData} />
-      </View>
+      </div>
       <LinearGradient
         colors={[
           theme.table.linearGradient.primary,
@@ -336,110 +333,93 @@ export const InvoicesScreen: React.FC = () => {
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
         style={{
-          height: '100%',
           marginHorizontal: 8,
+          marginBottom: 8,
           borderRadius: 4,
+          flex: 1,
         }}
       >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
-          <CustomHeader
-            left={[]}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions:
-                loggedInUserType === 'distributor'
-                  ? [ListInputItemOptions.invoiceStatus]
-                  : [
-                      ListInputItemOptions.invoiceStatus,
-                      ListInputItemOptions.cfaPrincipalCustomers,
-                    ],
-              stringInputItemOptions: [],
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: searchResponse?.data?.invoices ?? [],
-              isLoading: searchResponse?.isLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
-            }}
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: `${loginType}Invoice`,
-                    toggleColumn: val.key,
-                  })
-                );
-              },
-            }}
-          />
-          <AppliedSmartFilterView />
-        </View>
-
-        <View
-          style={{
-            borderRadius: 4,
-            zIndex: -2,
-            height: '79%',
+        <CustomHeader
+          left={[]}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{
+            listInputItemOptions:
+              loggedInUserType === 'distributor'
+                ? [ListInputItemOptions.invoiceStatus]
+                : [
+                    ListInputItemOptions.invoiceStatus,
+                    ListInputItemOptions.cfaPrincipalCustomers,
+                  ],
+            stringInputItemOptions: [],
           }}
-        >
-          {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
-          ) : listData?.length > 0 ? (
-            <InvoicesList
-              invoicesList={listData ?? []}
-              columnConfig={columnConfig}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              setSelectedIds={setSelectedInvoiceIds}
-              selectedIds={selectedInvoiceIds}
-              setSortBy={setSortBy}
-              handleNavigate={navigateDetailPage}
-              selectedInvoiceIds={selectedInvoiceIds}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No invoices available.'}
-              subHeader={''}
-              minHeight={'75vh'}
-            />
-          )}
-        </View>
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
+            searchData: searchResponse?.data?.invoices ?? [],
+            isLoading: searchResponse?.isLoading,
+            onCancelSearch: () => dispatch(updateSearchKey('')),
+            placeholderText: 'Search by customer name, Invoice Number',
+          }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: `${loginType}Invoice`,
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
+        />
+        <AppliedSmartFilterView />
+
+        {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : listData?.length > 0 ? (
+          <InvoicesList
+            invoicesList={listData ?? []}
+            columnConfig={columnConfig}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            setSelectedIds={setSelectedInvoiceIds}
+            selectedIds={selectedInvoiceIds}
+            setSortBy={setSortBy}
+            handleNavigate={navigateDetailPage}
+            selectedInvoiceIds={selectedInvoiceIds}
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoSchemeIcon}
+            header={'No invoices available.'}
+            subHeader={''}
+            minHeight={'75vh'}
+          />
+        )}
 
         {selectedInvoiceIds?.length > 0 && (
           <InvoiceDownloadAction
@@ -485,52 +465,11 @@ const styles = EStyleSheet.create({
   textView: {
     flexBasis: '65%',
   },
-  title: {
-    marginLeft: 10,
-    marginTop: 12,
-    color: 'white',
-    fontSize: 12,
-    fontFamily: Platform.select({
-      ios: 'FiraSans-SemiBold',
-      android: 'FiraSans-SemiBold',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '600',
-    }),
-  },
-  message: {
-    fontSize: 14,
-    marginTop: 5,
-    color: 'white',
-    marginLeft: 10,
-    marginBottom: 11,
-    fontFamily: Platform.select({
-      ios: 'FiraSans-Regular',
-      android: 'FiraSans-Regular',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '500',
-    }),
-  },
   dismissView: {
     marginLeft: 'auto',
     marginRight: 14,
     justifyContent: 'center',
     flexBasis: '20%',
-  },
-  dismissText: {
-    color: 'white',
-    textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'FiraSans-SemiBold',
-      android: 'FiraSans-SemiBold',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '600',
-    }),
   },
   modalBackground: {
     width: '100%',
@@ -574,6 +513,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
   summaryCard: {
+    display: 'flex',
     flexDirection: 'row',
     wdth: '100%',
     alignItems: 'center',
