@@ -9,6 +9,7 @@ import {
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
 import {
+  ActivityIndicator,
   LayoutChangeEvent,
   StatusBar,
   StyleProp,
@@ -54,6 +55,7 @@ export interface TopHeaderProps {
   onAddIconClick?: (() => void) | false;
   onshowCallClick?: (() => void) | false;
   onMarkAsReadClick?: (() => void) | false;
+  onShowLoader?: boolean;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -84,6 +86,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   onshowCallClick,
   onMarkAsReadClick,
+  onShowLoader,
 
   containerStyles,
   blurryBackground = true,
@@ -167,7 +170,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                     : ACTUAL_WIDTH * 0.5,
                 },
               ]}
-              onPress={() => onshowCallClick?.()}
             >
               {titleTruncate(startCase(camelCase(headerText)), 18)}
             </Text>
@@ -302,6 +304,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <NofiticationBell
                 onPress={() => onNavigateToFeeds?.()}
                 selectedPrincipalAccount={selectedPrincipalAccount}
+              />
+            )}
+            {onShowLoader && (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].black}
               />
             )}
           </View>
