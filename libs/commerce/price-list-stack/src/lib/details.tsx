@@ -28,7 +28,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
@@ -48,7 +48,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
@@ -81,7 +81,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}
@@ -109,7 +109,7 @@ export const Details = (props: DetailsProps) => {
           <div className="head-subHead">
             <span
               style={{
-                ...theme.fontConfig.regular,
+                ...theme.fontConfig.semiBold,
                 fontSize: '14px',
                 color: `${colors.raisinBlack.secondary}`,
               }}

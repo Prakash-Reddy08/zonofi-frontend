@@ -19,6 +19,7 @@ export interface Pricing {
   noOfProducts: number;
   filterBy: string[];
   pinCodes: string[];
+  isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
@@ -167,6 +168,7 @@ export interface GetPriceListProduct {
   preview: string;
   enabled: boolean;
   id: number;
+  isModified: boolean;
   productVariants: ProductVariants[];
   channelId: number;
   workspaceId: string;

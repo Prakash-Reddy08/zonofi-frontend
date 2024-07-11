@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
@@ -215,7 +215,7 @@ export const EditPriceList = () => {
   }, [sortBy, sortDirection]);
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -280,6 +280,19 @@ export const EditPriceList = () => {
     dispatch(updateSearchActive(false));
   };
 
+  const countModifiedIndices = useMemo(()=>{
+   let res = 0;
+
+   if(editPriceListRes?.isSuccess){
+    editPriceListRes?.data?.getPriceListProducts?.forEach((product) =>{
+      if(product?.isModified){
+        res++;
+      }
+    })
+   }
+   return res;
+  },[editPriceListRes])
+
   return (
     <div className="price-list-upload">
       <div className="edit-header">
@@ -305,8 +318,21 @@ export const EditPriceList = () => {
               color: `${colors.raisinBlack.secondary}`,
             }}
           >
-            CFA and Customers HYD
+            {details.name}
           </span>
+          <TexitWithBgColor
+            text={editPriceListRes?.data?.priceList[0]?.status.toUpperCase()}
+            bgColor={
+              getColor(
+                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+              ).bgColor
+            }
+            fontColor={
+              getColor(
+                editPriceListRes?.data?.priceList[0]?.status.toLocaleUpperCase()
+              ).fontColor
+            }
+          />
         </div>
         {priceListPermission && (
           <div
@@ -371,6 +397,10 @@ export const EditPriceList = () => {
             left={['heading']}
             right={['search', 'other']}
             heading={{ text: 'Price List' }}
+            subHeaderRight={true}
+            subHeading={{
+              text: `${editPriceListRes?.data?.getPriceListProducts?.length || 0} of ${countModifiedIndices} showing modified`,
+            }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',
             }}

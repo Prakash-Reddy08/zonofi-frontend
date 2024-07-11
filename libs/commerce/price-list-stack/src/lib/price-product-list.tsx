@@ -317,7 +317,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
   );
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
