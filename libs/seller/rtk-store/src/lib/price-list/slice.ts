@@ -4,7 +4,7 @@ import { CriteriaEnum, GetPriceListItemsRsponse, PriceCondition, PriceListItem }
 
 export const PRICE_LIST_KEY = 'priceListData';
 
-export interface PriceListForm {
+interface PriceListForm {
   name: string;
   code: string;
   type: string;
@@ -14,7 +14,7 @@ export interface PriceListForm {
   codeErr?: boolean;
 }
 
-export interface ModifiedList {
+interface ModifiedList {
   sNo: number;
   skuCode: string;
   productTitle: string;
@@ -28,7 +28,7 @@ export interface ModifiedList {
   ptr?: string;
 }
 
-export interface PriceListCfaCustomerId {
+interface PriceListCfaCustomerId {
   cfaIds: string[];
   customerIds: string[];
   pincode?: string[];
@@ -36,7 +36,7 @@ export interface PriceListCfaCustomerId {
   customerName: string[];
 }
 
-export interface PriceListState {
+interface PriceListState {
   formData: PriceListForm;
   cfaCustomerId: PriceListCfaCustomerId;
   modifiedList: ModifiedList[];

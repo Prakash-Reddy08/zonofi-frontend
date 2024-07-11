@@ -9,6 +9,7 @@ import {
 import '../price-list.scss';
 import {
   CriteriaEnum,
+  PriceListState,
   dispatch,
   getCfaCustomerIds,
   getModifiedList,
@@ -26,7 +27,33 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 
-export const PriceListUpload = () => {
+const initialState = {
+  name: '',
+  code: '',
+  type: '',
+  startDate: '',
+  endDate: '',
+  criteria: CriteriaEnum.CFA,
+  codeErr: false,
+  dateSelected: 'activateToday',
+  cfaValue: [],
+  customerValue: [],
+  pincodeValue: [],
+  priceListItems: [],
+  priceConditions: [],
+  cfaIds: [],
+  pincode: [],
+  customerIds: [],
+  cfaName: [],
+  customerName: [],
+  modifiedList: [],
+  editPriceListDetails: {
+    priceList: [],
+    getPriceListProducts: [],
+  },
+};
+
+export const PriceListUpload: React.FC = () => {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
@@ -35,12 +62,23 @@ export const PriceListUpload = () => {
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
-  const formDetails = useAppSelector(getPriceListFormData);
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const modifiedData = useAppSelector(getModifiedList);
   const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
+
+  const [priceListData, setPriceListData] =
+    useState<PriceListState>(initialState);
+
+  const onChange = (key: string, value: any) => {
+    setPriceListData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
 
   const getCriteria = () => {
     if (
@@ -76,11 +114,11 @@ export const PriceListUpload = () => {
   const createPriceList = () => {
     createPriceListReq({
       createPriceListBody: {
-        name: formDetails.name,
-        code: formDetails.code,
-        type: formDetails.type,
-        startDate: formDetails.startDate,
-        endDate: formDetails.endDate,
+        name: priceListData?.name,
+        code: priceListData?.code,
+        type: priceListData?.type,
+        startDate: priceListData?.startDate,
+        endDate: priceListData?.endDate,
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: modifiedData.map((item) => ({
@@ -193,8 +231,8 @@ export const PriceListUpload = () => {
                 color: '#414854',
               }}
             >
-              {`Price list with name “${formDetails.name}” and code
-              “${formDetails.code}” has been ${isUpdated} successfully.`}
+              {`Price list with name “${priceListData?.name}” and code
+              “${priceListData?.code}” has been ${isUpdated} successfully.`}
             </span>
           </>
         }
@@ -227,7 +265,9 @@ export const PriceListUpload = () => {
   const getPage = () => {
     switch (page) {
       case 1:
-        return <PriceListForm isCodeExist={(val) => setCodeErr(val)} />;
+        return (
+          <PriceListForm priceListData={priceListData} onChange={onChange} />
+        );
       case 2:
         return (
           <PriceProductList
@@ -261,7 +301,7 @@ export const PriceListUpload = () => {
     }
   };
 
-  console.log('formDetails: ', formDetails);
+  console.log('priceListData: ', priceListData);
 
   return (
     <div className="price-list-upload">
@@ -271,10 +311,10 @@ export const PriceListUpload = () => {
       />
       {getPage()}
       <BottomView
+        priceListData={priceListData}
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}
-        codeErr={codeErr}
       />
       {ConfirmModal()}
       {successModal()}
