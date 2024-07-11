@@ -4,7 +4,7 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { currencyFormat, getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
   getSelectedPrincipalAccount,
@@ -23,12 +23,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const transactionType = useAppSelector(getSelectedTransactionType);
-
-  const getFormattedString = (value: number) => {
-    return currencyFormat
-      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
-      .toString();
-  };
 
   useEffect(() => {
     fetchSummary({
@@ -61,28 +55,28 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         <IconInfoBox
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.CREDIT_LIMIT}
-          subText={getFormattedString(summaryData?.creditLimit)}
+          subText={getCalculatedAmount(summaryData?.creditLimit?.toString())}
           subTextColor={colors['lightTheme'].textPrimary}
-          isLoading={false}
+          isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.OpeningBalance />}
           headerText={Strings.OPEN_BALN}
-          subText={getFormattedString(summaryData?.openingBalance)}
+          subText={getCalculatedAmount(summaryData?.openingBalance?.toString())}
           subTextColor={colors['lightTheme'].textPrimary}
-          isLoading={false}
+          isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.TotalCredit />}
           headerText={Strings.TOTAL_CREDIT}
-          subText={getFormattedAmount(summaryData?.totalCredit)}
+          subText={getCalculatedAmount(summaryData?.totalCredit?.toString())}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.DebitCash />}
           headerText={Strings.TOTAL_DEBIT}
-          subText={getFormattedAmount(summaryData?.totalDebit)}
+          subText={getCalculatedAmount(summaryData?.totalDebit?.toString())}
           subTextColor={colors['lightTheme'].cashyGreen}
           isLoading={summaryResponse?.isLoading}
         />
@@ -93,7 +87,9 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
               ? Strings.OUTSTANDING_AMOUNT
               : Strings.TO_RECEIVE
           }
-          subText={getFormattedString(summaryData?.outStandingBalance)}
+          subText={getCalculatedAmount(
+            summaryData?.outStandingBalance?.toString()
+          )}
           subTextColor={colors['lightTheme'].cherryRed}
           isLoading={summaryResponse?.isLoading}
         />
