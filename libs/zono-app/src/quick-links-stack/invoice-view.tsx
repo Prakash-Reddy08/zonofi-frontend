@@ -91,11 +91,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    const invoiceStatusFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    );
-
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers

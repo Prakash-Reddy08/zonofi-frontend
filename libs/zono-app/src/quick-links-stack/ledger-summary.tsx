@@ -4,7 +4,7 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { currencyFormat, getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
   getSelectedPrincipalAccount,
@@ -23,12 +23,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const transactionType = useAppSelector(getSelectedTransactionType);
-
-  const getFormattedString = (value: number) => {
-    return currencyFormat
-      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
-      .toString();
-  };
 
   useEffect(() => {
     fetchSummary({
