@@ -101,7 +101,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         data:
           sellercustomerByOrderValueRes?.data?.map((item) => ({
             customerName: item.companyName,
-            orderPlacedCount: 0,
+            orderPlacedCount: item?.totalOrders || '0',
             purchasedValue: item.totalValue,
           })) || [],
       };
@@ -268,17 +268,15 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             >
               {Strings.CUSTOMER}
             </Text>
-            {loggedInUser === 'sales' && (
-              <Text
-                style={[
-                  getStyles(loggedInUser).orders,
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
-                ]}
-              >
-                {Strings.ORDERS}
-              </Text>
-            )}
+            <Text
+              style={[
+                getStyles(loggedInUser).orders,
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {Strings.ORDERS}
+            </Text>
             <Text
               style={[
                 getStyles(loggedInUser).purchase,
@@ -344,19 +342,17 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   >
                     {startCase(camelCase(data?.customerName))}
                   </Text>
-                  {loggedInUser === 'sales' && (
-                    <Text
-                      style={[
-                        getStyles(loggedInUser).orders,
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].textPrimaryGrey,
-                        },
-                      ]}
-                    >
-                      {data?.orderPlacedCount}
-                    </Text>
-                  )}
+                  <Text
+                    style={[
+                      getStyles(loggedInUser).orders,
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].textPrimaryGrey,
+                      },
+                    ]}
+                  >
+                    {data?.orderPlacedCount}
+                  </Text>
                   <View style={[getStyles(loggedInUser).purchase]}>
                     <View
                       style={[
@@ -434,7 +430,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
 const getStyles = (loggedUser: LoggedInUserType) => {
   return StyleSheet.create({
     customer: {
-      flex: loggedUser === 'sales' ? 0.7 : 1,
+      flex: 0.7,
     },
     orders: {
       flex: 0.33,
