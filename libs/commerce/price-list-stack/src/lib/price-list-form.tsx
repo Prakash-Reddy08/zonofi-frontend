@@ -5,14 +5,9 @@ import MultiInputDropDwon from './multi-input-drop-down';
 import DatePickers from './date-picker';
 import dayjs from 'dayjs';
 import {
-  CriteriaEnum,
-  dispatch,
-  updatePriceListFormData,
-  addCfaCustomerId,
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListSearchQuery,
-  getPriceListFormData,
   useLazyValidatePriceListQuery,
   getEditPriceListDetails,
   getWorkspaceId,
@@ -20,8 +15,6 @@ import {
   PriceListState,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
-import moment from 'moment';
-import _ from 'lodash';
 import { SVGS } from '@zonofi/seller-components';
 
 interface FormDetails {
@@ -321,7 +314,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           value={priceListData?.pincodeValue}
           onSelectValue={(val) => {
             onChange('pincodeValue', val);
-            onChange('pincode', val?.map((item: Option) => item?.id) || []);
+            onChange('pincode', val?.map((item: Option) => item?.name) || []);
           }}
           options={pinCodeOptions}
           setAvatar={

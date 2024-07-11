@@ -15,10 +15,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
   useProductPriceListMutation,
-  getCfaCustomerIds,
   dispatch,
-  addModifiedList,
-  getModifiedList,
   getSelectedFilterIds,
   getAppliedFilters,
   getSearchKey,
@@ -27,6 +24,7 @@ import {
   ModifiedList,
   getWorkspaceId,
   getSelectedFilterValues,
+  PriceListState,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -58,13 +56,20 @@ interface InputSet {
 }
 
 interface PriceProductListProps {
+  priceListData: PriceListState;
+  onChange: (key: string, val: any) => any;
   priceListId?: string;
   setAllProductNumber?: (val: number) => void;
   page?: number;
 }
 
-export const PriceProductList = (props: PriceProductListProps) => {
-  const { setAllProductNumber, page, priceListId } = props;
+export const PriceProductList: React.FC<PriceProductListProps> = ({
+  priceListData,
+  onChange,
+  page,
+  priceListId,
+  setAllProductNumber,
+}) => {
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [modifiedRows, setModifiedRow] = useState<number[]>([]);
@@ -88,16 +93,17 @@ export const PriceProductList = (props: PriceProductListProps) => {
     location?.state?.importSource === 'manual' ? 'price' : ''
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const getSelevtedVal = (key) => getSelectedFilterValues(appliedFilters,key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+  const getSelevtedVal = (key: string) =>
+    getSelectedFilterValues(appliedFilters, key);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig')
   );
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
-  const getCfaAndCustomerId = useAppSelector(getCfaCustomerIds);
-  const { cfaIds, customerIds, pincode } = getCfaAndCustomerId;
+  const { cfaIds, customerIds, pincode } = priceListData;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
     columnConfig,
@@ -107,7 +113,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
     SHARED_SVGS.SortIcon,
     () => {}
   );
-  const modifiedColumns = useAppSelector(getModifiedList);
+  const modifiedColumns = priceListData?.modifiedList;
   const [activeRow, setActiveRow] = useState<number>(0);
   const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
@@ -416,8 +422,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
+        newBuyingPrice: getFormattedAmount(
+          Number(item.ptr === '' ? item.marginPrice : item.ptr)
+        ),
+        newSellingPrice: getFormattedAmount(
+          Number(item.price === '' ? item.sellingPrice : item.price)
+        ),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -518,12 +528,12 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
   useEffect(() => {
     if (page === 2) {
-      dispatch(addModifiedList(modifiedData));
+      onChange('modifiedList', modifiedData);
     }
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header" style={{padding:'0px 16px'}}>
+    <div className="from-header" style={{ padding: '0px 16px' }}>
       <CustomHeader
         left={['heading']}
         right={

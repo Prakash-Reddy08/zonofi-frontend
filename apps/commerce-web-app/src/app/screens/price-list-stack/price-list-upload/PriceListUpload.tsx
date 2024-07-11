@@ -11,9 +11,6 @@ import {
   CriteriaEnum,
   PriceListState,
   dispatch,
-  getCfaCustomerIds,
-  getModifiedList,
-  getPriceListFormData,
   getWorkspaceId,
   updateMultipleColumnsState,
   useAppSelector,
@@ -63,8 +60,6 @@ export const PriceListUpload: React.FC = () => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
   const selectedPrincipal = useAppSelector(getWorkspaceId);
-  const modifiedData = useAppSelector(getModifiedList);
-  const cfaAndCustomerIds = useAppSelector(getCfaCustomerIds);
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
@@ -81,30 +76,22 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const getCriteria = () => {
+    const { pincode, cfaIds, customerIds, customerName } = priceListData;
     if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.cfaIds.length !== 0 &&
-      cfaAndCustomerIds.customerIds.length !== 0
+      pincode?.length !== 0 &&
+      cfaIds?.length !== 0 &&
+      customerIds?.length !== 0
     ) {
       return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-    } else if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.cfaIds.length !== 0
-    ) {
+    } else if (pincode?.length !== 0 && cfaIds?.length !== 0) {
       return CriteriaEnum.PINCODE_CFA;
-    } else if (
-      cfaAndCustomerIds.cfaIds.length !== 0 &&
-      cfaAndCustomerIds.customerIds.length !== 0
-    ) {
+    } else if (cfaIds?.length !== 0 && customerIds?.length !== 0) {
       return CriteriaEnum.CFA_CUSTOMER;
-    } else if (
-      cfaAndCustomerIds.pincode.length !== 0 &&
-      cfaAndCustomerIds.customerName.length !== 0
-    ) {
+    } else if (pincode?.length !== 0 && customerName?.length !== 0) {
       return CriteriaEnum.PINCODE_CUSTOMER;
-    } else if (cfaAndCustomerIds.customerIds.length !== 0) {
+    } else if (customerIds?.length !== 0) {
       return CriteriaEnum.CUSTOMER;
-    } else if (cfaAndCustomerIds.pincode.length !== 0) {
+    } else if (pincode?.length !== 0) {
       return CriteriaEnum.PINCODE;
     }
 
@@ -121,15 +108,15 @@ export const PriceListUpload: React.FC = () => {
         endDate: priceListData?.endDate,
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal,
-        priceListItems: modifiedData.map((item) => ({
+        priceListItems: priceListData?.modifiedList?.map((item) => ({
           productVariantId: Number(item.id),
           pts: Number(item.ptr),
           ptr: Number(item.price),
         })),
         priceConditions: {
-          cfaIds: cfaAndCustomerIds.cfaIds,
-          customerIds: cfaAndCustomerIds.customerIds,
-          pinCodes: cfaAndCustomerIds.pincode,
+          cfaIds: priceListData?.cfaIds,
+          customerIds: priceListData?.customerIds,
+          pinCodes: priceListData?.pincode,
         },
       },
     });
@@ -189,8 +176,8 @@ export const PriceListUpload: React.FC = () => {
             }}
           >
             We’ve mapped {totalProduct} products, with price modifications for{' '}
-            {modifiedData.length} of them . Are you sure you want to proceed to
-            review these records?
+            {priceListData?.modifiedList?.length} of them . Are you sure you
+            want to proceed to review these records?
           </span>
         }
       />
@@ -271,6 +258,8 @@ export const PriceListUpload: React.FC = () => {
       case 2:
         return (
           <PriceProductList
+            priceListData={priceListData}
+            onChange={onChange}
             priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
@@ -279,8 +268,12 @@ export const PriceListUpload: React.FC = () => {
       case 3:
         return (
           <>
-            <PriceListDetails />
-            <PriceProductList page={page} />
+            <PriceListDetails priceListData={priceListData} />
+            <PriceProductList
+              priceListData={priceListData}
+              onChange={onChange}
+              page={page}
+            />
           </>
         );
       default:

@@ -2,13 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import './list.scss';
 import { Button, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import {
-  PriceListState,
-  getCfaCustomerIds,
-  getModifiedList,
-  getPriceListFormData,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { PriceListState, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface BottomViewProps {
   priceListData: PriceListState;
@@ -30,8 +24,8 @@ export const BottomView: React.FC<BottomViewProps> = ({
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const { code, name, codeErr, cfaIds, customerIds, pincode } = priceListData;
-  const modifiedList = useAppSelector(getModifiedList);
+  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList } =
+    priceListData;
 
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
