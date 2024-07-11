@@ -4,7 +4,7 @@ import {
   OrderImportSourceEnum,
   RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
-import { RouteDataType } from '@zonofi/zono-app';
+import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
  * @description
@@ -30,6 +30,7 @@ export type RootStackParamList = {
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
   CustomerStack: undefined;
+  NotificationEnableScreen: undefined;
 };
 
 /**
@@ -196,6 +197,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
     id?: number;
+    dateRange?: DateRange;
   };
   ThreadsScreen: {
     bottomInsets: number;
@@ -494,6 +496,7 @@ export type OrderStackParamList = {
     importSource?: OrderImportSourceEnum;
     poFileId?: string;
     customerId?: string;
+    fromDaybook?: boolean;
   };
   TrackPODetailsScreen: { id: string };
   ReorderSuccessScreen: { skuCount: string };
@@ -647,12 +650,6 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  OrderDetailsEditScreen: {
-    orderId: number;
-    importSource?: OrderImportSourceEnum;
-    poFileId?: string;
-    customerId?: string;
-  };
   MmemberViewInfoScreen: {
     data: RouteDataType;
   };
@@ -693,7 +690,6 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
 };
-
 
 /**
  * @description

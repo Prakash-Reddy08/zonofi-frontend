@@ -204,7 +204,7 @@ const TabView: React.FC<TabViewProps> = ({
     <View
       style={[
         globalStyles.flexRowAlCenterJcFlexStart,
-        globalStyles.mH16,
+        globalStyles.pH16,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >

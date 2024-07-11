@@ -38,6 +38,7 @@ export const FilterString: React.FC<FilterStringProps> = ({
           globalStyles.mT12,
           globalStyles.ttHovesMedium14,
           globalStyles.borderRd8,
+          globalStyles.mH2,
           {
             elevation: 5, // Android elevation for shadow
             shadowColor: '#000',

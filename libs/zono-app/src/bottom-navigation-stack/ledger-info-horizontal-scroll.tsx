@@ -6,9 +6,11 @@ import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from './icon-info-box';
 import { Strings } from '../constants';
 import {
+  getIsDistributorFlow,
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetCustomerInvoicesMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -33,7 +35,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   const [fetchLedgerSummary, summaryResponse] =
     useGetCustomerInvoicesMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const isPrincipal = useGetLoggedInUserType() === 'principal';
+  const isConditionTrue = isDistributorFlow && isPrincipal;
   const getFormattedString = (value: number) => {
     return isNaN(Math.abs(value)) ? '0 ' : Math.abs(value).toString();
   };
@@ -42,8 +46,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     fetchLedgerSummary({
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       inviteId: selectedPrincipal.inviteId,
-      startDate: moment().startOf('M').format('YYYY-MM-DD'),
-      endDate: moment().endOf('M').format('YYYY-MM-DD'),
+      startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
+      endDate: moment().endOf('day').add(1, 'days').format('YYYY-MM-DD'),
       includeOpeningBalance: true,
     });
   }, [selectedPrincipal]);
@@ -62,6 +66,55 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     }
   }, [summaryResponse]);
 
+  const cards = [
+    {
+      Icon: <SVGS.SpeedoMeter />,
+      headerText: Strings.CREDIT_LIMIT,
+      subTextColor: colors['lightTheme'].textPrimary,
+      subText: getCalculatedAmount(getFormattedString(data?.creditLimit)),
+    },
+    {
+      Icon: <SVGS.LendMoney />,
+      headerText:
+        data?.outStandingBalance <= 0 || isConditionTrue
+          ? Strings.OUTSTANDING_AMOUNT
+          : Strings.TO_RECEIVE,
+      subText: getCalculatedAmount(
+        getFormattedString(data?.outStandingBalance)
+      ),
+      subTextColor:
+        data?.outStandingBalance <= 0 || isConditionTrue
+          ? colors['lightTheme'].cherryRed
+          : colors['lightTheme'].limeGreen,
+    },
+    {
+      Icon: <SVGS.CreditCash />,
+      headerText: Strings.CREDIT_AMT,
+      subText: getCalculatedAmount(
+        getFormattedString(
+          isConditionTrue ? data?.debitAmount : data?.creditAmount
+        )
+      ),
+      subTextColor: colors['lightTheme'].darkYellow,
+    },
+    {
+      Icon: <SVGS.DebitCash />,
+      headerText: Strings.DEBIT_AMT,
+      subText: getCalculatedAmount(
+        getFormattedString(
+          isConditionTrue ? data?.creditAmount : data?.debitAmount
+        )
+      ),
+      subTextColor: colors['lightTheme'].cashyGreen,
+    },
+    {
+      Icon: <SVGS.OpeningBalance />,
+      headerText: Strings.OPEN_BALN,
+      subText: getCalculatedAmount(getFormattedString(data?.openingBalance)),
+      subTextColor: colors['lightTheme'].textPrimary,
+    },
+  ];
+
   return (
     <ScrollView
       horizontal
@@ -76,53 +129,13 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           globalStyles.flexRow,
         ]}
       >
-        <IconInfoBox
-          Icon={<SVGS.SpeedoMeter />}
-          headerText={Strings.CREDIT_LIMIT}
-          subText={getCalculatedAmount(getFormattedString(data?.creditLimit))}
-          subTextColor={colors['lightTheme'].textPrimary}
-          isLoading={false}
-        />
-        <IconInfoBox
-          Icon={<SVGS.LendMoney />}
-          headerText={
-            data?.outStandingBalance <= 0
-              ? Strings.OUTSTANDING_AMOUNT
-              : Strings.TO_RECEIVE
-          }
-          subText={getCalculatedAmount(
-            getFormattedString(data?.outStandingBalance)
-          )}
-          subTextColor={
-            data?.outStandingBalance <= 0
-              ? colors['lightTheme'].cherryRed
-              : colors['lightTheme'].limeGreen
-          }
-          isLoading={false}
-        />
-        <IconInfoBox
-          Icon={<SVGS.CreditCash />}
-          headerText={Strings.CREDIT_AMT}
-          subText={getCalculatedAmount(getFormattedString(data?.creditAmount))}
-          subTextColor={colors['lightTheme'].darkYellow}
-          isLoading={false}
-        />
-        <IconInfoBox
-          Icon={<SVGS.DebitCash />}
-          headerText={Strings.DEBIT_AMT}
-          subText={getCalculatedAmount(getFormattedString(data?.debitAmount))}
-          subTextColor={colors['lightTheme'].cashyGreen}
-          isLoading={false}
-        />
-        <IconInfoBox
-          Icon={<SVGS.OpeningBalance />}
-          headerText={Strings.OPEN_BALN}
-          subText={getCalculatedAmount(
-            getFormattedString(data?.openingBalance)
-          )}
-          subTextColor={colors['lightTheme'].textPrimary}
-          isLoading={false}
-        />
+        {cards.map((props, index) => (
+          <IconInfoBox
+            key={index}
+            {...props}
+            isLoading={summaryResponse.isLoading}
+          />
+        ))}
       </View>
     </ScrollView>
   );

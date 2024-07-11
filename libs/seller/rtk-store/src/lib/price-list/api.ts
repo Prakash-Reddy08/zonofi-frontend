@@ -46,10 +46,16 @@ export const priceListApi = Api.injectEndpoints({
     }),
     productPriceList: builder.mutation<
       Products,
-      { productPriceList: ProductsRequestBody; dispatchFilters: boolean }
+      { productPriceList: ProductsRequestBody; dispatchFilters?: boolean }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pricing/product/list/${args.productPriceList.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/pricing/product/list/${
+          args.productPriceList.sellerWorkspaceId
+        }?priceListId=${args.productPriceList.priceListId}${
+          args.productPriceList.isDetails
+            ? `&isDetails=${args.productPriceList.isDetails}`
+            : ''
+        }`,
         method: 'POST',
         body: args.productPriceList,
       }),
@@ -66,6 +72,19 @@ export const priceListApi = Api.injectEndpoints({
               addListInputItems({
                 inputItems: cfaInputItems,
                 key: ListInputItemOptions.cfa,
+              })
+            );
+
+            const categoriesItem = mapDataToInputItems(
+              response.data.categoryCodes,
+              'categoryId',
+              'categoryCode',
+              ListInputItemOptions.categories
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: categoriesItem,
+                key: ListInputItemOptions.categories,
               })
             );
 
@@ -189,10 +208,17 @@ export const priceListApi = Api.injectEndpoints({
         },
       }),
     }),
+    pincode: builder.query<{ postalCodes: string[] }, { workspaceId: string }>({
+      query: (args) => ({
+        url: `pincodes?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
 export const {
+  useLazyPincodeQuery,
   usePriceListMutation,
   useLazyPriceListFiltersQuery,
   useProductPriceListMutation,

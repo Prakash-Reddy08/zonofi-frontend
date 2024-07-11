@@ -3,6 +3,7 @@ import {
   getWorkspaceId,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { DateRange } from '../types';
@@ -26,12 +27,21 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const isSales = loggedInUserType === 'sales';
+
   useEffect(() => {
     fetch({
       workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+        inviteId: selectedPrincipal?.inviteId,
+        startDate:
+          moment(dateRange.startDate).format('YYYY-MM-DD') + ' 00:00:00',
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
+        ...(selectedPrincipal?.inviteId && isSales
+          ? { inviteId: selectedPrincipal.inviteId }
+          : []),
       },
     });
   }, [dateRange]);
@@ -44,7 +54,14 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       showsHorizontalScrollIndicator={false}
       style={[{ overflow: 'visible' }]}
     >
-      <View style={[globalStyles.pV10, globalStyles.mR12,globalStyles.mL2, globalStyles.flexRow]}>
+      <View
+        style={[
+          globalStyles.pV10,
+          globalStyles.mR12,
+          globalStyles.mL2,
+          globalStyles.flexRow,
+        ]}
+      >
         <IconInfoBox
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.TOTAL}

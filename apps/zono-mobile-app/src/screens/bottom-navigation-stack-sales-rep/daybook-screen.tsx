@@ -1,8 +1,9 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated, Text } from 'react-native';
 import {
   CheckInsView,
+  ComingSoonPlaceholder,
   InitialSortValues,
   InvoiceSearchModal,
   InvoiceView,
@@ -10,21 +11,21 @@ import {
   OrdersView,
   RNSmartFilter,
   Route,
+  SVGS,
   SceneMap,
   SortFilters,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
-  getFormattedName,
+  globalStyles,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
-  getUserData,
-  store,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -35,6 +36,7 @@ import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { isEqual } from 'lodash';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
@@ -55,9 +57,7 @@ export const DayBookScreen: React.FC<
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
-
-  const userData = getUserData(store.getState());
-  const userName = getFormattedName(userData?.firstName || '');
+  const subHeaderText = useGetHeaderText().subHeaderText;
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
@@ -105,11 +105,21 @@ export const DayBookScreen: React.FC<
     }, [])
   );
 
+  React.useEffect(() => {
+    if (
+      route.params?.dateRange &&
+      !isEqual(route.params.dateRange, dateRange)
+    ) {
+      setDateRange(route.params.dateRange);
+    }
+  }, [route]);
+
   const navigateToOrderDetails = (
     orderId: number,
     poFileId?: string,
     importSource?: string,
-    customerId?: string
+    customerId?: string,
+    fromDaybook?: boolean
   ) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -119,6 +129,7 @@ export const DayBookScreen: React.FC<
         poFileId,
         importSource,
         customerId,
+        fromDaybook: true,
       },
     });
   };
@@ -151,6 +162,7 @@ export const DayBookScreen: React.FC<
         <InvoiceView
           paddingTop={props?.absoluteHeaderHeight}
           dateRange={dateRange}
+          screen={'Daybook'}
         />
       );
     } else if (isSales) {
@@ -166,7 +178,7 @@ export const DayBookScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <></>;
+    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
   };
 
   let renderScene: any;
@@ -237,7 +249,7 @@ export const DayBookScreen: React.FC<
             (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
           showCalender: true,
           showMenuDrawer: true,
-          subHeaderText: userName,
+          subHeaderText: subHeaderText,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

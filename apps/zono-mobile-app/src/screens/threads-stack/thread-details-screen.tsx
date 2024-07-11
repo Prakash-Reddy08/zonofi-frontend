@@ -9,17 +9,17 @@ import {
   hasValue,
   ZONOAPPROUTES,
   createContactDetailObj,
-  InviteUserType,
   createBottomThreadOptions,
   getLeaveThreadActions,
   generateContactDetails,
   generateTransactionDetails,
   ThreadDetailsModalGroup,
   ThreadDetailsModalRef,
-  ThreadToast,
   ErrorVariants,
   AdminType,
   ChannelMmeberInfo,
+  useChannelDetails,
+  useThreadApiCalls,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
@@ -30,24 +30,10 @@ import {
   ChannelTypeEnum,
   RemoveThreadAction,
   dispatch,
-  getCurrentChannel,
-  getSelectedPrincipalAccount,
-  getUserData,
-  getWorkspaceId,
-  useAddChannelMemberMutation,
   updateSelectedPrincipal,
-  useAppSelector,
-  useChangeChannelMemberRoleMutation,
-  useLazyGetChannelDetailsQuery,
-  useLazyGetChannelMembersSentInviteQuery,
-  useLeaveChannelMutation,
-  useRemoveChannelMemberMutation,
-  useUpdateThreadStateMutation,
-  hideToast,
   showToast,
-  useLazyGetCommonThreadsQuery,
   allCommonTheads,
-  useGetLoggedInUserType,
+  useLazyTeamsSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
@@ -57,8 +43,14 @@ import Clipboard from '@react-native-clipboard/clipboard';
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
 }) => {
-  const [getChannelDetails, response] = useLazyGetChannelDetailsQuery();
-  const channel = useAppSelector(getCurrentChannel);
+  const {
+    channel,
+    workSpaceId,
+    selectedPrincipalAccount,
+    userData,
+    isSalesOrPricipal,
+  } = useChannelDetails();
+
   const {
     id: channelId,
     sellerWorkspaceId: sId,
@@ -70,11 +62,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     customers = [],
     teamMembers = [],
     companyTeamMembers = [],
+    channelRole,
   } = channel || {};
-  const workSpaceId = useAppSelector(getWorkspaceId);
-
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = useAppSelector(getUserData);
 
   const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
@@ -85,38 +74,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const [memberSelected, setMemberSelected] = useState<
     ChannelTeamMember | undefined
   >();
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-  const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
-
-  const resetSelectedData = React.useCallback(() => {
-    setCustomerSelected({} as ChannelCustomer);
-    setMemberSelected({} as ChannelTeamMember);
-  }, []);
-
-  // const [snapPoints, setSnapPoints] = useState<string[]>([]);
-  const [modalNum, setModalNum] = useState<number>(0);
-  const [channelRole, setChannelRole] = useState<string>('');
-  const [leaveType, setleaveType] = useState<string>('');
-  const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
-  const [removeChannelMember, removeChannelMemberResponse] =
-    useRemoveChannelMemberMutation();
-  const [changeMemberCustomerRole, changeMemberCustomerRoleResponse] =
-    useChangeChannelMemberRoleMutation();
-  const [archiveChannelThread, archiveChannelThreadResponse] =
-    useUpdateThreadStateMutation();
-  const [fetchChannelMembers] = useLazyGetChannelMembersSentInviteQuery();
-  const [addChannelMembers, addChannleMembersResponse] =
-    useAddChannelMemberMutation();
-
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [initialSelectedIds, setInitialSelectedIds] = useState<string[]>([]);
-  const [memberList, setMemberList] = useState([]);
-  const [loading, setloading] = useState(false);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const [selectedCustomer, setSelctedCustomer] = useState<
+  const [selectedCustomer, setSelectedCustomer] = useState<
     ChannelCustomer | undefined
   >(customers?.find((item) => item?.inviteId === channel?.customerId));
 
@@ -127,6 +85,35 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     ChannelTypeEnum.GROUPTHREAD,
   ] as string[];
 
+  const resetSelectedData = React.useCallback(() => {
+    setCustomerSelected({} as ChannelCustomer);
+    setMemberSelected({} as ChannelTeamMember);
+  }, []);
+
+  const [modalNum, setModalNum] = useState<number>(0);
+  const [leaveType, setleaveType] = useState<string>('');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [memberList, setMemberList] = useState([]);
+  const [loading, setloading] = useState(false);
+
+  const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
+
+  const {
+    getChannelDetails,
+    getChannelDetailsResponse,
+    leaveChannel,
+    leaveChannelResponse,
+    removeChannelMember,
+    removeChannelMemberResponse,
+    changeMemberCustomerRole,
+    changeMemberCustomerRoleResponse,
+    archiveChannelThread,
+    archiveChannelThreadResponse,
+    addChannelMembers,
+    addChannelMembersResponse,
+    getCommonThreadsApi,
+  } = useThreadApiCalls();
+
   const isThread = threadTypes.includes(type);
   const showArchive = isThread && userId === ownerId;
 
@@ -136,15 +123,32 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         (item) => item?.inviteId === channel?.customerId
       );
       if (foundCustomer) {
-        setSelctedCustomer(foundCustomer);
+        setSelectedCustomer(foundCustomer);
       }
     }
   }, [channel]);
 
+  //doing api call for the thread details
+  useEffect(() => {
+    fetchChannelDetails();
+  }, []);
+
+  //Various api respnse success
+  useEffect(() => {
+    handleApiResponses();
+  }, [
+    getChannelDetailsResponse.isSuccess,
+    leaveChannelResponse.isSuccess,
+    removeChannelMemberResponse.isSuccess,
+    changeMemberCustomerRoleResponse.isSuccess,
+    archiveChannelThreadResponse.isSuccess,
+    addChannelMembersResponse.isSuccess,
+  ]);
+
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
-        ...selectedPrincipal,
+        ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId,
         spaceName: channelName,
@@ -160,18 +164,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     });
   };
 
-  //doing api call for the thread details
-  useEffect(() => {
-    if (!isPrincipal) {
-      fetchChannelDetails();
-    }
-  }, []);
-
-  //Various api respnse success
-  useEffect(() => {
-    if (response.isSuccess) {
-      setChannelRole(channel?.channelRole);
-    }
+  const handleApiResponses = () => {
     if (leaveChannelResponse.isSuccess) {
       navigateToThreadScreen();
     }
@@ -185,17 +178,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     if (archiveChannelThreadResponse.isSuccess) {
       navigation.goBack();
     }
-    if (addChannleMembersResponse.isSuccess) {
+    if (addChannelMembersResponse.isSuccess) {
       ref.current?.addmemberModalModalClose();
     }
-  }, [
-    response.isSuccess,
-    leaveChannelResponse.isSuccess,
-    removeChannelMemberResponse.isSuccess,
-    changeMemberCustomerRoleResponse.isSuccess,
-    archiveChannelThreadResponse.isSuccess,
-    addChannleMembersResponse.isSuccess,
-  ]);
+  };
 
   //on Click of goBack
   const onGoBack = () => {
@@ -250,7 +236,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           'employeeName',
           'companyName',
           handlePress,
-          'customer'
+          'customer',
+          'role'
         );
       })
     : [];
@@ -280,23 +267,16 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   // ----- Add members listing/functionality and Invite Members functionality -----
   const addMembersApiCall = () => {
     setloading(true);
-    fetchChannelMembers({
-      workspaceId: workSpaceId,
-      includePendingInvites: false,
+    fetchAddTeamMember({
+      key: '',
+      channel: channelId,
+      invite: inviteId ?? '',
     })
       .unwrap()
       .then((data) => {
         setloading(false);
         if (!isEmpty(data)) {
-          const dataIds = new Set(data.map(({ id }) => id));
-          const matchingInviteIds = [];
-          teamMembers.forEach(({ inviteId }) => {
-            if (dataIds.has(inviteId)) {
-              matchingInviteIds.push(inviteId);
-            }
-          });
           setMemberList(data);
-          setInitialSelectedIds(matchingInviteIds);
         }
       });
   };
@@ -427,6 +407,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       customerIds: [],
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       employeeName: memberSelected?.employeeName,
+      showToast: true,
     };
     let updatedPayload: AddChannelMemberRequest;
     let role = isSalesOrPricipal
@@ -452,8 +433,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
     changeMemberCustomerRole(updatedPayload);
   };
-
-  const [getCommonThreadsApi] = useLazyGetCommonThreadsQuery();
 
   const handleViewInfo = () => {
     setloading(true);
@@ -520,6 +499,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           ? customerSelected?.companyName
           : memberSelected?.employeeName,
         sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
+        showToast: true,
       };
       removeChannelMember(payload);
     }
@@ -575,8 +555,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       inviteId,
       sellerWorkspaceId: sellerWorkSpaceId || sId || workSpaceId,
       numOfMember: selectedIds.length,
+      showToast: true,
     };
     addChannelMembers(payload);
+    setSelectedIds([]);
   };
 
   const ref = React.useRef<ThreadDetailsModalRef>(null);
@@ -584,10 +566,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const allTeamMembers = customers?.flatMap((customer) => customer?.team);
 
   const subHeaderText =
-    customers.length +
-    allTeamMembers.length +
-    teamMembers.length +
-    companyTeamMembers.length;
+    customers?.length +
+    allTeamMembers?.length +
+    teamMembers?.length +
+    companyTeamMembers?.length;
 
   return (
     <View
@@ -597,9 +579,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText={Strings.THREAD_DETAILS} onGoBack={onGoBack} />
-      <ThreadToast onCrossPress={() => dispatch(hideToast())} />
-
+      <TopHeader
+        headerText={Strings.THREAD_DETAILS}
+        onGoBack={onGoBack}
+        headerTextStyle={[globalStyles.centerHeaderText]}
+      />
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
@@ -619,6 +603,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
             items={ContactDetails}
             showAll={showAll}
             onShowAllToggle={() => setShowAll((prevShowAll) => !prevShowAll)}
+            showRemainingText={Strings.MEMBERS}
           />
         )}
 
@@ -636,12 +621,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
           customerSelected={customerSelected}
           resetSelectedData={resetSelectedData}
           onRightPress={onRightPress}
-          initialSelectedIds={initialSelectedIds}
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
           dataloading={loading}
           list={memberList}
-          rightLoader={addChannleMembersResponse.isLoading}
+          rightLoader={addChannelMembersResponse.isLoading}
           onItemPress={onItemPress}
           modalNum={modalNum}
           channel={channel}

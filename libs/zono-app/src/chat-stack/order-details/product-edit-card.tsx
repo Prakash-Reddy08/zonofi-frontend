@@ -81,7 +81,7 @@ export const ProductEditCard: React.FC<Props> = ({
     <View
       style={[
         globalStyles.borderRd8,
-        globalStyles.mH12,
+        globalStyles.mH16,
         globalStyles.pV4,
         globalStyles.pH12,
         globalStyles.mV4,
@@ -300,6 +300,7 @@ export const ProductEditCard: React.FC<Props> = ({
           </View>
         }
         thirdSection={
+          Boolean(data.productVariantId) &&
           isEditable &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
@@ -347,7 +348,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
       >
         <Text>{`${!isPercentDiscount ? '₹' : ''} ${
           Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
-        }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+        }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
         {isPercentDiscount && (
           <Text>
             <Text style={{ color: colors['lightTheme'].textSecondary }}>

@@ -17,7 +17,6 @@ import {
   AnimatedTextInputRef,
   InputKeyboardType,
   Strings,
-  Toast,
   TopHeader,
   colors,
   globalStyles,
@@ -118,7 +117,10 @@ export const PersonalDetailsScreen: React.FC<
       <TopHeader
         headerText={Strings.PERSONAL_DETAILS}
         onGoBack={() => navigation.goBack()}
-        onCheckIconClick={() => saveUserProfile()}
+        onCheckIconClick={
+          !updateUserResponse?.isLoading && (() => saveUserProfile())
+        }
+        onShowLoader={updateUserResponse?.isLoading}
       />
       <View
         style={[
@@ -179,7 +181,6 @@ export const PersonalDetailsScreen: React.FC<
                 </Text>
               </View>
             )}
-            <Toast position={{ top: -35 }} />
           </>
         ))}
       </View>

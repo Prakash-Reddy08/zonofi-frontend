@@ -91,6 +91,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const FetchProducts = isSalesOrPricipal
     ? fetchProductsByTeamMember
     : fetchProducts;
+
   const FetchProductsResponse = isSalesOrPricipal
     ? productsByTeamMemberResponse
     : fetchProductsResponse;
@@ -290,6 +291,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient
           )}
+          gradientStyles={[
+            {
+              bottom: 2,
+            },
+          ]}
         />
       )}
     </>

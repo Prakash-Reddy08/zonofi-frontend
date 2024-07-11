@@ -145,6 +145,7 @@ export interface CustomersByOrderValueRequest {
 export interface CustomersByOrderValueResponse {
   customerName: string;
   totalValue: string;
+  totalOrders?: string;
   companyName: string;
 }
 
@@ -198,13 +199,13 @@ export interface RevenueReportResponse {
 }
 
 export interface RevenueFy {
-  totalValue: string;
+  totalValue: number;
   percentIncrease: number;
 }
 
 export interface RevenueCurrentMonth {
-  totalValue: string;
-  percentIncrease: string;
+  totalValue: number;
+  percentIncrease: number;
 }
 
 export interface AovFy {
@@ -213,7 +214,7 @@ export interface AovFy {
 }
 
 export interface AovCurrentMonth {
-  avgOrderValue: string;
+  avgOrderValue: number;
   percentIncrease: number;
 }
 

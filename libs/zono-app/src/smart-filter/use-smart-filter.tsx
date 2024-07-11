@@ -92,6 +92,15 @@ export const useSmartFilter = () => {
         eitherOr: true,
       },
     ],
+    [ListInputItemOptions.ledgerAmount]: [
+      { id: 'all', value: 'All', selected: true },
+      { id: 'credit', value: 'Credit', selected: false },
+      {
+        id: 'debit',
+        value: 'Debit',
+        selected: false,
+      },
+    ],
     [ListInputItemOptions.ledgerTransactionType]: [
       { id: 'INV', value: 'Purchase Invoice' },
       {
