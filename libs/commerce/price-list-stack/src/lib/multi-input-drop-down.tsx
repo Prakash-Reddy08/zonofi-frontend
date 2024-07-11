@@ -106,6 +106,10 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           '& fieldset': {
             border: 'none',
           },
+          '& .MuiAutocomplete-tag': {
+            fontFamily: theme.fontConfig.semiBold,
+            fontSize: 14,
+          },
         }}
         style={{ width: '100%' }}
         clearIcon={null}
