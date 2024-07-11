@@ -179,11 +179,6 @@ const App = () => {
     <Provider store={store}>
       <GestureHandlerRootView style={[globalStyles.flex1]}>
         <SafeAreaProvider>
-          {/* {UltimateConfig.APP === AppName.SALES_REP ? (
-            <ThemeProvider theme={theme}>
-              <RootNavigator />
-            </ThemeProvider>
-          ) : ( */}
           <CopilotProvider
             svgMaskPath={getSvgMaskPath}
             tooltipComponent={TooltipComponent}
