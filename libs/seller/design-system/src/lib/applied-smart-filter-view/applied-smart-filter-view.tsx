@@ -478,9 +478,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         >
           <span
             style={{
-              ...styles.regularText,
               ...theme.fontConfig.bold,
-              color: theme.text.primary,
+              fontSize: 12,
               whiteSpace: 'nowrap',
             }}
           >
