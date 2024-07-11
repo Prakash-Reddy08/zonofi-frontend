@@ -283,13 +283,14 @@ export const EditPriceList = () => {
   return (
     <div className="price-list-upload">
       <div className="edit-header">
-        <div className="header-left">
-          <div
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
-              removeSearchKey();
-            }}
-          >
+        <div
+          className="header-left"
+          onClick={() => {
+            navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+            removeSearchKey();
+          }}
+        >
+          <div>
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -344,45 +345,47 @@ export const EditPriceList = () => {
           </div>
         )}
       </div>
-      <div
-        style={{
-          backgroundColor: 'white',
-          padding: '18px 16px',
-          borderRadius: '4px',
-        }}
-      >
-        <Details
-          name={details.name}
-          code={details.code}
-          startDate={details.startDate}
-          endDate={details.endDate}
-        />
-        <div className="divider" />
-        <Criteria
-          cfaNames={cfaNames}
-          pincodes={pincodes}
-          customerNames={customerNames}
-        />
-      </div>
-      <div className="edit-column-header">
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'other']}
-          heading={{ text: 'Price List' }}
-          search={{
-            placeholderText: 'Search by SKU Code and Product Title',
+      <div className="edit-price-list-details">
+        <div
+          style={{
+            backgroundColor: 'white',
+            padding: '18px 16px',
+            borderRadius: '4px',
           }}
-        />
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowData()}
-          wrapperClassName={'fixActionColumn'}
-        />
-        <ProductDetailsDrawer
-          open={isOpenDeatilsDrawer}
-          closeDrawer={onCloseDrawer}
-          selectedId={selectedId}
-        />
+        >
+          <Details
+            name={details.name}
+            code={details.code}
+            startDate={details.startDate}
+            endDate={details.endDate}
+          />
+          <div className="divider" />
+          <Criteria
+            cfaNames={cfaNames}
+            pincodes={pincodes}
+            customerNames={customerNames}
+          />
+        </div>
+        <div className="edit-column-header">
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'other']}
+            heading={{ text: 'Price List' }}
+            search={{
+              placeholderText: 'Search by SKU Code and Product Title',
+            }}
+          />
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowData()}
+            wrapperClassName={'fixActionColumn'}
+          />
+          <ProductDetailsDrawer
+            open={isOpenDeatilsDrawer}
+            closeDrawer={onCloseDrawer}
+            selectedId={selectedId}
+          />
+        </div>
       </div>
     </div>
   );

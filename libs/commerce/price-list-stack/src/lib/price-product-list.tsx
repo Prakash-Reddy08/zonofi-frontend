@@ -527,7 +527,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
   }, [modifiedData, page]);
 
   return (
-    <div className="from-header" style={{ padding: '0px 16px' }}>
+    <div
+      className={`price-product-list ${
+        page === 3 && 'price-product-list-page-3'
+      }`}
+    >
       <CustomHeader
         left={['heading']}
         right={
