@@ -134,11 +134,20 @@ export const PriceListForm = (props: PriceListFormProps) => {
     }
   }, [pincodeRes]);
 
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
   // Api call for the CFA and Customer
   useEffect(() => {
     getPincodeReq({ workspaceId: selectedPrincipal });
     cfaRequest({ workspaceId: selectedPrincipal });
     customerRequest({ workspaceId: selectedPrincipal });
+
+    if(getUpdatePriceListValue() === 'true') {
+      setDateSelected('activateEndStart');
+    }
 
     if (priceList) {
       setDetails({
@@ -256,8 +265,8 @@ export const PriceListForm = (props: PriceListFormProps) => {
         startDate:
           details.endDate && !details.startDate
             ? moment().format('YYYY-MM-DD')
-            : details.startDate || '',
-        endDate: details.endDate || '',
+            : details.startDate ? moment(details.startDate).format('YYYY-MM-DD') : '',
+        endDate: details.endDate ? moment(details.endDate).format('YYYY-MM-DD') : '',
         codeErr: validateCode.err,
       })
     );

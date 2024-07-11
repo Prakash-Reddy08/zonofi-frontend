@@ -1,4 +1,5 @@
 import {
+  LoggedInUserType,
   SortDirection,
   getAllAssignedCustomers,
   getUserData,
@@ -12,7 +13,7 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
@@ -106,7 +107,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       };
     }
   }, [customerByOrderValueRes, sellercustomerByOrderValueRes]);
-
+  const isShowViewAllText =
+    customerData.isSuccess && customerData.data?.length > 5;
   const fetchData = () => {
     const commonPayload = {
       sellerWorkspaceId: workspaceId,
@@ -224,7 +226,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p20,
+        globalStyles.pT20,
+        globalStyles.pH20,
+        !isShowViewAllText && globalStyles.pB20,
         globalStyles.borderRd16,
         globalStyles.mH16,
         chartType === 'bottom' && globalStyles.mB30,
@@ -257,8 +261,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
+                getStyles(loggedInUser).customer,
                 globalStyles.ttHovesMedium12,
-                globalStyles.flex90Percent,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
@@ -267,8 +271,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             {loggedInUser === 'sales' && (
               <Text
                 style={[
+                  getStyles(loggedInUser).orders,
                   globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey, flex: 0.57 },
+                  { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
               >
                 {Strings.ORDERS}
@@ -276,8 +281,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             )}
             <Text
               style={[
+                getStyles(loggedInUser).purchase,
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.33 },
+                { color: colors['lightTheme'].textPrimaryGrey },
               ]}
             >
               {Strings.PURCHASE}
@@ -330,7 +336,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                 >
                   <Text
                     style={[
-                      globalStyles.flex1,
+                      getStyles(loggedInUser).customer,
                       globalStyles.ttHovesDemiBold12,
                       globalStyles.lineHeight20,
                       { color: colors['lightTheme'].primaryTextBlack },
@@ -341,46 +347,47 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   {loggedInUser === 'sales' && (
                     <Text
                       style={[
+                        getStyles(loggedInUser).orders,
                         globalStyles.ttHovesMedium12,
                         {
                           color: colors['lightTheme'].textPrimaryGrey,
-                          flex: 0.5,
                         },
                       ]}
                     >
                       {data?.orderPlacedCount}
                     </Text>
                   )}
-                  <View
-                    style={[
-                      globalStyles.pH16,
-                      globalStyles.pV2,
-                      globalStyles.borderRd4,
-                      globalStyles.alignItemsCenter,
-                      {
-                        backgroundColor:
-                          chartType === 'top'
-                            ? tableChips[index].backGroundColor
-                            : tableBottomChips[index].backGroundColor,
-                        flex: 0.3,
-                      },
-                    ]}
-                  >
-                    <Text
+                  <View style={[getStyles(loggedInUser).purchase]}>
+                    <View
                       style={[
-                        globalStyles.ttHovesMedium12,
+                        globalStyles.pH16,
+                        globalStyles.pV2,
+                        globalStyles.borderRd4,
+                        globalStyles.alignItemsCenter,
                         {
-                          color:
+                          backgroundColor:
                             chartType === 'top'
-                              ? tableChips[index].textColor
-                              : tableBottomChips[index].textColor,
+                              ? tableChips[index].backGroundColor
+                              : tableBottomChips[index].backGroundColor,
                         },
                       ]}
                     >
-                      {getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100)
-                      )}
-                    </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          {
+                            color:
+                              chartType === 'top'
+                                ? tableChips[index].textColor
+                                : tableBottomChips[index].textColor,
+                          },
+                        ]}
+                      >
+                        {getCalculatedAmount(
+                          String(Number(data?.purchasedValue) / 100)
+                        )}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 <Divider
@@ -392,36 +399,48 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             ))
         )}
       </View>
-      {customerData.isSuccess && customerData.data.length > 5 && (
-        <View
+      {isShowViewAllText && (
+        <TouchableOpacity
           style={[
             globalStyles.pV2,
             globalStyles.bottomBorderR16,
-            globalStyles.alignItemsCenter,
+            globalStyles.flexRowAlCenterJcCenter,
             globalStyles.mT12,
+            globalStyles.pB20,
           ]}
+          onPress={handleViewAll}
         >
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter]}
-            onPress={handleViewAll}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].primary },
+            ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].primary },
-              ]}
-            >
-              {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
-            </Text>
-            <Icon
-              type="entypo"
-              name={`chevron-${isViewAll ? 'up' : 'down'}`}
-              size={18}
-              color={colors['lightTheme'].primary}
-            />
-          </TouchableOpacity>
-        </View>
+            {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+          </Text>
+          <Icon
+            type="entypo"
+            name={`chevron-${isViewAll ? 'up' : 'down'}`}
+            size={18}
+            color={colors['lightTheme'].primary}
+            style={[isViewAll && globalStyles.mT4]}
+          />
+        </TouchableOpacity>
       )}
     </View>
   );
+};
+
+const getStyles = (loggedUser: LoggedInUserType) => {
+  return StyleSheet.create({
+    customer: {
+      flex: loggedUser === 'sales' ? 0.7 : 1,
+    },
+    orders: {
+      flex: 0.33,
+    },
+    purchase: {
+      flex: 0.33,
+    },
+  });
 };

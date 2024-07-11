@@ -123,9 +123,13 @@ export const PriceProductList = (props: PriceProductListProps) => {
       let tempData = [...modifiedColumns];
       if (sortBy === 'newBuyingPrice') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => Number(a?.price) - Number(b?.price));
+          tempData = tempData?.sort(
+            (a, b) => Number(a?.price) - Number(b?.price)
+          );
         } else {
-          tempData = tempData?.sort((a, b) => Number(b?.price) - Number(a?.price));
+          tempData = tempData?.sort(
+            (a, b) => Number(b?.price) - Number(a?.price)
+          );
         }
       }
 
@@ -186,7 +190,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
       if (searchKey?.length === 0) {
         productPriceListReq({
           productPriceList: {
-            priceListId:priceListId,
+            priceListId: priceListId,
             sellerWorkspaceId: selectedPrincipal,
             categoryCodes: getSelectedIds(ListInputItemOptions.categories),
             skuCode:
@@ -197,10 +201,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
               getSelectedIds(ListInputItemOptions.cfa).length === 0
                 ? cfaIds
                 : getSelectedIds(ListInputItemOptions.cfa),
-            customerIds:
-              getSelectedIds(ListInputItemOptions.divisions).length === 0
-                ? customerIds
-                : getSelectedIds(ListInputItemOptions.divisions),
+            customerIds: customerIds,
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             pincode: pincode,
             includeDivisions: true,
             includeCfas: true,
@@ -259,13 +261,15 @@ export const PriceProductList = (props: PriceProductListProps) => {
       setAllProductNumber &&
         setAllProductNumber(productPriceListRes.data?.total || 0);
 
-      const modifiedIndices = productPriceListRes.data.products.map((item,index)=>{
-        const arr= [];
-        if(item.isModified) {
-          arr.push(index)
+      const modifiedIndices = productPriceListRes.data.products.map(
+        (item, index) => {
+          const arr = [];
+          if (item.isModified) {
+            arr.push(index);
+          }
+          return arr;
         }
-        return arr
-      })
+      );
       setModifiedRow(modifiedIndices[0]);
     }
   }, [productPriceListRes]);
@@ -330,6 +334,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
+
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
 
   const handleInputChange = useCallback(
     (
@@ -405,8 +414,8 @@ export const PriceProductList = (props: PriceProductListProps) => {
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(Number(item.ptr)),
-        newSellingPrice: getFormattedAmount(Number(item.price)),
+        newBuyingPrice: getFormattedAmount(Number(item.ptr === '' ? item.marginPrice : item.ptr)),
+        newSellingPrice: getFormattedAmount(Number(item.price === '' ? item.sellingPrice : item.price)),
         skuCode: {
           title: item.skuCode,
           isHyperLink: true,
@@ -434,7 +443,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
               key={item.id}
               name={'sellingPrice'}
               placeholder={item.sellingPrice}
-              error={modifiedItem.ptr !== '' && modifiedItem.price === ''}
+              error={
+                !getUpdatePriceListValue() &&
+                modifiedItem.ptr !== '' &&
+                modifiedItem.price === ''
+              }
               onChange={(e) => {
                 e.preventDefault();
                 handleInputChange(
@@ -445,7 +458,9 @@ export const PriceProductList = (props: PriceProductListProps) => {
                 );
               }}
               inputFieldProps={{
-                onFocus:() => {setActiveRow(index)},
+                onFocus: () => {
+                  setActiveRow(index);
+                },
                 onBlur: (e) => {
                   e.preventDefault();
                   handleBlur('price', e.target.value);
@@ -459,7 +474,11 @@ export const PriceProductList = (props: PriceProductListProps) => {
         marginPrice: (
           <InputText
             name={'marginPrice'}
-            error={modifiedItem.price !== '' && modifiedItem.ptr === ''}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.price !== '' &&
+              modifiedItem.ptr === ''
+            }
             placeholder={item.marginPrice}
             onChange={(e) => {
               e.preventDefault();
@@ -471,7 +490,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
               );
             }}
             inputFieldProps={{
-              onFocus:() => setActiveRow(index),
+              onFocus: () => setActiveRow(index),
               onBlur: (e) => {
                 e.preventDefault();
                 handleBlur('ptr', e.target.value);
@@ -548,7 +567,7 @@ export const PriceProductList = (props: PriceProductListProps) => {
         <AllInclusiveTable
           columns={columns}
           data={getRowData()}
-          modifiedRowIndices={ modifiedData ? [] : modifiedRows || []}
+          modifiedRowIndices={modifiedData ? [] : modifiedRows || []}
           wrapperClassName={'fixActionColumn'}
           currentActiveIndex={page === 2 ? activeRow : null}
         />
