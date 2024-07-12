@@ -2,6 +2,7 @@ import React from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
+  CustomerCFAsDivisionSelectionModal,
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
@@ -13,6 +14,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface CustomerFirmDetailsScreenProps {
   navigation: any;
@@ -24,6 +26,8 @@ export const CustomerFirmDetailsScreen: React.FC<
   CustomerFirmDetailsScreenProps
 > = ({ navigation }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+
   const firmList = [
     { key: 'first', title: Strings.DETAILS },
     { key: 'second', title: Strings.ADDRESS },
@@ -52,7 +56,9 @@ export const CustomerFirmDetailsScreen: React.FC<
             />
           }
           title={Strings.ADD}
-          onFloaitngButtonPress={() => {}}
+          onFloaitngButtonPress={() =>
+            customerCFAsSelectionModalRef.current?.present()
+          }
         />
       </>
     );
@@ -106,6 +112,10 @@ export const CustomerFirmDetailsScreen: React.FC<
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
+      />
+      <CustomerCFAsDivisionSelectionModal
+        ref={customerCFAsSelectionModalRef}
+        onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
       />
     </SafeAreaView>
   );
