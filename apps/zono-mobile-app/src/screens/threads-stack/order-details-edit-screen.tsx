@@ -674,7 +674,7 @@ export const OrderDetailsEditScreen: React.FC<
           );
         }}
         estimatedItemSize={40}
-        keyboardShouldPersistTaps={'always'}
+        keyboardShouldPersistTaps={'never'}
         ListEmptyComponent={
           isLoading && (
             <ActivityIndicator size={'large'} style={globalStyles.mT16} />
