@@ -1,0 +1,238 @@
+import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
+} from 'react-native';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  AnimatedSearchBar,
+  BottomSheetModalWrapper,
+  GradientButton,
+} from '../common';
+import { colors, globalStyles } from '../styles';
+import { Strings } from '../constants';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../assets';
+import { hash } from '../helpers';
+import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+interface CustomerCFAsDivisionSelectionModalProps {
+  data: any;
+  onBackdropPress: () => void;
+  onClose: () => void;
+  showLoader?: boolean;
+}
+
+export const CustomerCFAsDivisionSelectionModal = forwardRef(
+  (
+    props: CustomerCFAsDivisionSelectionModalProps,
+    ref: Ref<BottomSheetModal>
+  ) => {
+    const { data, onBackdropPress, onClose, showLoader } = props;
+    const snapPoints = useMemo(() => ['95%'], []);
+    const [cfasData, setCfasData] = useState([]);
+    const backGrounds = colors.lightTheme.avatarRandomColors;
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY = [-300, 300];
+
+    useEffect(() => {
+      const updatedCfas = data.map((cfa: any) => ({ ...cfa, selected: false }));
+      setCfasData(updatedCfas);
+    }, [data]);
+
+    const onItemPress = (id: string) => {
+      const updatedData = cfasData.map((item: any) =>
+        item.id === id ? { ...item, selected: !item.selected } : item
+      );
+      setCfasData(updatedData);
+    };
+
+    const renderItem = ({ item, index }) => {
+      const bgColor = backGrounds[hash(item?.supplierName, backGrounds.length)];
+      return (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[
+            index === 0 && globalStyles.borderRdTop12,
+            index === cfasData?.length - 1 && globalStyles.borderRdBottom12,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+          onPress={() => onItemPress(item?.id)}
+        >
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pV10,
+              globalStyles.pL14,
+              globalStyles.pR18,
+            ]}
+          >
+            <View style={[globalStyles.flexRow]}>
+              <View
+                style={[
+                  globalStyles.p10,
+                  globalStyles.borderRd100,
+                  {
+                    backgroundColor: bgColor,
+                  },
+                ]}
+              >
+                <SVGS.CFASLocation />
+              </View>
+
+              <View style={[globalStyles.mL12]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    {
+                      color: colors['lightTheme'].secondaryBlack,
+                    },
+                  ]}
+                >
+                  {item?.supplierName}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: colors['lightTheme'].textPrimaryGrey,
+                    },
+                  ]}
+                >
+                  {`${item?.divisionData?.length} ${Strings.DIVISIONS}`}
+                </Text>
+              </View>
+            </View>
+            <Icon
+              type={'material-community'}
+              name={
+                item?.selected
+                  ? 'checkbox-marked-circle'
+                  : 'checkbox-blank-circle-outline'
+              }
+              size={20}
+              color={
+                item?.selected
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].textSecondaryGRey
+              }
+            />
+          </View>
+          <Divider
+            style={[
+              globalStyles.divider,
+              globalStyles.alignSelfFlexEnd,
+              { width: '84%' },
+            ]}
+          />
+        </TouchableOpacity>
+      );
+    };
+
+    const onPreviewPress = () => {
+      const selectedItems = cfasData.filter((item) => item.selected);
+      //@ts-ignore
+      ref?.current.close();
+    };
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        snapPoints={snapPoints}
+        onBackdropPress={onBackdropPress}
+        topInset={statusBarHeight}
+        activeOffsetY={activeOffsetY}
+        hasBlur={true}
+        enablePanDownToClose={false}
+      >
+        <BottomSheetView style={[globalStyles.flex1]}>
+          <View style={[globalStyles.pH20]}>
+            <View
+              style={[
+                globalStyles.flexRowAlStartJcSpaceBetn,
+                globalStyles.mT10,
+              ]}
+            >
+              <TouchableOpacity onPress={onClose}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.CLOSE}
+                </Text>
+              </TouchableOpacity>
+              <View style={[globalStyles.centerItem]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold18,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {Strings.ADD_CFAS_DIVISION}
+                </Text>
+              </View>
+            </View>
+
+            <AnimatedSearchBar
+              placeholder={Strings.SEARCH_WITH_CFA}
+              hideCancel
+              showSearchIcon
+              onChangeText={() => {}}
+            />
+          </View>
+          <Divider style={[globalStyles.dividerGray]} />
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.pH16,
+              { backgroundColor: colors['lightTheme'].cloudedPearl },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOne,
+                globalStyles.mB12,
+                globalStyles.mT24,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
+
+            {showLoader && isEmpty(cfasData) ? (
+              <ActivityIndicator
+                size="large"
+                style={[globalStyles.alignItemsCenter]}
+              />
+            ) : (
+              <>
+                <FlatList
+                  data={cfasData}
+                  renderItem={renderItem}
+                  keyExtractor={(item, index) => index.toString()}
+                  showsVerticalScrollIndicator={false}
+                />
+                <View style={[globalStyles.pV20]}>
+                  <GradientButton
+                    onPress={onPreviewPress}
+                    text={'Preview'}
+                    gradientColor={Object.values(
+                      colors['lightTheme'].secondaryGradient
+                    )}
+                  />
+                </View>
+              </>
+            )}
+          </View>
+        </BottomSheetView>
+      </BottomSheetModalWrapper>
+    );
+  }
+);

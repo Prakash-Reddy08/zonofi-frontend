@@ -295,7 +295,7 @@ export const CustomersScreen = ({ navigation, route }) => {
               <ShimmerView
                 key={val}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.90}
+                width={ACTUAL_WIDTH * 0.9}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />

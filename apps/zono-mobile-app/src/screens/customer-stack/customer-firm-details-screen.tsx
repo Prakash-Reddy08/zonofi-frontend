@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SafeAreaView, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -15,6 +15,11 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomerFirmDetailsScreenProps {
   navigation: any;
@@ -33,6 +38,12 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'second', title: Strings.ADDRESS },
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
+
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
 
   const FirstRoute = () => {
     return <CustomerFirmDetailsView />;
@@ -56,9 +67,15 @@ export const CustomerFirmDetailsScreen: React.FC<
             />
           }
           title={Strings.ADD}
-          onFloaitngButtonPress={() =>
-            customerCFAsSelectionModalRef.current?.present()
-          }
+          onFloaitngButtonPress={() => {
+            fetchCFAsLoaction({
+              workspaceId: workspaceId,
+              pageNo: 1,
+              pageSize: 20,
+              sortDirection: 'ASC',
+            }),
+              customerCFAsSelectionModalRef.current?.present();
+          }}
         />
       </>
     );
@@ -115,7 +132,13 @@ export const CustomerFirmDetailsScreen: React.FC<
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsSelectionModalRef}
+        data={fetchCFAsLoactionResponse.data?.cfas ?? []}
         onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
+        onClose={() => customerCFAsSelectionModalRef.current?.close()}
+        showLoader={
+          fetchCFAsLoactionResponse.isLoading ||
+          fetchCFAsLoactionResponse.isFetching
+        }
       />
     </SafeAreaView>
   );
