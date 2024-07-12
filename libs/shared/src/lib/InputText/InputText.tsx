@@ -167,6 +167,7 @@ export const InputText = (props: InputTextProps) => {
           '&::placeholder': {
             color: '#BFC0C2',
             opacity: 1,
+            textTransform:'capitalize',
             fontSize: '14px',
             fontFamily: 'Segoe-UI',
             fontWeight: '400',
