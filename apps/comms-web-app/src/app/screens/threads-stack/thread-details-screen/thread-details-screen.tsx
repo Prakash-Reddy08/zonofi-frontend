@@ -2,19 +2,27 @@ import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
+  getChatActionDrawer,
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
   ThreadHeader,
   TostMsg,
+  ThreadOrders,
+  ThreadInvoices,
+  ThreadSummary,
+  ThreadMediaLinkDoc,
+  ThreadPayments,
 } from '@zonofi/comms-threads-stack';
-import { globalStyles, SelectedTabEnum } from '@zonofi/shared';
+import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
-import { ThreadMediaLinkDoc } from '../thread-media-link-doc/thread-media-link-doc';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
@@ -26,6 +34,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -34,22 +43,49 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     msg: '',
   });
 
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+
   const channel = useAppSelector(getCurrentChannel);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
   >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+  const [tab, setTab] = React.useState(0);
 
+  const tabs = [
+    { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
+    { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
+  ];
+
+  React.useEffect(() => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: '',
+      inviteIds: [channel?.customerId],
+    };
+    fetchCustomerSearchList(payloadObj);
+  }, []);
 
   useEffect(() => {
     if (toastMsg) {
       setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-      },5000)
+        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+      }, 5000);
     }
-  },[channel])  
+  }, [channel]);
+
+  useEffect(() => {
+    actionDrawer?.subType &&
+      setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+
+    actionDrawer?.tab && setTab(actionDrawer?.tab);
+  }, [actionDrawer]);
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
@@ -86,7 +122,42 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel]); 
+  }, [channel]);
+
+  const renderThreadHeader = () => (
+    <ThreadHeader
+      onClose={onClose}
+      headerText={'Thread Details'}
+      showTabs={true}
+      tabsData={{
+        tabs,
+        setSelectedTab: setTab,
+        selectedTab: tab,
+      }}
+      goBack={() => {
+        if (
+          _.isEmpty(channel?.customers) ||
+          !channel?.customers?.some(
+            (item) => item?.inviteId === channel?.customerId
+          )
+        ) {
+          setSelectedTeamMember({
+            inviteId: channel?.customerId,
+            employeeName: channel?.channelName,
+            isActive: channel?.isActive,
+            role: 'ADMIN',
+          });
+        } else {
+          setSelctedCustomer(
+            channel.customers?.find(
+              (item) => item?.inviteId === channel.customerId
+            )
+          );
+        }
+      }}
+      isBackShow={_.isUndefined(selectedCustomer)}
+    />
+  );
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
@@ -96,34 +167,28 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
+      case SelectedTabEnum.ORDERS:
+        return (
+          <ThreadOrders
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.INVOICES:
+        return (
+          <ThreadInvoices
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.PAYMENTS:
+        return (
+          <ThreadPayments
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
       default:
         return (
           <>
-            <ThreadHeader
-              onClose={onClose}
-              goBack={() => {
-                if (
-                  _.isEmpty(channel?.customers) ||
-                  !channel?.customers?.some(
-                    (item) => item?.inviteId === channel?.customerId
-                  )
-                ) {
-                  setSelectedTeamMember({
-                    inviteId: channel?.customerId,
-                    employeeName: channel?.channelName,
-                    isActive: channel?.isActive,
-                    role: 'ADMIN',
-                  });
-                } else {
-                  setSelctedCustomer(
-                    channel.customers?.find(
-                      (item) => item?.inviteId === channel.customerId
-                    )
-                  );
-                }
-              }}
-              isBackShow={_.isUndefined(selectedCustomer)}
-            />
+            {renderThreadHeader()}
             <div
               style={{
                 ...globalStyles.flexColumn,
@@ -157,5 +222,16 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   };
 
-  return <div className="threads-details-root">{returnDetailsItems()}</div>;
+  return (
+    <div className="threads-details-root">
+      {tab === 0 ? (
+        <>
+          {renderThreadHeader()}
+          <ThreadSummary />
+        </>
+      ) : (
+        returnDetailsItems()
+      )}
+    </div>
+  );
 };

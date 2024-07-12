@@ -7,6 +7,8 @@ import {
   fontConfig,
   PaymentStatusCode,
   SHARED_SVGS,
+  StatusTag,
+  getPaymentStatusName
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -22,73 +24,61 @@ interface PaymentsListProps {
   handleNavigate: (id: string) => void;
 }
 
-const getTag = (mainText: string, background: string, color: string) => (
-  <View
-    style={[
-      {
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 5,
-      },
-      styles.tagContainer,
-    ]}
-  >
-    <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-  </View>
-);
-
-const getStatusName = (status: string) => {
-  switch (status) {
-    case PaymentStatusCode.PAID:
-      return 'PAID';
-    case PaymentStatusCode.Settled:
-      return 'SETTLED';
-    case PaymentStatusCode.CONFIRMED:
-      return 'CONFIRMED';
-    default:
-      return '';
-  }
-};
 
 export const getPaymentStatus = (status: string, theme: any) => {
   switch (status) {
     case PaymentStatusCode.CREATED:
-      return getTag(
-        'Created',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
+      return (
+        <StatusTag
+          mainText={'Created'}
+          background={theme.orderStatusTags.submitted.backgroundColor}
+          color={theme.orderStatusTags.submitted.text}
+        />
       );
+
     case PaymentStatusCode.SENT:
-      return getTag(
-        'SENT',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
+      return (
+        <StatusTag
+          mainText={'SENT'}
+          background={theme.orderStatusTags.submitted.backgroundColor}
+          color={theme.orderStatusTags.submitted.text}
+        />
       );
     case PaymentStatusCode.Cancelled:
-      return getTag(
-        'CANCELLED',
-        theme.orderStatusTags.cancelled.backgroundColor,
-        theme.orderStatusTags.cancelled.text
+      return (
+        <StatusTag
+          mainText={'CANCELLED'}
+          background={theme.orderStatusTags.cancelled.backgroundColor}
+          color={theme.orderStatusTags.cancelled.text}
+        />
       );
+
     case PaymentStatusCode.Settlment_Initiated:
-      return getTag(
-        'Settlment Initiated',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
+      return (
+        <StatusTag
+          mainText={'Settlment Initiated'}
+          background={theme.orderStatusTags.waiting.backgroundColor}
+          color={theme.orderStatusTags.waiting.text}
+        />
       );
     case PaymentStatusCode.PAID:
     case PaymentStatusCode.Settled:
     case PaymentStatusCode.CONFIRMED:
-      return getTag(
-        getStatusName(status),
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
+      return (
+        <StatusTag
+          mainText={getPaymentStatusName(status)}
+          background={theme.orderStatusTags.submitted.backgroundColor}
+          color={theme.orderStatusTags.submitted.text}
+        />
       );
+
     case PaymentStatusCode.FAILED:
-      return getTag(
-        'FAILED',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
+      return (
+        <StatusTag
+          mainText={'FAILED'}
+          background={theme.orderStatusTags.waiting.backgroundColor}
+          color={theme.orderStatusTags.waiting.text}
+        />
       );
     default:
       return null;
