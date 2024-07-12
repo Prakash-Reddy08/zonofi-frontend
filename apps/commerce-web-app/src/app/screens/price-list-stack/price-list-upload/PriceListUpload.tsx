@@ -258,7 +258,6 @@ export const PriceListUpload: React.FC = () => {
           <PriceListForm priceListData={priceListData} onChange={onChange} />
         );
       case 2:
-        console.log('parent rendering ');
         return (
           <PriceProductList
             priceListData={priceListData}
