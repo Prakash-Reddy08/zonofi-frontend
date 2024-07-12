@@ -29,6 +29,7 @@ import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
+import { ChatDetailsHeader } from './chat-details-header';
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
@@ -468,6 +469,17 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const mainComponent = (
     <>
       <main className="order-container">
+        {actionDrawer?.onClicNavigation && (
+          <ChatDetailsHeader
+            goBack={() => {
+              actionDrawer?.onClicNavigation &&
+                actionDrawer?.onClicNavigation();
+            }}
+            isBackShow={true}
+            headerText={'Order Details'}
+            showClose={false}
+          />
+        )}
         <DetailsHeader
           data={data}
           onClose={onCloseActionDrawer}
