@@ -343,11 +343,9 @@ export const EditPriceList = () => {
             }}
             style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
           >
-            <CustomSvg
-              svg={Z_SVGS.PencilLarge}
-              colors={{
-                fill: '#33A7E8',
-              }}
+            <img
+              alt='edit-icon'
+              src={SHARED_SVGS.EditIcon}
               height={24}
               width={24}
             />

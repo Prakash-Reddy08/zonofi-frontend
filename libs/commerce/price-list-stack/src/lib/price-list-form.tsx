@@ -204,6 +204,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
+            placeholder='Enter name'
             onChange={() => {}}
             endAdornment={endAdornment()}
             inputFieldProps={{
@@ -223,6 +224,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             value={priceListData?.code}
             required={true}
             name={'code'}
+            placeholder='Enter code'
             error={validateCode.err}
             inputFieldProps={{
               disabled: priceListData?.id ? true : false,

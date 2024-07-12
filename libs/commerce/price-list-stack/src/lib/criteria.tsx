@@ -37,30 +37,32 @@ export const Criteria = (props: CriteriaProps) => {
               >
                 {Strings.PIN_CODE}
               </span>
-              <div
-                style={{
-                  maxHeight: '8rem',
-                  overflow: 'auto',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3,1fr)',
-                  gap: '4px',
-                }}
-              >
-                {pincodes?.map((item) => {
-                  return (
-                    <Chip
-                      avatar={<Avatar cfa={true} title={item} size={16} />}
-                      label={item}
-                      style={{
-                        border: '0.5px solid #CFD3D8',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: '4px',
-                        padding: '0px 8px',
-                        justifyContent: 'flex-start',
-                      }}
-                    />
-                  );
-                })}
+              <div>
+                <div
+                  style={{
+                    maxHeight: '8rem',
+                    overflow: 'auto',
+                  }}
+                >
+                  {pincodes?.map((item) => {
+                    return (
+                      <Chip
+                        avatar={<Avatar cfa={true} title={item} size={16} />}
+                        label={item}
+                        style={{
+                          marginRight: '8px',
+                          marginBottom: '6px',
+                          maxWidth: 'fit-content',
+                          border: '0.5px solid #CFD3D8',
+                          backgroundColor: '#FFFFFF',
+                          borderRadius: '4px',
+                          padding: '0px 8px',
+                          justifyContent: 'flex-start',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -77,30 +79,31 @@ export const Criteria = (props: CriteriaProps) => {
               >
                 CFA’s
               </span>
-              <div
-                style={{
-                  maxHeight: '8rem',
-                  overflow: 'auto',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3,1fr)',
-                  gap: '4px',
-                }}
-              >
-                {cfaNames?.map((item) => {
-                  return (
-                    <Chip
-                      avatar={<Avatar cfa={true} title={item} size={16} />}
-                      label={item}
-                      style={{
-                        border: '0.5px solid #CFD3D8',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: '4px',
-                        padding: '0px 8px',
-                        justifyContent: 'flex-start',
-                      }}
-                    />
-                  );
-                })}
+              <div>
+                <div
+                  style={{
+                    maxHeight: '8rem',
+                    overflow: 'auto',
+                  }}
+                >
+                  {cfaNames?.map((item) => {
+                    return (
+                      <Chip
+                        avatar={<Avatar cfa={true} title={item} size={16} />}
+                        label={item}
+                        style={{
+                          marginRight: '8px',
+                          marginBottom: '6px',
+                          border: '0.5px solid #CFD3D8',
+                          backgroundColor: '#FFFFFF',
+                          borderRadius: '4px',
+                          padding: '0px 8px',
+                          justifyContent: 'flex-start',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -117,30 +120,31 @@ export const Criteria = (props: CriteriaProps) => {
               >
                 Customers
               </span>
-              <div
-                style={{
-                  maxHeight: '8rem',
-                  overflow: 'auto',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3,1fr)',
-                  gap: '4px',
-                }}
-              >
-                {customerNames?.map((item) => {
-                  return (
-                    <Chip
-                      avatar={<Avatar cfa={true} title={item} size={16} />}
-                      label={item}
-                      style={{
-                        border: '0.5px solid #CFD3D8',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: '4px',
-                        padding: '0px 8px',
-                        justifyContent: 'flex-start',
-                      }}
-                    />
-                  );
-                })}
+              <div>
+                <div
+                  style={{
+                    maxHeight: '8rem',
+                    overflow: 'auto',
+                  }}
+                >
+                  {customerNames?.map((item) => {
+                    return (
+                      <Chip
+                        avatar={<Avatar cfa={true} title={item} size={16} />}
+                        label={item}
+                        style={{
+                          marginRight: '8px',
+                          marginBottom: '6px',
+                          border: '0.5px solid #CFD3D8',
+                          backgroundColor: '#FFFFFF',
+                          borderRadius: '4px',
+                          padding: '0px 8px',
+                          justifyContent: 'flex-start',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
