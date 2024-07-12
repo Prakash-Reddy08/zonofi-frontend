@@ -13,9 +13,9 @@ export interface Pricing {
   name: string;
   createdOn: string;
   type: string;
-  criteria: string;
+  criteria: CriteriaEnum;
   status: string;
-  priceListId: number;
+  priceListId: string;
   noOfProducts: number;
   filterBy: string[];
   pinCodes: string[];
@@ -194,4 +194,43 @@ export interface UpdatePriceListReq {
   priceListId: string;
   isDeactivate?: boolean;
   isDelete?: boolean;
+}
+
+export interface ModifiedList {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  status: string;
+  categories: string;
+  id: number;
+  sellingPrice: string;
+  isModified: boolean;
+  marginPrice: string;
+  price?: string;
+  ptr?: string;
+}
+
+export interface PriceListState {
+  id?: string;
+  name: string;
+  code: string;
+  type: string;
+  criteria: CriteriaEnum;
+  startDate: string;
+  endDate: string;
+  codeErr?: boolean;
+
+  dateSelected: string;
+
+  cfaValue: { name: string; id: string }[];
+  customerValue: { name: string; id: string }[];
+  pincodeValue: { name: string; id: string }[];
+
+  cfaIds: string[];
+  customerIds: string[];
+  pincode?: string[];
+  cfaName: string[];
+  customerName: string[];
+
+  modifiedList: ModifiedList[];
 }
