@@ -1,5 +1,10 @@
 import Clipboard from '@react-native-clipboard/clipboard';
-import { dispatch, updateDeleteMessage, updateForwardMessage, updateReplyingToMessage } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateDeleteMessage,
+  updateForwardMessage,
+  updateReplyingToMessage,
+} from '@zonofi/seller-rtk-store';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import { SVGS } from '../assets';
 import { View } from 'react-native';
@@ -19,7 +24,10 @@ export const getMessageActionIcons = ({
   onMessageActionPress,
   copyEditedText,
   text,
-}: MessageActionIconProps) => ({
+}: MessageActionIconProps): Record<
+  MessageActionKeys,
+  { icon: JSX.Element; onPress: () => void; color?: string }
+> => ({
   copy: {
     icon: <SVGS.Copy />,
     onPress: () => {
@@ -71,6 +79,12 @@ export const getMessageActionIcons = ({
   },
   pin: {
     icon: <SVGS.Pin />,
+    onPress: () => {
+      onHideTooltip();
+    },
+  },
+  parse: {
+    icon: <View />,
     onPress: () => {
       onHideTooltip();
     },
