@@ -216,7 +216,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }
                 onChange('name', e?.target?.value);
               },
-              style:{textTransform:'capitalize'},
+              style: { textTransform: 'capitalize' },
               disabled: priceListData?.id ? true : false,
             }}
           />
@@ -228,7 +228,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             placeholder="Enter code"
             error={validateCode.err}
             inputFieldProps={{
-              style:{textTransform:'uppercase'},
+              style: { textTransform: 'uppercase' },
               disabled: priceListData?.id ? true : false,
             }}
             onBlur={(e) => onChange('code', e)}
