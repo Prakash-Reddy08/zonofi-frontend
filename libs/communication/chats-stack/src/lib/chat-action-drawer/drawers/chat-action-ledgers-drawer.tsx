@@ -241,8 +241,13 @@ export const ChatActionsLedgersDrawer: React.FC<
                   text: 'Ledger Request',
                   sendLedgerRequest: [
                     {
-                      startDate: '2024-07-11',
-                      endDate: '2024-07-31',
+                      startDate: moment(dateSelectionRange.startDate).format(
+                        'YYYY-MM-DD'
+                      ),
+                      endDate: moment(dateSelectionRange.endDate).format(
+                        'YYYY-MM-DD'
+                      ),
+                      inviteId: currentChannel?.customerId,
                     },
                   ],
                 })
