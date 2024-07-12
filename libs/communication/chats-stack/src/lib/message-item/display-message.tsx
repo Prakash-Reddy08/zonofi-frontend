@@ -351,6 +351,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={initialText}
       />
     ),
+    [MessageType.LEDGER]: <MessageTemplate template={msgTemplate} />,
   };
 
   const getMessageContents = () => {

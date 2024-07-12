@@ -209,3 +209,18 @@
     cursor: pointer;
   }
 }
+
+.price-criteria {
+  &-chip-font {
+    text-transform: capitalize;
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+  }
+  &-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 8rem;
+    overflow: auto;
+  }
+}

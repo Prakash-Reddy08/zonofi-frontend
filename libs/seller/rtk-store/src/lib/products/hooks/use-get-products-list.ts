@@ -42,7 +42,7 @@ export const useGetProductsList = ({
   // const isSalesRoleEnabled =
   //   useAppSelector(getUserData).inviteUserType === 'Sales';
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== 'distributor';
+  const isSalesOrPrincipal = loggedInUserType !== 'distributor';
   const isSales = loggedInUserType === 'sales';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
@@ -62,7 +62,7 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: isSalesOrPricipal
+      workspaceId: isSalesOrPrincipal
         ? workspaceId
         : selectedPrincipal.principalWorkspaceId || '',
       params: {
@@ -79,7 +79,9 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        customerId: selectedPrincipal.inviteId || '',
+        ...(isSalesOrPrincipal
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
+          : {}),
         ...filter,
       },
       dispatchFilter:
@@ -91,7 +93,7 @@ export const useGetProductsList = ({
 
   const getSearchedProductsData = (searchKey: string) => {
     fetchProducts({
-      workspaceId: isSalesOrPricipal
+      workspaceId: isSalesOrPrincipal
         ? workspaceId
         : selectedPrincipal.principalWorkspaceId || '',
       params: {
@@ -109,7 +111,9 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        customerId: selectedPrincipal.inviteId || customerId || '',
+        ...(isSalesOrPrincipal
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
+          : {}),
       },
       dispatchFilter: false,
     });
