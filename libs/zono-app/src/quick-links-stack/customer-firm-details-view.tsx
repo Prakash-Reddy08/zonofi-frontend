@@ -144,7 +144,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmDetails,
       setFieldState: setFirmdetails,
       title: Strings.FIRM_DETAILS,
-      // buttonTitle: Strings.EDIT_FDETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
     },
     {
@@ -153,7 +153,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmLicense,
       setFieldState: setFirmLicense,
       title: Strings.LICENCSE_DETAILS,
-      // buttonTitle: Strings.EDIT_FLICENSE,
+      buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
     },
   ];
@@ -195,7 +195,7 @@ export const CustomerFirmDetailsView = () => {
             fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
           />
         ))}

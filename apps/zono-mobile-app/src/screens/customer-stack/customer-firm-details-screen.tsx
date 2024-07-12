@@ -42,7 +42,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <>
         <CustomerFirmCFAsDivisionView />
-        {/* <FloatingButton
+        <FloatingButton
           iconComponent={
             <Icon
               type={'entypo'}
@@ -53,7 +53,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           }
           title={Strings.ADD}
           onFloaitngButtonPress={() => {}}
-        /> */}
+        />
       </>
     );
   };
