@@ -1,10 +1,10 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface option {
   name: string;
@@ -40,7 +40,13 @@ interface MultiInputDropDwonProps {
 }
 
 const uncheckedIcon = (
-  <Icon type={'font-awesome'} name={'square-o'} size={16} />
+  <img
+    alt="uncheckedBox"
+    src={SHARED_SVGS.UncheckedBox}
+    width="16px"
+    height="16px"
+    style={{ marginTop: '2px' }}
+  />
 );
 const checkedIcon = (
   <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" />
@@ -68,6 +74,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [borderColor, setBorderColor] = useState('#626F86')
 
   return (
     <div
@@ -116,7 +123,10 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         filterOptions={(options: any, params: any) => {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
-          return [{ name: 'Select All', all: true }, ...filtered];
+          return [
+            // { name: 'Select All', all: true },
+            ...filtered,
+          ];
         }}
         renderOption={(props, option, { selected }) => {
           return (
@@ -130,6 +140,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 }}
               >
                 <Checkbox
+                style={{padding:'0px'}}
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
@@ -139,9 +150,11 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 {setAvatar ? (
                   setAvatar
                 ) : (
-                  <Avatar cfa={true} title={option.name} size={16} />
+                  <Avatar cfa={true} title={option.name} size={24} />
                 )}
-                <span style={{fontFamily:'Segoe-UI', fontSize:'14px'}}>{option.name} </span>
+                <span style={{ fontFamily: 'Segoe-UI', fontSize: '14px' }}>
+                  {option.name}{' '}
+                </span>
               </div>
             </li>
           );
@@ -154,11 +167,13 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
             InputProps={{
               ...params.InputProps,
               endAdornment: null,
+              onFocus:()=> setBorderColor('#33A7E8'),
+              onBlur:() => setBorderColor("#626F86"),
               sx: {
                 minHeight: '88px',
                 maxHeight: '88px',
                 alignItems: 'flex-start',
-                border: '1px solid #B3B9C4',
+                border: `1px solid ${borderColor}`,
                 overflow: 'auto',
                 borderRadius: '6px',
               },
@@ -170,6 +185,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
+                  fontFamily: 'Segoe-UI',
                 },
               },
               style: { padding: 0 },
@@ -179,7 +195,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         renderTags={(value, getTagProps) =>
           value.map((option, index) => (
             <Chip
-              size='small'
+              size="small"
               avatar={
                 setAvatar ? (
                   setAvatar

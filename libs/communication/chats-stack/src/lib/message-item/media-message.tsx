@@ -165,7 +165,7 @@ const RenderFileMessage: React.FC<RenderFileMessageProps> = ({
   return (
     <div
       className="file-wrapper"
-      onClick={() => onClick(path || file.cUrl, name)}
+      onClick={() => onClick(path || file.cUrl || '', name)}
       onLoad={scrollToBottom}
     >
       {cntType === 'application/pdf' && <COMMS_SVGS.PdfIcon className="icon" />}
