@@ -15,7 +15,7 @@ export const paramsTypeSchema = z.union([
 
 const formatTypeSchema = z.union([z.literal('IMAGE'), z.literal('DOCUMENT')]);
 
-const buttonTypeSchema = z.literal('URL');
+const buttonTypeSchema = z.union([z.literal('URL'), z.literal('QUICK_REPLY')]);
 
 export const parameterTypeSchema = z.union([
   z.literal('image'),
