@@ -145,16 +145,26 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         ]}
       >
         <SVGS.PdfIcon />
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            {
-              color: colors['lightTheme'].black,
-            },
-          ]}
-        >
-          {text || templateName}
-        </Text>
+        <View style={[globalStyles.gap4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
+            {(text || templateName || '') + '.pdf'}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {'PDF'}
+          </Text>
+        </View>
         <DownloadItem
           fileName={text || templateName}
           format={'pdf'}
