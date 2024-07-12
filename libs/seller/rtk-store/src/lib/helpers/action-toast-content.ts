@@ -20,7 +20,8 @@ export type toastDataType = {
     | 'order'
     | 'file'
     | `input`
-    | 'buyer';
+    | 'buyer'
+    | 'ledger';
   status?: MultiToastType;
 };
 
