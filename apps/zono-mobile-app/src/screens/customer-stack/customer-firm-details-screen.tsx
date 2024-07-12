@@ -39,12 +39,6 @@ export const CustomerFirmDetailsScreen: React.FC<
     { key: 'third', title: Strings.CFA_DIVISION },
   ];
 
-  const workspaceData = useAppSelector(getWorkspace);
-  const workspaceId = workspaceData.id;
-
-  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-    useLazyGetAllLocationsQuery();
-
   const FirstRoute = () => {
     return <CustomerFirmDetailsView />;
   };
@@ -68,12 +62,6 @@ export const CustomerFirmDetailsScreen: React.FC<
           }
           title={Strings.ADD}
           onFloaitngButtonPress={() => {
-            fetchCFAsLoaction({
-              workspaceId: workspaceId,
-              pageNo: 1,
-              pageSize: 20,
-              sortDirection: 'ASC',
-            }),
               customerCFAsSelectionModalRef.current?.present();
           }}
         />
@@ -132,13 +120,8 @@ export const CustomerFirmDetailsScreen: React.FC<
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsSelectionModalRef}
-        data={fetchCFAsLoactionResponse.data?.cfas ?? []}
         onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
         onClose={() => customerCFAsSelectionModalRef.current?.close()}
-        showLoader={
-          fetchCFAsLoactionResponse.isLoading ||
-          fetchCFAsLoactionResponse.isFetching
-        }
       />
     </SafeAreaView>
   );

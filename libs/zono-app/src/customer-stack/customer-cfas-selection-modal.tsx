@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
@@ -16,16 +17,21 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { hash } from '../helpers';
+import { hash, usePagination } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomerCFAsDivisionSelectionModalProps {
-  data: any;
+  //   data: any;
   onBackdropPress: () => void;
   onClose: () => void;
-  showLoader?: boolean;
+  //   showLoader?: boolean;
 }
 
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
@@ -33,18 +39,85 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     props: CustomerCFAsDivisionSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const { data, onBackdropPress, onClose, showLoader } = props;
+    const [refreshing, setRefreshing] = useState(false);
+    const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [lastPageNo, setLastPageNo] = useState(null);
+    const updateRefresh = (val: boolean) => setRefreshing(val);
+
+    const { onBackdropPress, onClose } = props;
     const snapPoints = useMemo(() => ['95%'], []);
     const [cfasData, setCfasData] = useState([]);
     const backGrounds = colors.lightTheme.avatarRandomColors;
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
+    const workspaceData = useAppSelector(getWorkspace);
+    const workspaceId = workspaceData.id;
+
+    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+      useLazyGetAllLocationsQuery();
 
     useEffect(() => {
-      const updatedCfas = data.map((cfa: any) => ({ ...cfa, selected: false }));
-      setCfasData(updatedCfas);
-    }, [data]);
+      setRefreshing(false);
+      fetchCFAsLoaction({
+        workspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: 20,
+        sortDirection: 'ASC',
+      });
+    }, [ref, pageNo]);
+
+    useEffect(() => {
+      if (
+        !config.loading &&
+        !config.paginatedLoading &&
+        !fetchCFAsLoactionResponse.isFetching &&
+        fetchCFAsLoactionResponse.data?.cfas
+      ) {
+        const currentPageNo = fetchCFAsLoactionResponse.originalArgs?.pageNo;
+
+        let newData: any[];
+        if (currentPageNo === 1) {
+          newData = fetchCFAsLoactionResponse.data?.cfas;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            newData = [...cfasData, ...fetchCFAsLoactionResponse.data?.cfas];
+          } else {
+            newData = cfasData;
+          }
+        }
+        const updatedCfas = newData?.map((cfa: any) => ({
+          ...cfa,
+          selected: false,
+        }));
+
+        setCfasData(updatedCfas);
+        setLastPageNo(currentPageNo);
+        setLoadingMore(false);
+      }
+    }, [fetchCFAsLoactionResponse, config, pageNo]);
+
+    useEffect(() => {
+      if (refreshing) {
+        resetPageNo();
+      }
+    }, [refreshing]);
+
+    useEffect(() => {
+      paginate(
+        fetchCFAsLoactionResponse,
+        fetchCFAsLoactionResponse?.data?.cfas,
+        () => {}
+      );
+    }, [fetchCFAsLoactionResponse]);
+
+    const handleEndReached = () => {
+      if (!isEmpty(fetchCFAsLoactionResponse?.data?.cfas) && !loadingMore) {
+        setLoadingMore(true);
+        nextPage();
+      }
+    };
 
     const onItemPress = (id: string) => {
       const updatedData = cfasData.map((item: any) =>
@@ -206,30 +279,37 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               ]}
             >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
 
-            {showLoader && isEmpty(cfasData) ? (
-              <ActivityIndicator
-                size="large"
-                style={[globalStyles.alignItemsCenter]}
-              />
-            ) : (
-              <>
-                <FlatList
-                  data={cfasData}
-                  renderItem={renderItem}
-                  keyExtractor={(item, index) => index.toString()}
-                  showsVerticalScrollIndicator={false}
+            <FlatList
+              data={cfasData}
+              renderItem={renderItem}
+              keyExtractor={(item, index) => index.toString()}
+              showsVerticalScrollIndicator={false}
+              onEndReachedThreshold={0.5}
+              onEndReached={handleEndReached}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => updateRefresh(true)}
                 />
-                <View style={[globalStyles.pV20]}>
-                  <GradientButton
-                    onPress={onPreviewPress}
-                    text={'Preview'}
-                    gradientColor={Object.values(
-                      colors['lightTheme'].secondaryGradient
-                    )}
+              }
+              ListFooterComponent={
+                loadingMore && (
+                  <ActivityIndicator
+                    size="large"
+                    color={colors['lightTheme'].black}
                   />
-                </View>
-              </>
-            )}
+                )
+              }
+            />
+            <View style={[globalStyles.pV10]}>
+              <GradientButton
+                onPress={onPreviewPress}
+                text={'Preview'}
+                gradientColor={Object.values(
+                  colors['lightTheme'].secondaryGradient
+                )}
+              />
+            </View>
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
