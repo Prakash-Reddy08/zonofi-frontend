@@ -60,7 +60,7 @@ export const PriceListUpload: React.FC = () => {
 
   const isUpdated = updatePriceList ? 'Updated' : 'Created';
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(2);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
   const [codeErr, setCodeErr] = useState(false);
@@ -76,9 +76,6 @@ export const PriceListUpload: React.FC = () => {
 
   const [priceListData, setPriceListData] =
     useState<PriceListState>(initialState);
-
-  console.log('priceListId: ', priceListId);
-  console.log('updatePriceList: ', updatePriceList);
 
   const onChange = (key: string, value: any) => {
     setPriceListData((prevState) => {
@@ -261,6 +258,7 @@ export const PriceListUpload: React.FC = () => {
           <PriceListForm priceListData={priceListData} onChange={onChange} />
         );
       case 2:
+        console.log('parent rendering ');
         return (
           <PriceProductList
             priceListData={priceListData}
@@ -374,8 +372,6 @@ export const PriceListUpload: React.FC = () => {
       });
     }
   }, [priceListDetailsResponse]);
-
-  console.log('priceListData: ', priceListData);
 
   return (
     <div className="price-list-upload">
