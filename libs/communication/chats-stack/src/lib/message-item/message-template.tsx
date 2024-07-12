@@ -3,7 +3,12 @@ import { ThemeContext } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React, { ReactNode, useContext } from 'react';
 
-type TemplateComponentsType = 'image' | 'header' | 'body' | 'imageWithHeader';
+type TemplateComponentsType =
+  | 'image'
+  | 'header'
+  | 'body'
+  | 'imageWithHeader'
+  | 'document';
 type TemplateComponentsProps = Record<
   TemplateComponentsType,
   (templateName: string, text: string, extra?: string) => ReactNode
@@ -44,8 +49,8 @@ export const renderComponent = (
           return templateUI['imageWithHeader'](templateName, imgUrl, result);
         }
         if (format === 'DOCUMENT') {
-          if (isEmpty(text)) return templateUI['image'](templateName, imgUrl);
-          return templateUI['imageWithHeader'](templateName, imgUrl, result);
+          if (isEmpty(text))
+            return templateUI['document'](templateName, imgUrl);
         }
         return templateUI['header'](templateName, result);
       }
@@ -86,7 +91,7 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         className="message-header comms-font-size-regular"
         style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
       >
-        {text}
+        {text} ledger
       </div>
     ),
     imageWithHeader: (templateName: string, url: string, text?: string) => (
@@ -102,6 +107,38 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
     ),
     image: (templateName: string, url: string) => (
       <img className="template-image" src={url} alt={templateName} />
+    ),
+    document: (templateName: string, url: string) => (
+      // <button
+      //   style={{
+      //     background: 'D3D3D3',
+      //     color: 'black',
+      //     width: '100%',
+      //     textTransform: 'none',
+      //   }}
+      // >
+      //   {' '}
+      //   <span
+      //     style={{
+      //       display: 'flex',
+      //       flexDirection: 'row',
+      //       justifyContent: 'flex-start',
+      //     }}
+      //   >
+      //     Icon{' '}
+      //     <span
+      //       style={{
+      //         display: 'flex',
+      //         flexDirection: 'column',
+      //         justifyContent: 'center',
+      //       }}
+      //     >
+      //       {' '}
+      //       <span> Name</span> <span> File format </span>{' '}
+      //     </span>{' '}
+      //   </span>
+      // </button>
+      <></>
     ),
     body: (_: string, text: string) => {
       const parseText = (): React.ReactNode[] => {
