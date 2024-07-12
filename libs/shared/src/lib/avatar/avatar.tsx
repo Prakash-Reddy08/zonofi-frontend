@@ -4,7 +4,7 @@ import React, { useContext } from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
-import { ThemeContext } from '../contexts/ThemeContext'; 
+import { ThemeContext } from '../contexts/ThemeContext';
 import './avatar.scss'
 
 /* eslint-disable-next-line */
@@ -61,12 +61,12 @@ export const Avatar: React.FC<AvatarProps> = ({
         uri: profileUrl,
       }}
       size={hvp(size)}
-      
+
       style={{backgroundColor: emoji ? bgColor : 'transparent', }}
     />
   ) : (
     <RNPAvatar.Text
-      label={cfa ? title?.slice(0, 2) : title[0]}
+      label={cfa ? title?.slice(0, 2).toLocaleUpperCase() : title[0]}
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.regular,

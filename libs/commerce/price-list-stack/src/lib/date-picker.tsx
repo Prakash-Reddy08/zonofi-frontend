@@ -3,7 +3,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs from 'dayjs';
 
 interface DatePickerProps {
@@ -60,18 +60,21 @@ const DatePickers = (props: DatePickerProps) => {
   } = props;
   const [open, setOpen] = useState(false);
   const CalenderIcon = (
-    <Icon
-      type={'evilicon'}
-      name={'calendar'}
-      size={30}
+    <img
+      alt="calender-icon"
+      src={SHARED_SVGS.CalendarFaded}
+      width={'16px'}
+      height={'16px'}
+      style={{ marginRight: '8px' }}
       color={`${open || value ? '#091E42' : '#BFC0C2'}`}
     />
   );
 
   const DonwIcon = (
     <Icon
+      disabled={disabled}
       type={'font-awesome'}
-      name={open ? 'sort-up' : 'sort-down'}
+      name={ !disabled && open ? 'sort-up' : 'sort-down'}
       size={12}
       color={`${open || value ? '#091E42' : '#BFC0C2'}`}
     />
@@ -85,12 +88,27 @@ const DatePickers = (props: DatePickerProps) => {
       <DatePicker
         label={label}
         format="DD-MM-YYYY"
+        disabled={disabled}
         disablePast={disablePast}
         minDate={minDate}
-        open={open}
+        open={!disabled && open}
         onClose={() => setOpen(false)}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+              borderColor: '#626F86', // Default border color
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#33A7E8', // Border color when focused
+              borderWidth: '1px',
+              borderRadius: '6px',
+            },
+          },
+        }}
         onChange={(value) => onChange(value)}
-        value={ value ? dayjs(value) : null}
+        value={value ? dayjs(value) : null}
         slotProps={{
           textField: {
             onClick: () => {
@@ -111,6 +129,7 @@ const DatePickers = (props: DatePickerProps) => {
                   color: `${open ? '#091E42' : '#BFC0C2'}`,
                   opacity: 1,
                   fontSize: '14px',
+                  fontFamily: 'Segoe-UI',
                   display: 'block !important',
                 },
               },
