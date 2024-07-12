@@ -77,9 +77,6 @@ export const PriceListUpload: React.FC = () => {
   const [priceListData, setPriceListData] =
     useState<PriceListState>(initialState);
 
-  console.log('priceListId: ', priceListId);
-  console.log('updatePriceList: ', updatePriceList);
-
   const onChange = (key: string, value: any) => {
     setPriceListData((prevState) => {
       return {
@@ -374,8 +371,6 @@ export const PriceListUpload: React.FC = () => {
       });
     }
   }, [priceListDetailsResponse]);
-
-  console.log('priceListData: ', priceListData);
 
   return (
     <div className="price-list-upload">
