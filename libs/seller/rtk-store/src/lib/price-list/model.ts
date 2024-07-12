@@ -178,7 +178,7 @@ export interface ProductAsset {}
 
 export interface ValidatePriceListReq {
   sellerWorkspaceId: string;
-  priceListCode: number;
+  priceListCode: string;
 }
 
 export interface ValidatePriceListRes {
