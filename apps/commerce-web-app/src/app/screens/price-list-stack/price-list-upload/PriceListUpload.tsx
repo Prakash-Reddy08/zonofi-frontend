@@ -60,7 +60,7 @@ export const PriceListUpload: React.FC = () => {
 
   const isUpdated = updatePriceList ? 'Updated' : 'Created';
 
-  const [page, setPage] = useState(2);
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const [totalProduct, setTotalProduct] = useState(0);
   const [codeErr, setCodeErr] = useState(false);
