@@ -204,7 +204,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             textFeildStyleProps={{ width: '350px' }}
             required={true}
             name={'name'}
-            placeholder='Enter name'
+            placeholder="Enter name"
             onChange={() => {}}
             endAdornment={endAdornment()}
             inputFieldProps={{
@@ -216,6 +216,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }
                 onChange('name', e?.target?.value);
               },
+              style:{textTransform:'capitalize'},
               disabled: priceListData?.id ? true : false,
             }}
           />
@@ -224,9 +225,10 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             value={priceListData?.code}
             required={true}
             name={'code'}
-            placeholder='Enter code'
+            placeholder="Enter code"
             error={validateCode.err}
             inputFieldProps={{
+              style:{textTransform:'uppercase'},
               disabled: priceListData?.id ? true : false,
             }}
             onChange={(e) => onChange('code', e?.target?.value)}

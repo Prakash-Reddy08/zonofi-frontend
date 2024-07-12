@@ -1,17 +1,19 @@
 import React, { useContext } from 'react';
 import './list.scss';
 import { SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Skeleton } from '@mui/material';
 interface DetailsProps {
   name: string;
   code: string;
   startDate?: string;
   endDate?: string;
+  isLoading?: boolean;
 }
 
 export const Details = (props: DetailsProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const { name, code, endDate, startDate } = props;
+  const { name, code, endDate, startDate, isLoading = false } = props;
   return (
     <div className="details-section">
       <div className="detail-con">
@@ -35,15 +37,20 @@ export const Details = (props: DetailsProps) => {
             >
               Name
             </span>
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: '#091E42',
-              }}
-            >
-              {name}
-            </span>
+            {isLoading ? (
+              <Skeleton animation="wave" width={'100%'} height={'24px'} />
+            ) : (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  textTransform: 'capitalize',
+                  fontSize: '14px',
+                  color: '#091E42',
+                }}
+              >
+                {name}
+              </span>
+            )}
           </div>
           <div className="head-subHead">
             <span
@@ -55,15 +62,20 @@ export const Details = (props: DetailsProps) => {
             >
               Code
             </span>
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: '#091E42',
-              }}
-            >
-              {code}
-            </span>
+            {isLoading ? (
+              <Skeleton animation="wave" width={'100%'} height={'24px'} />
+            ) : (
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  textTransform: 'uppercase',
+                  fontSize: '14px',
+                  color: '#091E42',
+                }}
+              >
+                {code}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -88,23 +100,27 @@ export const Details = (props: DetailsProps) => {
             >
               Start Date
             </span>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <img
-                alt="calender-icon"
-                src={SHARED_SVGS.CalendarIcon}
-                width={'16px'}
-                height={'16px'}
-              />
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '14px',
-                  color: '#091E42',
-                }}
-              >
-                {startDate ? startDate : '-'}
-              </span>
-            </div>
+            {isLoading ? (
+              <Skeleton animation="wave" width={'100%'} height={'24px'} />
+            ) : (
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <img
+                  alt="calender-icon"
+                  src={SHARED_SVGS.CalendarIcon}
+                  width={'16px'}
+                  height={'16px'}
+                />
+                <span
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#091E42',
+                  }}
+                >
+                  {startDate ? startDate : '-'}
+                </span>
+              </div>
+            )}
           </div>
           <div className="head-subHead">
             <span
@@ -116,23 +132,27 @@ export const Details = (props: DetailsProps) => {
             >
               End Date
             </span>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <img
-                alt="calender-icon"
-                src={SHARED_SVGS.CalendarIcon}
-                width={'16px'}
-                height={'16px'}
-              />
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: '14px',
-                  color: '#091E42',
-                }}
-              >
-                {endDate ? endDate : '-'}
-              </span>
-            </div>
+            {isLoading ? (
+              <Skeleton animation="wave" width={'100%'} height={'24px'} />
+            ) : (
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <img
+                  alt="calender-icon"
+                  src={SHARED_SVGS.CalendarIcon}
+                  width={'16px'}
+                  height={'16px'}
+                />
+                <span
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#091E42',
+                  }}
+                >
+                  {endDate ? endDate : '-'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>

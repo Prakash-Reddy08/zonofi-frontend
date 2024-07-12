@@ -44,7 +44,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
       );
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page, codeErr]);
+  }, [cfaIds, code, name, page, codeErr, pincode, customerIds]);
 
   useEffect(() => {
     if (page === 2 && !getUpdatePriceListValue()) {
