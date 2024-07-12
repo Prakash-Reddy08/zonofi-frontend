@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import './list.scss';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -116,6 +122,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   );
   const modifiedColumns = priceListData?.modifiedList;
   const [activeRow, setActiveRow] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'margin'>(
+    'price'
+  );
   const [filteredData, setFilteredData] = useState(modifiedColumns);
   const searchKey = useAppSelector(getSearchKey) || '';
   const selectedFilters =
@@ -126,6 +135,47 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
   const pagination = useAppSelector(getPaginationKey) || 0;
   const [pageSize, setPageSize] = useState(pagination);
+
+  const keyboardHandler = (
+    itemIndex: number,
+    event: KeyboardEvent<HTMLDivElement>
+  ) => {
+    const tableData = page === 3 ? filteredData : temp;
+
+    if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'price' && itemIndex !== 0) {
+        const nextIndex = itemIndex - 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('margin');
+      } else {
+        setActiveInputType('price');
+      }
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'margin' && itemIndex !== tableData?.length - 1) {
+        const nextIndex = itemIndex + 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('price');
+      } else {
+        setActiveInputType('margin');
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (itemIndex === tableData?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRow(nextIndex);
+    }
+  };
 
   useEffect(() => {
     if (page === 3) {
@@ -416,9 +466,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item.id) || {};
-      const handleBlur = (field: 'price' | 'ptr', value: string) => {
-        handleInputChange(item.id.toString(), field, value, item);
-      };
 
       return {
         sNo: item.sNo,
@@ -451,41 +498,35 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           />
         ),
         sellingPrice: (
-          <div onBlur={(e) => e.stopPropagation()}>
-            <InputText
-              key={item.id}
-              name={'sellingPrice'}
-              placeholder={item.sellingPrice}
-              error={
-                !getUpdatePriceListValue() &&
-                modifiedItem.ptr !== '' &&
-                modifiedItem.price === ''
-              }
-              onChange={(e) => {
-                e.preventDefault();
-                handleInputChange(
-                  item.id.toString(),
-                  'price',
-                  e.target.value,
-                  item
-                );
-              }}
-              inputFieldProps={{
-                onFocus: () => {
-                  setActiveRow(index);
-                },
-                onBlur: (e) => {
-                  e.preventDefault();
-                  handleBlur('price', e.target.value);
-                },
-              }}
-              value={modifiedItem.price || ''}
-              startAdornment={<RupeeSymbol />}
-            />
-          </div>
+          <InputText
+            key={index}
+            name={'sellingPrice'}
+            placeholder={item.sellingPrice}
+            error={
+              !getUpdatePriceListValue() &&
+              modifiedItem.ptr !== '' &&
+              modifiedItem.price === ''
+            }
+            onChange={(e) => {
+              handleInputChange(
+                item.id.toString(),
+                'price',
+                e.target.value,
+                item
+              );
+            }}
+            value={modifiedItem.price || ''}
+            startAdornment={<RupeeSymbol />}
+            onKeyDown={(e) => keyboardHandler(index, e)}
+            focusInput={activeRow === index && activeInputType === 'price'}
+            onFocus={() => {
+              // setActiveRow(index);
+            }}
+          />
         ),
         marginPrice: (
           <InputText
+            key={index}
             name={'marginPrice'}
             error={
               !getUpdatePriceListValue() &&
@@ -494,7 +535,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }
             placeholder={item.marginPrice}
             onChange={(e) => {
-              e.preventDefault();
               handleInputChange(
                 item.id.toString(),
                 'ptr',
@@ -502,20 +542,18 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
                 item
               );
             }}
-            inputFieldProps={{
-              onFocus: () => setActiveRow(index),
-              onBlur: (e) => {
-                e.preventDefault();
-                handleBlur('ptr', e.target.value);
-              },
-            }}
             value={modifiedItem.ptr || ''}
             startAdornment={<RupeeSymbol />}
+            onKeyDown={(e) => keyboardHandler(index, e)}
+            focusInput={activeRow === index && activeInputType === 'margin'}
+            onFocus={() => {
+              // setActiveRow(index);
+            }}
           />
         ),
       };
     });
-  }, [filteredData, handleInputChange, temp, modifiedColumns]);
+  }, [filteredData, temp, modifiedColumns, activeRow, activeInputType]);
 
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
@@ -532,6 +570,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       onChange('modifiedList', modifiedData);
     }
   }, [modifiedData, page]);
+
+  console.log('global activeRow: ', activeRow);
+  console.log('global activeInputType: ', activeInputType);
 
   return (
     <div
@@ -586,7 +627,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           data={getRowData()}
           modifiedRowIndices={!modified ? modifiedRows : []}
           wrapperClassName={'fixActionColumn'}
-          currentActiveIndex={page === 2 ? activeRow : null}
+          // currentActiveIndex={page === 2 ? activeRow : null}
         />
       )}
       <ProductDetailsDrawer

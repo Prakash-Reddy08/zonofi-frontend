@@ -20,7 +20,7 @@ export interface InputTextProps {
    * The current value of the input field.
    * This should be controlled by the parent component.
    */
-  value?: string;
+  value?: string | any;
   /**
    * Indicates whether the input field is required. If true, the field must be filled out before form submission. (By default value is false)
    */
@@ -106,47 +106,67 @@ export interface InputTextProps {
    * Ref for the input feild
    */
   ref?: any;
+  /**
+   *  Keydown handler useful for keyboard handler
+   */
+  onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => any;
+  /**
+   * Should Input be focused
+   */
+  focusInput?: boolean;
+  /**
+   *
+   */
+  onFocus?: () => any;
 }
 
-export const InputText = (props: InputTextProps) => {
-  const {
-    label,
-    value,
-    startAdornment,
-    name,
-    endAdornment,
-    placeholder,
-    onChange,
-    required = false,
-    varient = 'outlined',
-    defaultValue,
-    helperText = '',
-    helperTextProps,
-    children,
-    isSelect = false,
-    textDirection,
-    error = false,
-    textFeildStyleProps,
-    inputFieldProps,
-    key,
-    ref,
-  } = props;
+export const InputText: React.FC<InputTextProps> = ({
+  label,
+  value,
+  startAdornment,
+  name,
+  endAdornment,
+  placeholder,
+  onChange,
+  required = false,
+  varient = 'outlined',
+  defaultValue,
+  helperText = '',
+  helperTextProps,
+  children,
+  isSelect = false,
+  textDirection,
+  error = false,
+  textFeildStyleProps,
+  inputFieldProps,
+  key,
+  ref,
+  onKeyDown,
+  focusInput = false,
+  onFocus,
+}) => {
+  if (!ref) {
+    ref = useRef<HTMLDivElement>(null);
+  }
 
   const [val, setVal] = useState('');
 
   useEffect(() => {
+    if (focusInput) {
+      ref?.current?.focus();
+    }
+  }, [focusInput]);
+
+  useEffect(() => {
     setVal(value);
   }, [value]);
-  const onInputChange = (e: any) => {
-    onChange(e);
-  };
 
   return (
     <TextField
       label={label}
       value={val}
       key={key}
-      ref={ref}
+      inputRef={ref}
       defaultValue={defaultValue}
       name={name}
       error={error}
@@ -154,7 +174,9 @@ export const InputText = (props: InputTextProps) => {
       placeholder={placeholder}
       variant={varient}
       onChange={(e) => setVal(e.target.value)}
-      onBlur={(e) => onInputChange(e)}
+      onFocus={(e) => onFocus && onFocus()}
+      onBlur={(e) => onChange(e)}
+      onKeyDown={(e) => onKeyDown && onKeyDown(e)}
       required={required}
       style={{
         width: '100%',
