@@ -23,7 +23,9 @@ import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
+import { tooltipClasses } from '@mui/material/Tooltip';
+import { styled } from '@mui/system';
+import { Tooltip, TooltipProps } from '@mui/material';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
   configName?: string;

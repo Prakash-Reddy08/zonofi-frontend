@@ -3,7 +3,10 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../types';
 
 interface AcceptOrderProps {
@@ -23,13 +26,10 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   disabled = false,
 }) => {
   const screen = 'products';
+  const isPrincipal = useGetLoggedInUserType() === 'principal';
   return (
     <LinearGradient
-      colors={
-        screen !== 'products'
-          ? Object.values(colors['lightTheme'].shadowWhiteGradient)
-          : [colors['lightTheme'].white, colors['lightTheme'].white]
-      }
+      colors={[colors['lightTheme'].white, colors['lightTheme'].white]}
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 1 }}
       style={[
@@ -75,20 +75,22 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
         >
           |
         </Text> */}
-        <TouchableOpacity
-          onPress={() => {
-            onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER);
-          }}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium10,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
+        {isPrincipal && (
+          <TouchableOpacity
+            onPress={() => {
+              onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER);
+            }}
           >
-            {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium10,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <LinearGradient
