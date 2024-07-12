@@ -1,0 +1,219 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import {
+  getCurrentChannel,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { SVGS } from '../../assets';
+
+interface ChatActionMenuProps {
+  inputDisabled?: boolean;
+}
+
+interface ChatActionOptions {
+  title: string;
+  icon: string;
+  onPress: () => void;
+  color: string;
+  disabled?: boolean;
+}
+
+const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
+  image: {
+    title: 'Photos',
+    icon: 'Photos',
+    onPress: () => {},
+    color: colors['lightTheme'].gainsboro,
+  },
+  camera: {
+    title: 'Camera',
+    icon: 'Camera',
+    onPress: () => {},
+    color: colors['lightTheme'].gainsboro,
+  },
+  file: {
+    title: 'Files',
+    icon: 'Attachment',
+    onPress: () => {},
+    color: colors['lightTheme'].gainsboro,
+  },
+  order: {
+    title: 'Create Order',
+    icon: 'CreateOrder',
+    onPress: () => {},
+    color: colors['lightTheme'].gainsboro,
+  },
+  price: {
+    title: 'Send Prices',
+    icon: 'Prices',
+    onPress: () => {},
+    color: '#EAEAFF',
+  },
+  scheme: {
+    title: 'Send Schemes',
+    icon: 'Scheme',
+    onPress: () => {},
+    color: '#E8D8FF',
+    disabled: true,
+  },
+  invoice: {
+    title: 'Send Invoices',
+    icon: 'InvoiceOption',
+    onPress: () => {},
+    color: '#FFE2F1',
+  },
+  template: {
+    title: 'Send Template',
+    icon: 'Template',
+    onPress: () => {},
+    color: colors['lightTheme'].gainsboro,
+  },
+  ledger: {
+    title: 'Send Ledger',
+    icon: 'Ledger',
+    onPress: () => {},
+    color: '#FFE5DE',
+  },
+  paymentRequest: {
+    title: 'Send Payment Request',
+    icon: 'Payment',
+    onPress: () => {},
+    color: '#FFF8C6',
+  },
+  // uploadInvoice: {
+  //   title: 'Upload Invoice',
+  //   icon: 'UploadArrow',
+  //   onPress: () => {},
+  //   color: colors['lightTheme'].gainsboro,
+  // },
+};
+
+export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
+  inputDisabled = false,
+}) => {
+  const loggedInUser = useGetLoggedInUserType();
+
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { type } = currentChannel || {};
+  const isChannel = !type.includes('TH');
+
+  const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
+    .filter(([k]) => ['image', 'camera', 'file'].includes(k))
+    .map(([, v]) => v);
+
+  const OTHER_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
+    .filter(([k]) => !['image', 'camera', 'file', 'media'].includes(k))
+    .map(([, v]) => v);
+
+  let chatActions: ChatActionOptions[] = [];
+  if (inputDisabled) {
+    chatActions = [CHAT_ACTION_BUTTONS['template']];
+  } else if (loggedInUser === 'distributor') {
+    chatActions = MEDIA_ACTIONS;
+  } else if (isChannel) {
+    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
+      .filter(([k]) => ['price', 'scheme', 'template'].includes(k))
+      .map(([, v]) => v);
+    chatActions = [...MEDIA_ACTIONS, ...reqActions];
+  } else {
+    chatActions = [...MEDIA_ACTIONS, ...OTHER_ACTIONS];
+  }
+
+  const sendActions = chatActions
+    .filter(({ title }) => title.includes('Send'))
+    .map((x) => ({ ...x, title: x.title.slice(5) }));
+  const otherActions = chatActions.filter(
+    ({ title }) => !title.includes('Send')
+  );
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.optionContainer}>
+        {otherActions.map((item) => (
+          <OptionButton {...item} />
+        ))}
+      </View>
+      <Text
+        style={[
+          globalStyles.pH24,
+          globalStyles.ttHovesDemiBold12,
+          globalStyles.letterSpaceOneAndtwoTenth,
+          { color: colors['lightTheme'].textSecondary },
+        ]}
+      >
+        SEND
+      </Text>
+      <View style={styles.optionContainer}>
+        {sendActions.map((item) => (
+          <OptionButton {...item} />
+        ))}
+      </View>
+    </View>
+  );
+};
+
+interface OptionButtonProps {
+  icon: string;
+  title: string;
+  onPress: () => void;
+  color: string;
+}
+
+const OptionButton: React.FC<OptionButtonProps> = ({
+  icon,
+  title,
+  onPress,
+  color,
+}) => {
+  const Icon = SVGS[icon];
+
+  return (
+    <View style={[globalStyles.flexColumnAlCenter, { width: 75 }]}>
+      <TouchableOpacity
+        onPress={onPress}
+        style={[styles.optionButton, { backgroundColor: color }]}
+      >
+        <Icon
+          color={colors['lightTheme'].disabledGrey}
+          height={25}
+          width={25}
+        />
+      </TouchableOpacity>
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          styles.buttonText,
+          {
+            color: colors['lightTheme'].textPrimary,
+          },
+        ]}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingVertical: 16,
+  },
+  optionContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    padding: 16,
+  },
+  optionButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 60,
+    width: 60,
+    borderRadius: 30,
+  },
+  buttonText: {
+    paddingVertical: 8,
+  },
+});
