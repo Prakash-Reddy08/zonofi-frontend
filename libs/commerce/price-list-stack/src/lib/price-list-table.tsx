@@ -99,7 +99,7 @@ export function PriceListTable(props: PriceListStackProps) {
                     updatePriceListReq({
                       sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
-                      isDeactivate: true,
+                      isDeactivate: isActive ? true : false,
                     });
                     priceListApiCall();
                   }}
@@ -108,18 +108,18 @@ export function PriceListTable(props: PriceListStackProps) {
                     type={'font-awesome'}
                     name={'toggle-off'}
                     size={14}
-                    color= {isActive ? "#414854" :"#DD360C"}
+                    color= {!isActive ? "#414854" :"#DD360C"}
                   />
                   <Text
                     style={[
                       {
                         fontSize: 14,
-                        color: isActive ? '#414854' : '#DD360C',
+                        color: !isActive ? '#414854' : '#DD360C',
                         ...theme.fontConfig.regular,
                       },
                     ]}
                   >
-                    {isActive ? 'Activate' :'Deactivate'}
+                    { !isActive ? 'Activate' :'Deactivate'}
                   </Text>
                 </TouchableOpacity>
               )}
