@@ -124,7 +124,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
           return [
-            { name: 'Select All', all: true },
+            // { name: 'Select All', all: true },
             ...filtered,
           ];
         }}
