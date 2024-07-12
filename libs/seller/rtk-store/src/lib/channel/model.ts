@@ -412,5 +412,5 @@ export interface CommonThreadsRequest {
 
 export interface ParseFileRequest {
   sellerWorkspaceId: string;
-  file: FormData;
+  body: FormData;
 }

@@ -13,17 +13,19 @@ import { colors } from '../styles';
 interface MessageActionIconProps {
   messageEnvelope: any;
   onHideTooltip: () => void;
-  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
-  copyEditedText: string;
-  text: string;
+  onMessageActionPress: Partial<
+    Record<MessageActionKeys, (val?: string) => void>
+  >;
+  msgText: string;
+  fileSource: string;
 }
 
 export const getMessageActionIcons = ({
   messageEnvelope,
   onHideTooltip,
   onMessageActionPress,
-  copyEditedText,
-  text,
+  msgText,
+  fileSource,
 }: MessageActionIconProps): Record<
   MessageActionKeys,
   { icon: JSX.Element; onPress: () => void; color?: string }
@@ -31,7 +33,7 @@ export const getMessageActionIcons = ({
   copy: {
     icon: <SVGS.Copy />,
     onPress: () => {
-      Clipboard.setString(copyEditedText || text || '');
+      Clipboard.setString(msgText);
       onHideTooltip();
     },
   },
@@ -84,8 +86,10 @@ export const getMessageActionIcons = ({
     },
   },
   parse: {
-    icon: <View />,
+    icon: <SVGS.Copy />,
     onPress: () => {
+      onMessageActionPress?.['parse'] &&
+        onMessageActionPress?.['parse'](fileSource);
       onHideTooltip();
     },
   },

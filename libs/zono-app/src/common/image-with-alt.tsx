@@ -30,8 +30,9 @@ export const ImageWithAlt: React.FC<ImageProps> = (props) => {
     >
       <SVGS.MsgImage
         // @ts-ignore
-        height={16}
-        width={16}
+        height={20}
+        width={20}
+        style={{ color: colors['lightTheme'].grey90Opacity }}
       />
       {alt}
     </Text>
