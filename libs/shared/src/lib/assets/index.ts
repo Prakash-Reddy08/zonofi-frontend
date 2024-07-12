@@ -125,6 +125,8 @@ import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg'
 import TrashIcon from './svgs/trash_can.svg';
+import EditIcon from './svgs/edit-icon.svg';
+import CalendarFaded from './svgs/calender-faded.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -169,6 +171,8 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  CalendarFaded: CalendarFaded,
+  EditIcon: EditIcon,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,

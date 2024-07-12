@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
@@ -74,6 +74,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [borderColor, setBorderColor] = useState('#626F86')
 
   return (
     <div
@@ -105,10 +106,6 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
         sx={{
           '& fieldset': {
             border: 'none',
-          },
-          '& .MuiAutocomplete-tag': {
-            fontFamily: theme.fontConfig.semiBold,
-            fontSize: 14,
           },
         }}
         style={{ width: '100%' }}
@@ -153,7 +150,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                 {setAvatar ? (
                   setAvatar
                 ) : (
-                  <Avatar cfa={true} title={option.name} size={16} />
+                  <Avatar cfa={true} title={option.name} size={24} />
                 )}
                 <span style={{ fontFamily: 'Segoe-UI', fontSize: '14px' }}>
                   {option.name}{' '}
@@ -170,11 +167,13 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
             InputProps={{
               ...params.InputProps,
               endAdornment: null,
+              onFocus:()=> setBorderColor('#33A7E8'),
+              onBlur:() => setBorderColor("#626F86"),
               sx: {
                 minHeight: '88px',
                 maxHeight: '88px',
                 alignItems: 'flex-start',
-                border: '1px solid #B3B9C4',
+                border: `1px solid ${borderColor}`,
                 overflow: 'auto',
                 borderRadius: '6px',
               },
@@ -186,6 +185,7 @@ export default function MultiInputDropDwon(props: MultiInputDropDwonProps) {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
+                  fontFamily: 'Segoe-UI',
                 },
               },
               style: { padding: 0 },

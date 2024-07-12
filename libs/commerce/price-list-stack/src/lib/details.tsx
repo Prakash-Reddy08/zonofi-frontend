@@ -29,8 +29,8 @@ export const Details = (props: DetailsProps) => {
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                fontSize: '12px',
+                color: '#2C3E5D',
               }}
             >
               Name
@@ -39,7 +39,7 @@ export const Details = (props: DetailsProps) => {
               style={{
                 ...theme.fontConfig.regular,
                 fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                color: '#091E42',
               }}
             >
               {name}
@@ -49,8 +49,8 @@ export const Details = (props: DetailsProps) => {
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                fontSize: '12px',
+                color: '#2C3E5D',
               }}
             >
               Code
@@ -59,7 +59,7 @@ export const Details = (props: DetailsProps) => {
               style={{
                 ...theme.fontConfig.regular,
                 fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                color: '#091E42',
               }}
             >
               {code}
@@ -82,8 +82,8 @@ export const Details = (props: DetailsProps) => {
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                fontSize: '12px',
+                color: '#2C3E5D',
               }}
             >
               Start Date
@@ -99,7 +99,7 @@ export const Details = (props: DetailsProps) => {
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: '14px',
-                  color: `${colors.raisinBlack.secondary}`,
+                  color: '#091E42',
                 }}
               >
                 {startDate ? startDate : '-'}
@@ -110,8 +110,8 @@ export const Details = (props: DetailsProps) => {
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                fontSize: '14px',
-                color: `${colors.raisinBlack.secondary}`,
+                fontSize: '12px',
+                color: '#2C3E5D',
               }}
             >
               End Date
@@ -127,7 +127,7 @@ export const Details = (props: DetailsProps) => {
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: '14px',
-                  color: `${colors.raisinBlack.secondary}`,
+                  color: '#091E42',
                 }}
               >
                 {endDate ? endDate : '-'}
