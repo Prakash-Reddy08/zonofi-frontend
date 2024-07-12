@@ -30,7 +30,7 @@ export const PriceListSearchCard = (props: EditPriceListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',

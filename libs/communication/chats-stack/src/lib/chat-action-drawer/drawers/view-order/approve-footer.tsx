@@ -316,27 +316,29 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
-        <button
-          style={{
-            backgroundColor: 'white',
-            color: '#4481B4',
-            borderRadius: 16,
-            border: '1px solid #4481B4',
-            borderWidth: highlightBtn === 'approve' ? 2 : 1,
-            padding: highlightBtn === 'approve' ? 7 : 8,
-            boxShadow:
-              highlightBtn === 'approve'
-                ? '#4481b4c2 0px 0px 10px 1px'
-                : 'none',
-          }}
-          onClick={handleApprove}
-          ref={approveBtnRef}
-          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-          className="comms-font-size-regular"
-        >
-          <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
-          Accept
-        </button>
+        {isUserAllowedToEditDiscount && (
+          <button
+            style={{
+              backgroundColor: 'white',
+              color: '#4481B4',
+              borderRadius: 16,
+              border: '1px solid #4481B4',
+              borderWidth: highlightBtn === 'approve' ? 2 : 1,
+              padding: highlightBtn === 'approve' ? 7 : 8,
+              boxShadow:
+                highlightBtn === 'approve'
+                  ? '#4481b4c2 0px 0px 10px 1px'
+                  : 'none',
+            }}
+            onClick={handleApprove}
+            ref={approveBtnRef}
+            onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+            className="comms-font-size-regular"
+          >
+            <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
+            Accept
+          </button>
+        )}
         {showNotify ? (
           <button
             style={{

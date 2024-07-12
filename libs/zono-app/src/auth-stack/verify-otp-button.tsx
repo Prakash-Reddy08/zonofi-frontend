@@ -253,14 +253,12 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   }, [acceptTeamInviteResponse]);
 
   return (
-    <>
-      <GradientButton
-        onPress={onSubmit}
-        text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
-        isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
-        disabled={error?.disabled}
-        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-      />
-    </>
+    <GradientButton
+      onPress={onSubmit}
+      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
+      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
+      disabled={error?.disabled}
+      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+    />
   );
 };
