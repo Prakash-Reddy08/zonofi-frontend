@@ -76,9 +76,7 @@ export interface InputTextProps {
    * Function to handle changes to the input field.
    * This function is called with the event whenever the input value changes.
    */
-  onChange: (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-  ) => void;
+  onBlur: (val: string) => void;
   /**
    * Props to customize the appearance and behavior of the helper text.
    * Example: `{ color: 'primary' }`
@@ -109,7 +107,10 @@ export interface InputTextProps {
   /**
    *  Keydown handler useful for keyboard handler
    */
-  onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => any;
+  onKeyDown?: (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: string
+  ) => any;
   /**
    * Should Input be focused
    */
@@ -117,7 +118,9 @@ export interface InputTextProps {
   /**
    *
    */
-  onFocus?: () => any;
+  onFocus?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+  ) => any;
 }
 
 export const InputText: React.FC<InputTextProps> = ({
@@ -127,7 +130,7 @@ export const InputText: React.FC<InputTextProps> = ({
   name,
   endAdornment,
   placeholder,
-  onChange,
+  onBlur,
   required = false,
   varient = 'outlined',
   defaultValue,
@@ -146,7 +149,7 @@ export const InputText: React.FC<InputTextProps> = ({
   onFocus,
 }) => {
   if (!ref) {
-    ref = useRef<HTMLDivElement>(null);
+    ref = useRef<HTMLInputElement>(null);
   }
 
   const [val, setVal] = useState('');
@@ -154,6 +157,8 @@ export const InputText: React.FC<InputTextProps> = ({
   useEffect(() => {
     if (focusInput) {
       ref?.current?.focus();
+    } else {
+      ref?.current?.blur();
     }
   }, [focusInput]);
 
@@ -174,9 +179,8 @@ export const InputText: React.FC<InputTextProps> = ({
       placeholder={placeholder}
       variant={varient}
       onChange={(e) => setVal(e.target.value)}
-      onFocus={(e) => onFocus && onFocus()}
-      onBlur={(e) => onChange(e)}
-      onKeyDown={(e) => onKeyDown && onKeyDown(e)}
+      onFocus={(e) => onFocus && onFocus(e)}
+      onBlur={(e) => onBlur(e?.target?.value)}
       required={required}
       style={{
         width: '100%',
@@ -224,6 +228,7 @@ export const InputText: React.FC<InputTextProps> = ({
         endAdornment: endAdornment && endAdornment,
       }}
       inputProps={{
+        onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
         style: {
           height: '20px',
           padding: '12px',
