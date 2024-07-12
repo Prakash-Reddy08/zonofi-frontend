@@ -8,6 +8,7 @@ import {
   PaymentInvoicesPayloadProps,
   PrincipalWorkspaceDetails,
   dispatch,
+  getCurrentChannel,
   getPrincipalWorkspaceDetails,
   updateChatActionDrawer,
   useAppSelector,
@@ -24,9 +25,9 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import { TailSpin } from 'react-loader-spinner';
+import { formatTime } from '../thread-orders/thread-orders';
 
 interface ThreadInvoiceProps {
-  channel: ChannelDetails;
   goBack: () => void;
 }
 
@@ -52,7 +53,6 @@ export const getInvoicePayload = (
   return requestObject;
 };
 
-
 const renderDays = (dueDate: string) => {
   const dueDate_ = new Date(dueDate);
   const currentDate = new Date();
@@ -61,100 +61,100 @@ const renderDays = (dueDate: string) => {
   return daysDifference < 0 ? 0 : daysDifference;
 };
 
-
-
-export const getThreadInvoiceItem = (invoice: Invoice, theme: Theme, width: string) => {
+export const getThreadInvoiceItem = (
+  invoice: Invoice,
+  theme: Theme,
+  width: string
+) => {
   return (
     <li
-    className="thread-orders-items-ul-item"
-    onClick={() => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type: ChatActionType.VIEW_INVOICE,
-          entityId: invoice?.id,
-          customerId: invoice?.inviteId,
-          onClicNavigation: () => {
-            dispatch(
-              updateChatActionDrawer({
-                open: false,
-                type: ChatActionType.DETAILS,
-                subType: SelectedTabEnum.ORDERS,
-                suggestions: [],
-                entityId: '',
-                customerId: '',
-                timetoken: '',
-              })
-            );
-          },
-        })
-      );
-    }}
-  >
-    <div
-      style={{
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexRowAlCenterJcCenter,
+      className="thread-orders-items-ul-item"
+      onClick={() => {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.VIEW_INVOICE,
+            entityId: invoice?.id,
+            customerId: invoice?.inviteId,
+            onClicNavigation: () => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: false,
+                  type: ChatActionType.DETAILS,
+                  subType: SelectedTabEnum.ORDERS,
+                  suggestions: [],
+                  entityId: '',
+                  customerId: '',
+                  timetoken: '',
+                })
+              );
+            },
+          })
+        );
       }}
     >
-      <img
-        src={SHARED_SVGS.InvoiceIcon}
-        alt=""
-        style={{ height: 24, width: 24, ...globalStyles.mR8 }}
-      />
       <div
         style={{
           ...globalStyles.displayFlex,
-          ...globalStyles.flexColumn,
+          ...globalStyles.flexRowAlCenterJcCenter,
         }}
       >
+        <img
+          src={SHARED_SVGS.InvoiceIcon}
+          alt=""
+          style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+        />
         <div
-          className="comms-font-size-semi-bold thread-orders-items-font"
           style={{
-            ...theme.fontConfig.semiBold,
-            color: '#676769',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
           }}
-        >{`Invoice: ${
-          invoice?.docNumber ?? '<Not Available>'
-        }`}</div>
-        <div
-          className="comms-font-size-semi-regular thread-orders-items-font"
-          style={{
-            ...theme.fontConfig.regular,
-            color: '#676769',
-          }}
-        >{`${moment(invoice?.invoiceDate).format('Do MMM')}${
-          invoice?.dueDate && renderDays(invoice?.dueDate) !== 0
-            ? ` •  Due in ${renderDays(invoice?.dueDate)} days`
-            : ''
-        }`}</div>
+        >
+          <div
+            className="comms-font-size-semi-bold thread-orders-items-font"
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#676769',
+            }}
+          >{`Invoice: ${invoice?.docNumber ?? '<Not Available>'}`}</div>
+          <div
+            className="comms-font-size-semi-regular thread-orders-items-font"
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#676769',
+            }}
+          >{`${moment(invoice?.invoiceDate).format('Do MMM')}${
+            invoice?.dueDate && renderDays(invoice?.dueDate) !== 0
+              ? ` •  Due in ${renderDays(invoice?.dueDate)} days`
+              : ''
+          }`}</div>
+        </div>
       </div>
-    </div>
-    <div
-      className="comms-font-size-semi-bold thread-orders-items-font"
-      style={{
-        ...theme.fontConfig.semiBold,
-        color: '#676769',
-      }}
-    >
-      {getFormattedAmount(Number(invoice?.invoiceAmount))}
-    </div>
-  </li>
-  )
-}
+      <div
+        className="comms-font-size-semi-bold thread-orders-items-font"
+        style={{
+          ...theme.fontConfig.semiBold,
+          color: '#676769',
+        }}
+      >
+        {getFormattedAmount(Number(invoice?.invoiceAmount))}
+      </div>
+    </li>
+  );
+};
 
 export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
-  channel,
   goBack,
 }) => {
   const [fetchInvoices, invoicesResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { theme } = React.useContext(ThemeContext);
   const [invoiceData, setInvoiceData] = React.useState<any>();
+  const channel = useAppSelector(getCurrentChannel);
 
   useEffect(() => {
     fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
-  }, []);
+  }, [channel]);
 
   useEffect(() => {
     if (invoicesResponse?.data?.invoices) {
@@ -186,16 +186,6 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
       setInvoiceData(groupedInvoiceData);
     }
   }, [invoicesResponse]);
-
-  const formatTime = (inputDateString: string) => {
-    const inputDate = new Date(inputDateString);
-    const formattedTime = inputDate.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-    return formattedTime;
-  };
 
   return (
     <div style={globalStyles.flexColumn}>
@@ -239,11 +229,13 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
             />
           </div>
         ) : invoicesResponse?.data?.invoices?.length === 0 ? (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'Sorry, we couldn’t find any Invoices'}
-            subHeader={''}
-          />
+          <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'Sorry, we couldn’t find any Invoices'}
+              subHeader={''}
+            />
+          </div>
         ) : (
           !_.isUndefined(invoiceData) &&
           Object.keys(invoiceData)?.map((x) => (
@@ -257,9 +249,9 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
                 >
                   {x ?? ''}
                 </p>
-                {invoiceData?.[x]?.map((invoice: Invoice) => (
-                 getThreadInvoiceItem(invoice, theme, 'auto')
-                ))}
+                {invoiceData?.[x]?.map((invoice: Invoice) =>
+                  getThreadInvoiceItem(invoice, theme, 'auto')
+                )}
               </ul>
             </div>
           ))

@@ -16,6 +16,7 @@ import {
   ThreadInvoices,
   ThreadSummary,
   ThreadMediaLinkDoc,
+  ThreadPayments,
 } from '@zonofi/comms-threads-stack';
 import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -56,7 +57,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [tab, setTab] = React.useState(0);
 
   const tabs = [
-    { tabName: 'Summary', tabIcon:  SHARED_SVGS.otherInfoBlue  },
+    { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
     { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
   ];
 
@@ -80,8 +81,10 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   }, [channel]);
 
   useEffect(() => {
-    actionDrawer.subType &&
+    actionDrawer?.subType &&
       setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+
+    actionDrawer?.tab && setTab(actionDrawer?.tab);
   }, [actionDrawer]);
 
   useEffect(() => {
@@ -167,14 +170,18 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       case SelectedTabEnum.ORDERS:
         return (
           <ThreadOrders
-            channel={channel}
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
       case SelectedTabEnum.INVOICES:
         return (
           <ThreadInvoices
-            channel={channel}
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.PAYMENTS:
+        return (
+          <ThreadPayments
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );

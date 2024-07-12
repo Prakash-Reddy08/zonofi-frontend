@@ -300,7 +300,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           )}
         </div>
         {latestOrdersResponse?.isLoading ? (
-          <div className='thread-summary-card-loader'>
+          <div className="thread-summary-card-loader">
             <TailSpin
               height={40}
               width={40}
@@ -312,7 +312,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           !_.isEmpty(latestOrders) && (
             <div className="thread-summary-cards">
               {latestOrders.map((order: OrderData) =>
-                getThreadOrderItem(order, theme, '100%')
+                getThreadOrderItem(order, theme, '100%', 0)
               )}
             </div>
           )

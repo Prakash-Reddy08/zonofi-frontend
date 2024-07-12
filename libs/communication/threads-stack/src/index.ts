@@ -5,3 +5,4 @@ export * from './lib/thread-media-link-doc/thread-media-link-doc';
 export * from './lib/thread-orders/thread-orders';
 export * from './lib/thread-invoices/thread-invoices';
 export * from './lib/thread-summary/thread-summary';
+export * from './lib/thread-payments/thread-payments';

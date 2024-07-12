@@ -894,13 +894,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         setSelectedTab(SelectedTabEnum.INVOICES);
       },
     },
-  //   {
-  //     icon: SHARED_SVGS.Payment,
-  //     name: 'Payments',
-  //     action: () => {
-  //       setSelectedTab(SelectedTabEnum.PAYMENTS);
-  //     },
-  //   },
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
+    },
   ];
 
   const bottomListItems = [

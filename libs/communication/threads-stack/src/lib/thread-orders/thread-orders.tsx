@@ -1,12 +1,8 @@
 import {
-  AppId,
   ChannelDetails,
-  CustomerData,
   ListOrderRequest,
   OrderData,
   OrderImportSourceEnum,
-  OrderMessage,
-  OrderStatusEnum,
   dispatch,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -14,6 +10,7 @@ import {
   updateChatActionDrawer,
   ChatActionType,
   PrincipalWorkspaceDetails,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import {
@@ -25,7 +22,6 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import _ from 'lodash';
 import './styles.scss';
 import { getFormattedAmount } from '@zonofi/common';
@@ -34,7 +30,6 @@ import { EmptyView } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ThreadOrdersProps {
-  channel: ChannelDetails;
   goBack: () => void;
 }
 
@@ -89,11 +84,16 @@ const getStatus = (status: string) => {
   }
 };
 
-export const getThreadOrderItem = (order: OrderData, theme: Theme, width: string) => {
+export const getThreadOrderItem = (
+  order: OrderData,
+  theme: Theme,
+  width: string,
+  tab: number
+) => {
   return (
     <li
       className="thread-orders-items-ul-item"
-      style={{width}}
+      style={{ width }}
       onClick={() => {
         dispatch(
           updateChatActionDrawer({
@@ -110,6 +110,7 @@ export const getThreadOrderItem = (order: OrderData, theme: Theme, width: string
                   open: false,
                   type: ChatActionType.DETAILS,
                   subType: SelectedTabEnum.ORDERS,
+                  tab,
                   suggestions: [],
                   entityId: '',
                   customerId: '',
@@ -183,28 +184,28 @@ export const getThreadOrderItem = (order: OrderData, theme: Theme, width: string
   );
 };
 
+export const formatTime = (inputDateString: string) => {
+  const inputDate = new Date(inputDateString);
+  const formattedTime = inputDate.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+  return formattedTime;
+};
+
 export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
-  channel,
   goBack,
 }) => {
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { theme } = React.useContext(ThemeContext);
   const [ordersData, setOrdersData] = React.useState<any>();
+  const channel = useAppSelector(getCurrentChannel);
 
   useEffect(() => {
     fetch(getOrderListPyload(selectedPrincipal, channel));
-  }, []);
-
-  const formatTime = (inputDateString: string) => {
-    const inputDate = new Date(inputDateString);
-    const formattedTime = inputDate.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-    return formattedTime;
-  };
+  }, [channel]);
 
   useEffect(() => {
     if (response?.data?.order) {
@@ -279,11 +280,13 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
             />
           </div>
         ) : response?.data?.order?.length === 0 ? (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'Sorry, we couldn’t find any Invoices'}
-            subHeader={''}
-          />
+          <div style={{ height: '95vh', ...globalStyles.displayFlex }}>
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'Sorry, we couldn’t find any Orders'}
+              subHeader={''}
+            />
+          </div>
         ) : (
           !_.isUndefined(ordersData) &&
           Object.keys(ordersData)?.map((x) => (
@@ -298,7 +301,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
                   {x ?? ''}
                 </p>
                 {ordersData?.[x]?.map((order: OrderData) =>
-                  getThreadOrderItem(order, theme, 'auto')
+                  getThreadOrderItem(order, theme, 'auto', 1)
                 )}
               </ul>
             </div>
