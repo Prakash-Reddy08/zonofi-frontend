@@ -318,26 +318,20 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               pvItems.categories?.map((category) => category.categoryName)[0] ||
               '-',
             id: pvItems.productVariantId,
-            sellingPrice: ((pvItems.PTR || 0) / 100).toString() || '',
-            marginPrice: ((pvItems.price || 0) / 100)?.toString() || '',
+            sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
+            marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
       setTemp(data);
       setAllInputData(inputData);
+
+      const modifiedIndices = productPriceListRes.data.products.flatMap(
+        (item, index) => (item.isModified ? [index] : [])
+      );
+      setModifiedRow(modifiedIndices);
       setAllProductNumber &&
         setAllProductNumber(productPriceListRes.data?.total || 0);
-
-      const modifiedIndices = productPriceListRes.data.products.map(
-        (item, index) => {
-          const arr = [];
-          if (item.isModified) {
-            arr.push(index);
-          }
-          return arr;
-        }
-      );
-      setModifiedRow(modifiedIndices[0]);
     }
   }, [productPriceListRes]);
 
@@ -445,6 +439,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         (data) => data?.id === productItem.id
       );
 
+      console.log('modifiedArr: ', modifiedArr);
+
       if (exists !== -1) {
         if (tempArr) {
           modifiedArr[exists] = { ...modifiedArr[exists], ...tempArr };
@@ -479,10 +475,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         sNo: item.sNo,
         productTitle: item.productTitle,
         newBuyingPrice: getFormattedAmount(
-          Number(item.ptr === '' ? item.marginPrice : item.ptr)
+          Number(item.price === '' ? item.sellingPrice : item.price)
         ),
         newSellingPrice: getFormattedAmount(
-          Number(item.price === '' ? item.sellingPrice : item.price)
+          Number(item.ptr === '' ? item.marginPrice : item.ptr)
         ),
         skuCode: {
           title: item.skuCode,
