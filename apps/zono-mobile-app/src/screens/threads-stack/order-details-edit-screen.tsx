@@ -642,9 +642,7 @@ export const OrderDetailsEditScreen: React.FC<
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
-        showActions={
-          !isUndefined(orderDetailsSummary?.status) && orderResponse?.isSuccess
-        }
+        showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
         onGoBack={navigation.canGoBack && navigation.goBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
