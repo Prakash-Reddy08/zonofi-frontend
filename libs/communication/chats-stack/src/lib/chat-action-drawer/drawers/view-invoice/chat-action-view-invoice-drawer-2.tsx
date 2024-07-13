@@ -1,11 +1,7 @@
 import {
-    CreateOrderResponse,
-    PoOrderDetailsResponse,
-    ProductVariants,
     closeChatActionDrawer,
     dispatch,
     getChatActionDrawer,
-    getSelectedPrincipalAccount,
     getWorkspaceId,
     useAppSelector,
     useGetOrderDetailsMutation,
