@@ -36,6 +36,7 @@ import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import uuid from 'react-native-uuid';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -104,7 +105,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
-
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -142,10 +142,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
-        channelId: '59bfbbf8-0205-41fd-bf1e-b37503488350',
-        inviteId: '6057496b-152a-4396-9eeb-56e1b3f28abc',
-        workspaceId: '09650635-c7d6-4a3c-af9b-4187449fb16e',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
