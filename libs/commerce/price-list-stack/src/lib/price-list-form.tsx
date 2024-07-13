@@ -64,7 +64,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     if (priceListData?.code !== '') {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal,
-        priceListCode: parseInt(priceListData?.code),
+        priceListCode: priceListData?.code,
       });
     }
   }, [priceListData?.code]);
@@ -205,7 +205,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             required={true}
             name={'name'}
             placeholder="Enter name"
-            onChange={() => {}}
+            onBlur={() => {}}
             endAdornment={endAdornment()}
             inputFieldProps={{
               name: 'name',
@@ -216,7 +216,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }
                 onChange('name', e?.target?.value);
               },
-              style:{textTransform:'capitalize'},
+              style: { textTransform: 'capitalize' },
               disabled: priceListData?.id ? true : false,
             }}
           />
@@ -228,10 +228,10 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             placeholder="Enter code"
             error={validateCode.err}
             inputFieldProps={{
-              style:{textTransform:'uppercase'},
+              style: { textTransform: 'uppercase' },
               disabled: priceListData?.id ? true : false,
             }}
-            onChange={(e) => onChange('code', e?.target?.value)}
+            onBlur={(e) => onChange('code', e)}
             helperText={
               validateCode.err ? validateCode.msg : 'Provide Unique Code'
             }

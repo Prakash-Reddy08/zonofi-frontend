@@ -77,9 +77,6 @@ export const PriceListUpload: React.FC = () => {
   const [priceListData, setPriceListData] =
     useState<PriceListState>(initialState);
 
-  console.log('priceListId: ', priceListId);
-  console.log('updatePriceList: ', updatePriceList);
-
   const onChange = (key: string, value: any) => {
     setPriceListData((prevState) => {
       return {
@@ -124,8 +121,8 @@ export const PriceListUpload: React.FC = () => {
         sellerWorkspaceId: selectedPrincipal,
         priceListItems: priceListData?.modifiedList?.map((item) => ({
           productVariantId: Number(item.id),
-          pts: Number(item.ptr),
-          ptr: Number(item.price),
+          pts: Number(item.price),
+          ptr: Number(item.ptr),
         })),
         priceConditions: {
           cfaIds: priceListData?.cfaIds,
@@ -353,8 +350,8 @@ export const PriceListUpload: React.FC = () => {
                   (category) => category?.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              sellingPrice: ((pvItems?.PTR || 0) / 100).toString() || '',
-              marginPrice: ((pvItems?.price || 0) / 100)?.toString() || '',
+              sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
+              marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
               isModified: false,
             };
           }),
@@ -375,11 +372,10 @@ export const PriceListUpload: React.FC = () => {
     }
   }, [priceListDetailsResponse]);
 
-  console.log('priceListData: ', priceListData);
-
   return (
     <div className="price-list-upload">
       <PriceListUploadHeader
+        priceListData = {priceListData}
         page={page}
         onClickBack={() => setPage((prev) => prev - 1)}
       />

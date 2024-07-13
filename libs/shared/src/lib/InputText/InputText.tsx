@@ -20,7 +20,7 @@ export interface InputTextProps {
    * The current value of the input field.
    * This should be controlled by the parent component.
    */
-  value?: string;
+  value?: string | any;
   /**
    * Indicates whether the input field is required. If true, the field must be filled out before form submission. (By default value is false)
    */
@@ -76,9 +76,7 @@ export interface InputTextProps {
    * Function to handle changes to the input field.
    * This function is called with the event whenever the input value changes.
    */
-  onChange: (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-  ) => void;
+  onBlur: (val: string) => void;
   /**
    * Props to customize the appearance and behavior of the helper text.
    * Example: `{ color: 'primary' }`
@@ -106,39 +104,75 @@ export interface InputTextProps {
    * Ref for the input feild
    */
   ref?: any;
+  /**
+   *  Keydown handler useful for keyboard handler
+   */
+  onKeyDown?: (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: string
+  ) => any;
+  /**
+   * Should Input be focused
+   */
+  focusInput?: boolean;
+  /**
+   *
+   */
+  onFocus?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+  ) => any;
 }
 
-export const InputText = (props: InputTextProps) => {
-  const {
-    label,
-    value,
-    startAdornment,
-    name,
-    endAdornment,
-    placeholder,
-    onChange,
-    required = false,
-    varient = 'outlined',
-    defaultValue,
-    helperText = '',
-    helperTextProps,
-    children,
-    isSelect = false,
-    textDirection,
-    error = false,
-    textFeildStyleProps,
-    inputFieldProps,
-    key,
-    ref,
-  } = props;
+export const InputText: React.FC<InputTextProps> = ({
+  label,
+  value,
+  startAdornment,
+  name,
+  endAdornment,
+  placeholder,
+  onBlur,
+  required = false,
+  varient = 'outlined',
+  defaultValue,
+  helperText = '',
+  helperTextProps,
+  children,
+  isSelect = false,
+  textDirection,
+  error = false,
+  textFeildStyleProps,
+  inputFieldProps,
+  key,
+  ref,
+  onKeyDown,
+  focusInput = false,
+  onFocus,
+}) => {
+  if (!ref) {
+    ref = useRef<HTMLInputElement>(null);
+  }
 
   const [val, setVal] = useState('');
 
   useEffect(() => {
+    if (focusInput) {
+      ref?.current?.focus();
+    } else {
+      ref?.current?.blur();
+    }
+  }, [focusInput]);
+
+  useEffect(() => {
     setVal(value);
   }, [value]);
-  const onInputChange = (e: any) => {
-    onChange(e);
+
+  const mergedStyles = {
+    height: '20px',
+    padding: '12px',
+    fontSize: '14px',
+    fontFamily: 'Segoe-UI',
+    fontWeight: '600',
+    ...(inputFieldProps?.style || {}),
   };
 
   return (
@@ -146,7 +180,7 @@ export const InputText = (props: InputTextProps) => {
       label={label}
       value={val}
       key={key}
-      ref={ref}
+      inputRef={ref}
       defaultValue={defaultValue}
       name={name}
       error={error}
@@ -154,7 +188,8 @@ export const InputText = (props: InputTextProps) => {
       placeholder={placeholder}
       variant={varient}
       onChange={(e) => setVal(e.target.value)}
-      onBlur={(e) => onInputChange(e)}
+      onFocus={(e) => onFocus && onFocus(e)}
+      onBlur={(e) => onBlur(e?.target?.value)}
       required={required}
       style={{
         width: '100%',
@@ -203,17 +238,12 @@ export const InputText = (props: InputTextProps) => {
         endAdornment: endAdornment && endAdornment,
       }}
       inputProps={{
-        style: {
-          height: '20px',
-          padding: '12px',
-          fontSize: '14px',
-          fontFamily: 'Segoe-UI',
-          fontWeight: '600',
-        },
+        onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
         dir: textDirection,
         ...inputFieldProps,
-      }}
-      select={isSelect}
+        style: mergedStyles,
+        }}
+        select={isSelect}
     >
       {children}
     </TextField>
