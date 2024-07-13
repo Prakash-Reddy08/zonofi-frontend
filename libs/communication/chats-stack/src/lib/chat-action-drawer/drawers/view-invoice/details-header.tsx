@@ -9,7 +9,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
 
 interface DetailsHeaderProps {
   data: Invoice;
@@ -28,17 +28,15 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannel);
 
-
-
   return (
     <section className="header-section">
       <div className="header-content">
         <div className="title" style={theme.fontConfig.regular}>
-          Order Details of{' '}
+          Invoice Details of{' '}
           {currentChannel?.channelName && (
             <span className="customer">
               <Avatar
-                id={data?.customerId}
+                id={data?.inviteId}
                 size={'x_mini'}
                 title={currentChannel?.channelName}
               />
@@ -65,25 +63,22 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           <div className="sub-title-item">
             <COMMS_SVGS.DateSkyBg />
             <span className="comms-font-size-regular">
-              {moment(data?.createdDate).format('MMM D, hh:mm')}
+              {moment(data?.invoiceDate).format('MMM D, hh:mm')}
             </span>
           </div>
           <div className="sub-title-item">
             <COMMS_SVGS.ThreadOrangeBg />
-            {data?.orderNumber && (
+            {data?.docNumber && (
               <span
                 style={theme.fontConfig.semiBold}
                 className="comms-font-size-regular"
               >
-                {`Order No: ${data?.orderNumber || '-'}`}
+                {`Invoice No: ${data?.docNumber || '-'}`}
               </span>
             )}
           </div>
-          {data?.status && (
-            <OrderStatusTags
-              orderStatus={getStatus(data.status)}
-              inList={false}
-            />
+          {data?.invoiceStatus && (
+            <InvoiceStatusTags invoiceStatus={data?.invoiceStatus} />
           )}
         </div>
       </div>
