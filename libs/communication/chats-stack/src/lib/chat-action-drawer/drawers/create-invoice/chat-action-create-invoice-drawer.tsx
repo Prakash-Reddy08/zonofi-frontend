@@ -36,6 +36,7 @@ import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import uuid from 'react-native-uuid';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -141,7 +142,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
+        conversation: { id: uuid.v4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,
@@ -215,6 +216,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
             setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
             areFilesValid = false;
           } else if (!checkIfValidFile(file?.file)) {
+            console.log(checkIfValidFile(file?.file), 'triggered')
             setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
             areFilesValid = false;
           } else {
