@@ -159,23 +159,84 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     }
   }, [uploadedFiles]);
 
+  const parseDate = (dateString: string) => {
+    const months: { [key: string]: number } = {
+      jan: 0,
+      feb: 1,
+      mar: 2,
+      apr: 3,
+      may: 4,
+      jun: 5,
+      jul: 6,
+      aug: 7,
+      sep: 8,
+      oct: 9,
+      nov: 10,
+      dec: 11,
+    };
+
+    function parseYear(year: string): number {
+      return year.length === 2 ? 2000 + parseInt(year) : parseInt(year);
+    }
+
+    if (
+      /^\d{2}-[A-Za-z]{3}-\d{2}$/.test(dateString) ||
+      /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(dateString)
+    ) {
+      const [day, month, year] = dateString.split('-');
+      return new Date(
+        parseYear(year),
+        months[month.toLowerCase()],
+        parseInt(day)
+      );
+    } else if (
+      /^\d{2}\/[A-Za-z]{3}\/\d{2}$/.test(dateString) ||
+      /^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(dateString)
+    ) {
+      const [day, month, year] = dateString.split('/');
+      return new Date(
+        parseYear(year),
+        months[month.toLowerCase()],
+        parseInt(day)
+      );
+    } else if (/^\d{1,2}[a-z]{2} [A-Za-z]{3}, \d{4}$/.test(dateString)) {
+      const [dayWithSuffix, month, year] = dateString
+        .replace(',', '')
+        .split(' ');
+      const day = parseInt(dayWithSuffix, 10);
+      return new Date(parseInt(year), months[month.toLowerCase()], day);
+    } else if (
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(dateString)
+    ) {
+      return new Date(dateString);
+    } else {
+      return dateString;
+    }
+  };
+
   useEffect(() => {
     if (
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      const invoiceDate_ = invoiceParsedDataResponse?.data?.invoiceDate ?? '';
-      const dueDate_ = invoiceParsedDataResponse?.data?.dueDate ?? '';
-      const match = invoiceDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
-      const cleanedInvoiceDate = match ? match[0] : null;
-      const invoiceDate = cleanedInvoiceDate
+      const parsedInvoiceDate: string =
+        invoiceParsedDataResponse?.data?.invoiceDate ?? '';
+      const cleanedInvoiceDate = !_.isEmpty(parsedInvoiceDate)
+        ? parseDate(parsedInvoiceDate)
+        : '';
+
+      const invoiceDate = !_.isString(cleanedInvoiceDate) 
         ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : 'Invalid date';
-      const match_ = dueDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
-      const cleanedDueDate = match_ ? match_[0] : null;
-      const dueDate = cleanedDueDate
+        : parsedInvoiceDate;
+
+      const parsedDueDate: string = invoiceParsedDataResponse?.data?.dueDate ?? '';
+      const cleanedDueDate = !_.isEmpty(parsedDueDate)
+        ? parseDate(parsedDueDate)
+        : '';
+      const dueDate = !_.isString(cleanedDueDate)
         ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : 'Invalid date';
+        : parsedDueDate;
+
       setInvoiceDetails({
         ...invoiceDetails,
         invoiceNumber: !_.isUndefined(
@@ -216,7 +277,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
             setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
             areFilesValid = false;
           } else if (!checkIfValidFile(file?.file)) {
-            console.log(checkIfValidFile(file?.file), 'triggered')
             setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
             areFilesValid = false;
           } else {
