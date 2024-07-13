@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { getPaymentStatus } from '../payments-list/payments-list';
+import { PaymentStatusTags } from '@zonofi/commerce-common';
 import _ from 'lodash';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 
@@ -32,16 +32,6 @@ export const PaymentsSearchCard: React.FC<PaymentsSearchCardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(
-    id,
-    date,
-    paymentId,
-    customerName,
-    amount,
-    paymentType,
-    enableDivider
-  );
-  console.log('isSearchCard Rendering');
   return (
     <SearchCard
       left={
@@ -55,9 +45,8 @@ export const PaymentsSearchCard: React.FC<PaymentsSearchCardProps> = ({
               }}
             >
               {Parser(
-                `paymentId: ${paymentId} | created Date: ${date} | status: ${getPaymentStatus(
-                  status,
-                  theme
+                `paymentId: ${paymentId} | created Date: ${date} | status: ${(
+                  <PaymentStatusTags paymentStatus={status} />
                 )}`
               )}
             </Text>
