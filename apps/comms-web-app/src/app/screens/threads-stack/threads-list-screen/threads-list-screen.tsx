@@ -16,7 +16,7 @@ import {
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
-import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import { ChatActionViewInvoiceDrawer, ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -54,6 +54,13 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, [actionDrawer]);
 
+  const showInvoiceDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_INVOICE
+    );
+  }, [actionDrawer]);
+
+
   useEffect(() => {
     //  updating root css variables value  as per env
     document.documentElement.style.setProperty(
@@ -88,6 +95,14 @@ export const ThreadsListScreen: React.FC = () => {
       >
         <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
+       <div 
+         className={`threads-order-drawer ${
+          showInvoiceDrawer ? 'threads-order-drawer-open' : ''
+        }`}
+       >
+        <ChatActionViewInvoiceDrawer isWindowComponent={true} />
+       </div>
+  
       {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && channel &&  (
         <ThreadDetailsScreen onClose={setDetailsDrawerState} />
       )}

@@ -469,22 +469,25 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const mainComponent = (
     <>
       <main className="order-container">
-        {actionDrawer?.onClicNavigation && (
+        {actionDrawer?.onClickNavigation && (
           <ChatDetailsHeader
             goBack={() => {
-              actionDrawer?.onClicNavigation &&
-                actionDrawer?.onClicNavigation();
+              actionDrawer?.onClickNavigation &&
+                actionDrawer?.onClickNavigation();
             }}
             isBackShow={true}
             headerText={'Order Details'}
-            showClose={false}
+            showClose={true}
+            onClose={onCloseActionDrawer}
           />
         )}
         <DetailsHeader
           data={data}
           onClose={onCloseActionDrawer}
           onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
-          hideCloseIcon={hideCloseIcon}
+          hideCloseIcon={
+            hideCloseIcon || !_.isUndefined(actionDrawer?.onClickNavigation)
+          }
         />
         <SummarySection data={data} />
         {isLoading ? (

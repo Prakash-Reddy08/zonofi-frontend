@@ -152,8 +152,8 @@ export type ChatActionSendInvoicesColumnKey =
 export type ChatActionViewInvoiceColumnKey =
   | 'skuCode'
   | 'productTitle'
-  | 'batchAndExpiryDate'
-  | 'pts'
+  // | 'batchAndExpiryDate'
+  // | 'pts'
   | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'

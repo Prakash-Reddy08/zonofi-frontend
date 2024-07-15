@@ -1,21 +1,13 @@
 import {
-  ChannelDetails,
-  ChatActionType,
   PaymentList,
-  dispatch,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
-  updateChatActionDrawer,
   useAppSelector,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  PaymentStatusCode,
   SHARED_SVGS,
-  SelectedTabEnum,
-  StatusTag,
   ThemeContext,
-  getPaymentStatusName,
   globalStyles,
 } from '@zonofi/shared';
 import moment from 'moment';
@@ -26,70 +18,11 @@ import { EmptyView } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
+import { PaymentStatusTags } from '@zonofi/commerce-common';
 
 interface ThreadPaymentProps {
   goBack: () => void;
 }
-
-export const getPaymentStatus = (status: string, theme: any) => {
-  switch (status) {
-    case PaymentStatusCode.CREATED:
-      return (
-        <StatusTag
-          mainText={'Created'}
-          background={theme.orderStatusTags.submitted.backgroundColor}
-          color={theme.orderStatusTags.submitted.text}
-        />
-      );
-
-    case PaymentStatusCode.SENT:
-      return (
-        <StatusTag
-          mainText={'SENT'}
-          background={theme.orderStatusTags.submitted.backgroundColor}
-          color={theme.orderStatusTags.submitted.text}
-        />
-      );
-    case PaymentStatusCode.Cancelled:
-      return (
-        <StatusTag
-          mainText={'CANCELLED'}
-          background={theme.orderStatusTags.cancelled.backgroundColor}
-          color={theme.orderStatusTags.cancelled.text}
-        />
-      );
-
-    case PaymentStatusCode.Settlment_Initiated:
-      return (
-        <StatusTag
-          mainText={'Settlment Initiated'}
-          background={theme.orderStatusTags.waiting.backgroundColor}
-          color={theme.orderStatusTags.waiting.text}
-        />
-      );
-    case PaymentStatusCode.PAID:
-    case PaymentStatusCode.Settled:
-    case PaymentStatusCode.CONFIRMED:
-      return (
-        <StatusTag
-          mainText={getPaymentStatusName(status)}
-          background={theme.orderStatusTags.submitted.backgroundColor}
-          color={theme.orderStatusTags.submitted.text}
-        />
-      );
-
-    case PaymentStatusCode.FAILED:
-      return (
-        <StatusTag
-          mainText={'FAILED'}
-          background={theme.orderStatusTags.waiting.backgroundColor}
-          color={theme.orderStatusTags.waiting.text}
-        />
-      );
-    default:
-      return null;
-  }
-};
 
 export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
   goBack,
@@ -100,18 +33,21 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
   const [paymentData, setPaymentData] = React.useState<any>();
   const channel = useAppSelector(getCurrentChannel);
   useEffect(() => {
-    const requestObject = {
-      startDate: moment(new Date(moment().subtract(365, 'days').format()))
-        .format()
-        .toString(),
-      endDate: moment(new Date(moment().format())).format().toString(),
-      pageNo: 1,
-      pageSize: 100,
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      inviteId: channel?.customerId,
-      includeSettlement: true,
-    };
-    fetchPayments(requestObject);
+    if (channel?.customerId) {
+      const requestObject = {
+        startDate: moment(new Date(moment().subtract(365, 'days').format()))
+          .format()
+          .toString(),
+        endDate: moment(new Date(moment().format())).format().toString(),
+        pageNo: 1,
+        pageSize: 100,
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        inviteId: channel?.customerId,
+        includeSettlement: true,
+      };
+      fetchPayments(requestObject);
+    }
+
   }, [channel]);
 
   useEffect(() => {
@@ -286,8 +222,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                       >
                         {getFormattedAmount(Number(payment?.amountPaid))}
                       </div>
-
-                      {getPaymentStatus(payment?.status, theme)}
+                      <PaymentStatusTags paymentStatus={payment?.status} /> 
                     </div>
                   </li>
                 ))}

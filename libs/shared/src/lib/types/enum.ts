@@ -106,6 +106,16 @@ export enum SelectedTabEnum {
   DETAILS = 'detais',
 }
 
+export enum InvoiceDownloadType {
+  IL = 'IL',
+  AIOCD = 'AIOCD',
+}
+
+export enum InvoiceSelectedType {
+  WITH_HEADER = 'WITH_HEADER',
+  WITHOUT_HEADER = 'WITHOUT_HEADER',
+}
+
 export const taxOptions = [
   {
     label: 'GST-28',

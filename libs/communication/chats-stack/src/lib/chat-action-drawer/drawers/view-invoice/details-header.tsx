@@ -10,9 +10,10 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import InvoiceDownloadAction from './invoice-download-action';
 
 interface DetailsHeaderProps {
-  data: Invoice;
+  data: Invoice | undefined;
   onClose: () => void;
   onOpenKeyboardInfo: () => void;
   hideCloseIcon: boolean | undefined;
@@ -36,7 +37,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           {currentChannel?.channelName && (
             <span className="customer">
               <Avatar
-                id={data?.inviteId}
+                id={data?.inviteId ?? ''}
                 size={'x_mini'}
                 title={currentChannel?.channelName}
               />
@@ -83,6 +84,19 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         </div>
       </div>
       <div className="header-close">
+        <InvoiceDownloadAction
+          fromDetails={true}
+          selectedInvoiceIds={[]}
+          docNumber={data?.docNumber}
+          downLoadOptions={{
+            invoiceIds: [data?.id ?? ''],
+            downloadType: 'IL',
+            downloadFormat: 'text/csv',
+            includePayment: true,
+            startDate: '',
+            endDate: '',
+          }}
+        />
         {loggedInUserType !== 'distributor' ? (
           <COMMS_SVGS.AccessibilityIcon
             width={22}

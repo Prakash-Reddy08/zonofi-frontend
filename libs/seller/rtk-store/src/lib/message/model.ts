@@ -379,7 +379,7 @@ export interface ActionDrawer {
   customerId?: string;
   isRedirectFromZoAI?: boolean;
   tab?: number;
-  onClicNavigation?: () => void;
+  onClickNavigation?: () => void;
 }
 
 export interface BotMessage {

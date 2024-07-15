@@ -64,7 +64,8 @@ const renderDays = (dueDate: string) => {
 export const getThreadInvoiceItem = (
   invoice: Invoice,
   theme: Theme,
-  width: string
+  width: string,
+  tab: number
 ) => {
   return (
     <li
@@ -76,14 +77,15 @@ export const getThreadInvoiceItem = (
             type: ChatActionType.VIEW_INVOICE,
             entityId: invoice?.id,
             customerId: invoice?.inviteId,
-            onClicNavigation: () => {
+            onClickNavigation: () => {
               dispatch(
                 updateChatActionDrawer({
                   open: false,
                   type: ChatActionType.DETAILS,
-                  subType: SelectedTabEnum.ORDERS,
+                  subType: SelectedTabEnum.INVOICES,
                   suggestions: [],
                   entityId: '',
+                  tab,
                   customerId: '',
                   timetoken: '',
                 })
@@ -92,6 +94,7 @@ export const getThreadInvoiceItem = (
           })
         );
       }}
+      style={{width}}
     >
       <div
         style={{
@@ -153,7 +156,10 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
   const channel = useAppSelector(getCurrentChannel);
 
   useEffect(() => {
-    fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
+    if (channel?.customerId) {
+      fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
+    }
+
   }, [channel]);
 
   useEffect(() => {
@@ -250,7 +256,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
                   {x ?? ''}
                 </p>
                 {invoiceData?.[x]?.map((invoice: Invoice) =>
-                  getThreadInvoiceItem(invoice, theme, 'auto')
+                  getThreadInvoiceItem(invoice, theme, 'auto', 1)
                 )}
               </ul>
             </div>

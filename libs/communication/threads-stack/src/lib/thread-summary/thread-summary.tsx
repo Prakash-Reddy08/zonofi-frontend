@@ -299,7 +299,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
-        {latestOrdersResponse?.isLoading ? (
+        {latestInvoicesResponse?.isLoading ? (
           <div className="thread-summary-card-loader">
             <TailSpin
               height={40}
@@ -309,19 +309,19 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
             />
           </div>
         ) : (
-          !_.isEmpty(latestOrders) && (
+          !_.isEmpty(latestInvoices) && (
             <div className="thread-summary-cards">
-              {latestOrders.map((order: OrderData) =>
-                getThreadOrderItem(order, theme, '100%', 0)
+              {latestInvoices?.map((invoice: Invoice) =>
+                getThreadInvoiceItem(invoice, theme, '100%', 0)
               )}
             </div>
           )
         )}
       </div>
-      {!_.isEmpty(latestInvoices) && (
+      {!_.isEmpty(latestOrders) && (
         <div className="thread-summary-container">
-          {latestInvoices?.map((invoice: Invoice) =>
-            getThreadInvoiceItem(invoice, theme, '100%')
+          {latestOrders.map((order: OrderData) =>
+            getThreadOrderItem(order, theme, 'auto', 0)
           )}
         </div>
       )}
