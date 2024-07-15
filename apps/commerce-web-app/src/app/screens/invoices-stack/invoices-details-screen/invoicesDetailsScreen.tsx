@@ -1,6 +1,5 @@
 /* eslint-disable-next-line */
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
@@ -117,7 +116,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingLeft: 18, paddingRight: 12, marginVertical: 8 }}>
+        <div style={{ paddingLeft: '18px', paddingRight: '12px', margin: '8px 0px' }}>
           <CustomHeader
             left={['heading']}
             right={['columns']}
@@ -134,17 +133,17 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
               },
             }}
           />
-        </View>
+        </div>
         {/* <AppliedSmartFilterView /> */}
         {response?.isLoading ? (
-          <View
+          <div
             // @ts-ignore
-            style={{ height: '72vh' }}
+            style={{ height: '100vh', display:"flex" }}
           >
             <TableSkeleton columnCount={5} />
-          </View>
+          </div>
         ) : (
-          <View style={{ zIndex: 0, flex: 1 }}>
+          <div style={{ zIndex: 0, flex: 1 }}>
             <InvoiceDetailsList
               columnConfig={columnConfig}
               invoiceLineData={invoiceLines}
@@ -153,7 +152,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
               setSortBy={setSortBy}
               invoiceId={response?.data?.id ?? ''}
             />
-          </View>
+          </div>
         )}
       </LinearGradientCard>
     </LinearGradient>

@@ -1,4 +1,3 @@
-import { View } from 'react-native';
 import React, { useState, useEffect, useContext } from 'react';
 import {
   LoadingSpinner,
@@ -21,7 +20,6 @@ import {
   getAppliedFilters,
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
-
 import {
   DivisionsList,
   ConfigSettingsDrawer,
@@ -34,6 +32,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface DivisionData {
   id: string;
@@ -181,18 +180,18 @@ export const DivisionsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
-      {isLoading ? (
-        <View
+      {true ? (
+        <div
           // @ts-ignore
-          style={{ height: '100vh' }}
+          style={{ height: '100vh', display:'flex' }}
         >
           <LoadingSpinner size={'large'} />
-        </View>
+        </div>
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View
-              style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}
+            <div
+              style={{ height: '45px', padding:'10px 20px' }}
             >
               <CustomHeader
                 left={['heading']}
@@ -222,7 +221,7 @@ export const DivisionsScreen: React.FC = () => {
                 }}
               />
               <AppliedSmartFilterView />
-            </View>
+            </div>
             {divisionRes?.data?.totalRecords > 0 ? (
               <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
             ) : (
@@ -248,8 +247,6 @@ export const DivisionsScreen: React.FC = () => {
 };
 
 export default DivisionsScreen;
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   cardStyle: {

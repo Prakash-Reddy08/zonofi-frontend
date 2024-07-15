@@ -12,7 +12,6 @@ import {
   TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
-import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   OrderStatusEnum,
@@ -556,7 +555,7 @@ export const CfaOrderScreen: React.FC = () => {
   ];
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
+    <div style={{ padding: '8px', paddingTop: '0px', height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
 
       <LinearGradientCard
@@ -565,7 +564,7 @@ export const CfaOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <div style={{ padding: '0px 20px' }}>
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['tabs']}
@@ -662,18 +661,18 @@ export const CfaOrderScreen: React.FC = () => {
             }
           />
           <AppliedSmartFilterView />
-        </View>
-        <View style={{ zIndex: -1, flex: 1 }}>
+        </div>
+        <div style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <View
+            <div
               // @ts-ignore
-              style={{ height: '83vh' }}
+              style={{ height: '100vh', display:'flex' }}
             >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
-            </View>
+            </div>
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
@@ -700,8 +699,8 @@ export const CfaOrderScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </View>
+        </div>
       </LinearGradientCard>
-    </View>
+    </div>
   );
 };
