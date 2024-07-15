@@ -107,7 +107,15 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               value={customerDetails?.dlExpiryDate}
             />
           </View>
-          <DetailsItem heading={'Group'} value={customerDetails?.group} />
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <DetailsItem heading={'Group'} value={customerDetails?.group} />
+            </View>
+            <DetailsItem
+              heading={'Credit Days'}
+              value={customerDetails?.creditLimitPeriod || '-'}
+            />
+          </View>
         </View>
       ),
       divider: true,
