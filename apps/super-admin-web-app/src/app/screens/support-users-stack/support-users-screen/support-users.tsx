@@ -16,7 +16,7 @@ import { AddUserAction } from './add-user-action';
 import './style.css';
 import { NewSupportUserList } from './support-users-list';
 
-export const SupportUsers: React.FC = () => {
+export const SupportUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const searchTerm = useAppSelector(getSearchKey);
   const [fetchsupportList, supportListResponse] =
@@ -72,22 +72,20 @@ export const SupportUsers: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div style={{ paddingLeft: '16px' }}>
-        <CustomHeader
-          heading={{ text: 'Support User' }}
-          left={['heading']}
-          right={['search', 'break', 'other']}
-          filter={{}}
-          search={{
-            searchData: [],
-            handleKeyEnter: () => {},
-            showSearchCard: false,
-            placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
-          }}
-          extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
-        />
-      </div>
+      <CustomHeader
+        heading={{ text: 'Support User' }}
+        left={['heading']}
+        right={['search', 'break', 'other']}
+        filter={{}}
+        search={{
+          searchData: [],
+          handleKeyEnter: () => {},
+          showSearchCard: false,
+          placeholderText: 'Search by user, mobile number and email Id',
+          searchKeyboardHandler: false,
+        }}
+        extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
+      />
       {supportListResponse?.isUninitialized ||
       supportListResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />

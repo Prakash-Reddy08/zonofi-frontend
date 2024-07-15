@@ -1,9 +1,8 @@
-import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Permission, Role, Slug } from '@zonofi/seller-rtk-store';
 import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
-import { Text, ScrollView, View, Image } from 'react-native';
 
 type RolesRightBodyProps = {
   selectedRoleData: Role;
@@ -156,12 +155,12 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                 alignItems: 'center',
               }}
             >
-              <Image
-                source={{
-                  uri: doesPermisssionExist(item.slugs, 'read')
+              <img
+                src={
+                  doesPermisssionExist(item.slugs, 'read')
                     ? SHARED_SVGS.CheckBoxGreenSVG
-                    : Z_SVGS.DefaultCheck,
-                }}
+                    : Z_SVGS.DefaultCheck
+                }
                 style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
@@ -185,13 +184,12 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                 alignItems: 'center',
               }}
             >
-              <Image
-                source={{
-                  uri: doesPermisssionExist(item.slugs, 'write')
+              <img
+                src={
+                  doesPermisssionExist(item.slugs, 'write')
                     ? SHARED_SVGS.CheckBoxGreenSVG
-                    : Z_SVGS.DefaultCheck,
-                }}
-                // @ts-ignore
+                    : Z_SVGS.DefaultCheck
+                }
                 style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
