@@ -1,9 +1,6 @@
 import { BulkCustomersColumnKey, ColumnConfig } from '../model';
 
-export const bulkCustomerUploadConfig: Record<
-  BulkCustomersColumnKey,
-  ColumnConfig
-> = {
+export const bulkCustomerUploadConfig: Record<BulkCustomersColumnKey, ColumnConfig> = {
   firmName: {
     name: 'Firm Name',
   },
@@ -36,7 +33,7 @@ export const bulkCustomerUploadConfig: Record<
     name: 'Gross Credit Limit',
   },
   creditLimitPeriod: {
-    name: 'Credit Limit Period',
+    name: 'Credit Days',
   },
   cfa: {
     name: 'CFA',

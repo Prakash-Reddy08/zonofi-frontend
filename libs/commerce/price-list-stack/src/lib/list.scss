@@ -74,7 +74,7 @@
   .divider {
     height: 1px;
     background-color: #dcdfe4;
-    margin: 24px 0px;
+    margin: 16px 0px;
   }
 
   .flex-column-gap {
@@ -207,5 +207,20 @@
     align-items: center;
     gap: 8px;
     cursor: pointer;
+  }
+}
+
+.price-criteria {
+  &-chip-font {
+    text-transform: capitalize;
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+  }
+  &-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 8rem;
+    overflow: auto;
   }
 }

@@ -72,6 +72,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
 
   const isPoFile = _.isNaN(Number(orderId));
 
+  console.log('isPoFile', isPoFile )
   const onReplace = (product: ProductVariants) => {
     const selectedLine = filteredData?.filter((line) => {
       return (

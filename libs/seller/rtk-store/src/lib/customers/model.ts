@@ -808,11 +808,13 @@ export interface CustomerDetailsData {
   address: string;
   pincode: string;
   cityName: string;
+  name: string;
   state: string;
   customerName: string;
   isActive: boolean;
   status: string;
   telephone: string;
+  creditLimitPeriod: number;
 }
 
 export interface CreateCustomerRequest {
