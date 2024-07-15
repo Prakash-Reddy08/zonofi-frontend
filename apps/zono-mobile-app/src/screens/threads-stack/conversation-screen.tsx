@@ -55,7 +55,7 @@ export const ConversationScreen: React.FC = () => {
 
   const onParseFile = async (fileSource: string) => {
     try {
-      let data;
+      let data: Blob;
       if (fileSource.startsWith('data:')) {
         const checkText = 'base64,';
         const index = fileSource.indexOf(checkText);
@@ -82,12 +82,12 @@ export const ConversationScreen: React.FC = () => {
       } else {
         // const fileSource = fileUrl || media[0]?.cUrl || '';
         const response = await axios.get(fileSource, {
-          method: 'GET',
           responseType: 'blob',
         });
         data = response.data;
       }
       const formData = new FormData();
+
       formData.append('file', data);
       // await axios
       //   .postForm(
@@ -105,7 +105,11 @@ export const ConversationScreen: React.FC = () => {
       //   .then((response) => {
       //     console.log(response);
       //   });
-      console.log('parseResponse body', formData);
+      console.log(
+        'parseResponse body',
+        formData instanceof FormData,
+        formData.get('file')
+      );
       parseFile({
         sellerWorkspaceId: sellerWorkspaceId,
         body: formData,
@@ -115,10 +119,9 @@ export const ConversationScreen: React.FC = () => {
     }
   };
 
-  console.log('parseResponse', parseResponse);
-
   useEffect(() => {
     if (parseResponse?.status && parseResponse.data) {
+      console.log('Parse response:', parseResponse.data);
       dispatch(
         showToast({
           canDisplay: true,
@@ -127,6 +130,8 @@ export const ConversationScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
         })
       );
+    } else if (parseResponse?.isError) {
+      console.error('Parse file error:', parseResponse.error);
     }
   }, [parseResponse]);
 
