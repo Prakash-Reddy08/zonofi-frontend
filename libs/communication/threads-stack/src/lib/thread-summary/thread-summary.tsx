@@ -299,7 +299,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
-        {latestInvoicesResponse?.isLoading ? (
+        {latestInvoicesResponse?.isFetching ||
+        latestInvoicesResponse?.isLoading ? (
           <div className="thread-summary-card-loader">
             <TailSpin
               height={40}
