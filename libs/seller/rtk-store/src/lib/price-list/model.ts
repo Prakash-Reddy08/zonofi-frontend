@@ -13,15 +13,18 @@ export interface Pricing {
   name: string;
   createdOn: string;
   type: string;
-  criteria: string;
+  criteria: CriteriaEnum;
   status: string;
-  priceListId: number;
+  priceListId: string;
   noOfProducts: number;
-  filterBy?: string[];
+  filterBy: string[];
   pinCodes: string[];
+  isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa[];
   customers: Customer[];
+  startDate: string;
+  endDate: string;
 }
 export interface FilterBy {
   cfa: Cfa[];
@@ -51,6 +54,7 @@ export interface PriceListRequest {
   cfaIds?: string[];
   customerIds?: string[];
   criteria?: string[];
+  status?: string;
 }
 
 export interface FormRequest {
@@ -91,6 +95,7 @@ export interface PriceListFilterResponse {
   criteria: CriteriaEnum[];
   customers: Customer[];
   cfa: CfaItem[];
+  status: string[];
 }
 
 interface CfaItem {
@@ -114,12 +119,13 @@ interface Division {
 }
 
 export enum CriteriaEnum {
-  CFA_CUSTOMER = 'cfa_customer',
-  CFA = 'cfa',
-  CUSTOMER = 'customer',
-  PINCODE = 'pincode',
-  PINCODE_CFA = 'pincode_cfa',
-  PINCODE_CFA_CUSTOMER = 'pincode_cfa_customer',
+  CFA_CUSTOMER = 'cfa-customer-price',
+  CFA = 'cfa-price',
+  CUSTOMER = 'customer-price',
+  PINCODE = 'pinCode-price',
+  PINCODE_CFA = 'pinCode-cfa-price',
+  PINCODE_CUSTOMER = 'pinCode-customer-price',
+  PINCODE_CFA_CUSTOMER = 'pinCode-cfa-customer-price',
 }
 
 export interface CreatePriceListBody {
@@ -162,6 +168,7 @@ export interface GetPriceListProduct {
   preview: string;
   enabled: boolean;
   id: number;
+  isModified: boolean;
   productVariants: ProductVariants[];
   channelId: number;
   workspaceId: string;
@@ -171,7 +178,7 @@ export interface ProductAsset {}
 
 export interface ValidatePriceListReq {
   sellerWorkspaceId: string;
-  priceListCode: number;
+  priceListCode: string;
 }
 
 export interface ValidatePriceListRes {
@@ -187,4 +194,43 @@ export interface UpdatePriceListReq {
   priceListId: string;
   isDeactivate?: boolean;
   isDelete?: boolean;
+}
+
+export interface ModifiedList {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  status: string;
+  categories: string;
+  id: number;
+  sellingPrice: string;
+  isModified: boolean;
+  marginPrice: string;
+  price?: string;
+  ptr?: string;
+}
+
+export interface PriceListState {
+  id?: string;
+  name: string;
+  code: string;
+  type: string;
+  criteria: CriteriaEnum;
+  startDate: string;
+  endDate: string;
+  codeErr?: boolean;
+
+  dateSelected: string;
+
+  cfaValue: { name: string; id: string }[];
+  customerValue: { name: string; id: string }[];
+  pincodeValue: { name: string; id: string }[];
+
+  cfaIds: string[];
+  customerIds: string[];
+  pincode?: string[];
+  cfaName: string[];
+  customerName: string[];
+
+  modifiedList: ModifiedList[];
 }

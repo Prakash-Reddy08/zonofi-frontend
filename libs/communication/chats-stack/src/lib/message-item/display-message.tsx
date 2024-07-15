@@ -7,7 +7,7 @@ import {
   MessageAction,
   MessagePayload,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
   TemplateFormat,
@@ -36,6 +36,12 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
+import {
+  getMessageTemplate,
+  messageTemplateSchema,
+} from '@zonofi/pubnub-common';
+import { MessageTemplate } from './message-template';
+import _ from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -176,7 +182,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
+  const msgTemplate = getMessageTemplate(message);
+
   const MessageTemplates: { [key: string]: JSX.Element } = {
+    msgTemplate: <MessageTemplate template={msgTemplate} />,
     orderApp: (
       <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
     ),
@@ -229,7 +238,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
-        data={data as PaymentMesssage}
+        data={data as PaymentMessage}
         media={fileUrl}
         messageId={message._id}
         messageTimetoken={timetoken}
@@ -342,11 +351,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={initialText}
       />
     ),
+    [MessageType.LEDGER]: <MessageTemplate template={msgTemplate} />,
   };
 
   const getMessageContents = () => {
-    if (!Object.values(MessageType).includes(messageType))
+    if (!Object.values(MessageType).includes(messageType)) {
+      if (!_.isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
       return <UnknownMessage />;
+    }
     switch (channelType) {
       case ChannelTypeEnum.APP:
         switch (appId) {

@@ -3,48 +3,31 @@ import './list.scss';
 import Icon from 'react-native-easy-icon';
 import { CFA_COMMERCE_APP_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import {
-  CriteriaEnum,
-  addEditPriceListDetails,
-  dispatch,
-  updatePriceListFormData,
-} from '@zonofi/seller-rtk-store';
+import { PriceListState } from '@zonofi/seller-rtk-store';
 
 interface PriceListUploadHeaderProps {
+  priceListData: PriceListState;
   page: number;
   onClickBack: () => void;
 }
 
-export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
-  const { page, onClickBack } = props;
+export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
+  onClickBack,
+  page,
+  priceListData,
+}) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
-  const updateOnBack = () => {
-    dispatch(
-      updatePriceListFormData({
-        name: '',
-        code: '',
-        type: '',
-        criteria: CriteriaEnum.CFA,
-        startDate: '',
-        endDate: '',
-        codeErr: false,
-      })
-    );
-    dispatch(
-      addEditPriceListDetails({
-        priceList: [],
-        getPriceListProducts: [],
-      })
-    );
-  };
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
 
   const onClikBackButton = () => {
     if (page === 1) {
       navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
-      updateOnBack();
       return;
     }
     onClickBack();
@@ -52,8 +35,8 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
 
   return (
     <div className="header">
-      <div className="left">
-        <div onClick={() => onClikBackButton()}>
+      <div className="left" onClick={() => onClikBackButton()}>
+        <div style={{ cursor: 'pointer' }}>
           <Icon
             type={'entypo'}
             name={'chevron-thin-left'}
@@ -68,7 +51,9 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          Create Price List
+          {getUpdatePriceListValue()
+            ? priceListData.name
+            : 'Create Price List'}
         </span>
       </div>
       <div className="center">
@@ -103,7 +88,13 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${page > 2 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
+              color: `${
+                page > 2
+                  ? '#2ABB7F'
+                  : page === 2
+                  ? colors.raisinBlack.secondary
+                  : '#758195'
+              }`,
             }}
           >
             Select Products
@@ -121,7 +112,7 @@ export const PriceListUploadHeader = (props: PriceListUploadHeaderProps) => {
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
+              color: `${page === 3 ? colors.raisinBlack.secondary : '#758195'}`,
             }}
           >
             Review

@@ -109,6 +109,18 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
           >
             {distributorCode}
           </Text>
+          {(membersCount || address) && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.mT6,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].darkGrey },
+              ]}
+            >
+              {Strings.DOT_SEPERATOR_M}
+            </Text>
+          )}
           {membersCount && (
             <Text
               style={[
@@ -117,7 +129,7 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
                 { color: colors['lightTheme'].darkGrey },
               ]}
             >
-              {` ${Strings.DOT_SEPERATOR_M} ${membersCount} ${Strings.MEMBERS2}`}
+              {`${membersCount} ${Strings.MEMBERS2}`}
             </Text>
           )}
           {address && (
@@ -128,7 +140,7 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
                 { color: colors['lightTheme'].darkGrey, textAlign: 'center' },
               ]}
             >
-              {` ${Strings.DOT_SEPERATOR_M} ${address}`}
+              {address}
             </Text>
           )}
         </View>
@@ -145,7 +157,13 @@ export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
         </Text>
       )}
       {userStatus && (
-        <View style={[globalStyles.flexRow, globalStyles.alignSelfCenter]}>
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.alignSelfCenter,
+            globalStyles.mT5,
+          ]}
+        >
           <CustomerStatus status={userStatus} />
           {!isActive && (
             <View style={[globalStyles.flexRowAlCenter]}>

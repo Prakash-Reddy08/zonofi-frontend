@@ -1,11 +1,12 @@
 import {
+  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
   MessagePayload,
   MessageType,
   OrderMessage,
-  PaymentMesssage,
+  PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
   getAllChannelsAndThreads,
@@ -17,6 +18,7 @@ import { OrderCard } from '../order-card';
 import { LayoutChangeEvent, Text, Vibration } from 'react-native';
 import {
   MessageActionKeys,
+  getMessageTemplate,
   isOwnMessage,
   useGetMessageActionsMap,
 } from '@zonofi/pubnub-common';
@@ -33,6 +35,8 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
+import { isEmpty } from 'lodash';
+import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -81,10 +85,11 @@ export const DisplayMessage: React.FC<Props> = ({
     data,
     type,
     sId,
-    media,
+    media = [],
     rFor,
     sType,
     text: msgText = '',
+    fileUrl,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
@@ -126,10 +131,13 @@ export const DisplayMessage: React.FC<Props> = ({
   const onZoomImage = (url: string) => {
     onMessageActionPress?.['zoom'] && onMessageActionPress['zoom'](url);
   };
+
+  const msgTemplate = getMessageTemplate(message);
+
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
-    }
+    } else if (!isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
     return (
       <View
         style={[
@@ -158,10 +166,6 @@ export const DisplayMessage: React.FC<Props> = ({
     x: XOffSet,
   });
 
-  const copyEditedText = (
-    Object.entries(actions?.['updated'] || {}).pop() || []
-  ).shift() as string;
-
   const onLayoutChange = (e: LayoutChangeEvent) => {
     setTooltipPosition({
       y: e.nativeEvent.layout.y,
@@ -184,8 +188,8 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    copyEditedText,
-    text,
+    msgText: editedText || text || '',
+    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(
@@ -203,15 +207,19 @@ export const DisplayMessage: React.FC<Props> = ({
     updateToolTipPosition();
     if (msgActions.length) {
       Vibration.vibrate(200);
-      onShowToolTip();
+      setTimeout(() => onShowToolTip(), 10);
     }
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
-    // orderApp: (
-    //     <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
-    //   ),
-    //   productApp: <ProductAppMsg />,
+    msgTemplate: (
+      <MessageTemplate
+        template={msgTemplate}
+        isOwn={isOwn}
+        fname={fname}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
     [MessageType.TEXT]: (
       <TextMessage
         text={initialText}
@@ -259,7 +267,11 @@ export const DisplayMessage: React.FC<Props> = ({
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
-        data={data as PriceListMessageItem[]}
+        data={
+          data?.isBatmanFlow
+            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as PriceListMessageItem[])
+        }
         text={initialText}
         isOwn={isOwn}
         fname={fname}
@@ -301,7 +313,7 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
-        data={data as PaymentMesssage}
+        data={data as PaymentMessage}
         media={message?.fileUrl}
         messageId={message._id}
         messageTimetoken={messageTimetoken}
@@ -329,6 +341,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
     nonEditableMedia: (
@@ -340,6 +353,7 @@ export const DisplayMessage: React.FC<Props> = ({
         fname={fname}
         isForwarded={initialType === 'forward'}
         onZoomImage={onZoomImage}
+        onLongPress={onLongPress}
       />
     ),
 

@@ -10,6 +10,7 @@ import {
   useListOrdersMutation,
   useOrdersFiltersMutation,
   getSelectedFilterIds,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -185,18 +186,16 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         includeStatus: true,
         startDate: moment(dateRange?.startDate?.toString())
           .startOf('day')
-          .format()
-          .toString(),
+          .format(),
         endDate: dateRange?.endDate
           ? moment(dateRange?.endDate?.toString())
-              .startOf('day')
-              .format()
-              .toString()
-          : moment(dateRange?.startDate?.toString())
               .add(1, 'days')
               .startOf('day')
               .format()
-              .toString(),
+          : moment(dateRange?.startDate?.toString())
+              .add(1, 'days')
+              .startOf('day')
+              .format(),
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });

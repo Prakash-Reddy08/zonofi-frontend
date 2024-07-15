@@ -22,8 +22,11 @@ import {
   Header,
 } from '@zonofi/zono-app';
 import {
+  getIsDistributorFlow,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
+  useGetLoggedInUserType,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -35,10 +38,15 @@ export const ProductDetailsScreen: React.FC<
 
   const [fetch, response] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const isShowAddToCart = isDistributor || isDistributorFlow;
+
   useEffect(() => {
     fetch({
-      workspaceId: selectedPrincipal.principalWorkspaceId,
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       body: {
         includeFacets: true,
         includeDivisions: true,
@@ -51,7 +59,7 @@ export const ProductDetailsScreen: React.FC<
         customerId: selectedPrincipal?.inviteId,
       },
     });
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, workspaceId]);
 
   const product = response?.data?.products[0]?.productVariants[0];
 
@@ -120,14 +128,13 @@ export const ProductDetailsScreen: React.FC<
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        {response.data?.products?.length > 0 && (
+        {response.data?.products?.length > 0 && isShowAddToCart && (
           <AddToCart
             selectedOrder={product}
             variant={AddToCartVariant.DETAILS}
           />
         )}
       </View>
-      <Toast position={{ top: 100 }} />
     </React.Fragment>
   );
 };

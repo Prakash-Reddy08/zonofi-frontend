@@ -15,8 +15,14 @@ import {
   useGetLoggedInUserType,
   MultiToastType,
   actionToastContent,
+  useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, WarningModal } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  getBufferFromFile,
+  LoadingSpinner,
+  WarningModal,
+} from '@zonofi/shared';
 import {
   COMMS_SVGS,
   updateMessageForThread,
@@ -28,6 +34,7 @@ import {
   useGetMessageActionsMap,
   usePublishMessage,
 } from '@zonofi/pubnub-common';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -62,12 +69,13 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     channel || ''
   ];
   const [createIssue, response] = useCreateIssueThreadMutation();
+  const [parseFile, parseResponse] = useParseFileMutation();
   const selectedPrincipalId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const { text, type, _id, sId } = message;
+  const { text, type, _id, sId, media = [], fileUrl = '' } = message;
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const isOwn = isOwnMessage(sId, currentChannel);
 
@@ -124,6 +132,33 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     }
   }, [response]);
 
+  const onParseFile = async () => {
+    try {
+      const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
+      const data = (await getBufferFromFile(fileSource)) as any;
+      const formData = new FormData();
+      formData.append('file', data);
+      parseFile({
+        sellerWorkspaceId: selectedPrincipalId || workspaceId,
+        body: formData,
+      });
+    } catch (e) {
+      console.error('toastsInfoList', e);
+    }
+  };
+
+  useEffect(() => {
+    if (parseResponse?.status && parseResponse.data) {
+      const actionsContent = actionToastContent({
+        actionPerformed: 'parsed',
+        entity: 'file',
+        status: MultiToastType.SUCCESS,
+      });
+      handleCopy(parseResponse.data);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
+    }
+  }, [parseResponse]);
+
   const messageActionIcons: Record<MessageActionKeys, JSX.Element> = {
     delete: (
       <COMMS_SVGS.DeleteIcon
@@ -148,6 +183,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     forward: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
     star: <div />,
     pin: <div />,
+    parse: parseResponse?.isLoading ? (
+      <LoadingSpinner size={'small'} />
+    ) : (
+      <COMMS_SVGS.CopyIcon onClick={onParseFile} />
+    ),
   };
 
   const requiredActions = Object.values(
@@ -200,5 +240,5 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 };
 
 const handleCopy = async (text: string) => {
-  navigator.clipboard.writeText(text);
+  Clipboard.setString(text);
 };

@@ -1,17 +1,16 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   ColumnKey,
   ColumnConfig,
   Pricing,
   useUpdatePriceListMutation,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
-  CriteriaEnum,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
-  PricingStrategy,
+  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -24,7 +23,11 @@ import { TexitWithBgColor } from './text-with-bg-color';
 import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { tooltipClasses } from '@mui/material/Tooltip';
+import { styled } from '@mui/system';
+import { Tooltip, TooltipProps } from '@mui/material';
 export interface PriceListStackProps {
+  priceListApiCall: () => void;
   configName?: string;
   priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
@@ -32,14 +35,14 @@ export interface PriceListStackProps {
 
 export function PriceListTable(props: PriceListStackProps) {
   const navigate = useNavigate();
-  const { columnConFig, priceListData, configName } = props;
+  const { columnConFig, priceListData, configName, priceListApiCall } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
-  const editAction = (priceListId: string) => {
+  const editAction = (isActive:boolean,priceListId: string) => {
     return (
       <div
         style={{
@@ -86,36 +89,37 @@ export function PriceListTable(props: PriceListStackProps) {
                     backgroundColor: hovered ? '#4481B41F' : 'white',
                     paddingLeft: 8,
                     paddingVertical: 6,
-                    paddingRight: 12,
+                    paddingRight: 22,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
                     alignItems: 'center',
                   }}
-                  onPress={() =>
+                  onPress={() => {
                     updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                      sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
-                      isDeactivate: true,
-                    })
-                  }
+                      isDeactivate: isActive ? true : false,
+                    });
+                    priceListApiCall();
+                  }}
                 >
                   <Icon
                     type={'font-awesome'}
                     name={'toggle-off'}
                     size={14}
-                    color="#DD360C"
+                    color= {!isActive ? "#414854" :"#DD360C"}
                   />
                   <Text
                     style={[
                       {
                         fontSize: 14,
-                        color: '#DD360C',
+                        color: !isActive ? '#414854' : '#DD360C',
                         ...theme.fontConfig.regular,
                       },
                     ]}
                   >
-                    Deactivate
+                    { !isActive ? 'Activate' :'Deactivate'}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -127,26 +131,22 @@ export function PriceListTable(props: PriceListStackProps) {
                     backgroundColor: hovered ? '#4481B41F' : 'white',
                     paddingLeft: 8,
                     paddingVertical: 6,
-                    paddingRight: 12,
+                    paddingRight: 22,
                     display: 'flex',
                     flexDirection: 'row',
                     gap: 10,
                     alignItems: 'center',
                   }}
-                  onPress={() =>
+                  onPress={() => {
                     updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal.sellerId,
+                      sellerWorkspaceId: selectedPrincipal,
                       priceListId: priceListId,
                       isDelete: true,
-                    })
-                  }
+                    });
+                    priceListApiCall();
+                  }}
                 >
-                  <Icon
-                    type={'antdesign'}
-                    name={'delete'}
-                    size={14}
-                    color="#DD360C"
-                  />
+                  <img alt="trash" src={SHARED_SVGS.TrashIcon} />
                   <Text
                     style={[
                       {
@@ -168,7 +168,7 @@ export function PriceListTable(props: PriceListStackProps) {
   };
 
   const getColor = (status: string) => {
-    if (status === 'EXPIRED') {
+    if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
         bgColor: '#C935321A',
         fontColor: '#C93532',
@@ -187,6 +187,87 @@ export function PriceListTable(props: PriceListStackProps) {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
+
+  const [open, setOpen] = React.useState(false);
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const prevOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (prevOpen.current === true && open === false) {
+      anchorRef.current!.focus();
+    }
+
+    prevOpen.current = open;
+  }, [open]);
+
+  const getFilterBy = (item: Pricing) => {
+    const LightTooltip = styled(({ className, ...props }: TooltipProps) => (
+      <Tooltip {...props} classes={{ popper: className }} />
+    ))(({ theme }) => ({
+      [`& .${tooltipClasses.tooltip}`]: {
+        backgroundColor: 'white',
+        color: 'black',
+        boxShadow: '0px 3px 12px #0000001F',
+      },
+    }));
+
+    if (item.filterBy.length === 1) {
+      return (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#414854',
+          }}
+        >
+          {item.filterBy[0]}
+        </span>
+      );
+    }
+    if (item.filterBy.length > 1) {
+      return (
+        <LightTooltip
+          title={
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: 8,
+              }}
+            >
+              {item.filterBy
+                ?.filter((item, index) => index !== 0)
+                ?.map((item) => (
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: '14px',
+                      color: '#414854',
+                    }}
+                    className="comms-font-size-regular"
+                  >
+                    {item}
+                  </span>
+                ))}
+            </span>
+          }
+        >
+          <span
+            onClick={handleToggle}
+            ref={anchorRef}
+            style={{ textDecoration: 'underline', cursor: 'pointer' }}
+          >
+            {item.filterBy[0]} +{item.filterBy.length - 1}{' '}
+          </span>
+        </LightTooltip>
+      );
+    }
+
+    return '';
+  };
   const getRowData = () => {
     return priceListData?.map((item) => {
       return {
@@ -200,7 +281,7 @@ export function PriceListTable(props: PriceListStackProps) {
               },
             }),
         },
-        // filterby: <NameList names={item.filterBy || []} />,
+        filterby: getFilterBy(item),
         code: (
           <div
             onClick={() => {
@@ -213,18 +294,26 @@ export function PriceListTable(props: PriceListStackProps) {
           >
             <IconWithText
               title={item.code}
-              iconProps={ item.status !== 'Draft' ? {
-                text:
-                  item.criteria === configName ? 'Applied' : 'Not Apllied',
-                textColor:
-                  item.criteria === configName ? '#249F6C' : '#8C5E00',
-                size: 14,
-                iconName:
-                  item.criteria === configName ? 'checkcircle' : 'warning',
-                iconType: 'antdesign',
-                iconColor:
-                  item.criteria === configName ? '#249F6C' : '#DA9100',
-              }: {}}
+              iconProps={
+                item.status !== 'Draft'
+                  ? {
+                      text:
+                        item.criteria === configName
+                          ? 'Applied'
+                          : 'Not Apllied',
+                      textColor:
+                        item.criteria === configName ? '#249F6C' : '#8C5E00',
+                      size: 14,
+                      iconName:
+                        item.criteria === configName
+                          ? 'checkcircle'
+                          : 'warning',
+                      iconType: 'antdesign',
+                      iconColor:
+                        item.criteria === configName ? '#249F6C' : '#DA9100',
+                    }
+                  : {}
+              }
             />
           </div>
         ),
@@ -239,7 +328,7 @@ export function PriceListTable(props: PriceListStackProps) {
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
-        options: editAction(item.priceListId.toString()),
+        options: editAction(item.isActive,item.priceListId.toString()),
         cfa: `${item?.cfas[0]?.cfaName || '-'} ${
           item?.cfas?.length > 1 ? `+${item?.cfas?.length - 1}` : ''
         }`,
@@ -252,6 +341,8 @@ export function PriceListTable(props: PriceListStackProps) {
 
   return (
     <AllInclusiveTable
+      headerPaddingLeft={32}
+      rowPaddingLeft={32}
       columns={columns}
       data={getRowData() || []}
       wrapperClassName={'fixActionColumn'}

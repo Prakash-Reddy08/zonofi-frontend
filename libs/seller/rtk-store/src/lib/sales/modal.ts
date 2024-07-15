@@ -96,3 +96,17 @@ export interface SalesReportRequest {
 export type SalesOrdersReportReq = SalesReportRequest;
 export type SalesInvoicesReportReq = SalesReportRequest;
 export type SalesPaymentsReportReq = SalesReportRequest;
+export interface OrdersPlacedBySalesManForCustomerReq {
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+export type OrdersPlacedBySalesManForCustomerRes =
+  OrdersPlacedBySalesManForCustomer[];
+
+export interface OrdersPlacedBySalesManForCustomer {
+  ordersPlaced: string;
+  teamMemberId: string;
+  customerId: string;
+}

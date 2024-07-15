@@ -5,6 +5,10 @@ import { Customer, SelectedInvoices } from './model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
 
+export interface statusObject {
+  id: string;
+  value: string;
+}
 export interface InitialState {
   customerInvoiceItem: Customer;
   selectedInvoiceItems: SelectedInvoices[];
@@ -12,6 +16,7 @@ export interface InitialState {
   filterText: string;
   customerSearch: boolean;
   companyCodeMap: Record<string, string>;
+  selectedInvoiceStatus: statusObject;
 }
 
 export const initialState: InitialState = {
@@ -42,6 +47,7 @@ export const initialState: InitialState = {
   filterText: '',
   customerSearch: false,
   companyCodeMap: {},
+  selectedInvoiceStatus: { id: '', value: 'All' },
 };
 
 export const invoiceSlice = createSlice({
@@ -66,6 +72,9 @@ export const invoiceSlice = createSlice({
     setCustomerSearch(state, action: PayloadAction<boolean>) {
       state.customerSearch = action.payload;
     },
+    updateSelectedInvoiceStatus(state, action: PayloadAction<statusObject>) {
+      state.selectedInvoiceStatus = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -89,6 +98,7 @@ export const {
   updateSelectedInvoiceItems,
   filterList,
   setCustomerSearch,
+  updateSelectedInvoiceStatus,
 } = invoiceSlice.actions;
 
 export const getInvoiceSliceState = (rootState: RootState): InitialState =>
@@ -122,4 +132,9 @@ export const getCustomerSearch = createSelector(
 export const getCompanyCodeMap = createSelector(
   getInvoiceSliceState,
   (state) => state.companyCodeMap
+);
+
+export const getSelectedInvoiceStatus = createSelector(
+  getInvoiceSliceState,
+  (state) => state.selectedInvoiceStatus
 );

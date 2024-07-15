@@ -1,5 +1,6 @@
 import { Children } from '../category';
 import { Location } from '../cfa';
+import { GetPriceListProduct, Pricing } from '../price-list';
 
 export interface CategoryFilterItem {
   categoryCode: string;
@@ -24,6 +25,8 @@ export interface Products {
   status?: string;
   statusCode?: number;
   input?: Input;
+  priceList: Pricing[];
+  getPriceListProducts: GetPriceListProduct[];
 }
 
 interface DropdownInputProps {
@@ -171,6 +174,7 @@ export interface Product {
   source?: string;
   preview?: string;
   workspaceId?: string;
+  isModified?: boolean;
 }
 
 export interface ProductSKUsRequest {
@@ -298,6 +302,8 @@ export interface ProductsRequestBody {
   customerIds?: string[];
   schemeType?: string[];
   pincode?: string[];
+  isDetails?: boolean;
+  priceListId?: string;
 }
 
 export interface ProductsRequestParams {
