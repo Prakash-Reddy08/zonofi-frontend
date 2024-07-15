@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   ScrollView,
   View,
@@ -11,7 +11,9 @@ import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 import {
   getSellerCustomerDetail,
+  getWorkspace,
   useAppSelector,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -29,6 +31,19 @@ interface Cfa {
 
 export const CustomerFirmCFAsDivisionView: React.FC = () => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const [cfaDivisionsAPI, cfaDivisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  const [isEdit, setIsEdit] = useState(false);
+  const [itemIndex, setItemIndex] = useState(0);
+
+  useEffect(() => {
+    cfaDivisionsAPI({
+      workspaceId,
+    });
+  }, []);
+
   const { cfa = [] } = getSellerCustomer;
 
   const totalCFAs = cfa.length;
@@ -36,9 +51,6 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
     (sum, cfa) => sum + cfa.divisions.length,
     0
   );
-
-  const [isEdit, setIsEdit] = useState(false);
-  const [itemIndex, setItemIndex] = useState(0);
 
   const handleEditPress = useCallback((index: number) => {
     setItemIndex(index);
@@ -154,8 +166,8 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
           ]}
         >
           {item?.divisions?.map((division) =>
-            renderDivisionItem(division, index)
-          )}
+                renderDivisionItem(division, index)
+              )}
         </View>
         {isEdit && index === itemIndex && (
           <>
@@ -216,6 +228,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
     return (
       <FlatList
         data={cfa}
+        //@ts-ignore
         renderItem={renderCfaItem}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={() => (
@@ -248,7 +261,9 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
           Strings.DOT_SEPERATOR_M
         }  ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
       </Text>
-      <View style={[globalStyles.pH16, { flex: 1 }]}>{memoizedFlatList}</View>
+      <View style={[globalStyles.pH16, globalStyles.flex1]}>
+        {memoizedFlatList}
+      </View>
     </ScrollView>
   );
 };

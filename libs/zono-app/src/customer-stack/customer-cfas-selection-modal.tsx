@@ -77,7 +77,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       ) {
         const currentPageNo = fetchCFAsLoactionResponse.originalArgs?.pageNo;
 
-        let newData: any[];
+        let newData: any[] = [];
         if (currentPageNo === 1) {
           newData = fetchCFAsLoactionResponse.data?.cfas;
         } else {
