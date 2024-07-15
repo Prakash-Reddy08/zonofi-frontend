@@ -1,7 +1,9 @@
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import { MsgTemplate } from '@zonofi/pubnub-common';
 import { ThemeContext } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React, { ReactNode, useContext } from 'react';
+import DownloadIcon from '@mui/icons-material/Download';
 import Icon from 'react-native-easy-icon';
 
 type TemplateComponentsType =
@@ -144,37 +146,52 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
             flexDirection: 'row',
             justifyContent: 'flex-start',
             alignItems: 'center',
+            width: '100%',
           }}
         >
           <Icon type={'antdesign'} name="pdffile1" size={24} />
           <span
             style={{
               display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'flex-start',
-              marginLeft: 8,
+              justifyContent: 'space-between',
+              width: '100%',
+              alignItems: 'center',
             }}
           >
-            {' '}
-            <span
-              style={theme.fontConfig.regular}
-              className="comms-font-size-regular"
-            >
-              {' '}
-              {text || 'Ledger'}
-            </span>{' '}
             <span
               style={{
-                ...theme.fontConfig.light,
-                textAlign: 'left',
-                color: 'grey',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+                marginLeft: 8,
               }}
-              className="comms-font-size-small"
             >
               {' '}
-              PDF{' '}
-            </span>{' '}
-          </span>{' '}
+              <span
+                style={theme.fontConfig.regular}
+                className="comms-font-size-regular"
+              >
+                {' '}
+                {text || 'Ledger'}
+              </span>{' '}
+              <span
+                style={{
+                  ...theme.fontConfig.light,
+                  textAlign: 'left',
+                  color: 'grey',
+                }}
+                className="comms-font-size-small"
+              >
+                {' '}
+                PDF{' '}
+              </span>{' '}
+            </span>
+            <span>
+              <DownloadIcon
+                sx={{ width: 16, height: 16, marginRight: '4px' }}
+              />
+            </span>
+          </span>
         </span>
       </button>
       // <></>
