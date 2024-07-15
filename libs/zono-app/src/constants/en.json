@@ -840,5 +840,10 @@
   "CUSTOMER_NAME": "Customer Name",
   "DIVISIONS": "Divisions",
   "ADD_CFAS_DIVISION": "Add CFA / Division",
-  "SEARCH_WITH_CFA": "Search with CFA"
+  "SEARCH_WITH_CFA": "Search with CFA",
+  "PREVIEW_ADD_CFA": "Preview of Add CFA / Division",
+  "SELECT_DIVISIONS": "Select the divisions required from a CFA.",
+  "ADD_CFAs": "Add CFAs",
+  "ALL_DIVISIONS": "All Divisions",
+  "PREVIEW": "Preview"
 }

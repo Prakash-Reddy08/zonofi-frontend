@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
+import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -28,10 +28,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface CustomerCFAsDivisionSelectionModalProps {
-  //   data: any;
   onBackdropPress: () => void;
   onClose: () => void;
-  //   showLoader?: boolean;
+  onPreviewButtonPress?: (item: any) => void;
 }
 
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
@@ -39,15 +38,16 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     props: CustomerCFAsDivisionSelectionModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
+    const { onBackdropPress, onClose, onPreviewButtonPress } = props;
     const [refreshing, setRefreshing] = useState(false);
     const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
     const [loadingMore, setLoadingMore] = useState(false);
     const [lastPageNo, setLastPageNo] = useState(null);
     const updateRefresh = (val: boolean) => setRefreshing(val);
 
-    const { onBackdropPress, onClose } = props;
     const snapPoints = useMemo(() => ['95%'], []);
     const [cfasData, setCfasData] = useState([]);
+    const selectedItemsRef = useRef([]);
     const backGrounds = colors.lightTheme.avatarRandomColors;
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -124,6 +124,9 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         item.id === id ? { ...item, selected: !item.selected } : item
       );
       setCfasData(updatedData);
+
+      const updatedSelectedItems = updatedData.filter((item) => item.selected);
+      selectedItemsRef.current = updatedSelectedItems;
     };
 
     const renderItem = ({ item, index }) => {
@@ -178,7 +181,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                     },
                   ]}
                 >
-                  {`${item?.divisionData?.length} ${Strings.DIVISIONS}`}
+                  {`${item?.numberOfDivisions} ${Strings.DIVISIONS}`}
                 </Text>
               </View>
             </View>
@@ -209,9 +212,13 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     };
 
     const onPreviewPress = () => {
-      const selectedItems = cfasData.filter((item) => item.selected);
-      //@ts-ignore
-      ref?.current.close();
+      onPreviewButtonPress?.(selectedItemsRef.current);
+      selectedItemsRef.current = [];
+      const updatedData = cfasData.map((item: any) => ({
+        ...item,
+        selected: false,
+      }));
+      setCfasData(updatedData);
     };
 
     return (
@@ -300,14 +307,16 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                   />
                 )
               }
+              keyboardShouldPersistTaps="handled"
             />
             <View style={[globalStyles.pV10]}>
               <GradientButton
                 onPress={onPreviewPress}
-                text={'Preview'}
+                text={Strings.PREVIEW}
                 gradientColor={Object.values(
                   colors['lightTheme'].secondaryGradient
                 )}
+                disabled={selectedItemsRef.current.length === 0}
               />
             </View>
           </View>
