@@ -813,6 +813,7 @@ export interface CustomerDetailsData {
   isActive: boolean;
   status: string;
   telephone: string;
+  creditLimitPeriod: number;
 }
 
 export interface CreateCustomerRequest {
