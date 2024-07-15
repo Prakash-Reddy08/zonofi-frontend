@@ -34,6 +34,7 @@ import {
   useGetMessageActionsMap,
   usePublishMessage,
 } from '@zonofi/pubnub-common';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -132,14 +133,18 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   }, [response]);
 
   const onParseFile = async () => {
-    const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
-    const data = (await getBufferFromFile(fileSource)) as any;
-    const formData = new FormData();
-    formData.append('file', data);
-    parseFile({
-      sellerWorkspaceId: selectedPrincipalId || workspaceId,
-      body: formData,
-    });
+    try {
+      const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
+      const data = (await getBufferFromFile(fileSource)) as any;
+      const formData = new FormData();
+      formData.append('file', data);
+      parseFile({
+        sellerWorkspaceId: selectedPrincipalId || workspaceId,
+        body: formData,
+      });
+    } catch (e) {
+      console.error('toastsInfoList', e);
+    }
   };
 
   useEffect(() => {
@@ -149,8 +154,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         entity: 'file',
         status: MultiToastType.SUCCESS,
       });
-      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
       handleCopy(parseResponse.data);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
     }
   }, [parseResponse]);
 
@@ -235,5 +240,5 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 };
 
 const handleCopy = async (text: string) => {
-  navigator.clipboard.writeText(text);
+  Clipboard.setString(text);
 };

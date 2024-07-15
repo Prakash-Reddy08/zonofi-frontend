@@ -2,7 +2,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
 import {
-  commsSlice,
+  updateActionToastData,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -42,7 +42,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
           entity: 'link',
         });
         dispatch(
-          commsSlice.actions.updateActionToastData({
+          updateActionToastData({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
