@@ -837,5 +837,6 @@
   "SORRY_NO_MEMBERS": "Sorry! We coundn't find any members",
   "INVOICED_FOR": "Invoiced for",
   "CUSTOMER_ADD": "Add a customer",
-  "CUSTOMER_NAME": "Customer Name"
+  "CUSTOMER_NAME": "Customer Name",
+  "UPLOAD_INVOICE": "Upload Invoice"
 }

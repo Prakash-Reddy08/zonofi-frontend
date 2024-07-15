@@ -44,6 +44,7 @@ interface AnimatedTextInputProps {
   containerStyle?: StyleProp<ViewStyle>[];
   setInputText?: (text: string) => void;
   errorTextStyle?: StyleProp<TextStyle>;
+  multiline?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -68,7 +69,8 @@ export const AnimatedTextInput = forwardRef(
       onSubmitEditing,
       containerStyle = [],
       setInputText,
-      errorTextStyle = []
+      errorTextStyle = [],
+      multiline = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -227,6 +229,7 @@ export const AnimatedTextInput = forwardRef(
             keyboardType={keyboardType}
             editable={editable}
             cursorColor={colors['lightTheme'].textPrimary}
+            multiline={multiline}
           />
         </View>
         {displayError && errors.length > 0 && (
