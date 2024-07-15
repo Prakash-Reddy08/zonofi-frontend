@@ -1,12 +1,14 @@
 import {
   AnimatedTextInput,
+  BottomSheetModalWrapper,
   InputKeyboardType,
+  SVGS,
   Strings,
   TopHeader,
   colors,
   globalStyles,
   onlyDigits,
-  valueRequired
+  valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -14,10 +16,21 @@ import Icon from 'react-native-easy-icon';
 import { DatePickerInput } from 'react-native-paper-dates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SellerActionStackNavProps } from '../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Divider } from 'react-native-paper';
 
 export const UploadInvoiceScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
 > = ({ navigation }) => {
+  const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+  const onOpenUploadInvoiceModal = () => {
+    uploadInvoiceModalRef.current?.present();
+  };
+  const onCloseUploadInvoiceModal = () => {
+    uploadInvoiceModalRef.current?.close();
+    uploadInvoiceModalRef.current?.dismiss();
+  };
+  const snapPoints = React.useMemo(() => ['31%'], []);
   const UploadInvoiceFileBtn = () => (
     <View
       style={[
@@ -29,6 +42,7 @@ export const UploadInvoiceScreen: React.FC<
     >
       <TouchableOpacity
         activeOpacity={0.6}
+        onPress={onOpenUploadInvoiceModal}
         style={[
           globalStyles.alCentJcCenter,
           globalStyles.pH32,
@@ -100,7 +114,7 @@ export const UploadInvoiceScreen: React.FC<
         />
         <AnimatedTextInput
           label="Invoice Amount*"
-          prefix='₹'
+          prefix="₹"
           value={invoiceDetails.invoiceAmount}
           onChangeText={(text) => {
             setInvoiceDetails({ ...invoiceDetails, invoiceAmount: text });
@@ -156,14 +170,29 @@ export const UploadInvoiceScreen: React.FC<
     },
   ];
 
-  const bottomInsets = useSafeAreaInsets().bottom;
+  const uploadActions = [
+    {
+      icon: <SVGS.UploadBlack />,
+      text: Strings.UPLOAD_FILE,
+      onPress: () => {},
+    },
+    {
+      icon: <SVGS.CameraBlack />,
+      text: Strings.TAKE_PHOTO,
+      onPress: () => {},
+    },
+    {
+      icon: <SVGS.PhotoBlack />,
+      text: Strings.CHOOSE_FROM_PHOTOS,
+      onPress: () => {},
+    },
+  ];
   return (
     <View
       style={[
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].background,
-          marginBottom: bottomInsets,
         },
       ]}
     >
@@ -171,7 +200,7 @@ export const UploadInvoiceScreen: React.FC<
         onGoBack={navigation.canGoBack && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
       />
-      <ScrollView style={globalStyles.mH16}>
+      <ScrollView style={globalStyles.mH16} showsVerticalScrollIndicator={false}>
         {sections.map((item, index) => (
           <React.Fragment key={index}>
             <Text
@@ -189,6 +218,88 @@ export const UploadInvoiceScreen: React.FC<
         ))}
       </ScrollView>
       <UploadInvoiceButton isDisable={false} onPress={() => {}} />
+      <BottomSheetModalWrapper
+        ref={uploadInvoiceModalRef}
+        snapPoints={snapPoints}
+        backgroundStyle={{
+          backgroundColor: colors['lightTheme'].background,
+        }}
+        handleIndicatorStyle={{
+          display: 'none',
+        }}
+        onDismiss={onCloseUploadInvoiceModal}
+      >
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.pH16,
+            { backgroundColor: colors['lightTheme'].background },
+          ]}
+        >
+          <View style={globalStyles.mB16}>
+            <TouchableOpacity onPress={onCloseUploadInvoiceModal}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  globalStyles.alignSelfFlexStart,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                  },
+                ]}
+              >
+                {Strings.CLOSE}
+              </Text>
+            </TouchableOpacity>
+            <Text
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posLeft0,
+                globalStyles.posRight0,
+                globalStyles.ttHovesDemiBold18,
+                globalStyles.textAlignCenter,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {Strings.UPLOAD_INVOICE}
+            </Text>
+          </View>
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.borderRd12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            {uploadActions.map((item, index) => (
+              <View>
+                <TouchableOpacity
+                  onPress={item.onPress}
+                  key={index}
+                  style={[
+                    globalStyles.p16,
+                    globalStyles.flexRow,
+                    globalStyles.gap12,
+                    globalStyles.alignItemsCenter,
+                  ]}
+                >
+                  {item.icon}
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {item.text}
+                  </Text>
+                </TouchableOpacity>
+                {index !== 2 && <Divider style={[globalStyles.divider]} />}
+              </View>
+            ))}
+          </View>
+        </View>
+      </BottomSheetModalWrapper>
     </View>
   );
 };
