@@ -22,6 +22,7 @@ import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  getSellerCustomerDetail,
   getWorkspace,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -53,7 +54,9 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
     const workspaceData = useAppSelector(getWorkspace);
+    const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
     const workspaceId = workspaceData.id;
+    const { cfa = [] } = getSellerCustomer;
 
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
@@ -87,12 +90,15 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             newData = cfasData;
           }
         }
-        const updatedCfas = newData?.map((cfa: any) => ({
-          ...cfa,
-          selected: false,
+
+        const updatedData = newData.map((item) => ({
+          ...item,
+          disabledCFA: cfa.some(
+            (assignCfa) => item.supplierName === assignCfa.name
+          ),
         }));
 
-        setCfasData(updatedCfas);
+        setCfasData(updatedData);
         setLastPageNo(currentPageNo);
         setLoadingMore(false);
       }
@@ -140,6 +146,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             { backgroundColor: colors['lightTheme'].white },
           ]}
           onPress={() => onItemPress(item?.id)}
+          disabled={item.disabledCFA}
         >
           <View
             style={[
@@ -188,13 +195,17 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             <Icon
               type={'material-community'}
               name={
-                item?.selected
+                item?.disabledCFA
+                  ? 'checkbox-marked-circle'
+                  : item?.selected
                   ? 'checkbox-marked-circle'
                   : 'checkbox-blank-circle-outline'
               }
               size={20}
               color={
-                item?.selected
+                item?.disabledCFA
+                  ? colors['lightTheme'].textSecondaryGRey
+                  : item?.selected
                   ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].textSecondaryGRey
               }
@@ -239,7 +250,12 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
                 globalStyles.mT10,
               ]}
             >
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity
+                onPress={() => {
+                  selectedItemsRef.current = [];
+                  onClose?.();
+                }}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
