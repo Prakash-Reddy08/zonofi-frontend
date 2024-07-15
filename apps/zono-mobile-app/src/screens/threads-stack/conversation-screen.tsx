@@ -20,6 +20,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import axios from 'axios';
 import { Buffer } from 'buffer';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
@@ -49,17 +50,39 @@ export const ConversationScreen: React.FC = () => {
   const [parseFile, parseResponse] = useParseFileMutation();
 
   const onParseFile = async (fileSource: string) => {
-    ReactNativeBlobUtil.fetch('GET', fileSource).then(async (response) => {
-      const data = await response.base64();
-      const fileData = Buffer.from(data) as any;
+    try {
+      // ReactNativeBlobUtil.fetch('GET', fileSource).then(async (response) => {
+      //   const data = await response.base64();
+      //   const fileData = Buffer.from(data, 'base64') as any;
+      //   const formData = new FormData();
+      //   formData.append('file', fileData);
+      //   parseFile({
+      //     sellerWorkspaceId: sellerWorkspaceId,
+      //     body: formData,
+      //   });
+      // });
+      // const response = await ReactNativeBlobUtil.config({
+      //   path: `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/temp`,
+      // }).fetch('GET', fileSource);
+      // const data = await response.base64();
+      // const fileData = Buffer.from(data, 'base64') as any;
+      const response = await axios.get(fileSource, {
+        method: 'GET',
+        responseType: 'blob',
+      });
+      const fileData = response.data;
       const formData = new FormData();
       formData.append('file', fileData);
       parseFile({
         sellerWorkspaceId: sellerWorkspaceId,
         body: formData,
       });
-    });
+    } catch (e) {
+      console.error(e);
+    }
   };
+
+  // console.log('parseResponse', parseResponse);
 
   useEffect(() => {
     if (parseResponse?.status && parseResponse.data) {
