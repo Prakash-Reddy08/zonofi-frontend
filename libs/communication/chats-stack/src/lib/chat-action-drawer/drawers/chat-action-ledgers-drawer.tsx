@@ -304,6 +304,7 @@ export const ChatActionsLedgersDrawer: React.FC<
           </span>
           <button
             style={theme.fontConfig.semiBold}
+            disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
               const formData = new FormData();
 
@@ -328,12 +329,17 @@ export const ChatActionsLedgersDrawer: React.FC<
                   },
                 })
               );
-              postBotMessage({
-                body: { formData, sellerWorkspaceId: workspaceId },
-              });
+              {
+                !postBotMessageAPIResponse?.isLoading &&
+                  postBotMessage({
+                    body: { formData, sellerWorkspaceId: workspaceId },
+                  });
+              }
             }}
           >
-            Send Ledger
+            {postBotMessageAPIResponse?.isLoading
+              ? 'Sending...'
+              : 'Send Ledger'}
           </button>
         </div>
       </div>
