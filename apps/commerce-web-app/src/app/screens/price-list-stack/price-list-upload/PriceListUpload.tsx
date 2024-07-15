@@ -19,9 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
-  useLocation,
   useNavigate,
-  useParams,
   useSearchParams,
 } from 'react-router-dom';
 import {
@@ -29,6 +27,7 @@ import {
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
+import moment from 'moment';
 
 const initialState = {
   id: '',
@@ -329,8 +328,8 @@ export const PriceListUpload: React.FC = () => {
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
-        startDate: responseData?.startDate ?? '',
-        endDate: responseData?.endDate ?? '',
+        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
+        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
 
         type: 'manual',
         criteria: responseData?.criteria,
@@ -375,7 +374,7 @@ export const PriceListUpload: React.FC = () => {
   return (
     <div className="price-list-upload">
       <PriceListUploadHeader
-        priceListData = {priceListData}
+        priceListData={priceListData}
         page={page}
         onClickBack={() => setPage((prev) => prev - 1)}
       />
