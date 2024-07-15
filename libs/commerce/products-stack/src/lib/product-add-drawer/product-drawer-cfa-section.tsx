@@ -152,7 +152,7 @@ export const ProductDrawerCfaSection: React.FC<{
                   value={cfa?.minOrderQty || 0}
                   onChange={(e) => onUpdateMOQ(Number(e.target.value), cfa?.id)}
                   type="number"
-                  sx={{ marginRight: 8 }}
+                  sx={{ marginRight: 8, maxWidth: 120 }}
                 />
                 <img
                   src={SVGS.Approval}

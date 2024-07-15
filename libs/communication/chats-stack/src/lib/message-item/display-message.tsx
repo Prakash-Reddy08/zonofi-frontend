@@ -36,7 +36,10 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
-import { getMessageTemplate } from '@zonofi/pubnub-common';
+import {
+  getMessageTemplate,
+  messageTemplateSchema,
+} from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
 import _ from 'lodash';
 
@@ -348,6 +351,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={initialText}
       />
     ),
+    [MessageType.LEDGER]: <MessageTemplate template={msgTemplate} />,
   };
 
   const getMessageContents = () => {

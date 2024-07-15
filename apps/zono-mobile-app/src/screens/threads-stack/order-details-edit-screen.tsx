@@ -39,7 +39,6 @@ import {
   ProductEditCard,
   SVGS,
   Strings,
-  Toast,
   TopHeader,
   colors,
   getFormattedNumber,
@@ -49,8 +48,8 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { OrderStackNavProps, ThreadsStackNavProps } from '../../navigation';
-import { camelCase, startCase } from 'lodash';
+import { OrderStackNavProps } from '../../navigation';
+import { camelCase, isUndefined, startCase } from 'lodash';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -75,9 +74,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showInvoiceDownloadModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showDownloadModal();
   }, []);
-  const showFilterModal = React.useCallback(() => {
-    orderDetailsEditModalGroupRef?.current?.showFilterModal();
-  }, []);
+
   const showSearchModal = () => {
     orderDetailsEditModalGroupRef?.current?.showSearchModal();
   };
@@ -457,7 +454,7 @@ export const OrderDetailsEditScreen: React.FC<
         //show notification
         dispatch(
           showToast({
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.SUCCESS,
             message: 'Product deleted successfully!',
             canDisplay: true,
             responseStatus: '',
@@ -645,9 +642,11 @@ export const OrderDetailsEditScreen: React.FC<
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
         subHeaderText={subHeaderText}
+        showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
         onGoBack={navigation.canGoBack && navigation.goBack}
         onAddIconClick={allowEdit && onOpenAddProductModal}
         onReorderClick={
+          !isUndefined(orderDetailsSummary?.status) &&
           getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
           !isDaybook &&
           handleReorderClick
@@ -675,7 +674,7 @@ export const OrderDetailsEditScreen: React.FC<
           );
         }}
         estimatedItemSize={40}
-        keyboardShouldPersistTaps={'always'}
+        keyboardShouldPersistTaps={'never'}
         ListEmptyComponent={
           isLoading && (
             <ActivityIndicator size={'large'} style={globalStyles.mT16} />
@@ -719,7 +718,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast position={{ top: 30 }} />
     </View>
   );
 };

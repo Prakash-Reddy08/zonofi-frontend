@@ -3,10 +3,16 @@ import { isEmpty } from 'lodash';
 import React, { ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { ImageWithAlt } from '../../common';
+import { DownloadItem, ImageWithAlt } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
+import { SVGS } from '../../assets';
 
-type TemplateComponentsType = 'image' | 'header' | 'body' | 'imageWithHeader';
+type TemplateComponentsType =
+  | 'image'
+  | 'header'
+  | 'body'
+  | 'imageWithHeader'
+  | 'file';
 type TemplateComponentsProps = Record<
   TemplateComponentsType,
   (templateName: string, text: string, extra?: string) => ReactNode
@@ -23,12 +29,14 @@ export const renderComponent = (
   const getParams = (type: string): string[] => {
     const { parameters = [] } =
       params.find((x) => x.type === type.toLowerCase()) || {};
-    return parameters.map(({ type, text = '', image }) => {
+    return parameters.map(({ type, text = '', image, document }) => {
       switch (type) {
         case 'text':
           return text;
         case 'image':
           return image?.link || '';
+        case 'document':
+          return document?.link || '';
         default:
           return '';
       }
@@ -42,6 +50,10 @@ export const renderComponent = (
         const imgUrl = headerParams[0];
         if (format === 'IMAGE') {
           if (isEmpty(text)) return templateUI['image'](templateName, imgUrl);
+          return templateUI['imageWithHeader'](templateName, imgUrl, result);
+        }
+        if (format === 'DOCUMENT') {
+          if (isEmpty(text)) return templateUI['file'](templateName, imgUrl);
           return templateUI['imageWithHeader'](templateName, imgUrl, result);
         }
         return templateUI['header'](templateName, result);
@@ -121,6 +133,49 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         resizeMode="cover"
         alt={templateName}
       />
+    ),
+    file: (templateName: string, url: string, text?: string) => (
+      <View
+        style={[
+          globalStyles.borderRd4,
+          globalStyles.pH12,
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenter,
+          globalStyles.gap12,
+        ]}
+      >
+        <SVGS.PdfIcon />
+        <View style={[globalStyles.gap4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
+            {(text || templateName || '') + '.pdf'}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {'PDF'}
+          </Text>
+        </View>
+        <DownloadItem
+          fileName={text || templateName}
+          format={'pdf'}
+          onClose={() => {}}
+          apiEndPoint={url}
+          isUrl={true}
+          isShowText={false}
+          iconColor={colors['lightTheme'].grey}
+          isSignedUrl={true}
+        />
+      </View>
     ),
     body: (_: string, text: string) => {
       const parseText = (): React.ReactNode[] => {
