@@ -1,11 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
+import { getConfigValue } from '@zonofi/common';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   dispatch,
   ErrorVariants,
   getCurrentChannel,
+  getToken,
   showToast,
+  store,
   updateCurrentChannel,
   useAppSelector,
   useParseFileMutation,
@@ -48,31 +51,61 @@ export const ConversationScreen: React.FC = () => {
   } = channel || {};
 
   const [parseFile, parseResponse] = useParseFileMutation();
+  const accessToken = getToken(store.getState());
 
   const onParseFile = async (fileSource: string) => {
     try {
-      // ReactNativeBlobUtil.fetch('GET', fileSource).then(async (response) => {
-      //   const data = await response.base64();
-      //   const fileData = Buffer.from(data, 'base64') as any;
-      //   const formData = new FormData();
-      //   formData.append('file', fileData);
-      //   parseFile({
-      //     sellerWorkspaceId: sellerWorkspaceId,
-      //     body: formData,
-      //   });
-      // });
-      // const response = await ReactNativeBlobUtil.config({
-      //   path: `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/temp`,
-      // }).fetch('GET', fileSource);
-      // const data = await response.base64();
-      // const fileData = Buffer.from(data, 'base64') as any;
-      const response = await axios.get(fileSource, {
-        method: 'GET',
-        responseType: 'blob',
-      });
-      const fileData = response.data;
+      let data;
+      if (fileSource.startsWith('data:')) {
+        const checkText = 'base64,';
+        const index = fileSource.indexOf(checkText);
+        const mediaData = fileSource.slice(index + checkText.length);
+        const byteCharacters = Buffer.from(mediaData, 'base64').toString(
+          'binary'
+        );
+        const byteArrays = [];
+        const sliceSize = 1024;
+        for (
+          let offset = 0;
+          offset < byteCharacters.length;
+          offset += sliceSize
+        ) {
+          const slice = byteCharacters.slice(offset, offset + sliceSize);
+          const byteNumbers = new Array(slice.length);
+          for (let i = 0; i < slice.length; i++) {
+            byteNumbers[i] = slice.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          byteArrays.push(byteArray);
+        }
+        data = new Blob(byteArrays, { type: '' });
+      } else {
+        // const fileSource = fileUrl || media[0]?.cUrl || '';
+        const response = await axios.get(fileSource, {
+          method: 'GET',
+          responseType: 'blob',
+        });
+        data = response.data;
+      }
       const formData = new FormData();
-      formData.append('file', fileData);
+      formData.append('file', data);
+      // await axios
+      //   .postForm(
+      //     `${getConfigValue(
+      //       'API_ENDPOINT'
+      //     )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`,
+      //     { file: '' },
+      //     {
+      //       headers: {
+      //         Authorization: `Bearer ${accessToken}`,
+      //         'Content-Type': 'multipart/form-data',
+      //       },
+      //     }
+      //   )
+      //   .then((response) => {
+      //     console.log(response);
+      //   });
+      console.log('parseResponse body', formData);
       parseFile({
         sellerWorkspaceId: sellerWorkspaceId,
         body: formData,
@@ -82,7 +115,7 @@ export const ConversationScreen: React.FC = () => {
     }
   };
 
-  // console.log('parseResponse', parseResponse);
+  console.log('parseResponse', parseResponse);
 
   useEffect(() => {
     if (parseResponse?.status && parseResponse.data) {
