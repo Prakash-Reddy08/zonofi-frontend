@@ -23,7 +23,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <View style={styles.row}>
             <DetailsItem
               heading={'Customer Name'}
-              value={customerDetails?.customerName}
+              value={customerDetails?.name}
             />
             <View style={styles.width}>
               <DetailsItem

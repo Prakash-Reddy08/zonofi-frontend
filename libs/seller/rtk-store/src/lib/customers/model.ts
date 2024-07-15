@@ -808,6 +808,7 @@ export interface CustomerDetailsData {
   address: string;
   pincode: string;
   cityName: string;
+  name: string;
   state: string;
   customerName: string;
   isActive: boolean;
