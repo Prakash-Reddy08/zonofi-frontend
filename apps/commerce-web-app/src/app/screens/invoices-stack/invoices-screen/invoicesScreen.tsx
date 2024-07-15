@@ -10,7 +10,6 @@ import {
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -40,6 +39,7 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import './invoice-screen.scss';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -308,10 +308,7 @@ export const InvoicesScreen: React.FC = () => {
       }}
     >
       <div
-        style={{
-          ...styles.summaryCard,
-          margin: 8,
-        }}
+        className='invoice-screen-summary-card'
       >
         <span
           style={{
@@ -431,106 +428,5 @@ export const InvoicesScreen: React.FC = () => {
     </LinearGradient>
   );
 };
-
-const styles = EStyleSheet.create({
-  iconView: {
-    width: '52rem',
-    height: '52rem',
-    borderRadius: '26rem',
-    backgroundColor: '#eb7554',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'absolute',
-    bottom: '25rem',
-    right: '15rem',
-    zIndex: 9999,
-  },
-  iconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#fff',
-    fontSize: '36rem',
-  },
-  wrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#ce4837',
-    bottom: 22,
-    left: 24,
-    borderRadius: 4,
-    width: '452rem',
-    height: '79rem',
-    position: 'absolute',
-  },
-  textView: {
-    flexBasis: '65%',
-  },
-  dismissView: {
-    marginLeft: 'auto',
-    marginRight: 14,
-    justifyContent: 'center',
-    flexBasis: '20%',
-  },
-  modalBackground: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#24252ee3',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modal: {
-    width: '412px',
-    margin: 'auto',
-    borderRadius: 12,
-    backgroundColor: '#21222b',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  loginButton: {
-    width: '280rem',
-    height: '56rem',
-    borderRadius: '6rem',
-    border: 'none',
-    marginHorizontal: '15rem',
-    marginVertical: '25rem',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  linearGradient: {
-    borderRadius: '5rem',
-    marginTop: '62rem',
-  },
-  modalUploadHistory: {
-    width: '80%',
-    height: '90%',
-    borderRadius: 12,
-    backgroundColor: '#21222b',
-  },
-  invoiceHeader: {
-    height: '8.75%',
-    flexDirection: 'row',
-  },
-  summaryCard: {
-    display: 'flex',
-    flexDirection: 'row',
-    wdth: '100%',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 20,
-  },
-  invoiceTable: {
-    height: '100%',
-    overflow: 'hidden',
-    borderRadius: 4,
-    zIndex: -3,
-  },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  },
-});
 
 export default InvoicesScreen;
