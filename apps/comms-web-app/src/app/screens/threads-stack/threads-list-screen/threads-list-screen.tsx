@@ -45,6 +45,10 @@ export const ThreadsListScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    setDetailsDrawerState(true)
+  },[channel])
+
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
   const actionToastData = useAppSelector(getActionToastData);
 
