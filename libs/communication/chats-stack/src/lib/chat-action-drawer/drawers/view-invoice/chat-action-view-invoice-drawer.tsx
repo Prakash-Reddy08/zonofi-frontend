@@ -2,9 +2,7 @@ import {
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
-  getWorkspaceId,
   useAppSelector,
-  useGetLoggedInUserType,
   useLazyGetInvoiceDetailsQuery,
   getPrincipalWorkspaceDetails,
   InvoiceLine,
@@ -51,7 +49,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   React.useEffect(() => {
-    console.log('triggered,invoiceId',)
     getPaymentInvoiceById({
       workspaceId: selectedPrincipal.sellerId,
       inviteId: invoiceId ?? '',
