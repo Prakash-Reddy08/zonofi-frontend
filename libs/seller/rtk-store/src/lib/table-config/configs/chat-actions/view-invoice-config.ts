@@ -23,7 +23,6 @@ export const chatActionViewInvoiceConfig: Record<
   orderedQuantity: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
-    isVisible: false
   },
   invoicedQuantity: {
     name: 'Invoiced Qty',
