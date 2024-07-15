@@ -404,10 +404,10 @@ export const EditPriceList = () => {
             heading={{ text: 'Price List' }}
             subHeaderRight={true}
             subHeading={{
-              text: `${
+              text: `${countModifiedIndices} of ${
                 priceListDetailsResponse?.data?.getPriceListProducts?.length ||
                 0
-              } of ${countModifiedIndices} showing modified`,
+              } showing modified`,
             }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',

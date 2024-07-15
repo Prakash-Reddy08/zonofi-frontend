@@ -166,6 +166,15 @@ export const InputText: React.FC<InputTextProps> = ({
     setVal(value);
   }, [value]);
 
+  const mergedStyles = {
+    height: '20px',
+    padding: '12px',
+    fontSize: '14px',
+    fontFamily: 'Segoe-UI',
+    fontWeight: '600',
+    ...(inputFieldProps?.style || {}),
+  };
+
   return (
     <TextField
       label={label}
@@ -230,17 +239,11 @@ export const InputText: React.FC<InputTextProps> = ({
       }}
       inputProps={{
         onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
-        style: {
-          height: '20px',
-          padding: '12px',
-          fontSize: '14px',
-          fontFamily: 'Segoe-UI',
-          fontWeight: '600',
-        },
         dir: textDirection,
         ...inputFieldProps,
-      }}
-      select={isSelect}
+        style: mergedStyles,
+        }}
+        select={isSelect}
     >
       {children}
     </TextField>
