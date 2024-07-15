@@ -16,7 +16,11 @@ import {
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
-import { ChatActionViewInvoiceDrawer, ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import {
+  ChatActionViewInvoiceDrawer,
+  ChatActionViewOrderDrawer,
+  ChatActionViewPaymentDrawer,
+} from '@zonofi/communication-chats-stack';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -46,8 +50,8 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setDetailsDrawerState(true)
-  },[channel])
+    setDetailsDrawerState(true);
+  }, [channel]);
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
   const actionToastData = useAppSelector(getActionToastData);
@@ -64,6 +68,11 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, [actionDrawer]);
 
+  const showPaymentDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_PAYMENT
+    );
+  }, [actionDrawer]);
 
   useEffect(() => {
     //  updating root css variables value  as per env
@@ -71,7 +80,7 @@ export const ThreadsListScreen: React.FC = () => {
       '--chat--light__hover--1',
       theme.secondary
     );
-    setDetailsDrawer(true)
+    setDetailsDrawer(true);
   }, []);
 
   useEffect(() => {
@@ -97,19 +106,34 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-order-drawer-open' : ''
         }`}
       >
-        <ChatActionViewOrderDrawer isWindowComponent={true} />
+        {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
+          <ChatActionViewOrderDrawer isWindowComponent={true} />
+        )}
       </div>
-       <div 
-         className={`threads-order-drawer ${
+      <div
+        className={`threads-order-drawer ${
           showInvoiceDrawer ? 'threads-order-drawer-open' : ''
         }`}
-       >
-        <ChatActionViewInvoiceDrawer isWindowComponent={true} />
-       </div>
-  
-      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && channel &&  (
-        <ThreadDetailsScreen onClose={setDetailsDrawerState} />
-      )}
+      >
+        {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
+          <ChatActionViewInvoiceDrawer isWindowComponent={true} />
+        )}
+      </div>
+
+      <div
+        className={`threads-order-drawer ${
+          showPaymentDrawer ? 'threads-order-drawer-open' : ''
+        }`}
+      >
+        {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
+          <ChatActionViewPaymentDrawer isWindowComponent={true} />
+        )}
+      </div>
+
+      {detailsDrawerState &&
+        actionDrawer.type === ChatActionType.DETAILS &&
+        channel && <ThreadDetailsScreen onClose={setDetailsDrawerState} />}
+
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

@@ -403,6 +403,7 @@ export enum ChatActionType {
   CREATE_INVOICE = 'Upload Invoice',
   CREATE_INVOICE_ACTION = 'Upload Invoice Action',
   VIEW_ORDER = 'View Order',
+  VIEW_PAYMENT = 'View Payment',
   DETAILS = 'Details',
   SUMMARY = 'Summary',
   DOWNLOAD_INVOICE = 'Download Invoice',

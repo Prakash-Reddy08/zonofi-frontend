@@ -1,12 +1,16 @@
 import {
+  ChatActionType,
   PaymentList,
+  dispatch,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
+  updateChatActionDrawer,
   useAppSelector,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
+  SelectedTabEnum,
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
@@ -147,28 +151,28 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                   <li
                     className="thread-orders-items-ul-item"
                     onClick={() => {
-                      // dispatch(
-                      //   updateChatActionDrawer({
-                      //     open: true,
-                      //     type: ChatActionType.VIEW_ORDER,
-                      //     entityId: payment?.id,
-                      //     customerId: payment?.inviteId,
-                      //     onClicNavigation: () => {
-                      //       dispatch(
-                      //         updateChatActionDrawer({
-                      //           open: false,
-                      //           type: ChatActionType.DETAILS,
-                      //           subType: SelectedTabEnum.PAYMENTS,
-                      //           tab: 1,
-                      //           suggestions: [],
-                      //           entityId: '',
-                      //           customerId: '',
-                      //           timetoken: '',
-                      //         })
-                      //       );
-                      //     },
-                      //   })
-                      // );
+                      dispatch(
+                        updateChatActionDrawer({
+                          open: true,
+                          type: ChatActionType.VIEW_PAYMENT,
+                          entityId: payment?.id,
+                          customerId: payment?.inviteId,
+                          onClickNavigation: () => {
+                            dispatch(
+                              updateChatActionDrawer({
+                                open: false,
+                                type: ChatActionType.DETAILS,
+                                subType: SelectedTabEnum.PAYMENTS,
+                                tab: 1,
+                                suggestions: [],
+                                entityId: '',
+                                customerId: '',
+                                timetoken: '',
+                              })
+                            );
+                          },
+                        })
+                      );
                     }}
                   >
                     <div

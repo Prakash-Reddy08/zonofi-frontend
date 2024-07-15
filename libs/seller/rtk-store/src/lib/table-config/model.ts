@@ -159,6 +159,16 @@ export type ChatActionViewInvoiceColumnKey =
   | 'taxAmount'
   | 'invoicedAmount';
 
+  export type ChatActionViewPaymentColumnKey = 
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending'
+  ;
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -1025,6 +1035,7 @@ export type TableKey =
   | 'ledgerOutstanding'
   | 'workspace'
   | 'chatActionViewInvoice'
+  | 'chatActionViewPayment'
   | 'zoeyPendingInvoice'
   | 'principalPayments'
   | 'cfaPayments'
