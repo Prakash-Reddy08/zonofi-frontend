@@ -55,7 +55,7 @@ export const ChatActionsLedgersDrawer: React.FC<
   const [openCalender, setOpenCalender] = useState(false);
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [dateSelectionValue, setDateSelectionValue] = useState<number>(2);
+  const [dateSelectionValue, setDateSelectionValue] = useState<number>(3);
 
   const [selectedOptions, setSelectedOptions] = useState<PartyAccountBook[]>(
     []
@@ -143,6 +143,11 @@ export const ChatActionsLedgersDrawer: React.FC<
     fetchSummary(summaryPayload);
   }, []);
 
+  const listItemProps = {
+    className: 'comms-font-size-regular',
+    style: theme.fontConfig.regular,
+  };
+
   const renderTopSection = () => {
     return (
       <div
@@ -165,6 +170,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             labelId="demo-simple-select-filled-label"
             id="demo-simple-select-filled"
             value={dateSelectionValue}
+            {...listItemProps}
             sx={{ backgroundColor: 'white' }}
             onChange={(e) => {
               setDateSelectionValue(Number(e.target.value));
@@ -215,12 +221,24 @@ export const ChatActionsLedgersDrawer: React.FC<
               }
             }}
           >
-            <MenuItem value={1}>Today</MenuItem>
-            <MenuItem value={2}>This week</MenuItem>
-            <MenuItem value={3}>This Month</MenuItem>
-            <MenuItem value={4}>Last 6 Months</MenuItem>
-            <MenuItem value={5}>Last 1 Year</MenuItem>
-            <MenuItem value={6}>Customise</MenuItem>
+            <MenuItem {...listItemProps} value={1}>
+              Today
+            </MenuItem>
+            <MenuItem {...listItemProps} value={2}>
+              This week
+            </MenuItem>
+            <MenuItem {...listItemProps} value={3}>
+              This Month
+            </MenuItem>
+            <MenuItem {...listItemProps} value={4}>
+              Last 6 Months
+            </MenuItem>
+            <MenuItem {...listItemProps} value={5}>
+              Last 1 Year
+            </MenuItem>
+            <MenuItem {...listItemProps} value={6}>
+              Customise
+            </MenuItem>
           </Select>
         </FormControl>
         <div
