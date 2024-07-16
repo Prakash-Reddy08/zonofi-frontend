@@ -1,0 +1,48 @@
+.screen-stepper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.screen-stepper-step-circle {
+  display: flex;
+  height: 24px;
+  width: 24px;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+
+  color: white;
+}
+
+.screen-stepper-step-circle-inactive {
+  background-color: #9295a5;
+}
+
+.screen-stepper-step-circle-active {
+  background-color: black;
+}
+
+.screen-stepper-step-circle-completed {
+  background-color: #6bbe4d;
+}
+
+.screen-stepper-step-text-inactive {
+  color: #9295a5;
+}
+
+.screen-stepper-step-text-active {
+  color: black;
+}
+
+.screen-stepper-step-text-completed {
+  color: #6bbe4d;
+}
+
+.screen-stepper-step-divider {
+  width: 40px;
+  height: 1px;
+  background-color: #9295a5;
+}

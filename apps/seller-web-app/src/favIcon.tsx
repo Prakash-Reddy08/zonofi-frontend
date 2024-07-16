@@ -14,12 +14,12 @@ export const FavIcon: React.FC = () => {
     faviconElement.href =
       connectedPOD === Environment.PHARM_CONNECT
         ? './pharm_connect_pod_favicon_new.png'
-        : './zono_pod_favicon.ico';
+        : './zo_circle_transparent.png';
 
     document.title =
       connectedPOD === Environment.PHARM_CONNECT
         ? 'Pharm Connect 2.0'
-        : 'ZONO Digital';
+        : 'ZöTok';
 
     document.head.appendChild(faviconElement);
 
