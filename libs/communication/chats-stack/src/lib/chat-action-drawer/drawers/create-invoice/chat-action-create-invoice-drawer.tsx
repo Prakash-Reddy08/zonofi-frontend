@@ -83,8 +83,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
-    invoiceDate: string;
-    dueDate: string;
+    invoiceDate: any;
+    dueDate: any;
     disableAmount: boolean;
     note: string;
   }>({
@@ -210,7 +210,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     ) {
       return new Date(dateString);
     } else {
-      return dateString;
+      return new Date(dateString);
     }
   };
 
@@ -221,21 +221,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     ) {
       const parsedInvoiceDate: string =
         invoiceParsedDataResponse?.data?.invoiceDate ?? '';
-      const cleanedInvoiceDate = !_.isEmpty(parsedInvoiceDate)
-        ? parseDate(parsedInvoiceDate)
-        : '';
 
-      const invoiceDate = !_.isString(cleanedInvoiceDate) 
-        ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedInvoiceDate;
+      const invoiceDate = parseDate(parsedInvoiceDate);
 
-      const parsedDueDate: string = invoiceParsedDataResponse?.data?.dueDate ?? '';
-      const cleanedDueDate = !_.isEmpty(parsedDueDate)
-        ? parseDate(parsedDueDate)
-        : '';
-      const dueDate = !_.isString(cleanedDueDate)
-        ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedDueDate;
+      const parsedDueDate: string =
+        invoiceParsedDataResponse?.data?.dueDate ?? '';
+      const dueDate = parseDate(parsedDueDate);
 
       setInvoiceDetails({
         ...invoiceDetails,
@@ -420,7 +411,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -434,7 +427,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
