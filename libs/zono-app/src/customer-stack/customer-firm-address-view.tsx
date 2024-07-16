@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -20,7 +20,13 @@ interface PhysicalAddress {
   };
 }
 
-export const CustomerFirmAddressView = () => {
+interface CustomerFirmAddressViewProps {
+  onAddressSaveDetails: (item: any) => void;
+}
+
+export const CustomerFirmAddressView: React.FC<
+  CustomerFirmAddressViewProps
+> = ({ onAddressSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [editPhysicalAddress, setEditPhysicalAddress] = useState(false);
@@ -177,6 +183,11 @@ export const CustomerFirmAddressView = () => {
       state: updatedData.state,
       country: 'India',
     }));
+
+    onAddressSaveDetails?.({
+      ...physicalAddressState,
+      ...shippingAddressState,
+    });
   };
 
   return (

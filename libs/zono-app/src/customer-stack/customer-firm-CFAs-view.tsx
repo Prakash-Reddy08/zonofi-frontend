@@ -31,7 +31,13 @@ interface Cfa {
   divisions: Division[];
 }
 
-export const CustomerFirmCFAsDivisionView: React.FC = () => {
+interface CustomerFirmCFAsDivisionViewProps {
+  onCfasDivisionSave?: (item: any) => void;
+}
+
+export const CustomerFirmCFAsDivisionView: React.FC<
+  CustomerFirmCFAsDivisionViewProps
+> = ({ onCfasDivisionSave }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;

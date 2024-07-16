@@ -39,11 +39,23 @@ export const CustomerFirmDetailsScreen: React.FC<
   ];
 
   const FirstRoute = () => {
-    return <CustomerFirmDetailsView />;
+    return (
+      <CustomerFirmDetailsView
+        onFirmSaveDetails={(firmDetails) =>
+          console.log('firmDetails----->', firmDetails)
+        }
+      />
+    );
   };
 
   const SecondRoute = () => {
-    return <CustomerFirmAddressView />;
+    return (
+      <CustomerFirmAddressView
+        onAddressSaveDetails={(addressDetails) =>
+          console.log('addressDetails----->', addressDetails)
+        }
+      />
+    );
   };
 
   const ThirdRoute = () => {

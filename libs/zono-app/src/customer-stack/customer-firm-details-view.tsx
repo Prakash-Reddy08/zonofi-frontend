@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -25,7 +25,13 @@ interface FirmLicense {
   cstnumber?: string;
 }
 
-export const CustomerFirmDetailsView = () => {
+interface CustomerFirmDetailsViewProps {
+  onFirmSaveDetails: (item: any) => void;
+}
+
+export const CustomerFirmDetailsView: React.FC<
+  CustomerFirmDetailsViewProps
+> = ({ onFirmSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -175,6 +181,8 @@ export const CustomerFirmDetailsView = () => {
       dlNumber: updatedData.dlNumber,
       dlExpiry: updatedData.dlExpiry,
     }));
+
+    onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };
 
   return (
