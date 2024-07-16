@@ -35,7 +35,7 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
-import { isEmpty } from 'lodash';
+import { isArray, isEmpty } from 'lodash';
 import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
@@ -274,9 +274,9 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          (data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])) || []
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision
         }
         text={initialText}
         isOwn={isOwn}
