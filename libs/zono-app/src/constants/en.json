@@ -847,5 +847,8 @@
   "SELECT_DIVISIONS": "Select the divisions required from a CFA.",
   "ADD_CFAs": "Add CFAs",
   "ALL_DIVISIONS": "All Divisions",
-  "PREVIEW": "Preview"
+  "PREVIEW": "Preview",
+  "PAYMENT_REQUEST": "Payment Request",
+  "PAYMENT_DETAILS": "PAYMENT DETAILS",
+  "PAYMENT_DETAILS_SUB_TEXT": "Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment."
 }
