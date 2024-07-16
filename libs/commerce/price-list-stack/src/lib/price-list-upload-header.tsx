@@ -3,8 +3,10 @@ import './list.scss';
 import Icon from 'react-native-easy-icon';
 import { CFA_COMMERCE_APP_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { PriceListState } from '@zonofi/seller-rtk-store';
 
 interface PriceListUploadHeaderProps {
+  priceListData: PriceListState;
   page: number;
   onClickBack: () => void;
 }
@@ -12,6 +14,7 @@ interface PriceListUploadHeaderProps {
 export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
   onClickBack,
   page,
+  priceListData,
 }) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext); // theme context
@@ -49,7 +52,7 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
           }}
         >
           {getUpdatePriceListValue()
-            ? 'Update Price List'
+            ? priceListData.name
             : 'Create Price List'}
         </span>
       </div>

@@ -517,12 +517,12 @@ export const communicationApi = Api.injectEndpoints({
     }),
     parseFile: builder.mutation<string, ParseFileRequest>({
       query(arg) {
-        const { sellerWorkspaceId, file } = arg;
+        const { sellerWorkspaceId, body } = arg;
         return {
           url: `hub/bot/api/v1/parse-file`,
           method: 'POST',
           params: { sellerWorkspaceId },
-          body: { file },
+          body: body,
         };
       },
       transformResponse: (response: { parsedText: string }) => {
@@ -557,4 +557,5 @@ export const {
   useCheckWhatsAppSyncStatusMutation,
   useSyncWhatsAppGroupsMutation,
   useLazyGetCommonThreadsQuery,
+  useParseFileMutation,
 } = communicationApi;

@@ -177,7 +177,7 @@ export const OrderDetailsScreen: React.FC = () => {
           onPress={onConfirm}
         />
       )}
-      {/* <ToastComponent onDismiss={onDismiss} /> */}
+      <ToastComponent onDismiss={onDismiss} />
     </div>
   );
 };

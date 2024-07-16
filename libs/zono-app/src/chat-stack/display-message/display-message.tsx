@@ -83,10 +83,11 @@ export const DisplayMessage: React.FC<Props> = ({
     data,
     type,
     sId,
-    media,
+    media = [],
     rFor,
     sType,
     text: msgText = '',
+    fileUrl,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
@@ -163,10 +164,6 @@ export const DisplayMessage: React.FC<Props> = ({
     x: XOffSet,
   });
 
-  const copyEditedText = (
-    Object.entries(actions?.['updated'] || {}).pop() || []
-  ).shift() as string;
-
   const onLayoutChange = (e: LayoutChangeEvent) => {
     setTooltipPosition({
       y: e.nativeEvent.layout.y,
@@ -189,8 +186,8 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    copyEditedText,
-    text,
+    msgText: editedText || text || '',
+    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(

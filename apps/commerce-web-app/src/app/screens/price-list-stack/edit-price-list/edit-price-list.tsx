@@ -12,6 +12,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -40,6 +41,7 @@ import {
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { Skeleton } from '@mui/material';
 
 interface EditColumnData {
   sNo: number;
@@ -308,57 +310,68 @@ export const EditPriceList = () => {
               style={{ top: 2, position: 'relative' }}
             />
           </div>
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: `${colors.raisinBlack.secondary}`,
-            }}
-          >
-            {details.name}
-          </span>
-          <TexitWithBgColor
-            text={priceListDetailsResponse?.data?.priceList[0]?.status.toUpperCase()}
-            bgColor={
-              getColor(
-                priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
-              ).bgColor
-            }
-            fontColor={
-              getColor(
-                priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
-              ).fontColor
-            }
-          />
+          {priceListDetailsResponse.isLoading ? (
+            <Skeleton animation="wave" width={'144px'} height={'22px'} />
+          ) : (
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  textTransform: 'capitalize',
+                  fontSize: '16px',
+                  color: `${colors.raisinBlack.secondary}`,
+                }}
+              >
+                {details.name}
+              </span>
+              <TexitWithBgColor
+                text={priceListDetailsResponse?.data?.priceList[0]?.status.toUpperCase()}
+                bgColor={
+                  getColor(
+                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
+                  ).bgColor
+                }
+                fontColor={
+                  getColor(
+                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
+                  ).fontColor
+                }
+              />
+            </>
+          )}
         </div>
-        {priceListPermission && (
-          <div
-            className="header-right"
-            onClick={() => {
-              !disableEdit &&
-                navigate(
-                  `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
-                );
-              removeSearchKey();
-            }}
-            style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
-          >
-            <img
-              alt='edit-icon'
-              src={SHARED_SVGS.EditIcon}
-              height={24}
-              width={24}
-            />
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '16px',
-                color: '#33A7E8',
+        {priceListDetailsResponse.isLoading ? (
+          <Skeleton animation="wave" width={'144px'} height={'22px'} />
+        ) : (
+          priceListPermission && (
+            <div
+              className="header-right"
+              onClick={() => {
+                !disableEdit &&
+                  navigate(
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                  );
+                removeSearchKey();
               }}
+              style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              Edit Price List
-            </span>
-          </div>
+              <img
+                alt="edit-icon"
+                src={SHARED_SVGS.EditIcon}
+                height={24}
+                width={24}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '16px',
+                  color: '#33A7E8',
+                }}
+              >
+                Edit Price List
+              </span>
+            </div>
+          )
         )}
       </div>
       <div className="edit-price-list-details">
@@ -370,6 +383,7 @@ export const EditPriceList = () => {
           }}
         >
           <Details
+            isLoading={priceListDetailsResponse.isLoading}
             name={details.name}
             code={details.code}
             startDate={details.startDate}
@@ -377,6 +391,7 @@ export const EditPriceList = () => {
           />
           <div className="divider" />
           <Criteria
+            isLoading={priceListDetailsResponse.isLoading}
             cfaNames={cfaNames}
             pincodes={pincodes}
             customerNames={customerNames}
@@ -389,20 +404,26 @@ export const EditPriceList = () => {
             heading={{ text: 'Price List' }}
             subHeaderRight={true}
             subHeading={{
-              text: `${
+              text: `${countModifiedIndices} of ${
                 priceListDetailsResponse?.data?.getPriceListProducts?.length ||
                 0
-              } of ${countModifiedIndices} showing modified`,
+              } showing modified`,
             }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',
             }}
           />
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowData()}
-            wrapperClassName={'fixActionColumn'}
-          />
+          {priceListDetailsResponse.isLoading ? (
+            <div style={{ height: '100vh', display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowData()}
+              wrapperClassName={'fixActionColumn'}
+            />
+          )}
           <ProductDetailsDrawer
             open={isOpenDeatilsDrawer}
             closeDrawer={onCloseDrawer}

@@ -15,6 +15,8 @@ import {
   ChatActionType,
   AppId,
   PaymentMessage,
+  BatmanPriceEnquiry,
+  PriceListMessageItem,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
@@ -30,12 +32,9 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
-import {
-  getMessageTemplate,
-  messageTemplateSchema,
-} from '@zonofi/pubnub-common';
+import { getMessageTemplate } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import { MessageAction, MessagePayload, MessageType } from '@zonofi/common';
 
 interface DisplayMessageProps {
@@ -202,10 +201,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          []
-          // data?.isBatmanFlow
-          //   ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-          //   : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as unknown as BatmanPriceEnquiry)
+                ?.productListForSelectedDivision
         }
         text={msgText}
         isOwn={isOwn}
@@ -214,7 +213,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.SCHEME_LIST]: (
       <SchemeListMessage
-        data={data as SchemeListMessageItem[]}
+        data={data as unknown as SchemeListMessageItem[]}
         text={msgText}
         isOwn={isOwn}
         onProductDetails={onProductDetails}
@@ -331,7 +330,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isEdit={false}
         action={MessageType.CUSTOMER_NOT_FOUND}
         onActionButton={(type: ChatActionType) => {
-          openActionDrawer(type, data as string[], timetoken);
+          openActionDrawer(type, data as unknown as string[], timetoken);
         }}
         message={message}
         channel={channel}
@@ -347,6 +346,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={initialText}
       />
     ),
+    [MessageType.LEDGER]: <MessageTemplate template={msgTemplate} />,
   };
 
   const getMessageContents = () => {

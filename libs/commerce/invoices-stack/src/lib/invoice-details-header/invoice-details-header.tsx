@@ -2,9 +2,10 @@ import React, { useContext } from 'react';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { getStatus } from '../invoices-list/invoices-list';
 import InvoiceDownloadAction from '../invoice-download-action/invoice-download-action';
 import { useSearchParams } from 'react-router-dom';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface InvoiceDetailsHeaderProps {
@@ -44,7 +45,9 @@ export const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
           {title}
         </Text>
         {status && (
-          <View style={{ marginLeft: 20 }}>{getStatus(status, theme)}</View>
+          <View style={{ marginLeft: 20 }}>
+            <InvoiceStatusTags invoiceStatus={status} />
+          </View>
         )}
       </View>
       <View style={styles.right}>
@@ -77,8 +80,6 @@ export const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
     </LinearGradientCard>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {
