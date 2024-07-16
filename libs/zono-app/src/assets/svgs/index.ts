@@ -247,6 +247,9 @@ import Template from './template.svg';
 import Ledger from './ledger-chat.svg';
 import Payment from './payment-chat.svg';
 import UploadArrow from './upload-arrow.svg';
+import CameraBlack from './camera-black.svg';
+import PhotoBlack from './photo-black.svg';
+import UploadBlack from './upload-black.svg';
 import InfoIconBlue from './infoIcon_blue.svg';
 
 export const SVGS = {
@@ -486,5 +489,8 @@ export const SVGS = {
   Payment,
   UploadArrow,
   Ledger,
+  CameraBlack,
+  PhotoBlack,
+  UploadBlack,
   InfoIconBlue,
 };
