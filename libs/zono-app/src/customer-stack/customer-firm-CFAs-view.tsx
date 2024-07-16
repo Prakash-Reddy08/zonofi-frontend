@@ -54,6 +54,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
       divisions: item.divisions.map((division) => ({
         ...division,
         assignedToCustomer: true,
+        originalDivision: true,
       })),
     }));
 
@@ -66,69 +67,75 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
     });
   }, []);
 
-  const combinedDivisions = () => {
-    const customerAssignedDivisions = cfaData[itemIndex]?.divisions ?? [];
-    const allDivisions = cfaDivisionsAPIResponse.data.divisions.map(
-      (allDivision: Division) => ({
-        ...allDivision,
-        assignedToCustomer: customerAssignedDivisions.some(
-          (assignedDivision: { id: any }) =>
-            assignedDivision.id === allDivision.id
-        ),
-      })
-    );
+  const combinedDivisions = (index: number) => {
+    const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
+    const allDivisions =
+      cfaDivisionsAPIResponse?.data?.divisions?.map(
+        (allDivision: Division) => ({
+          ...allDivision,
+          assignedToCustomer: customerAssignedDivisions.some(
+            (assignedDivision: { id: any }) =>
+              assignedDivision.id === allDivision.id
+          ),
+          originalDivision: customerAssignedDivisions.some(
+            (assignedDivision: { id: any }) =>
+              assignedDivision.id === allDivision.id
+          ),
+        })
+      ) || [];
 
     const allDivisionsWithAllOption = [
-      { name: Strings.ALL_DIVISIONS, id: 0, assignedToCustomer: false },
+      {
+        name: Strings.ALL_DIVISIONS,
+        id: 0,
+        assignedToCustomer: false,
+        originalDivision: false,
+      },
       ...allDivisions,
     ];
 
     return allDivisionsWithAllOption;
   };
 
-  const handleEditPress = useCallback(
-    (index: number) => {
-      setItemIndex(index);
-      setIsEdit(true);
+  const handleEditPress = (index: number) => {
+    setItemIndex(index);
+    setIsEdit(true);
+    let allcombinedDivisionsData: any[] = combinedDivisions(index);
 
-      setCfaData((prevCfaData) =>
-        prevCfaData.map((cfa, cfaIndex) =>
-          cfaIndex === index
-            ? {
-                ...cfa,
-                divisions: combinedDivisions().map((combinedDivision) => ({
-                  ...combinedDivision,
-                })),
-              }
-            : cfa
-        )
-      );
-    },
-    [cfaData, isEdit]
-  );
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, cfaIndex) =>
+        cfaIndex === index
+          ? {
+              ...cfa,
+              divisions: allcombinedDivisionsData.map((combinedDivision) => ({
+                ...combinedDivision,
+              })),
+            }
+          : cfa
+      )
+    );
+  };
 
-  const handleCancelPress = useCallback(
-    (index: number) => {
-      setItemIndex(0);
-      setIsEdit(false);
+  const handleCancelPress = (index: number) => {
+    setItemIndex(0);
+    setIsEdit(false);
 
-      const originalDivisions = cfa[index].divisions;
-      setCfaData((prevCfaData) =>
-        prevCfaData.map((cfa, cfaIndex) =>
-          cfaIndex === index
-            ? {
-                ...cfa,
-                divisions: originalDivisions.map((division: Division) => ({
-                  ...division,
-                  assignedToCustomer: true,
-                })),
-              }
-            : cfa
-        )
-      );
-    },
-    [cfa]
-  );
+    const originalDivisions = cfa[index].divisions;
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, cfaIndex) =>
+        cfaIndex === index
+          ? {
+              ...cfa,
+              divisions: originalDivisions.map((division: Division) => ({
+                ...division,
+                assignedToCustomer: true,
+                originalDivision: true,
+              })),
+            }
+          : cfa
+      )
+    );
+  };
 
   const onDivisionSelction = (
     item: any,
@@ -138,16 +145,29 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
     setCfaData((prevData) =>
       prevData.map((cfa, prevCfaIndex) => {
         if (prevCfaIndex === cfaIndex) {
-          const updatedDivisions = cfa.divisions.map(
-            (item: { assignedToCustomer: any }, index: number) =>
-              divIndex === index
-                ? {
-                    ...item,
-                    assignedToCustomer: !item?.assignedToCustomer,
-                  }
-                : item
-          );
-          return { ...cfa, divisions: updatedDivisions };
+          if (item.id === 0) {
+            const updatedDivisions = cfa.divisions.map((division: any) => {
+              if (!division.originalDivision) {
+                return {
+                  ...division,
+                  assignedToCustomer: !division.assignedToCustomer,
+                };
+              }
+              return division;
+            });
+            return { ...cfa, divisions: updatedDivisions };
+          } else {
+            const updatedDivisions = cfa.divisions.map(
+              (item: { assignedToCustomer: any }, index: number) =>
+                divIndex === index
+                  ? {
+                      ...item,
+                      assignedToCustomer: !item?.assignedToCustomer,
+                    }
+                  : item
+            );
+            return { ...cfa, divisions: updatedDivisions };
+          }
         }
         return cfa;
       })

@@ -66,11 +66,12 @@ export const CustomerCFAsPreviewScreen: React.FC<
       prevData.map((cfa, prevCfaIndex) => {
         if (prevCfaIndex === cfaIndex) {
           if (item.id === 0) {
-            const allSelected = !cfa.divisionsWithAll[0].isSelected;
-            const updatedDivisions = cfa.divisionsWithAll.map((division) => ({
-              ...division,
-              isSelected: allSelected,
-            }));
+            const updatedDivisions = cfa.divisionsWithAll.map(
+              (division: any) => ({
+                ...division,
+                isSelected: !division.isSelected,
+              })
+            );
             return { ...cfa, divisionsWithAll: updatedDivisions };
           } else {
             const updatedDivisions = cfa.divisionsWithAll.map(
