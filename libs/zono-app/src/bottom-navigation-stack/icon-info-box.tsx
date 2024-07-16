@@ -84,7 +84,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
             </Text>
           )}
         </View>
-        <Text> {Icon}</Text>
+        {Icon}
       </View>
       <View style={[globalStyles.gap6]}>
         {isLoading ? (

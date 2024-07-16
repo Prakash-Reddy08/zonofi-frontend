@@ -42,7 +42,7 @@ export const useGetProductsList = ({
   // const isSalesRoleEnabled =
   //   useAppSelector(getUserData).inviteUserType === 'Sales';
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== 'distributor';
+  const isSalesOrPrincipal = loggedInUserType !== 'distributor';
   const isSales = loggedInUserType === 'sales';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
 
@@ -62,13 +62,13 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: isSalesOrPricipal
+      workspaceId: isSalesOrPrincipal
         ? workspaceId
         : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        customerId: selectedPrincipal.inviteId || '',
       },
       body: {
         searchKey: searchKey,
@@ -79,7 +79,9 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
-        ...(isSales ? { customerId: selectedPrincipal.inviteId || '' } : {}),
+        ...(isSalesOrPrincipal
+          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
+          : {}),
         ...filter,
       },
       dispatchFilter:
@@ -91,15 +93,13 @@ export const useGetProductsList = ({
 
   const getSearchedProductsData = (searchKey: string) => {
     fetchProducts({
-      workspaceId: isSalesOrPricipal
+      workspaceId: isSalesOrPrincipal
         ? workspaceId
         : selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        ...(!isSales
-          ? { customerId: selectedPrincipal.inviteId || customerId || '' }
-          : {}),
+        customerId: selectedPrincipal.inviteId || customerId || '',
       },
       body: {
         searchKey: searchKey,
@@ -111,7 +111,7 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
-        ...(isSales
+        ...(isSalesOrPrincipal
           ? { customerId: selectedPrincipal.inviteId || customerId || '' }
           : {}),
       },

@@ -13,6 +13,7 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppliedFilters,
   CheckInModal,
   CheckinModalType,
   CustomerCard,
@@ -267,12 +268,11 @@ export const CustomersScreen = ({ navigation, route }) => {
         {isSales && (
           <Text
             style={[
-              globalStyles.ttHovesMedium14,
+              globalStyles.ttHovesMedium12,
               globalStyles.pV8,
-              globalStyles.pH16,
+              globalStyles.pB12,
               {
-                color: colors['lightTheme'].primaryTextBlack,
-                backgroundColor: colors['lightTheme'].textSecondaryGRey,
+                color: colors['lightTheme'].textPrimaryGrey,
                 borderTopLeftRadius: 16,
                 borderTopRightRadius: 16,
               },
@@ -281,7 +281,9 @@ export const CustomersScreen = ({ navigation, route }) => {
             {Strings.SElECT_CUSTOMER_TEXT}
           </Text>
         )}
-
+        <View style={[globalStyles.mB10, globalStyles.mTMinus10]}>
+          <AppliedFilters openFilters={showFilter} />
+        </View>
         {fetchAssignedCustomersResponse.isLoading ||
         fetchAssignedCustomersResponse.isFetching ||
         (pageNo === 1 && loading) ? (
@@ -293,7 +295,7 @@ export const CustomersScreen = ({ navigation, route }) => {
               <ShimmerView
                 key={val}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.84}
+                width={ACTUAL_WIDTH * 0.90}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />

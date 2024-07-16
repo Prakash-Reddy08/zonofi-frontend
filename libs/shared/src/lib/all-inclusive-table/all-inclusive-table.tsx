@@ -72,6 +72,8 @@ interface AllInclusiveTableProps {
   data?: any;
   ExpandableComponent?: any;
   isExpandable?: any;
+  headerPaddingLeft?: any;
+  rowPaddingLeft?: any;
   wrapperClassName?: any;
   containerRef?: any;
   currentActiveIndex?: any;
@@ -106,6 +108,8 @@ export const AllInclusiveTable = ({
   onScrollList,
   overrideCellWidth,
   isLastColumnFixed,
+  headerPaddingLeft,
+  rowPaddingLeft,
   modifiedRowIndices=[],
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
@@ -163,7 +167,7 @@ export const AllInclusiveTable = ({
   ) => {
     const styleObj = {
       textAlign: 'left',
-      paddingLeft: 12,
+      paddingLeft: rowPaddingLeft || 12,
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
         modifiedIndices.includes(index) && cellIndex === 0 ? '4px 0 0 4px' : '',
@@ -273,7 +277,7 @@ export const AllInclusiveTable = ({
                   key={header.id}
                   style={{
                     textAlign: 'left',
-                    paddingLeft: 12,
+                    paddingLeft: headerPaddingLeft || 12,
                     paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??

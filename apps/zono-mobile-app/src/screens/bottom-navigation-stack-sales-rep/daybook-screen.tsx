@@ -1,8 +1,9 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View, Animated as RNAnimated, Text } from 'react-native';
 import {
   CheckInsView,
+  ComingSoonPlaceholder,
   InitialSortValues,
   InvoiceSearchModal,
   InvoiceView,
@@ -10,21 +11,21 @@ import {
   OrdersView,
   RNSmartFilter,
   Route,
+  SVGS,
   SceneMap,
   SortFilters,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
-  getFormattedName,
+  globalStyles,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
-  getUserData,
-  store,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -56,9 +57,7 @@ export const DayBookScreen: React.FC<
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
-
-  const userData = getUserData(store.getState());
-  const userName = getFormattedName(userData?.firstName || '');
+  const subHeaderText = useGetHeaderText().subHeaderText;
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
@@ -179,7 +178,7 @@ export const DayBookScreen: React.FC<
   };
 
   const ThirdRoute = () => {
-    return <></>;
+    return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
   };
 
   let renderScene: any;
@@ -248,9 +247,9 @@ export const DayBookScreen: React.FC<
           showSearch:
             (isSales && currentTabIndex === 0) ||
             (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
-          showCalender: true,
+          showCalender: currentTabIndex !== 2,
           showMenuDrawer: true,
-          subHeaderText: userName,
+          subHeaderText: subHeaderText,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

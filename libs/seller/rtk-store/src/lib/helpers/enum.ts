@@ -93,6 +93,17 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.SUBMITTED_2,
 ];
 
+
+export enum PaymentCodes {
+  All_Payments = '',
+  Pending = 'P',
+  PartiallyPaid = 'PP',
+  Paid = 'PD',
+  Cancelled = 'C',
+  OverDue = 'OD',
+  UnPaid = 'UD',
+}
+
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
@@ -138,6 +149,7 @@ export enum MessageType {
   WHATSAPP_TEMPLATE = 'waCustomTemplate',
   ZOEY_ORDER_REPORT = 'orderReport',
   ZOEY_INVOICE_REPORT = 'invoiceReport',
+  LEDGER = 'ledger',
 }
 
 export enum MultiToastType {

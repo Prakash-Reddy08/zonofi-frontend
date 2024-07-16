@@ -15,7 +15,6 @@ import {
   SVGS,
   ScreenHeaderModalGroupRefObject,
   Strings,
-  Toast,
   TopHeader,
   colors,
   globalStyles,
@@ -114,7 +113,7 @@ export const LedgerScreen: React.FC<
           <View
             style={[
               globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
+              globalStyles.mH16,
               globalStyles.mT16,
               globalStyles.mB8,
             ]}
@@ -161,7 +160,6 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-      <Toast />
     </SafeAreaView>
   );
 };

@@ -1,27 +1,29 @@
+import { getCalculatedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase, uniq } from 'lodash';
 import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import {
-  HeaderWithSub,
-  ThreeVerticalSectionsCard,
-} from '../../bottom-navigation-stack';
+  Keyboard,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { SVGS } from '../../assets';
+import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
+import { Tag } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
-import { SVGS } from '../../assets';
-import { getCalculatedAmount } from '@zonofi/common';
-import { Tag } from '../../common';
 
 interface Props {
   // data
   data: ComOrderDataLine;
   isEditable: boolean;
-  showLineDetail?: boolean;
   //actions
   onSave?: (updatedLine: ComOrderDataLine, isPriceUpdated?: boolean) => void;
   onDelete?: (item: ComOrderDataLine) => void;
@@ -32,7 +34,6 @@ interface Props {
 
 export const ProductEditCard: React.FC<Props> = ({
   data,
-  showLineDetail = true,
   onSave,
   onDelete,
   isEditable,
@@ -42,6 +43,9 @@ export const ProductEditCard: React.FC<Props> = ({
 }) => {
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
+  const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
+  const priceTextInputRef = React.useRef(null);
+  const addToOrderRef = React.useRef(null);
   const loggedInUser = useGetLoggedInUserType();
 
   const isPriceEdit =
@@ -51,13 +55,16 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const isDiscountEdit =
     isEditable &&
-    !['distributor'].includes(loggedInUser) &&
+    ['principal'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
 
+  const onHandleAddToOrderFocus = (isFocus: boolean) => {
+    setIsAddOrderFocus(isFocus);
+  };
   const onUpdatePrice = () => {
     onSave(
       {
@@ -77,11 +84,30 @@ export const ProductEditCard: React.FC<Props> = ({
     setPrice(String(data.newPrice));
   }, [data]);
 
+  React.useEffect(() => {
+    const onKeyboardHide = () => {
+      if (isEdit) {
+        priceTextInputRef.current?.blur();
+      }
+      if (isAddToOrderFocus) {
+        addToOrderRef.current?.blur();
+      }
+    };
+    const hideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      onKeyboardHide
+    );
+
+    return () => {
+      hideListener.remove();
+    };
+  }, [isEdit, isAddToOrderFocus]);
+
   return (
     <View
       style={[
         globalStyles.borderRd8,
-        globalStyles.mH12,
+        globalStyles.mH16,
         globalStyles.pV4,
         globalStyles.pH12,
         globalStyles.mV4,
@@ -237,6 +263,7 @@ export const ProductEditCard: React.FC<Props> = ({
               </Text>
               {isPriceEdit ? (
                 <TextInput
+                  ref={priceTextInputRef}
                   style={[
                     globalStyles.flex1,
                     globalStyles.borderWidth1,
@@ -283,7 +310,13 @@ export const ProductEditCard: React.FC<Props> = ({
               </Text>
               {isEditable && data?.productVariantId ? (
                 <View style={[globalStyles.mH8]}>
-                  <AddToOrder data={data} onSave={onSave} onDelete={onDelete} />
+                  <AddToOrder
+                    ref={addToOrderRef}
+                    data={data}
+                    onSave={onSave}
+                    onDelete={onDelete}
+                    onHandleFocus={onHandleAddToOrderFocus}
+                  />
                 </View>
               ) : (
                 <Text
@@ -301,7 +334,7 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isEditable &&
+          isDiscountEdit &&
           !isDiscountApplied && (
             <View style={globalStyles.alignSelfFlexEnd}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
@@ -348,7 +381,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
       >
         <Text>{`${!isPercentDiscount ? '₹' : ''} ${
           Number(data.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
-        }${isPercentDiscount ? '%' : ''} discount applied!`}</Text>
+        }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
         {isPercentDiscount && (
           <Text>
             <Text style={{ color: colors['lightTheme'].textSecondary }}>

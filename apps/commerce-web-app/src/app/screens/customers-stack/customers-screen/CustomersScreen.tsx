@@ -1218,50 +1218,50 @@ const Customers: React.FC = () => {
                 ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity onPress={goToBulkLedgerUpload}>
-                          <View
-                            style={[
-                              styles.buttonStyle,
-                              {
-                                width: 140,
-                                backgroundColor:
-                                  hovered || popup ? '#e8f4fb' : 'transparent',
-                                borderColor:
-                                  hovered || popup ? '#78c4ef' : 'transparent',
-                              },
-                            ]}
-                          >
-                            <View
-                              style={{
-                                backgroundColor: '#33A7E8',
-                                borderRadius: 15,
-                                flexDirection: 'row',
-                                justifyContent: 'center',
-                                alignItems: 'flex-end',
-                                marginRight: 4,
-                                paddingBottom: 0.3,
-                                height: 18,
-                                width: 18,
-                              }}
-                            >
-                              <span style={{ color: '#fff' }}>+</span>
-                            </View>
-                            <Text
-                              style={{
-                                color: '#33A7E8',
-                                fontFamily: theme.fontConfig.medium.fontFamily,
-                                fontSize: 16,
-                                marginBottom: 3,
-                              }}
-                            >
-                              Bulk Upload
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>,
+                    // <Hoverable>
+                    //   {({ hovered }) => (
+                    //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
+                    //       <View
+                    //         style={[
+                    //           styles.buttonStyle,
+                    //           {
+                    //             width: 140,
+                    //             backgroundColor:
+                    //               hovered || popup ? '#e8f4fb' : 'transparent',
+                    //             borderColor:
+                    //               hovered || popup ? '#78c4ef' : 'transparent',
+                    //           },
+                    //         ]}
+                    //       >
+                    //         <View
+                    //           style={{
+                    //             backgroundColor: '#33A7E8',
+                    //             borderRadius: 15,
+                    //             flexDirection: 'row',
+                    //             justifyContent: 'center',
+                    //             alignItems: 'flex-end',
+                    //             marginRight: 4,
+                    //             paddingBottom: 0.3,
+                    //             height: 18,
+                    //             width: 18,
+                    //           }}
+                    //         >
+                    //           <span style={{ color: '#fff' }}>+</span>
+                    //         </View>
+                    //         <Text
+                    //           style={{
+                    //             color: '#33A7E8',
+                    //             fontFamily: theme.fontConfig.medium.fontFamily,
+                    //             fontSize: 16,
+                    //             marginBottom: 3,
+                    //           }}
+                    //         >
+                    //           Bulk Upload
+                    //         </Text>
+                    //       </View>
+                    //     </TouchableOpacity>
+                    //   )}
+                    // </Hoverable>,
                   ]
                 : []
             }

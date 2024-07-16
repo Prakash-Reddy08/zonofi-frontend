@@ -109,18 +109,15 @@ export const createBottomThreadOptions = ({
         ? colors['lightTheme'].red70Opacity
         : colors['lightTheme'].secondaryBlack
     );
-
-    if (memberSelected?.role === 'MEMBER' || memberSelected?.role === null) {
-      handleRemoveThread();
-    }
+    handleRemoveThread();
   };
 
   if (
-    loggedInUserType === InviteUserType.PRINCIPAL ||
-    (type === ChannelTypeEnum.CUSTOMERTHREAD &&
-      (channelRole === AdminType.ADMIN ||
-        channelRole === AdminType.CUSTOMERADMIN) &&
-      hasValue(memberSelected))
+    type === ChannelTypeEnum.CUSTOMERTHREAD &&
+    (loggedInUserType === InviteUserType.PRINCIPAL ||
+      channelRole === AdminType.ADMIN ||
+      channelRole === AdminType.CUSTOMERADMIN) &&
+    hasValue(memberSelected)
   ) {
     if (!hasValue(customerSelected)) {
       addAdminOptions();
@@ -128,10 +125,9 @@ export const createBottomThreadOptions = ({
   }
 
   if (
-    loggedInUserType === InviteUserType.PRINCIPAL ||
-    ((type === ChannelTypeEnum.ISSUETHREAD ||
+    (type === ChannelTypeEnum.ISSUETHREAD ||
       type === ChannelTypeEnum.GROUPTHREAD) &&
-      hasValue(memberSelected))
+    hasValue(memberSelected)
   ) {
     if (!hasValue(customerSelected)) {
       addAdminOptions();

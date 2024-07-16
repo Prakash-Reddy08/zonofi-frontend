@@ -3,7 +3,7 @@ import {
   BotMessage,
   ChatActionType,
   MessageAction,
-  PaymentMesssage,
+  PaymentMessage,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -24,7 +24,6 @@ import {
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   TouchableOpacity,
   Pressable,
@@ -33,10 +32,12 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
 import { ForwardMessageView } from '../forward-message';
+import { ImageWithAlt, WarningModal } from '../../common';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
-  data: PaymentMesssage;
+  data: PaymentMessage;
   media?: string;
   messageId: string;
   messageTimetoken: string;
@@ -62,6 +63,8 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   onLongPress,
 }) => {
   const pubnub = usePubNub();
+  const warningRef = React.useRef<BottomSheetModal>();
+
   const { publishBotMessage } = usePublishMessage();
 
   const variant = useMemo(
@@ -76,7 +79,6 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const [modalMode, setModalMode] = useState<ModalMode>('confirm');
-  const [warningModal, setWarningModal] = useState(false);
 
   const workspace = useAppSelector(getWorkspace);
 
@@ -92,11 +94,11 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     switch (buttonId) {
       case 'confirmPayment':
         setModalMode('confirm');
-        setWarningModal(true);
+        warningRef.current?.present();
         break;
       case 'rejectPayment':
         setModalMode('reject');
-        setWarningModal(true);
+        warningRef.current?.present();
         break;
       case 'reviewInvoice':
         dispatch(
@@ -116,6 +118,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const onModalAction = async () => {
     const botMsgData: PaymentActionMessage = {
       type: modalData?.actionType,
+      intent: 'payment',
       conversation: { id: customerId || '' },
       channelId: id,
       inviteId: customerId || '',
@@ -139,7 +142,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
-    setWarningModal(false);
+    warningRef.current?.close();
   };
 
   const onImageZoomHander = () => {
@@ -156,189 +159,205 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   };
 
   return cardData ? (
-    <View
-      style={[
-        styles.msg,
-        globalStyles.flex1,
-        styles.card,
-        isOwn && styles.cardIsOwn,
-        globalStyles.topBorderR12,
-      ]}
-    >
-      {isForwarded && <ForwardMessageView />}
-      {cardData?.header && (
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].lynxBlue },
-            globalStyles.p4,
-            globalStyles.topBorderR12,
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].white },
-            ]}
-          >
-            {cardData?.header}
-          </Text>
-        </View>
-      )}
-      <Pressable
-        onLongPress={onLongPress}
-        onPress={onImageZoomHander}
-        pointerEvents="box-none"
+    <>
+      <View
+        style={[
+          styles.msg,
+          globalStyles.flex1,
+          styles.card,
+          isOwn && styles.cardIsOwn,
+          globalStyles.topBorderR12,
+        ]}
       >
-        <Image
-          source={{ uri: cardData?.image }}
-          style={[
-            imageDimension,
-            !cardData?.header && globalStyles.borderRdTop16,
-            variant === 'sendPaymentRequest' && {
-              height: ACTUAL_HEIGHT * 0.7,
-            },
-          ]}
-          alt={startCase(camelCase(variant))}
-        />
-      </Pressable>
-      <View style={[styles.content, globalStyles.gap8]}>
-        <Text
-          style={[
-            styles.headerText,
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {`🏠 ${sellerName}`}
-        </Text>
-        <View style={styles.dashedLine} />
-        {cardData?.subHeading && (
-          <Text
+        {isForwarded && <ForwardMessageView />}
+        {cardData?.header && (
+          <View
             style={[
-              globalStyles.ttHovesRegular14,
-              { color: colors['lightTheme'].black },
+              { backgroundColor: colors['lightTheme'].lynxBlue },
+              globalStyles.p4,
+              globalStyles.topBorderR12,
             ]}
           >
-            {cardData?.subHeading}
-          </Text>
-        )}
-        {cardData?.title && (
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {cardData?.title}
-          </Text>
-        )}
-        {(cardData?.content || [])?.length > 0 && (
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {cardData?.content?.[0]}
-            <Text style={[globalStyles.ttHovesDemiBold14]}>
-              {cardData?.content?.[1]}
-            </Text>
-          </Text>
-        )}
-        {cardData?.data &&
-          cardData.data.map(({ key, value, truncate }, index) => (
-            <View
-              key={index}
-              style={[globalStyles.flexRow, globalStyles.flexWrap]}
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].white },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {key}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  {
-                    color: colors['lightTheme'].black,
-                    overflow: 'hidden',
-                  },
-                ]}
-              >
-                {truncate ? titleTruncate(value, 15) : value}
-              </Text>
-            </View>
-          ))}
-        {Boolean(cardData?.content?.[2]) && (
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {cardData?.content?.[2]}
-          </Text>
+              {cardData?.header}
+            </Text>
+          </View>
         )}
-        {data?.note && (
+        <Pressable
+          onLongPress={onLongPress}
+          onPress={onImageZoomHander}
+          pointerEvents="box-none"
+        >
+          <ImageWithAlt
+            source={{ uri: cardData?.image }}
+            style={[
+              imageDimension,
+              !cardData?.header && globalStyles.borderRdTop16,
+              variant === 'sendPaymentRequest' && {
+                height: ACTUAL_HEIGHT * 0.7,
+              },
+            ]}
+            alt={startCase(camelCase(variant))}
+          />
+        </Pressable>
+        <View style={[styles.content, globalStyles.gap8]}>
           <Text
             style={[
+              styles.headerText,
               globalStyles.ttHovesDemiBold14,
               { color: colors['lightTheme'].black },
             ]}
           >
-            Note: {data?.note}
+            {`🏠 ${sellerName}`}
           </Text>
-        )}
-        <Text
-          style={[
-            globalStyles.ttHovesRegular14,
-            globalStyles.mB4,
-            {
-              color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
-            },
-          ]}
-        >
-          {displayDateTime(messageTimetoken || '0', 'time')}
-        </Text>
-      </View>
-      {cardData?.buttons?.length !== 0 && (
-        <View style={styles.buttonContainer}>
-          {cardData?.buttons
-            ?.filter((item) => item.condition)
-            ?.map(
-              ({ id, text, color = colors['lightTheme'].lynxBlue }, index) => {
-                const isLoading = loadingButton[id];
-                return (
-                  <TouchableOpacity
-                    key={index}
-                    style={[
-                      styles.button,
-                      globalStyles.pV8,
-                      globalStyles.alignItemsCenter,
-                    ]}
-                    onPress={() => onButtonClick(id)}
-                    disabled={isLoading || Object.keys(actions).includes(id)}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium16,
-                        {
-                          color: color,
-                        },
-                      ]}
-                    >
-                      {isLoading ? 'Please Wait...' : text}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }
-            )}
+          <View style={styles.dashedLine} />
+          {cardData?.subHeading && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {cardData?.subHeading}
+            </Text>
+          )}
+          {cardData?.title && (
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {cardData?.title}
+            </Text>
+          )}
+          {(cardData?.content || [])?.length > 0 && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {cardData?.content?.[0]}
+              <Text style={[globalStyles.ttHovesDemiBold14]}>
+                {cardData?.content?.[1]}
+              </Text>
+            </Text>
+          )}
+          {cardData?.data &&
+            cardData.data.map(({ key, value, truncate }, index) => (
+              <View
+                key={index}
+                style={[globalStyles.flexRow, globalStyles.flexWrap]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {key}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    {
+                      color: colors['lightTheme'].black,
+                      overflow: 'hidden',
+                    },
+                  ]}
+                >
+                  {truncate ? titleTruncate(value, 15) : value}
+                </Text>
+              </View>
+            ))}
+          {Boolean(cardData?.content?.[2]) && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {cardData?.content?.[2]}
+            </Text>
+          )}
+          {data?.note && (
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              Note: {data?.note}
+            </Text>
+          )}
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              globalStyles.mB4,
+              {
+                color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
+              },
+            ]}
+          >
+            {displayDateTime(messageTimetoken || '0', 'time')}
+          </Text>
         </View>
-      )}
-    </View>
+        {cardData?.buttons?.length !== 0 && (
+          <View style={styles.buttonContainer}>
+            {cardData?.buttons
+              ?.filter((item) => item.condition)
+              ?.map(
+                (
+                  { id, text, color = colors['lightTheme'].lynxBlue },
+                  index
+                ) => {
+                  const isLoading = loadingButton[id];
+                  const disabled =
+                    isLoading || Object.keys(actions).includes(id);
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      style={[
+                        styles.button,
+                        globalStyles.pV8,
+                        globalStyles.alignItemsCenter,
+                      ]}
+                      onPress={() => onButtonClick(id)}
+                      disabled={disabled}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: disabled
+                              ? colors['lightTheme'].textSecondary
+                              : color,
+                          },
+                        ]}
+                      >
+                        {isLoading ? 'Please Wait...' : text}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }
+              )}
+          </View>
+        )}
+      </View>
+      <WarningModal
+        ref={warningRef}
+        content={WarningModalData[modalMode].content}
+        primaryButtonOnPress={onModalAction}
+        cancelButtonOnPress={() => warningRef.current?.close()}
+        primaryButtonText={WarningModalData[modalMode].heading}
+      />
+    </>
   ) : null;
 };
 

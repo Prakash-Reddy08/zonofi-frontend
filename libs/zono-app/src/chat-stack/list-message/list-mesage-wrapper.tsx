@@ -1,8 +1,6 @@
-import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
 } from 'react-native';
@@ -35,7 +33,7 @@ interface ListMessageWrapperProps<T> {
 export const ListMessageWrapper = <T,>({
   headerText,
   note,
-  data,
+  data = [],
   dataKeys,
   title,
   onItemClick,
@@ -46,7 +44,7 @@ export const ListMessageWrapper = <T,>({
   isForwarded,
 }: ListMessageWrapperProps<T>) => {
   const displayData = Object.fromEntries(
-    data.map((item) => [
+    data?.map((item) => [
       item?.['id'] as string,
       dataKeys
         .map(({ keyName, format, isTitle }) => {

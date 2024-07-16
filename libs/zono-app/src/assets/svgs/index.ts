@@ -80,9 +80,6 @@ import ZonoDigitalSliderImg4 from './zono_digital_slider4.svg';
 import ZonoFAQ from './zono_faq.svg';
 import ZonoMail from './zono_mail.svg';
 import ZonoPhone from './zono_phone.svg';
-import ZonoInvoices from './zono_invoices.svg';
-import ZonoMyAccount from './zono_my_account.svg';
-import ZonoHelp from './zono_help.svg';
 
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
@@ -112,7 +109,6 @@ import Rocket from './rocket.svg';
 import NotificationBell from './notificationBell.svg';
 import NotificationBellZono from './notificationBell-zono.svg';
 import ZonoLogo from './zono-logo.svg';
-import ZonoHorizontal from './zono-horizontal.svg';
 import ShoppingBagZono from './shopping-bag-zono.svg';
 import MapPin from './map_pin.svg';
 import ZonoGrey from './zonoGrey.svg';
@@ -239,6 +235,18 @@ import ZoAiTransparent from './zoai_transparent.svg';
 import TVOrange from './tv.svg';
 import RevenuePurple from './revenue.svg';
 import CFASLocation from './cfas_logo.svg';
+
+import Photos from './photo.svg';
+import Camera from './camera-chat.svg';
+import Attachment from './attachment.svg';
+import CreateOrder from './add-button.svg';
+import Prices from './prices.svg';
+import Scheme from './scheme.svg';
+import InvoiceOption from './invoice-chat.svg';
+import Template from './template.svg';
+import Ledger from './ledger-chat.svg';
+import Payment from './payment-chat.svg';
+import UploadArrow from './upload-arrow.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -473,4 +481,15 @@ export const SVGS = {
   TVOrange: TVOrange,
   RevenuePurple: RevenuePurple,
   CFASLocation: CFASLocation,
+  Photos,
+  Camera,
+  Attachment,
+  CreateOrder,
+  InvoiceOption,
+  Prices,
+  Scheme,
+  Template,
+  Payment,
+  UploadArrow,
+  Ledger,
 };
