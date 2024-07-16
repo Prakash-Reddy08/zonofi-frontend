@@ -128,7 +128,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     <ThreadHeader
       onClose={onClose}
       headerText={'Thread Details'}
-      showTabs={true}
+      showTabs={_.isUndefined(selectedCustomer) ? false : true}
       tabsData={{
         tabs,
         setSelectedTab: setTab,
