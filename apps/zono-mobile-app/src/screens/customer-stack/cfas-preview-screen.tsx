@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
 } from 'react-native';
-import { useRoute } from '@react-navigation/native';
 import {
   EmptyStateView,
   GradientButton,
@@ -23,6 +22,7 @@ import { uniqBy } from 'lodash';
 
 interface CustomerCFAsPreviewScreenProps {
   navigation: any;
+  route: any;
 }
 
 interface Division {
@@ -39,9 +39,7 @@ interface CFA {
 
 export const CustomerCFAsPreviewScreen: React.FC<
   CustomerCFAsPreviewScreenProps
-> = (props) => {
-  const { navigation } = props;
-  const route = useRoute();
+> = ({ navigation, route }) => {
   //@ts-ignore
   const { data } = route.params;
 

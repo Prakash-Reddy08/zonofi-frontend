@@ -72,7 +72,7 @@ export const CustomerFirmDetailsScreen: React.FC<
             />
           }
           title={Strings.ADD}
-          onFloaitngButtonPress={() => {
+          onFloatingButtonPress={() => {
             customerCFAsSelectionModalRef.current?.present();
           }}
         />
