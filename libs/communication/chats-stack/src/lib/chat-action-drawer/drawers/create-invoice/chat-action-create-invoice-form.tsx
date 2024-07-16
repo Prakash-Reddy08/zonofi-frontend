@@ -181,9 +181,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     return fetchOrdersResponse?.isLoading;
   }, [fetchOrdersResponse]);
 
-  const disableChecks = useMemo(() => {
-    return invoiceDetails?.orderNumbers?.length > 3;
-  }, [invoiceDetails]);
+  // const disableChecks = useMemo(() => {
+  //   return invoiceDetails?.orderNumbers?.length > 3;
+  // }, [invoiceDetails]);
 
   useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
@@ -304,6 +304,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         }}
       >
         <Autocomplete
+          limitTags={4}
           multiple
           id={'orders'}
           options={isFetching ? [] : listOptions}
@@ -326,7 +327,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           renderInput={(params) => (
             <TextField
               {...params}
-              label="Orders Numbers"
+              label="Order Numbers"
               placeholder="Select Orders"
               inputProps={{
                 ...params.inputProps,
@@ -366,9 +367,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   cursor: 'pointer',
                 }}
                 onClick={() =>
-                  isSelected
-                    ? onUnSelectOrder(option)
-                    : !disableChecks && onSelectOrder(option)
+                  isSelected ? onUnSelectOrder(option) : onSelectOrder(option)
                 }
               >
                 <div
@@ -386,8 +385,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   ) : (
                     <COMMS_SVGS.CheckboxUnchecked
                       style={{
-                        opacity: disableChecks ? 0.3 : 1,
-                        color: disableChecks ? '#000000ab' : 'inherit',
+                        opacity: 1,
+                        color: 'inherit',
                         marginRight: 10,
                       }}
                     />

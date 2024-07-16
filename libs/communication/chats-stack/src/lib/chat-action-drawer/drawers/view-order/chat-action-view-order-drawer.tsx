@@ -29,6 +29,7 @@ import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
+import { ChatDetailsHeader } from './chat-details-header';
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
@@ -72,6 +73,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
 
   const isPoFile = _.isNaN(Number(orderId));
 
+  console.log('isPoFile', isPoFile )
   const onReplace = (product: ProductVariants) => {
     const selectedLine = filteredData?.filter((line) => {
       return (
@@ -468,11 +470,25 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const mainComponent = (
     <>
       <main className="order-container">
+        {actionDrawer?.onClickNavigation && (
+          <ChatDetailsHeader
+            goBack={() => {
+              actionDrawer?.onClickNavigation &&
+                actionDrawer?.onClickNavigation();
+            }}
+            isBackShow={true}
+            headerText={'Order Details'}
+            showClose={true}
+            onClose={onCloseActionDrawer}
+          />
+        )}
         <DetailsHeader
           data={data}
           onClose={onCloseActionDrawer}
           onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
-          hideCloseIcon={hideCloseIcon}
+          hideCloseIcon={
+            hideCloseIcon || !_.isUndefined(actionDrawer?.onClickNavigation)
+          }
         />
         <SummarySection data={data} />
         {isLoading ? (
