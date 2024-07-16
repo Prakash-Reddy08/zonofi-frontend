@@ -55,40 +55,103 @@ export const ConversationScreen: React.FC = () => {
 
   const onParseFile = async (fileSource: string) => {
     try {
-      let data: Blob;
-      if (fileSource.startsWith('data:')) {
-        const checkText = 'base64,';
-        const index = fileSource.indexOf(checkText);
-        const mediaData = fileSource.slice(index + checkText.length);
-        const byteCharacters = Buffer.from(mediaData, 'base64').toString(
-          'binary'
-        );
-        const byteArrays = [];
-        const sliceSize = 1024;
-        for (
-          let offset = 0;
-          offset < byteCharacters.length;
-          offset += sliceSize
-        ) {
-          const slice = byteCharacters.slice(offset, offset + sliceSize);
-          const byteNumbers = new Array(slice.length);
-          for (let i = 0; i < slice.length; i++) {
-            byteNumbers[i] = slice.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          byteArrays.push(byteArray);
-        }
-        data = new Blob(byteArrays, { type: '' });
-      } else {
-        // const fileSource = fileUrl || media[0]?.cUrl || '';
-        const response = await axios.get(fileSource, {
-          responseType: 'blob',
-        });
-        data = response.data;
-      }
+      // let data: Blob;
+      // if (fileSource.startsWith('data:')) {
+      //   const checkText = 'base64,';
+      //   const index = fileSource.indexOf(checkText);
+      //   const mediaData = fileSource.slice(index + checkText.length);
+      //   const byteCharacters = Buffer.from(mediaData, 'base64').toString(
+      //     'binary'
+      //   );
+      //   const byteArrays = [];
+      //   const sliceSize = 1024;
+      //   for (
+      //     let offset = 0;
+      //     offset < byteCharacters.length;
+      //     offset += sliceSize
+      //   ) {
+      //     const slice = byteCharacters.slice(offset, offset + sliceSize);
+      //     const byteNumbers = new Array(slice.length);
+      //     for (let i = 0; i < slice.length; i++) {
+      //       byteNumbers[i] = slice.charCodeAt(i);
+      //     }
+      //     const byteArray = new Uint8Array(byteNumbers);
+      //     byteArrays.push(byteArray);
+      //   }
+      //   data = new Blob(byteArrays, { type: '' });
+      // } else {
+      //   // const fileSource = fileUrl || media[0]?.cUrl || '';
+      //   const response = await axios.get(fileSource, {
+      //     responseType: 'blob',
+      //   });
+      //   data = response.data;
+      // }
+
+      const response = await fetch(fileSource);
+      const blob = await response.blob();
+      const base64Image = (await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64String = reader.result.toString().split(',')[1]; // Get the base64 string without the data URL prefix
+          resolve(base64String);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      })) as string;
+
+      const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp`;
+
+      console.log(ReactNativeBlobUtil.fs.readFile(filePath, 'base64'));
+
+      await ReactNativeBlobUtil.fs.writeFile(filePath, base64Image, 'base64');
+
+      const fileData = await ReactNativeBlobUtil.fs.readFile(
+        filePath,
+        'base64'
+      );
       const formData = new FormData();
 
-      formData.append('file', data);
+      formData.append('file', fileData);
+
+      ReactNativeBlobUtil.fetch(
+        'POST',
+        `${getConfigValue(
+          'API_ENDPOINT'
+        )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`,
+        {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'multipart/form-data',
+        },
+        formData
+      )
+        .then((res) => {
+          console.log('Upload successful:', res.data);
+        })
+        .catch((err) => {
+          console.error('Upload failed:', err);
+        });
+
+      // const fileData = {
+      //   name: 'file',
+      //   filename: 'temp',
+      //   type: '*/*',
+      //   data: ReactNativeBlobUtil.wrap(filePath),
+      // } as any;
+
+      // const formData = new FormData();
+
+      // formData.append('file', fileData);
+      // const request = new XMLHttpRequest();
+
+      // request.open(
+      //   'POST',
+      //   `${getConfigValue(
+      //     'API_ENDPOINT'
+      //   )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`
+      // );
+      // request.setRequestHeader('authorization', `Bearer ${accessToken}`);
+
+      // request.send(formData);
       // await axios
       //   .postForm(
       //     `${getConfigValue(
@@ -105,15 +168,15 @@ export const ConversationScreen: React.FC = () => {
       //   .then((response) => {
       //     console.log(response);
       //   });
-      console.log(
-        'parseResponse body',
-        formData instanceof FormData,
-        formData.get('file')
-      );
-      parseFile({
-        sellerWorkspaceId: sellerWorkspaceId,
-        body: formData,
-      });
+      // console.log(
+      //   'parseResponse body',
+      //   formData instanceof FormData,
+      //   formData.get('file')
+      // );
+      // parseFile({
+      //   sellerWorkspaceId: sellerWorkspaceId,
+      //   body: formData,
+      // });
     } catch (e) {
       console.error(e);
     }
