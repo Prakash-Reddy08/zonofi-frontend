@@ -1,9 +1,6 @@
 import {
-  ChannelDetails,
-  ChannelTypeEnum,
   Invoice,
   OrderData,
-  PrincipalLedgerResponse,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -18,11 +15,10 @@ import {
   TogglePopUp,
   colors,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { Avatar } from '@zonofi/communication-chats-stack';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   getOrderListPyload,
   getThreadOrderItem,
@@ -33,7 +29,11 @@ import {
 } from '../thread-invoices/thread-invoices';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import './styles.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import {
+  getCalculatedAmount,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/common';
 import _ from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 

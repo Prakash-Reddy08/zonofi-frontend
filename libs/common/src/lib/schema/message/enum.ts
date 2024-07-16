@@ -14,6 +14,7 @@ export enum MessageType {
   WHATSAPP_TEMPLATE = 'waCustomTemplate',
   ZOEY_ORDER_REPORT = 'orderReport',
   ZOEY_INVOICE_REPORT = 'invoiceReport',
+  LEDGER = 'ledger',
 }
 
 export const ImageFileExtentions = [
