@@ -24,6 +24,8 @@ import {
   InvoiceDownloadAction,
   SelectedInvoiceIds,
 } from '../invoice-download-action/invoice-download-action';
+import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import EStyleSheet from 'react-native-extended-stylesheet';
 interface Loaders {
   pdf: boolean;
   message: boolean;
@@ -42,84 +44,13 @@ interface InvoicesListProps {
   selectedInvoiceIds: SelectedInvoiceIds[];
 }
 
-enum PaymentCodes {
-  All_Payments = '',
-  Pending = 'P',
-  PartiallyPaid = 'PP',
-  Paid = 'PD',
-  Cancelled = 'C',
-  OverDue = 'OD',
-  UnPaid = 'UD',
-}
-
 export interface ToastObj {
   title: ToastType;
   message: string;
 }
 
-const getTag = (mainText: string, background: string, color: string) => (
-  <View
-    style={[
-      {
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 5,
-      },
-      styles.tagContainer,
-    ]}
-  >
-    <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-  </View>
-);
 
-export const getStatus = (status: string, theme: any) => {
-  switch (status) {
-    case PaymentCodes.All_Payments:
-      return getTag(
-        'All PAYMENTS',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
-      );
-    case PaymentCodes.Cancelled:
-      return getTag(
-        'CANCELLED',
-        theme.orderStatusTags.cancelled.backgroundColor,
-        theme.orderStatusTags.cancelled.text
-      );
-    case PaymentCodes.PartiallyPaid:
-      return getTag(
-        'PARTIALLY PAID',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
-      );
-    case PaymentCodes.OverDue:
-      return getTag(
-        'OVER DUE',
-        theme.orderStatusTags.cancelled.backgroundColor,
-        theme.orderStatusTags.cancelled.text
-      );
-    case PaymentCodes.Paid:
-      return getTag(
-        'PAID',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
-      );
-    case PaymentCodes.Pending:
-      return getTag(
-        'PENDING',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
-      );
-    case PaymentCodes.UnPaid:
-      return getTag(
-        'UN PAID',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
-      );
-    default:
-      return null;
-  }
-};
+
 
 export const InvoicesList: React.FC<InvoicesListProps> = ({
   invoicesList,
@@ -293,7 +224,11 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
-        status: getStatus(item?.invoiceStatus, theme),
+        status: (
+          <InvoiceStatusTags
+            invoiceStatus={item?.invoiceStatus}
+          />
+        ),
         customerName: {
           companyName: item?.customerName,
           profilePic: '',
@@ -353,16 +288,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
-  tagContainer: {
-    borderRadius: 3,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 17,
-  },
   flexColumn: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
@@ -375,11 +302,6 @@ const styles = EStyleSheet.create({
   title: {
     marginRight: 4,
     fontSize: 16,
-  },
-  tagText: {
-    fontSize: 12,
-    lineHeight: 25,
-    ...fontConfig.default.regular,
   },
   extraValue: {
     color: colors.white.color,
