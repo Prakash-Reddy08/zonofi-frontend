@@ -10,11 +10,10 @@ export const useNotificationServices = () => {
     data: { [key: string]: string | number | object }
   ) {
     try {
-      // const permissions = await notifee.requestPermission();
-      // if (permissions.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
       const channelId = await notifee.createChannel({
         id: 'orders',
         name: 'Orders',
+        sound: 'default',
       });
 
       // Display a notification
@@ -27,10 +26,10 @@ export const useNotificationServices = () => {
           pressAction: {
             id: 'default',
           },
+          sound: 'default',
         },
         data: data,
       });
-      // }
     } catch (error) {
       console.log('error ::---->', error);
     }
@@ -123,13 +122,6 @@ export const useNotificationServices = () => {
           navigateToOrderDetailScreen(
             notification.data?.orderId,
             notification.data?.id
-            
-          );
-          navigateToOrderDetailScreen(
-           notification.data?.orderId,
-            notification.data?.pofileId,
-            notification.data?.importSource,
-            notification.data?.customerId
           );
         }
       });
