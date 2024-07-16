@@ -10,12 +10,16 @@ export interface SummaryCardProps {
   heading: string;
   value: string;
   color: string;
+  fontSize?: number;
+  containerStyles?: any;
 }
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({
   heading,
   value,
   color,
+  fontSize,
+  containerStyles
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -26,6 +30,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
         {
           backgroundColor: theme.enableEdit ? 'rgb(45, 47, 57)' : theme.primary,
         },
+        containerStyles,
       ]}
     >
       <Text
@@ -34,6 +39,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           {
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.text.primary,
+            fontSize
           },
         ]}
         nativeID="summary-card-header-text"
@@ -47,6 +53,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               color: color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               marginRight: 4,
+              fontSize
             },
           ]}
           nativeID="summary-card-value-text"
