@@ -9,6 +9,9 @@ export interface CreateIssueThread {
 }
 
 export interface Thread {
+  unreadMessageCount: number;
+  description: any;
+  latestMessage: any;
   channelType: string;
   channelSubType: string;
   channelName: string;
