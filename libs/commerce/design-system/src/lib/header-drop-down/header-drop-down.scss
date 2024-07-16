@@ -1,0 +1,18 @@
+.header-drop-down-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 8px;
+  gap: 8px;
+}
+
+.header-drop-down-popup {
+  position: absolute;
+  border-width: 1px;
+  border-color: #dfe0e0;
+  background-color: #fff;
+  border-radius: 6px;
+  border-style: solid;
+}

@@ -1,7 +1,5 @@
-import { ThemeContext, TogglePopUp } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext, TogglePopUp } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -19,36 +17,36 @@ export const LedgerSummaryCard: React.FC<SummaryCardProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.enableEdit ? 'rgb(45, 47, 57)' : theme.primary,
-        },
-      ]}
+    <div
+      style={{
+        justifyContent: 'center',
+        minWidth: 190,
+        backgroundColor: 'white',
+        borderRadius: 6,
+        height: 80,
+        paddingLeft: 15,
+        paddingRight: 15,
+        // backgroundColor: theme.enableEdit ? 'rgb(45, 47, 57)' : theme.primary,
+      }}
     >
-      <Text
-        style={[
-          styles.heading,
-          {
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.text.primary,
-          },
-        ]}
-        nativeID="summary-card-header-text"
+      <span
+        style={{
+          color: '#808285',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        }}
+        id="summary-card-header-text"
       >
         {heading}
-      </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text
-          style={[
-            {
-              color: color,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              marginRight: 4,
-            },
-          ]}
-          nativeID="summary-card-value-text"
+      </span>
+      <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <span
+          style={{
+            display: 'flex',
+            color: color,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            marginRight: 4,
+          }}
+          id="summary-card-value-text"
         >
           {heading === 'Total Orders' || heading === 'Total Invoiced Qty'
             ? value
@@ -62,24 +60,10 @@ export const LedgerSummaryCard: React.FC<SummaryCardProps> = ({
                 value={getFormattedAmount(Number(value))}
               />
             ))}
-        </Text>
-      </View>
-    </View>
+        </span>
+      </div>
+    </div>
   );
 };
-
-const styles = EStyleSheet.create({
-  container: {
-    justifyContent: 'center',
-    minWidth: 190,
-    backgroundColor: 'white',
-    borderRadius: 4,
-    height: 80,
-    paddingHorizontal: 15,
-  },
-  heading: {
-    color: '#808285',
-  },
-});
 
 export default LedgerSummaryCard;

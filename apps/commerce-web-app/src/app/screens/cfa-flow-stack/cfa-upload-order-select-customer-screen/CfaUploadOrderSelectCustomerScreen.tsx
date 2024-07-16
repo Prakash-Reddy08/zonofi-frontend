@@ -10,7 +10,6 @@ import {
   CustomerSearchCard,
   CustomersData,
 } from '@zonofi/commerce-customers-stack';
-import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   InputItem,
@@ -308,7 +307,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
   }, []);
 
   return (
-    <View style={{ flex: 1 }}>
+    <div style={{ flex: 1 }}>
       <UploadOrderHeader
         goBack={goBack}
         goBackText={'Upload Order'}
@@ -324,7 +323,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+        <div style={{ padding:"10px 20px" }}>
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
@@ -360,8 +359,8 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
             }}
           />
           <AppliedSmartFilterView />
-        </View>
-        <View style={{ flex: 1, zIndex: -1 }}>
+        </div>
+        <div style={{ flex: 1, zIndex: -1 }}>
           {response?.isFetching ? (
             <ActivityIndicator
               color={'#9295A5'}
@@ -402,9 +401,9 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
               showPlaceOrderColumn={true}
             />
           )}
-        </View>
+        </div>
       </LinearGradientCard>
-    </View>
+    </div>
   );
 };
 
