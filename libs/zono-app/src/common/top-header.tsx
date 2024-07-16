@@ -23,10 +23,10 @@ import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH, Strings } from '../constants';
-import { titleTruncate } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
+import { titleTruncate } from '@zonofi/common';
 
 export interface TopHeaderProps {
   // Navigation
