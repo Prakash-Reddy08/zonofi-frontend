@@ -15,13 +15,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import { SVGS } from '@zonofi/seller-components';
+import moment from 'moment';
+import { useSearchParams } from 'react-router-dom';
 
-interface FormDetails {
-  name: string;
-  code: string;
-  startDate?: string | null;
-  endDate?: string | null;
-}
 interface Option {
   name: string;
   id: string;
@@ -38,6 +34,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   priceListData,
   onChange,
 }) => {
+  const [params] = useSearchParams();
+  const updatePriceList = params?.get('updatePriceList');
   // DropDown options for CFA and Customer
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [customerOptions, setCustomerOption] = useState<any>([]);
@@ -61,7 +59,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     useLazyValidatePriceListQuery();
 
   useEffect(() => {
-    if (priceListData?.code !== '') {
+    if (priceListData?.code !== '' && !updatePriceList) {
       validatePriceListReq({
         sellerWorkspaceId: selectedPrincipal,
         priceListCode: priceListData?.code,
@@ -177,6 +175,9 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const onDateChange = (name: string, val: any) => {
     const date = dayjs(val).format('YYYY-MM-DD');
+    if (priceListData.dateSelected === 'activateToday') {
+      onChange('startDate', moment().format('YYYY-MM-DD'));
+    }
     onChange(name, date);
   };
 
@@ -216,7 +217,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
                 }
                 onChange('name', e?.target?.value);
               },
-              style:{textTransform:'capitalize'},
+              style: { textTransform: 'capitalize' },
               disabled: priceListData?.id ? true : false,
             }}
           />
@@ -228,7 +229,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
             placeholder="Enter code"
             error={validateCode.err}
             inputFieldProps={{
-              style:{textTransform:'uppercase'},
+              style: { textTransform: 'uppercase' },
               disabled: priceListData?.id ? true : false,
             }}
             onBlur={(e) => onChange('code', e)}

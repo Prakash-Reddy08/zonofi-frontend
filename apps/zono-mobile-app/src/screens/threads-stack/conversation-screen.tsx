@@ -3,9 +3,12 @@ import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
   dispatch,
+  ErrorVariants,
   getCurrentChannel,
+  showToast,
   updateCurrentChannel,
   useAppSelector,
+  useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -17,25 +20,22 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import axios from 'axios';
+import { Buffer } from 'buffer';
 import { isEmpty } from 'lodash';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 type MessageActionsPressProps = Partial<
-  Record<MessageActionKeys, () => void>
+  Record<MessageActionKeys, (val?: string) => void>
 > & {
   zoom: (url: string) => void;
 };
 export const ConversationScreen: React.FC = () => {
   const ref = React.useRef<ConversationModalRef>(null);
-
-  const onMessageActionPress: MessageActionsPressProps = {
-    delete: () => ref?.current?.onDeleteMessage(),
-    forward: () => ref?.current?.onForwardMessage(),
-    zoom: (url: string) => ref?.current?.onZoomImage(url),
-  };
-
   const channel = useAppSelector(getCurrentChannel);
+
   const {
     channelName,
     customers = [],
@@ -44,7 +44,65 @@ export const ConversationScreen: React.FC = () => {
     id: channelId,
     type,
     isActive,
+    sellerWorkspaceId,
   } = channel || {};
+
+  const [parseFile, parseResponse] = useParseFileMutation();
+
+  const onParseFile = async (fileSource: string) => {
+    try {
+      // ReactNativeBlobUtil.fetch('GET', fileSource).then(async (response) => {
+      //   const data = await response.base64();
+      //   const fileData = Buffer.from(data, 'base64') as any;
+      //   const formData = new FormData();
+      //   formData.append('file', fileData);
+      //   parseFile({
+      //     sellerWorkspaceId: sellerWorkspaceId,
+      //     body: formData,
+      //   });
+      // });
+      // const response = await ReactNativeBlobUtil.config({
+      //   path: `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/temp`,
+      // }).fetch('GET', fileSource);
+      // const data = await response.base64();
+      // const fileData = Buffer.from(data, 'base64') as any;
+      const response = await axios.get(fileSource, {
+        method: 'GET',
+        responseType: 'blob',
+      });
+      const fileData = response.data;
+      const formData = new FormData();
+      formData.append('file', fileData);
+      parseFile({
+        sellerWorkspaceId: sellerWorkspaceId,
+        body: formData,
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // console.log('parseResponse', parseResponse);
+
+  useEffect(() => {
+    if (parseResponse?.status && parseResponse.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'File parsed successfully',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  }, [parseResponse]);
+
+  const onMessageActionPress: MessageActionsPressProps = {
+    delete: () => ref?.current?.onDeleteMessage(),
+    forward: () => ref?.current?.onForwardMessage(),
+    zoom: (url: string) => ref?.current?.onZoomImage(url),
+    parse: (source: string) => onParseFile(source),
+  };
 
   const allTeamMembers = customers?.flatMap((customer) => customer?.team);
 

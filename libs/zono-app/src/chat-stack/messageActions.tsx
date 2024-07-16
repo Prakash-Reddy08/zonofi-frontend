@@ -1,5 +1,10 @@
 import Clipboard from '@react-native-clipboard/clipboard';
-import { dispatch, updateDeleteMessage, updateForwardMessage, updateReplyingToMessage } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateDeleteMessage,
+  updateForwardMessage,
+  updateReplyingToMessage,
+} from '@zonofi/seller-rtk-store';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import { SVGS } from '../assets';
 import { View } from 'react-native';
@@ -8,22 +13,27 @@ import { colors } from '../styles';
 interface MessageActionIconProps {
   messageEnvelope: any;
   onHideTooltip: () => void;
-  onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
-  copyEditedText: string;
-  text: string;
+  onMessageActionPress: Partial<
+    Record<MessageActionKeys, (val?: string) => void>
+  >;
+  msgText: string;
+  fileSource: string;
 }
 
 export const getMessageActionIcons = ({
   messageEnvelope,
   onHideTooltip,
   onMessageActionPress,
-  copyEditedText,
-  text,
-}: MessageActionIconProps) => ({
+  msgText,
+  fileSource,
+}: MessageActionIconProps): Record<
+  MessageActionKeys,
+  { icon: JSX.Element; onPress: () => void; color?: string }
+> => ({
   copy: {
     icon: <SVGS.Copy />,
     onPress: () => {
-      Clipboard.setString(copyEditedText || text || '');
+      Clipboard.setString(msgText);
       onHideTooltip();
     },
   },
@@ -72,6 +82,14 @@ export const getMessageActionIcons = ({
   pin: {
     icon: <SVGS.Pin />,
     onPress: () => {
+      onHideTooltip();
+    },
+  },
+  parse: {
+    icon: <SVGS.Copy />,
+    onPress: () => {
+      onMessageActionPress?.['parse'] &&
+        onMessageActionPress?.['parse'](fileSource);
       onHideTooltip();
     },
   },

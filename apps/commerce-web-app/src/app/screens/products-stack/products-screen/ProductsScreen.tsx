@@ -50,6 +50,7 @@ import {
   GeneratedProductListEventResponse,
   useLazyDownloadGeneratedProductListQuery,
   getUserData,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -160,6 +161,7 @@ export const ProductsScreen: React.FC = () => {
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
+  const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
 
@@ -174,6 +176,8 @@ export const ProductsScreen: React.FC = () => {
         },
       };
       return modifiedConfig;
+    } else if (loggedInUserType === 'sales') {
+      return cfaProductsConfig;
     } else {
       return productsConfig;
     }

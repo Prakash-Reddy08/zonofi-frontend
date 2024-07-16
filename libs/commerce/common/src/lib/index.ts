@@ -12,3 +12,5 @@ export * from './success-modal/success-modal';
 export * from './summary-card/summary-card';
 export * from './summary-card-header/summary-card-header';
 export * from './order-status-tags/order-status-tags';
+export * from './invoice-status-tags/invoice-status-tags';
+export * from './payment-status-tags/payment-status-tags';

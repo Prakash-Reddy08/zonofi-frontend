@@ -104,7 +104,7 @@ export const getThreadOrderItem = (
                 ? String(order?.id)
                 : order?.poFile.id || order?.poFile?.poNumber,
             customerId: order?.customerId,
-            onClicNavigation: () => {
+            onClickNavigation: () => {
               dispatch(
                 updateChatActionDrawer({
                   open: false,
@@ -204,7 +204,10 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
   const channel = useAppSelector(getCurrentChannel);
 
   useEffect(() => {
-    fetch(getOrderListPyload(selectedPrincipal, channel));
+    if (channel?.customerId) {
+      fetch(getOrderListPyload(selectedPrincipal, channel));
+    }
+
   }, [channel]);
 
   useEffect(() => {

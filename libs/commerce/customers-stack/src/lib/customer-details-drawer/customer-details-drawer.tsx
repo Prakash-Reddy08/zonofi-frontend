@@ -129,6 +129,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         cstNumber: data?.CSTNumber,
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
+        name: data?.name,
         group:
           data?.['customerGroups']?.length !== 0
             ? data?.['customerGroups']

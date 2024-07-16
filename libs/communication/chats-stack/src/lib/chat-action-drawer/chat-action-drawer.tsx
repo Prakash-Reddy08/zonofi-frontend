@@ -135,8 +135,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     // case ChatActionType.VIEW_ORDER:
     //   return <ChatActionViewOrderDrawer />;
-    case ChatActionType.VIEW_INVOICE:
-      return <ChatActionViewInvoiceDrawer />;
+    // case ChatActionType.VIEW_INVOICE:
+    //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:
