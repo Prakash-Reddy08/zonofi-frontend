@@ -15,21 +15,18 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
-interface CustomerFirmDetailsScreenProps {
-  navigation: any;
-  route: any;
-}
+import { CustomerStackNavProps } from '../../navigation';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const CustomerFirmDetailsScreen: React.FC<
-  CustomerFirmDetailsScreenProps
+  CustomerStackNavProps<'CustomerFirmDetailsScreen'>
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
+  //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
 
   const firmList = [
