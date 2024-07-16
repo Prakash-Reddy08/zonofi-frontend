@@ -130,7 +130,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
   });
 
   useEffect(() => {
@@ -179,15 +179,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         startDate: moment(dateRange?.startDate?.toString())
           .startOf('day')
           .format(),
-        endDate: dateRange?.endDate
-          ? moment(dateRange?.endDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format()
-          : moment(dateRange?.startDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format(),
+        endDate: moment(dateRange?.endDate?.toString())
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
       },
     });
   };
@@ -222,6 +217,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
       inviteId: selectedPrincipalAccount?.inviteId || '',
       pageNo: 1,
       pageSize: 20,
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      sortBy: sortField.field,
+      sortDirection: sortField.direction,
     });
   };
 
