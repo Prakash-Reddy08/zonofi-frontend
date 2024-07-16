@@ -21,3 +21,4 @@ export * from './chat-stack';
 export * from './threads-stack';
 export * from './home-carousel';
 export * from './hooks';
+export * from './customer-stack';

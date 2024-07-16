@@ -91,13 +91,20 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           globalStyles.posLeft0,
           globalStyles.posRight0,
           isZonoDigital && isPrincipalModalOpen && { zIndex: -1 },
-          { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
         <Shadow
-          style={[globalStyles.flexRowAlCenterJcSpaceAr, 
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceAr,
             globalStyles.width100,
+            globalStyles.borderRdTop12,
+            {
+              backgroundColor: colors['lightTheme'].white,
+            },
           ]}
+          startColor={colors['lightTheme'].lightGray}
+          distance={20}
+          offset={[0, -2]}
         >
           {state.routes.map((route, index) => {
             const { options } = descriptors[route.key];

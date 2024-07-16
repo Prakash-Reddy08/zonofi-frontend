@@ -839,5 +839,13 @@
   "INVOICED_FOR": "Invoiced for",
   "CUSTOMER_ADD": "Add a customer",
   "CUSTOMER_NAME": "Customer Name",
-  "UPLOAD_INVOICE": "Upload Invoice"
+  "UPLOAD_INVOICE": "Upload Invoice",
+  "DIVISIONS": "Divisions",
+  "ADD_CFAS_DIVISION": "Add CFA / Division",
+  "SEARCH_WITH_CFA": "Search with CFA",
+  "PREVIEW_ADD_CFA": "Preview of Add CFA / Division",
+  "SELECT_DIVISIONS": "Select the divisions required from a CFA.",
+  "ADD_CFAs": "Add CFAs",
+  "ALL_DIVISIONS": "All Divisions",
+  "PREVIEW": "Preview"
 }

@@ -690,6 +690,7 @@ export type CustomerStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  CustomerCFAsPreviewScreen: { data: any };
 };
 
 /**

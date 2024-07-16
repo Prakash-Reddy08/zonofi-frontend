@@ -103,7 +103,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         icon={
           <span
             style={{
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               padding: 0,
               margin: 0,
@@ -137,11 +137,10 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     ) : (
       <span
         style={{
-          ...theme.fontConfig.regular,
+          ...theme.fontConfig.semiBold,
           color: theme.text.primary,
           padding: 0,
           margin: 0,
-          marginBottom: 3,
           whiteSpace: 'nowrap',
         }}
         className="comms-font-size-regular"
