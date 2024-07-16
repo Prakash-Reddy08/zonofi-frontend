@@ -219,13 +219,13 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      const parsedInvoiceDate: string =
-        invoiceParsedDataResponse?.data?.invoiceDate ?? '';
+      const parsedInvoiceDate =
+        invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
       const invoiceDate = parseDate(parsedInvoiceDate);
 
       const parsedDueDate: string =
-        invoiceParsedDataResponse?.data?.dueDate ?? '';
+        invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
       const dueDate = parseDate(parsedDueDate);
 
       setInvoiceDetails({
@@ -492,7 +492,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -507,7 +509,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     } else {
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -548,6 +552,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
     }
   }, [actionDrawer]);
+
+
+  console.log(invoiceDetails?.invoiceDate, _.isEmpty(invoiceDetails?.invoiceDate), 'date47')
 
   useEffect(() => {
     if (
