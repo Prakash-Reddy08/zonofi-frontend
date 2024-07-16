@@ -311,15 +311,27 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ),
           total: (
             <span style={{ textAlign: 'right', display: 'block' }}>
-            <span
-              className="comms-font-size-regular"
-              style={{ ...theme.fontConfig.bold }}
-            >
-              {discount
-                ? getFormattedAmount(item?.discountedTotal)
-                : getFormattedAmount(item?.total) || 0}
-            </span>
-            <span style={{ ...theme.fontConfig.semiBold, color:'#2ABB7F', display:'block', fontSize:12 }}>Saved ₹500</span>
+              <span
+                className="comms-font-size-regular"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                {discount
+                  ? getFormattedAmount(item?.discountedTotal)
+                  : getFormattedAmount(item?.total) || 0}
+              </span>
+              {item?.total - item?.discountedTotal ? (
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: '#2ABB7F',
+                    display: 'block',
+                    fontSize: 12,
+                  }}
+                >
+                  Saved{' '}
+                  {getFormattedAmount(item?.total - item?.discountedTotal)}
+                </span>
+              ) : null}
             </span>
           ),
           action:
