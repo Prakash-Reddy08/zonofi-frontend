@@ -103,24 +103,38 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-        <span style={{ marginLeft: 4 }}>
-          {' '}
-          {discountValue()} Inline Discount applied
-        </span>
+        <span style={{ marginLeft: 0, color:'#2ABB7F' }}><img src={SHARED_SVGS.DiscountIcon} style={{ marginRight: 4 }} alt="" /> {discountValue()} Inline Discount applied</span>
         <span
           style={{
             marginLeft: 6,
-            border: `1px solid #5B3EF4`,
+            border: `1px solid #0067FF`,
             ...theme.fontConfig.semiBold,
             fontSize: 10,
             borderRadius: 2,
-            color: '#5B3EF4',
+            color: '#0067FF',
+            background:'#FFFFFF',
             paddingLeft: 2,
             paddingRight: 2,
           }}
         >
           {' '}
           Edit{' '}
+        </span>
+        <span
+          style={{
+            marginLeft: 6,
+            border: `1px solid #DD360C`,
+            ...theme.fontConfig.semiBold,
+            fontSize: 10,
+            borderRadius: 2,
+            color: '#DD360C',
+            background:'#FFFFFF',
+            paddingLeft: 2,
+            paddingRight: 2,
+          }}
+        >
+          {' '}
+          Remove{' '}
         </span>
       </span>
     );
