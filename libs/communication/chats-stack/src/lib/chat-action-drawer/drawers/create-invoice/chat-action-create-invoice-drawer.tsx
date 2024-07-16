@@ -554,8 +554,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   }, [actionDrawer]);
 
 
-  console.log(invoiceDetails?.invoiceDate, _.isEmpty(invoiceDetails?.invoiceDate), 'date47')
-
   useEffect(() => {
     if (
       fetchOrderDetailsResponse?.isSuccess &&
