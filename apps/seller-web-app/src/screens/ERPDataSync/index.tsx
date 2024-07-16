@@ -11,5 +11,9 @@ export const ERPDataSync: React.FC<ERPDataSyncProps> = ({
   onClickUploadSync,
 }) => {
   const [showList, setShowList] = useState(true);
-  return showList ? <ERPDataSyncList /> : <ERPDataSyncSetup />;
+  return showList ? (
+    <ERPDataSyncList />
+  ) : (
+    <ERPDataSyncSetup onClickUploadSync={onClickUploadSync} />
+  );
 };

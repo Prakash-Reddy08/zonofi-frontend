@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { EmptyView } from '@zonofi/seller-components';
 
 export const ERPDataSyncList: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -32,6 +33,11 @@ export const ERPDataSyncList: React.FC = () => {
           }}
         />
       </div>
+      <EmptyView
+        header="No records found"
+        image={SHARED_SVGS.InfoIcon}
+        subHeader="No data sync has been initiated yet. Click on the settings icon to set up automatic data sync from your ERP. To create a manual sync, click on the “New Data Sync” button."
+      />
     </div>
   );
 };

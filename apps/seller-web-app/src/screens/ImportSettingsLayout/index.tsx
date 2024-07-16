@@ -7,9 +7,13 @@ import './index.scss';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(1);
+  const [selectedTab, setSelectedTab] = useState(2);
 
   const onClickUploadSync = () => {};
+
+  if (selectedTab === 2) {
+    return <ERPDataSyncPreview onBack={() => setSelectedTab(1)} />;
+  }
 
   return (
     <div className="import-setting">
@@ -32,10 +36,8 @@ export const ImportSettingsLayout: React.FC = () => {
       </div>
       {selectedTab === 0 ? (
         <BulkImports />
-      ) : selectedTab === 1 ? (
-        <ERPDataSync onClickUploadSync={onClickUploadSync} />
       ) : (
-        <ERPDataSyncPreview />
+        <ERPDataSync onClickUploadSync={onClickUploadSync} />
       )}
     </div>
   );

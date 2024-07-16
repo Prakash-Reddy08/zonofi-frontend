@@ -1,6 +1,12 @@
 import React from 'react';
 
-export const ERPDataSyncSetup: React.FC = () => {
+interface ERPDataSyncSetupProps {
+  onClickUploadSync: () => any;
+}
+
+export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
+  onClickUploadSync,
+}) => {
   return (
     <div>
       <div>Setup</div>
