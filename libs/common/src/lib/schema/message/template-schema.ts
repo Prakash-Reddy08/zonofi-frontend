@@ -36,8 +36,12 @@ const buttonSchema = z.object({
   example: z.array(z.string()).optional(),
 });
 
-export const linkSchema = z.object({
+const imageSchema = z.object({
   link: z.string(),
+});
+
+const documentSchema = imageSchema.extend({
+  fileName: z.string().optional(),
 });
 
 const componentSchema = z.object({
@@ -48,12 +52,12 @@ const componentSchema = z.object({
   buttons: z.array(buttonSchema).optional(),
 });
 
-const parameterSchema = z.object({
+export const parameterSchema = z.object({
   text: z.coerce.string().optional(),
   type: parameterTypeSchema,
   payload: z.string().optional(),
-  image: linkSchema.optional(),
-  document: linkSchema.optional(),
+  image: imageSchema.optional(),
+  document: documentSchema.optional(),
 });
 
 const paramsSchema = z.object({
@@ -73,3 +77,12 @@ export const templateSchema = z.object({
 });
 
 export const messageTemplateSchema = z.record(templateSchema);
+
+export const mappedTemplateSchema = z.array(
+  z.object({
+    type: componentTypeSchema,
+    format: formatTypeSchema.optional(),
+    text: z.string().optional(),
+    parameters: z.array(parameterSchema),
+  })
+);

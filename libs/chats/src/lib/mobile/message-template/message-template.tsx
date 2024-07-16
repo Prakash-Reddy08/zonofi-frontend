@@ -5,6 +5,7 @@ import Icon from 'react-native-easy-icon';
 import {
   AvatarVariant,
   ChatSVGS,
+  FileParams,
   MessageTemplateProps,
   TemplateComponentsProps,
   chatStyles,
@@ -14,6 +15,7 @@ import {
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { conversationStyles } from '../styles';
 import { ImageWithAlt } from './image-with-alt';
+import { DocumentView } from './document-view';
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -122,26 +124,32 @@ const TemplateComponents: TemplateComponentsProps = {
       {text}
     </Text>
   ),
-  imageWithHeader: (templateName: string, url: string, text?: string) => (
+  imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
     <View>
       <Text style={[styles.footer, chatStyles.fontSemiBold14Primary]}>
         {text}
       </Text>
-      <ImageWithAlt
-        source={{ uri: url }}
-        style={styles.image}
-        resizeMode="cover"
-        alt={templateName}
-      />
+      {file?.map(({ link, fileName }) => (
+        <ImageWithAlt
+          source={{ uri: link }}
+          style={styles.image}
+          resizeMode="cover"
+          alt={fileName || templateName}
+        />
+      ))}
     </View>
   ),
-  image: (templateName: string, url: string) => (
-    <ImageWithAlt
-      source={{ uri: url }}
-      style={styles.image}
-      resizeMode="cover"
-      alt={templateName}
-    />
+  image: (templateName: string, _: string, file?: FileParams[]) => (
+    <View>
+      {file?.map(({ link, fileName }) => (
+        <ImageWithAlt
+          source={{ uri: link }}
+          style={styles.image}
+          resizeMode="cover"
+          alt={fileName || templateName}
+        />
+      ))}
+    </View>
   ),
   body: (_: string, text: string) => {
     const parseText = (): React.ReactNode[] => {
@@ -169,6 +177,23 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     );
   },
+  document: (_x: string, _y: string, file?: FileParams[]) => (
+    <View>
+      {file?.map((doc) => (
+        <DocumentView {...doc} />
+      ))}
+    </View>
+  ),
+  documentHeader: (_: string, text: string, file?: FileParams[]) => (
+    <View>
+      <Text style={[styles.footer, chatStyles.fontSemiBold14Primary]}>
+        {text}
+      </Text>
+      {file?.map((doc) => (
+        <DocumentView {...doc} />
+      ))}
+    </View>
+  ),
 };
 
 export const styles = StyleSheet.create({

@@ -10,6 +10,7 @@ import {
   userSchema,
 } from './message-schema';
 import {
+  mappedTemplateSchema,
   messageTemplateSchema,
   templateComponents,
   templateParams,
@@ -42,3 +43,5 @@ export type TemplateComponents = z.infer<typeof templateComponents>;
 export type Template = z.infer<typeof templateSchema>;
 
 export type InvoiceListItem = z.infer<typeof invoiceListItemSchema>;
+
+export type MappedTemplate = z.infer<typeof mappedTemplateSchema>;

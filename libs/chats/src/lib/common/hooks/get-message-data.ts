@@ -59,7 +59,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     message,
     timetoken as string
   );
-  // console.log(timetoken, template);
+  console.log(timetoken, template, buttons);
 
   const delivered =
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;

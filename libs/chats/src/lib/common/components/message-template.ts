@@ -1,13 +1,34 @@
-import { MsgTemplate } from '@zonofi/common';
-import { isEmpty } from 'lodash';
+import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
+import { isEmpty, isUndefined } from 'lodash';
 import { ReactNode } from 'react';
 import { replacePlaceholders } from '../helpers';
 
-type TemplateComponentsType = 'image' | 'header' | 'body' | 'imageWithHeader';
+type TemplateComponentsType =
+  | 'image'
+  | 'header'
+  | 'body'
+  | 'document'
+  | 'imageHeader'
+  | 'documentHeader';
+
+export interface FileParams {
+  link?: string;
+  fileName?: string;
+}
+
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
-  (templateName: string, text: string, extra?: string) => ReactNode
+  (templateName: string, text: string, extra?: FileParams[]) => ReactNode
 >;
+
+const mapComponentsToParams = (template: Template): MappedTemplate => {
+  const { components = [], params = [] } = template;
+  return components.map(({ type, text, format }) => {
+    const { parameters = [] } =
+      params.find((x) => x.type === type.toLowerCase()) || {};
+    return { type, text, format, parameters };
+  });
+};
 
 export const renderComponent = (
   template: MsgTemplate,
@@ -16,44 +37,45 @@ export const renderComponent = (
   const templateValues = Object.entries(template)?.[0];
   const templateName = templateValues?.[0] || '';
   const currentTemplate = templateValues?.[1];
-  const { components = [], params = [] } = currentTemplate || {};
-  const getParams = (type: string): string[] => {
-    const { parameters = [] } =
-      params.find((x) => x.type === type.toLowerCase()) || {};
-    return parameters.map(({ type, text = '', image, document }) => {
-      switch (type) {
-        case 'text':
-          return text;
-        case 'image':
-          return image?.link || '';
-        case 'document':
-          return document?.link || '';
-        default:
-          return '';
-      }
-    });
-  };
-  const ui: ReactNode[] = components.map(({ type, format, text = '' }) => {
+  const data = mapComponentsToParams(currentTemplate);
+
+  const ui: ReactNode[] = data.map(({ type, text = '', parameters }) => {
+    const textParameters = parameters
+      .map(({ text }) => text)
+      .filter((x) => !isUndefined(x));
+    const imageParameters: FileParams[] = parameters
+      .map(({ image }) => image)
+      .filter((x) => !isUndefined(x));
+    const documentParameters: FileParams[] = parameters
+      .map(({ document }) => document)
+      .filter((x) => !isUndefined(x));
+
+    let templateType: TemplateComponentsType = 'body';
+
     switch (type) {
-      case 'HEADER': {
-        const headerParams = getParams('HEADER');
-        const result = replacePlaceholders(text, headerParams);
-        const imgUrl = headerParams[0];
-        if (format === 'IMAGE' || format === 'DOCUMENT') {
-          if (isEmpty(text)) return templateUI['image'](templateName, imgUrl);
-          return templateUI['imageWithHeader'](templateName, imgUrl, result);
+      case 'HEADER':
+        if (!isEmpty(text)) {
+          if (imageParameters.length > 0) templateType = 'imageHeader';
+          else if (documentParameters.length > 0)
+            templateType = 'documentHeader';
+          else templateType = 'header';
+        } else {
+          if (imageParameters.length > 0) templateType = 'image';
+          else if (documentParameters.length > 0) templateType = 'document';
         }
-        return templateUI['header'](templateName, result);
-      }
-      case 'BODY': {
-        const bodyParams = getParams('BODY');
-        const result = replacePlaceholders(text, bodyParams);
-        return templateUI['body'](templateName, result);
-      }
-      case 'BUTTONS':
+        break;
+      case 'BODY':
+        templateType = 'body';
+        break;
       default:
-        return null;
+        break;
     }
+
+    const result = replacePlaceholders(text, textParameters);
+    return templateUI[templateType](templateName, result, [
+      ...imageParameters,
+      ...documentParameters,
+    ]);
   });
   return ui;
 };

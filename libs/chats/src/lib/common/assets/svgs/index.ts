@@ -37,6 +37,7 @@ import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import { ReactComponent as ForwardArrowWeb } from './forward.svg';
 import ForwardArrowNative from './forward.svg';
+import PdfIcon from './pdf.svg';
 
 export const ChatSVGS = {
   WhatsappIcon,
@@ -62,4 +63,5 @@ export const ChatSVGS = {
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   ForwardArrow: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
+  PdfIcon,
 };

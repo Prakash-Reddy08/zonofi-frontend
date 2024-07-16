@@ -6,12 +6,14 @@ import Icon from 'react-native-easy-icon';
 import {
   AvatarVariant,
   ChatSVGS,
+  FileParams,
   MessageTemplateProps,
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
   useGetMessageData,
 } from '../../common';
+import { DocumentView } from './document-view';
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -117,7 +119,7 @@ const TemplateComponents: TemplateComponentsProps = {
       {text}
     </div>
   ),
-  imageWithHeader: (templateName: string, url: string, text?: string) => (
+  imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
       <div
         className="message-header comms-font-size-medium"
@@ -125,11 +127,25 @@ const TemplateComponents: TemplateComponentsProps = {
       >
         {text}
       </div>
-      <img className="template-image" src={url} alt={templateName} />
+      {file?.map(({ link, fileName }) => (
+        <img
+          className="template-image"
+          src={link}
+          alt={fileName || templateName}
+        />
+      ))}
     </div>
   ),
-  image: (templateName: string, url: string) => (
-    <img className="template-image" src={url} alt={templateName} />
+  image: (templateName: string, _: string, file?: FileParams[]) => (
+    <div>
+      {file?.map(({ link, fileName }) => (
+        <img
+          className="template-image"
+          src={link}
+          alt={fileName || templateName}
+        />
+      ))}
+    </div>
   ),
   body: (_: string, text: string) => {
     const parseText = (): React.ReactNode[] => {
@@ -160,4 +176,24 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     );
   },
+  document: (_x: string, _y: string, file?: FileParams[]) => (
+    <div>
+      {file?.map((doc) => (
+        <DocumentView {...doc} />
+      ))}
+    </div>
+  ),
+  documentHeader: (_: string, text: string, file?: FileParams[]) => (
+    <div>
+      <div
+        className="message-header comms-font-size-medium"
+        style={theme.fontConfig.semiBold}
+      >
+        {text}
+      </div>
+      {file?.map((doc) => (
+        <DocumentView {...doc} />
+      ))}
+    </div>
+  ),
 };

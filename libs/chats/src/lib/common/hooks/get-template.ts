@@ -720,11 +720,7 @@ export const useGetTemplateFromData = (
     return '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  // console.log(
-  //   timetoken,
-  //   Object.values(template)?.[0]?.params,
-  //   templateParams.safeParse(Object.values(template)?.[0]?.params)
-  // );
+  console.log(timetoken, messageTemplateSchema.safeParse(template));
 
   if (template && !isEmpty(template)) {
     if (messageTemplateSchema.safeParse(template).success) {
