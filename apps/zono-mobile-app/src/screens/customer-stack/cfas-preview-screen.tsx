@@ -13,6 +13,7 @@ import {
   SVGS,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -225,7 +226,9 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
         onGoBack={() => {
-          navigation.canGoBack() && navigation.goBack();
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+            initialPage: 2,
+          });
         }}
       />
       <View

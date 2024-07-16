@@ -18,6 +18,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface CustomerFirmDetailsScreenProps {
   navigation: any;
+  route: any;
 }
 
 const SLIDER_MARGIN = 25;
@@ -25,9 +26,11 @@ const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const CustomerFirmDetailsScreen: React.FC<
   CustomerFirmDetailsScreenProps
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
+
+  const initialPage = route?.params?.initialPage || 0;
 
   const firmList = [
     { key: 'first', title: Strings.DETAILS },
@@ -113,6 +116,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
+        initialPagePosition={initialPage}
       />
       <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsSelectionModalRef}
