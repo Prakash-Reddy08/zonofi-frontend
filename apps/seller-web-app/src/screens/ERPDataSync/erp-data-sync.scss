@@ -1,0 +1,76 @@
+.erp-data-sync-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.erp-data-sync-new-btn {
+  padding: 5px;
+  color: #33a7e8;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.erp-data-sync-setup {
+  display: flex;
+  flex-direction: column;
+}
+
+.erp-data-sync-setup-title-section {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-bottom: 1px solid #dfe0e0;
+}
+
+.erp-setup-heading {
+  font-size: 18px;
+}
+
+.erp-setup-sub-heading {
+  font-size: 12px;
+  color: #44546f;
+}
+
+.erp-data-sync-body {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  flex: 1;
+  gap: 20px;
+}
+
+.erp-data-sync-erp-list {
+  display: flex;
+  gap: 15px;
+}
+
+.erp-data-sync-erp-box {
+  position: relative;
+  cursor: pointer;
+}
+
+.erp-data-sync-erp-img {
+  border: 1px solid transparent;
+}
+
+.erp-data-sync-active-erp {
+  border: 1px solid #2abb7f;
+  border-radius: 10px;
+}
+
+.erp-data-sync-disabled {
+  filter: grayscale(100%);
+}
+
+.erp-data-sync-selected-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.erp-data-sync-type {
+  border-top: 1px solid #dfe0e0;
+}

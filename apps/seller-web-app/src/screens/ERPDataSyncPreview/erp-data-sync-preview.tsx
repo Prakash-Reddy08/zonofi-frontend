@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { ScreenStepper, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/seller-components';
-import './index.scss';
+import './erp-data-sync-preview.scss';
 
 interface ERPDataSyncPreviewProps {
   onBack: () => any;

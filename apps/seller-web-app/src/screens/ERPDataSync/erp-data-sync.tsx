@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ERPDataSyncList } from './views/ERPDataSyncList';
-import { ERPDataSyncSetup } from './views/ERPDataSyncSetup';
-import './index.scss';
+import { ERPDataSyncList } from './views/erp-data-sync-list';
+import { ERPDataSyncSetup } from './views/erp-data-sync-setup';
+import './erp-data-sync.scss';
 
 interface ERPDataSyncProps {
   onClickUploadSync: () => any;
@@ -10,9 +10,9 @@ interface ERPDataSyncProps {
 export const ERPDataSync: React.FC<ERPDataSyncProps> = ({
   onClickUploadSync,
 }) => {
-  const [showList, setShowList] = useState(true);
+  const [showList, setShowList] = useState(false);
   return showList ? (
-    <ERPDataSyncList />
+    <ERPDataSyncList goToSetup={() => setShowList(false)} />
   ) : (
     <ERPDataSyncSetup onClickUploadSync={onClickUploadSync} />
   );

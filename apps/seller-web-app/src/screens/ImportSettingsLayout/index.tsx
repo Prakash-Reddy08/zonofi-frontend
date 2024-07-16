@@ -1,13 +1,13 @@
 import React, { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
-import { ERPDataSync } from '../ERPDataSync';
-import { ERPDataSyncPreview } from '../ERPDataSyncPreview';
+import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
+import { ERPDataSyncPreview } from '../ERPDataSyncPreview/erp-data-sync-preview';
 import './index.scss';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(2);
+  const [selectedTab, setSelectedTab] = useState(1);
 
   const onClickUploadSync = () => {};
 
@@ -21,18 +21,18 @@ export const ImportSettingsLayout: React.FC = () => {
         className="import-setting-tabs"
         style={{ ...theme.fontConfig.semiBold }}
       >
-        <div
+        <span
           className={`import-setting-tab ${selectedTab === 0 && ' active-tab'}`}
           onClick={() => setSelectedTab(0)}
         >
           Import Source
-        </div>
-        <div
+        </span>
+        <span
           className={`import-setting-tab ${selectedTab === 1 && ' active-tab'}`}
           onClick={() => setSelectedTab(1)}
         >
           ERP Data Sync
-        </div>
+        </span>
       </div>
       {selectedTab === 0 ? (
         <BulkImports />

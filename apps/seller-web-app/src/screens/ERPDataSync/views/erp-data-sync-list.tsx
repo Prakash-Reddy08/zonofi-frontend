@@ -3,13 +3,21 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { EmptyView } from '@zonofi/seller-components';
 
-export const ERPDataSyncList: React.FC = () => {
+interface ERPDataSyncListProps {
+  goToSetup: () => any;
+}
+
+export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
+  goToSetup,
+}) => {
   const { theme } = useContext(ThemeContext);
+
   const NewSyncBtn = () => {
     return (
       <div
         className="erp-data-sync-new-btn"
         style={{ ...theme.fontConfig.semiBold }}
+        onClick={() => goToSetup()}
       >
         <img
           src={SHARED_SVGS.AddCircle}
@@ -21,12 +29,23 @@ export const ERPDataSyncList: React.FC = () => {
       </div>
     );
   };
+
   return (
     <div className="erp-data-sync-list">
       <div style={{ padding: '0px 14px' }}>
         <CustomHeader
           left={['heading']}
-          right={['other']}
+          right={['other', 'break', 'pagination']}
+          pagination={{
+            startRecord: 0,
+            endRecord: 0,
+            totalRecords: 0,
+            setPageNo: () => {},
+            pageNo: 1,
+            lastPage: 0,
+            pageSize: 20,
+            setPageSize: () => {},
+          }}
           extraJSXElements={[<NewSyncBtn />]}
           heading={{
             text: 'ERP Data Sync',
