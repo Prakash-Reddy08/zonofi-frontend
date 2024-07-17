@@ -12,7 +12,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './zoey-footer.scss';
 import uuid from 'react-native-uuid';
 import {
-  MessagePayload,
   getUserData,
   getZoeyChannel,
   useAppSelector,
@@ -20,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload } from '@zonofi/common';
 
 export const ZoeyFooter: React.FC = () => {
   const { theme } = useContext(ThemeContext);

@@ -1,4 +1,4 @@
-// import { Media, MessageEnvelope, MessagePayload } from '@zonofi/common';
+import { MessageEnvelope, MessagePayload } from '@zonofi/common';
 import { setMessageDelivered, usePrevious } from '@zonofi/pubnub-common';
 import {
   getCurrentChannel,
@@ -11,8 +11,6 @@ import {
   updateMessagesByChannelId,
   dispatch,
   updateChannelPagination,
-  MessageEnvelope,
-  MessagePayload,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';

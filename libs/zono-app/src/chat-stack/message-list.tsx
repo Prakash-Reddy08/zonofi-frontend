@@ -12,11 +12,10 @@ import {
   View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
 import { Strings } from '../constants';
 import { WelcomeMessage } from './welcome-message';
-import { displayDateTime } from '@zonofi/common';
+import { displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { groupMessagesByDay } from '@zonofi/chats-native';
 
 interface MessageListProps {

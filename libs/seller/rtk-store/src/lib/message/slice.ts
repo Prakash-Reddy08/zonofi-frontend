@@ -1,15 +1,10 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  ActionDrawer,
-  ChatActionType,
-  Media,
-  MessageEnvelope,
-  UserData,
-} from './model';
+import { ActionDrawer, ChatActionType } from './model';
 import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
+import { Media, MessageEnvelope, MsgUsrData } from '@zonofi/common';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -18,7 +13,7 @@ export interface MsgState {
   msgPagination: { [channel: string]: boolean };
   typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
   typingIndicatorTimeout: number;
-  usersMetaData: { [userId: string]: UserData };
+  usersMetaData: { [userId: string]: MsgUsrData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
@@ -83,7 +78,7 @@ export const msgSlice = createSlice({
       const updated = { ...typingIndicator, ...action.payload };
       state.typingIndicator = updated;
     },
-    addUserMetaData(state, action: PayloadAction<UserData>) {
+    addUserMetaData(state, action: PayloadAction<MsgUsrData>) {
       state.usersMetaData[action.payload.id] = action.payload;
     },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {

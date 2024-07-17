@@ -1,5 +1,4 @@
 import {
-  MessageEnvelope,
   getCurrentChannel,
   useAppSelector,
   MessageType,
@@ -12,6 +11,7 @@ import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from './message-content';
 import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageItemProps {
   envelope: MessageEnvelope;

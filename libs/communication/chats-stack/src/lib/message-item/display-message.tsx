@@ -4,8 +4,6 @@ import {
   BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
-  MessageAction,
-  MessagePayload,
   OrderMessage,
   PaymentMessage,
   PriceListMessageItem,
@@ -36,12 +34,10 @@ import {
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
 import { UnknownMessage } from './unknown-message';
-import {
-  getMessageTemplate,
-  messageTemplateSchema,
-} from '@zonofi/pubnub-common';
+import { getMessageTemplate } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
 import _, { isArray } from 'lodash';
+import { MessagePayload, MessageAction } from '@zonofi/common';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -345,7 +341,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.WHATSAPP_TEMPLATE]: (
       <TemplateMessage
-        messageData={template as TemplateFormat}
+        messageData={template as any}
         templateData={whatsappTemplateData}
         className={className}
         text={initialText}

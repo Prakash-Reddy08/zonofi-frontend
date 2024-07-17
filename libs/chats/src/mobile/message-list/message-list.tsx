@@ -8,11 +8,10 @@ import {
   useMessageListCore,
 } from '../../common';
 import { FlashList } from '@shopify/flash-list/src';
-import { colors, displayDateTime } from '@zonofi/common';
+import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 // import { MessageTemplate } from '../message-template';
 
 export const MessageList: React.FC = () => {

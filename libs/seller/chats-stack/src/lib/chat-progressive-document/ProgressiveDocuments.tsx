@@ -1,9 +1,13 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
-
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  Linking,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Media } from '@zonofi/seller-rtk-store';
 import { getSignedUrl } from '@zonofi/seller-utilities';
 import { ThemeContext, isWeb, shareFile } from '@zonofi/shared';
 
@@ -52,17 +56,24 @@ export const ProgressiveDocuments = (props) => {
       channelItem?.id,
       currentMessage._id
     );
-    if(fileUrl && isWeb()){
+    if (fileUrl && isWeb()) {
       await Linking.openURL(fileUrl);
-      setLoadingFalse(false)
+      setLoadingFalse(false);
     } else {
-      shareFile(media.name, fileUrl, '', setLoadingFalse, true, media.mime, true);
+      shareFile(
+        media.name,
+        fileUrl,
+        '',
+        setLoadingFalse,
+        true,
+        media.mime,
+        true
+      );
     }
   };
 
   return (
     media && (
-  
       <TouchableOpacity
         onPress={() => {
           setIsLoading(true);

@@ -1,4 +1,3 @@
-import { Media } from '@zonofi/seller-rtk-store';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
@@ -7,7 +6,7 @@ import { DownloadItem } from '../../order-stack';
 import React from 'react';
 import { ForwardMessageView } from '../forward-message';
 import { ImageWithAlt } from '../../common';
-import { displayDateTime } from '@zonofi/common';
+import { displayDateTime, Media } from '@zonofi/common';
 
 interface Props {
   text?: string;

@@ -1,10 +1,9 @@
+import { Media, MessagePayload } from '@zonofi/common';
 import {
   dispatch,
   getAllChannels,
   store,
-  Media,
   upsertMessage,
-  MessagePayload,
   upsertChannel,
   useAppSelector,
   getAllChannelsAndThreads,

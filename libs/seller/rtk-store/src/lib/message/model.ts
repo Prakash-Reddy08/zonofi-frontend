@@ -1,29 +1,9 @@
 import { OrderLine } from '../orders';
 import {
-  MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
   PnGcmMessageType,
 } from '../helpers';
-
-export interface MessageEnvelope {
-  channel: string;
-  message: MessagePayload;
-  timetoken: string | number;
-  messageType?: string | number;
-  publisher?: string;
-  uuid?: string;
-  actions: MessageAction;
-}
-
-export interface MessageAction {
-  [type: string]: {
-    [value: string]: Array<{
-      uuid: string;
-      actionTimetoken: string | number;
-    }>;
-  };
-}
 
 interface ImageParameter {
   type: 'image';
@@ -48,113 +28,6 @@ export interface TemplateFormat {
   components: {
     [componentName: string]: Component;
   };
-}
-export interface MessagePayload {
-  status?: string;
-  text?: string;
-  /**
-   * Channel Id.
-   */
-  cId: string;
-  /**
-   *  sender Id.
-   */
-  sId: string;
-  /**
-   *  message type.
-   */
-  type: MessageType;
-  /**
-   *  repliedFor.
-   */
-  rFor?: string;
-  _id: string;
-  inviteId?: string;
-  media?: Media[];
-  data?:
-    | OrderMessage
-    | ClaimMessage
-    | DownloadMessage
-    | MessageEnvelope
-    | PriceListMessageItem[]
-    | SchemeListMessageItem[]
-    | File
-    | any;
-  /**
-   *  Created At.
-   */
-  cAt: number;
-  user?: UserData;
-  /**
-   *  Invite Id.
-   */
-  iId?: string;
-  isInDB?: boolean;
-  /**
-   * channel Type.
-   */
-  chnType: string;
-  /**
-   *  version.
-   */
-  _v: number;
-  /**
-   *  Thread id.
-   */
-  thId?: string;
-  /**
-   *  SubType.
-   */
-  sType?: MessageType;
-  /**
-   *  storage status.
-   */
-  sSts?: string;
-  system?: boolean;
-  pn_gcm?: PnGcm;
-  source?: string;
-  template?: TemplateFormat;
-  fileUrl?: string;
-  isZoey?: boolean;
-}
-
-export interface Media {
-  _id?: string;
-  /**
-   *  content Url.
-   */
-  cUrl?: string;
-  /**
-   *  local path.
-   */
-  path?: string;
-  /**
-   *  store status.
-   */
-  sSts?: string;
-
-  mime?: string;
-  /**
-   *  content Type.
-   */
-  cntType: string;
-  /**
-   *  Is Loading.
-   */
-  isL?: boolean;
-
-  size?: number;
-
-  name: string;
-  /**
-   *  destination.
-   */
-  dstn?: string;
-
-  /**
-   *  channel Id.
-   */
-  cId?: string;
 }
 
 export interface OrderMessage {
@@ -276,15 +149,6 @@ export interface DownloadMessage {
   fileName: string;
   id: string;
   workspaceId: string;
-}
-
-export interface UserData {
-  fName: string;
-  mbl: string; // mobile Number
-  lName: string;
-  avatar?: UserAvatar;
-  email: string;
-  id: string;
 }
 
 export interface UserAvatar {

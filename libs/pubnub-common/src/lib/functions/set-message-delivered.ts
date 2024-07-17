@@ -1,4 +1,4 @@
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import { MessageEnvelope } from '@zonofi/common';
 import Pubnub from 'pubnub';
 
 export const setMessageDelivered = (

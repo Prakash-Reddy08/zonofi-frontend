@@ -3,7 +3,7 @@ import {
   MessageEnvelope,
   MessageAction,
   MessageType,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/common';
 import Pubnub from 'pubnub';
 
 export const getPredefinedColor = (uuid: string): string => {

@@ -10,7 +10,6 @@ import React, {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../../constants';
 import {
-  MessageEnvelope,
   RecentSearchTypes,
   dispatch,
   getSearchKey,
@@ -34,6 +33,7 @@ import { ModalWrapper, SearchEmptyView } from '../../common';
 import { ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface ForwardMessageBottomModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;

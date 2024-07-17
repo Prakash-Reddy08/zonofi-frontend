@@ -4,7 +4,6 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import './zoey-conversation.scss';
 import {
-  MessagePayload,
   TrackEventType,
   dispatch,
   getIsScrollToBottom,
@@ -27,6 +26,7 @@ import {
 } from '../zoey-pages';
 import moment from 'moment';
 import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
+import { MessagePayload } from '@zonofi/common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();

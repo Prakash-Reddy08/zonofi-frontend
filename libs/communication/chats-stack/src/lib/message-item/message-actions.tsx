@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import _ from 'lodash';
 import {
-  MessageEnvelope,
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
@@ -37,6 +36,7 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Buffer } from 'buffer';
 import axios from 'axios';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;

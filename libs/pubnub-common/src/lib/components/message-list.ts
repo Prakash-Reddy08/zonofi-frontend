@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import { UserEntity, ProperFetchMessagesResponse } from '../types';
 import {
-  MessageEnvelope,
-  MessagePayload,
   MessageType,
-  UserData,
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
@@ -21,6 +18,7 @@ import {
 import _ from 'lodash';
 import { getPresignedUrl, setMessageDelivered } from '../functions';
 import { usePrevious } from '../hooks';
+import { MessageEnvelope, MessagePayload, MsgUsrData } from '@zonofi/common';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -50,7 +48,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
   const channel = isZoey ? zoeyChannel : currentChannel?.id;
   const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
-  const requestMissingUser = (user: UserData) => {
+  const requestMissingUser = (user: MsgUsrData) => {
     dispatch(addUserMetaData(user));
   };
 
@@ -148,7 +146,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
           ...m,
           message: {
             ...message,
-            data: await updateMessage(message.data as MessageEnvelope),
+            // data: await updateMessage(message.data as MessageEnvelope),
           },
         };
       return m;
