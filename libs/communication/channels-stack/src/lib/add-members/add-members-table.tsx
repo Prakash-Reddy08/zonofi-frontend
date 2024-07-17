@@ -20,6 +20,7 @@ import {
   useAppSelector,
   useChangeChannelMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
+import { TouchableOpacity, Image } from 'react-native';
 import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
 import { AddMemberButton } from './add-member-button';
@@ -113,8 +114,8 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
         icon={true}
         profilePic={item?.profilePic}
         image={
-          <div
-            onClick={() => {
+          <TouchableOpacity
+            onPress={() => {
               selectedIds?.some((id) => id === item?.id)
                 ? setSelectedIds(selectedIds.filter((id) => id !== item?.id))
                 : setSelectedIds([...selectedIds, item.id]);
@@ -123,22 +124,22 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
               paddingRight: 10,
               paddingLeft: 5,
             }}
-            aria-disabled={memberList?.includes(item?.id)}
+            disabled={memberList?.includes(item?.id)}
           >
-            <img
-              src={
-                memberList?.includes(item?.id)
+            <Image
+              source={{
+                uri: memberList?.includes(item?.id)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : selectedIds.some((id) => id === item.id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
+                  : SHARED_SVGS.CheckBoxDefault,
+              }}
               style={{
                 height: 15,
                 width: 15,
               }}
             />
-          </div>
+          </TouchableOpacity>
         }
         textOverflowLimit={16}
         isHyperLink={true}

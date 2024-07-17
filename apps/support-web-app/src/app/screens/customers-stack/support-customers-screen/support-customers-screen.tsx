@@ -21,6 +21,7 @@ import {
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 
 const Customers: React.FC = () => {
@@ -79,24 +80,24 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
-      setTimeout(() => {
-        getUserPermissions()
-          .unwrap()
-          .then((response) => {
-            fetchWorkspaces().then((workspaceResponse) => {
-              const userData: CreateUserResponse = {
-                id: '',
-                mobile: '',
-                firstName: selectedUserData.workspace.spaceName,
-                workspaceRoles: [selectedUserData.workspaceRole.slug],
-                workspaceId: workspaceResponse.data?.[0]?.id,
-                role: '',
-                ...workspaceResponse.data?.[0]?.user,
-              };
-              dispatch(updateUser(userData));
+        setTimeout(() => {
+          getUserPermissions()
+            .unwrap()
+            .then((response) => {
+              fetchWorkspaces().then((workspaceResponse) => {
+                const userData: CreateUserResponse = {
+                  id: '',
+                  mobile: '',
+                  firstName: selectedUserData.workspace.spaceName,
+                  workspaceRoles: [selectedUserData.workspaceRole.slug],
+                  workspaceId: workspaceResponse.data?.[0]?.id,
+                  role: '',
+                  ...workspaceResponse.data?.[0]?.user,
+                };
+                dispatch(updateUser(userData));
+              });
             });
-          });
-      }, 400);
+        }, 400);
     }
   }, [onLoginOnBehalfResponse]);
 
@@ -125,14 +126,16 @@ const Customers: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <CustomHeader
-        left={['heading']}
-        right={[]}
-        heading={{ text: 'Customers' }}
-        subHeading={{
-          text: 'Below are the list of all principals and distributors assigned to you.',
-        }}
-      />
+      <View style={{ paddingVertical: 10, paddingHorizontal: 4 }}>
+        <CustomHeader
+          left={['heading']}
+          right={[]}
+          heading={{ text: 'Customers' }}
+          subHeading={{
+            text: 'Below are the list of all principals and distributors assigned to you.',
+          }}
+        />
+      </View>
       <ListingPageBodyBaseLayout>
         <SupportCustomersList
           columns={columns}

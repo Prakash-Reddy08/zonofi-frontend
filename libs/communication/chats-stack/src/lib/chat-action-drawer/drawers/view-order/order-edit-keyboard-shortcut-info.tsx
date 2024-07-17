@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from 'react';
+import { Text, View } from 'react-native';
 import { Modal, ThemeContext } from '@zonofi/shared';
 import { COMMS_PNGS } from '@zonofi/communication-components';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
@@ -8,9 +9,10 @@ interface KeyboardShortcutInfoProps {
   onClickClose: () => void;
 }
 
-export const OrderEditKeyboardShortcutInfo: React.FC<
-  KeyboardShortcutInfoProps
-> = ({ showKeyboardShortcuts, onClickClose }) => {
+export const OrderEditKeyboardShortcutInfo = ({
+  showKeyboardShortcuts,
+  onClickClose,
+}: KeyboardShortcutInfoProps) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -80,30 +82,28 @@ export const OrderEditKeyboardShortcutInfo: React.FC<
     return sections;
   }, []);
 
-  const InfoList = ({ keysArray }: { keysArray: any[] }) => {
+  const InfoList = ({ keysArray }) => {
     return (
-      <div
+      <View
         style={{
-          display: 'flex',
           flexDirection: 'row',
           flexWrap: 'wrap',
+          // justifyContent: 'space-between',
         }}
       >
         {keysArray?.map((e) => {
           return (
-            <div
+            <View
               style={{
-                display: 'flex',
                 flexDirection: 'row',
                 marginBottom: 8,
                 alignItems: 'center',
                 width: '50%',
               }}
             >
-              <div
+              <View
                 style={{
                   alignItems: 'center',
-                  display: 'flex',
                   flexDirection: 'row',
                   width: '50%',
                 }}
@@ -114,16 +114,18 @@ export const OrderEditKeyboardShortcutInfo: React.FC<
                       src={IconMap[e.keyComb.split('+')[0].trim()]}
                       style={{ height: iconHeight, width: 'max-content' }}
                     />
-                    <span
-                      style={{
-                        fontSize: 13,
-                        textAlign: 'left',
-                        alignItems: 'center',
-                        ...theme.fontConfig.regular,
-                      }}
+                    <Text
+                      style={[
+                        {
+                          fontSize: 13,
+                          textAlign: 'left',
+                          alignItems: 'center',
+                          ...theme.fontConfig.regular,
+                        },
+                      ]}
                     >
                       {` + `}
-                    </span>
+                    </Text>
                     <img
                       src={IconMap[e.keyComb.split('+')[1].trim()]}
                       style={{ height: iconHeight, width: 'max-content' }}
@@ -135,57 +137,53 @@ export const OrderEditKeyboardShortcutInfo: React.FC<
                     style={{ height: iconHeight, width: 'max-content' }}
                   />
                 )}
-              </div>
-              <div
+              </View>
+              <View
                 style={{
                   width: '50%',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: fontSize,
-                    textAlign: 'left',
-                    marginLeft: 5,
-                    ...theme.fontConfig.regular,
-                  }}
+                <Text
+                  style={[
+                    {
+                      fontSize: fontSize,
+                      textAlign: 'left',
+                      marginLeft: 5,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
                 >
                   {e.name}
-                </span>
-              </div>
-            </div>
+                </Text>
+              </View>
+            </View>
           );
         })}
-      </div>
+      </View>
     );
   };
 
-  const InfoSection = ({
-    title,
-    keysArray,
-  }: {
-    title: string;
-    keysArray: any[];
-  }) => {
+  const InfoSection = ({ title, keysArray }) => {
     return (
-      <div
+      <View
         style={{
-          display: 'flex',
-          flexDirection: 'column',
           marginBottom: 10,
         }}
       >
-        <span
-          style={{
-            fontSize: 20,
-            textAlign: 'left',
-            marginBottom: 12,
-            ...theme.fontConfig.semiBold,
-          }}
+        <Text
+          style={[
+            {
+              fontSize: 20,
+              textAlign: 'left',
+              marginBottom: 12,
+              ...theme.fontConfig.semiBold,
+            },
+          ]}
         >
           {title}
-        </span>
+        </Text>
         <InfoList keysArray={keysArray} />
-      </div>
+      </View>
     );
   };
 
@@ -194,11 +192,11 @@ export const OrderEditKeyboardShortcutInfo: React.FC<
       open={showKeyboardShortcuts}
       onClickClose={onClickClose}
       modalContent={
-        <div>
+        <View>
           {Object.keys(infoList).map((e) => (
             <InfoSection title={e} keysArray={infoList[e]} />
           ))}
-        </div>
+        </View>
       }
       customModalStyle={{
         width: '45%',

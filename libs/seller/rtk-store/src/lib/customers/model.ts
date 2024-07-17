@@ -345,6 +345,13 @@ export interface CustomerGroups {
   workspaceId: string;
 }
 
+export enum CustomerActions {
+  AddCustomer = 'Add Customer',
+  BulkUpload = 'Bulk Upload',
+  BulkInvite = 'Bulk Invite',
+  DownloadCustomers = 'Download Customers'
+}
+
 export interface CustomerData {
   teamMemberId?: string;
   id: string;
@@ -736,6 +743,8 @@ export interface CustomerSearchCFA {
   name: string;
   divisions: CustomerSearchDivision[];
 }
+
+
 
 export interface CustomerSearchDivision {
   id: string;

@@ -10,6 +10,8 @@ import {
 } from '@zonofi/shared';
 import {
   StyleSheet,
+  Text,
+  View,
   Image,
   TouchableOpacity,
   ActivityIndicator,
@@ -23,7 +25,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import './invoice-download.scss';
 
 export interface SelectedInvoiceIds {
   id: string;
@@ -135,7 +136,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 
   const renderOptions = () => (
     <>
-      <div style={{ marginLeft: '-7px', width: '100%' }}>
+      <View style={{ marginLeft: -7, width: '100%' }}>
         <CheckListItem
           listItem={{
             id: SelectedType.WITHOUT_HEADER,
@@ -150,8 +151,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           selectedIds={[selectedId]}
           showCheckIcon={true}
         />
-      </div>
-      <div style={{ marginLeft: '-7px', width: '100%' }}>
+      </View>
+      <View style={{ marginLeft: -7, width: '100%' }}>
         <CheckListItem
           listItem={{
             id: SelectedType.WITH_HEADER,
@@ -166,7 +167,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           selectedIds={[selectedId]}
           showCheckIcon={true}
         />
-      </div>
+      </View>
     </>
   );
 
@@ -185,21 +186,16 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   return isFooter ? (
     <CustomFooter
       left={
-        <span
+        <Text
           style={{
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-        >{`${selectedInvoiceIds.length} Invoices Selected`}</span>
+        >{`${selectedInvoiceIds.length} Invoices Selected`}</Text>
       }
       right={
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            minWidth: '580px',
-          }}
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 580 }}
         >
           <CheckListItem
             listItem={{
@@ -281,23 +277,21 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             }
             isLoading={downloadInvoiceResponse?.isLoading}
           />
-        </div>
+        </View>
       }
+      top={'60%'}
     />
   ) : (
     <TouchableOpacity disabled={fromDetails ? false : isDisable}>
       <CustomPopUp
         icon={
-          <div
-            className="invoice-download-icon"
-            style={{
-              borderColor: highlight
-                ? theme.filterButton.selected.borderColor
-                : theme.filterButton.unselected.borderColor,
-              backgroundColor: highlight
-                ? theme.filterButton.selected.backgroundColor
-                : theme.filterButton.unselected.backgroundColor,
-            }}
+          <View
+            style={[
+              styles.icon,
+              highlight
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
+            ]}
           >
             {fromDetails ? (
               downloadInvoiceResponse?.isLoading ? (
@@ -325,33 +319,33 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 ]}
               />
             )}
-          </div>
+          </View>
         }
         event={fromDetails ? 'hover' : 'click'}
         onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         content={
-          <div
+          <View
             style={{
               backgroundColor: theme.primary,
-              padding: '10px',
-              width: '215px',
-              paddingRight: '15px',
+              padding: 10,
+              width: 215,
+              paddingRight: 15,
             }}
           >
             {fromDetails ? (
               <>
-                <span
+                <Text
                   style={{
                     color: '#808285',
-                    marginBottom: '10px',
-                    letterSpacing: '2px',
-                    fontSize: '16px',
+                    marginBottom: 10,
+                    letterSpacing: 2,
+                    fontSize: 16,
                     ...theme.fontConfig.regular,
                   }}
                 >
                   Download
-                </span>
+                </Text>
                 {renderOptions()}
                 <TouchableOpacity
                   onPress={() => fetchDownload()}
@@ -369,29 +363,29 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                       marginRight: 6,
                     }}
                   />
-                  <span
+                  <Text
                     style={{
                       color: colors.steelBlue.color,
-                      fontSize: '16px',
+                      fontSize: 16,
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
                     Invoice Summary
-                  </span>
+                  </Text>
                 </TouchableOpacity>
               </>
             ) : (
               <>
-                <span
+                <Text
                   style={{
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    fontSize: '16px',
+                    fontSize: 16,
                     textAlign: 'left',
-                    paddingBottom: '10px',
+                    paddingBottom: 10,
                   }}
                 >
                   Invoice Download
-                </span>
+                </Text>
                 {renderOptions()}
                 <Button
                   isLoading={downloadInvoiceResponse.isLoading}
@@ -422,7 +416,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 />
               </>
             )}
-          </div>
+          </View>
         }
       />
     </TouchableOpacity>
@@ -432,6 +426,12 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 export default InvoiceDownloadAction;
 
 const styles = StyleSheet.create({
+  icon: {
+    paddingVertical: 4,
+    borderRadius: 5,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+  },
   button: {
     paddingVertical: 10,
     borderRadius: 10,

@@ -14,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -92,56 +93,54 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <CustomHeader
-        heading={{ text: 'Principal User' }}
-        left={['heading']}
-        right={['search', 'pagination', 'break', 'other']}
-        filter={{}}
-        pagination={{
-          pageNo,
-          pageSize,
-          setPageNo,
-          setPageSize,
-          startRecord: principalsRes.data?.startRecord ?? 0,
-          endRecord: principalsRes.data?.endRecord ?? 0,
-          totalRecords: principalsRes.data?.total ?? 0,
-          lastPage: (principalsRes.data?.total ?? 0) / pageSize,
-        }}
-        search={{
-          searchData: principalsSearchRes.data?.workspaces ?? [],
-          isLoading: principalsSearchRes.isFetching,
-          handleKeyEnter,
-          showSearchCard: showSearchCard,
-          renderSearchCard,
-          placeholderText: 'Search by user, mobile number and email Id',
-          searchKeyboardHandler: false,
-        }}
-        extraJSXElements={[
-          <AddPrincipalUserAction
-            getUserList={() => {
-              fetchPrincipals(payloadParams);
-            }}
-          />,
-        ]}
-      />
-      <div style={{ zIndex: -1, display: 'flex', flex: 1 }}>
-        {principalsRes?.isFetching ? (
-          <div style={{ display: 'flex', flex: 1 }}>
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : !isEmpty(principalsRes.data?.workspaces) ? (
-          <PrincipalUserList
-            userList={principalsRes.data?.workspaces ?? []}
-            // @ts-ignore
-            columnConfig={columnConfig}
-          />
-        ) : (
-          <EmptyView
-            image={Z_SVGS.InfoIcon}
-            header={'No principal user found.'}
-          />
-        )}
+      <div style={{ paddingLeft: '16px', zIndex: 9, marginTop: 8, marginBottom: 8 }}>
+        <CustomHeader
+          heading={{ text: 'Principal User' }}
+          left={['heading']}
+          right={['search', 'pagination', 'break', 'other']}
+          filter={{}}
+          pagination={{
+            pageNo,
+            pageSize,
+            setPageNo,
+            setPageSize,
+            startRecord: principalsRes.data?.startRecord ?? 0,
+            endRecord: principalsRes.data?.endRecord ?? 0,
+            totalRecords: principalsRes.data?.total ?? 0,
+            lastPage: (principalsRes.data?.total ?? 0) / pageSize,
+          }}
+          search={{
+            searchData: principalsSearchRes.data?.workspaces ?? [],
+            isLoading: principalsSearchRes.isFetching,
+            handleKeyEnter,
+            showSearchCard: showSearchCard,
+            renderSearchCard,
+            placeholderText: 'Search by user, mobile number and email Id',
+            searchKeyboardHandler: false,
+          }}
+          extraJSXElements={[
+            <AddPrincipalUserAction
+              getUserList={() => {
+                fetchPrincipals(payloadParams);
+              }}
+            />,
+          ]}
+        />
       </div>
+      {principalsRes.isFetching ? (
+        <TableSkeleton columnCount={5} />
+      ) : !isEmpty(principalsRes.data?.workspaces) ? (
+        <PrincipalUserList
+          userList={principalsRes.data?.workspaces ?? []}
+          // @ts-ignore
+          columnConfig={columnConfig}
+        />
+      ) : (
+        <EmptyView
+          image={Z_SVGS.InfoIcon}
+          header={'No principal user found.'}
+        />
+      )}
     </ListingPageBaseLayout>
   );
 };

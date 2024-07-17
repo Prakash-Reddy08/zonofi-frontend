@@ -7,6 +7,7 @@ import {
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
+import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
@@ -106,11 +107,11 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     const openFileSelector = () => {
       getDocumentAsync({})
         .then((result) => {
-          const file = result?.output?.[0].file;
+          const file = result?.output[0].file;
           setFileData({
-            uri: result?.output?.[0]?.uri as string,
-            type: result?.output?.[0]?.file.type || '',
-            data: result?.output?.[0]?.data,
+            uri: result?.output[0].uri as string,
+            type: result?.output[0].file.type,
+            data: result?.output[0].data,
           });
           setUploadedFileDetails(file);
           setFileUploaded(true);
@@ -149,19 +150,24 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             marginBottom: '1%',
           }}
         />
-        <span
-          style={{
-            marginBottom: 6,
-            ...theme.fontConfig.regular,
-          }}
+        <Text
+          style={[
+            { color: theme.text.primary },
+            {
+              marginBottom: 6,
+            },
+            {
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
         >
           {uploadedFileDetails?.name}
-        </span>
+        </Text>
         <div style={{ flexDirection: 'row', justifyContent: 'center' }}>
-          <span style={{ ...{ color: '#9295A5' }, ...theme.fontConfig.italic }}>
+          <Text style={{ ...{ color: '#9295A5' }, ...theme.fontConfig.italic }}>
             {`${fileSize.size} ${fileSize.unit} - `}
-          </span>
-          <span
+          </Text>
+          <Text
             style={{
               ...{ color: '#9295A5' },
 
@@ -174,7 +180,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             }}
           >
             {!_.isEmpty(error) ? error : `Uploaded`}
-          </span>
+          </Text>
         </div>
         <div
           style={{
@@ -190,29 +196,29 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           }}
         />
         {!_.isEmpty(error) ? (
-          <span
+          <Text
             style={{
               ...theme.fontConfig.bold,
               color: colors.steelBlue.color,
               fontSize: 14,
             }}
-            onClick={() => openFileSelector()}
+            onPress={() => openFileSelector()}
           >
             Reupload File
-          </span>
+          </Text>
         ) : (
-          <span
+          <Text
             style={{
               ...theme.fontConfig.bold,
               color: colors.steelBlue.color,
               fontSize: 14,
             }}
-            onClick={() => {
+            onPress={() => {
               cancelUpload();
             }}
           >
             Cancel Upload
-          </span>
+          </Text>
         )}
       </div>
     ) : (
@@ -248,10 +254,26 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             marginBottom: '1%',
           }}
         />
-        <span style={{ ...theme.fontConfig.regular }}>Upload Order File</span>
-        <span style={{ color: '#9295A5', ...theme.fontConfig.italic }}>
+        <Text
+          style={[
+            { color: theme.text.primary },
+            {
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          Upload Order File
+        </Text>
+        <Text
+          style={[
+            { color: '#9295A5' },
+            {
+              fontFamily: theme.fontConfig.italic.fontFamily,
+            },
+          ]}
+        >
           csv file of maximum 5 mb size is supported.
-        </span>
+        </Text>
       </div>
     );
   };

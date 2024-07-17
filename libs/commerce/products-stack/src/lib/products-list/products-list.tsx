@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -36,10 +37,9 @@ import {
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import Checkbox from '@mui/material/Checkbox';
-import './product-list.scss';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -218,15 +218,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       color={'#9399B0'}
       event={'hover'}
       content={
-        <span
+        <Text
           style={{
             color: '#fff',
-            fontSize: '16px',
+            fontSize: 16,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           Locked for Order
-        </span>
+        </Text>
       }
       padding={'10px'}
       border={{
@@ -247,25 +247,33 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       limit = itemsList?.length;
     }
     return (
-      <div>
+      <View>
         {itemsList?.length > 0 ? (
-          <div className="product-list-flex-row product-list-align-flex-start">
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+            }}
+          >
             {itemsList && (
-              <div
-                className="product-list-flex-row product-list-align-center-contet-space-btn"
+              <View
                 style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   width: 200,
                 }}
               >
-                <div
-                  className="product-list-flex-row-flex-center"
+                <View
                   style={{
+                    alignItems: 'center',
+                    flexDirection: 'row',
                     width: 'auto',
                   }}
                 >
-                  <div
-                    className="product-list-flex-row"
+                  <View
                     style={{
+                      flexDirection: 'row',
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
@@ -285,17 +293,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             () => null
                           )
                       )}
-                  </div>
+                  </View>
                   {itemsList?.length > maxLimit && (
-                    <div
-                      onClick={() => {
+                    <TouchableOpacity
+                      onPress={() => {
                         setSelectedCategoryId(
                           selectedCategoryId === item?.id ? 0 : item?.id
                         );
                       }}
-                      className="product-list-align-center-justify-center"
                       style={{
-                        minWidth: '25px',
+                        minWidth: 25,
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }}
                     >
                       {selectedCategoryId === item?.id ? (
@@ -307,51 +316,55 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           style={{ marginLeft: -15, zIndex: 58597 }}
                         />
                       ) : (
-                        <div
-                          style={{
-                            borderColor: theme.enableEdit
-                              ? colors.manatee.color
-                              : 'transparent',
-                            borderStyle: 'solid',
-                            borderWidth: '1px',
-                            borderRadius: '4px',
-                            backgroundColor: theme.enableEdit
-                              ? 'rgb(33, 34, 43)'
-                              : '#4481B41A',
-                          }}
+                        <View
+                          style={[
+                            {
+                              borderColor: theme.enableEdit
+                                ? colors.manatee.color
+                                : 'transparent',
+                              borderStyle: 'solid',
+                              borderWidth: 1,
+                              borderRadius: 4,
+                              backgroundColor: theme.enableEdit
+                                ? 'rgb(33, 34, 43)'
+                                : '#4481B41A',
+                            },
+                          ]}
                         >
-                          <span
-                            style={{
-                              fontSize: '13px',
-                              padding: '3px',
-                              ...fontConfig.default.regular,
-                              color: theme.enableEdit
-                                ? colors.white.color
-                                : '#4481B4',
-                            }}
+                          <Text
+                            style={[
+                              {
+                                fontSize: 13,
+                                padding: 3,
+                                ...fontConfig.default.regular,
+                                color: theme.enableEdit
+                                  ? colors.white.color
+                                  : '#4481B4',
+                              },
+                            ]}
                           >
                             {`+ ${itemsList?.length - maxLimit}`}
-                          </span>
-                        </div>
+                          </Text>
+                        </View>
                       )}
-                    </div>
+                    </TouchableOpacity>
                   )}
-                </div>
-              </div>
+                </View>
+              </View>
             )}
-          </div>
+          </View>
         ) : (
-          <span
+          <Text
             style={{
               color: theme.enableEdit ? theme.input.label : '#4481B4',
               fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: '16px',
+              fontSize: 16,
             }}
           >
             -
-          </span>
+          </Text>
         )}
-      </div>
+      </View>
     );
   };
 
@@ -360,7 +373,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isActiveForOrder: boolean,
     id: number
   ) => (
-    <div className="product-list-flex-row product-list-align-center">
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
         style={{
           color:
@@ -380,7 +393,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         {name}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
-    </div>
+    </View>
   );
 
   const getTag = (text: string, image: string, index: number) => {
@@ -396,14 +409,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         label={text}
         iconLeft={
-          <img
-            alt=""
-            src={image}
+          <Image
+            source={{ uri: image }}
             style={{
               alignSelf: 'center',
-              height: '10px',
-              width: '10px',
-              padding: '3px',
+              height: 10,
+              width: 10,
+              padding: 3,
             }}
           />
         }
@@ -451,44 +463,58 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
-
-      const onCheckBoxClick = () => {
-        if (selectedIds?.includes(product?.productVariantId)) {
-          setSelectedIds(
-            selectedIds.filter((x) => x !== product?.productVariantId)
-          );
-        } else {
-          setSelectedIds([...selectedIds, product?.productVariantId]);
-        }
-      };
-
-      const isCheckBoxChecked =
-        categoryActionType &&
-        categoryActionType === 'remove' &&
-        product?.categories?.length === 0
-          ? true
-          : selectedIds?.includes(product?.productVariantId)
-          ? true
-          : false;
-      const isCheckBoxDisabled =
-        categoryActionType &&
-        categoryActionType === 'remove' &&
-        product?.categories?.length === 0
-          ? true
-          : false;
       return {
         id: product.id,
         skuCode: categoryEdit
           ? {
               title: product.sku,
               image: (
-                <Checkbox
-                  size="small"
-                  onClick={() => onCheckBoxClick()}
-                  disabled={isCheckBoxDisabled}
-                  checked={isCheckBoxChecked}
-                  style={{ paddingLeft: '5px' }}
-                />
+                <TouchableOpacity
+                  onPress={() => {
+                    if (selectedIds?.includes(product?.productVariantId)) {
+                      setSelectedIds(
+                        selectedIds.filter(
+                          (x) => x !== product?.productVariantId
+                        )
+                      );
+                    } else {
+                      setSelectedIds([
+                        ...selectedIds,
+                        product?.productVariantId,
+                      ]);
+                    }
+                  }}
+                  disabled={
+                    categoryActionType &&
+                    categoryActionType === 'remove' &&
+                    product?.categories?.length === 0
+                      ? true
+                      : false
+                  }
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                  }}
+                >
+                  <Image
+                    source={{
+                      uri:
+                        categoryActionType &&
+                        categoryActionType === 'remove' &&
+                        product?.categories?.length === 0
+                          ? SVGS.CheckBoxGrey
+                          : selectedIds?.includes(product?.productVariantId)
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
+                    }}
+                    style={[
+                      {
+                        height: 15,
+                        width: 15,
+                      },
+                    ]}
+                  />
+                </TouchableOpacity>
               ),
               isHyperLink: true,
               navigate: () => {
@@ -536,10 +562,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 paddingLeft: 5,
               }}
             >
-              <img
-                alt=""
-                src={
-                  editOrder
+              <Image
+                source={{
+                  uri: editOrder
                     ? !productInOrder
                       ? selectedIds?.includes(product?.id)
                         ? SVGS.Checked
@@ -549,11 +574,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     ? selectedIds?.includes(product?.id)
                       ? SVGS.Checked
                       : SVGS.DefaultCheck
-                    : SVGS.DefaultCheck
-                }
+                    : SVGS.DefaultCheck,
+                }}
                 style={{
-                  height: '15px',
-                  width: '15px',
+                  height: 15,
+                  width: 15,
                 }}
               />
             </ProtectedTouchableOpacity>
@@ -569,7 +594,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             product?.name?.length < 30 ? (
               getProductTitle(product?.name, isActiveForOrder, product?.id)
             ) : (
-              <div className="product-list-flex-row product-list-align-center">
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <CustomPopUp
                   icon={
                     <p
@@ -595,16 +620,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   color={'#9399B0'}
                   event={'hover'}
                   content={
-                    <span
+                    <Text
                       style={{
                         color: '#fff',
-                        fontSize: '16px',
+                        fontSize: 16,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
-                      id="generic-table-cell-text"
+                      nativeID="generic-table-cell-text"
                     >
                       {product?.name}
-                    </span>
+                    </Text>
                   }
                   padding={'10px'}
                   border={{
@@ -614,15 +639,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 {!isActiveForOrder &&
                   loggedInUserType === 'cfa' &&
                   renderLock(product?.id)}
-              </div>
+              </View>
             )
           ) : (
             '-'
           ),
           !_.isEmpty(allOffers) ? (
             <div
-              className="product-list-flex-row"
               style={{
+                flexDirection: 'row',
+                display: 'flex',
                 marginLeft: -4,
               }}
             >
@@ -673,7 +699,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   }
                   event="hover"
                   content={
-                    <div className="product-list-flex-row">
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        display: 'flex',
+                      }}
+                    >
                       {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
                           return getTag(
@@ -720,33 +751,36 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         scheme: promotion?.promotion ?? '-',
         pts: (
-          <div className="product-list-pts-wrapper">
+          <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
               <>
-                <span>
+                <Text>
                   {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
-                </span>
-                <span
-                  className="product-list-striked-text"
-                  style={{
-                    color: theme.details.subheader,
-                  }}
+                </Text>
+                <Text
+                  style={[
+                    styles.strikedText,
+                    {
+                      // color: 'rgba(128,128,128,0.7)'
+                      color: theme.details.subheader,
+                    },
+                  ]}
                 >
                   {getFormattedAmount((product.price ?? 0) / 100)}
-                </span>
+                </Text>
               </>
             ) : (
-              <span>{getFormattedAmount((product.price ?? 0) / 100)}</span>
+              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
-          </div>
+          </View>
         ),
         categories: (
-          <div
-            className="product-list-flex-row product-list-align-center product-list-align-flex-start"
+          <View
             style={{
-              position: 'relative',
-              zIndex: 0,
-              maxWidth: '200px',
+              maxWidth: 200,
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
             }}
           >
             {renderItems(
@@ -756,23 +790,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               20,
               2
             )}
-          </div>
+          </View>
         ),
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
         margin: product?.margin ? (
-          <div>
-            <span style={{ color: '#24118A' }}>
+          <View>
+            <Text style={styles.marginWrapper}>
               {product?.PTR &&
                 getFormattedAmount((product?.PTR - product?.price) / 100)}
-            </span>
+            </Text>
             {!_.isNaN(disc) && (
-              <span
-                className="product-list-notStriked-text"
-                style={{
-                  color: theme.details.subheader,
-                }}
+              <Text
+                style={[
+                  styles.notStrikedText,
+                  {
+                    // color: 'rgba(128,128,128,0.7)'
+                    color: theme.details.subheader,
+                  },
+                ]}
               >
                 {Math.ceil(
                   parseFloat(
@@ -781,9 +818,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 ) /
                   100 +
                   '%'}
-              </span>
+              </Text>
             )}
-          </div>
+          </View>
         ) : (
           '-'
         ),
@@ -810,13 +847,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           addingProductToOrder: addingProductToOrder,
         },
         action: (
-          <div className="product-list-flex-row product-list-justify-felx-end">
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
               trigger={
                 <span
                   style={{
                     color: '#9295a5',
-                    fontSize: '24px',
+                    fontSize: 24,
                     cursor: 'pointer',
                   }}
                 >
@@ -828,42 +865,65 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               closeOnDocumentClick
               nested
             >
-              <div className="product-list-popup-container">
-                <div
-                  className="product-list-padding-row"
-                  onClick={() => onClickEdit && onClickEdit(product?.id)}
-                >
-                  <span
-                    style={{
-                      fontSize: '16px',
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                    id="generic-table-cell-text"
-                  >
-                    Edit
-                  </span>
-                </div>
-                <div
-                  className="product-list-padding-row"
-                  onClick={() =>
-                    onClickDisableEnable && onClickDisableEnable(product?.id)
-                  }
-                >
-                  <span
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                    id="generic-table-cell-text"
-                  >
-                    {`${product?.enabled ? 'Disable' : 'Enable'}`}
-                  </span>
-                </div>
-              </div>
+              <View style={styles.popupContainer}>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() =>
+                        onClickDisableEnable &&
+                        onClickDisableEnable(product?.id)
+                      }
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        {`${product?.enabled ? 'Disable' : 'Enable'}`}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
             </Popup>
-          </div>
+          </View>
         ),
       };
     });
@@ -996,4 +1056,46 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   );
 };
 
+const styles = StyleSheet.create({
+  ptsWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+    padding: 0,
+  },
+  strikedText: {
+    fontSize: 12,
+    textDecorationLine: 'line-through',
+    opacity: 0.7,
+    textAlign: 'right',
+  },
+  notStrikedText: {
+    fontSize: 12,
+    // textDecorationLine: 'line-through',
+    marginLeft: 3,
+    opacity: 0.7,
+    textAlign: 'right',
+  },
+  marginWrapper: {
+    color: '#24118A',
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
+  },
+});
 export default ProductsList;

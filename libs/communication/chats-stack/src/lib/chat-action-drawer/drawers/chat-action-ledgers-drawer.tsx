@@ -26,7 +26,7 @@ import {
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
-import Select from '@mui/material/Select';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import { Avatar } from '../../avatar';
@@ -35,6 +35,7 @@ import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount, MessageType } from '@zonofi/common';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { LedgerSummaryCard } from './ledger-summary-card';
 
 interface ChatActionSchemesDrawerProps {
@@ -436,6 +437,7 @@ export const ChatActionsLedgersDrawer: React.FC<
       heading,
       value: Math.abs(summaryData?.outStandingBalance ?? 0),
       color,
+      isButton: true,
       buttonAction: () => {},
     };
   }, [summaryData]);
@@ -445,17 +447,20 @@ export const ChatActionsLedgersDrawer: React.FC<
       heading: 'Opening Balance',
       value: summaryData?.openingBalance ?? 0,
       color: theme.text.primary,
+      isButton: false,
     },
     {
       heading: 'Credited',
       value: summaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
+      isButton: true,
       buttonAction: () => {},
     },
     {
       heading: 'Debited',
       value: summaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
+      isButton: true,
       buttonAction: () => {},
     },
     firstCardConfig,
@@ -496,14 +501,25 @@ export const ChatActionsLedgersDrawer: React.FC<
             gap: '12px',
           }}
         >
-          {cards.map((x, index) => (
-            <LedgerSummaryCard
-              heading={x?.heading}
-              value={x?.value?.toString()}
-              color={x?.color ?? theme.text.primary}
-              key={index}
-            />
-          ))}
+          {cards.map((x, index) =>
+            x?.isButton ? (
+              <TouchableOpacity style={[{ marginLeft: 10 }]} key={index}>
+                <LedgerSummaryCard
+                  heading={x?.heading}
+                  value={x?.value?.toString()}
+                  color={x?.color ?? theme.text.primary}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={{ marginLeft: 10 }} key={index}>
+                <LedgerSummaryCard
+                  heading={x?.heading}
+                  value={x?.value?.toString()}
+                  color={x?.color ?? theme.text.primary}
+                />
+              </View>
+            )
+          )}
         </div>
         <div className="contents">
           {renderTopSection()}

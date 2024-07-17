@@ -1,6 +1,8 @@
-import React, { useContext } from 'react';
-import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { useContext } from 'react';
 import Icon from 'react-native-easy-icon';
+import React from 'react';
+import { ActivityIndicator } from 'react-native';
 
 interface AddMemberButtonProps {
   memberId: string;
@@ -24,7 +26,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {isLoading ? (
-        <LoadingSpinner color={'#4481B4'} />
+        <ActivityIndicator color={'#4481B4'} />
       ) : memberList?.includes(memberId) ? (
         <span
           style={{

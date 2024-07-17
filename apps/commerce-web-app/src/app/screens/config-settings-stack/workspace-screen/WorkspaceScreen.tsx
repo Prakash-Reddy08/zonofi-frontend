@@ -1,3 +1,4 @@
+import { View, StyleSheet } from 'react-native';
 import React, { useContext, useState, useMemo, useEffect } from 'react';
 import {
   LoadingSpinner,
@@ -161,14 +162,14 @@ export const WorkspaceScreen: React.FC = () => {
     >
       <LinearGradientCard cardStyle={styles.cardStyle}>
         {isLoading ? (
-          <div style={{ height: '100%', display:'flex' }}>
+          <View style={{ height: '100%' }}>
             <LoadingSpinner size={'large'} />
-          </div>
+          </View>
         ) : (
           <>
-            <div style={{ padding:'8px 20px' }}>
+            <View style={{ paddingVertical: 8, marginHorizontal: 20 }}>
               <CustomHeader {...filters} />
-            </div>
+            </View>
             <WorkspaceList
               data={filteredData?.length > 0 ? filteredData : data}
               columnConfig={columnConfig}

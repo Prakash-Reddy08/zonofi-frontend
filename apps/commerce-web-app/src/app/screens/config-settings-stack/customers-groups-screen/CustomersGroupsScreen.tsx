@@ -1,3 +1,4 @@
+import { Text, View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   LoadingSpinner,
@@ -23,7 +24,6 @@ import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface Data {
   id: string;
@@ -168,18 +168,18 @@ export const CustomersGroupsScreen: React.FC = () => {
       style={{ flex: 1 }}
     >
       {isLoading ? (
-        <div
+        <View
           // @ts-ignore
-          style={{ height: '100vh', display:'flex' }}
+          style={{ height: '100vh' }}
         >
           <LoadingSpinner size={'large'} />
-        </div>
+        </View>
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <div style={{ padding: "0px 20px" }}>
+            <View style={{ paddingHorizontal: 20 }}>
               <CustomHeader {...filters} />
-            </div>
+            </View>
             <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
           </LinearGradientCard>
           <ConfigSettingsDrawer
@@ -197,6 +197,7 @@ export const CustomersGroupsScreen: React.FC = () => {
 
 export default CustomersGroupsScreen;
 
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   cardStyle: {

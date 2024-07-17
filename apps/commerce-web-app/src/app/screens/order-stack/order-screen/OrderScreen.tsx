@@ -27,6 +27,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  TableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -36,6 +37,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
+  Environment,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -45,6 +47,7 @@ import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
+import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
@@ -660,128 +663,121 @@ export const OrderScreen: React.FC = () => {
       : 'customer';
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        margin: 8,
-        marginTop: 0,
-        height: '100%',
-      }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
-          marginBottom: 8,
           borderRadius: 4,
           flex: 1,
           overflow: 'hidden',
           height: '100%',
         }}
       >
-        <CustomHeader
-          left={loggedInUserType === 'distributor' ? ['tabs'] : []}
-          right={[
-            'search',
-            'filter',
-            'columns',
-            'calendar',
-            'other',
-            'pagination',
-          ]}
-          filter={{
-            listInputItemOptions:
-              loggedInUserType === 'distributor'
-                ? selectedTab === 1
-                  ? [...listIputItems, ListInputItemOptions.poImportSource]
-                  : [...listIputItems, ListInputItemOptions.importSource]
-                : [
-                    ...listIputItems,
-                    ListInputItemOptions.customers,
-                    ListInputItemOptions.importSource,
-                  ],
-            stringInputItemOptions: [],
-          }}
-          heading={{ text: 'Orders' }}
-          pagination={{
-            startRecord: getPaginationField('startRecord'),
-            endRecord: getPaginationField('endRecord'),
-            totalRecords: getPaginationField('totalRecords'),
-            setPageNo: selectedTab === 1 ? setPoPageNo : setPageNo,
-            pageNo: selectedTab === 1 ? poPageNo : pageNo,
-            lastPage: Math.ceil(
-              getPaginationField('totalRecords') /
-                (selectedTab === 1 ? poPageSize : pageSize)
-            ),
-            pageSize: selectedTab === 1 ? poPageSize : pageSize,
-            setPageSize: onSelectPage,
-          }}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          columnsFilter={{
-            columns: additionalColumns,
-            setColumns: (val) => {
-              dispatch(
-                updateColumnToggleState({
-                  key:
-                    selectedTab === 0
-                      ? `${loginType}Orders`
-                      : 'customerTrackPO',
-                  toggleColumn: val.key,
-                })
-              );
-            },
-          }}
-          search={{
-            renderSearchCard:
-              selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
-            searchData: filteredData,
-            handleKeyEnter: () =>
-              selectedTab === 0 ? getOrders('enter') : fetchPoList('enter'),
-            showSearchCard: showSearchCard,
-            onCancelSearch: () => {
-              dispatch(updateSearchKey(''));
-              setIsSearchShow(false);
-              selectedTab === 0 ? getOrders() : fetchPoList();
-            },
-            isLoading:
-              orderSearchResponse?.isLoading ||
-              poOrderSearchResponse?.isLoading,
-            placeholderText:
-              selectedTab === 0
-                ? 'Search by Order Number, PO Number and Company Order Number'
-                : 'Search by PO Number',
-          }}
-          extraJSXElements={
-            useGetLoggedInUserType() === 'distributor' &&
-            isUserPermittedToCreateOrder
-              ? [<CreateOrderDropdown />]
-              : null
-          }
-        />
-        <AppliedSmartFilterView />
-        <div
-          style={{
-            zIndex: -1,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            flex: 1,
-          }}
-        >
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={loggedInUserType === 'distributor' ? ['tabs'] : []}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
+            filter={{
+              listInputItemOptions:
+                loggedInUserType === 'distributor'
+                  ? selectedTab === 1
+                    ? [...listIputItems, ListInputItemOptions.poImportSource]
+                    : [...listIputItems, ListInputItemOptions.importSource]
+                  : [
+                      ...listIputItems,
+                      ListInputItemOptions.customers,
+                      ListInputItemOptions.importSource,
+                    ],
+              stringInputItemOptions: [],
+            }}
+            heading={{ text: 'Orders' }}
+            pagination={{
+              startRecord: getPaginationField('startRecord'),
+              endRecord: getPaginationField('endRecord'),
+              totalRecords: getPaginationField('totalRecords'),
+              setPageNo: selectedTab === 1 ? setPoPageNo : setPageNo,
+              pageNo: selectedTab === 1 ? poPageNo : pageNo,
+              lastPage: Math.ceil(
+                getPaginationField('totalRecords') /
+                  (selectedTab === 1 ? poPageSize : pageSize)
+              ),
+              pageSize: selectedTab === 1 ? poPageSize : pageSize,
+              setPageSize: onSelectPage,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key:
+                      selectedTab === 0
+                        ? `${loginType}Orders`
+                        : 'customerTrackPO',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+            search={{
+              renderSearchCard:
+                selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
+              searchData: filteredData,
+              handleKeyEnter: () =>
+                selectedTab === 0 ? getOrders('enter') : fetchPoList('enter'),
+              showSearchCard: showSearchCard,
+              onCancelSearch: () => {
+                dispatch(updateSearchKey(''));
+                setIsSearchShow(false);
+                selectedTab === 0 ? getOrders() : fetchPoList();
+              },
+              isLoading:
+                orderSearchResponse?.isLoading ||
+                poOrderSearchResponse?.isLoading,
+              placeholderText:
+                selectedTab === 0
+                  ? 'Search by Order Number, PO Number and Company Order Number'
+                  : 'Search by PO Number',
+            }}
+            extraJSXElements={
+              useGetLoggedInUserType() === 'distributor' &&
+              isUserPermittedToCreateOrder
+                ? [<CreateOrderDropdown />]
+                : null
+            }
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <TableSkeleton columnCount={5} />
+              <View
+                // @ts-ignore
+                style={{ height: '72vh' }}
+              >
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -806,7 +802,15 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <TableSkeleton columnCount={5} />
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}
@@ -830,8 +834,8 @@ export const OrderScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </div>
+        </View>
       </LinearGradientCard>
-    </div>
+    </View>
   );
 };

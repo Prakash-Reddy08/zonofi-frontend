@@ -1,20 +1,24 @@
-import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 
-const RolesListLeftHeader: React.FC = () => {
+type Props = {};
+
+const RolesListLeftHeader = (props: Props) => {
   const { theme } = useContext(ThemeContext);
   return (
-    <span
+    <div
       style={{
         fontFamily: theme.fontConfig.bold.fontFamily,
         color: theme.teritiary,
         fontSize: 16,
-        padding: 16,
+        padding: '24px 0px 23px 16px',
         borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
+        boxSizing: 'border-box',
+        marginBottom: '-1px',
       }}
     >
       Roles
-    </span>
+    </div>
   );
 };
 

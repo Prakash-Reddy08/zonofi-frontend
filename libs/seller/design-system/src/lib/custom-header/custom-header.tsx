@@ -374,7 +374,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <Tooltip title="Download History">
           <div
             onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5, display: 'flex' }}
+            style={{ paddingRight: 5, paddingLeft: 5 }}
           >
             <CustomSvg
               svg={Z_SVGS.DownloadFile}
@@ -583,8 +583,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // @ts-ignore
     maxWidth: '110vw',
-    paddingVertical: 13,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
   heading: {
     marginRight: 10,

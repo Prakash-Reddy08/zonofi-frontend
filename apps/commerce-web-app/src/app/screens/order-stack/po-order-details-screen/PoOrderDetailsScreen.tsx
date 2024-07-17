@@ -67,6 +67,15 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  Linking,
+  View,
+  Image,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import {
   AddProductDrawer,
@@ -342,93 +351,59 @@ export const PoOrderDetailsScreen: React.FC = () => {
     btnRightOnClick: any;
   }) => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            width: '80%',
-            marginLeft: 'auto',
-            marginRight: 'auto',
-            alignItems: 'center',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              marginTop: '5%',
-              marginBottom: '5%',
-            }}
-          >
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
             {content.type === 'warning' ? (
-              <img
-                src={SHARED_SVGS.WarningIcon}
+              <Image
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,
                 }}
               />
             ) : (
-              <img
-                src={SVGS.AcceptTickPath}
+              <Image
+                source={{ uri: SVGS.AcceptTickPath }}
                 style={{
                   height: 100,
                   width: 100,
                 }}
               />
             )}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              marginTop: '3%',
-              marginBottom: '3%',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 26,
-                ...theme.fontConfig.semiBold,
-              }}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
             >
               {content.title}
-            </span>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              marginTop: '8%',
-              marginBottom: '8%',
-              textAlign: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 15,
-                marginBottom: '2%',
-                ...theme.fontConfig.regular,
-              }}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
             >
               {content.description}
-            </span>
-          </div>
-        </div>
-        <div
+            </Text>
+          </View>
+        </View>
+        <View
           style={
             content.singleBtn
-              ? {
-                  display: 'flex',
-                  marginTop: '2%',
-                  marginBottom: '2%',
-                  justifyContent: 'center',
-                }
-              : {
-                  display: 'flex',
-                  marginTop: '2%',
-                  marginBottom: '2%',
-                  justifyContent: 'space-between',
-                }
+              ? styles.warningModalButtonContainerSingle
+              : styles.warningModalButtonContainer
           }
         >
           {content.singleBtn ? (
@@ -441,36 +416,28 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 {
                   fontFamily: theme.fontConfig.medium.fontFamily,
                   color: colors.white.color,
-                  fontSize: 15,
                 },
+                { ...styles.warningModalButton },
               ]}
-              outerStyle={{ width: '85%' }}
+              outerStyle={styles.warningModalButtonOuterStyleSingle}
             />
           ) : (
             <>
-              <div
-                style={{
-                  width: '48%',
-                  marginRight: '1%',
-                  padding: '1% 0',
-                  border: '1px solid #5281B0',
-                  borderRadius: 10,
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-                onClick={content.btnLeftOnClick}
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
               >
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    color: '#5281B0',
-                  }}
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
                 >
                   {content.btnLeftText}
-                </span>
-              </div>
+                </Text>
+              </TouchableOpacity>
               <Button
                 variant={'gradient'}
                 text={content.btnRightText}
@@ -480,17 +447,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
                   {
                     fontFamily: theme.fontConfig.medium.fontFamily,
                     color: colors.white.color,
-                    fontSize: 15,
                   },
+                  { ...styles.warningModalButton },
                 ]}
-                outerStyle={{
-                  width: '48%',
-                }}
+                outerStyle={styles.warningModalButtonOuterStyle}
               />
             </>
           )}
-        </div>
-      </div>
+        </View>
+      </View>
     );
   };
 
@@ -688,7 +653,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      window.open(downloadPoFileResponse?.data);
+      Linking.openURL(downloadPoFileResponse?.data);
     }
   }, [downloadPoFileResponse]);
 
@@ -1342,80 +1307,81 @@ export const PoOrderDetailsScreen: React.FC = () => {
           marginBottom: 10,
         }}
       >
-        <CustomHeader
-          heading={{ text: 'Purchase Order Details' }}
-          left={['heading']}
-          right={['search', 'filter', 'columns', 'other']}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.invoice,
-              ListInputItemOptions.scheme,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.poOrderStatus,
-              ListInputItemOptions.orderNumber,
-            ],
-            stringInputItemOptions: [],
-          }}
-          columnsFilter={{
-            columns: additionalColumns,
-            setColumns: (val) => {
-              dispatch(
-                updateColumnToggleState({
-                  key: columnKey,
-                  toggleColumn: val.key,
-                })
-              );
-            },
-          }}
-          extraJSXElements={
-            isEditable
-              ? [
-                  <div
-                    onClick={() => {
-                      dispatch(updateSearchActive(false));
-                      dispatch(updateSearchKey(''));
-                      // dispatch(clearAppliedFilter());
-                      setIsOpenAddProduct(true);
-                    }}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      padding: '10px 15px',
-                      alignItems: 'end',
-                    }}
-                  >
-                    <CustomSvg
-                      svg={SVGS.AddCircle}
-                      colors={{
-                        fill: colors.steelBlue.color,
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            heading={{ text: 'Purchase Order Details' }}
+            left={['heading']}
+            right={['search', 'filter', 'columns', 'other']}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.invoice,
+                ListInputItemOptions.scheme,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.poOrderStatus,
+                ListInputItemOptions.orderNumber,
+              ],
+              stringInputItemOptions: [],
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: columnKey,
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+            extraJSXElements={
+              isEditable
+                ? [
+                    <Pressable
+                      onPress={() => {
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey(''));
+                        // dispatch(clearAppliedFilter());
+                        setIsOpenAddProduct(true);
                       }}
-                    />
-                    <span
                       style={{
-                        color: colors.steelBlue.color,
-                        fontSize: 16,
-                        marginLeft: 5,
-                        ...theme.fontConfig.bold,
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
                       }}
                     >
-                      Add Product
-                    </span>
-                  </div>,
-                ]
-              : []
-          }
-          search={{
-            renderSearchCard: renderSearchCard,
-            searchData: [],
-            handleKeyEnter: () => {},
-            showSearchCard: false,
-            isLoading: false,
-            onCancelSearch: () => dispatch(updateSearchKey('')),
-            placeholderText:
-              'Search by SKU, CO Number, Product Title and Order Number',
-          }}
-        />
-        <AppliedSmartFilterView />
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
+            search={{
+              renderSearchCard: renderSearchCard,
+              searchData: [],
+              handleKeyEnter: () => {},
+              showSearchCard: false,
+              isLoading: false,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText:
+                'Search by SKU, CO Number, Product Title and Order Number',
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
         {response?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : !_.isEmpty(filteredData) ? (
@@ -1535,3 +1501,58 @@ export const PoOrderDetailsScreen: React.FC = () => {
 };
 
 export default PoOrderDetailsScreen;
+
+const styles = StyleSheet.create({
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalButtonContainerSingle: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
+  },
+  warningModalButtonOuterStyleSingle: {
+    width: '85%',
+  },
+});

@@ -1,13 +1,14 @@
-import React from 'react';
 import {
   EntityViewType,
   RenameRoleRequest,
   Role,
 } from '@zonofi/seller-rtk-store';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { View } from 'react-native';
 import RolesListLeftBody from './roles-list-left-body/roles-list-left-body';
 import RolesListLeftHeader from './roles-list-left-header/roles-list-left-header';
-
+/* eslint-disable-next-line */
 export interface RolesLeftContentProps {
   workspaceRolesData: Role[];
   setSelectedRoleData: (data: Role) => void;
@@ -17,14 +18,15 @@ export interface RolesLeftContentProps {
   setViewType: (viewType: EntityViewType) => void;
 }
 
-export const RolesLeftContent: React.FC<RolesLeftContentProps> = ({
-  isLoading,
-  postRenameRole,
-  selectedRoleData,
-  setSelectedRoleData,
-  setViewType,
-  workspaceRolesData,
-}) => {
+export function RolesLeftContent(props: RolesLeftContentProps) {
+  const {
+    workspaceRolesData,
+    setSelectedRoleData,
+    selectedRoleData,
+    isLoading,
+    postRenameRole,
+    setViewType,
+  } = props;
   return (
     <div
       style={{
@@ -32,12 +34,14 @@ export const RolesLeftContent: React.FC<RolesLeftContentProps> = ({
         flexDirection: 'column',
       }}
     >
-      <RolesListLeftHeader />
+      <div>
+        <RolesListLeftHeader />
+      </div>
       <div>
         {isLoading ? (
-          <div style={{ flex: 1 }}>
+          <View style={{ flex: 1 }}>
             <LoadingSpinner size={'large'} />
-          </div>
+          </View>
         ) : (
           <RolesListLeftBody
             setSelectedRoleData={setSelectedRoleData}
@@ -51,6 +55,6 @@ export const RolesLeftContent: React.FC<RolesLeftContentProps> = ({
       </div>
     </div>
   );
-};
+}
 
 export default RolesLeftContent;
