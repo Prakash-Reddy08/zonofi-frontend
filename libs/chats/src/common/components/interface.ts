@@ -3,3 +3,23 @@ export interface ConversationProps {
   onOpenDetails: () => void;
   onGoBack?: () => void;
 }
+
+// CHAT HEADER
+export interface ChatHeaderProps {
+  onGoBack?: () => void;
+  onOpenDetails: () => void;
+}
+
+// AVATAR
+export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
+
+export type AvatarVariant = 'user' | 'bot' | 'whatsapp';
+
+export interface AvatarProps {
+  id: string;
+  size: AvatarSizes;
+  title: string;
+  variant: AvatarVariant;
+  emojiId?: string;
+  imgUrl?: string;
+}

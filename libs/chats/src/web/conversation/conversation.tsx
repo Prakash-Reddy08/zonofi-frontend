@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import { theme } from '@zonofi/common';
 import { ConversationProps, useGetCurrentChannelData } from '../../common';
+import { ChatHeader } from '../chat-header';
 
 export const Conversation: React.FC<ConversationProps> = ({
   onOpenDetails,
@@ -22,6 +23,8 @@ export const Conversation: React.FC<ConversationProps> = ({
       Please select a {entityName}
     </div>
   ) : (
-    <div className="conversation"></div>
+    <div className="conversation">
+      <ChatHeader onOpenDetails={onOpenDetails} />
+    </div>
   );
 };
