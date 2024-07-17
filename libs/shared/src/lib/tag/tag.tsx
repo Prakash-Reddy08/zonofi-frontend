@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { TagStyle} from '../types';
-import { titleTruncate } from '../helpers';
+import { TagStyle } from '../types';
+import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface TagProps {

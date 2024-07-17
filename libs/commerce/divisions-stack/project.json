@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-divisions-stack",
+  "name": "commerce-divisions-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/divisions-stack/src",
   "projectType": "library",

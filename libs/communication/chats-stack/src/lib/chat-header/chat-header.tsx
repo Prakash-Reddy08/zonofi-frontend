@@ -20,9 +20,11 @@ import {
   Avatar as SharedAvatar,
   SHARED_SVGS,
 } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { titleTruncate } from '@zonofi/common';
 
 interface ChatHeaderProps {
   openDetailsDrawer: () => void;

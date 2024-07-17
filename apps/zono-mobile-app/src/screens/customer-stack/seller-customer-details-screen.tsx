@@ -20,10 +20,10 @@ import {
   colors,
   formatAddress,
   globalStyles,
-  hash,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { hash } from '@zonofi/common';
 
 interface SellerCustomerDetailScreenProps {
   navigation: any;

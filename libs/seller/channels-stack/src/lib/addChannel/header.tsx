@@ -3,9 +3,8 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
-import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { titleTruncate } from '@zonofi/shared';
+import { titleTruncate } from '@zonofi/common';
 
 interface headerProps {
   goBack: () => void;
