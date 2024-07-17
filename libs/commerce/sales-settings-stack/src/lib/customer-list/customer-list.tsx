@@ -3,17 +3,10 @@ import {
   fontConfig,
   LoadingSpinner,
   ReactTable,
-  hash,
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   useRemoveCustomerFromCfaAndDivisionMutation,
   RemoveRequest,
@@ -337,6 +330,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { hash } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   tagContainer: {

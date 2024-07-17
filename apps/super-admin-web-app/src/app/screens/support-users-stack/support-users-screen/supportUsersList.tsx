@@ -6,7 +6,6 @@ import {
   AllInclusiveTable,
   colors,
   titleTruncate,
-  hash,
   fontConfig,
   CustomPopUp,
 } from '@zonofi/shared';
@@ -26,6 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 import './style.css';
+import { hash } from '@zonofi/common';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
