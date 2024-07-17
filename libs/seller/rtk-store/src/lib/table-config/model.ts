@@ -29,20 +29,8 @@ export type ColumnKey =
   | ChatActionSendPricesEditColumnKey
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
-  | PriceProductListColumnKey
-  | InvoiceColumnKey;
+  | PriceProductListColumnKey;
 
-export type InvoiceColumnKey =
-  | 'sNo'
-  | 'invoiceNumber'
-  | 'invoiceDate'
-  | 'coNumber'
-  | 'customerName'
-  | 'dueDate'
-  | 'invoiceAmt'
-  | 'amountPaid'
-  | 'paymentID'
-  | 'mappingStatus';
 export type PriceListColumnKey =
   | 'name'
   | 'code'
@@ -171,15 +159,14 @@ export type ChatActionViewInvoiceColumnKey =
   | 'taxAmount'
   | 'invoicedAmount';
 
-  export type ChatActionViewPaymentColumnKey =
+export type ChatActionViewPaymentColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'dueDate'
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'
-  | 'totalPending'
-  ;
+  | 'totalPending';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -457,7 +444,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -963,7 +950,6 @@ export type InvoiceDetailsColumnKey =
   | 'ptr';
 
 export type TableKey =
-  | 'invoiceConfig'
   | 'priceProductListConfig'
   | 'priceListConfig'
   | 'cfaTrackPO'
