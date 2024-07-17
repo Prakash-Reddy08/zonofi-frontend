@@ -1,0 +1,47 @@
+.conversation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  .chat {
+    &-flexRowAlCenterJcSpaceBetn {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    &-flexRowAlCenter {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+    &-flexRowAlCenterJcCenter {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+    }
+    &-flexRowAlEnd {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+    }
+    &-flexColumnAlCenter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    &-flexColumnAlStart {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}
+
+.pn-msg__empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}

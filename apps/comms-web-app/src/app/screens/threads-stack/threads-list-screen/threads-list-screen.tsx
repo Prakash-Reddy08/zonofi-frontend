@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   getIsCreateNewThread,
@@ -24,6 +23,7 @@ import {
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
+import { Conversation } from '@zonofi/chats-web';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -97,7 +97,7 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <Conversation setDetailsDrawer={setDetailsDrawer} />
+        <Conversation onOpenDetails={() => setDetailsDrawer(true)} />
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
 

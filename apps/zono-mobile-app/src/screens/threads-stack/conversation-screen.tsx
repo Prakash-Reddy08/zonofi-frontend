@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { Conversation } from '@zonofi/chats-native';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
@@ -13,19 +14,11 @@ import {
 import {
   ConversationModalGroup,
   ConversationModalRef,
-  MessageInput,
-  MessageList,
   ZONOAPPROUTES,
-  TopHeader,
-  colors,
-  globalStyles,
 } from '@zonofi/zono-app';
 import axios from 'axios';
-import { Buffer } from 'buffer';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 type MessageActionsPressProps = Partial<
   Record<MessageActionKeys, (val?: string) => void>
@@ -132,30 +125,12 @@ export const ConversationScreen: React.FC = () => {
 
   return (
     <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <TopHeader
-          headerText={channelName}
-          subHeaderText={subHeaderText}
-          onGoBack={onGoBack}
-          onClikInfoIcon={() =>
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
-          }
-          showBorderBottom={true}
-        />
-
-        <View style={[globalStyles.flex1]}>
-          <MessageList onMessageActionPress={onMessageActionPress} />
-        </View>
-        <View style={[globalStyles.topBorderR12]}>
-          <MessageInput hidden={!canType} />
-        </View>
-      </View>
+      <Conversation
+        onOpenDetails={() =>
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
+        }
+      />
       <ConversationModalGroup ref={ref} />
     </>
   );
