@@ -1,6 +1,7 @@
-import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
+import React, { useContext } from 'react';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 
 interface ERPDataSyncSetupProps {
   onClickUploadSync: () => any;
@@ -10,44 +11,16 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
   onClickUploadSync,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [selectedErp, setSelectedErp] = useState<string>('');
 
-  const erps: {
-    id: string;
-    icon: string;
-    disable: boolean;
-  }[] = [
-    {
-      id: 'tally',
-      icon: '',
-      disable: false,
-    },
-    {
-      id: 'marg',
-      icon: Z_PNGS.ERP2,
-      disable: true,
-    },
-    {
-      id: 'bizom',
-      icon: Z_PNGS.ERP3,
-      disable: true,
-    },
-    {
-      id: 'sap',
-      icon: Z_PNGS.ERP4,
-      disable: true,
-    },
-    {
-      id: 'busy',
-      icon: Z_PNGS.ERP5,
-      disable: true,
-    },
-    {
-      id: 'Other',
-      icon: '',
-      disable: false,
-    },
-  ];
+  const {
+    erps,
+    selectedErp,
+    selectedType,
+    setSelectedErp,
+    setSelectedType,
+    fileUploaded,
+    setFileUploaded,
+  } = useERPDataSyncSetup();
 
   return (
     <div className="erp-data-sync-setup">
@@ -95,9 +68,85 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             );
           })}
         </div>
-        <div className="erp-data-sync-type">
-          <span style={theme.fontConfig.semiBold}>Select the sync type</span>
-        </div>
+        {selectedErp && (
+          <>
+            <div className="erp-data-sync-divider" />
+            <div className="erp-data-sync-type">
+              <span style={theme.fontConfig.semiBold}>
+                Select the sync type
+              </span>
+              <div className="erp-data-sync-types">
+                <div
+                  className={`erp-data-sync-type-box erp-data-sync-disabled ${
+                    selectedType === 'setup' && 'erp-data-sync-type-active'
+                  }`}
+                  onClick={() => false && setSelectedType('setup')}
+                >
+                  <img src={Z_SVGS.SettingsBlue} />
+                  <div className="erp-data-type-box-text">
+                    <span style={theme.fontConfig.semiBold}>
+                      Setup integration
+                    </span>
+                    <span style={theme.fontConfig.regular}>
+                      Download plugin to install in your ERP
+                    </span>
+                  </div>
+                  {selectedType === 'setup' && (
+                    <img
+                      src={Z_SVGS.AcceptTick}
+                      className="erp-data-sync-selected-tick"
+                    />
+                  )}
+                </div>
+                <div
+                  className={`erp-data-sync-type-box ${
+                    selectedType === 'upload' && 'erp-data-sync-type-active'
+                  }`}
+                  onClick={() => setSelectedType('upload')}
+                >
+                  <img src={Z_SVGS.UploadBlue} />
+                  <div className="erp-data-type-box-text">
+                    <span style={theme.fontConfig.semiBold}>Upload file</span>
+                    <span style={theme.fontConfig.regular}>
+                      Upload {selectedErp === 'tally' ? 'XML' : 'CSV'} file to
+                      process it
+                    </span>
+                  </div>
+                  {selectedType === 'upload' && (
+                    <img
+                      src={Z_SVGS.AcceptTick}
+                      className="erp-data-sync-selected-tick"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+        {selectedType === 'upload' && (
+          <div className="erp-data-sync-upload-container">
+            <div className="erp-data-sync-upload">
+              <span style={theme.fontConfig.semiBold}>Upload file</span>
+              <div className="erp-data-sync-upload-box">
+                <span style={theme.fontConfig.semiBold}>Upload file</span>
+                <span style={theme.fontConfig.italic}>
+                  Xml file of maximum 5 mb size is supported.
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+        {fileUploaded && (
+          <div className="erp-data-sync-footer">
+            <div
+              className="erp-data-sync-footer-btn"
+              style={theme.fontConfig.semiBold}
+              onClick={onClickUploadSync}
+            >
+              Next
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

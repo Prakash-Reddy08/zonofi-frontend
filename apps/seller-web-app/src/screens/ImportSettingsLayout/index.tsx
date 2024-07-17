@@ -4,12 +4,13 @@ import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
 import { ERPDataSyncPreview } from '../ERPDataSyncPreview/erp-data-sync-preview';
 import './index.scss';
+import { useImportSettingsLayout } from './use-import-settings-layout';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(1);
 
-  const onClickUploadSync = () => {};
+  const { selectedTab, setSelectedTab, onClickUploadSync } =
+    useImportSettingsLayout();
 
   if (selectedTab === 2) {
     return <ERPDataSyncPreview onBack={() => setSelectedTab(1)} />;

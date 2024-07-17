@@ -178,12 +178,15 @@ import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import AcceptTick from './svgs/accept-tick.svg';
+import UploadBlue from './svgs/upload-blue.svg';
+import SettingsBlue from './svgs/settings-blue.svg';
 
-// import ERP1 from './pngs/erp-1.png'
+import ERP1 from './pngs/erp-1.png';
 import ERP2 from './pngs/erp-2.png';
 import ERP3 from './pngs/erp-3.png';
 import ERP4 from './pngs/erp-4.png';
 import ERP5 from './pngs/erp-5.png';
+import ERP6 from './pngs/erp-6.png';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -362,15 +365,20 @@ export const Z_SVGS = {
   NotificationWAppSyncedIcon,
   DownloadFile,
   AcceptTick,
+  UploadBlue,
+  SettingsBlue,
 };
+
 export const Z_PNGS = {
   TourIntro: TourIntro,
   PeopleGray: PeopleGray,
   WhatsAppBgWhite: WhatsAppBgWhite,
   WhatsAppBgWhite2x: WhatsAppBgWhite2x,
   LeftBackGreyIcon: LeftBackGreyIcon,
+  ERP1,
   ERP2,
   ERP3,
   ERP4,
   ERP5,
+  ERP6,
 };
