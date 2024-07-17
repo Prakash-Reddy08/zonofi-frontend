@@ -84,6 +84,7 @@ export const PaymentRequestScreen: React.FC<
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
+        scrollEnabled={false}
       />
     </View>
   );
