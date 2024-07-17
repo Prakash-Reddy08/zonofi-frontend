@@ -45,8 +45,10 @@ export const Invoices: React.FC = () => {
             placeholderText: 'Search by Name, Code',
           }}
         />
-        <AppliedSmartFilterView />
       </div>
+      <div style={{ zIndex: 1, position:'relative' }}>
+          <AppliedSmartFilterView />
+        </div>
       <div className="invoice-table">
         <AllInclusiveTable
           headerPaddingLeft={32}
