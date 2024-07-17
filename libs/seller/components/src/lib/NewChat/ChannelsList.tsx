@@ -5,8 +5,8 @@ import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import LinearGradient from 'react-native-linear-gradient';
-import { imageTitle, titleTruncate } from '@zonofi/shared';
-import { isWeb } from '@zonofi/common';
+import { imageTitle } from '@zonofi/shared';
+import { isWeb, titleTruncate } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 

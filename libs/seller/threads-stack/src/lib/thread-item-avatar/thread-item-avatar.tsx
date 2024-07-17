@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Text, View } from 'react-native';
-import { FastImage, ThemeContext, hash } from '@zonofi/shared';
+import { FastImage, ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
+import { hash } from '@zonofi/common';
 
 const CustomAvatar = (props: any) => {
   const themeOld = useTheme();
