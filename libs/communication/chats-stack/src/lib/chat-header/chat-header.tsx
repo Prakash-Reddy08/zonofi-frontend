@@ -15,12 +15,10 @@ import {
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  titleTruncate,
   ThemeContext,
   Avatar as SharedAvatar,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -108,9 +106,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     useLazyGetCustomerListSearchQuery();
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-  const [assignTeamMemberReq, assignTeamMemberRes] =
+  const [assignTeamMemberReq] =
     useAssignTeamMemberOrCustomerMutation();
-  const [deleteTeamMeberReq, deleteTeamMemberRes] =
+  const [deleteTeamMeberReq] =
     useDeleteTeamMemberOrCustomerMutation();
 
   useEffect(() => {
