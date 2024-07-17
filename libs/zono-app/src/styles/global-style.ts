@@ -570,6 +570,9 @@ export const globalStyles = StyleSheet.create({
   pL12: {
     paddingLeft: 12,
   },
+  pL14: {
+    paddingLeft: 14,
+  },
   pL16: {
     paddingLeft: 16,
   },
@@ -833,6 +836,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV26: {
     paddingVertical: 26,
+  },
+  pV42: {
+    paddingVertical: 42,
   },
   /* --- Gap --- */
   gap0: {
@@ -1534,6 +1540,7 @@ export const globalStyles = StyleSheet.create({
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
+  letterSpaceOne: { letterSpacing: 1 },
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
   /* --- Line Height --- */
   lineHeight12: { lineHeight: 12 },

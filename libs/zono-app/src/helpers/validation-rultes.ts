@@ -5,7 +5,7 @@ import { ValidationRule } from './function-type';
 
 export const onlyDigits: ValidationRule = (
   value: string,
-  error = InputErrorType.ONLY_DIGITS_ALLOWED
+  error = 'Please enter valid number'
 ): ValidationResult => {
   const reg = /^\d+$/;
   const newValue = value.replace('$', '');

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   ScrollView,
   View,
@@ -11,14 +11,18 @@ import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 import {
   getSellerCustomerDetail,
+  getWorkspace,
   useAppSelector,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { EmptyStateView } from '../common';
 
 interface Division {
+  id: any;
   name: string;
+  assignedToCustomer?: boolean;
 }
 
 interface Cfa {
@@ -27,36 +31,163 @@ interface Cfa {
   divisions: Division[];
 }
 
-export const CustomerFirmCFAsDivisionView: React.FC = () => {
-  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
-  const { cfa = [] } = getSellerCustomer;
+interface CustomerFirmCFAsDivisionViewProps {
+  onCfasDivisionSave?: (item: any) => void;
+}
 
-  const totalCFAs = cfa.length;
-  const totalDivisions = cfa.reduce(
-    (sum, cfa) => sum + cfa.divisions.length,
-    0
-  );
+export const CustomerFirmCFAsDivisionView: React.FC<
+  CustomerFirmCFAsDivisionViewProps
+> = ({ onCfasDivisionSave }) => {
+  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const [cfaDivisionsAPI, cfaDivisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const [isEdit, setIsEdit] = useState(false);
   const [itemIndex, setItemIndex] = useState(0);
+  const [cfaData, setCfaData] = useState([]);
 
-  const handleEditPress = useCallback((index: number) => {
+  const { cfa = [] } = getSellerCustomer;
+  const totalCFAs = cfa.length || '0';
+  const totalDivisions = cfa?.reduce(
+    (sum, cfa) => sum + cfa?.divisions?.length,
+    0
+  );
+
+  useEffect(() => {
+    const updatedCfa = cfa.map((item) => ({
+      ...item,
+      divisions: item.divisions.map((division) => ({
+        ...division,
+        assignedToCustomer: true,
+        originalDivision: true,
+      })),
+    }));
+
+    setCfaData(updatedCfa);
+  }, [cfa]);
+
+  useEffect(() => {
+    cfaDivisionsAPI({
+      workspaceId,
+    });
+  }, []);
+
+  const combinedDivisions = (index: number) => {
+    const customerAssignedDivisions = cfaData[index]?.divisions ?? [];
+    const allDivisions =
+      cfaDivisionsAPIResponse?.data?.divisions?.map(
+        (allDivision: Division) => ({
+          ...allDivision,
+          assignedToCustomer: customerAssignedDivisions.some(
+            (assignedDivision: { id: any }) =>
+              assignedDivision.id === allDivision.id
+          ),
+          originalDivision: customerAssignedDivisions.some(
+            (assignedDivision: { id: any }) =>
+              assignedDivision.id === allDivision.id
+          ),
+        })
+      ) || [];
+
+    const allDivisionsWithAllOption = [
+      {
+        name: Strings.ALL_DIVISIONS,
+        id: 0,
+        assignedToCustomer: false,
+        originalDivision: false,
+      },
+      ...allDivisions,
+    ];
+
+    return allDivisionsWithAllOption;
+  };
+
+  const handleEditPress = (index: number) => {
     setItemIndex(index);
     setIsEdit(true);
-  }, []);
+    let allcombinedDivisionsData: any[] = combinedDivisions(index);
 
-  const handleCancelPress = useCallback(() => {
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, cfaIndex) =>
+        cfaIndex === index
+          ? {
+              ...cfa,
+              divisions: allcombinedDivisionsData.map((combinedDivision) => ({
+                ...combinedDivision,
+              })),
+            }
+          : cfa
+      )
+    );
+  };
+
+  const handleCancelPress = (index: number) => {
     setItemIndex(0);
     setIsEdit(false);
-  }, []);
+
+    const originalDivisions = cfa[index].divisions;
+    setCfaData((prevCfaData) =>
+      prevCfaData.map((cfa, cfaIndex) =>
+        cfaIndex === index
+          ? {
+              ...cfa,
+              divisions: originalDivisions.map((division: Division) => ({
+                ...division,
+                assignedToCustomer: true,
+                originalDivision: true,
+              })),
+            }
+          : cfa
+      )
+    );
+  };
+
+  const onDivisionSelction = (
+    item: any,
+    divIndex: number,
+    cfaIndex: number
+  ) => {
+    setCfaData((prevData) =>
+      prevData.map((cfa, prevCfaIndex) => {
+        if (prevCfaIndex === cfaIndex) {
+          if (item.id === 0) {
+            const updatedDivisions = cfa.divisions.map((division: any) => {
+              if (!division.originalDivision) {
+                return {
+                  ...division,
+                  assignedToCustomer: !division.assignedToCustomer,
+                };
+              }
+              return division;
+            });
+            return { ...cfa, divisions: updatedDivisions };
+          } else {
+            const updatedDivisions = cfa.divisions.map(
+              (item: { assignedToCustomer: any }, index: number) =>
+                divIndex === index
+                  ? {
+                      ...item,
+                      assignedToCustomer: !item?.assignedToCustomer,
+                    }
+                  : item
+            );
+            return { ...cfa, divisions: updatedDivisions };
+          }
+        }
+        return cfa;
+      })
+    );
+  };
 
   const renderDivisionItem = useCallback(
-    (item: Division, cfaIndex: number) => (
+    (item: Division, divIndex: number, cfaIndex: number) => (
       <TouchableOpacity
         key={item?.name}
         activeOpacity={0.7}
         disabled={!(isEdit && itemIndex === cfaIndex)}
         style={globalStyles.m4}
+        onPress={() => onDivisionSelction(item, divIndex, cfaIndex)}
       >
         <View
           style={[
@@ -64,23 +195,35 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
             globalStyles.pV6,
             globalStyles.borderRd6,
             globalStyles.flexRowAlCenter,
-            { backgroundColor: colors['lightTheme'].background },
+            {
+              backgroundColor: item?.assignedToCustomer
+                ? colors['lightTheme'].background
+                : colors['lightTheme'].cerulean,
+            },
           ]}
         >
           <Text
             style={[
               globalStyles.ttHovesMedium13,
-              { color: colors['lightTheme'].textPrimary },
+              {
+                color: item?.assignedToCustomer
+                  ? colors['lightTheme'].textPrimary
+                  : colors['lightTheme'].brandiesBlue,
+              },
             ]}
           >
             {item?.name}
           </Text>
           {isEdit && itemIndex === cfaIndex && (
-            <View style={globalStyles.mL4}>
+            <View style={globalStyles.mL5}>
               <Icon
-                type="antdesign"
-                name="closecircleo"
-                color={colors['lightTheme'].secondaryTextBlack}
+                type="feather"
+                name={item?.assignedToCustomer ? 'x-circle' : 'plus-circle'}
+                color={
+                  item?.assignedToCustomer
+                    ? colors['lightTheme'].secondaryTextBlack
+                    : colors['lightTheme'].brandiesBlue
+                }
                 size={14}
               />
             </View>
@@ -120,7 +263,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
               {item?.name}
             </Text>
           </View>
-          {/* {!isEdit || index !== itemIndex ? (
+          {!isEdit || index !== itemIndex ? (
             <TouchableOpacity
               activeOpacity={0.7}
               style={globalStyles.flexRowAlCenter}
@@ -137,14 +280,15 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
                 {Strings.EDIT}
               </Text>
             </TouchableOpacity>
-          ) : null} */}
+          ) : null}
         </View>
         <Divider style={globalStyles.divider} />
         <View
           style={[
-            globalStyles.p16,
+            globalStyles.pV16,
             globalStyles.flexRow,
             globalStyles.flexWrap,
+            globalStyles.pH12,
             {
               backgroundColor: colors['lightTheme'].white,
               borderBottomLeftRadius: isEdit && index === itemIndex ? 0 : 12,
@@ -152,8 +296,8 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
             },
           ]}
         >
-          {item?.divisions?.map((division) =>
-            renderDivisionItem(division, index)
+          {item?.divisions?.map((division, divIndex = index) =>
+            renderDivisionItem(division, divIndex, index)
           )}
         </View>
         {isEdit && index === itemIndex && (
@@ -179,7 +323,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
               </TouchableOpacity>
               <View style={globalStyles.flexRowAlCenter}>
                 <TouchableOpacity
-                  onPress={handleCancelPress}
+                  onPress={() => handleCancelPress(index)}
                   activeOpacity={0.7}
                 >
                   <Text
@@ -214,7 +358,8 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
   const memoizedFlatList = useMemo(() => {
     return (
       <FlatList
-        data={cfa}
+        data={cfaData}
+        //@ts-ignore
         renderItem={renderCfaItem}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={() => (
@@ -225,7 +370,7 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
         )}
       />
     );
-  }, [cfa, renderCfaItem]);
+  }, [cfaData, renderCfaItem]);
 
   return (
     <ScrollView
@@ -240,13 +385,16 @@ export const CustomerFirmCFAsDivisionView: React.FC = () => {
           globalStyles.mH16,
           globalStyles.mT20,
           globalStyles.mB12,
+          globalStyles.letterSpaceOneAndtwoTenth,
         ]}
       >
         {`${totalCFAs} ${Strings.CFAS}  ${
           Strings.DOT_SEPERATOR_M
         }  ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
       </Text>
-      <View style={[globalStyles.pH16, { flex: 1 }]}>{memoizedFlatList}</View>
+      <View style={[globalStyles.pH16, globalStyles.flex1]}>
+        {memoizedFlatList}
+      </View>
     </ScrollView>
   );
 };

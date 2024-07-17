@@ -1,6 +1,5 @@
 import {
   StyleProp,
-  StyleSheet,
   TextStyle,
   View,
   ViewStyle,
@@ -20,13 +19,11 @@ import {
   useFocusEffect,
   useNavigation,
 } from '@react-navigation/native';
-import { BlurView } from '@react-native-community/blur';
 import {
   dispatch,
   getUserData,
   store,
   updateSelectedOrder,
-  updateSelectedPos,
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
@@ -85,7 +82,6 @@ interface TabBarRefObject {
   getXCoordinates: () => number[];
   onTabTriggerAction: (index: number) => void;
 }
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 export const TabView: React.FC<TabViewProps> = ({
@@ -115,7 +111,6 @@ export const TabView: React.FC<TabViewProps> = ({
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
       dispatch(updateSelectedOrder([]));
-      //  dispatch(updateSelectedPos([]));
     }
   };
 
@@ -282,11 +277,3 @@ export const TabView: React.FC<TabViewProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  back: {
-    position: 'absolute',
-    left: 7,
-    top: 12,
-  },
-});

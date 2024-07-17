@@ -321,6 +321,14 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
       </div>
       {!_.isEmpty(latestOrders) && (
         <div className="thread-summary-container">
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#808285',
+              ...globalStyles.mL14,
+            }}
+          >{`0${latestOrders?.length} Active Orders`}</div>
           {latestOrders.map((order: OrderData) =>
             getThreadOrderItem(order, theme, 'auto', 0)
           )}

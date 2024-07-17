@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -20,7 +20,13 @@ interface PhysicalAddress {
   };
 }
 
-export const CustomerFirmAddressView = () => {
+interface CustomerFirmAddressViewProps {
+  onAddressSaveDetails: (item: any) => void;
+}
+
+export const CustomerFirmAddressView: React.FC<
+  CustomerFirmAddressViewProps
+> = ({ onAddressSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [editPhysicalAddress, setEditPhysicalAddress] = useState(false);
@@ -30,6 +36,7 @@ export const CustomerFirmAddressView = () => {
   const [editShippingAddress, setEditShippingAddress] = useState(false);
   const [shippingAddressState, setShippingAddressState] =
     useState<PhysicalAddress>();
+
   const [originalShippingAddress, setOriginalShippingAddress] =
     useState<PhysicalAddress>();
 
@@ -134,8 +141,6 @@ export const CustomerFirmAddressView = () => {
     },
   ];
 
-  const onSaveDetails = () => {};
-
   const firmSections = [
     {
       data: physicalAddressDetails,
@@ -143,7 +148,7 @@ export const CustomerFirmAddressView = () => {
       setEditMode: setEditPhysicalAddress,
       setFieldState: setPhysicalAddressState,
       title: Strings.PHYSICAL_ADDRESS,
-      // buttonTitle: 'Physical Address',
+      buttonTitle: Strings.PHYSICAL_ADDRESS,
       state: physicalAddressState,
       requireCheck: false,
     },
@@ -153,12 +158,37 @@ export const CustomerFirmAddressView = () => {
       setEditMode: setEditShippingAddress,
       setFieldState: setShippingAddressState,
       title: Strings.SHIPPING_ADDRESS,
-      // buttonTitle: 'Shipping Address',
+      buttonTitle: Strings.SHIPPING_ADDRESS,
       state: shippingAddressState,
       requireCheck: true,
       isAddressSame: isAddressSame,
     },
   ];
+
+  const onSaveDetails = (updatedData: any) => {
+    setPhysicalAddressState((prevState) => ({
+      ...prevState,
+      address: updatedData.address,
+      postcode: updatedData.postcode,
+      city: updatedData.city,
+      state: updatedData.state,
+      country: 'India',
+    }));
+
+    setShippingAddressState((prevState) => ({
+      ...prevState,
+      address: updatedData.address,
+      postcode: updatedData.postcode,
+      city: updatedData.city,
+      state: updatedData.state,
+      country: 'India',
+    }));
+
+    onAddressSaveDetails?.({
+      ...physicalAddressState,
+      ...shippingAddressState,
+    });
+  };
 
   return (
     <View>
@@ -178,7 +208,7 @@ export const CustomerFirmAddressView = () => {
             setErrorMessage={setErrorMessage}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
             condition={[Strings.PIN_CODE, Strings.CITY]}
             requireCheck={section.requireCheck}

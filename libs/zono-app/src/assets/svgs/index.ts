@@ -247,6 +247,10 @@ import Template from './template.svg';
 import Ledger from './ledger-chat.svg';
 import Payment from './payment-chat.svg';
 import UploadArrow from './upload-arrow.svg';
+import CameraBlack from './camera-black.svg';
+import PhotoBlack from './photo-black.svg';
+import UploadBlack from './upload-black.svg';
+import InfoIconBlue from './infoIcon_blue.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -269,20 +273,19 @@ export const SVGS = {
   OpeningBalance: OpeningBalance,
   CreditCash: CreditCash,
   DebitCash: DebitCash,
-  ShoppingBag:
-    Config.APP === AppName.PHARMCONNECT ? ShoppingBag : ShoppingBagZono,
-  LedgerBook: Config.APP === AppName.PHARMCONNECT ? LedgerBook : LedgerBookZono,
-  Chat: Config.APP === AppName.PHARMCONNECT ? Chat : ChatZono,
+  ShoppingBag: ShoppingBagZono,
+  LedgerBook: LedgerBookZono,
+  Chat: ChatZono,
   Stock: Stock,
   Pack: Pack,
   SchemeCode: SchemeCode,
   MinQty: MinQty,
   Calendar: Calendar,
-  Home: Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
+  Home: ZonoLogo,
   Cart: Cart,
   Bell: Bell,
-  Orders: Config.APP === AppName.PHARMCONNECT ? Orders : OrdersZono,
-  Returns: Config.APP === AppName.PHARMCONNECT ? Returns : ReturnsZono,
+  Orders: OrdersZono,
+  Returns: ReturnsZono,
   MoreOptions: MoreOptions,
   FreeItem: FreeItem,
   NoProduct: NoProduct,
@@ -290,8 +293,7 @@ export const SVGS = {
   RejectCross: RejectCross,
   Comment: Comment,
   PharmarackLogo: PharmarackLogo,
-  HorizontalLogo:
-    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZoTokLogo,
+  HorizontalLogo: ZoTokLogo,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
@@ -312,15 +314,14 @@ export const SVGS = {
   New: New,
   Warning: Warning,
   EmptyCart: EmptyCart,
-  HomeInActive:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
+  HomeInActive: ZonoLogo,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
-  Invoices: Config.APP === AppName.PHARMCONNECT ? Invoices : InvoicesZono,
+  Invoices: InvoicesZono,
   Settings: Settings,
-  MyAccount: Config.APP === AppName.PHARMCONNECT ? MyAccount : MyAccountZono,
-  Help: Config.APP === AppName.PHARMCONNECT ? Help : HelpZono,
+  MyAccount: MyAccountZono,
+  Help: HelpZono,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
   SearchIcon: SearchIcon,
@@ -329,10 +330,9 @@ export const SVGS = {
   ZonoMoneyIcon: ZonoMoneyIcon,
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
-  Payments: Config.APP === AppName.PHARMCONNECT ? Payments : PaymentsZono,
+  Payments: PaymentsZono,
   PharmConnectLogo: PharmConnectLogo,
-  LogoWithName:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZoTokLogo,
+  LogoWithName: ZoTokLogo,
   PharmConnectName: PharmConnectName,
   SliderImage1: SliderImage1,
   SliderImage2: SliderImage2,
@@ -347,9 +347,9 @@ export const SVGS = {
   WarningWhite: WarningWhite,
   GuidedTourGirl: GuidedTourGirl,
   ProfilePic: ProfilePic,
-  FAQ: Config.APP === AppName.PHARMCONNECT ? FAQ : ZonoFAQ,
-  CALL: Config.APP === AppName.PHARMCONNECT ? CALL : ZonoPhone,
-  MAIL: Config.APP === AppName.PHARMCONNECT ? MAIL : ZonoMail,
+  FAQ: ZonoFAQ,
+  CALL: ZonoPhone,
+  MAIL: ZonoMail,
   MarginPercent: MarginPercent,
   EmptyAvatar: EmptyAvatar,
   FirmIcon: FirmIcon,
@@ -366,10 +366,7 @@ export const SVGS = {
   GalleryUpload: GalleryUpload,
   CameraUpload: CameraUpload,
   Rocket: Rocket,
-  NotificationBell:
-    Config.APP === AppName.PHARMCONNECT
-      ? NotificationBell
-      : NotificationBellZono,
+  NotificationBell: NotificationBellZono,
   FirmSkyBlueIcon: FirmSkyBlueIcon,
   SkyBlueAvatarIcon: SkyBlueAvatarIcon,
   BellStraightSkyBlue: BellStraightSkyBlue,
@@ -492,4 +489,8 @@ export const SVGS = {
   Payment,
   UploadArrow,
   Ledger,
+  CameraBlack,
+  PhotoBlack,
+  UploadBlack,
+  InfoIconBlue,
 };
