@@ -88,99 +88,104 @@ export const getThreadOrderItem = (
   order: OrderData,
   theme: Theme,
   width: string,
-  tab: number
+  tab: number,
+  showHr: boolean,
+  height?: number,
 ) => {
   return (
-    <li
-      className="thread-orders-items-ul-item"
-      style={{ width }}
-      onClick={() => {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.VIEW_ORDER,
-            entityId:
-              order?.poFile.importSource === OrderImportSourceEnum.MANUAL
-                ? String(order?.id)
-                : order?.poFile.id || order?.poFile?.poNumber,
-            customerId: order?.customerId,
-            onClickNavigation: () => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: false,
-                  type: ChatActionType.DETAILS,
-                  subType: SelectedTabEnum.ORDERS,
-                  tab,
-                  suggestions: [],
-                  entityId: '',
-                  customerId: '',
-                  timetoken: '',
-                })
-              );
-            },
-          })
-        );
-      }}
-    >
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenterJcCenter,
+    <>
+      <li
+        className="thread-orders-items-ul-item"
+        style={{ width, height }}
+        onClick={() => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_ORDER,
+              entityId:
+                order?.poFile.importSource === OrderImportSourceEnum.MANUAL
+                  ? String(order?.id)
+                  : order?.poFile.id || order?.poFile?.poNumber,
+              customerId: order?.customerId,
+              onClickNavigation: () => {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.DETAILS,
+                    subType: SelectedTabEnum.ORDERS,
+                    tab,
+                    suggestions: [],
+                    entityId: '',
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+              },
+            })
+          );
         }}
       >
-        <img
-          src={SHARED_SVGS.OrderIcon}
-          alt=""
-          style={{ height: 24, width: 24, ...globalStyles.mR8 }}
-        />
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexColumn,
+            ...globalStyles.flexRowAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.OrderIcon}
+            alt=""
+            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <div
+              className="comms-font-size-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: '#676769',
+              }}
+            >{`Order ID: ${
+              order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
+            }`}</div>
+            <div
+              className="comms-font-size-semi-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#676769',
+              }}
+            >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${
+              order?.skucount
+            }`}</div>
+          </div>
+        </div>
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumnAlFlexEnd,
           }}
         >
           <div
-            className="comms-font-size-semi-bold thread-orders-items-font"
+            className="comms-font-size-regular thread-orders-items-font"
             style={{
               ...theme.fontConfig.semiBold,
               color: '#676769',
             }}
-          >{`Order ID: ${
-            order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
-          }`}</div>
-          <div
-            className="comms-font-size-semi-regular thread-orders-items-font"
-            style={{
-              ...theme.fontConfig.regular,
-              color: '#676769',
-            }}
-          >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${
-            order?.skucount
-          }`}</div>
+          >
+            {getFormattedAmount(Number(order?.totalWithTax))}
+          </div>
+          <OrderStatusTags
+            orderStatus={getStatus(order.status)}
+            inList={true}
+            fontSize={10}
+          />
         </div>
-      </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexColumnAlFlexEnd,
-        }}
-      >
-        <div
-          className="comms-font-size-semi-bold thread-orders-items-font"
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: '#676769',
-          }}
-        >
-          {getFormattedAmount(Number(order?.totalWithTax))}
-        </div>
-        <OrderStatusTags
-          orderStatus={getStatus(order.status)}
-          inList={true}
-          fontSize={10}
-        />
-      </div>
-    </li>
+      </li>
+      {showHr && <div className="thread-order-hr-line" />}
+    </>
   );
 };
 
@@ -194,9 +199,7 @@ export const formatTime = (inputDateString: string) => {
   return formattedTime;
 };
 
-export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
-  goBack,
-}) => {
+export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { theme } = React.useContext(ThemeContext);
@@ -207,7 +210,6 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
     if (channel?.customerId) {
       fetch(getOrderListPyload(selectedPrincipal, channel));
     }
-
   }, [channel]);
 
   useEffect(() => {
@@ -299,12 +301,12 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({
               <ul className="thread-orders-items-ul">
                 <p
                   style={theme.fontConfig.semiBold}
-                  className="comms-font-size-semi-bold thread-order-time-stamp-text thread-orders-items-font"
+                  className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}
                 </p>
                 {ordersData?.[x]?.map((order: OrderData) =>
-                  getThreadOrderItem(order, theme, 'auto', 1)
+                  getThreadOrderItem(order, theme, 'auto', 1, false, 46)
                 )}
               </ul>
             </div>

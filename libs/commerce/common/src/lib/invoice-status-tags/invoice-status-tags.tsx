@@ -23,11 +23,12 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
           backgroundColor: background,
           borderColor: 'transparent',
           borderRadius: 5,
+          paddingHorizontal: 4,
         },
         styles.tagContainer,
       ]}
     >
-      <Text style={[styles.tagText, { color: color, fontSize }]}>
+      <Text style={[styles.tagText, { color: color, fontSize, }]}>
         {mainText}
       </Text>
     </View>
@@ -97,6 +98,6 @@ const styles = EStyleSheet.create({
   },
   tagText: {
     lineHeight: 25,
-    ...fontConfig.default.regular,
+    ...fontConfig.default.bold,
   },
 });

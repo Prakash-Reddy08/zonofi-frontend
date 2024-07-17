@@ -143,7 +143,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
               <ul className="thread-orders-items-ul">
                 <p
                   style={theme.fontConfig.semiBold}
-                  className="comms-font-size-semi-bold thread-order-time-stamp-text thread-orders-items-font"
+                  className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}
                 </p>
@@ -193,7 +193,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                         }}
                       >
                         <div
-                          className="comms-font-size-semi-bold thread-orders-items-font"
+                          className="comms-font-size-regular thread-orders-items-font"
                           style={{
                             ...theme.fontConfig.semiBold,
                             color: '#676769',
@@ -218,7 +218,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                       }}
                     >
                       <div
-                        className="comms-font-size-semi-bold thread-orders-items-font"
+                        className="comms-font-size-regular thread-orders-items-font"
                         style={{
                           ...theme.fontConfig.semiBold,
                           color: '#676769',

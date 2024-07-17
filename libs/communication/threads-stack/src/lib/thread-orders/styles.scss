@@ -77,6 +77,8 @@
     cursor: pointer;
     padding-left: 12px;
     padding-right: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
     &:hover {
       background-color: #e8f4fb;
     }
@@ -92,3 +94,12 @@
     color: #758195;
     padding-left: 12px;
   }
+
+
+  .thread-order-hr-line {
+    width: 94.5%;
+    background-color: #dfe0e0;
+    height: 1.2px;
+    margin-left: 12px;
+    margin-right: 12px;
+}

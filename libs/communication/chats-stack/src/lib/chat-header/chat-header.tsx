@@ -16,7 +16,7 @@ import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface ChatHeaderProps {
-  openDetailsDrawer: () => void;
+  setDetailsDrawer: (val?: boolean) => void
 }
 
 function toTitleCase(str = '') {
@@ -26,7 +26,7 @@ function toTitleCase(str = '') {
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  openDetailsDrawer,
+  setDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
 
@@ -84,8 +84,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const { theme } = useContext(ThemeContext);
 
+  console.log(`${namesString}${namesString2}`?.length, 72, `${namesString}${namesString2}`, 'test47')
+
   return (
-    <div className="pn-header">
+    <div className="pn-header" onClick={() => setDetailsDrawer() }>
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
@@ -102,8 +104,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             >
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
-                  content={namesString + namesString2}
-                  maxLength={160}
+                  content={`${namesString}${namesString2}`}
+                  maxLength={72}
                   disableHoverText={true}
                   customTextStyle={{
                     color: 'var(--chat--light__color--2)',
@@ -126,9 +128,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           )}
           <span
             style={{ cursor: 'pointer' }}
-            onClick={() => {
-              openDetailsDrawer();
-            }}
             className="pn-header__right__button"
           >
             <Tooltip title="Info">
