@@ -9,7 +9,12 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { Autocomplete, InputAdornment, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  InputAdornment,
+  Skeleton,
+  TextField,
+} from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ChatActionType,
@@ -49,6 +54,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   currentOrder: CreateOrderResponse;
   uploadError: string;
   isFileLoading: boolean;
+  isInvoiceGettingParsed: boolean;
 }> = ({
   invoiceDetails,
   onChange,
@@ -59,6 +65,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   currentOrder,
   uploadError,
   isFileLoading,
+  isInvoiceGettingParsed,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -303,263 +310,321 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           flexDirection: 'column',
         }}
       >
-        <Autocomplete
-          limitTags={4}
-          multiple
-          id={'orders'}
-          options={isFetching ? [] : listOptions}
-          value={invoiceDetails?.orderNumbers}
-          aria-required
-          clearOnEscape={false}
-          clearIcon={null}
-          onOpen={() => onOpenOrdersDropdown()}
-          onChange={(e, newVal, reason, details) =>
-            details?.option?.orderId !== currentOrder?.id
-              ? onChange(newVal, 'orderNumbers')
-              : {}
-          }
-          style={{
-            flex: 1,
-            marginBottom: 15,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          getOptionLabel={(option: OrderNumbers) => option?.refOrderNumber}
-          renderInput={(params) => (
+        {isInvoiceGettingParsed ? (
+          <>
+            {' '}
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={50}
+            />
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={50}
+            />
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={50}
+            />
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={50}
+            />
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={50}
+            />
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '16px' }}
+              width={520}
+              height={120}
+            />{' '}
+          </>
+        ) : (
+          <>
+            <Autocomplete
+              limitTags={4}
+              multiple
+              id={'orders'}
+              options={isFetching ? [] : listOptions}
+              value={invoiceDetails?.orderNumbers}
+              aria-required
+              clearOnEscape={false}
+              clearIcon={null}
+              onOpen={() => onOpenOrdersDropdown()}
+              onChange={(e, newVal, reason, details) =>
+                details?.option?.orderId !== currentOrder?.id
+                  ? onChange(newVal, 'orderNumbers')
+                  : {}
+              }
+              style={{
+                flex: 1,
+                marginBottom: 15,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              getOptionLabel={(option: OrderNumbers) => option?.refOrderNumber}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Order Numbers"
+                  placeholder="Select Orders"
+                  inputProps={{
+                    ...params.inputProps,
+                    style: { fontSize: 13 },
+                  }}
+                  InputLabelProps={{
+                    ...params.InputLabelProps,
+                    style: {
+                      fontSize: 13,
+                    },
+                  }}
+                  InputProps={{
+                    ...params.InputProps,
+                    sx: { borderRadius: '10px' },
+                  }}
+                  onChange={(e) => onSearch(e?.target?.value)}
+                  required={
+                    actionDrawer?.type === ChatActionType.CREATE_INVOICE ||
+                    false
+                  }
+                />
+              )}
+              loading={isFetching}
+              renderOption={(props, option: OrderNumbers) => {
+                const isSelected = invoiceDetails?.orderNumbers?.find(
+                  (order) => order?.orderId === option?.orderId
+                );
+                return (
+                  <li
+                    key={props?.id}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'flex-start',
+                      padding: 5,
+                      paddingLeft: 15,
+                      paddingRight: 15,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() =>
+                      isSelected
+                        ? onUnSelectOrder(option)
+                        : onSelectOrder(option)
+                    }
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {isSelected ? (
+                        <COMMS_SVGS.CheckboxChecked
+                          style={{
+                            marginRight: 10,
+                          }}
+                        />
+                      ) : (
+                        <COMMS_SVGS.CheckboxUnchecked
+                          style={{
+                            opacity: 1,
+                            color: 'inherit',
+                            marginRight: 10,
+                          }}
+                        />
+                      )}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span
+                          className="comms-font-size-regular"
+                          style={{ ...theme.fontConfig.semiBold }}
+                        >
+                          {option?.refOrderNumber}
+                        </span>
+                        <div
+                          style={{
+                            display: 'flex',
+                            ...theme.fontConfig.regular,
+                          }}
+                          className="comms-font-size-small"
+                        >
+                          <span style={{ marginRight: 5 }}>{`Date: ${moment(
+                            option.orderDate
+                          ).format('DD/MM/YYYY')}`}</span>
+                          <span>{`Order Value: ${getFormattedAmount(
+                            Number(option.orderValue)
+                          )}`}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }}
+            />
             <TextField
-              {...params}
-              label="Order Numbers"
-              placeholder="Select Orders"
+              className="chat-action-invoice-number-input"
+              label={'Invoice Number'}
+              variant="outlined"
+              required={true}
+              placeholder="Enter number"
+              name={'invoiceNumber'}
+              value={invoiceDetails?.invoiceNumber}
               inputProps={{
-                ...params.inputProps,
                 style: { fontSize: 13 },
               }}
-              InputLabelProps={{
-                ...params.InputLabelProps,
-                style: {
-                  fontSize: 13,
-                },
-              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
-                ...params.InputProps,
                 sx: { borderRadius: '10px' },
               }}
-              onChange={(e) => onSearch(e?.target?.value)}
-              required={
-                actionDrawer?.type === ChatActionType.CREATE_INVOICE || false
+              onChange={(e) => onChange(e?.target?.value, 'invoiceNumber')}
+              style={{
+                flex: 1,
+                marginBottom: 15,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              error={errorInput === 'invoiceNumber' || false}
+              helperText={
+                errorInput === 'invoiceNumber' ? 'Required field' : null
               }
             />
-          )}
-          loading={isFetching}
-          renderOption={(props, option: OrderNumbers) => {
-            const isSelected = invoiceDetails?.orderNumbers?.find(
-              (order) => order?.orderId === option?.orderId
-            );
-            return (
-              <li
-                key={props?.id}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'flex-start',
-                  padding: 5,
-                  paddingLeft: 15,
-                  paddingRight: 15,
-                  cursor: 'pointer',
-                }}
-                onClick={() =>
-                  isSelected ? onUnSelectOrder(option) : onSelectOrder(option)
+            <TextField
+              label={'Invoice Amount'}
+              variant="outlined"
+              required={true}
+              placeholder="Enter amount"
+              name={'invoiceAmount'}
+              value={invoiceDetails?.invoiceAmount}
+              inputProps={{
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <span style={{ fontSize: '13px' }}>&#8377;</span>
+                  </InputAdornment>
+                ),
+              }}
+              onChange={(e) => onChange(e?.target?.value, 'invoiceAmount')}
+              style={{
+                flex: 1,
+                marginBottom: 15,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              error={errorInput === 'invoiceAmount' || false}
+              helperText={
+                errorInput === 'invoiceAmount' ? 'Required field' : null
+              }
+              disabled={invoiceDetails?.disableAmount}
+            />
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label={'Invoice Date'}
+                value={
+                  invoiceDetails?.invoiceDate
+                    ? dayjs(invoiceDetails?.invoiceDate)
+                    : null
                 }
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {isSelected ? (
-                    <COMMS_SVGS.CheckboxChecked
-                      style={{
-                        marginRight: 10,
-                      }}
-                    />
-                  ) : (
-                    <COMMS_SVGS.CheckboxUnchecked
-                      style={{
-                        opacity: 1,
-                        color: 'inherit',
-                        marginRight: 10,
-                      }}
-                    />
-                  )}
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span
-                      className="comms-font-size-regular"
-                      style={{ ...theme.fontConfig.semiBold }}
-                    >
-                      {option?.refOrderNumber}
-                    </span>
-                    <div
-                      style={{ display: 'flex', ...theme.fontConfig.regular }}
-                      className="comms-font-size-small"
-                    >
-                      <span style={{ marginRight: 5 }}>{`Date: ${moment(
-                        option.orderDate
-                      ).format('DD/MM/YYYY')}`}</span>
-                      <span>{`Order Value: ${getFormattedAmount(
-                        Number(option.orderValue)
-                      )}`}</span>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          }}
-        />
-        <TextField
-          className="chat-action-invoice-number-input"
-          label={'Invoice Number'}
-          variant="outlined"
-          required={true}
-          placeholder="Enter number"
-          name={'invoiceNumber'}
-          value={invoiceDetails?.invoiceNumber}
-          inputProps={{
-            style: { fontSize: 13 },
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-          }}
-          onChange={(e) => onChange(e?.target?.value, 'invoiceNumber')}
-          style={{
-            flex: 1,
-            marginBottom: 15,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          error={errorInput === 'invoiceNumber' || false}
-          helperText={errorInput === 'invoiceNumber' ? 'Required field' : null}
-        />
-        <TextField
-          label={'Invoice Amount'}
-          variant="outlined"
-          required={true}
-          placeholder="Enter amount"
-          name={'invoiceAmount'}
-          value={invoiceDetails?.invoiceAmount}
-          inputProps={{
-            style: { fontSize: 13 },
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-            startAdornment: (
-              <InputAdornment position="start">
-                <span style={{ fontSize: '13px' }}>&#8377;</span>
-              </InputAdornment>
-            ),
-          }}
-          onChange={(e) => onChange(e?.target?.value, 'invoiceAmount')}
-          style={{
-            flex: 1,
-            marginBottom: 15,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-          error={errorInput === 'invoiceAmount' || false}
-          helperText={errorInput === 'invoiceAmount' ? 'Required field' : null}
-          disabled={invoiceDetails?.disableAmount}
-        />
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'Invoice Date'}
-            value={
-              invoiceDetails?.invoiceDate
-                ? dayjs(invoiceDetails?.invoiceDate)
-                : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              onChange(e, 'invoiceDate');
-            }}
-            slotProps={{
-              textField: {
-                required: true,
-                error: errorInput === 'invoiceDate' || false,
-                helperText:
-                  errorInput === 'invoiceDate' ? 'Required field' : null,
-              },
-            }}
-            sx={{
-              marginBottom: '15px',
-              fontSize: '13px',
-              flex: 1,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
-            }}
-          />
-        </LocalizationProvider>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            label={'Due Date'}
-            value={
-              invoiceDetails?.dueDate ? dayjs(invoiceDetails?.dueDate) : null
-            }
-            format="DD/MM/YYYY"
-            onChange={(e: any) => {
-              onChange(e, 'dueDate');
-            }}
-            slotProps={{
-              textField: {
-                required:
-                  actionDrawer?.type === ChatActionType.CREATE_INVOICE || false,
-                error: errorInput === 'dueDate' || false,
-                helperText: errorInput === 'dueDate' ? 'Required field' : null,
-              },
-            }}
-            sx={{
-              marginBottom: '20px',
-              fontSize: '13px',
-              flex: 1,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              '& .MuiFormLabel-root': {
-                fontSize: 13,
-              },
-              '& .MuiOutlinedInput-root': {
-                fontSize: 13,
-                borderRadius: '10px', // Set your desired border radius here
-              },
-            }}
-          />
-        </LocalizationProvider>
-        <TextField
-          id="outlined-multiline-static"
-          variant="outlined"
-          label="Note"
-          multiline
-          rows={3}
-          placeholder="Enter message"
-          name={'note'}
-          value={invoiceDetails?.note}
-          inputProps={{
-            style: { fontSize: 13 },
-            maxLength: 250,
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-          }}
-          onChange={(e) => onChange(e?.target?.value, 'note')}
-          style={{
-            flex: 1,
-            marginBottom: 15,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        />
+                format="DD/MM/YYYY"
+                onChange={(e: any) => {
+                  onChange(e, 'invoiceDate');
+                }}
+                slotProps={{
+                  textField: {
+                    required: true,
+                    error: errorInput === 'invoiceDate' || false,
+                    helperText:
+                      errorInput === 'invoiceDate' ? 'Required field' : null,
+                  },
+                }}
+                sx={{
+                  marginBottom: '15px',
+                  fontSize: '13px',
+                  flex: 1,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  '& .MuiFormLabel-root': {
+                    fontSize: 13,
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: 13,
+                    borderRadius: '10px', // Set your desired border radius here
+                  },
+                }}
+              />
+            </LocalizationProvider>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label={'Due Date'}
+                value={
+                  invoiceDetails?.dueDate
+                    ? dayjs(invoiceDetails?.dueDate)
+                    : null
+                }
+                format="DD/MM/YYYY"
+                onChange={(e: any) => {
+                  onChange(e, 'dueDate');
+                }}
+                slotProps={{
+                  textField: {
+                    required:
+                      actionDrawer?.type === ChatActionType.CREATE_INVOICE ||
+                      false,
+                    error: errorInput === 'dueDate' || false,
+                    helperText:
+                      errorInput === 'dueDate' ? 'Required field' : null,
+                  },
+                }}
+                sx={{
+                  marginBottom: '20px',
+                  fontSize: '13px',
+                  flex: 1,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  '& .MuiFormLabel-root': {
+                    fontSize: 13,
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: 13,
+                    borderRadius: '10px', // Set your desired border radius here
+                  },
+                }}
+              />
+            </LocalizationProvider>
+            <TextField
+              id="outlined-multiline-static"
+              variant="outlined"
+              label="Note"
+              multiline
+              rows={3}
+              placeholder="Enter message"
+              name={'note'}
+              value={invoiceDetails?.note}
+              inputProps={{
+                style: { fontSize: 13 },
+                maxLength: 250,
+              }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+              }}
+              onChange={(e) => onChange(e?.target?.value, 'note')}
+              style={{
+                flex: 1,
+                marginBottom: 15,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            />
+          </>
+        )}
       </div>
 
       {/* <div
