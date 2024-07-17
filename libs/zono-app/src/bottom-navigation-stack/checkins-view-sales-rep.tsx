@@ -86,12 +86,12 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       );
     }
   }, [visitsResponse]);
-  
+
   const renderItem = React.useCallback(
     ({ item }: { item: VisitResponse }) => {
       const ordersCount =
         ordersPlacedBySalesManRes?.data?.find(
-          (data) => data?.customerId === item?.id
+          (data) => data?.customerId === item?.customerId
         )?.ordersPlaced || '-';
       return <VisitListItem item={item} ordersCount={ordersCount} />;
     },
@@ -138,6 +138,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      extraData={ordersPlacedBySalesManRes}
     />
   ) : (
     <FlashList
@@ -163,6 +164,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      extraData={ordersPlacedBySalesManRes}
     />
   );
 };
