@@ -2,8 +2,12 @@ import React from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { AnimatedTextInput } from '../common';
+import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 
 export const PaymentRequestView: React.FC = () => {
+  const inputRef = React.useRef<AnimatedTextInputRef>();
+
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -40,7 +44,40 @@ export const PaymentRequestView: React.FC = () => {
             backgroundColor: colors['lightTheme'].white,
           },
         ]}
-      ></View>
+      >
+        <AnimatedTextInput
+          ref={inputRef}
+          value={''}
+          label={` ${'Invoice Amount*'} `}
+          onChangeText={(text) => {}}
+          onValidate={(valid) => {}}
+          maxLength={16}
+          containerStyle={[
+            globalStyles.width100,
+            globalStyles.mB8,
+            globalStyles.alignSelfCenter,
+          ]}
+          keyboardType={InputKeyboardType.EMAIL}
+        />
+
+        {/* <AnimatedTextInput
+          ref={inputRef}
+          value={''}
+          label={` ${'Note (If any)'} `}
+          onChangeText={(text) => {}}
+          onValidate={(valid) => {}}
+          maxLength={16}
+          containerStyle={[
+            globalStyles.width100,
+            globalStyles.mB8,
+            globalStyles.alignSelfCenter,
+            // {
+            //   height: 140,
+            // },
+          ]}
+          keyboardType={InputKeyboardType.EMAIL}
+        /> */}
+      </View>
     </ScrollView>
   );
 };
