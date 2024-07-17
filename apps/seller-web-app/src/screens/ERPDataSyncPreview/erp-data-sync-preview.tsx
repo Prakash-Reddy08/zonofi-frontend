@@ -1,8 +1,12 @@
 import React, { useContext } from 'react';
 import { ScreenStepper, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/seller-components';
-import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
+import {
+  ActiveStep,
+  useERPDataSyncPreview,
+} from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
+import Invoices from './views/invoices';
 
 interface ERPDataSyncPreviewProps {
   onBack: () => any;
@@ -15,6 +19,21 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
 
   const { steps, activeStep, setActiveStep } = useERPDataSyncPreview();
 
+  const getActiveStep = (activeStep: ActiveStep) => {
+    switch (activeStep) {
+      case 'Column Mapping':
+        return <div></div>;
+      case 'Customers':
+        return <div></div>;
+      case 'Products':
+        return <div></div>;
+      case 'Invoices':
+        return <Invoices />;
+      default:
+        return <div></div>;
+    }
+  };
+
   return (
     <div className="erp-data-sync-preview">
       <div className="erp-sync-preview-header">
@@ -23,7 +42,7 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
           style={{ ...theme.fontConfig.semiBold, cursor: 'pointer' }}
           onClick={onBack}
         >
-          <img src={SVGS.BackArrowLT} height={14} width={14} />
+          <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back
         </div>
         <div>
@@ -31,7 +50,7 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
         </div>
         <div></div>
       </div>
-      <div className="erp-sync-preview-body"></div>
+      <div className="erp-sync-preview-body">{getActiveStep(activeStep)}</div>
     </div>
   );
 };

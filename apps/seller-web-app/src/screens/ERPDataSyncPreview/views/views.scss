@@ -1,0 +1,11 @@
+.invoice {
+  &-custom-header {
+    padding: 9px 16px 14px 24px;
+  }
+
+  &-table {
+    display: flex;
+    flex: 1;
+    overflow: auto;
+  }
+}
