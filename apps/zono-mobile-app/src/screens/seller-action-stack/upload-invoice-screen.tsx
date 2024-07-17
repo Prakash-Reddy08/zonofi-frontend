@@ -6,6 +6,7 @@ import {
   InputKeyboardType,
   SVGS,
   Strings,
+  Toast,
   TopHeader,
   colors,
   globalStyles,
@@ -31,8 +32,15 @@ import { Platform } from 'react-native';
 import ImagePicker, {
   Image as CropRectImage,
 } from 'react-native-image-crop-picker';
+import DocumentPicker from 'react-native-document-picker';
 import { Image } from 'react-native';
 import { isEmpty } from 'lodash';
+import {
+  DocumentMimeTypes,
+  ErrorVariants,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -47,6 +55,47 @@ interface File {
   name: string;
 }
 
+const getFileExtension = (fileType: string) => {
+  switch (fileType) {
+    case DocumentMimeTypes.CSV:
+      return 'csv';
+    case DocumentMimeTypes.JPEG:
+      return 'jpeg';
+    case DocumentMimeTypes.PDF:
+      return 'pdf';
+    case DocumentMimeTypes.PNG:
+      return 'png';
+    case DocumentMimeTypes.TXT:
+      return 'txt';
+    case DocumentMimeTypes.XLS:
+      return 'xls';
+    case DocumentMimeTypes.XLSX:
+      return 'xlsx';
+    default:
+      return fileType;
+  }
+};
+
+const getDocType = (type: string) => {
+  switch (type) {
+    case 'csv':
+      <Icon
+        name={'file-csv'}
+        type={'font-awesome5'}
+        size={40}
+        color={colors['lightTheme'].limeGreen}
+      />;
+    case 'xlsx':
+      return <SVGS.XlsFile />;
+    case 'pdf':
+      return <SVGS.PdfFile />;
+    case 'txt':
+      return <SVGS.TextFile />;
+    default:
+      return <SVGS.UnknownFile />;
+  }
+};
+
 const DocumentView: React.FC<{ item: File }> = ({ item }) => {
   return (
     <TouchableOpacity
@@ -55,20 +104,35 @@ const DocumentView: React.FC<{ item: File }> = ({ item }) => {
         globalStyles.borderRd12,
         {
           borderColor: colors['lightTheme'].textSecondaryGRey,
+          // minWidth: 140,
         },
       ]}
     >
-      <Image
-        source={{ uri: item.path }}
-        style={[
-          globalStyles.borderRdTop12,
-          {
-            width: ACTUAL_WIDTH * 0.38,
-            height: ACTUAL_HEIGHT * 0.14,
-          },
-        ]}
-        resizeMode="stretch"
-      />
+      {item?.type?.includes('image') && (
+        <Image
+          source={{ uri: item.path }}
+          style={[
+            globalStyles.borderRdTop12,
+            {
+              width: ACTUAL_WIDTH * 0.38,
+              height: ACTUAL_HEIGHT * 0.14,
+            },
+          ]}
+          resizeMode="stretch"
+        />
+      )}
+      {!item?.type?.includes('image') && (
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.pH26,
+            globalStyles.pV42,
+          ]}
+        >
+          {getDocType(getFileExtension(item.type))}
+        </View>
+      )}
       <View
         style={[
           globalStyles.p8,
@@ -84,7 +148,7 @@ const DocumentView: React.FC<{ item: File }> = ({ item }) => {
             { color: colors['lightTheme'].black },
           ]}
         >
-          {`${titleTruncate(item.name, 20)}.${item.type}`}
+          {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
         </Text>
         <Text
           style={[
@@ -151,7 +215,7 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   const snapPoints = React.useMemo(() => ['31%'], []);
-  const showAlert = (type: 'Gallery' | 'Camera') => {
+  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
     Alert.alert(
       Strings.X_PERMISSION.replace('X', type),
       Strings.X_OPEN_SETTINGS.replace('X', type),
@@ -176,15 +240,16 @@ export const UploadInvoiceScreen: React.FC<
   };
   const onUploadPic = async (media: CropRectImage) => {
     onCloseUploadInvoiceModal();
-    setUploadedFiles((prev) => [
-      ...prev,
-      {
-        type: media?.mime,
-        path: media?.path,
-        name: media?.filename,
-        size: media?.size,
-      },
-    ]);
+    if (media.size)
+      setUploadedFiles((prev) => [
+        ...prev,
+        {
+          type: media?.mime,
+          path: media?.path,
+          name: media?.filename,
+          size: media?.size,
+        },
+      ]);
   };
   const requestCameraPermission = () => {
     request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
@@ -237,6 +302,30 @@ export const UploadInvoiceScreen: React.FC<
             onUploadPic,
             onCloseUploadInvoiceModal
           );
+          break;
+        default:
+          uploadInvoiceModalRef.current?.dismiss();
+          break;
+      }
+    });
+  };
+
+  const requestDocumentPermission = () => {
+    request(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    ).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          handleDocumentSelection();
+          break;
+        case RESULTS.LIMITED:
+          handleDocumentSelection();
+          break;
+        case RESULTS.BLOCKED:
+          //  showAlert('Document');
+          handleDocumentSelection();
           break;
         default:
           uploadInvoiceModalRef.current?.dismiss();
@@ -309,7 +398,62 @@ export const UploadInvoiceScreen: React.FC<
       })
       .catch((error) => {});
   };
+  const handleDocumentSelection = React.useCallback(async () => {
+    uploadInvoiceModalRef.current?.close();
+    try {
+      const response = await DocumentPicker.pick({
+        presentationStyle: 'fullScreen',
+      });
+      setUploadedFiles((prev) => [
+        ...prev,
+        {
+          type: response?.[0]?.type,
+          path: response?.[0]?.uri,
+          size: response?.[0]?.size,
+          name: response?.[0]?.name,
+        },
+      ]);
+    } catch (err) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
 
+      console.warn(err);
+    }
+  }, []);
+  const onDocumentOpen = () => {
+    check(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    )
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            Alert.alert('Feature is unavailable');
+            uploadInvoiceModalRef.current?.dismiss();
+            break;
+          case RESULTS.DENIED:
+            requestDocumentPermission();
+            break;
+          case RESULTS.LIMITED:
+            handleDocumentSelection();
+            break;
+          case RESULTS.GRANTED:
+            handleDocumentSelection();
+            break;
+          case RESULTS.BLOCKED:
+            showAlert('Document');
+            break;
+        }
+      })
+      .catch((error) => {});
+  };
   const UploadInvoiceFileBtn = () => (
     <View
       style={[
@@ -379,7 +523,7 @@ export const UploadInvoiceScreen: React.FC<
     {
       icon: <SVGS.UploadBlack />,
       text: Strings.UPLOAD_FILE,
-      onPress: onGalleryOpen,
+      onPress: onDocumentOpen,
     },
     {
       icon: <SVGS.CameraBlack />,
