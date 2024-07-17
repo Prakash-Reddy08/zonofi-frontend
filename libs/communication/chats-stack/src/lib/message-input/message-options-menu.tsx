@@ -17,11 +17,13 @@ import Popup from 'reactjs-popup';
 export interface MessageOptionsMenuProps {
   handleFileChange: (val: FileUploadOutput[]) => void;
   disabled?: boolean;
+  isMember?: boolean;
 }
 
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
   disabled = false,
+  isMember,
 }) => {
   const ref = useRef(null);
   const { theme } = React.useContext(ThemeContext);
@@ -118,7 +120,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   let OPTIONS = [];
   if (disabled) {
     OPTIONS = [MESSAGEOPTIONS['sendTemplate']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === 'distributor' || isMember) {
     OPTIONS = [MESSAGEOPTIONS['uploadMedia']];
   } else if (!isChannelsPage) {
     OPTIONS = Object.values(MESSAGEOPTIONS);

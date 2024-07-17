@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
+import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -17,6 +17,7 @@ import {
   useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { DeleteWarningModal } from '@zonofi/commerce-common';
+import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CartGroupHeaderProps {

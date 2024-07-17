@@ -6,7 +6,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-utilities';
-import { titleTruncate } from '@zonofi/shared';
+import { titleTruncate } from '@zonofi/common';
 import CustomAvatar from '../CustomAvatar';
 import {
   getChannelsById,

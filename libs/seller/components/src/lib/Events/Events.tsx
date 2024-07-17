@@ -10,14 +10,10 @@ import SingleDayEvent from './SingleDayEvent';
 import MonthView from './MonthView';
 import DayView from './DayView';
 import Header from './Header';
-import {
-  CFA_COMMERCE_ROUTES_VARIABLES,
-  imageTitle,
-  titleTruncate,
-} from '@zonofi/shared';
+import { CFA_COMMERCE_ROUTES_VARIABLES, imageTitle } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
-import { isWeb } from '@zonofi/common';
+import { isWeb, titleTruncate } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const pixelRatio = PixelRatio.get();
