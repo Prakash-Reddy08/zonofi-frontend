@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-customers-stack",
+  "name": "commerce-customers-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/customers-stack/src",
   "projectType": "library",

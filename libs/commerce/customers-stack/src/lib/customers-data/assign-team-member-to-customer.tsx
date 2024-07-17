@@ -7,7 +7,6 @@ import {
   LinearGradientCard,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   TeamMember,
@@ -26,6 +25,7 @@ import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';

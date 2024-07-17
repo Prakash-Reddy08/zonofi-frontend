@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { titleTruncate } from '@zonofi/common';
 import {
   Location,
   UpdateProps,
@@ -14,7 +15,6 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
