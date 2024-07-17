@@ -1,9 +1,5 @@
 import { FlashList } from '@shopify/flash-list/src';
-import {
-  MessageActionKeys,
-  groupMessagesByDay,
-  useMessageListCore,
-} from '@zonofi/pubnub-common';
+import { MessageActionKeys, useMessageListCore } from '@zonofi/pubnub-common';
 import { isEmpty, throttle } from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -21,6 +17,7 @@ import { DisplayMessage } from './display-message';
 import { Strings } from '../constants';
 import { WelcomeMessage } from './welcome-message';
 import { displayDateTime } from '@zonofi/common';
+import { groupMessagesByDay } from '@zonofi/chats-native';
 
 interface MessageListProps {
   onMessageActionPress: Partial<Record<MessageActionKeys, () => void>>;
