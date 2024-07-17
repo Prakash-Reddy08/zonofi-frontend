@@ -65,7 +65,6 @@ export const useGetSchemesList = ({
         ? workspaceId
         : selectedPrincipal.principalWorkspaceId || '',
       params: {
-        // customerId: selectedPrincipal.inviteId || '',
         pageNo: pageNo,
         pageSize: pageSize || 0,
         skuCode: skuCode,

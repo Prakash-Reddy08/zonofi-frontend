@@ -265,7 +265,7 @@ export interface Slab {
 export interface FetchSchemesParams {
   principalWorkspaceId: string;
   params: {
-    // customerId?: string;
+    customerId?: string;
     pageNo: number;
     pageSize: number;
     skuCode: string;
