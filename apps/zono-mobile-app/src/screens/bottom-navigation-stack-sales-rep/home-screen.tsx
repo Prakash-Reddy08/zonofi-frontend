@@ -195,11 +195,6 @@ export const SalesRepHomeScreen: React.FC<
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-        {
-          marginBottom: route?.params?.bottomInsets
-            ? route?.params?.bottomInsets + 10
-            : 80,
-        },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -236,6 +231,14 @@ export const SalesRepHomeScreen: React.FC<
         {cards
           .filter((card) => card.isVisible.includes(loggedInUser))
           .map((card) => card.element)}
+
+        <View
+          style={{
+            marginBottom: route?.params?.bottomInsets
+              ? route?.params?.bottomInsets + 10
+              : 80,
+          }}
+        />
       </ScrollView>
       <TeamInviteWelcomeModal
         ref={teamInviteWecomeRef}

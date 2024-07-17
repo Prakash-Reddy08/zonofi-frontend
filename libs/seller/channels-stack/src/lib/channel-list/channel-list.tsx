@@ -4,20 +4,14 @@ import {
   selectChannelInfo,
   unreadMessegeObjectDecreaseInTree,
 } from '@zonofi/seller-rtk-store';
-import { hash } from '@zonofi/seller-utilities';
-import {
-  colors,
-  fontConfig,
-  titleTruncate,
-  useAppNavigation,
-  ThemeContext,
-} from '@zonofi/shared';
+import { fontConfig, useAppNavigation, ThemeContext } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import { Platform, StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useSearchParams } from 'react-router-dom';
+import { hash, titleTruncate } from '@zonofi/common';
 
 export const ChannelList = (props: any) => {
   const themeOld = useTheme();

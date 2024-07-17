@@ -17,7 +17,7 @@ export interface ThreadDetailItemProps {
   rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
-  count?: string;
+  count?: number;
   isloading?: boolean;
   showRightIcon?: boolean;
   onPress: (() => void) | false;

@@ -1,18 +1,13 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import {
-  CustomPopUp,
-  ThemeContext,
-  colors,
-  titleTruncate,
-} from '@zonofi/shared';
-import { Button } from '@mui/material';
+import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
+import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface TextWithOfferProps {
