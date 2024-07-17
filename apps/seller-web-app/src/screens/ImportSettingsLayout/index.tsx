@@ -3,8 +3,8 @@ import { ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
 import { ERPDataSyncPreview } from '../ERPDataSyncPreview/erp-data-sync-preview';
-import './index.scss';
 import { useImportSettingsLayout } from './use-import-settings-layout';
+import './index.scss';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);

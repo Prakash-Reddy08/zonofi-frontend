@@ -16,7 +16,7 @@ export const Invoices: React.FC = () => {
   const columns = useReactTableCell(columnConfig);
   return (
     <>
-      <div className="invoice-custom-header">
+      <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
           heading={{ text: 'Invoices', fontSize: 16 }}
