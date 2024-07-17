@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -10,6 +10,16 @@ interface CustomersProps {
 }
 
 export const Customers: React.FC<CustomersProps> = ({ erpData }) => {
+  const { theme } = useContext(ThemeContext);
+  const multiLine = (lines: { mainText: string; subText: string }) => {
+    return (
+      <div>
+        <span>{lines?.mainText}</span>
+        <span>{lines?.subText}</span>
+      </div>
+    );
+  };
+
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
     () => {},
@@ -21,13 +31,27 @@ export const Customers: React.FC<CustomersProps> = ({ erpData }) => {
     return erpData?.customers?.map((item, index) => {
       return {
         sNo: index + 1,
-        updateData: 'Hello',
-        firmName: 'Hello',
-        customerId: 'Hello',
-        phone: 'Hello',
-        name: 'Hello',
-        gst: 'Hello',
-        mappingStatus: 'Hello',
+        updateData: (
+          <div>
+            <img src={SHARED_SVGS.CheckBoxDefault} />
+          </div>
+        ),
+        firmName: (
+          <div>
+            <span style={theme.fontConfig.semiBold}>
+              {item?.uploadedFirmName}
+            </span>
+          </div>
+        ),
+        customerId: [item?.uploadedCustomerId, item?.customerId],
+        phone: [item?.uploadedPhone, item?.phone],
+        name: [item?.uploadedName, item?.name],
+        gst: [item?.uploadedGst, item?.gst],
+        mappingStatus: (
+          <div>
+            <div></div>
+          </div>
+        ),
       };
     });
   };

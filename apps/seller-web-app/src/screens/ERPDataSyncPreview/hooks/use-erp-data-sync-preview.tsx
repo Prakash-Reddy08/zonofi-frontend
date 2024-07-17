@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { ColumnMapping, Customers, Invoices } from '../views';
 import { ActiveStep, ERPData } from '../model';
+import { dummyCustomers } from '../dummydata';
 
 export const useERPDataSyncPreview = () => {
   const [erpData, setErpData] = useState<ERPData>({
-    customers: [],
+    customers: [...dummyCustomers],
     products: [],
     invoices: [],
   });

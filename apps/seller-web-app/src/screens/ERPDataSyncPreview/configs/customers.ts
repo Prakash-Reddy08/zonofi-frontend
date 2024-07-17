@@ -13,15 +13,19 @@ export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
   },
   customerId: {
     name: 'Customer ID',
+    field: 'multiLine2',
   },
   phone: {
     name: 'Phone Number',
+    field: 'multiLine2',
   },
   name: {
     name: 'Contact Name',
+    field: 'multiLine2',
   },
   gst: {
     name: 'GST Number',
+    field: 'multiLine2',
   },
   mappingStatus: {
     name: 'Mapping Status',
