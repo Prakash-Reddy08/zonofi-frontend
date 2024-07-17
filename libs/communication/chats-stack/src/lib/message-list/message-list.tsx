@@ -5,7 +5,6 @@ import backgroundImage from './chat-bg-image.svg';
 import './message-list.scss';
 import { MessageItem } from '../message-item';
 import {
-  displayDateTime,
   groupMessagesByDay,
   useMessageListCore,
   usePrevious,
@@ -19,6 +18,7 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import { WelcomeMessage } from './welcome-message';
 import { useLocation } from 'react-router-dom';
+import { displayDateTime } from '@zonofi/common';
 
 export type MessageListProps = {
   addCustomerModal?: () => void;

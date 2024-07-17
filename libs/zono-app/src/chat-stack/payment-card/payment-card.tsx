@@ -19,7 +19,6 @@ import {
   usePublishMessage,
   ModalMode,
   WarningModalData,
-  displayDateTime,
 } from '@zonofi/pubnub-common';
 import {
   View,
@@ -33,7 +32,7 @@ import { colors, globalStyles } from '../../styles';
 import { ForwardMessageView } from '../forward-message';
 import { ImageWithAlt, WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { titleTruncate } from '@zonofi/common';
+import { displayDateTime, titleTruncate } from '@zonofi/common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

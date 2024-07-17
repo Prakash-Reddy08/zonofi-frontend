@@ -17,16 +17,13 @@ import {
 import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import {
-  MessageCard,
-  displayDateTime,
-  getOrderCardVariant,
-} from '@zonofi/pubnub-common';
+import { MessageCard, getOrderCardVariant } from '@zonofi/pubnub-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ForwardMessageView } from '../forward-message';
 import { InviteUserType } from '../../types';
+import { displayDateTime } from '@zonofi/common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

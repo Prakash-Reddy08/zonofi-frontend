@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import {
   MessageEnvelope,
@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { ForwardMessageView } from '../forward-message';
+import { displayDateTime } from '@zonofi/common';
 
 interface Props {
   isOwn: boolean;

@@ -10,8 +10,8 @@ import {
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { displayDateTime } from '@zonofi/pubnub-common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { displayDateTime } from '@zonofi/common';
 
 interface MessageThreadProps {
   threadId: string;

@@ -13,13 +13,14 @@ import {
   findThreadIdByUUID,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
-import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
 import { ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import Icon from 'react-native-easy-icon';
 import MessageThread from './message-thread';
+import { displayDateTime } from '@zonofi/common';
 
 interface MessageContentProps {
   envelope: MessageEnvelope;
