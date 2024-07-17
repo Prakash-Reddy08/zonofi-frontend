@@ -2,9 +2,9 @@
 import React, { useContext } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { titleTruncate } from '../helpers';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity } from 'react-native';
+import { titleTruncate } from '@zonofi/common';
 export interface AvatarNameProps {
   companyName: string;
   profilePic?: string;

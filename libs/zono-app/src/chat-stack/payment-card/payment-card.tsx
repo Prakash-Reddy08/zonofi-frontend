@@ -30,10 +30,10 @@ import {
 } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { titleTruncate } from '../../helpers';
 import { ForwardMessageView } from '../forward-message';
 import { ImageWithAlt, WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { titleTruncate } from '@zonofi/common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

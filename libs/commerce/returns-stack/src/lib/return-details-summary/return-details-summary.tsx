@@ -7,7 +7,6 @@ import {
   Strings,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -773,7 +772,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
 export default ReturnDetailsSummary;
 
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   message: {

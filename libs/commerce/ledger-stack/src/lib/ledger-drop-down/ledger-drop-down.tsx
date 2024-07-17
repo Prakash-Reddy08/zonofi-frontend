@@ -1,15 +1,11 @@
-import {
-  colors,
-  CustomSvg,
-  fontConfig,
-  ThemeContext,
-  titleTruncate,
-} from '@zonofi/shared';
+import { colors, CustomSvg, fontConfig, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { titleTruncate } from '@zonofi/common';
+
 /* eslint-disable-next-line */
 export interface LedgerDropDownProps {
   setOpenModal: (state: boolean) => void;
@@ -37,8 +33,6 @@ export const LedgerDropDown: React.FC<LedgerDropDownProps> = ({
     </TouchableOpacity>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

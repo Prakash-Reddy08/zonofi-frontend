@@ -18,11 +18,10 @@ import {
   colors,
   fontConfig,
   textInputValidate,
-  titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { hash } from '@zonofi/common';
+import { hash, titleTruncate } from '@zonofi/common';
 
 interface selectDropDownProps {
   value?: string;

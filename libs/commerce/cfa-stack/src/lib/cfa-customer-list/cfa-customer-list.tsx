@@ -14,14 +14,13 @@ import {
   ReactTable,
   textInputValidate,
   ThemeContext,
-  titleTruncate,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { hash } from '@zonofi/common';
+import { hash, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
