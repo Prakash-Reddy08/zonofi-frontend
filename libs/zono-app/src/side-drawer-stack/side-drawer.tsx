@@ -26,7 +26,6 @@ import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
-import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
@@ -36,15 +35,11 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = useAppSelector(getUserData);
-  // const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
 
   const workspace = getWorkspace(store.getState());
-  const workspaceName = workspace?.spaceName;
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
   const { subHeaderText } = useGetHeaderText();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
