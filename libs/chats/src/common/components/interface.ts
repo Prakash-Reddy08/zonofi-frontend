@@ -23,3 +23,9 @@ export interface AvatarProps {
   emojiId?: string;
   imgUrl?: string;
 }
+
+// UNREAD COUNT BUBBLE
+export interface UnreadCountBubbleProps {
+  unreadMessages: number;
+  scrollToBottom: () => void;
+}

@@ -130,6 +130,7 @@ export const ConversationScreen: React.FC = () => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
         }
+        onGoBack={onGoBack}
       />
       <ConversationModalGroup ref={ref} />
     </>

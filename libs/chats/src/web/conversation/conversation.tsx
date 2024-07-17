@@ -5,6 +5,7 @@ import { isEmpty } from 'lodash';
 import { theme } from '@zonofi/common';
 import { ConversationProps, useGetCurrentChannelData } from '../../common';
 import { ChatHeader } from '../chat-header';
+import { MessageList } from '../message-list';
 
 export const Conversation: React.FC<ConversationProps> = ({
   onOpenDetails,
@@ -25,6 +26,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   ) : (
     <div className="conversation">
       <ChatHeader onOpenDetails={onOpenDetails} />
+      <MessageList />
     </div>
   );
 };
