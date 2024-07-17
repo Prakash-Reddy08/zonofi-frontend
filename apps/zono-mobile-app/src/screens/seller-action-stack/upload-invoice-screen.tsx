@@ -10,7 +10,6 @@ import {
   colors,
   globalStyles,
   onlyDigits,
-  titleTruncate,
   valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -33,6 +32,7 @@ import ImagePicker, {
 } from 'react-native-image-crop-picker';
 import { Image } from 'react-native';
 import { isEmpty } from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
