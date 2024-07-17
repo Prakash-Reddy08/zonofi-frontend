@@ -266,7 +266,7 @@ export const TabView: React.FC<TabViewProps> = ({
         ref={pagerRef}
         useNext={false}
       >
-        {SceneList.map((route, i) => {
+        {SceneList?.map((route, i) => {
           return (
             <SceneView screenName={currScreenName} index={i} key={route.key}>
               {() => renderScene(route, height)}
