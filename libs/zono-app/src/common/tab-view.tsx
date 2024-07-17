@@ -62,6 +62,7 @@ interface TabViewProps {
   headerTransparentOnScroll?: RNAnimated.Value;
   headerProps?: headerProp;
   initialPagePosition?: number;
+  scrollEnabled?: boolean;
 }
 
 interface headerProp {
@@ -96,10 +97,12 @@ export const TabView: React.FC<TabViewProps> = ({
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
   initialPagePosition = 0,
+  scrollEnabled = false,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
   const navigation = useNavigation();
+  //@ts-ignore
   const pagerRef = React.useRef<PagerView>();
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
@@ -265,8 +268,9 @@ export const TabView: React.FC<TabViewProps> = ({
         style={[globalStyles.flex1, globalStyles.mT0, globalStyles.pT1]}
         ref={pagerRef}
         useNext={false}
+        scrollEnabled={scrollEnabled}
       >
-        {SceneList.map((route, i) => {
+        {SceneList?.map((route, i) => {
           return (
             <SceneView screenName={currScreenName} index={i} key={route.key}>
               {() => renderScene(route, height)}

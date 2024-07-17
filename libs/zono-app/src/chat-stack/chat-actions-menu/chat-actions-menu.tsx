@@ -7,6 +7,8 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
+import { navigationRef } from '../../helpers';
+import { ZONOAPPROUTES } from '../../constants';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
@@ -79,7 +81,12 @@ const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
   paymentRequest: {
     title: 'Send Payment Request',
     icon: 'Payment',
-    onPress: () => {},
+    onPress: () => {
+      //@ts-ignore
+      navigationRef.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+      });
+    },
     color: '#FFF8C6',
   },
   // uploadInvoice: {

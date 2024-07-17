@@ -64,7 +64,7 @@ export const HomeCarousal: React.FC<HomeCarousalProps> = ({
       />
       {requirePagination && (
         <View style={[paginationStyle]}>
-          {dataItem.map((_: any, index: React.Key) => {
+          {dataItem?.map((_: any, index: React.Key) => {
             const isActive = index === currentIndex;
             return (
               <View
