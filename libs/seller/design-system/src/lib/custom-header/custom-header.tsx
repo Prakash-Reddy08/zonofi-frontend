@@ -69,6 +69,7 @@ export interface CustomHeaderProps {
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number };
   subHeaderRight?: boolean;
+  customHeight?: number;
   tabs?: {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
@@ -160,6 +161,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   editEnable,
   download,
   subHeaderRight,
+  customHeight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -529,7 +531,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading && !subHeaderRight ? 100 : 50;
+  const containerHeight = subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>

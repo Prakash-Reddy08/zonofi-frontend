@@ -159,15 +159,14 @@ export type ChatActionViewInvoiceColumnKey =
   | 'taxAmount'
   | 'invoicedAmount';
 
-  export type ChatActionViewPaymentColumnKey = 
+export type ChatActionViewPaymentColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'dueDate'
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'
-  | 'totalPending'
-  ;
+  | 'totalPending';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -445,7 +444,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
