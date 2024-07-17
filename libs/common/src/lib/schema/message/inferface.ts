@@ -16,7 +16,10 @@ import {
   templateParams,
   templateSchema,
 } from './template-schema';
-import { invoiceListItemSchema } from './list-message-schema';
+import {
+  invoiceListItemSchema,
+  pricelistItemSchema,
+} from './list-message-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -43,5 +46,7 @@ export type TemplateComponents = z.infer<typeof templateComponents>;
 export type Template = z.infer<typeof templateSchema>;
 
 export type InvoiceListItem = z.infer<typeof invoiceListItemSchema>;
+
+export type PriceListItem = z.infer<typeof pricelistItemSchema>;
 
 export type MappedTemplate = z.infer<typeof mappedTemplateSchema>;

@@ -12,7 +12,7 @@ import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
-// import { MessageTemplate } from '../message-template';
+import { MessageTemplate } from '../message-template';
 
 export const MessageList: React.FC = () => {
   const {
@@ -60,8 +60,7 @@ export const MessageList: React.FC = () => {
       );
     } else {
       // Render item
-      return <View />;
-      // return <MessageTemplate envelope={item} />;
+      return <MessageTemplate envelope={item} />;
     }
   };
 

@@ -10,7 +10,7 @@ import {
 } from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
 import { displayDateTime, theme } from '@zonofi/common';
-// import { MessageTemplate } from '../message-template';
+import { MessageTemplate } from '../message-template';
 
 export const MessageList: React.FC = () => {
   const {
@@ -85,7 +85,7 @@ export const MessageList: React.FC = () => {
                 .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
                 .map((message, index) => (
                   <React.Fragment key={message.timetoken}>
-                    {/* <MessageTemplate envelope={message} /> */}
+                    <MessageTemplate envelope={message} />
                     {index === groupedMessages[date].length - 1 && (
                       <div className="dateSeparator">
                         <div

@@ -1,3 +1,5 @@
+import { MessageEnvelope } from '@zonofi/common';
+
 // CONVERSATION
 export interface ConversationProps {
   onOpenDetails: () => void;
@@ -28,4 +30,9 @@ export interface AvatarProps {
 export interface UnreadCountBubbleProps {
   unreadMessages: number;
   scrollToBottom: () => void;
+}
+
+// MESSAGE TEMPLATE
+export interface MessageTemplateProps {
+  envelope: MessageEnvelope;
 }

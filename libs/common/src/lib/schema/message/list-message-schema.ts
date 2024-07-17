@@ -2,14 +2,14 @@
 import { z } from 'zod';
 
 export const pricelistItemSchema = z.object({
-  sku: z.string(),
-  minOrderQty: z.number(),
+  sku: z.string().optional(),
+  minOrderQty: z.number().optional(),
   name: z.string(),
-  price: z.number(),
-  taxCategory: z.string(),
-  promotion: z.string(),
-  id: z.number(),
-  isActive: z.boolean(),
+  price: z.number().optional(),
+  taxCategory: z.string().optional(),
+  promotion: z.string().optional(),
+  id: z.number().optional(),
+  isActive: z.boolean().optional(),
 });
 
 export const invoiceListItemSchema = z.object({

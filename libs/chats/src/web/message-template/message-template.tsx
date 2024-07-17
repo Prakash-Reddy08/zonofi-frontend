@@ -1,0 +1,201 @@
+import React from 'react';
+import './message-template.scss';
+import { theme } from '@zonofi/common';
+import { Avatar } from '../avatar';
+import Icon from 'react-native-easy-icon';
+import {
+  AvatarVariant,
+  ChatSVGS,
+  FileParams,
+  MessageTemplateProps,
+  TemplateComponentsProps,
+  chatStyles,
+  renderComponent,
+  useGetMessageData,
+} from '../../common';
+import { DocumentView } from './document-view';
+
+export const MessageTemplate: React.FC<MessageTemplateProps> = ({
+  envelope,
+}) => {
+  const {
+    chat: { message: msgTheme },
+  } = theme;
+  const {
+    variant,
+    userId,
+    userName,
+    avatarVariant,
+    userNameColor,
+    seen,
+    delivered,
+    msgTime,
+    buttons,
+    template,
+    isForwarded,
+  } = useGetMessageData(envelope);
+
+  const TemplateComponents: TemplateComponentsProps = {
+    header: (_: string, text: string) => (
+      <div
+        className={`message-header message-header-${variant} comms-font-size-regular`}
+        style={chatStyles.fontSemiBold14Primary}
+      >
+        {text}
+      </div>
+    ),
+    imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
+      <div>
+        <div
+          className="message-header comms-font-size-medium"
+          style={theme.fontConfig.semiBold}
+        >
+          {text}
+        </div>
+        {file?.map(({ link, fileName }) => (
+          <img
+            className="template-image"
+            src={link}
+            alt={fileName || templateName}
+          />
+        ))}
+      </div>
+    ),
+    image: (templateName: string, _: string, file?: FileParams[]) => (
+      <div>
+        {file?.map(({ link, fileName }) => (
+          <img
+            className="template-image"
+            src={link}
+            alt={fileName || templateName}
+          />
+        ))}
+      </div>
+    ),
+    body: (_: string, text: string) => {
+      const parseText = (): React.ReactNode[] => {
+        const parts = (text || '').split(/(\*.*?\*)/g);
+        return parts.map((part, index) => {
+          if (part.startsWith('*') && part.endsWith('*')) {
+            return (
+              <span key={index} style={theme.fontConfig.semiBold}>
+                {part.slice(1, -1)}
+              </span>
+            );
+          } else {
+            return (
+              <span key={index} style={theme.fontConfig.regular}>
+                {part}
+              </span>
+            );
+          }
+        });
+      };
+
+      return (
+        <div
+          className="message-body comms-font-size-regular"
+          style={chatStyles.fontRegular14Primary}
+        >
+          {parseText()}
+        </div>
+      );
+    },
+    document: (_x: string, _y: string, file?: FileParams[]) => (
+      <div>
+        {file?.map((doc) => (
+          <DocumentView {...doc} />
+        ))}
+      </div>
+    ),
+    documentHeader: (_: string, text: string, file?: FileParams[]) => (
+      <div>
+        <div
+          className="message-header comms-font-size-medium"
+          style={theme.fontConfig.semiBold}
+        >
+          {text}
+        </div>
+        {file?.map((doc) => (
+          <DocumentView {...doc} />
+        ))}
+      </div>
+    ),
+  };
+
+  return (
+    <div className={`chat-flexRowAlEnd template-root ${variant}`}>
+      {variant === 'receiver' && (
+        <Avatar
+          id={userId}
+          title={userName}
+          variant={avatarVariant as AvatarVariant}
+          size="mini"
+        />
+      )}
+      <div
+        className={`message-template ${variant}`}
+        style={{ background: msgTheme.background[variant] }}
+      >
+        {isForwarded && (
+          <div
+            className="forwarded-msg comms-font-size-small"
+            style={chatStyles.fontRegular10SecondaryItalic}
+          >
+            <img
+              src={ChatSVGS.ForwardArrow}
+              height={16}
+              width={16}
+              alt="forward"
+            />
+            Forwarded
+          </div>
+        )}
+        {variant === 'receiver' && (
+          <div
+            className="user-name comms-font-size-small"
+            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+          >
+            {userName}
+          </div>
+        )}
+        {renderComponent(template, TemplateComponents)}
+        <span
+          className="chat-flexRowAlCenter message-footer comms-font-size-mini"
+          style={{
+            ...chatStyles.fontRegular10Secondary,
+            marginBottom: buttons.length > 0 ? 8 : 0,
+          }}
+        >
+          <img src={ChatSVGS.Eye} height={6} width={12} alt="seen" />
+          {`${seen}/${delivered}`}
+          <Icon
+            name="dot-single"
+            type="entypo"
+            size={12}
+            color={theme.text.secondary}
+          />
+          {msgTime}
+        </span>
+        {buttons.map(({ text, url }) => {
+          return (
+            <div
+              className="chat-flexRowAlCenterJcCenter action-button comms-font-size-regular"
+              style={chatStyles.fontSemiBold14Highlight}
+            >
+              {text}
+              {url && (
+                <Icon
+                  name="external-link"
+                  type="feather"
+                  size={14}
+                  color={theme.text.highlight}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
