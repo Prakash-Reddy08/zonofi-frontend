@@ -10,7 +10,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable } from '@zonofi/shared';
-import './views.scss';
 
 export const Invoices: React.FC = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('invoiceConfig'));
@@ -46,9 +45,9 @@ export const Invoices: React.FC = () => {
           }}
         />
       </div>
-      <div style={{ zIndex: 1, position:'relative' }}>
-          <AppliedSmartFilterView />
-        </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
       <div className="invoice-table">
         <AllInclusiveTable
           headerPaddingLeft={32}

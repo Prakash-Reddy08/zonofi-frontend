@@ -1,12 +1,8 @@
 import React, { useContext } from 'react';
 import { ScreenStepper, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/seller-components';
-import {
-  ActiveStep,
-  useERPDataSyncPreview,
-} from './hooks/use-erp-data-sync-preview';
+import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
-import Invoices from './views/invoices';
 
 interface ERPDataSyncPreviewProps {
   onBack: () => any;
@@ -17,22 +13,8 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const { steps, activeStep, setActiveStep } = useERPDataSyncPreview();
-
-  const getActiveStep = (activeStep: ActiveStep) => {
-    switch (activeStep) {
-      case 'Column Mapping':
-        return <div></div>;
-      case 'Customers':
-        return <div></div>;
-      case 'Products':
-        return <div></div>;
-      case 'Invoices':
-        return <Invoices />;
-      default:
-        return <div></div>;
-    }
-  };
+  const { steps, activeStep, setActiveStep, getActiveStep } =
+    useERPDataSyncPreview();
 
   return (
     <div className="erp-data-sync-preview">

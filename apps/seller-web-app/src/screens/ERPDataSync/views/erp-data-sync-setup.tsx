@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
+import { isEmpty } from 'lodash';
 
 interface ERPDataSyncSetupProps {
   onClickUploadSync: () => any;
@@ -19,7 +20,11 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     setSelectedErp,
     setSelectedType,
     fileUploaded,
+    uploadedFile,
     setFileUploaded,
+    openFileSelector,
+    fileError,
+    fileSize,
   } = useERPDataSyncSetup();
 
   return (
@@ -127,11 +132,38 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
           <div className="erp-data-sync-upload-container">
             <div className="erp-data-sync-upload">
               <span style={theme.fontConfig.semiBold}>Upload file</span>
-              <div className="erp-data-sync-upload-box">
-                <span style={theme.fontConfig.semiBold}>Upload file</span>
-                <span style={theme.fontConfig.italic}>
-                  Xml file of maximum 5 mb size is supported.
-                </span>
+              <div
+                className="erp-data-sync-upload-box"
+                onClick={openFileSelector}
+              >
+                {fileUploaded ? (
+                  <>
+                    <span style={theme.fontConfig.regular}>
+                      {uploadedFile?.name}
+                    </span>
+                    <span style={theme.fontConfig.italic}>
+                      {`${fileSize.size} ${fileSize.unit} - `}
+                      <span
+                        style={{
+                          ...theme.fontConfig.italic,
+                          fontSize: 12,
+                          color: !isEmpty(fileError)
+                            ? theme.status.danger
+                            : theme.status.success,
+                        }}
+                      >
+                        {!isEmpty(fileError) ? fileError : `Uploaded`}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span style={theme.fontConfig.semiBold}>Upload file</span>
+                    <span style={theme.fontConfig.italic}>
+                      Xml file of maximum 5 mb size is supported.
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>

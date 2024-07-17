@@ -22,8 +22,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
         <img
           src={SHARED_SVGS.AddCircle}
           alt="add-circle"
-          width="12px"
-          height="12px"
+          width={16}
+          height={16}
         />
         <span>New Data Sync</span>
       </div>
