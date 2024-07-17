@@ -30,12 +30,16 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd8,
+        globalStyles.borderRd10,
         globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
         globalStyles.mV6,
-        { backgroundColor: colors['lightTheme'].secondary },
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].cloudedPearl,
+        },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
