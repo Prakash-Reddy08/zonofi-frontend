@@ -1,10 +1,11 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated, Text } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   ComingSoonPlaceholder,
   InitialSortValues,
+  InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
   OrdersScreenSearchModal,
@@ -18,7 +19,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
@@ -68,8 +68,8 @@ export const DayBookScreen: React.FC<
   };
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -212,6 +212,10 @@ export const DayBookScreen: React.FC<
     ];
   }
 
+  const shouldShow =
+    (isSales && currentTabIndex === 0) ||
+    (!isSales && currentTabIndex !== salesSceneList.length - 1);
+
   return (
     <View style={{ flex: 1 }}>
       <TabView
@@ -241,12 +245,8 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter:
-            (isSales && currentTabIndex === 0) ||
-            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
-          showSearch:
-            (isSales && currentTabIndex === 0) ||
-            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
+          showFilter: shouldShow,
+          showSearch: shouldShow,
           showCalender: currentTabIndex !== 2,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
@@ -282,7 +282,7 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-      {isPrincipal && currentTabIndex === 1 && (
+      {!isSales && currentTabIndex === 1 && (
         <>
           <InvoiceSearchModal
             ref={ordersScreenSearchFilterBottomSheetModalRef}

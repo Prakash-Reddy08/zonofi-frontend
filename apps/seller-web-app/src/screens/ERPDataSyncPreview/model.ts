@@ -10,7 +10,7 @@ export interface ERPData {
     uploadedName: string;
     gst: string;
     uploadedGst: string;
-    mappingStatus: string;
+    mappingStatus: MappingStatusTagType;
   }[];
   products: any[];
   invoices: any[];
@@ -21,3 +21,9 @@ export type ActiveStep =
   | 'Customers'
   | 'Products'
   | 'Invoices';
+
+export type MappingStatusTagType =
+  | 'MAPPED'
+  | 'PARTIALLY_MAPPED'
+  | 'UNMAPPED'
+  | 'MANUALLY_MAPPED';

@@ -16,7 +16,6 @@ import {
   getCategoriesList,
   getIsDistributorFlow,
   getSelectedPrincipalAccount,
-  getUserData,
   store,
   updateCategoriesChipList,
   useAppSelector,
@@ -71,11 +70,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
@@ -91,15 +88,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
-  const FetchProducts =
-    isDistributorFlow && !isDistributor
-      ? fetchProductsByTeamMember
-      : fetchProducts;
+  const FetchProducts = isNotDistributor
+    ? fetchProductsByTeamMember
+    : fetchProducts;
 
-  const FetchProductsResponse =
-    isDistributorFlow && !isDistributor
-      ? productsByTeamMemberResponse
-      : fetchProductsResponse;
+  const FetchProductsResponse = isNotDistributor
+    ? productsByTeamMemberResponse
+    : fetchProductsResponse;
 
   const { productsData } = useGetProductsList({
     fetchProducts: FetchProducts,

@@ -59,7 +59,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <>
         <CustomerFirmCFAsDivisionView />
-        <FloatingButton
+        {/* <FloatingButton
           iconComponent={
             <Icon
               type={'entypo'}
@@ -72,7 +72,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           onFloatingButtonPress={() => {
             customerCFAsSelectionModalRef.current?.present();
           }}
-        />
+        /> */}
       </>
     );
   };
@@ -127,7 +127,7 @@ export const CustomerFirmDetailsScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
       />
-      <CustomerCFAsDivisionSelectionModal
+      {/* <CustomerCFAsDivisionSelectionModal
         ref={customerCFAsSelectionModalRef}
         onBackdropPress={() => customerCFAsSelectionModalRef.current?.close()}
         onClose={() => customerCFAsSelectionModalRef.current?.close()}
@@ -137,7 +137,7 @@ export const CustomerFirmDetailsScreen: React.FC<
             data: selectedItems,
           });
         }}
-      />
+      /> */}
     </SafeAreaView>
   );
 };

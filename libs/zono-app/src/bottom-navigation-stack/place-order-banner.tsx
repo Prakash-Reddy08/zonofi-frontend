@@ -9,7 +9,6 @@ import {
   ListInputItemOptions,
   getAppliedFilters,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -37,10 +36,9 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  // const isSalesRoleEnabled =
-  //   useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
@@ -62,10 +60,10 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
 
   const messsage = React.useMemo(
     () =>
-      isSalesOrPricipal
+      isNotDistributor
         ? Strings.SALES_PLACE_FIRST_ODR
         : Strings.PLACE_FIRST_ODR,
-    [isSalesOrPricipal]
+    [isNotDistributor]
   );
 
   useFocusEffect(
@@ -165,7 +163,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
               </Text>
               <GradientButton
                 text={
-                  isSalesOrPricipal
+                  isNotDistributor
                     ? Strings.PLACE_ORDER_NOW
                     : Strings.BROWSE_PRODUCTS
                 }

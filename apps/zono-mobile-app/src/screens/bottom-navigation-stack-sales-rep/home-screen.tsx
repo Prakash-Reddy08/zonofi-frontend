@@ -35,7 +35,12 @@ import {
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  View,
+} from 'react-native';
 import {
   DatePickerModal,
   en,
@@ -126,11 +131,11 @@ export const SalesRepHomeScreen: React.FC<
   const cards = [
     {
       element: <RevenueMetricsCard isRefetch={refreshing} />,
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
       element: <ZoAiInsightsCard isRefetch={refreshing} />,
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
       element: (
@@ -140,10 +145,10 @@ export const SalesRepHomeScreen: React.FC<
           containerStyle={globalStyles.mT0}
         />
       ),
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
     },
     {
-      isVisible: ['principal'],
+      isVisible: ['principal', 'cfa'],
       element: (
         <AllCustomersChartCard dateRange={dateRange} isRefetch={refreshing} />
       ),
@@ -158,7 +163,7 @@ export const SalesRepHomeScreen: React.FC<
       element: (
         <SalesLeaderBoard dateRange={dateRange} isRefetch={refreshing} />
       ),
-      isVisible: ['principal', 'sales'],
+      isVisible: ['principal', 'cfa', 'sales'],
     },
     {
       isVisible: ['sales'],
@@ -175,7 +180,7 @@ export const SalesRepHomeScreen: React.FC<
           isRefetch={refreshing}
         />
       ),
-      isVisible: ['sales', 'principal'],
+      isVisible: ['sales', 'principal', 'cfa'],
     },
     {
       element: (
@@ -186,7 +191,7 @@ export const SalesRepHomeScreen: React.FC<
           isRefetch={refreshing}
         />
       ),
-      isVisible: ['sales', 'principal'],
+      isVisible: ['sales', 'principal', 'cfa'],
     },
   ];
 

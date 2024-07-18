@@ -30,6 +30,7 @@ import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
+import { InviteUserType } from '../types';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
@@ -49,7 +50,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const profilePicTag = React.useMemo(() => {
     let tag = user?.workspaceRoles?.[0];
 
-    if (user?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
+    if (
+      user?.workspaceRoles?.length > 1 &&
+      loggedInUserType === InviteUserType.CFA_LOWER
+    ) {
       if (user.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
       } else {
