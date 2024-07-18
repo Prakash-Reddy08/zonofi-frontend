@@ -47,6 +47,7 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
+  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -102,8 +103,8 @@ export const HomeScreen: React.FC<
     () =>
       allCampaigns.filter(
         (campaign) =>
-          campaign.principalWorkspaceId ===
-          selectedPrincipalAccount.principalWorkspaceId
+          campaign?.principalWorkspaceId ===
+          selectedPrincipalAccount?.principalWorkspaceId
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
@@ -236,7 +237,7 @@ export const HomeScreen: React.FC<
           },
         ]}
       >
-        {selectedPrincipalAccount.customerCode}
+        {selectedPrincipalAccount?.customerCode}
       </Text>
     </View>
   );
