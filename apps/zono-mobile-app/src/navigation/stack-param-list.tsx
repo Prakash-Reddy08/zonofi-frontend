@@ -718,7 +718,7 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
  * @property UploadInvoiceScreen
  */
 export type SellerActionStackParamList = {
-  UploadInvoiceScreen: undefined;
+  UploadInvoiceScreen: { customerId?: string; orderNumber?: string };
 };
 
 /**
