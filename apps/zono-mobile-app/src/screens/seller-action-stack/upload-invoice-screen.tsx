@@ -383,14 +383,14 @@ export const UploadInvoiceScreen: React.FC<
     ).then((result) => {
       switch (result) {
         case RESULTS.GRANTED:
-          handleDocumentSelection();
+          onUploadDoc();
           break;
         case RESULTS.LIMITED:
-          handleDocumentSelection();
+          onUploadDoc();
           break;
         case RESULTS.BLOCKED:
           //  showAlert('Document');
-          handleDocumentSelection();
+          onUploadDoc();
           break;
         default:
           uploadInvoiceModalRef.current?.dismiss();
@@ -462,7 +462,7 @@ export const UploadInvoiceScreen: React.FC<
       })
       .catch((error) => {});
   };
-  const handleDocumentSelection = React.useCallback(async () => {
+  const onUploadDoc = React.useCallback(async () => {
     uploadInvoiceModalRef.current?.close();
     try {
       const response = await DocumentPicker.pick({
@@ -508,10 +508,10 @@ export const UploadInvoiceScreen: React.FC<
             requestDocumentPermission();
             break;
           case RESULTS.LIMITED:
-            handleDocumentSelection();
+            onUploadDoc();
             break;
           case RESULTS.GRANTED:
-            handleDocumentSelection();
+            onUploadDoc();
             break;
           case RESULTS.BLOCKED:
             showAlert('Document');
