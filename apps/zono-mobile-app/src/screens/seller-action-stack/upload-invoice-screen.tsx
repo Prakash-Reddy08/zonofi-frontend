@@ -112,6 +112,18 @@ const getDocType = (type: string) => {
   }
 };
 
+export const getFileSize = (bytes: number) => {
+  if (bytes < 1024) {
+    return { size: bytes, unit: 'bytes' };
+  }
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    return { size: Math.round(kb * 100) / 100, unit: 'kb' };
+  }
+  const mb = kb / 1024;
+  return { size: Math.round(mb * 100) / 100, unit: 'mb' };
+};
+
 const DocumentView: React.FC<{ item: File }> = ({ item }) => {
   return (
     <TouchableOpacity
@@ -221,6 +233,40 @@ export const UploadInvoiceScreen: React.FC<
       isEmpty(uploadedFiles),
     [uploadedFiles, invoiceDetails]
   );
+
+  const onUpdateUploadedFiles = (newFile: File) => {
+    const fileSize = getFileSize(newFile?.size);
+    if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.FILE_SIZE_EXCEEDED_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      return;
+    }
+
+    if (
+      !newFile?.type?.startsWith('image') ||
+      !Object.values(DocumentMimeTypes).includes(
+        newFile?.type as DocumentMimeTypes
+      )
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.INVALID_FILE_FORMAT_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      return;
+    }
+    setUploadedFiles((prev) => [...prev, newFile]);
+  };
+
   const onOpenUploadInvoiceModal = () => {
     uploadInvoiceModalRef.current?.present();
   };
@@ -263,16 +309,13 @@ export const UploadInvoiceScreen: React.FC<
       media?.path,
       Encoding.BASE_64
     );
-    setUploadedFiles((prev) => [
-      ...prev,
-      {
-        type: media?.mime,
-        path: media?.path,
-        name: media?.filename,
-        size: media?.size,
-        file: fileData,
-      },
-    ]);
+    onUpdateUploadedFiles({
+      type: media?.mime,
+      path: media?.path,
+      name: media?.filename,
+      size: media?.size,
+      file: fileData,
+    });
   };
   const requestCameraPermission = () => {
     request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
@@ -429,16 +472,13 @@ export const UploadInvoiceScreen: React.FC<
         response?.[0]?.uri,
         Encoding.BASE_64
       );
-      setUploadedFiles((prev) => [
-        ...prev,
-        {
-          type: response?.[0]?.type,
-          path: response?.[0]?.uri,
-          size: response?.[0]?.size,
-          name: response?.[0]?.name,
-          file: fileData,
-        },
-      ]);
+      onUpdateUploadedFiles({
+        type: response?.[0]?.type,
+        path: response?.[0]?.uri,
+        size: response?.[0]?.size,
+        name: response?.[0]?.name,
+        file: fileData,
+      });
     } catch (err) {
       dispatch(
         showToast({
