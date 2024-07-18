@@ -36,6 +36,7 @@ const common = {
   midnightBlue: '#0E1723',
   vividBlue: '#0100ff',
   lightGray: '#D1D1D180',
+  silverSand: '#BFC0C2',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
