@@ -63,7 +63,7 @@ export const useGetSchemesList = ({
     fetchSchemes({
       principalWorkspaceId: isSalesOrPrincipal
         ? workspaceId
-        : selectedPrincipal.principalWorkspaceId || '',
+        : selectedPrincipal?.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: pageSize || 0,
