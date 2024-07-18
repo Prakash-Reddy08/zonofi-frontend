@@ -16,7 +16,7 @@ import { OrderStatus } from '../types';
 export const useEventsPagination = (entityTypes: EntityType[]) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userWorkSpaceId = useAppSelector(getWorkspaceId);
-  const workspaceId = selectedPrincipal.workspaceId;
+  const workspaceId = selectedPrincipal?.workspaceId;
   const orderStatusTypes = Object.values(OrderStatus);
   const events = useAppSelector(getEvents);
   const lastRefreshedDateTime = useAppSelector(

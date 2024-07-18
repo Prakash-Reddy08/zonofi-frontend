@@ -147,7 +147,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium16,
+                    globalStyles.ttHovesDemiBold16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack
