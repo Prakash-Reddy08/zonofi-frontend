@@ -35,14 +35,15 @@ export const ThreadsListScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const setDetailsDrawer = (val: boolean) => {
-    setDetailsDrawerState(val);
+  const setDetailsDrawer = (val?: boolean) => {
+    setDetailsDrawerState((prevState) => (val ? val : !prevState));
     dispatch(
       updateChatActionDrawer({
         open: false,
         type: ChatActionType.DETAILS,
         suggestions: [],
         entityId: null,
+        tab: 0,
         customerId: '',
         timetoken: '',
       })
@@ -50,7 +51,7 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setDetailsDrawerState(true);
+    setDetailsDrawer(true);
   }, [channel]);
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);

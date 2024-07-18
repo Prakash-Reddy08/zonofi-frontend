@@ -67,7 +67,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     channelRole,
   } = channel || {};
 
-  const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
+  const {
+    principalWorkspaceId: sellerWorkSpaceId,
+    inviteId: principalInviteId,
+  } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -157,13 +160,12 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const fetchOrderApi = () => {
     fetchOrders({
       params: {
-        customerWorkspaceId: selectedPrincipalAccount.workspaceId,
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || workSpaceId,
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
       },
       body: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || workSpaceId,
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
         customerId: customerId,
         pageNo: 1,
         pageSize: 20,
@@ -212,9 +214,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const getInvoiceList = () => {
     fetchInvoice({
-      workspaceId: sellerWorkSpaceId || workSpaceId,
-      invoiceStatus: '',
-      inviteId: selectedPrincipalAccount?.inviteId || '',
+      workspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      inviteId: principalInviteId || customerId,
       pageNo: 1,
       pageSize: 20,
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),

@@ -170,6 +170,7 @@ import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
+import UserIcon from './svgs/user-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -339,5 +340,6 @@ export const SHARED_SVGS = {
   detailsBlue,
   otherInfoBlue,
   Location,
-  PhoneIcon
+  PhoneIcon,
+  UserIcon
 };
