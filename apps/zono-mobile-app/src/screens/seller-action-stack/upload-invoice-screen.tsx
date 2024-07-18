@@ -242,7 +242,7 @@ export const UploadInvoiceScreen: React.FC<
           canDisplay: true,
           message: Strings.FILE_SIZE_EXCEEDED_ERROR,
           responseStatus: 'Error',
-          type: ErrorVariants.SUCCESS,
+          type: ErrorVariants.DANGER,
         })
       );
       return;
@@ -259,7 +259,7 @@ export const UploadInvoiceScreen: React.FC<
           canDisplay: true,
           message: Strings.INVALID_FILE_FORMAT_ERROR,
           responseStatus: 'Error',
-          type: ErrorVariants.SUCCESS,
+          type: ErrorVariants.DANGER,
         })
       );
       return;
