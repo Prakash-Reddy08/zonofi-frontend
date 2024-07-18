@@ -16,6 +16,8 @@ import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
 import WalletIcon from './svgs/wallet-icon.svg';
 import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
+import ZoTokLogo from './svgs/ZoTokLogo.svg';
+import DiscountIcon from './svgs/discount_icon.svg';
 import LogOutIcon from './svgs/power-off-logout-icon.svg';
 import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg';
 import ZonoCoin from './svgs/ZonoCoin.svg';
@@ -76,6 +78,8 @@ export const SVGS = {
   WalletIcon: WalletIcon,
   BankAccountIcon: BankAccountIcon,
   UserProfileIcon: UserProfileIcon,
+  ZoTokLogo: ZoTokLogo,
+  DiscountIcon: DiscountIcon,
   LogOutIcon: LogOutIcon,
   UserReceivingZCoins: UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
