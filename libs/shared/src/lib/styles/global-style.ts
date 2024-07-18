@@ -412,6 +412,9 @@ export const globalStyles = StyleSheet.create({
   pL8: {
     paddingLeft: 8,
   },
+  pL6: {
+    paddingLeft: 6,
+  },
   pR4: {
     paddingRight: 4,
   },

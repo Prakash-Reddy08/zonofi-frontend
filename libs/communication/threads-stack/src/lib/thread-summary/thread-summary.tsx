@@ -307,10 +307,11 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           </div>
         ) : (
           !_.isEmpty(latestInvoices) && (
-            <div className="thread-summary-cards" style={{paddingTop: 0}}>
+            <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
               {latestInvoices?.map((invoice: Invoice, index) => {
                 const isShowhr =
-                  latestOrders?.length - 1 === index ? false : true;
+                  latestInvoices?.length - 1 === index ? false : true;
+
                 return getThreadInvoiceItem(
                   invoice,
                   theme,
