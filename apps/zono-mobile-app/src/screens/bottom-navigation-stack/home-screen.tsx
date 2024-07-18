@@ -68,10 +68,13 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
-  const isDistributor = loggedInUserType === 'distributor';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL || InviteUserType.CFA_LOWER;
+  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -114,7 +117,7 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
-    if (isSales || isPrincipal) {
+    if (!isDistributor) {
       dispatch(updateIsDistributorFlow(true));
     }
   }, []);
@@ -241,14 +244,15 @@ export const HomeScreen: React.FC<
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isPrincipal) {
-      return selectedPrincipalAccount?.address;
-    } else if (isSales) {
+    if (isSales) {
       return selectedAssignedCustomer?.physicalAddress?.address1;
-    } else {
+    } else if (isDistributor) {
       return SubHeader;
+    } else {
+      return selectedPrincipalAccount.address;
     }
   };
+
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
   const onClickInfo = () => {
@@ -297,10 +301,10 @@ export const HomeScreen: React.FC<
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
         onGoBack={onGoBack}
-        onCartClick={!isPrincipal && navigateToCart}
-        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
-        onClikInfoIcon={isPrincipal && onClickInfo}
-        onshowCallClick={isPrincipal && onshowCallClick}
+        onCartClick={!isPrincipalOrIsCfa && navigateToCart}
+        onWhatsAppClick={isDistributor && onWhatsAppClick}
+        onClikInfoIcon={isPrincipalOrIsCfa && onClickInfo}
+        onshowCallClick={isPrincipalOrIsCfa && onshowCallClick}
       />
       <ScrollView>
         <View

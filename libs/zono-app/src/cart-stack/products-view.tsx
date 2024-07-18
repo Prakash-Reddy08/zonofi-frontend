@@ -70,8 +70,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
 
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);

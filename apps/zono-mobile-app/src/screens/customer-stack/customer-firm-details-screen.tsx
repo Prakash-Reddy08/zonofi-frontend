@@ -5,14 +5,12 @@ import {
   CustomerFirmAddressView,
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
-  FloatingButton,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
 
 interface CustomerFirmDetailsScreenProps {
   navigation: any;
@@ -52,7 +50,9 @@ export const CustomerFirmDetailsScreen: React.FC<
             />
           }
           title={Strings.ADD}
-          onFloaitngButtonPress={() => {}}
+          onFloatingButtonPress={() => {
+            customerCFAsSelectionModalRef.current?.present();
+          }}
         /> */}
       </>
     );

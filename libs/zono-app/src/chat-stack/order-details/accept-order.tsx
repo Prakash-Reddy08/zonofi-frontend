@@ -7,7 +7,7 @@ import {
   ComOrderDataLine,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { OrderDiscountLevel } from '../../types';
+import { InviteUserType, OrderDiscountLevel } from '../../types';
 
 interface AcceptOrderProps {
   netOrderValue: string;
@@ -25,8 +25,10 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
   onOpenDiscountModal,
   disabled = false,
 }) => {
-  const screen = 'products';
-  const isPrincipal = useGetLoggedInUserType() === 'principal';
+  const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
   return (
     <LinearGradient
       colors={[colors['lightTheme'].white, colors['lightTheme'].white]}
@@ -75,7 +77,7 @@ export const AcceptOrder: React.FC<AcceptOrderProps> = ({
         >
           |
         </Text> */}
-        {isPrincipal && (
+        {isPrincipalOrIsCfa && (
           <TouchableOpacity
             onPress={() => {
               onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER);

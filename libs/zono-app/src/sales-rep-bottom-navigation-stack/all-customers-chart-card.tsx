@@ -24,6 +24,7 @@ import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
 import {
   DateRange,
+  InviteUserType,
   InvoiceChartData,
   OrderChartData,
   PaymentsChartData,
@@ -66,7 +67,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   ]);
 
   const getOrderData = React.useCallback((): OrderChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesOrdersReportRes.isLoading,
         isError: salesOrdersReportRes.isError,
@@ -88,7 +89,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   }, [salesOrdersReportRes, receivedOrdersRes]);
 
   const getPaymentData = React.useCallback((): PaymentsChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesPaymentsReportRes.isLoading,
         isError: salesPaymentsReportRes.isError,
@@ -109,7 +110,7 @@ export const AllCustomersChartCard: React.FC<Props> = ({
   }, [dailyPaymentsRes, salesPaymentsReportRes]);
 
   const getInvoiceData = React.useCallback((): InvoiceChartData => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: salesInvoicesReportRes.isLoading,
         isError: salesInvoicesReportRes.isError,
