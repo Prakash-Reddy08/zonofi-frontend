@@ -720,7 +720,7 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
 export type SellerActionStackParamList = {
   UploadInvoiceScreen: undefined;
   PaymentRequestScreen: undefined;
-  PaymentAddQRScreen: undefined;
+  PaymentAddQRScreen: { data: string };
 };
 
 /**

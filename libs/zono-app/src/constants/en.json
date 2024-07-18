@@ -860,5 +860,7 @@
   "SHARE": "Share",
   "MANAGE": "Manage",
   "ADD_NEW_QR": "Add New QR",
-  "SEND_PAYMENT_REQUEST": "Send Payment Request"
+  "SEND_PAYMENT_REQUEST": "Send Payment Request",
+  "UPLOAD_QR_IMAGE": "Upload QR Image",
+  "QR_NAME": "QR Name*"
 }

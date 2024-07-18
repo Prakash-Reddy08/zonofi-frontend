@@ -20,7 +20,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { PaymentDetailSection } from './payment-detail-section';
 
-const commonTextInputProps = {
+export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,
   labelText: globalStyles.ttHovesMedium14.fontFamily,
   bordercolor: colors['lightTheme'].textSecondary,
