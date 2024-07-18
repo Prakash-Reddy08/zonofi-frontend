@@ -2,9 +2,9 @@ import { TouchableOpacity, View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
-import { titleTruncate } from '../helpers';
 import { Avatar } from '../avatar/avatar';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 interface CheckboxNavigateProps {
   title: string | JSX.Element;

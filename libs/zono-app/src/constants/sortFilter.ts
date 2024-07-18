@@ -160,7 +160,7 @@ const amountPaid: SortFilter = {
   name: 'BY AMOUNT PAID',
   ascText: 'Low to High',
   descText: 'High to Low',
-  sortField: 'amountPaid',
+  sortField: 'paidAmount',
 };
 
 export const SortFilters = {

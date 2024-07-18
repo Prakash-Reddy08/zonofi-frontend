@@ -7,8 +7,9 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
-import { useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../../constants';
+import { InviteUserType } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
@@ -108,7 +109,12 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     paymentRequest: {
       title: 'Send Payment Request',
       icon: 'Payment',
-      onPress: () => {},
+      onPress: () => {
+        //@ts-ignore
+        navigationRef.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+        });
+      },
       color: '#FFF8C6',
     },
     // uploadInvoice: {
@@ -130,7 +136,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   let chatActions: ChatActionOptions[] = [];
   if (inputDisabled) {
     chatActions = [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === InviteUserType.DISTRIBUTOR) {
     chatActions = MEDIA_ACTIONS;
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)

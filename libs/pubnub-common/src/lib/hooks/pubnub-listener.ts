@@ -230,12 +230,13 @@ export const usePubnubListener = (pubnub: Pubnub) => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const { latestMessage, latestMessageTimeToken, isActive } =
+        const { latestMessage, latestMessageTimeToken, isActive, action } =
           (data as any)?.['custom'] || {};
         const channelObj: Partial<ChannelDetails> = {
           id: channel,
           latestMessage,
           latestMessageTimeToken,
+          action,
         };
 
         if (!_.isUndefined(isActive)) {

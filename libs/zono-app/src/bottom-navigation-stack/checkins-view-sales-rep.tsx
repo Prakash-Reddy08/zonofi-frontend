@@ -164,6 +164,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      extraData={ordersPlacedBySalesManRes}
     />
   );
 };

@@ -21,11 +21,11 @@ import {
 } from 'react-native-responsive-screen';
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { colors } from '../colors/colors';
-import { hash } from '../helpers';
 import { DropDownOptions } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Tag from '../tag/tag';
 import { TextField } from '@mui/material';
+import { hash } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {

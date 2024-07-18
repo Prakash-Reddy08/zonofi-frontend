@@ -9,7 +9,11 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { AddProductToOrderModalType, ProductCardType } from '../../types';
+import {
+  AddProductToOrderModalType,
+  InviteUserType,
+  ProductCardType,
+} from '../../types';
 import { SearchView } from '../../common';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import React from 'react';
@@ -61,7 +65,7 @@ export const AddProductToOrderSearchView: React.FC<
     useGetCfaProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
   const loggedInUser = useGetLoggedInUserType();
-  const isDistributor = loggedInUser === 'distributor';
+  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
 
   const FetchProducts = isDistributor
     ? fetchProducts

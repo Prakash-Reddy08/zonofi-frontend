@@ -719,6 +719,7 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
  */
 export type SellerActionStackParamList = {
   UploadInvoiceScreen: { customerId?: string; orderNumber?: string };
+  PaymentRequestScreen:undefined
 };
 
 /**

@@ -83,8 +83,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   useEffect(() => {
     actionDrawer?.subType &&
       setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+      setTab(actionDrawer?.tab ?? 0);
 
-    actionDrawer?.tab && setTab(actionDrawer?.tab);
   }, [actionDrawer]);
 
   useEffect(() => {

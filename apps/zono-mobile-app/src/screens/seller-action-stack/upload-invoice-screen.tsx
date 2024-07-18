@@ -12,7 +12,6 @@ import {
   colors,
   globalStyles,
   onlyDigits,
-  titleTruncate,
   valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -56,6 +55,7 @@ import { ActivityIndicator } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
+import { titleTruncate } from '@zonofi/common';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,

@@ -17,12 +17,11 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  hash,
   textInputValidate,
-  titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { hash, titleTruncate } from '@zonofi/common';
 
 interface selectDropDownProps {
   value?: string;
@@ -488,7 +487,7 @@ export const getTag = (
                 color: bgColor?.color,
                 padding: 2,
                 paddingHorizontal: 3,
-                borderRadius:2,
+                borderRadius: 2,
                 backgroundColor: bgColor.background,
               },
             ]}
