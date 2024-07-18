@@ -5,6 +5,10 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
+import { DropDown } from './drop-down';
+import { optionsArray } from '../dummydata';
+import './views.scss';
+import TextPair from './text-pair';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -26,6 +30,23 @@ export const Customers: React.FC<CustomersProps> = ({
     () => {},
     ''
   );
+
+  const getCustomerDetails = (text) => {
+    return (
+      <div className="products-column-pair">
+        <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
+          {text}
+        </span>
+        <DropDown
+          selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
+          options={optionsArray.map((option) => ({
+            text1: option.name,
+            text2: option.phone,
+          }))}
+        />
+      </div>
+    );
+  };
   const getData = () => {
     return erpData?.customers?.map((item, index) => {
       return {
@@ -35,17 +56,20 @@ export const Customers: React.FC<CustomersProps> = ({
             <img src={SHARED_SVGS.CheckBoxDefault} />
           </div>
         ),
-        firmName: (
-          <div>
-            <span style={theme.fontConfig.semiBold}>
-              {item?.uploadedFirmName}
-            </span>
-          </div>
+        firmName: getCustomerDetails(item.uploadedFirmName),
+        customerId: (
+          <TextPair
+            firstText={item?.uploadedCustomerId}
+            secondText={item?.customerId}
+          />
         ),
-        customerId: [item?.uploadedCustomerId, item?.customerId],
-        phone: [item?.uploadedPhone, item?.phone],
-        name: [item?.uploadedName, item?.name],
-        gst: [item?.uploadedGst, item?.gst],
+        phone: (
+          <TextPair firstText={item?.uploadedPhone} secondText={item?.phone} />
+        ),
+        name: (
+          <TextPair firstText={item?.uploadedName} secondText={item?.name} />
+        ),
+        gst: <TextPair firstText={item?.uploadedGst} secondText={item?.gst} />,
         mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });

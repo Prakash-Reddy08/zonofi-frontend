@@ -10,7 +10,9 @@ import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { ProductData } from '../dummydata';
+import { ProductData, optionsArray } from '../dummydata';
+import { DropDown } from './drop-down';
+import TextPair from './text-pair';
 
 const getImageIcon = (src, width?, height?) => {
   return (
@@ -56,34 +58,20 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
     return { bgColor: '#DBE9FF', fontColor: '#0067FF' };
   };
 
-  const getTextPairUI = (firstText: string, secondText?: string) => {
-    return (
-      <div className="products-column-pair">
-        <span style={{ ...theme.fontConfig.regular, fontSize: '14px' }}>
-          {firstText}
-        </span>
-        {secondText && (
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontStyle: 'italic',
-              fontSize: '14px',
-              color: '#8590A2',
-            }}
-          >
-            {secondText}
-          </span>
-        )}
-      </div>
-    );
-  };
-
   const getProductDetails = (text) => {
     return (
       <div className="products-column-pair">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
           {text}
         </span>
+        <DropDown
+          selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
+          hideAvatar = {true}
+          options={optionsArray.map((option) => ({
+            text1: option.name,
+            text2: option.phone,
+          }))}
+        />
       </div>
     );
   };
@@ -100,16 +88,25 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
           '16px'
         ),
         productName: getProductDetails(item.productName),
-        sku: getTextPairUI(item.sku.firstSku, item.sku.secondSku),
-        buyingPrice: getTextPairUI(
-          getFormattedAmount(item.buyingPrice.firstPrice),
-          getFormattedAmount(item.buyingPrice.secondPrice)
+        sku: (
+          <TextPair
+            firstText={item.sku.firstSku}
+            secondText={item.sku.secondSku}
+          />
         ),
-        sellingPrice: getTextPairUI(
-          getFormattedAmount(item.sellingPrice.firstPrice),
-          getFormattedAmount(item.sellingPrice.secondPrice)
+        buyingPrice: (
+          <TextPair
+            firstText={getFormattedAmount(item.buyingPrice.firstPrice)}
+            secondText={getFormattedAmount(item.buyingPrice.secondPrice)}
+          />
         ),
-        margin: getTextPairUI(getFormattedAmount(item.margin)),
+        sellingPrice: (
+          <TextPair
+            firstText={getFormattedAmount(item.sellingPrice.firstPrice)}
+            secondText={getFormattedAmount(item.sellingPrice.secondPrice)}
+          />
+        ),
+        margin: <TextPair firstText={getFormattedAmount(item.margin)} />,
         packSize: item.packSize,
         mappingStatus: (
           <div className="invoice-mapping">
@@ -139,7 +136,7 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
 
   return (
     <>
-      <div className="erp-sync-preview-custom-header">
+      <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
           heading={{ text: 'Products', fontSize: 16 }}
