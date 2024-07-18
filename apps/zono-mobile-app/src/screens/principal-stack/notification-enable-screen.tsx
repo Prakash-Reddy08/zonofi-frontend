@@ -27,13 +27,13 @@ export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const openSettings = () => {
     Linking.openSettings();
   };
   const navigate = () => {
-    if (isSalesOrPricipal) {
+    if (isNotDistributor) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
         screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,

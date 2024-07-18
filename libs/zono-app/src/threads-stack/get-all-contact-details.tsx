@@ -2,7 +2,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
-import { AdminType } from '../types';
+import { AdminType, InviteUserType } from '../types';
 
 interface ContactDetail {
   leftIcon: React.ReactNode;
@@ -35,9 +35,11 @@ export const generateContactDetails = ({
   let contactDetails = [];
 
   const loggedInUserType = useGetLoggedInUserType();
-
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
   if (
-    loggedInUserType === 'principal' ||
+    isPrincipalOrIsCfa ||
     channelRole === AdminType.ADMIN ||
     channelRole === AdminType.CUSTOMERADMIN
   ) {

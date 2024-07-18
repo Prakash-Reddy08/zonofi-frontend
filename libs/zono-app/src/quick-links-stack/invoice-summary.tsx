@@ -6,7 +6,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 import { useEffect } from 'react';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
@@ -28,8 +28,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const loggedInUserType = useGetLoggedInUserType();
-
-  const isSales = loggedInUserType === 'sales';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
   useEffect(() => {
     fetch({
@@ -79,14 +78,14 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
         <IconInfoBox
           Icon={<SVGS.CreditCash />}
           headerText={Strings.UNPAID}
-          subText={getCalculatedAmount(summaryData?.unpaid)}
+          subText={getCalculatedAmount(String(summaryData?.unpaid))}
           subTextColor={colors['lightTheme'].orange}
           isLoading={response?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.LendMoney />}
           headerText={Strings.OVERDUE}
-          subText={getCalculatedAmount(summaryData?.overdue)}
+          subText={getCalculatedAmount(String(summaryData?.overdue))}
           subTextColor={colors['lightTheme'].cherryRed}
           isLoading={response?.isLoading}
         />

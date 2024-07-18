@@ -1,8 +1,6 @@
 import {
   authenticate,
   getIsAuthenticated,
-  getUserData,
-  store,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -37,10 +35,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
-  // const isSalesRoleEnabled =
-  //   getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useFocusEffect(
     React.useCallback(() => {
@@ -68,7 +63,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         switch (status) {
           case RESULTS.GRANTED:
             //@ts-ignore
-            isSalesOrPricipal
+            isNotDistributor
               ? navigateToSalesHomeScreen()
               : navigateToZonoDistributorHomeScreen();
             break;
@@ -146,13 +141,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           />
         )}
       </View>
-      <View
-        style={[
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? globalStyles.flex80Percent
-            : globalStyles.flex50Percent,
-        ]}
-      />
+      <View style={[globalStyles.flex50Percent]} />
 
       <View style={[globalStyles.flex1]}>
         <LottieView
@@ -192,9 +181,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
         textStyle={[
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? globalStyles.poppinMedium14
-            : globalStyles.poppinRegular10,
+          globalStyles.poppinRegular10,
           globalStyles.mR4,
           { color: colors['lightTheme'].textPrimary },
         ]}
