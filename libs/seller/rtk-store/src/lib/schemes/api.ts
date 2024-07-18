@@ -12,7 +12,10 @@ export const schemesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getAllSchemes: builder.mutation<
       Schemes,
-      { principalWorkspaceId: string; params?: SchemesRequest }
+      {
+        principalWorkspaceId: string;
+        params?: SchemesRequest;
+      }
     >({
       query(arg) {
         const { params } = arg;

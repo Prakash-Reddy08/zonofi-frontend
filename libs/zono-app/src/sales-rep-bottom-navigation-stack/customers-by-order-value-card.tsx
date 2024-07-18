@@ -1,8 +1,6 @@
 import {
-  LoggedInUserType,
   SortDirection,
   getAllAssignedCustomers,
-  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -23,7 +21,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { DateRange } from '../types';
+import { DateRange, InviteUserType } from '../types';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
@@ -81,7 +79,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   };
 
   const customerData = React.useMemo(() => {
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
         isLoading: customerByOrderValueRes?.isLoading,
         isError: customerByOrderValueRes?.isError,
@@ -119,7 +117,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           ? SortDirection.DESCENDING
           : SortDirection.ASCENDING,
     };
-    if (loggedInUser === 'sales') {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       customerByOrderValue({
         ...commonPayload,
         sortBy: 'purchaseValue',
@@ -261,7 +259,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
             <Text
               style={[
-                getStyles(loggedInUser).customer,
+                styles.customer,
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
@@ -270,7 +268,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             </Text>
             <Text
               style={[
-                getStyles(loggedInUser).orders,
+                styles.orders,
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
@@ -279,7 +277,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             </Text>
             <Text
               style={[
-                getStyles(loggedInUser).purchase,
+                styles.purchase,
                 globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].textPrimaryGrey },
               ]}
@@ -334,7 +332,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                 >
                   <Text
                     style={[
-                      getStyles(loggedInUser).customer,
+                      styles.customer,
                       globalStyles.ttHovesDemiBold12,
                       globalStyles.lineHeight20,
                       { color: colors['lightTheme'].primaryTextBlack },
@@ -344,7 +342,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   </Text>
                   <Text
                     style={[
-                      getStyles(loggedInUser).orders,
+                      styles.orders,
                       globalStyles.ttHovesMedium12,
                       {
                         color: colors['lightTheme'].textPrimaryGrey,
@@ -353,7 +351,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   >
                     {data?.orderPlacedCount}
                   </Text>
-                  <View style={[getStyles(loggedInUser).purchase]}>
+                  <View style={[styles.purchase]}>
                     <View
                       style={[
                         globalStyles.pH16,
@@ -427,16 +425,14 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   );
 };
 
-const getStyles = (loggedUser: LoggedInUserType) => {
-  return StyleSheet.create({
-    customer: {
-      flex: 0.7,
-    },
-    orders: {
-      flex: 0.33,
-    },
-    purchase: {
-      flex: 0.33,
-    },
-  });
-};
+const styles = StyleSheet.create({
+  customer: {
+    flex: 0.7,
+  },
+  orders: {
+    flex: 0.33,
+  },
+  purchase: {
+    flex: 0.33,
+  },
+});

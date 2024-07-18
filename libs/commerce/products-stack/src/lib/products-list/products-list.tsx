@@ -3,7 +3,6 @@ import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
   ThemeContext,
-  titleTruncate,
   AllInclusiveTable,
   CustomPopUp,
   Tag,
@@ -40,7 +39,7 @@ import {
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 export interface ProductsListProps {
   data: ProductVariants[];

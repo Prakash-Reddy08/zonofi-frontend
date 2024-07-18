@@ -11,10 +11,9 @@ import {
   getImportSource,
   getReturnStatus,
   getReturnStyle,
-  titleTruncate,
 } from '../helpers';
 import { Tag } from '../common';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 interface ReturnDetailsSummaryProps {
   summary?: FetchReturnOrderDetailsResponse;

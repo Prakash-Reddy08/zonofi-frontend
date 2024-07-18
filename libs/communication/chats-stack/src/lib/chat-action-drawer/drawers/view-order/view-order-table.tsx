@@ -276,6 +276,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     color: '#808285',
                     fontSize: 12,
                     marginTop: 2,
+                    textAlign: 'right',
                     visibility: discount ? 'visible' : 'hidden',
                   }}
                 >
@@ -299,6 +300,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     color: '#808285',
                     fontSize: 12,
                     marginTop: 2,
+                    textAlign: 'right',
                   }}
                 >
                   {getFormattedAmount(item?.price || 0)}
@@ -308,13 +310,28 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <span>{getFormattedAmount(item?.price || 0)}</span>
             ),
           total: (
-            <span
-              className="comms-font-size-regular"
-              style={{ ...theme.fontConfig.bold }}
-            >
-              {discount
-                ? getFormattedAmount(item?.discountedTotal)
-                : getFormattedAmount(item?.total) || 0}
+            <span style={{ textAlign: 'right', display: 'block' }}>
+              <span
+                className="comms-font-size-regular"
+                style={{ ...theme.fontConfig.bold }}
+              >
+                {discount
+                  ? getFormattedAmount(item?.discountedTotal)
+                  : getFormattedAmount(item?.total) || 0}
+              </span>
+              {item?.total - item?.discountedTotal ? (
+                <span
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: '#2ABB7F',
+                    display: 'block',
+                    fontSize: 12,
+                  }}
+                >
+                  Saved{' '}
+                  {getFormattedAmount(item?.total - item?.discountedTotal)}
+                </span>
+              ) : null}
             </span>
           ),
           action:
@@ -501,6 +518,7 @@ const InputField = ({
       style={{
         display: 'flex',
         justifyContent: 'flex-end',
+        backgroundColor:'#FFFFFF',
       }}
     >
       <div
@@ -522,7 +540,7 @@ const InputField = ({
       >
         {prefix && (
           <span
-            style={{ padding: 6, paddingTop: 4, paddingBottom: 4 }}
+            style={{ paddingLeft: 10, paddingRight:0, paddingTop: 4, paddingBottom: 4 }}
             className="comms-font-size-small"
           >
             {prefix}

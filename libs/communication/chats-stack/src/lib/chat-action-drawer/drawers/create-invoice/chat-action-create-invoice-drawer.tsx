@@ -51,19 +51,19 @@ interface InvoiceLine extends LineData {
 }
 
 const ALLOWED_FILE_TYPES = [
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/csv',
-  'text/plain',
-  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  // 'application/vnd.ms-excel',
+  // 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  // 'text/csv',
+  // 'text/plain',
+  // 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
   'application/pdf',
+  'image/jpeg',
+  'image/png',
 ];
 
 const checkIfValidFile = (file: File) => {
   if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-    if (!file.type.startsWith('image')) {
-      return false;
-    }
+    return false;
   }
   const fileNameParts = file.name.split('.');
   if (fileNameParts.length >= 2) return true;
@@ -83,8 +83,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
-    invoiceDate: string;
-    dueDate: string;
+    invoiceDate: any;
+    dueDate: any;
     disableAmount: boolean;
     note: string;
   }>({
@@ -115,6 +115,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     dispatch(closeChatActionDrawer());
     dispatch(openZoeyDrawer());
   };
+
+  useEffect(() => {
+    setUploadedFiles([])
+    setErrorInput('')
+  },[actionDrawer])
+
 
   const onEditLines = () => {
     setView('editLines');
@@ -210,7 +216,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     ) {
       return new Date(dateString);
     } else {
-      return dateString;
+      return new Date(dateString);
     }
   };
 
@@ -219,23 +225,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      const parsedInvoiceDate: string =
-        invoiceParsedDataResponse?.data?.invoiceDate ?? '';
-      const cleanedInvoiceDate = !_.isEmpty(parsedInvoiceDate)
-        ? parseDate(parsedInvoiceDate)
-        : '';
+      const parsedInvoiceDate =
+        invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
-      const invoiceDate = !_.isString(cleanedInvoiceDate) 
-        ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedInvoiceDate;
+      const invoiceDate = moment(parsedInvoiceDate).toISOString();
 
-      const parsedDueDate: string = invoiceParsedDataResponse?.data?.dueDate ?? '';
-      const cleanedDueDate = !_.isEmpty(parsedDueDate)
-        ? parseDate(parsedDueDate)
-        : '';
-      const dueDate = !_.isString(cleanedDueDate)
-        ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedDueDate;
+      const parsedDueDate: string =
+        invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
+      const dueDate = parseDate(parsedDueDate);
 
       setInvoiceDetails({
         ...invoiceDetails,
@@ -271,13 +268,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         console.log('files: ', files);
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
+
+
         files?.forEach((file) => {
           const fileSize = getFileSize(file.size);
           if (fileSize.size > 5 && fileSize.unit === 'mb') {
             setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
             areFilesValid = false;
           } else if (!checkIfValidFile(file?.file)) {
-            setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
+            setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
             areFilesValid = false;
           } else {
             setUploadError('');
@@ -420,7 +419,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -434,7 +435,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -497,7 +500,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -512,7 +517,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     } else {
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -553,6 +560,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
     }
   }, [actionDrawer]);
+
 
   useEffect(() => {
     if (
@@ -760,6 +768,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceParsedDataResponse?.isLoading ||
                   invoiceParsedDataResponse?.isFetching
                 }
+                isInvoiceGettingParsed={invoiceParsedDataResponse?.isLoading}
               />
             ) : (
               <ChatActionCreateInvoiceEdit

@@ -35,7 +35,7 @@ import {
 import React from 'react';
 import { TooltipItem } from '../actions-tooltip';
 import { getMessageActionIcons } from '../messageActions';
-import { isEmpty } from 'lodash';
+import { isArray, isEmpty } from 'lodash';
 import { MessageTemplate } from '../message-template/message-template';
 
 interface Props {
@@ -85,10 +85,11 @@ export const DisplayMessage: React.FC<Props> = ({
     data,
     type,
     sId,
-    media,
+    media = [],
     rFor,
     sType,
     text: msgText = '',
+    fileUrl,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
@@ -165,10 +166,6 @@ export const DisplayMessage: React.FC<Props> = ({
     x: XOffSet,
   });
 
-  const copyEditedText = (
-    Object.entries(actions?.['updated'] || {}).pop() || []
-  ).shift() as string;
-
   const onLayoutChange = (e: LayoutChangeEvent) => {
     setTooltipPosition({
       y: e.nativeEvent.layout.y,
@@ -191,8 +188,8 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    copyEditedText,
-    text,
+    msgText: editedText || text || '',
+    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(
@@ -271,9 +268,9 @@ export const DisplayMessage: React.FC<Props> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={initialText}
         isOwn={isOwn}

@@ -11,7 +11,8 @@ export type toastDataType = {
     | 'approved'
     | 'sent'
     | 'uploaded'
-    | 'notified';
+    | 'notified'
+    | 'parsed';
   entity:
     | 'folder'
     | 'channel'

@@ -2,11 +2,11 @@
 import React, { useContext } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { titleTruncate } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 export interface AvatarNameStatusProps {
   companyName: JSX.Element | string;
   name?: string;

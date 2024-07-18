@@ -690,6 +690,7 @@
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
   "FILE_SIZE_EXCEEDED_ERROR_": "Upload Error - File size exceeded. Max File size 2 MB",
   "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
+  "INVALID_LIMITED_FORMATS_ERROR": "Upload Error - jpeg, png, pdf file of maximum 5 mb size is supported.",
   "UPLOADED": "Uploaded",
   "UPLOAD_ERROR": "Upload Error",
   "CONGRATULATIONS": "Congratulations!",

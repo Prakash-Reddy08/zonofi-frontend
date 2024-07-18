@@ -409,3 +409,8 @@ export interface CommonThreadsRequest {
   userInviteId: string;
   teamMemberInviteId?: string;
 }
+
+export interface ParseFileRequest {
+  sellerWorkspaceId: string;
+  body: FormData;
+}

@@ -19,6 +19,7 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  InviteUserType,
   RNSmartFilter,
   SVGS,
   Strings,
@@ -58,8 +59,8 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   const [DATA, setDATA] = useState([]);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const pageSize = 20;
 
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -168,27 +169,29 @@ export const CustomersScreen = ({ navigation, route }) => {
       ) {
         setDATA(fetchAssignedCustomersResponse?.data?.data);
       }
-    } else if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !fetchCustomersResponse.isFetching &&
-      fetchCustomersResponse.data?.customers
-    ) {
-      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+    } else {
+      if (
+        !config.loading &&
+        !config.paginatedLoading &&
+        !fetchCustomersResponse.isFetching &&
+        fetchCustomersResponse.data?.customers
+      ) {
+        const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
 
-      setDATA((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchCustomersResponse.data?.customers;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchCustomersResponse.data?.customers];
+        setDATA((prevData) => {
+          if (currentPageNo === 1) {
+            return fetchCustomersResponse.data?.customers;
           } else {
-            return prevData;
+            if (currentPageNo !== lastPageNo) {
+              return [...prevData, ...fetchCustomersResponse.data?.customers];
+            } else {
+              return prevData;
+            }
           }
-        }
-      });
-      setLastPageNo(currentPageNo);
-      setLoadingMore(false);
+        });
+        setLastPageNo(currentPageNo);
+        setLoadingMore(false);
+      }
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -229,8 +232,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   useEffect(() => {
     if (isSales) {
       fetchAssignedCustomersData();
-    }
-    if (isPrincipal) {
+    } else {
       fetchCustomersData();
     }
   }, [
@@ -262,7 +264,7 @@ export const CustomersScreen = ({ navigation, route }) => {
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        onFilterClick={isPrincipal && showFilter}
+        onFilterClick={!isSales && showFilter}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales && (
@@ -295,7 +297,7 @@ export const CustomersScreen = ({ navigation, route }) => {
               <ShimmerView
                 key={val}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.90}
+                width={ACTUAL_WIDTH * 0.9}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />

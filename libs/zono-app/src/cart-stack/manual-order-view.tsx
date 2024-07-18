@@ -13,7 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, InviteUserType } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 import { useGroupPoData } from '../helpers';
@@ -36,7 +36,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
   const userData = useAppSelector(getUserData);
-  const isSales = useGetLoggedInUserType() === 'sales';
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const isNotShowCartModal =
     userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onRefresh = React.useCallback(() => {

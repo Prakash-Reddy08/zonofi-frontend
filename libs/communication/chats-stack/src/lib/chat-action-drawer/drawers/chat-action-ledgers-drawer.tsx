@@ -24,6 +24,10 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import FormControl from '@mui/material/FormControl';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import { Avatar } from '../../avatar';
@@ -51,6 +55,8 @@ export const ChatActionsLedgersDrawer: React.FC<
   const [openCalender, setOpenCalender] = useState(false);
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
+  const [dateSelectionValue, setDateSelectionValue] = useState<number>(3);
+
   const [selectedOptions, setSelectedOptions] = useState<PartyAccountBook[]>(
     []
   );
@@ -137,6 +143,11 @@ export const ChatActionsLedgersDrawer: React.FC<
     fetchSummary(summaryPayload);
   }, []);
 
+  const listItemProps = {
+    className: 'comms-font-size-regular',
+    style: theme.fontConfig.regular,
+  };
+
   const renderTopSection = () => {
     return (
       <div
@@ -147,6 +158,89 @@ export const ChatActionsLedgersDrawer: React.FC<
         }}
         className="ledger-drawer-top"
       >
+        <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
+          <InputLabel
+            id="demo-simple-select-filled-label"
+            className="comms-font-size-regular"
+            style={theme.fontConfig.regular}
+          >
+            Date Range
+          </InputLabel>
+          <Select
+            labelId="demo-simple-select-filled-label"
+            id="demo-simple-select-filled"
+            value={dateSelectionValue}
+            {...listItemProps}
+            sx={{ backgroundColor: 'white' }}
+            onChange={(e) => {
+              setDateSelectionValue(Number(e.target.value));
+              const value = e.target.value;
+              switch (value) {
+                case 1:
+                  console.log('curret date is being changed');
+                  setDateSelectionRange({
+                    startDate: new Date(addDays(currentDate)),
+                    endDate: new Date(addDays(currentDate)),
+                  });
+                  return;
+                case 2:
+                  setDateSelectionRange({
+                    startDate: new Date(moment().subtract(7, 'days').format()),
+                    endDate: new Date(addDays(currentDate)),
+                  });
+                  return;
+
+                case 3:
+                  setDateSelectionRange({
+                    startDate: new Date(
+                      moment().subtract(1, 'months').format()
+                    ),
+                    endDate: new Date(addDays(currentDate)),
+                  });
+                  return;
+
+                case 4:
+                  setDateSelectionRange({
+                    startDate: new Date(
+                      moment().subtract(6, 'months').format()
+                    ),
+                    endDate: new Date(addDays(currentDate)),
+                  });
+                  return;
+                case 5:
+                  setDateSelectionRange({
+                    startDate: new Date(moment().subtract(1, 'years').format()),
+                    endDate: new Date(addDays(currentDate)),
+                  });
+                  return;
+                case 6:
+                  setOpenCalender(true);
+                  return;
+                default:
+                  return;
+              }
+            }}
+          >
+            <MenuItem {...listItemProps} value={1}>
+              Today
+            </MenuItem>
+            <MenuItem {...listItemProps} value={2}>
+              This week
+            </MenuItem>
+            <MenuItem {...listItemProps} value={3}>
+              This Month
+            </MenuItem>
+            <MenuItem {...listItemProps} value={4}>
+              Last 6 Months
+            </MenuItem>
+            <MenuItem {...listItemProps} value={5}>
+              Last 1 Year
+            </MenuItem>
+            <MenuItem {...listItemProps} value={6}>
+              Customise
+            </MenuItem>
+          </Select>
+        </FormControl>
         <div
           className="ledger-drawer-calendar"
           onClick={() => setOpenCalender(!openCalender)}
@@ -155,6 +249,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             {moment(dateSelectionRange.startDate).format('Do MMM YYYY')} -{' '}
             {moment(dateSelectionRange.endDate).format('Do MMM YYYY')}
           </span>
+          {/* {dateSelectionValue === 6 && ( */}
           <CalendarComponent
             iconViewColor={'#808285'}
             calendar={{
@@ -165,6 +260,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             }}
             iconSize={25}
           />
+          {/* )} */}
         </div>
         {/* <div
           className="ledger-drawer-search-bar"
@@ -226,6 +322,7 @@ export const ChatActionsLedgersDrawer: React.FC<
           </span>
           <button
             style={theme.fontConfig.semiBold}
+            disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
               const formData = new FormData();
 
@@ -239,25 +336,28 @@ export const ChatActionsLedgersDrawer: React.FC<
                   inviteId: currentChannel?.customerId,
                   workspaceId: workspaceId,
                   text: 'Ledger Request',
-                  sendLedgerRequest: [
-                    {
-                      startDate: moment(dateSelectionRange.startDate).format(
-                        'YYYY-MM-DD'
-                      ),
-                      endDate: moment(dateSelectionRange.endDate).format(
-                        'YYYY-MM-DD'
-                      ),
-                      inviteId: currentChannel?.customerId,
-                    },
-                  ],
+                  sendLedgerRequest: {
+                    startDate: moment(dateSelectionRange.startDate).format(
+                      'DD-MM-YYYY'
+                    ),
+                    endDate: moment(dateSelectionRange.endDate).format(
+                      'DD-MM-YYYY'
+                    ),
+                    inviteId: currentChannel?.customerId,
+                  },
                 })
               );
-              postBotMessage({
-                body: { formData, sellerWorkspaceId: workspaceId },
-              });
+              {
+                !postBotMessageAPIResponse?.isLoading &&
+                  postBotMessage({
+                    body: { formData, sellerWorkspaceId: workspaceId },
+                  });
+              }
             }}
           >
-            Send Ledger
+            {postBotMessageAPIResponse?.isLoading
+              ? 'Sending...'
+              : 'Send Ledger'}
           </button>
         </div>
       </div>

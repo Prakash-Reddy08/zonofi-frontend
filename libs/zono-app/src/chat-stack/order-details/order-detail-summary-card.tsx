@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { Tag } from '../../common';
@@ -9,12 +9,12 @@ import {
   getImportSource,
   getOrderStatus,
   getOrderStyle,
-  titleTruncate,
 } from '../../helpers';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { ComOrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { titleTruncate } from '@zonofi/common';
 
 interface OrderDetailSummaryCardProps {
   data: ComOrderData;
@@ -30,12 +30,16 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd8,
+        globalStyles.borderRd10,
         globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
         globalStyles.mV6,
-        { backgroundColor: colors['lightTheme'].secondary },
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].cloudedPearl,
+        },
       ]}
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -142,5 +146,3 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
     </View>
   );
 };
-
-const style = StyleSheet.create;

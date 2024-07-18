@@ -12,13 +12,13 @@ import {
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { titleTruncate, textInputValidate, hash } from '../helpers';
+import { textInputValidate } from '../helpers';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { hash, titleTruncate } from '@zonofi/common';
 
 interface dropdownOption {
   value: any;

@@ -1,6 +1,7 @@
 import React from 'react';
-import { ThemeContext, colors, hash } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import MuiAvatar from '@mui/material/Avatar';
+import { hash } from '@zonofi/common';
 
 interface IAvatar {
   title?: string;

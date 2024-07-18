@@ -2,7 +2,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import {
   SentTeamInviteListLayout,
   SettingsLayout,
-  BulkImports,
+  ImportSettingsLayout,
   WhatsAppOnboardingScreen,
 } from '../../../screens';
 
@@ -44,7 +44,7 @@ const settingsRoutes = [
   // },
   {
     value: ALL_ROUTES.BULK_IMPORTS.path,
-    element: BulkImports,
+    element: ImportSettingsLayout,
     permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
   },
   {
