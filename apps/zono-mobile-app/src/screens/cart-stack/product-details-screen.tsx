@@ -3,8 +3,6 @@ import { QuickLinksStackNavProps } from '../../navigation';
 import {
   View,
   Animated as RNAnimated,
-  TouchableOpacity,
-  Text,
 } from 'react-native';
 import {
   colors,
@@ -12,14 +10,13 @@ import {
   ProductDetailsTab,
   ProductOtherDetailsTab,
   AddToCart,
-  Toast,
   AddToCartVariant,
   Route,
   TabView,
   ZONOAPPROUTES,
   SceneMap,
   Strings,
-  Header,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import {
   getIsDistributorFlow,
@@ -29,7 +26,6 @@ import {
   useGetLoggedInUserType,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
 
 export const ProductDetailsScreen: React.FC<
   QuickLinksStackNavProps<'ProductDetailsScreen'>
@@ -39,7 +35,7 @@ export const ProductDetailsScreen: React.FC<
   const [fetch, response] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  const isDistributor = useGetLoggedInUserType() === InviteUserType.DISTRIBUTOR;
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const isShowAddToCart = isDistributor || isDistributorFlow;
