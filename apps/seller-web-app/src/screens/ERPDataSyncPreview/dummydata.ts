@@ -210,3 +210,16 @@ export const ProductData = [
     mappingMsg: '',
   },
 ];
+
+export const optionsArray = [
+  { name: 'John Doe', phone: '123-456-7890' },
+  { name: 'Jane Smith', phone: '234-567-8901' },
+  { name: 'Alice Johnson', phone: '345-678-9012' },
+  { name: 'Bob Brown', phone: '456-789-0123' },
+  { name: 'Charlie Davis', phone: '567-890-1234' },
+  { name: 'John Doe', phone: '123-456-7890' },
+  { name: 'Jane Smith', phone: '234-567-8901' },
+  { name: 'Alice Johnson', phone: '345-678-9012' },
+  { name: 'Bob Brown', phone: '456-789-0123' },
+  { name: 'Charlie Davis', phone: '567-890-1234' },
+];
