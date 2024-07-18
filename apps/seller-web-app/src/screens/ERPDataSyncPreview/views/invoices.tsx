@@ -67,7 +67,7 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
         mappingStatus: (
           <div className="invoice-mapping">
             <TexitWithBgColor
-              icon={getIcon()}
+              // icon={getIcon()}
               text={item.mappingStatus.toUpperCase()}
               bgColor={getColor(item.mappingStatus.toLocaleUpperCase()).bgColor}
               fontColor={

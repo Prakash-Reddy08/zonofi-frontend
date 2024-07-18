@@ -24,7 +24,7 @@ const getImageIcon = (src, width?, height?) => {
   );
 };
 
-export const Products = () => {
+export const Products = ({ erpData, onSkipStep, onContinue }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(
@@ -114,7 +114,7 @@ export const Products = () => {
         mappingStatus: (
           <div className="invoice-mapping">
             <TexitWithBgColor
-              icon={getImageIcon(SHARED_SVGS.Warning)}
+              // icon={getImageIcon(SHARED_SVGS.Warning)}
               text={item.mappingStatus.toUpperCase()}
               bgColor={getColor(item.mappingStatus.toLocaleUpperCase()).bgColor}
               fontColor={
@@ -179,6 +179,20 @@ export const Products = () => {
           data={getColumnData() || []}
           wrapperClassName={'fixActionColumn'}
         />
+      </div>
+      <div className="erp-sync-preview-footer">
+        <div></div>
+        <div
+          className="erp-sync-preview-footer-btns"
+          style={theme.fontConfig.semiBold}
+        >
+          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
+            Skip
+          </div>
+          <div className="erp-footer-btn-primary" onClick={onContinue}>
+            Confirm & Continue
+          </div>
+        </div>
       </div>
     </>
   );

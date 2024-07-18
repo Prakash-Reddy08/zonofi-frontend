@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { ColumnMapping, Customers, Invoices } from '../views';
 import { ActiveStep, ERPData } from '../model';
-import { dummyCustomers, dummyInvoices } from '../dummydata';
+import { ProductData, dummyCustomers, dummyInvoices } from '../dummydata';
 import Products from '../views/products';
 
 export const useERPDataSyncPreview = () => {
   const [erpData, setErpData] = useState<ERPData>({
     customers: [...dummyCustomers],
-    products: [],
+    products: [...ProductData],
     invoices: [...dummyInvoices],
   });
-  const [activeStep, setActiveStep] = useState<ActiveStep>('Products');
+  const [activeStep, setActiveStep] = useState<ActiveStep>('Customers');
   const steps: ActiveStep[] = [
     'Column Mapping',
     'Customers',
@@ -39,7 +39,13 @@ export const useERPDataSyncPreview = () => {
           />
         );
       case 'Products':
-        return <Products />;
+        return (
+          <Products
+            erpData={erpData}
+            onSkipStep={onSkipStep}
+            onContinue={onContinue}
+          />
+        );
       case 'Invoices':
         return <Invoices erpData={erpData} />;
       default:
