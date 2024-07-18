@@ -29,7 +29,13 @@ export const PaymentRequestScreen: React.FC<
   ];
 
   const FirstRoute = () => {
-    return <PaymentRequestView />;
+    return (
+      <PaymentRequestView
+        onAddNewQRPress={() =>
+          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN)
+        }
+      />
+    );
   };
   const SecondRoute = () => {
     return <FromInvoicesRequestView />;

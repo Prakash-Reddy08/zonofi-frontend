@@ -224,6 +224,9 @@ export const globalStyles = StyleSheet.create({
   justifyContentFlexEnd: {
     justifyContent: 'flex-end',
   },
+  justifyContentSpcbtwn: {
+    justifyContent: 'space-between',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
