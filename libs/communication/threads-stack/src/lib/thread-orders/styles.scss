@@ -49,9 +49,10 @@
 
   .thread-orders-items-list-container {
       padding: 10px;
-      margin-top: 10px;
       overflow-y: scroll;
+      padding-top: 0px;
       height: 85vh;
+      width: 97.3%;
   }
 
   .thread-orders-items-ul {
@@ -62,11 +63,13 @@
     height: auto;
     display: flex;
     flex-direction: column;
-    margin-bottom: 15px;
+    // margin-bottom: 15px;
     padding-left: 0px;
     list-style-type: none;
     padding-top: 12px;
     padding-bottom: 12px;
+    margin-top: 8px;
+    margin-bottom: 0px;
   }
   
   .thread-orders-items-ul-item {

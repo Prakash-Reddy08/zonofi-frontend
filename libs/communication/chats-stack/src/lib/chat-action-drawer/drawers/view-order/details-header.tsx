@@ -94,6 +94,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             <OrderStatusTags
               orderStatus={getStatus(data.status)}
               inList={false}
+              isBold={true}
             />
           )}
         </div>

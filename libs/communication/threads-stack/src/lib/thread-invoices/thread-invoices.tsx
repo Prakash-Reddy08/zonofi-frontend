@@ -27,6 +27,7 @@ import React, { useEffect } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import { formatTime } from '../thread-orders/thread-orders';
 import './styles.scss';
+import Icon from 'react-native-easy-icon';
 
 interface ThreadInvoiceProps {
   goBack: () => void;
@@ -68,7 +69,8 @@ export const getThreadInvoiceItem = (
   width: string,
   tab: number,
   showHr: boolean,
-  height?: number,
+  height: number,
+  showRight?: boolean
 ) => {
   return (
     <>
@@ -137,14 +139,32 @@ export const getThreadInvoiceItem = (
             }`}</div>
           </div>
         </div>
+
         <div
-          className="comms-font-size-regular thread-orders-items-font"
           style={{
-            ...theme.fontConfig.semiBold,
-            color: '#676769',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
           }}
         >
-          {getFormattedAmount(Number(invoice?.invoiceAmount))}
+          <div
+            className="comms-font-size-regular thread-orders-items-font"
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#676769',
+            }}
+          >
+            {getFormattedAmount(Number(invoice?.invoiceAmount))}
+          </div>
+          {showRight && (
+            <div className="arrow right" style={{ ...globalStyles.mL10 }}>
+              <Icon
+                type="entypo"
+                name="chevron-thin-right"
+                size={24}
+                color={'#808285'}
+              />
+            </div>
+          )}
         </div>
       </li>
       {showHr && <div className="thread-invoice-hr-line" />}
@@ -209,7 +229,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
             <img
               src={SHARED_SVGS.ArrowLeft}
               alt=""
-              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
+              style={{ marginLeft: 6, marginRight: 10, marginTop: 6 }}
             />
           </div>
 
@@ -253,13 +273,21 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={theme.fontConfig.semiBold}
+                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
                   className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}
                 </p>
-                {invoiceData?.[x]?.map((invoice: Invoice) => 
-                  getThreadInvoiceItem(invoice, theme, 'auto', 1, false, 46)
+                {invoiceData?.[x]?.map((invoice: Invoice) =>
+                  getThreadInvoiceItem(
+                    invoice,
+                    theme,
+                    'auto',
+                    1,
+                    false,
+                    48,
+                    true
+                  )
                 )}
               </ul>
             </div>

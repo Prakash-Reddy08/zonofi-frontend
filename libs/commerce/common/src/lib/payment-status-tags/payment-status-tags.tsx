@@ -22,11 +22,17 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
           backgroundColor: background,
           borderColor: 'transparent',
           borderRadius: 5,
+          paddingHorizontal: 4,
         },
         styles.tagContainer,
       ]}
     >
-      <Text style={[styles.tagText, { color: color, fontSize }]}>
+      <Text
+        style={[
+          styles.tagText,
+          { color: color, fontSize, ...theme.fontConfig.bold },
+        ]}
+      >
         {mainText}
       </Text>
     </View>
@@ -45,7 +51,7 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
     }
   };
 
-   const getStatus = (status: string) => {
+  const getStatus = (status: string) => {
     switch (status) {
       case PaymentStatusCode.CREATED:
         return getTag(
@@ -105,6 +111,5 @@ const styles = EStyleSheet.create({
   },
   tagText: {
     lineHeight: 25,
-    ...fontConfig.default.regular,
   },
 });
