@@ -999,19 +999,17 @@ const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      {isLoading ? (
-        numbersArray.map((val) => (
-          <ShimmerView
-            key={val}
-            height={ACTUAL_HEIGHT * 0.1}
-            width={ACTUAL_WIDTH * 0.8}
-            visible={false}
-            shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
-          />
-        ))
-      ) : (
-        <>
-          {inputs.map((inputProps) => {
+      {isLoading
+        ? numbersArray.map((val) => (
+            <ShimmerView
+              key={val}
+              height={ACTUAL_HEIGHT * 0.1}
+              width={ACTUAL_WIDTH * 0.8}
+              visible={false}
+              shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
+            />
+          ))
+        : inputs.map((inputProps) => {
             return inputProps.type === 'text' ? (
               <AnimatedTextInput
                 {...inputProps}
@@ -1039,73 +1037,6 @@ const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               />
             );
           })}
-          {/* <AnimatedTextInput
-            label="Order Number"
-            value={invoiceDetails.orderNumber}
-            onChangeText={(orderNumber) =>
-              onUpdateInvoiceDetails('orderNumber', orderNumber)
-            }
-            // validationRules={[valueRequired]}
-          />
-          <AnimatedTextInput
-            label="Invoice Number*"
-            value={invoiceDetails.invoiceNumber}
-            onChangeText={(invoiceNumber) => {
-              onUpdateInvoiceDetails('invoiceNumber', invoiceNumber);
-            }}
-            validationRules={[valueRequired]}
-          />
-          <AnimatedTextInput
-            label="Invoice Amount*"
-            prefix="₹"
-            value={invoiceDetails.invoiceAmount}
-            onChangeText={(invoiceAmount) => {
-              onUpdateInvoiceDetails('invoiceAmount', invoiceAmount);
-            }}
-            validationRules={[valueRequired, onlyDigits]}
-            keyboardType={InputKeyboardType.NUMBER}
-          />
-          <DatePickerInput
-            locale="en"
-            label="Invoice Date*"
-            value={invoiceDetails?.invoiceDate}
-            onChange={(invoiceDate) => {
-              onUpdateInvoiceDetails('invoiceDate', invoiceDate);
-            }}
-            inputMode="start"
-            style={[
-              globalStyles.borderWidth1,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-            withDateFormatInLabel={false}
-          />
-          <DatePickerInput
-            locale="en"
-            label="Due date"
-            value={invoiceDetails?.dueDate}
-            onChange={(dueDate) => {
-              onUpdateInvoiceDetails('dueDate', dueDate);
-            }}
-            inputMode="start"
-            style={[
-              globalStyles.borderWidth1,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-            withDateFormatInLabel={false}
-          />
-          <AnimatedTextInput
-            label="Note(if any)"
-            multiline={true}
-            onChangeText={(note) => {
-              onUpdateInvoiceDetails('note', note);
-            }}
-          /> */}
-        </>
-      )}
     </View>
   );
 };
