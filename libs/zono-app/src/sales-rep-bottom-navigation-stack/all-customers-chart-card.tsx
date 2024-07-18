@@ -156,14 +156,14 @@ export const AllCustomersChartCard: React.FC<Props> = ({
       teamMemberId,
       sellerWorkspaceId,
     };
-    if (loggedInUser === 'principal') {
-      fetchReceivedOrders({ ...payload, viewField: 'count' });
-      fetchDailyPayments(payload);
-      fetchDailyInvoices(payload);
-    } else {
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
       fetchSalesOrderReport(payload);
       fetchSalesInvoicesReport(payload);
       fetchPaymentsOrderReport(payload);
+    } else {
+      fetchReceivedOrders({ ...payload, viewField: 'count' });
+      fetchDailyPayments(payload);
+      fetchDailyInvoices(payload);
     }
   };
 
