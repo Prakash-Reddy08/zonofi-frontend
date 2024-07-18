@@ -594,8 +594,8 @@ export const OrderDetailsEditScreen: React.FC<
             <Text
               style={[
                 globalStyles.pL16,
-                globalStyles.pT24,
-                globalStyles.pB12,
+                globalStyles.pT12,
+                globalStyles.pB8,
                 globalStyles.ttHovesDemiBold10,
                 globalStyles.lineHeight18,
                 globalStyles.letterSpaceOneAndtwoTenth,
@@ -605,7 +605,9 @@ export const OrderDetailsEditScreen: React.FC<
               ]}
             >
               {`${getFormattedNumber(editLines?.length || 0)} ${
-                Strings.PRODUCTS_ORDERED
+                editLines?.length === 1
+                  ? Strings.PRODUCT_ORDERED
+                  : Strings.PRODUCTS_ORDERED
               }`}
             </Text>
           )}

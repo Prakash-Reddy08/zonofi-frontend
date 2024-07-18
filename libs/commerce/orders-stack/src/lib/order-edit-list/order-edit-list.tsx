@@ -7,7 +7,6 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -24,7 +23,7 @@ import {
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { TexWithTruncate } from '@zonofi/shared';
 import { TextWithOffer } from '@zonofi/seller-design-system';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
 
 export interface OrderEditListProps {

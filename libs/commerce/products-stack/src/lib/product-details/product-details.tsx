@@ -4,7 +4,6 @@ import React, { useContext, useState } from 'react';
 import {
   colors,
   ThemeContext,
-  titleTruncate,
   DetailsItem,
   CustomPopUp,
   Strings,
@@ -22,7 +21,11 @@ import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { margin, positions } from '@mui/system';
 

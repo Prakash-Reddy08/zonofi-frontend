@@ -97,6 +97,7 @@ import {
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
 
+
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {

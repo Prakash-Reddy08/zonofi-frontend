@@ -2,14 +2,7 @@
 import { ThemeContext } from '../contexts/ThemeContext';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  FlatList,
-  Modal,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider, TextInput } from 'react-native-paper';
 import {
@@ -19,8 +12,8 @@ import {
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { hash, titleTruncate } from '../helpers';
 import { DropDownOptions } from '../types';
+import { hash, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface DropDownSearchProps {

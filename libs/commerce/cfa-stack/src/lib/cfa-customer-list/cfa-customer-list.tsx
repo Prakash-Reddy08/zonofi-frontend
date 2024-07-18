@@ -2,29 +2,26 @@ import {
   TouchableOpacity,
   View,
   Text,
-  StyleSheet,
   useWindowDimensions,
 } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { CfaCustomerData } from '@zonofi/seller-rtk-store';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import {
   colors,
   fontConfig,
-  hash,
   LoadingSpinner,
   ReactTable,
   textInputValidate,
   ThemeContext,
-  titleTruncate,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { hash, titleTruncate } from '@zonofi/common';
+
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
@@ -365,8 +362,6 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   tagContainer: {

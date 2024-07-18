@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -25,7 +25,13 @@ interface FirmLicense {
   cstnumber?: string;
 }
 
-export const CustomerFirmDetailsView = () => {
+interface CustomerFirmDetailsViewProps {
+  onFirmSaveDetails: (item: any) => void;
+}
+
+export const CustomerFirmDetailsView: React.FC<
+  CustomerFirmDetailsViewProps
+> = ({ onFirmSaveDetails }) => {
   const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
 
   const [firmDetailsState, setFirmdetails] = useState<FirmDetails>();
@@ -144,7 +150,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmDetails,
       setFieldState: setFirmdetails,
       title: Strings.FIRM_DETAILS,
-      // buttonTitle: Strings.EDIT_FDETAILS,
+      buttonTitle: Strings.EDIT_FDETAILS,
       state: firmDetailsState,
     },
     {
@@ -153,7 +159,7 @@ export const CustomerFirmDetailsView = () => {
       setEditMode: setEditfirmLicense,
       setFieldState: setFirmLicense,
       title: Strings.LICENCSE_DETAILS,
-      // buttonTitle: Strings.EDIT_FLICENSE,
+      buttonTitle: Strings.EDIT_FLICENSE,
       state: firmLicenseState,
     },
   ];
@@ -175,6 +181,8 @@ export const CustomerFirmDetailsView = () => {
       dlNumber: updatedData.dlNumber,
       dlExpiry: updatedData.dlExpiry,
     }));
+
+    onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
   };
 
   return (
@@ -195,7 +203,7 @@ export const CustomerFirmDetailsView = () => {
             fieldError={fieldError}
             setFieldState={section.setFieldState}
             title={section.title}
-            // buttonTitle={section.buttonTitle}
+            buttonTitle={section.buttonTitle}
             state={section.state}
           />
         ))}

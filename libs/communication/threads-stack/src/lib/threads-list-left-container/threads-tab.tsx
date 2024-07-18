@@ -1,10 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-  Theme,
-  ThemeContext,
-  globalStyles,
-  titleTruncate,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
@@ -29,6 +24,7 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
+import { titleTruncate } from '@zonofi/common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -159,7 +155,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       .toLowerCase()
       .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
-  
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
@@ -177,7 +173,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     }
     return value;
   };
-  
 
   const onPress = () => {
     const threadId = tab.id;

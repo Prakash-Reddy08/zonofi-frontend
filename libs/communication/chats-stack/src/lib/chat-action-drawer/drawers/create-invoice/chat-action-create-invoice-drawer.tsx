@@ -83,8 +83,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
-    invoiceDate: string;
-    dueDate: string;
+    invoiceDate: any;
+    dueDate: any;
     disableAmount: boolean;
     note: string;
   }>({
@@ -210,7 +210,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     ) {
       return new Date(dateString);
     } else {
-      return dateString;
+      return new Date(dateString);
     }
   };
 
@@ -219,23 +219,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      const parsedInvoiceDate: string =
-        invoiceParsedDataResponse?.data?.invoiceDate ?? '';
-      const cleanedInvoiceDate = !_.isEmpty(parsedInvoiceDate)
-        ? parseDate(parsedInvoiceDate)
-        : '';
+      const parsedInvoiceDate =
+        invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
-      const invoiceDate = !_.isString(cleanedInvoiceDate) 
-        ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedInvoiceDate;
+      const invoiceDate = moment(parsedInvoiceDate).toISOString();
 
-      const parsedDueDate: string = invoiceParsedDataResponse?.data?.dueDate ?? '';
-      const cleanedDueDate = !_.isEmpty(parsedDueDate)
-        ? parseDate(parsedDueDate)
-        : '';
-      const dueDate = !_.isString(cleanedDueDate)
-        ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : parsedDueDate;
+      const parsedDueDate: string =
+        invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
+      const dueDate = parseDate(parsedDueDate);
 
       setInvoiceDetails({
         ...invoiceDetails,
@@ -420,7 +411,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -434,7 +427,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -497,7 +492,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -512,7 +509,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     } else {
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -553,6 +552,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
     }
   }, [actionDrawer]);
+
 
   useEffect(() => {
     if (
@@ -760,6 +760,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceParsedDataResponse?.isLoading ||
                   invoiceParsedDataResponse?.isFetching
                 }
+                isInvoiceGettingParsed={invoiceParsedDataResponse?.isLoading}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
