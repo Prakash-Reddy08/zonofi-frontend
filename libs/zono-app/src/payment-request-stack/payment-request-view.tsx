@@ -8,11 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInput, GradientButton } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import {
@@ -43,7 +39,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [paginationIndex, setPaginationIndex] = useState(1);
+  const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
 
   useEffect(() => {
@@ -128,7 +124,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
                   globalStyles.borderWidth1,
                   {
                     backgroundColor: colors['lightTheme'].cloudedPearl,
-                    borderColor: '#DCDFE4',
+                    borderColor: colors['lightTheme'].grayishblue,
                   },
                 ]}
               >
@@ -219,9 +215,33 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
+  const Pagination = ({ currentIndex, total }) => {
+    return (
+      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mV16]}>
+        {Array.from({ length: total }).map((_, index) => (
+          <View
+            key={index}
+            style={[
+              globalStyles.borderRd4,
+              globalStyles.mH2,
+              {
+                width: currentIndex === index ? 18 : 8,
+                height: 8,
+                backgroundColor:
+                  currentIndex === index
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].lightSlateGray,
+              },
+            ]}
+          />
+        ))}
+      </View>
+    );
+  };
+
   const AddNewQRComponent = () => {
     return (
-      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mV18]}>
+      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mB18]}>
         <TouchableOpacity
           activeOpacity={0.7}
           style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p4]}
@@ -318,9 +338,17 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
             <RenderItem QRcode={QRcode} index={index} />
           )}
           horizontal
+          // pagingEnabled
+          onMomentumScrollEnd={(event) => {
+            const index = Math.floor(
+              event.nativeEvent.contentOffset.x / ACTUAL_WIDTH
+            );
+            setPaginationIndex(index + 1);
+          }}
           contentContainerStyle={[globalStyles.pR16]}
           showsHorizontalScrollIndicator={false}
         />
+        <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
         <AddNewQRComponent />
       </ScrollView>
       <View style={[globalStyles.pH18, globalStyles.pV7]}>
