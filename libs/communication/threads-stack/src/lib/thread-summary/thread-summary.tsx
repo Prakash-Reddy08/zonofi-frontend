@@ -10,6 +10,7 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  CustomerListStatusTag,
   SHARED_SVGS,
   ThemeContext,
   TogglePopUp,
@@ -234,11 +235,22 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           />
           <div>
             <div
-              style={theme.fontConfig.semiBold}
-              className="pn-header__left__text comms-font-size-regular"
+              style={{
+                ...globalStyles.flexRow,
+                ...globalStyles.flexColumnAlCenter,
+              }}
             >
-              {title}
+              <div
+                style={theme.fontConfig.semiBold}
+                className="pn-header__left__text comms-font-size-regular"
+              >
+                {title}
+              </div>
+              {channel?.isActive === false && (
+                <CustomerListStatusTag isActive={channel?.isActive} />
+              )}
             </div>
+
             <div
               style={{
                 ...globalStyles.displayFlex,

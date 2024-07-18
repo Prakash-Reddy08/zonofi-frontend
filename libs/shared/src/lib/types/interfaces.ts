@@ -61,3 +61,17 @@ export interface DropDownOptions {
   slug?: any;
   textStyle?: StyleProp<TextStyle>;
 }
+
+
+export enum ToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+}

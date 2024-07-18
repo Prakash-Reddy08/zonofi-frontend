@@ -52,7 +52,6 @@ export const ThreadsListScreen: React.FC = () => {
 
   useEffect(() => {
     setDetailsDrawer(true);
-      
   }, [channel]);
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);

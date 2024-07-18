@@ -18,6 +18,8 @@ import {
   ThemeContext,
   Avatar as SharedAvatar,
   SHARED_SVGS,
+  CustomerListStatusTag,
+  globalStyles,
 } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
@@ -25,7 +27,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
 
 interface ChatHeaderProps {
-  setDetailsDrawer: (val?: boolean) => void
+  setDetailsDrawer: (val?: boolean) => void;
 }
 
 interface DropDownOptionProps {
@@ -43,9 +45,7 @@ function toTitleCase(str = '') {
   });
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  setDetailsDrawer,
-}) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
   const channel = useAppSelector(getCurrentChannel);
@@ -106,10 +106,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     useLazyGetCustomerListSearchQuery();
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-  const [assignTeamMemberReq] =
-    useAssignTeamMemberOrCustomerMutation();
-  const [deleteTeamMeberReq] =
-    useDeleteTeamMemberOrCustomerMutation();
+  const [assignTeamMemberReq] = useAssignTeamMemberOrCustomerMutation();
+  const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
 
   useEffect(() => {
     setShowDropDown(false);
@@ -198,22 +196,23 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
   };
 
-  const getOptionDetails= (isPreviouslyAssigned:boolean, isClicked:boolean) =>{
-    if(isPreviouslyAssigned && !isClicked) {
+  const getOptionDetails = (
+    isPreviouslyAssigned: boolean,
+    isClicked: boolean
+  ) => {
+    if (isPreviouslyAssigned && !isClicked) {
       return {
         fontColor: 'red',
-        text: 'Removing...'
-      }
-    } else if( !isPreviouslyAssigned && isClicked) {
+        text: 'Removing...',
+      };
+    } else if (!isPreviouslyAssigned && isClicked) {
       return {
         fontColor: 'green',
-        text :'Assining...'
-      }
+        text: 'Assining...',
+      };
     }
     return null;
-  }
-
-  console.log(`${namesString}${namesString2}`?.length, 72, `${namesString}${namesString2}`, 'test47')
+  };
 
   return (
     <div className="pn-header" onClick={() => {}}>
@@ -221,11 +220,22 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
           <div
-            style={theme.fontConfig.semiBold}
-            className="pn-header__left__text comms-font-size-regular"
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
           >
-            {title}
+            <div
+              style={theme.fontConfig.semiBold}
+              className="pn-header__left__text comms-font-size-regular"
+            >
+              {title}
+            </div>
+            {channel?.isActive === false && (
+              <CustomerListStatusTag isActive={channel?.isActive} />
+            )}
           </div>
+
           {isApp && (
             <div
               style={theme.fontConfig.regular}
@@ -234,7 +244,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
                   content={`${namesString}${namesString2}`}
-                  maxLength={72}
+                  maxLength={28}
                   disableHoverText={true}
                   customTextStyle={{
                     color: 'var(--chat--light__color--2)',
