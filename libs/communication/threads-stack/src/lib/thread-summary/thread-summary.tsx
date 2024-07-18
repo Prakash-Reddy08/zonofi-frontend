@@ -27,7 +27,6 @@ import {
   getInvoicePayload,
   getThreadInvoiceItem,
 } from '../thread-invoices/thread-invoices';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -128,9 +127,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           ...globalStyles.mB3,
         }}
       >
-        <img src={icon} style={{ marginRight, marginLeft }} />
+        <img src={icon} style={{ marginRight, marginLeft }} alt="" />
         <div
-          style={{ ...theme.fontConfig.regular, ...globalStyles.font12 }}
+          style={{
+            ...theme.fontConfig.regular,
+            ...globalStyles.font12,
+            color: '#676769',
+          }}
           className="comms-font-size-regular"
         >
           {name}
@@ -162,16 +165,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
               ...globalStyles.font14,
               color,
             }}
-            className="comms-font-size-semi-bold"
+            className="comms-font-size-regular"
           >
             {Number(value) < 0
               ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
               : getCalculatedAmount(value?.toString())}
           </div>
-          <TogglePopUp
-            heading={heading}
-            value={getFormattedAmount(Number(value))}
-          />
+          <TogglePopUp heading={''} value={getFormattedAmount(Number(value))} />
         </div>
         <div
           style={{
@@ -222,12 +222,6 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
       )
       ?.slice(0, 2) ?? [];
 
-  const renderLineLoader = () => (
-    <div className="line-loader">
-      <div className="line"></div>
-    </div>
-  );
-
   return (
     <div style={globalStyles.flexColumn}>
       <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
@@ -257,7 +251,11 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
                 style={{ height: 16, width: 14 }}
               />
               <div
-                style={{ ...theme.fontConfig.regular, ...globalStyles.font12 }}
+                style={{
+                  ...theme.fontConfig.regular,
+                  ...globalStyles.font12,
+                  color: '#808285',
+                }}
                 className="comms-font-size-regular"
               >
                 {customerResponse?.data?.customers
@@ -273,9 +271,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
       </div>
 
       <div className="thread-summary-customer-details-container">
-        {renderDetailItem(customerDetails?.name, Z_SVGS.Profile, -3.5, 4)}
+        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5)}
         {renderDetailItem(customerDetails?.mobile, SHARED_SVGS.PhoneIcon, 0, 4)}
-        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 2, 5.5)}
+        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 6.6)}
       </div>
       <div
         className="thread-summary-container"
@@ -285,7 +283,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
       >
         <div
           style={{
-            ...theme.fontConfig.regular,
+            ...theme.fontConfig.semiBold,
+            ...globalStyles.font12,
             color: '#808285',
             ...globalStyles.mL14,
             ...globalStyles.font12,
@@ -311,10 +310,20 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           </div>
         ) : (
           !_.isEmpty(latestInvoices) && (
-            <div className="thread-summary-cards">
-              {latestInvoices?.map((invoice: Invoice) =>
-                getThreadInvoiceItem(invoice, theme, '100%', 0)
-              )}
+            <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
+              {latestInvoices?.map((invoice: Invoice, index) => {
+                const isShowhr =
+                  latestInvoices?.length - 1 === index ? false : true;
+
+                return getThreadInvoiceItem(
+                  invoice,
+                  theme,
+                  '100%',
+                  0,
+                  isShowhr,
+                  50
+                );
+              })}
             </div>
           )
         )}
@@ -324,14 +333,16 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
           <div
             className="comms-font-size-regular"
             style={{
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.semiBold,
               color: '#808285',
+              ...globalStyles.font12,
               ...globalStyles.mL14,
             }}
           >{`0${latestOrders?.length} Active Orders`}</div>
-          {latestOrders.map((order: OrderData) =>
-            getThreadOrderItem(order, theme, 'auto', 0)
-          )}
+          {latestOrders.map((order: OrderData, index) => {
+            const isShowhr = latestOrders?.length - 1 === index ? false : true;
+            return getThreadOrderItem(order, theme, 'auto', 0, isShowhr, 50);
+          })}
         </div>
       )}
     </div>

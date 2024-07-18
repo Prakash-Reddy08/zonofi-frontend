@@ -222,7 +222,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const parsedInvoiceDate =
         invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
-      const invoiceDate = parseDate(parsedInvoiceDate);
+      const invoiceDate = moment(parsedInvoiceDate).toISOString();
 
       const parsedDueDate: string =
         invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
