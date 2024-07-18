@@ -58,6 +58,7 @@ export const PaymentAddQRScreen: React.FC<PaymentAddQRScreenProps> = ({
           ]}
         >
           <TouchableOpacity
+            onPress={() => {}}
             activeOpacity={0.7}
             style={[
               globalStyles.borderRd12,

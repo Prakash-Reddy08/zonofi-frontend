@@ -274,7 +274,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[globalStyles.pV16]}
+        contentContainerStyle={[globalStyles.pT16, globalStyles.pB80]}
       >
         <View style={[globalStyles.pH16]}>
           <PaymentDetailSection
@@ -351,7 +351,14 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
         <AddNewQRComponent />
       </ScrollView>
-      <View style={[globalStyles.pH18, globalStyles.pV7]}>
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft10,
+          globalStyles.posRight10,
+        ]}
+      >
         <GradientButton
           onPress={() => {}}
           text={Strings.SEND_PAYMENT_REQUEST}
