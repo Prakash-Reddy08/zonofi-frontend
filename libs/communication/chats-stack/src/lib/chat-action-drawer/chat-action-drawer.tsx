@@ -1,7 +1,6 @@
 import React from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
-  ChatActionType,
   TrackEventType,
   getChatActionDrawer,
   getCurrentChannel,
@@ -22,7 +21,6 @@ import {
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
   ChatActionSendPaymentLink,
-  ChatActionViewInvoiceDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
@@ -30,7 +28,7 @@ import {
 } from './drawers';
 import './chat-action-drawer.scss';
 import { usePublishMessage } from '@zonofi/pubnub-common';
-import { MessagePayload } from '@zonofi/common';
+import { ChatActionType, MessagePayload } from '@zonofi/common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

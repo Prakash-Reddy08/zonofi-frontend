@@ -1,14 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   BotMessage,
-  ChatActionType,
   PaymentMessage,
-  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _, { camelCase, startCase } from 'lodash';
@@ -99,14 +96,14 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         warningRef.current?.present();
         break;
       case 'reviewInvoice':
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-            suggestions: data?.invoice?.map(({ id }) => id) || [],
-            customerId: customerId || '',
-          })
-        );
+        // dispatch(
+        //   updateChatActionDrawer({
+        //     open: true,
+        //     type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+        //     suggestions: data?.invoice?.map(({ id }) => id) || [],
+        //     customerId: customerId || '',
+        //   })
+        // );
         break;
       default:
         break;

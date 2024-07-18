@@ -1,7 +1,6 @@
 import React, { useContext, useMemo, useEffect } from 'react';
 import './order-card.scss';
 import {
-  ChatActionType,
   InvoiceMessage,
   OrderImportSourceEnum,
   OrderMessage,
@@ -20,7 +19,7 @@ import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { getOrderCardVariant, MessageCard } from '@zonofi/pubnub-common';
-import { MessageAction } from '@zonofi/common';
+import { ChatActionType, MessageAction } from '@zonofi/common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;

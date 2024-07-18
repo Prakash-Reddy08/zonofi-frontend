@@ -10,7 +10,6 @@ import {
 import { Avatar } from '../../../avatar';
 import {
   MessageType,
-  ChatActionType,
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
   CustomerFormDetails,
@@ -38,6 +37,7 @@ import {
   CustomerDrawerDivisionSection,
   CustomerDrawerCfaSection,
 } from '@zonofi/commerce-customers-stack';
+import { ChatActionType } from '@zonofi/common';
 
 type TabType = 'UploadFile' | 'InputText';
 

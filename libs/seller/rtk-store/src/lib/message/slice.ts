@@ -1,10 +1,15 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActionDrawer, ChatActionType } from './model';
+import { ActionDrawer } from './model';
 import { UnreadMessageCount } from '../helpers';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
-import { Media, MessageEnvelope, MsgUsrData } from '@zonofi/common';
+import {
+  ChatActionType,
+  Media,
+  MessageEnvelope,
+  MsgUsrData,
+} from '@zonofi/common';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 

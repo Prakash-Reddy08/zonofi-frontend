@@ -8,7 +8,6 @@ import {
   PaymentMessage,
   PriceListMessageItem,
   SchemeListMessageItem,
-  TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelMessages,
@@ -16,7 +15,6 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   ChannelTypeEnum,
-  ChatActionType,
   MessageType,
   AppId,
 } from '@zonofi/seller-rtk-store';
@@ -37,7 +35,7 @@ import { UnknownMessage } from './unknown-message';
 import { getMessageTemplate } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
 import _, { isArray } from 'lodash';
-import { MessagePayload, MessageAction } from '@zonofi/common';
+import { MessagePayload, MessageAction, ChatActionType } from '@zonofi/common';
 
 interface DisplayMessageProps {
   messageType: MessageType;

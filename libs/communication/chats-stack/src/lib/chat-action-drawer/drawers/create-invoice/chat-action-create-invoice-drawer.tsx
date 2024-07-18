@@ -24,7 +24,6 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
-  ChatActionType,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { Avatar } from '../../../avatar';
@@ -35,7 +34,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
-import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 
 interface OrderNumbers {
@@ -552,7 +551,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
     }
   }, [actionDrawer]);
-
 
   useEffect(() => {
     if (

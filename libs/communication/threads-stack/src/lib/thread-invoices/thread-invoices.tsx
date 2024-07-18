@@ -1,9 +1,8 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { EmptyView } from '@zonofi/seller-design-system';
 import {
   ChannelDetails,
-  ChatActionType,
   Invoice,
   PaymentInvoicesPayloadProps,
   PrincipalWorkspaceDetails,
