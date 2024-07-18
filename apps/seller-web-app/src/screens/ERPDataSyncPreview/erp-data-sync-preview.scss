@@ -35,6 +35,7 @@
   display: flex;
   justify-content: space-between;
   padding: 10px 15px;
+  box-shadow: 0px -4px 10px 0px rgba($color: #000000, $alpha: 0.1);
 }
 
 .erp-sync-preview-footer-btns {
@@ -64,6 +65,35 @@
   border: 1px solid #33a7e8;
   color: #33a7e8;
   cursor: pointer;
+}
+
+.erp-footer-btn-disabled {
+}
+
+.erp-sync-column-mapping {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.erp-sync-column-mapping-map {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+  padding: 22px;
+}
+
+.erp-sync-column-mapping-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+  padding: 22px;
 }
 
 .erp-sync-preview {

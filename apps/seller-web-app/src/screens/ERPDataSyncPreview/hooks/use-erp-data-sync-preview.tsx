@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ColumnMapping, Customers, Invoices } from '../views';
 import { ActiveStep, ERPData } from '../model';
 import { ProductData, dummyCustomers, dummyInvoices } from '../dummydata';
@@ -10,7 +10,7 @@ export const useERPDataSyncPreview = () => {
     products: [...ProductData],
     invoices: [...dummyInvoices],
   });
-  const [activeStep, setActiveStep] = useState<ActiveStep>('Customers');
+  const [activeStep, setActiveStep] = useState<ActiveStep>('Column Mapping');
   const steps: ActiveStep[] = [
     'Column Mapping',
     'Customers',
@@ -26,10 +26,23 @@ export const useERPDataSyncPreview = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
   };
 
+  const onMapColumns = () => {
+    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+  };
+
+  const isMapColumnDisable = useMemo(() => {
+    return false;
+  }, []);
+
   const getActiveStep = (activeStep: ActiveStep) => {
     switch (activeStep) {
       case 'Column Mapping':
-        return <ColumnMapping />;
+        return (
+          <ColumnMapping
+            onMapColumns={onMapColumns}
+            isMapColumnDisable={isMapColumnDisable}
+          />
+        );
       case 'Customers':
         return (
           <Customers
