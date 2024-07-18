@@ -102,7 +102,7 @@ export const useMessageInputCore = () => {
   const sendMessage = async () => {
     if (loader) return;
     try {
-      if (!file && !isValidInputText()) return;
+      if (!isValidInputText()) return;
       const messageId = uuid.v4() as string;
       let message = {
         _id: messageId,
