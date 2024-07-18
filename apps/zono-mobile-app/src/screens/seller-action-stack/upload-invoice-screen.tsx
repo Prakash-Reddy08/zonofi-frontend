@@ -221,7 +221,6 @@ export const UploadInvoiceScreen: React.FC<
       isEmpty(uploadedFiles),
     [uploadedFiles, invoiceDetails]
   );
-  console.log('invoice details out => ', invoiceDetails);
   const onOpenUploadInvoiceModal = () => {
     uploadInvoiceModalRef.current?.present();
   };
@@ -264,7 +263,6 @@ export const UploadInvoiceScreen: React.FC<
       media?.path,
       Encoding.BASE_64
     );
-    console.log('file Data =>2 ', fileData);
     setUploadedFiles((prev) => [
       ...prev,
       {
@@ -307,7 +305,6 @@ export const UploadInvoiceScreen: React.FC<
         ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
         : PERMISSIONS.IOS.PHOTO_LIBRARY
     ).then((result) => {
-      console.log('result => ', result);
       switch (result) {
         case RESULTS.GRANTED:
           ImagePicker.openPicker(pickerProps).then(
@@ -361,7 +358,6 @@ export const UploadInvoiceScreen: React.FC<
   const onCameraOpen = () => {
     check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
       .then((result) => {
-        console.log('result => ', result);
         switch (result) {
           case RESULTS.UNAVAILABLE:
             Alert.alert('Feature is unavailable');
@@ -433,7 +429,6 @@ export const UploadInvoiceScreen: React.FC<
         response?.[0]?.uri,
         Encoding.BASE_64
       );
-      console.log('file Data =>1 ', fileData);
       setUploadedFiles((prev) => [
         ...prev,
         {
@@ -497,7 +492,7 @@ export const UploadInvoiceScreen: React.FC<
         route.params?.customerId ||
         currentChannel?.customerId,
       description: invoiceDetails?.note,
-      orderIds: [],
+      orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
       dontPublishEvent: true,
       docs: '',
     });
@@ -634,7 +629,7 @@ export const UploadInvoiceScreen: React.FC<
       docNumber: invoiceDetails?.invoiceNumber,
       inviteId: selectedPrincipal.inviteId || route.params.customerId,
       description: invoiceDetails?.note,
-      orderIds: [],
+      orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
     });
 
     if (errorOccured) {
