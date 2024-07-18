@@ -667,7 +667,7 @@ export const UploadInvoiceScreen: React.FC<
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
-      inviteId: selectedPrincipal.inviteId || route.params.customerId,
+      inviteId: selectedPrincipal.inviteId || route.params?.customerId,
       description: invoiceDetails?.note,
       orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
     });
@@ -759,7 +759,7 @@ export const UploadInvoiceScreen: React.FC<
     if (route.params?.orderNumber) {
       setInvoiceDetails((prev) => ({
         ...prev,
-        orderNumber: route.params.orderNumber,
+        orderNumber: route.params?.orderNumber,
       }));
     }
   }, [route?.params]);
