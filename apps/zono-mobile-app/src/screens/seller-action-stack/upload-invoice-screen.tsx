@@ -249,7 +249,7 @@ export const UploadInvoiceScreen: React.FC<
     }
 
     if (
-      !newFile?.type?.startsWith('image') ||
+      !newFile?.type?.startsWith('image') &&
       !Object.values(DocumentMimeTypes).includes(
         newFile?.type as DocumentMimeTypes
       )
