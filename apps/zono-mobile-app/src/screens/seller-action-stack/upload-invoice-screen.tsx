@@ -565,6 +565,10 @@ export const UploadInvoiceScreen: React.FC<
               invoiceParsedDataResponse?.isFetching ||
               invoiceParsedDataResponse?.isLoading
             }
+            isShowOrderInput={
+              Boolean(route.params?.orderNumber) &&
+              Boolean(route.params?.orderId)
+            }
           />
         ),
       },
@@ -893,6 +897,7 @@ interface InvoiceDetailsProps {
   invoiceDetails: IInvoiceDetails;
   onUpdateInvoiceDetails: (key: string, value: any) => void;
   isLoading: boolean;
+  isShowOrderInput: boolean;
 }
 const numbersArray = Array.from({ length: 5 }, (_, index) => index + 1);
 
@@ -900,14 +905,55 @@ const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   invoiceDetails,
   onUpdateInvoiceDetails,
   isLoading,
+  isShowOrderInput,
 }) => {
-  console.log('invoice details in => ', invoiceDetails);
+  const inputs = React.useMemo(() => {
+    let items: any[] = [
+      {
+        type: 'text',
+        key: 'invoiceNumber',
+        label: 'Invoice Number*',
+        validationRules: [valueRequired],
+      },
+      {
+        type: 'text',
+        key: 'invoiceAmount',
+        label: 'Invoice Amount*',
+        prefix: '₹',
+        keyboardType: InputKeyboardType.NUMBER,
+        validationRules: [valueRequired, onlyDigits],
+      },
+      {
+        type: 'date',
+        key: 'invoiceDate',
+        label: 'Invoice Date*',
+      },
+      {
+        type: 'date',
+        key: 'dueDate',
+        label: 'Due Date',
+      },
+      {
+        type: 'text',
+        key: 'note',
+        label: 'Note(if any)',
+        multiline: true,
+      },
+    ];
 
-  const invoiceDetailsInput = [
-    {
-      
+    if (isShowOrderInput) {
+      items = [
+        {
+          type: 'text',
+          key: 'orderNumber',
+          label: 'Order Number',
+          editable: false,
+        },
+        ...items,
+      ];
     }
-  ]
+    return items;
+  }, [invoiceDetails, isShowOrderInput]);
   return (
     <View
       style={[
@@ -930,7 +976,35 @@ const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
         ))
       ) : (
         <>
-          <AnimatedTextInput
+          {inputs.map((inputProps) => {
+            return inputProps.type === 'text' ? (
+              <AnimatedTextInput
+                {...inputProps}
+                value={invoiceDetails?.[inputProps.key]}
+                onChangeText={(text) =>
+                  onUpdateInvoiceDetails(inputProps.key, text)
+                }
+              />
+            ) : (
+              <DatePickerInput
+                locale="en"
+                label={inputProps.label}
+                value={invoiceDetails?.[inputProps.key]}
+                onChange={(date) => {
+                  onUpdateInvoiceDetails(inputProps.key, date);
+                }}
+                inputMode="start"
+                style={[
+                  globalStyles.borderWidth1,
+                  {
+                    backgroundColor: colors['lightTheme'].white,
+                  },
+                ]}
+                // withDateFormatInLabel={false}
+              />
+            );
+          })}
+          {/* <AnimatedTextInput
             label="Order Number"
             value={invoiceDetails.orderNumber}
             onChangeText={(orderNumber) =>
@@ -994,7 +1068,7 @@ const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
             onChangeText={(note) => {
               onUpdateInvoiceDetails('note', note);
             }}
-          />
+          /> */}
         </>
       )}
     </View>
