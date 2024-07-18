@@ -216,7 +216,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   console.log(`${namesString}${namesString2}`?.length, 72, `${namesString}${namesString2}`, 'test47')
 
   return (
-    <div className="pn-header" onClick={() => setDetailsDrawer() }>
+    <div className="pn-header" onClick={() => {}}>
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
@@ -319,10 +319,18 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                               style={{
                                 ...theme.fontConfig.regular,
                                 fontSize: '10px',
-                                color: getOptionDetails(item.isPreviouslyAssign, item.isClicked)?.fontColor ?? '#8590A2',
+                                color:
+                                  getOptionDetails(
+                                    item.isPreviouslyAssign,
+                                    item.isClicked
+                                  )?.fontColor ?? '#8590A2',
                               }}
                             >
-                              { getOptionDetails(item.isPreviouslyAssign, item.isClicked)?.text ?? `${item.role} • ${item.assigned} Assigned`}
+                              {getOptionDetails(
+                                item.isPreviouslyAssign,
+                                item.isClicked
+                              )?.text ??
+                                `${item.role} • ${item.assigned} Assigned`}
                             </span>
                           </div>
                         </div>
@@ -345,6 +353,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"
+            onClick={() => setDetailsDrawer(true)}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
