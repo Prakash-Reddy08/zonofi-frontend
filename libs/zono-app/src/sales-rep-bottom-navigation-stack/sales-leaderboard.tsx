@@ -2,7 +2,6 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useGetLoggedInUserType,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -42,7 +41,7 @@ interface Props {
 export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUser = useGetLoggedInUserType();
+
   const navigation = useNavigation();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();

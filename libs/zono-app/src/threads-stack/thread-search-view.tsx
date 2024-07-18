@@ -20,6 +20,7 @@ import {
   ThreadSectionProps,
 } from './thread-detail-section';
 import { useFetchChannelDetails } from '../helpers';
+import { InviteUserType } from '../types';
 interface ThreadSearchViewProps {
   navigation: any;
   closeSearch: () => void;
@@ -36,7 +37,11 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const [createThread, threadResponse] = useCreateThreadMutation();
   const { fetchChannelDetails } = useFetchChannelDetails();
-  const userType = useGetLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
+
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
     setLoadingUserId(inviteId);
@@ -127,7 +132,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           loadingUserId ===
             (thread?.channelId ? thread.channelId : thread.inviteId),
       })) || []),
-      ...(userType === 'principal' ? [addCustomer] : []),
+      ...(isPrincipalOrIsCfa ? [addCustomer] : []),
     ],
     [searchThreadsRes.data, loader]
   );

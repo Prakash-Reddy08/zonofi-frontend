@@ -127,15 +127,17 @@ export const AddOrderDiscountModal = React.forwardRef(
         onPress: handleClosePress,
       },
       {
-        textColor: Boolean(error)
-          ? colors['lightTheme'].primaryTextBlack
-          : colors['lightTheme'].white,
-        bgColor: Boolean(error)
-          ? colors['lightTheme'].grayishblue
-          : colors['lightTheme'].black,
+        textColor:
+          Boolean(error) || isEmpty(discountValue)
+            ? colors['lightTheme'].primaryTextBlack
+            : colors['lightTheme'].white,
+        bgColor:
+          Boolean(error) || isEmpty(discountValue)
+            ? colors['lightTheme'].grayishblue
+            : colors['lightTheme'].black,
         text: Strings.APPLY,
         onPress: handleApply,
-        disabled: Boolean(error) && isEmpty(discountValue) ? true : false,
+        disabled: Boolean(error) || isEmpty(discountValue) ? true : false,
       },
     ];
 

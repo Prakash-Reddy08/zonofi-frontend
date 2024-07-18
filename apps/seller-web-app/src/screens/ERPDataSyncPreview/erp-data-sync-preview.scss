@@ -1,0 +1,44 @@
+.erp-data-sync-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+  gap: 8px;
+}
+
+.erp-sync-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 6px;
+  padding: 18px;
+}
+
+.erp-sync-preview-back-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.erp-sync-preview-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background-color: #fff;
+  border-radius: 6px;
+}
+
+.erp-sync-preview {
+  &-custom-header {
+    padding: 9px 16px 14px 24px;
+  }
+
+  &-table {
+    display: flex;
+    flex: 1;
+    overflow: auto;
+  }
+}

@@ -36,6 +36,7 @@ import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import moment from 'moment';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
+import uuid from 'react-native-uuid';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -65,7 +66,7 @@ const checkIfValidFile = (file: File) => {
     }
   }
   const fileNameParts = file.name.split('.');
-  if (fileNameParts.length === 2) return true;
+  if (fileNameParts.length >= 2) return true;
   const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
   const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
   return valid;
@@ -82,8 +83,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
-    invoiceDate: string;
-    dueDate: string;
+    invoiceDate: any;
+    dueDate: any;
     disableAmount: boolean;
     note: string;
   }>({
@@ -104,7 +105,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
-
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -142,10 +142,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
-        channelId: '59bfbbf8-0205-41fd-bf1e-b37503488350',
-        inviteId: '6057496b-152a-4396-9eeb-56e1b3f28abc',
-        workspaceId: '09650635-c7d6-4a3c-af9b-4187449fb16e',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
@@ -159,23 +159,75 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     }
   }, [uploadedFiles]);
 
+  const parseDate = (dateString: string) => {
+    const months: { [key: string]: number } = {
+      jan: 0,
+      feb: 1,
+      mar: 2,
+      apr: 3,
+      may: 4,
+      jun: 5,
+      jul: 6,
+      aug: 7,
+      sep: 8,
+      oct: 9,
+      nov: 10,
+      dec: 11,
+    };
+
+    function parseYear(year: string): number {
+      return year.length === 2 ? 2000 + parseInt(year) : parseInt(year);
+    }
+
+    if (
+      /^\d{2}-[A-Za-z]{3}-\d{2}$/.test(dateString) ||
+      /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(dateString)
+    ) {
+      const [day, month, year] = dateString.split('-');
+      return new Date(
+        parseYear(year),
+        months[month.toLowerCase()],
+        parseInt(day)
+      );
+    } else if (
+      /^\d{2}\/[A-Za-z]{3}\/\d{2}$/.test(dateString) ||
+      /^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(dateString)
+    ) {
+      const [day, month, year] = dateString.split('/');
+      return new Date(
+        parseYear(year),
+        months[month.toLowerCase()],
+        parseInt(day)
+      );
+    } else if (/^\d{1,2}[a-z]{2} [A-Za-z]{3}, \d{4}$/.test(dateString)) {
+      const [dayWithSuffix, month, year] = dateString
+        .replace(',', '')
+        .split(' ');
+      const day = parseInt(dayWithSuffix, 10);
+      return new Date(parseInt(year), months[month.toLowerCase()], day);
+    } else if (
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(dateString)
+    ) {
+      return new Date(dateString);
+    } else {
+      return new Date(dateString);
+    }
+  };
+
   useEffect(() => {
     if (
       invoiceParsedDataResponse?.isSuccess &&
       invoiceParsedDataResponse?.data
     ) {
-      const invoiceDate_ = invoiceParsedDataResponse?.data?.invoiceDate ?? '';
-      const dueDate_ = invoiceParsedDataResponse?.data?.dueDate ?? '';
-      const match = invoiceDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
-      const cleanedInvoiceDate = match ? match[0] : null;
-      const invoiceDate = cleanedInvoiceDate
-        ? moment(cleanedInvoiceDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : 'Invalid date';
-      const match_ = dueDate_.match(/(\d{2})[\/\- ](\d{2})[\/\- ](\d{4})/);
-      const cleanedDueDate = match_ ? match_[0] : null;
-      const dueDate = cleanedDueDate
-        ? moment(cleanedDueDate, 'DD/MM/YYYY').format('MM/DD/YYYY')
-        : 'Invalid date';
+      const parsedInvoiceDate =
+        invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
+
+      const invoiceDate = moment(parsedInvoiceDate).toISOString();
+
+      const parsedDueDate: string =
+        invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
+      const dueDate = parseDate(parsedDueDate);
+
       setInvoiceDetails({
         ...invoiceDetails,
         invoiceNumber: !_.isUndefined(
@@ -359,7 +411,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -373,7 +427,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         createInvoice({
           workspaceId: workspaceId,
           docs: presignedUrls?.join(','),
-          invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+          invoiceAmount: Number(
+            invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+          ),
           invoiceDate: invoiceDetails?.invoiceDate,
           dueDate: invoiceDetails?.dueDate,
           docNumber: invoiceDetails?.invoiceNumber,
@@ -436,7 +492,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -451,7 +509,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     } else {
       createInvoice({
         workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceAmount: Number(
+          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+        ),
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -492,6 +552,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       });
     }
   }, [actionDrawer]);
+
 
   useEffect(() => {
     if (
@@ -699,6 +760,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceParsedDataResponse?.isLoading ||
                   invoiceParsedDataResponse?.isFetching
                 }
+                isInvoiceGettingParsed={invoiceParsedDataResponse?.isLoading}
               />
             ) : (
               <ChatActionCreateInvoiceEdit

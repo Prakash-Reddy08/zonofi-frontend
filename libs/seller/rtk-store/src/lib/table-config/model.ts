@@ -152,12 +152,21 @@ export type ChatActionSendInvoicesColumnKey =
 export type ChatActionViewInvoiceColumnKey =
   | 'skuCode'
   | 'productTitle'
-  | 'batchAndExpiryDate'
-  | 'pts'
+  // | 'batchAndExpiryDate'
+  // | 'pts'
   | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'
   | 'invoicedAmount';
+
+export type ChatActionViewPaymentColumnKey =
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -435,7 +444,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -1025,6 +1034,7 @@ export type TableKey =
   | 'ledgerOutstanding'
   | 'workspace'
   | 'chatActionViewInvoice'
+  | 'chatActionViewPayment'
   | 'zoeyPendingInvoice'
   | 'principalPayments'
   | 'cfaPayments'

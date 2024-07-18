@@ -34,7 +34,6 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Config from 'react-native-ultimate-config';
 import { View, Animated as RNAnimated } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
@@ -66,11 +65,6 @@ export const OrdersScreen: React.FC<
   const [datesChanged, setDatesChanged] = useState(false);
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
-  const { top } = useSafeAreaInsets();
-  // const frame = useSafeAreaFrame();
-  // const headerHeight = getDefaultHeaderHeight(frame, false, top);
-  const [headerHeight, setHeaderHeight] = React.useState(0);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
 
   const onDismiss = React.useCallback(() => {

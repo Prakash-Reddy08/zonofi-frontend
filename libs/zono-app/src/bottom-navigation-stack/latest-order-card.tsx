@@ -183,33 +183,35 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 </View>
               </View>
               <View style={[globalStyles.flex1]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {orderItem?.orderMetaData?.refOrderNumber ||
-                    Strings.NOT_AVAILABLE}
-                </Text>
                 <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      globalStyles.lineHeight24,
-                      { color: colors['lightTheme'].textSecondary },
-                    ]}
-                  >
-                    {isShowCustomerName
-                      ? startCase(
-                          camelCase(
-                            orderItem?.customerName ||
-                              orderItem?.createdByName ||
-                              ''
+                  <View style={[globalStyles.mT3]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                    >
+                      {orderItem?.orderMetaData?.refOrderNumber ||
+                        Strings.NOT_AVAILABLE}
+                    </Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        globalStyles.lineHeight16,
+                        { color: colors['lightTheme'].textSecondary },
+                      ]}
+                    >
+                      {isShowCustomerName
+                        ? startCase(
+                            camelCase(
+                              orderItem?.customerName ||
+                                orderItem?.createdByName ||
+                                ''
+                            )
                           )
-                        )
-                      : importSource.text}
-                  </Text>
+                        : importSource.text}
+                    </Text>
+                  </View>
                   <Text
                     style={[
                       globalStyles.pH8,
@@ -225,7 +227,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                           : 'tranparent',
                         position: 'absolute',
                         right: 0,
-                        bottom: 13,
+                        top: 14,
                       },
                     ]}
                   >
@@ -243,7 +245,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             style={{
               height: 1,
               backgroundColor: colors['lightTheme'].background,
-              marginHorizontal: 16,
+              marginHorizontal: 0,
             }}
           />
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
@@ -277,7 +279,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               }
               header={Strings.SKU_COUNT}
               sub={orderItem?.skucount?.toString()}
-              alignContents="center"
+              alignContents="flex-start"
             />
             <HeaderWithSub
               headerFontStyle={
@@ -293,7 +295,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               header={Strings.ORDER_AMOUNT}
               sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
               alignContents="flex-start"
-              isAmount={true}
             />
           </View>
         </>

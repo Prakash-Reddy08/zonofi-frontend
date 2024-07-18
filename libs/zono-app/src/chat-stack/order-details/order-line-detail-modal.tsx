@@ -107,7 +107,10 @@ export const OrderLineDetailModal = React.forwardRef(
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
                   header={Strings.GROSS_AMOUNT}
-                  sub={getFormattedAmount(orderLine?.total)}
+                  sub={getFormattedAmount(
+                    Number(orderLine?.total || 0) -
+                      Number(orderLine?.lineTax || 0)
+                  )}
                 />
               </View>
             </View>

@@ -127,6 +127,7 @@ export const ProductsScreen: React.FC<
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
+          tabContainerStyle: { marginTop: 15 },
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
