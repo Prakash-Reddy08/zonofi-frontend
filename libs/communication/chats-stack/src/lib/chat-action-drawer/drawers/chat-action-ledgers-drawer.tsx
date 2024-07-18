@@ -4,7 +4,10 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  TostMsg,
+  ToastType,
 } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import {
   MessageType,
   useAppSelector,
@@ -56,6 +59,13 @@ export const ChatActionsLedgersDrawer: React.FC<
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
   const [dateSelectionValue, setDateSelectionValue] = useState<number>(3);
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const [selectedOptions, setSelectedOptions] = useState<PartyAccountBook[]>(
     []
@@ -324,34 +334,40 @@ export const ChatActionsLedgersDrawer: React.FC<
             style={theme.fontConfig.semiBold}
             disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
-              const formData = new FormData();
-
-              formData.append(
-                'activity',
-                JSON.stringify({
-                  type: 'send',
-                  intent: 'ledger',
-                  conversation: { id: uuid.v4() },
-                  channelId: currentChannel?.id,
-                  inviteId: currentChannel?.customerId,
-                  workspaceId: workspaceId,
-                  text: 'Ledger Request',
-                  sendLedgerRequest: {
-                    startDate: moment(dateSelectionRange.startDate).format(
-                      'YYYY-MM-DD'
-                    ),
-                    endDate: moment(dateSelectionRange.endDate).format(
-                      'YYYY-MM-DD'
-                    ),
+              if (currentChannel?.isActive) {
+                const formData = new FormData();
+                formData.append(
+                  'activity',
+                  JSON.stringify({
+                    type: 'send',
+                    intent: 'ledger',
+                    conversation: { id: uuid.v4() },
+                    channelId: currentChannel?.id,
                     inviteId: currentChannel?.customerId,
-                  },
-                })
-              );
-              {
+                    workspaceId: workspaceId,
+                    text: 'Ledger Request',
+                    sendLedgerRequest: {
+                      startDate: moment(dateSelectionRange.startDate).format(
+                        'DD-MM-YYYY'
+                      ),
+                      endDate: moment(dateSelectionRange.endDate).format(
+                        'DD-MM-YYYY'
+                      ),
+                      inviteId: currentChannel?.customerId,
+                    },
+                  })
+                );
                 !postBotMessageAPIResponse?.isLoading &&
                   postBotMessage({
                     body: { formData, sellerWorkspaceId: workspaceId },
                   });
+              } else {
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.ERROR,
+                  msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                  title: `Error`,
+                });
               }
             }}
           >
@@ -528,6 +544,15 @@ export const ChatActionsLedgersDrawer: React.FC<
           {listOptions.length > 0 && renderFooter()}
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

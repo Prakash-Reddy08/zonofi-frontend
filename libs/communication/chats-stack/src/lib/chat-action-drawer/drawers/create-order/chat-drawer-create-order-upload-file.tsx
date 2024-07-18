@@ -6,6 +6,7 @@ import {
   colors,
   getDocumentAsync,
   getFileSize,
+  TostMsg,
 } from '@zonofi/shared';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -22,6 +23,7 @@ import {
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
@@ -54,7 +56,13 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+  const channel = useAppSelector(getCurrentChannel);
   const ALLOWED_MIME_TYPES = ['text/csv'];
 
   const checkIsValidFile = (file: File | any) => {
@@ -308,22 +316,31 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
         }
         isLoading={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
-          const formData = new FormData();
-          formData.append('file', uploadedFileDetails);
-          formData.append(
-            'activity',
-            JSON.stringify({
-              type: 'create',
-              intent: 'order',
-              conversation: { id: uuid.v4() },
-              channelId: currentChannel?.id,
-              inviteId: currentChannel?.customerId,
-              workspaceId: sellerWorkspaceId,
-            })
-          );
-          postBotMessage({
-            body: { formData, sellerWorkspaceId },
-          });
+          if (channel?.isActive) {
+            const formData = new FormData();
+            formData.append('file', uploadedFileDetails);
+            formData.append(
+              'activity',
+              JSON.stringify({
+                type: 'create',
+                intent: 'order',
+                conversation: { id: uuid.v4() },
+                channelId: currentChannel?.id,
+                inviteId: currentChannel?.customerId,
+                workspaceId: sellerWorkspaceId,
+              })
+            );
+            postBotMessage({
+              body: { formData, sellerWorkspaceId },
+            });
+          } else {
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.ERROR,
+              msg: `${channel?.channelName ?? 'customer'} is Locked`,
+              title: `Error`,
+            });
+          }
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}
@@ -352,6 +369,15 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
       {renderDescription()}
       {renderUploadButton()}
       {renderCreateOrderButton()}
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </>
   );
 };

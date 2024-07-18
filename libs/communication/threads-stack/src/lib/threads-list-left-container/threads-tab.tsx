@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import {
+  CustomerListStatusTag,
   Theme,
   ThemeContext,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -235,21 +235,32 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                   }}
                 >
                   <div
-                    style={
-                      unreadMessages
-                        ? {
-                            ...theme.fontConfig.semiBoldRegFW,
-                            ...styles.textBlack,
-                          }
-                        : { ...theme.fontConfig.regular, ...styles.textBlack }
-                    }
-                    className="comms-font-size-regular"
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
                   >
-                    {titleTruncate(
-                      tab?.channelName?.toLowerCase() || tab.description,
-                      30
+                    <div
+                      style={
+                        unreadMessages
+                          ? {
+                              ...theme.fontConfig.semiBoldRegFW,
+                              ...styles.textBlack,
+                            }
+                          : { ...theme.fontConfig.regular, ...styles.textBlack }
+                      }
+                      className="comms-font-size-regular"
+                    >
+                      {titleTruncate(
+                        tab?.channelName?.toLowerCase() || tab.description,
+                        30
+                      )}
+                    </div>
+                    {tab.isActive === false && (
+                      <CustomerListStatusTag isActive={tab?.isActive} />
                     )}
                   </div>
+
                   {unreadMessages && (
                     <div
                       style={{ ...styles.unreadCount, marginRight: 0 }}

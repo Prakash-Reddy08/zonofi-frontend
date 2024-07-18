@@ -5,8 +5,11 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  ToastType,
   colors,
+  TostMsg
 } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import {
   MessageType,
   ChatActionViewVariant,
@@ -60,6 +63,14 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   enum PaymentCodes {
     All_Payments = '',
@@ -306,8 +317,17 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  publishMessage(MessageType.INVOICE_LIST, messageData);
-                  onCloseActionDrawer();
+                  if (currentChannel?.isActive) {
+                    publishMessage(MessageType.INVOICE_LIST, messageData);
+                    onCloseActionDrawer();
+                  } else {
+                    setToastMsg({
+                      toast: true,
+                      toastType: ToastType.ERROR,
+                      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                      title: `Error`,
+                    });
+                  }
                 }}
               >
                 Send Invoices
@@ -513,6 +533,15 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };
