@@ -160,13 +160,12 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const fetchOrderApi = () => {
     fetchOrders({
       params: {
-        customerWorkspaceId: selectedPrincipalAccount.workspaceId,
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || workSpaceId,
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
       },
       body: {
         workspaceId:
-          selectedPrincipalAccount.principalWorkspaceId || workSpaceId,
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
         customerId: customerId,
         pageNo: 1,
         pageSize: 20,
@@ -215,8 +214,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
 
   const getInvoiceList = () => {
     fetchInvoice({
-      workspaceId: sellerWorkSpaceId || workSpaceId,
-      inviteId: principalInviteId || '',
+      workspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      inviteId: principalInviteId || customerId,
       pageNo: 1,
       pageSize: 20,
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
