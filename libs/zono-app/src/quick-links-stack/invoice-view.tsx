@@ -166,7 +166,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   }, []);
 
   return (
-    <ScrollView>
+    <>
       <View style={[{ height: 'auto' }]}>
         <ScrollView
           horizontal={true}
@@ -251,6 +251,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           }
         />
       )}
-    </ScrollView>
+    </>
   );
 };

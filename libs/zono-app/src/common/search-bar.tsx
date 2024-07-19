@@ -133,19 +133,21 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </View>
       </View>
       {!hideCancel && (
-        <TouchableOpacity style={[globalStyles.pV12]} onPress={onCancel}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              {
-                color: colors['lightTheme'].black,
-                marginRight: 5,
-              },
-            ]}
-          >
-            {Strings.CANCEL}
-          </Text>
-        </TouchableOpacity>
+        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+          <TouchableOpacity onPress={onCancel}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].black,
+                  marginRight: 5,
+                },
+              ]}
+            >
+              {Strings.CANCEL}
+            </Text>
+          </TouchableOpacity>
+        </View>
       )}
     </View>
   );

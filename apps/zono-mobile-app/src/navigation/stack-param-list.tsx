@@ -407,7 +407,7 @@ export type QuickLinksStackParamList = {
     isThread?: boolean;
   };
   ProductDetailsScreen: { id: number };
-  SchemeDetailsScreen: { id: number };
+  SchemeDetailsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
@@ -719,7 +719,7 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
  */
 export type SellerActionStackParamList = {
   UploadInvoiceScreen: undefined;
-  PaymentRequestScreen:undefined
+  PaymentRequestScreen: undefined;
 };
 
 /**
