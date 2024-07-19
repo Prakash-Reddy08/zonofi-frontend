@@ -122,7 +122,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                     <View>
                       <Avatar
                         title={data.name}
-                        size={60}
+                        size={65}
                         styles={[
                           globalStyles.borderWidth2,
                           { borderColor: colors['lightTheme'].dandelion },
@@ -135,7 +135,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       <StarView
                         style={[
                           globalStyles.posAbsolute,
-                          { top: 44, left: 20 },
+                          { top: 50, left: 21 },
                         ]}
                         value={data.position}
                       />

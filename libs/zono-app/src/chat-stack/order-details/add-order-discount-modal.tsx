@@ -297,12 +297,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         snapPoints={snapPoints}
         topInset={insets.top}
         onDismiss={handleClosePress}
-        handleIndicatorStyle={[
-          {
-            backgroundColor: colors['lightTheme'].silverSand,
-            width: ACTUAL_WIDTH * 0.28,
-          },
-        ]}
+        handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
       >
         <View
           style={[
