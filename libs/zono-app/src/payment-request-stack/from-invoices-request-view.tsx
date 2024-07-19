@@ -3,8 +3,8 @@ import { View, Text } from 'react-native';
 import { AnimatedSearchBar, GradientButton } from '../common';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { InvoiceView } from '../quick-links-stack';
 import moment from 'moment';
+import { PaymentInvoiceView } from './payment-invoice-view';
 
 export const FromInvoicesRequestView: React.FC = () => {
   const [dateRange, setDateRange] = React.useState<{
@@ -44,10 +44,7 @@ export const FromInvoicesRequestView: React.FC = () => {
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <View style={[globalStyles.pH2]}>
-        <InvoiceView dateRange={dateRange} screen={'payment'} />
-      </View>
-
+      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
       <View
         style={[
           globalStyles.posAbsolute,
