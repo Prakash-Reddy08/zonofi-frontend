@@ -12,15 +12,11 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
+import { SellerActionStackNavProps } from '../../navigation';
 
-interface PaymentAddQRScreenProps {
-  navigation: any;
-  route: any;
-}
-export const PaymentAddQRScreen: React.FC<PaymentAddQRScreenProps> = ({
-  navigation,
-  route,
-}) => {
+export const PaymentAddQRScreen: React.FC<
+  SellerActionStackNavProps<'PaymentAddQRScreen'>
+> = ({ navigation, route }) => {
   const qrNameRef = React.useRef<AnimatedTextInputRef>(null);
   const { data } = route.params;
 

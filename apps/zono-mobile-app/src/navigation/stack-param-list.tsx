@@ -718,9 +718,9 @@ export type SellerActionStackParamList = {
     orderNumber?: string;
     orderId?: string;
   };
-  PaymentRequestScreen: { data: any; initialPage: number };
+  PaymentRequestScreen: { initialPage: number };
   PaymentAddQRScreen: { data: string };
-  PaymentFromInvoicesScreen: undefined;
+  PaymentFromInvoicesScreen: { data: any[]; channelName: string };
 };
 
 /**
