@@ -263,7 +263,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               {item?.name}
             </Text>
           </View>
-          {!isEdit || index !== itemIndex ? (
+          {/* {!isEdit || index !== itemIndex ? (
             <TouchableOpacity
               activeOpacity={0.7}
               style={globalStyles.flexRowAlCenter}
@@ -280,7 +280,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                 {Strings.EDIT}
               </Text>
             </TouchableOpacity>
-          ) : null}
+          ) : null} */}
         </View>
         <Divider style={globalStyles.divider} />
         <View

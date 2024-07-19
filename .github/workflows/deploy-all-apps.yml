@@ -1,7 +1,7 @@
 on:
   workflow_dispatch:
     inputs:
-      podenv:
+      env:
         type: choice
         description: 'Environment for deployment'
         required: true
@@ -21,7 +21,7 @@ on:
         type: boolean
         required: true
         default: false 
-      zono-digital-admin:
+      zono-digital-super-admin:
         type: boolean
         required: true
         default: false
@@ -33,9 +33,9 @@ on:
 name: Build and Publish all web apps
 jobs:
   build-and-publish:
-    name: Deploy all web apps - ${{inputs.podenv}}
+    name: Deploy all web apps - ${{inputs.env}}
     runs-on: ubuntu-latest
-    environment: zono-digital-${{inputs.podenv}}
+    environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
 
     steps:
       - name: Checkout
@@ -47,10 +47,10 @@ jobs:
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.NITINGITHUB_TOKEN }}" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN}}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-commerce.yml/dispatches \
-          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.podenv }}", "pod": "zono-digital"}}'
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
 
       - name: zono-digital-comms
         if: github.event.inputs.zono-digital-comms == 'true'
@@ -58,10 +58,10 @@ jobs:
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.NITINGITHUB_TOKEN }}" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-comms.yml/dispatches \
-          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.podenv }}", "pod": "zono-digital"}}'
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
 
       - name: zono-digital-seller
         if: github.event.inputs.zono-digital-seller == 'true'
@@ -69,10 +69,10 @@ jobs:
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.NITINGITHUB_TOKEN }}" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-seller.yml/dispatches \
-          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.podenv }}", "pod": "zono-digital"}}'
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
 
       - name: zono-digital-super-admin
         if: github.event.inputs.zono-digital-super-admin == 'true'
@@ -80,10 +80,10 @@ jobs:
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.NITINGITHUB_TOKEN }}" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-super-admin.yml/dispatches \
-          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.podenv }}", "pod": "zono-digital"}}'
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
 
       - name: zono-digital-support
         if: github.event.inputs.zono-digital-support == 'true'
@@ -91,7 +91,7 @@ jobs:
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.NITINGITHUB_TOKEN }}" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-support.yml/dispatches \
-          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.podenv }}", "pod": "zono-digital"}}'
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'

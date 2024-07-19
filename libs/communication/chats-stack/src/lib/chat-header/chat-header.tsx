@@ -25,7 +25,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
 
 interface ChatHeaderProps {
-  openDetailsDrawer: () => void;
+  setDetailsDrawer: (val?: boolean) => void
 }
 
 interface DropDownOptionProps {
@@ -44,7 +44,7 @@ function toTitleCase(str = '') {
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  openDetailsDrawer,
+  setDetailsDrawer,
 }) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
@@ -213,8 +213,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     return null;
   }
 
+  console.log(`${namesString}${namesString2}`?.length, 72, `${namesString}${namesString2}`, 'test47')
+
   return (
-    <div className="pn-header">
+    <div className="pn-header" onClick={() => {}}>
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
@@ -231,8 +233,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             >
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
-                  content={namesString + namesString2}
-                  maxLength={160}
+                  content={`${namesString}${namesString2}`}
+                  maxLength={72}
                   disableHoverText={true}
                   customTextStyle={{
                     color: 'var(--chat--light__color--2)',
@@ -253,99 +255,110 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
-          <div style={{ position: 'relative' }}>
-            <div
-              className="header-drop-down-main-con"
-              onClick={() => {
-                setShowDropDown(!showDropDown);
-              }}
-            >
-              <SharedAvatar cfa={true} title={title} size={20} />
-              <span style={{ ...theme.fontConfig.regular, fontSize: '12px' }}>
-                {title}
-              </span>
-            </div>
-            {showDropDown && (
-              <div className="header-drop-down-drop-down-con">
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    fontSize: '12px',
-                    color: '#808285',
-                    marginBottom: '8px',
-                    padding: '0px 12px',
-                  }}
-                >
-                  Assign customer to
+          {type === ChannelTypeEnum.CUSTOMERTHREAD && (
+            <div style={{ position: 'relative' }}>
+              <div
+                className="header-drop-down-main-con"
+                onClick={() => {
+                  setShowDropDown(!showDropDown);
+                }}
+              >
+                <SharedAvatar cfa={true} title={title} size={20} />
+                <span style={{ ...theme.fontConfig.regular, fontSize: '12px' }}>
+                  {title}
                 </span>
-                <div style={{ maxHeight: '18rem', overflow: 'scroll' }}>
-                  {channelData.map((item, index) => (
-                    <>
-                      <div
-                        className="header-drop-down-option"
-                        onClick={() => onClickCheckBox(index)}
-                      >
-                        <div className="header-drop-down-option-item">
-                          <img
-                            alt="svg"
-                            src={
-                              item.isClicked
-                                ? SHARED_SVGS.CheckBoxZonoBlue
-                                : SHARED_SVGS.CheckBoxDefault
-                            }
-                            width="12px"
-                            height="12px"
-                          />
-                          <SharedAvatar
-                            cfa={true}
-                            title={item.name}
-                            size={20}
-                          />
-                          <div
-                            style={{ display: 'flex', flexDirection: 'column' }}
-                          >
-                            <span
+              </div>
+              {showDropDown && (
+                <div className="header-drop-down-drop-down-con">
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: '12px',
+                      color: '#808285',
+                      marginBottom: '8px',
+                      padding: '0px 12px',
+                    }}
+                  >
+                    Assign customer to
+                  </span>
+                  <div style={{ maxHeight: '18rem', overflow: 'scroll' }}>
+                    {channelData.map((item, index) => (
+                      <>
+                        <div
+                          className="header-drop-down-option"
+                          onClick={() => onClickCheckBox(index)}
+                        >
+                          <div className="header-drop-down-option-item">
+                            <img
+                              alt="svg"
+                              src={
+                                item.isClicked
+                                  ? SHARED_SVGS.CheckBoxZonoBlue
+                                  : SHARED_SVGS.CheckBoxDefault
+                              }
+                              width="12px"
+                              height="12px"
+                            />
+                            <SharedAvatar
+                              cfa={true}
+                              title={item.name}
+                              size={20}
+                            />
+                            <div
                               style={{
-                                ...theme.fontConfig.regular,
-                                fontSize: '14px',
-                                color: '#414854',
+                                display: 'flex',
+                                flexDirection: 'column',
                               }}
                             >
-                              {item.name}
-                            </span>
-                            <span
-                              style={{
-                                ...theme.fontConfig.regular,
-                                fontSize: '10px',
-                                color: getOptionDetails(item.isPreviouslyAssign, item.isClicked)?.fontColor ?? '#8590A2',
-                              }}
-                            >
-                              { getOptionDetails(item.isPreviouslyAssign, item.isClicked)?.text ?? `${item.role} • ${item.assigned} Assigned`}
-                            </span>
+                              <span
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  fontSize: '14px',
+                                  color: '#414854',
+                                }}
+                              >
+                                {item.name}
+                              </span>
+                              <span
+                                style={{
+                                  ...theme.fontConfig.regular,
+                                  fontSize: '10px',
+                                  color:
+                                    getOptionDetails(
+                                      item.isPreviouslyAssign,
+                                      item.isClicked
+                                    )?.fontColor ?? '#8590A2',
+                                }}
+                              >
+                                {getOptionDetails(
+                                  item.isPreviouslyAssign,
+                                  item.isClicked
+                                )?.text ??
+                                  `${item.role} • ${item.assigned} Assigned`}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      {index !== channelData.length - 1 && (
-                        <div className="header-drop-down-divider" />
-                      )}
-                    </>
-                  ))}
+                        {index !== channelData.length - 1 && (
+                          <div className="header-drop-down-divider" />
+                        )}
+                      </>
+                    ))}
+                  </div>
+                  <button
+                    className="header-drop-down-button"
+                    onClick={() => onAssignClick()}
+                  >
+                    Assign
+                  </button>
                 </div>
-                <button
-                  className="header-drop-down-button"
-                  onClick={() => onAssignClick()}
-                >
-                  Assign
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
           <span
             style={{ cursor: 'pointer' }}
-            onClick={() => {
-              openDetailsDrawer();
-            }}
             className="pn-header__right__button"
+            onClick={() => setDetailsDrawer(true)}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />

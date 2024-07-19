@@ -13,6 +13,8 @@ interface AvatarProps {
   size: 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
   emoji?: string;
   source?: string;
+  fontClass?: string;
+
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -22,8 +24,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   size,
   emoji,
   source = '',
+  fontClass,
 }) => {
-  const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
+  const fontSize = { small: 14, medium: 24, large: 28, mini: 10, x_mini: 8 };
   const { theme } = useContext(ThemeContext);
   const backGrounds = [
     // colors.lightGoldenrodYellow.color,
@@ -80,7 +83,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : (
         <div
           style={{ fontSize: fontSize[size], ...theme.fontConfig.regular }}
-          className="comms-avatar-font-size"
+          className={fontClass ? fontClass : "comms-avatar-font-size"}
         >
           {getNameInitials(title || id)}
         </div>

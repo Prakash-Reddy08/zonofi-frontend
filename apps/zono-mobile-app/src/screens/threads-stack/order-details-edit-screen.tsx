@@ -30,6 +30,7 @@ import {
   AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
+  InviteUserType,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
@@ -92,14 +93,16 @@ export const OrderDetailsEditScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
-  const customerId = selectedPrincipal.inviteId || route.params.customerId;
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const customerId = selectedPrincipal?.inviteId || route.params.customerId;
   const isDaybook = route?.params?.fromDaybook;
   const loggedInUser = useGetLoggedInUserType();
   const userData = getUserData(store.getState());
+  const includeArray = ['distributor', 'sales'];
+
   const subHeaderText = startCase(
     camelCase(
-      loggedInUser === 'distributor'
+      loggedInUser === InviteUserType.DISTRIBUTOR
         ? selectedPrincipal?.spaceName || ''
         : userData.firstName || ''
     )
@@ -133,13 +136,13 @@ export const OrderDetailsEditScreen: React.FC<
 
   const allowEdit = React.useMemo(() => {
     if (
-      ['distributor', 'sales'].includes(loggedInUser) &&
+      includeArray.includes(loggedInUser) &&
       data?.status === OrderStatusEnum.ADDING_ITEMS
     ) {
       return isCustomerPermittedToCreateOrder;
     }
     if (
-      !['distributor', 'sales'].includes(loggedInUser) &&
+      !includeArray.includes(loggedInUser) &&
       [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
     ) {
       return isCFAPermittedToCreateOrder;
@@ -623,7 +626,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={['distributor', 'sales'].includes(loggedInUser)}
+        disabled={includeArray.includes(loggedInUser)}
       />
     );
   };
