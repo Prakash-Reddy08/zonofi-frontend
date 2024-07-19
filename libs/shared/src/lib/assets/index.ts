@@ -127,6 +127,7 @@ import CalendarIcon from './svgs/calendarIcon.svg'
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
+import LockIcon from './svgs/lock.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -139,6 +140,8 @@ import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
+import InvoiceIcon from './svgs/invoices-icon.svg';
+import OrderIcon from './svgs/orders-icon.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -162,13 +165,17 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
-
+import { ReactComponent as  detailsBlue  }from './svgs/detailsBlue.svg';
+import { ReactComponent as  otherInfoBlue  }from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
+import Location from './svgs/location-pin.svg';
+import PhoneIcon from './svgs/phone-icon.svg';
+import UserIcon from './svgs/user-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
-};
+}; 
 
 export const SHARED_SVGS = {
   CalendarFaded: CalendarFaded,
@@ -328,5 +335,13 @@ export const SHARED_SVGS = {
   InfoIcon,
   KebabMenuIcon2,
   AcceptTick,
-  searchIcon
+  searchIcon,
+  InvoiceIcon,
+  OrderIcon,
+  detailsBlue,
+  otherInfoBlue,
+  Location,
+  PhoneIcon,
+  UserIcon,
+  LockIcon
 };

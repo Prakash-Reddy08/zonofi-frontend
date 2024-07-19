@@ -3,7 +3,12 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useAppSelector,
+  useLazyGetCustomerListSearchQuery,
+  updateSelectedThreadCustomer,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
@@ -38,10 +43,27 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
 
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
-  >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
+  >(channel?.customers?.find((item) => item?.inviteId === channel?.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+  const [tab, setTab] = React.useState(0);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const tabs = [
+    { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
+    { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
+  ];
 
+  React.useEffect(() => {
+    const customerPayload = {
+      workspaceId: selectedPrincipal.sellerId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: '',
+      inviteIds: [channel?.customerId],
+      includeTeamCustomersMapping: true,
+    };
+    fetchCustomerSearchList(customerPayload);
+  }, [channel]);
 
   useEffect(() => {
     if (toastMsg) {
@@ -49,7 +71,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
       },5000)
     }
-  },[channel])  
+  }, [channel]);
+
+  useEffect(() => {
+    actionDrawer?.subType &&
+      setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+    setTab(actionDrawer?.tab ?? 0);
+  }, [actionDrawer]);
 
   useEffect(() => {
     if (!_.isEmpty(channel?.customers)) {
@@ -86,7 +114,58 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         role: channel?.role ?? 'Admin',
       });
     }
-  }, [channel]); 
+  }, [channel]);
+
+  useEffect(() => {
+    if (
+      customerSearchListRes?.data?.customers &&
+      customerSearchListRes?.isSuccess
+    ) {
+      if (customerSearchListRes?.data?.customers?.[0]) {
+        dispatch(
+          updateSelectedThreadCustomer(
+            customerSearchListRes?.data?.customers?.[0]
+          )
+        );
+
+      }
+    }
+  }, [customerSearchListRes]);
+
+  const renderThreadHeader = () => (
+    <ThreadHeader
+      onClose={onClose}
+      headerText={'Thread Details'}
+      showTabs={_.isUndefined(selectedCustomer) ? false : true}
+      tabsData={{
+        tabs,
+        setSelectedTab: setTab,
+        selectedTab: tab,
+      }}
+      goBack={() => {
+        if (
+          _.isEmpty(channel?.customers) ||
+          !channel?.customers?.some(
+            (item) => item?.inviteId === channel?.customerId
+          )
+        ) {
+          setSelectedTeamMember({
+            inviteId: channel?.customerId,
+            employeeName: channel?.channelName,
+            isActive: channel?.isActive,
+            role: 'ADMIN',
+          });
+        } else {
+          setSelctedCustomer(
+            channel?.customers?.find(
+              (item) => item?.inviteId === channel?.customerId
+            )
+          );
+        }
+      }}
+      isBackShow={_.isUndefined(selectedCustomer)}
+    />
+  );
 
   const returnDetailsItems = () => {
     switch (selectedTab) {
@@ -96,34 +175,28 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
           />
         );
+      case SelectedTabEnum.ORDERS:
+        return (
+          <ThreadOrders
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.INVOICES:
+        return (
+          <ThreadInvoices
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
+      case SelectedTabEnum.PAYMENTS:
+        return (
+          <ThreadPayments
+            goBack={() => setSelectedTab(SelectedTabEnum.DETAILS)}
+          />
+        );
       default:
         return (
           <>
-            <ThreadHeader
-              onClose={onClose}
-              goBack={() => {
-                if (
-                  _.isEmpty(channel?.customers) ||
-                  !channel?.customers?.some(
-                    (item) => item?.inviteId === channel?.customerId
-                  )
-                ) {
-                  setSelectedTeamMember({
-                    inviteId: channel?.customerId,
-                    employeeName: channel?.channelName,
-                    isActive: channel?.isActive,
-                    role: 'ADMIN',
-                  });
-                } else {
-                  setSelctedCustomer(
-                    channel.customers?.find(
-                      (item) => item?.inviteId === channel.customerId
-                    )
-                  );
-                }
-              }}
-              isBackShow={_.isUndefined(selectedCustomer)}
-            />
+            {renderThreadHeader()}
             <div
               style={{
                 ...globalStyles.flexColumn,
@@ -141,6 +214,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 customer={selectedCustomer}
                 setSelectedTab={setSelectedTab}
                 setToastMsg={setToastMsg}
+                isActive={
+                  customerSearchListRes?.data?.customers?.[0]
+                    ? customerSearchListRes?.data?.customers?.[0].isActive === 1
+                      ? true
+                      : false
+                    : true
+                }
               />
               <Toast
                 open={toastMsg.toast}
@@ -157,5 +237,22 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   };
 
-  return <div className="threads-details-root">{returnDetailsItems()}</div>;
+  return (
+    <div className="threads-details-root">
+      {tab === 0 ? (
+        <>
+          {renderThreadHeader()}
+          <ThreadSummary
+            customers={customerSearchListRes?.data?.customers}
+            isCustomerLoading={
+              customerSearchListRes?.isLoading ||
+              customerSearchListRes?.isFetching
+            }
+          />
+        </>
+      ) : (
+        returnDetailsItems()
+      )}
+    </div>
+  );
 };
