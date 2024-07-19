@@ -217,7 +217,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   };
 
   return (
-    <div className="pn-header" onClick={() => {}}>
+    <div className="pn-header" onClick={() => {
+      
+    }}>
       <div className="pn-header__left">
         <Avatar
           size="small"
@@ -366,7 +368,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"
-            onClick={() => setDetailsDrawer(true)}
+            onClick={() => setDetailsDrawer()}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />

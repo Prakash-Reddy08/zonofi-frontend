@@ -80,7 +80,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Schemes',
       image: <COMMS_SVGS.MsgScheme className="image" />,
       onPress: () => {
-        // openActionDrawer(ChatActionType.SEND_SCHEMES)
+        openActionDrawer(ChatActionType.SEND_SCHEMES)
       },
     },
     sendInvoices: {
@@ -168,7 +168,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       <div className="options-menu" style={{ marginBottom: 8 }}>
         {OPTIONS.map(({ image, onPress, text }, index) => {
           let isOptionDisabled = false;
-          isOptionDisabled = ['Send Schemes'].includes(text);
+          // isOptionDisabled = ['Send Schemes'].includes(text);
           if (isMember && !['Upload Media'].includes(text)) {
             isOptionDisabled = true;
           }
