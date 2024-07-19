@@ -21,7 +21,8 @@
           "apps/seller-web-app/src/assets",
           "apps/seller-web-app/src/firebase-messaging-sw.js",
           "apps/seller-web-app/src/.well-known",
-          "apps/seller-web-app/src/zo_circle_transparent.png"
+          "apps/seller-web-app/src/zo_circle_transparent.png",
+          "apps/seller-web-app/src/zo_circle.ico"
         ],
         "progress": true
       },
