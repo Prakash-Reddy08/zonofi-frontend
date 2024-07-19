@@ -21,6 +21,18 @@
     max-width: 250px;
     box-sizing: border-box;
 
+    @media screen and (max-width: 1440px) {
+      .message-template {
+        max-width: 250px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      .message-template {
+        max-width: 300px;
+      }
+    }
+
     &.sender {
       border-radius: 12px 12px 0px 12px;
     }
@@ -65,11 +77,29 @@
       padding: 0px 12px;
     }
 
-    .action-button {
-      border-top: 1px solid #00000029;
-      padding: 12px;
-      gap: 8px;
-      cursor: pointer;
+    .button-container {
+      display: flex;
+      flex-direction: column;
+
+      button {
+        border: none;
+        border-top: 1px solid #00000029;
+        text-transform: none;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      @media screen and (max-width: 1440px) {
+        button {
+          padding: 12px;
+        }
+      }
+
+      @media screen and (min-width: 1441px) {
+        button {
+          padding: 16px;
+        }
+      }
     }
   }
 }

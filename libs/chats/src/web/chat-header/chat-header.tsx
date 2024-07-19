@@ -44,7 +44,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onOpenDetails }) => {
             className="comms-font-size-small"
             style={chatStyles.fontRegular10Secondary}
           >
-            {titleTruncate(channelMembersNames, 150)}
+            {titleTruncate(channelMembersNames, 80)}
           </div>
         </div>
       </div>

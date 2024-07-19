@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import {
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
+  OrderImportSourceEnum,
   store,
+  updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -22,24 +25,16 @@ import {
   InvoiceListItem,
   Media,
   PriceListItem,
+  ChatActionType,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
-import { replacePlaceholders } from '../functions';
+import { TemplateButtonKeys, TemplateKeys } from '../components';
 
-// export const onViewOrder = (data: OrderMessage | InvoiceMessage) => {
-//   dispatch(
-//     updateChatActionDrawer({
-//       open: true,
-//       type: ChatActionType.VIEW_ORDER,
-//       entityId:
-//         data?.orderType === OrderImportSourceEnum.MANUAL
-//           ? String(data?.orderId)
-//           : data?.poFileId || (data as OrderMessage)?.poNumber,
-//       customerId: data?.inviteId || '',
-//     })
-//   );
-// };
+interface TemplateButtons {
+  text: string;
+  onPress: () => void;
+}
 
 // export const onUploadInvoice = (data: OrderMessage) => {
 //   dispatch(
@@ -77,6 +72,146 @@ import { replacePlaceholders } from '../functions';
 //     })
 //   );
 // };
+
+const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
+  billed_order: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{6}}\n-------------------------------------------------\n💵 Invoice Details*\n\nA new invoice is created!\n\n🛍️ Order Id: *{{1}}*\n📄 Invoice No. : *{{2}}*\n💸 Total Invoiced Value: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n⏰ Due Date: *{{5}}*\n\nTeam {{6}}',
+    },
+  ],
+  order_confirmed_seller: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n----------------------------------------\n*✅ Final Order Estimate*\n \nYour order is confirmed!\n \n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+    },
+  ],
+  order_submitted: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n----------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
+    },
+  ],
+  order_modified: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: '🏠 {{4}}\n----------------------------------------\n📋 Modified Order Estimate\n \nYour order has been modified, Here is the updated estimate.\n \n📦 Total SKUs: *{{1}}*\n💰 Total Order Value: {{2}}\n💳 Net Order Value: *{{3}}*\n\nTeam {{4}}',
+      type: 'BODY',
+    },
+  ],
+  new_order_created: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n📦 Total SKUs: {{1}}\n\n*Your Requirement is*\n{{2}}\n{{3}}\n{{4}}\n\nTeam {{5}}',
+      type: 'BODY',
+    },
+    {
+      buttons: [
+        {
+          url: 'https://app.zono.money/{{1}}',
+          text: 'Review And Edit',
+          type: 'URL',
+        },
+        {
+          text: 'I Confirm',
+          type: 'QUICK_REPLY',
+        },
+      ],
+      type: 'BUTTONS',
+    },
+  ],
+  payment_request_with_invoices: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+      text: 'Payment Request',
+    },
+    {
+      type: 'BODY',
+      text: '🏠 {{5}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+    },
+  ],
+  payment_request_with_amount: [
+    { type: 'HEADER', format: 'IMAGE', text: 'Payment Request' },
+    {
+      type: 'BODY',
+      text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
+    },
+  ],
+  payment_confirmation: [
+    {
+      type: 'HEADER',
+      format: 'IMAGE',
+    },
+    {
+      text: "🏠 {{6}}\n---------------------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n*Payment Details Confirmed*\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
+      type: 'BODY',
+    },
+  ],
+  invoice_list: [
+    { type: 'HEADER', text: `Sent {{1}} Invoices` },
+    { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
+  ],
+  price_list: [
+    { type: 'HEADER', text: `Sent {{1}} Products Price List` },
+    {
+      type: 'BODY',
+      text: '*₹ Price List for:* \n\n {{1}} \n\n---------------------------------------------\n*Note: Copy this message and paste in the chat box and add text “Qty:ex:10” for each product to create order.*',
+    },
+  ],
+  unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
+};
+
+const TemplateButtonsMap = (
+  customerId: string,
+  entityId: string
+): Record<TemplateButtonKeys, TemplateButtons> => ({
+  view_order: {
+    text: 'View Order',
+    onPress: () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.VIEW_ORDER,
+          customerId,
+          entityId,
+        })
+      );
+    },
+  },
+});
+
+const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
+  billed_order: ['view_order'],
+  order_confirmed_seller: ['view_order'],
+  order_submitted: ['view_order'],
+  order_modified: ['view_order'],
+  new_order_created: ['view_order'],
+  payment_request_with_invoices: [],
+  payment_request_with_amount: [],
+  payment_confirmation: [],
+  invoice_list: [],
+  price_list: [],
+  unknown: [],
+};
 
 const getTextTemplate = (text: string): MsgTemplate => {
   return {
@@ -135,19 +270,6 @@ const getMediaTemplateFromObject = (
     },
   };
 };
-
-type TemplateKeys =
-  | 'billed_order'
-  | 'order_confirmed_seller'
-  | 'order_submitted'
-  | 'order_modified'
-  | 'new_order_created'
-  | 'payment_request_with_invoices'
-  | 'payment_request_with_amount'
-  | 'payment_confirmation'
-  | 'invoice_list'
-  | 'price_list'
-  | 'unknown';
 
 const getOrderTemplateParams = (
   data: OrderMessage,
@@ -403,18 +525,6 @@ const getPaymentTemplateParams = (
           },
         ],
       },
-      {
-        index: '0',
-        type: 'button',
-        sub_type: 'url',
-        parameters: [
-          {
-            type: 'payload',
-            payload:
-              'invite/a663d63b-1ad0-456e-89a4-2226d0b77b25?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMzAxMDNkZTEtZTU2ZC00MTYzLWI5YmQtYTU5ZjM2ZGM5NDgzIiwid29ya3NwYWNlSWQiOiI5MTI0OTNlMS1hMDVmLTRlZjktYThjNS1hNzBjMWUwMmQ2MmMiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxOTgxMjg2NCwiZXhwIjoxNzIyMjMyMDY0fQ.zqtwusSC6ZGZTd3iY7yRJymYxJJQsV3R0MEiIWMa_tk&docNumber=020701, 020702, 020703, 1555855&redirectUrl=https://stage.app.zono.money/invite/a663d63b-1ad0-456e-89a4-2226d0b77b25?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMzAxMDNkZTEtZTU2ZC00MTYzLWI5YmQtYTU5ZjM2ZGM5NDgzIiwid29ya3NwYWNlSWQiOiI5MTI0OTNlMS1hMDVmLTRlZjktYThjNS1hNzBjMWUwMmQ2MmMiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTcxOTgxMjg2NCwiZXhwIjoxNzIyMjMyMDY0fQ.zqtwusSC6ZGZTd3iY7yRJymYxJJQsV3R0MEiIWMa_tk&docNumber=020701, 020702, 020703, 1555855',
-          },
-        ],
-      },
     ],
     payment_confirmation: [
       {
@@ -554,127 +664,6 @@ const getListTemplateParams = (
   };
 };
 
-const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
-  billed_order: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{6}}\n-------------------------------------------------\n💵 Invoice Details*\n\nA new invoice is created!\n\n🛍️ Order Id: *{{1}}*\n📄 Invoice No. : *{{2}}*\n💸 Total Invoiced Value: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n⏰ Due Date: *{{5}}*\n\nTeam {{6}}',
-    },
-  ],
-  order_confirmed_seller: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n----------------------------------------\n*✅ Final Order Estimate*\n \nYour order is confirmed!\n \n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-    },
-  ],
-  order_submitted: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n----------------------------------------\n*📋Order Estimate*\n\nThanks for your confirmation! Your order estimate is\n\n🛍️ Order No: *{{1}}*\n📦 Total SKU’s: *{{2}}*\n💰 Total Order Value: *{{3}}*\n💳 Net Order Value: *{{4}}*\n\nTeam {{5}}',
-    },
-  ],
-  order_modified: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: '🏠 {{4}}\n----------------------------------------\n📋 Modified Order Estimate\n \nYour order has been modified, Here is the updated estimate.\n \n📦 Total SKUs: *{{1}}*\n💰 Total Order Value: {{2}}\n💳 Net Order Value: *{{3}}*\n\nTeam {{4}}',
-      type: 'BODY',
-    },
-    // {
-    //   buttons: [
-    //     {
-    //       url: 'https://app.zono.money/{{1}}',
-    //       text: 'View Order',
-    //       type: 'URL',
-    //     },
-    //     {
-    //       text: 'I Confirm',
-    //       type: 'QUICK_REPLY',
-    //     },
-    //   ],
-    //   type: 'BUTTONS',
-    // },
-  ],
-  new_order_created: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n📦 Total SKUs: {{1}}\n\n*Your Requirement is*\n{{2}}\n{{3}}\n{{4}}\n\nTeam {{5}}',
-      type: 'BODY',
-    },
-    {
-      buttons: [
-        {
-          url: 'https://app.zono.money/{{1}}',
-          text: 'Review And Edit',
-          type: 'URL',
-        },
-        {
-          text: 'I Confirm',
-          type: 'QUICK_REPLY',
-        },
-      ],
-      type: 'BUTTONS',
-    },
-  ],
-  payment_request_with_invoices: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-      text: 'Payment Request',
-    },
-    {
-      type: 'BODY',
-      text: '🏠 {{5}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\n🆔 Invoice Number: *{{3}}*\n🗓️ Invoice Date: *{{4}}*\n💲 Amount Pending: *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-    },
-  ],
-  payment_request_with_amount: [
-    { type: 'HEADER', format: 'IMAGE', text: 'Payment Request' },
-    {
-      type: 'BODY',
-      text: '🏠 {{3}}\n-------------------------------------------------\n*💳 Payment Request:*\n\nYour Company, *{{1}}*, has an outstanding amount *{{2}}*\n\nPlease make the required payment as soon as possible. We appreciate your business with us 😊.',
-    },
-  ],
-  payment_confirmation: [
-    {
-      type: 'HEADER',
-      format: 'IMAGE',
-    },
-    {
-      text: "🏠 {{6}}\n---------------------------------------------------\nYour payment has been received and confirmed! We'll update your ledger accordingly.\n \n*Payment Details Confirmed*\n \n🗓️Date: {{1}}\n💲Amount Received: {{2}}\n🏛️Bank Transaction Id: {{3}}\n🆔UPI ID: {{4}}\n🔁UPI Transaction Id: {{5}}\n\nTeam {{6}}",
-      type: 'BODY',
-    },
-  ],
-  invoice_list: [
-    { type: 'HEADER', text: `Sent {{1}} Invoices` },
-    { type: 'BODY', text: '🧾Invoices: \n\n {{1}}' },
-  ],
-  price_list: [
-    { type: 'HEADER', text: `Sent {{1}} Products Price List` },
-    {
-      type: 'BODY',
-      text: '*₹ Price List for:* \n\n {{1}} \n\n---------------------------------------------\n*Note: Copy this message and paste in the chat box and add text “Qty:ex:10” for each product to create order.*',
-    },
-  ],
-  unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
-};
-
 const getTemplateKey = (status: string): TemplateKeys => {
   switch (status.toLowerCase()) {
     case 'addingitems':
@@ -700,33 +689,10 @@ const getTemplateKey = (status: string): TemplateKeys => {
   }
 };
 
-interface TemplateButton {
-  text: string;
-  url?: string;
-}
-
-const getTemplateButtons = (
-  components: TemplateComponents,
-  params: TemplateParams
-): TemplateButton[] => {
-  const component = components.find((x) => x.type === 'BUTTONS')?.buttons || [];
-  const param = params.find((x) => x.type === 'button')?.parameters || [];
-  const buttons = component.map(({ text, url }, index) => {
-    if (url) {
-      const reqParam = param?.[index];
-      const urlParam = reqParam.payload ? [reqParam.payload] : [];
-      const updatedUrl = replacePlaceholders(url, urlParam);
-      return { text, url: updatedUrl };
-    }
-    return { text, url };
-  });
-  return buttons;
-};
-
 export const useGetTemplateFromData = (
   msg: MessagePayload,
   timetoken: string
-): { template: MsgTemplate; buttons: TemplateButton[] } => {
+): { template: MsgTemplate; buttons: TemplateButtons[] } => {
   const {
     template = {},
     text = '',
@@ -734,11 +700,23 @@ export const useGetTemplateFromData = (
     fileUrl,
     type,
     media = [],
+    inviteId,
   } = msg || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const channel = useAppSelector(getCurrentChannel);
+  const { channelName, customerId } = channel;
+
+  const msgData = data as any;
+  const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
+
+  const entityIdMap: Record<TemplateButtonKeys, string> = {
+    view_order:
+      msgData?.orderType === OrderImportSourceEnum.MANUAL
+        ? String(msgData?.orderId)
+        : msgData?.poFileId || msgData?.poNumber,
+  };
 
   const sellerName = useMemo(() => {
     if (
@@ -758,18 +736,27 @@ export const useGetTemplateFromData = (
 
   if (template && !isEmpty(template)) {
     if (messageTemplateSchema.safeParse(template).success) {
-      const curr = Object.values(template)?.[0];
-      const buttons = getTemplateButtons(curr.components, curr.params);
+      const curr = Object.keys(template)?.[0];
+      const buttons =
+        curr in TemplateTypeButtonsMap
+          ? TemplateTypeButtonsMap[curr as TemplateKeys].map(
+              (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
+            )
+          : [];
       return { template, buttons };
     } else if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
     ) {
       const currentTemplate = Object.entries(template)?.[0] || {};
-      const name = currentTemplate[0];
+      const name = currentTemplate[0] as TemplateKeys;
       const templateParams = currentTemplate[1]?.params || [];
-      const templateComponents =
-        TemplateComponentsMap?.[name as TemplateKeys] || [];
-      const buttons = getTemplateButtons(templateComponents, templateParams);
+      const templateComponents = TemplateComponentsMap?.[name] || [];
+      const buttons =
+        name in TemplateTypeButtonsMap
+          ? TemplateTypeButtonsMap[name].map(
+              (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
+            )
+          : [];
 
       return {
         template: {
@@ -781,16 +768,15 @@ export const useGetTemplateFromData = (
         buttons,
       };
     }
-  } else if (!isUndefined(data)) {
-    const currData = data as any;
+  } else if (!isUndefined(msgData)) {
     const status =
-      (currData?.isModified
+      (msgData?.isModified
         ? 'Modified'
-        : currData?.status === 'sendPaymentRequest'
-        ? isArray(currData?.invoice)
+        : msgData?.status === 'sendPaymentRequest'
+        ? isArray(msgData?.invoice)
           ? 'requestWithInvoice'
           : 'requestWithoutInvoice'
-        : currData?.status) || type;
+        : msgData?.status) || type;
     const templateName = getTemplateKey(status);
 
     const orderTemplates = getOrderTemplateParams(
@@ -806,7 +792,7 @@ export const useGetTemplateFromData = (
     const paymentTempate = getPaymentTemplateParams(
       data as PaymentMessage,
       sellerName,
-      channel?.channelName || '',
+      channelName || '',
       fileUrl
     );
 
@@ -823,7 +809,12 @@ export const useGetTemplateFromData = (
     const params = TemplateParamsMap[templateName];
     const components = TemplateComponentsMap[templateName];
 
-    const buttons = getTemplateButtons(components, params);
+    const buttons =
+      templateName in TemplateTypeButtonsMap
+        ? TemplateTypeButtonsMap[templateName].map(
+            (x) => TemplateButtonsMap(msgCustomerId, entityIdMap[x])[x]
+          )
+        : [];
 
     return {
       template: {

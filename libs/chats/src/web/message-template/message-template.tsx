@@ -14,6 +14,7 @@ import {
   useGetMessageData,
 } from '../../common';
 import { DocumentView } from './document-view';
+import { Button } from '@mui/material';
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -177,24 +178,21 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
           />
           {msgTime}
         </span>
-        {buttons.map(({ text, url }) => {
-          return (
-            <div
-              className="chat-flexRowAlCenterJcCenter action-button comms-font-size-regular"
-              style={chatStyles.fontSemiBold14Highlight}
-            >
-              {text}
-              {url && (
-                <Icon
-                  name="external-link"
-                  type="feather"
-                  size={14}
-                  color={theme.text.highlight}
-                />
-              )}
-            </div>
-          );
-        })}
+        <div className="button-container">
+          {buttons?.map(({ text, onPress }, index) => {
+            return (
+              <Button
+                variant="text"
+                key={index}
+                style={chatStyles.fontSemiBold14Highlight}
+                onClick={onPress}
+                className="comms-font-size-regular"
+              >
+                {text}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

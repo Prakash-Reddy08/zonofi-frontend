@@ -3,6 +3,21 @@ import { isEmpty, isUndefined } from 'lodash';
 import { ReactNode } from 'react';
 import { replacePlaceholders } from '../functions';
 
+export type TemplateKeys =
+  | 'billed_order'
+  | 'order_confirmed_seller'
+  | 'order_submitted'
+  | 'order_modified'
+  | 'new_order_created'
+  | 'payment_request_with_invoices'
+  | 'payment_request_with_amount'
+  | 'payment_confirmation'
+  | 'invoice_list'
+  | 'price_list'
+  | 'unknown';
+
+export type TemplateButtonKeys = 'view_order';
+
 type TemplateComponentsType =
   | 'image'
   | 'header'
