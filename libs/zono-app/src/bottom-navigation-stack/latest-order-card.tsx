@@ -1,6 +1,6 @@
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { getCalculatedAmount } from '@zonofi/common';
-import { OrderData } from '@zonofi/seller-rtk-store';
+import { OrderData, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
@@ -31,12 +31,7 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   isLatest: boolean;
-  onPress?: (
-    orderId: number,
-    importSource?: string,
-    pofileId?: string,
-    customerId?: string
-  ) => void;
+  onPress?: (orderId: string, customerId?: string) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
@@ -94,9 +89,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       showShadow={true}
       onPress={() =>
         onPress(
-          orderItem?.id,
-          orderItem?.poFile?.id,
-          orderItem?.poFile?.importSource,
+          orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
+            ? orderItem?.poFile?.id
+            : String(orderItem?.id),
           orderItem?.customerId
         )
       }

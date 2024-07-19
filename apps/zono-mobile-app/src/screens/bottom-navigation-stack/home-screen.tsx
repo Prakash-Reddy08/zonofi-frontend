@@ -176,16 +176,11 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { orderId, poFileId, importSource, customerId },
+      params: { orderId, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {

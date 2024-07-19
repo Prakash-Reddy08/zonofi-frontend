@@ -114,20 +114,12 @@ export const DayBookScreen: React.FC<
     }
   }, [route]);
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string,
-    fromDaybook?: boolean
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: {
         orderId,
-        poFileId,
-        importSource,
         customerId,
         fromDaybook: true,
       },

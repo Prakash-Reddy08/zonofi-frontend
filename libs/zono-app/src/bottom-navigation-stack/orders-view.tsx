@@ -28,12 +28,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { useRoute } from '@react-navigation/native';
 
 interface OrdersViewProps {
-  navigate: (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => void;
+  navigate: (orderId: string, customerId?: string) => void;
   dateRange: any;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;

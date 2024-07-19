@@ -14,7 +14,6 @@ import {
   dispatch,
   getActivePoOrderFiles,
   getCategoriesList,
-  getIsDistributorFlow,
   getSelectedPrincipalAccount,
   store,
   updateCategoriesChipList,
@@ -77,8 +76,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
-
-  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
 
   const CategoryList = useAppSelector(getCategoriesList);
 
