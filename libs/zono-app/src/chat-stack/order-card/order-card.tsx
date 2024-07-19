@@ -96,6 +96,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         break;
       }
       case 'createInvoice':
+        {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+            params: {
+              customerId: customerId,
+              orderId: order?.orderId,
+              orderNumber: order?.refOrderNumber,
+            },
+          });
+        }
         break;
       case 'downloadInvoice':
         break;

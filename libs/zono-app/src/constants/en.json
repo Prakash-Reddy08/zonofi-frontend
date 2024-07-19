@@ -855,5 +855,7 @@
   "PAYMENT_REQUEST_ON": "RECEIVE PAYMENT ON",
   "PAYMENT_REQUEST_ON_SUB_TEXT": "Manage your UPI QR image. With this QR your will be able to collect payment for the buyer.",
   "INVOICE_PAYMENT_AMOUNT": "Invoice Amount*",
-  "NOTE": "Note (If any)"
+  "NOTE": "Note (If any)",
+  "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
+  "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported"
 }
