@@ -24,7 +24,7 @@ export const SchemeChipsComponent = () => {
       svg: <SVGS.Active />,
     },
     {
-      chipText: 'Expiring Soon',
+      chipText: 'Coming Soon',
       icon: null,
       svg: <SVGS.ExpiringSoon />,
     },
