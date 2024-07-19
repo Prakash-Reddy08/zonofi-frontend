@@ -77,4 +77,6 @@ export const ZONOAPPROUTES = {
   SELLER_ACTION_STACK: 'SellerActionStack',
   UPLOAD_INVOICE_SCREEN: 'UploadInvoiceScreen',
   PAYMENT_REQUEST_SCREEN: 'PaymentRequestScreen',
+  PAYMENT_ADD_QR_SCREEN: 'PaymentAddQRScreen',
+  PAYMENT_FROM_INVOICES_SCREEN: 'PaymentFromInvoicesScreen',
 } as const;
