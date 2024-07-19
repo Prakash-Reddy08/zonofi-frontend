@@ -153,7 +153,8 @@ export const useGetSchemesList = ({
 
   const getSearchedSchemes = (searchKey: string) => {
     fetchSchemes({
-      principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
+      principalWorkspaceId:
+        selectedPrincipal.principalWorkspaceId || workspaceId,
       params: {
         pageNo: pageNo,
         pageSize: 20,
