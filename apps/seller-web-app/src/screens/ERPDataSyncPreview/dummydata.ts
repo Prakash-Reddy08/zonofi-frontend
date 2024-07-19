@@ -1,3 +1,4 @@
+import { SHARED_SVGS } from '@zonofi/shared';
 import { MappingStatusTagType } from './model';
 
 export const dummyCustomers: {
@@ -222,4 +223,24 @@ export const optionsArray = [
   { name: 'Alice Johnson', phone: '345-678-9012' },
   { name: 'Bob Brown', phone: '456-789-0123' },
   { name: 'Charlie Davis', phone: '567-890-1234' },
+];
+
+export const confirmModalDummyData = [
+  {
+    img: SHARED_SVGS.Warning,
+    text1: '1 Customer Mapping Found',
+    text2:
+      'Customers from the file will be automatically updated to the master once you confirm.',
+  },
+  {
+    img: SHARED_SVGS.Warning,
+    text1: '1 Customer Partially Mapped',
+    text2:
+      'Customers from the file will be automatically updated to the master once you confirm.',
+  },
+  {
+    img: SHARED_SVGS.Warning,
+    text1: '1 Customer Mapping Error',
+    text2: 'No record found to update the customers from master data.',
+  },
 ];

@@ -49,6 +49,7 @@
     gap: 12px;
     background-color: white;
     cursor: pointer;
+
     &:hover {
       background-color: #E8F4FA;
     }
@@ -57,4 +58,19 @@
   &-drop-up {
     bottom: 100%;
   };
+}
+
+.modal {
+  &-main-con {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &-second-con {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
 }
