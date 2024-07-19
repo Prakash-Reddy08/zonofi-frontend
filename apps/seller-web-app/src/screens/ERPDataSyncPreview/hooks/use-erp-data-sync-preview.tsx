@@ -10,7 +10,7 @@ export const useERPDataSyncPreview = () => {
     products: [...ProductData],
     invoices: [...dummyInvoices],
   });
-  const [activeStep, setActiveStep] = useState<ActiveStep>('Column Mapping');
+  const [activeStep, setActiveStep] = useState<ActiveStep>('Customers');
   const steps: ActiveStep[] = [
     'Column Mapping',
     'Customers',
@@ -30,6 +30,10 @@ export const useERPDataSyncPreview = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
   };
 
+  const updateErpData = (updatedData: ERPData) => {
+    setErpData(updatedData);
+  };
+
   const isMapColumnDisable = useMemo(() => {
     return false;
   }, []);
@@ -47,6 +51,7 @@ export const useERPDataSyncPreview = () => {
         return (
           <Customers
             erpData={erpData}
+            updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
           />
@@ -55,6 +60,7 @@ export const useERPDataSyncPreview = () => {
         return (
           <Products
             erpData={erpData}
+            updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
           />

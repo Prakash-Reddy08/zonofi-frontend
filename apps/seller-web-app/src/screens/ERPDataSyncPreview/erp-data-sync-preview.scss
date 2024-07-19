@@ -83,7 +83,6 @@
   overflow: hidden;
   background-color: #fff;
   border-radius: 6px;
-  padding: 22px;
 }
 
 .erp-sync-column-mapping-preview {
@@ -93,7 +92,24 @@
   overflow: hidden;
   background-color: #fff;
   border-radius: 6px;
-  padding: 22px;
+}
+
+.erp-sync-column-mapping-custom-header {
+  padding: 12px 22px;
+}
+
+.erp-sync-column-mapping-body {
+  display: flex;
+  flex: 1;
+}
+
+.erp-mapping-master-column {
+  display: flex;
+  justify-content: space-between;
+}
+
+.erp-sync-checkbox {
+  cursor: pointer;
 }
 
 .erp-sync-preview {

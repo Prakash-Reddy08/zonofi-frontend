@@ -13,8 +13,16 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const { steps, activeStep, setActiveStep, getActiveStep } =
-    useERPDataSyncPreview();
+  const {
+    steps,
+    activeStep,
+    setActiveStep,
+    getActiveStep,
+    erpData,
+    setErpData,
+    onContinue,
+    onSkipStep,
+  } = useERPDataSyncPreview();
 
   return (
     <div className="erp-data-sync-preview">

@@ -1,10 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import {
-  AllInclusiveTable,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -22,12 +18,14 @@ import {
 
 interface CustomersProps {
   erpData: ERPData;
+  updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
   erpData,
+  updateErpData,
   onSkipStep,
   onContinue,
 }) => {
@@ -73,15 +71,47 @@ export const Customers: React.FC<CustomersProps> = ({
       </div>
     );
   };
+
+  const renderCheckbox = (value, disabled, toggleSelection) => {
+    if (value) {
+      return (
+        <img
+          alt="checkbox"
+          className="erp-sync-checkbox"
+          src={SHARED_SVGS.CheckBoxBlueSVG}
+          onClick={toggleSelection}
+        />
+      );
+    }
+    return (
+      <img
+        alt="checkbox"
+        className="erp-sync-checkbox"
+        src={SHARED_SVGS.CheckBoxDefault}
+        onClick={toggleSelection}
+      />
+    );
+  };
+
   const getData = () => {
     return erpData?.customers?.map((item, index) => {
+      const toggleSelection = () => {
+        updateErpData({
+          ...erpData,
+          customers: erpData?.customers?.map((val, i) => {
+            if (index === i) {
+              return {
+                ...val,
+                updateData: !val?.updateData,
+              };
+            }
+            return val;
+          }),
+        });
+      };
       return {
         sNo: index + 1,
-        updateData: (
-          <div>
-            <img alt="checkbox" src={SHARED_SVGS.CheckBoxDefault} />
-          </div>
-        ),
+        updateData: renderCheckbox(item?.updateData, false, toggleSelection),
         firmName: getCustomerDetails(item.uploadedFirmName),
         customerId: (
           <TextPair

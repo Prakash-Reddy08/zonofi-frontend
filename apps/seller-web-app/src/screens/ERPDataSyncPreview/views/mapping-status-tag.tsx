@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { MappingStatusTagType } from '../model';
 import { ThemeContext } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface MappingStatusTagProps {
   status: MappingStatusTagType;
@@ -20,12 +21,13 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
   const getTag = () => {
     let tagStyleText: React.CSSProperties = {
       fontSize: 12,
+      lineHeight: 1,
       color: '',
       ...theme.fontConfig.semiBold,
     };
     let tagStyle: React.CSSProperties = {
       display: 'flex',
-      gap: 8,
+      gap: 3,
       borderRadius: 4,
       padding: '2px 6px',
       backgroundColor: '',
@@ -39,7 +41,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            {/* <img /> */}
+            <img src={Z_SVGS.TickBlueRound} />
             <span style={tagStyleText}>EXISTING</span>
           </div>
         );
@@ -51,7 +53,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            {/* <img /> */}
+            <img src={Z_SVGS.WarningRoundYellowSmall} />
             <span style={tagStyleText}>PARTIALLY MAPPED</span>
           </div>
         );
@@ -63,7 +65,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            {/* <img /> */}
+            <img src={Z_SVGS.TickGreenRound} />
             <span style={tagStyleText}>MAPPING FOUND</span>
           </div>
         );
@@ -75,7 +77,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            {/* <img /> */}
+            <img src={Z_SVGS.WarningRoundRedSmall} />
             <span style={tagStyleText}>MAPPING ERROR</span>
           </div>
         );

@@ -1,6 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
-export const ProductConfig: Record<any, ColumnConfig> = {
+export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
   },
@@ -30,6 +30,6 @@ export const ProductConfig: Record<any, ColumnConfig> = {
   },
   mappingStatus: {
     name: 'Mapping Status',
-    field: 'component',
+    isComponent: true,
   },
 };

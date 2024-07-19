@@ -188,6 +188,12 @@ import ERP4 from './pngs/erp-4.png';
 import ERP5 from './pngs/erp-5.png';
 import ERP6 from './pngs/erp-6.png';
 
+import RightArrow from './svgs/arrow-right.svg';
+import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
+import WarningRoundRedSmall from './svgs/warning-red-small.svg';
+import TickGreenRound from './svgs/tick-green-small.svg';
+import TickBlueRound from './svgs/tick-blue-small.svg';
+
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
   UnReadBellIcon: UnReadBellIcon,
@@ -367,6 +373,11 @@ export const Z_SVGS = {
   AcceptTick,
   UploadBlue,
   SettingsBlue,
+  RightArrow,
+  WarningRoundYellowSmall,
+  WarningRoundRedSmall,
+  TickGreenRound,
+  TickBlueRound,
 };
 
 export const Z_PNGS = {
