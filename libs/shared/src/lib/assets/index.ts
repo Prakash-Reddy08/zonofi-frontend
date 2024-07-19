@@ -127,6 +127,7 @@ import CalendarIcon from './svgs/calendarIcon.svg'
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
+import LockIcon from './svgs/lock.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -341,5 +342,6 @@ export const SHARED_SVGS = {
   otherInfoBlue,
   Location,
   PhoneIcon,
-  UserIcon
+  UserIcon,
+  LockIcon
 };

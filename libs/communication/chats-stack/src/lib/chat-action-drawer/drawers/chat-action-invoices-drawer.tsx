@@ -25,6 +25,7 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -49,6 +50,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const pagination = useAppSelector(getPaginationKey);
+  
 
   const [searchKey, setSearchKey] = useState<string>('');
   const [listOptions, setListOptions] = useState<Invoice[]>([]);
@@ -63,6 +65,13 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+
+    const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+    const isActive = selectedCustomer
+      ? selectedCustomer?.isActive === 1
+        ? true
+        : false
+      : true;
 
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -317,7 +326,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  if (currentChannel?.isActive) {
+                  if (isActive) {
                     publishMessage(MessageType.INVOICE_LIST, messageData);
                     onCloseActionDrawer();
                   } else {

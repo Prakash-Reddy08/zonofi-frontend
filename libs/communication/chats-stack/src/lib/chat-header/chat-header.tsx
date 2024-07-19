@@ -13,6 +13,7 @@ import {
   useLazyGetCustomerListSearchQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -45,21 +46,16 @@ function toTitleCase(str = '') {
   });
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = ({
+  setDetailsDrawer,
+}) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
   const channel = useAppSelector(getCurrentChannel);
   const uuid = useAppSelector(getUserData).id;
-  const {
-    id,
-    isActive,
-    emojiId,
-    channelName,
-    type,
-    customers,
-    teamMembers,
-    ownerId,
-  } = channel;
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const { id, emojiId, channelName, type, customers, teamMembers, ownerId } =
+    channel;
   const title = titleTruncate(channelName, 50);
   const isApp = type !== ChannelTypeEnum.APP;
   const threadTypes = [
@@ -69,6 +65,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   ] as string[];
 
   const isThread = threadTypes.includes(type);
+
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -97,7 +99,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
     updateThread({
       sellerWorkspaceId,
       channelId: id,
-      isActive: !isActive,
+      isActive: !channel?.isActive,
     });
   };
 
@@ -217,23 +219,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   return (
     <div className="pn-header" onClick={() => {}}>
       <div className="pn-header__left">
-        <Avatar size="small" title={title} id={id} emoji={emojiId} />
+        <Avatar
+          size="small"
+          title={title}
+          id={id}
+          emoji={emojiId}
+          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+        />
         <div>
           <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-            }}
+            style={theme.fontConfig.semiBold}
+            className="pn-header__left__text comms-font-size-regular"
           >
-            <div
-              style={theme.fontConfig.semiBold}
-              className="pn-header__left__text comms-font-size-regular"
-            >
-              {title}
-            </div>
-            {channel?.isActive === false && (
-              <CustomerListStatusTag isActive={channel?.isActive} />
-            )}
+            {title}
           </div>
 
           {isApp && (
@@ -262,7 +260,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
         <div className="pn-header__right">
           {isThread && uuid === ownerId && (
             <span className="pn-header__right__action" onClick={onPress}>
-              {isActive ? 'End Thread' : 'Re-open Thread'}
+              {channel?.isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
           <div style={{ position: 'relative' }}>

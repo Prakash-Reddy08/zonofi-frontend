@@ -21,6 +21,7 @@ import {
   updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
@@ -63,6 +64,13 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     msg: '',
   });
   const channel = useAppSelector(getCurrentChannel);
+
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
   const ALLOWED_MIME_TYPES = ['text/csv'];
 
   const checkIsValidFile = (file: File | any) => {
@@ -316,7 +324,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
         }
         isLoading={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
-          if (channel?.isActive) {
+          if (isActive) {
             const formData = new FormData();
             formData.append('file', uploadedFileDetails);
             formData.append(
