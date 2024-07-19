@@ -24,14 +24,14 @@ export const Conversation: React.FC<ConversationProps> = ({
   addCustomerModal,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { id: currentChannelId, type, isActive } = channel || {};
+  const { id: currentChannelId, type, } = channel || {};
   const threadTypes = [
     ChannelTypeEnum.THREAD,
     ChannelTypeEnum.ISSUETHREAD,
     ChannelTypeEnum.CUSTOMERTHREAD,
   ] as string[];
 
-  const isClosedThread = threadTypes.includes(type) && !isActive;
+  const isClosedThread = threadTypes.includes(type) && !channel?.isActive;
 
   const canType = useMemo(
     () =>

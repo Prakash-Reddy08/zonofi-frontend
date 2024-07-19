@@ -36,9 +36,7 @@ export const useNotificationServices = () => {
   }
 
   const navigateToOrderDetailScreen = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
+    orderId: string,
     customerId?: string
   ) => {
     if (orderId) {
@@ -46,8 +44,6 @@ export const useNotificationServices = () => {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
         params: {
           orderId,
-          poFileId,
-          importSource,
           customerId,
         },
       });
@@ -100,9 +96,9 @@ export const useNotificationServices = () => {
         NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: {
-            orderId: initialNotification.notification.data?.id,
-            poFileId: initialNotification.notification.data?.pofileId,
-            importSource: initialNotification.notification.data?.importSource,
+            orderId:
+              initialNotification.notification.data?.id ||
+              initialNotification.notification.data?.pofileId,
             customerId: initialNotification.notification.data?.customerIds,
           },
         });
