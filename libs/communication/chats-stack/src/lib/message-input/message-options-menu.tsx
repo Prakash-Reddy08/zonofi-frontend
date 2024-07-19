@@ -25,7 +25,7 @@ export interface MessageOptionsMenuProps {
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
   disabled = false,
-  setToastMsg
+  setToastMsg,
   isMember,
 }) => {
   const ref = useRef(null);
@@ -102,18 +102,17 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-    if (isActive) {
-      !isMember  && openActionDrawer(ChatActionType.SEND_LEDGER);
-    } else {
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.ERROR,
-        msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
-        title: `Error`,
-      });
-    }
-
-      }
+        if (isActive) {
+          !isMember && openActionDrawer(ChatActionType.SEND_LEDGER);
+        } else {
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+            title: `Error`,
+          });
+        }
+      },
     },
     sendPaymentRequest: {
       text: 'Send Payment Request',
