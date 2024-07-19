@@ -818,6 +818,7 @@ export const LedgerScreen: React.FC = () => {
                       companyName={
                         summaryResponse?.data?.customers?.[0]?.companyName
                       }
+                      dateSelectionRange={dateSelectionRange}
                       isDisabled={isEmpty(response.data?.partyAccountBook)}
                     />
                   </TouchableOpacity>,

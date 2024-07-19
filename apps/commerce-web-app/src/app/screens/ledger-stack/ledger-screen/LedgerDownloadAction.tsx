@@ -7,11 +7,19 @@ import {
   colors,
 } from '@zonofi/shared';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useLazyDownloadLedgerQuery } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyDownloadLedgerQuery,
+} from '@zonofi/seller-rtk-store';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 
+interface DateSelectionRange {
+  startDate: any;
+  endDate: any;
+}
 interface Props {
   downLoadOptions: {
     sellerWorkspaceId: string;
@@ -25,24 +33,32 @@ interface Props {
   };
   companyName?: string;
   isDisabled?: boolean;
+  dateSelectionRange?: DateSelectionRange;
 }
 export const LedgerDownloadAction: React.FC<Props> = ({
   downLoadOptions,
   companyName,
   isDisabled = false,
+  dateSelectionRange,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
   const [selectedContentType, setSelectedContentType] = useState(['csv']);
   const [downloadLedger, downloadLedgerResponse] = useLazyDownloadLedgerQuery();
   const popupRef = useRef<PopupActions>();
+  const sellerName = useAppSelector(getWorkspace)?.businessDetails?.companyName;
 
   useEffect(() => {
     if (downloadLedgerResponse.isSuccess) {
       const blob = new Blob([downloadLedgerResponse.data], {
         type: '',
       });
-      const filename = `${companyName}.${selectedContentType[0]}`;
+      const startDate = moment(dateSelectionRange?.startDate).format(
+        'DD_MM_YYYY'
+      );
+      const endDate = moment(dateSelectionRange?.endDate).format('DD_MM_YYYY');
+
+      const filename = `${sellerName}_${companyName}_${startDate}_to_${endDate}.${selectedContentType[0]}`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -164,6 +180,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({
 };
 
 import EStyleSheet from 'react-native-extended-stylesheet';
+import moment from 'moment';
 
 const styles = EStyleSheet.create({
   icon: {
