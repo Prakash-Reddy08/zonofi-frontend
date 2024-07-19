@@ -4,21 +4,20 @@ import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { MappingStatusTag } from './mapping-status-tag';
 
 interface CustomersProps {
   erpData: ERPData;
+  onSkipStep: () => any;
+  onContinue: () => any;
 }
 
-export const Customers: React.FC<CustomersProps> = ({ erpData }) => {
+export const Customers: React.FC<CustomersProps> = ({
+  erpData,
+  onSkipStep,
+  onContinue,
+}) => {
   const { theme } = useContext(ThemeContext);
-  const multiLine = (lines: { mainText: string; subText: string }) => {
-    return (
-      <div>
-        <span>{lines?.mainText}</span>
-        <span>{lines?.subText}</span>
-      </div>
-    );
-  };
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -47,11 +46,7 @@ export const Customers: React.FC<CustomersProps> = ({ erpData }) => {
         phone: [item?.uploadedPhone, item?.phone],
         name: [item?.uploadedName, item?.name],
         gst: [item?.uploadedGst, item?.gst],
-        mappingStatus: (
-          <div>
-            <div></div>
-          </div>
-        ),
+        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
@@ -75,6 +70,20 @@ export const Customers: React.FC<CustomersProps> = ({ erpData }) => {
         data={getData() || []}
         wrapperClassName={'fixActionColumn'}
       />
+      <div className="erp-sync-preview-footer">
+        <div></div>
+        <div
+          className="erp-sync-preview-footer-btns"
+          style={theme.fontConfig.semiBold}
+        >
+          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
+            Skip
+          </div>
+          <div className="erp-footer-btn-primary" onClick={onContinue}>
+            Confirm & Continue
+          </div>
+        </div>
+      </div>
     </>
   );
 };

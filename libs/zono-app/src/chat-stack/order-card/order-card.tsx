@@ -56,9 +56,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  // const isSalesRoleEnabled = useGetLoggedInUserType() === 'sales';
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
@@ -77,8 +76,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         inviteId: customerId,
-        principalWorkspaceId: isSalesOrPricipal ? workspace.id : sId,
-        spaceName: isSalesOrPricipal ? workspace.spaceName : channelName,
+        principalWorkspaceId: isNotDistributor ? workspace.id : sId,
+        spaceName: isNotDistributor ? workspace.spaceName : channelName,
       })
     );
   };

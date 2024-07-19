@@ -3,22 +3,24 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import {
-  ListInputItemOptions,
-} from '@zonofi/seller-rtk-store';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './views.scss';
 import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
 import { InvoiceConfig } from '../configs/invoices';
+import { ERPData } from '../model';
 
 const getIcon = () => {
   return (
     <img alt="icon" src={SHARED_SVGS.Warning} width={'12px'} height={'12px'} />
   );
 };
+interface InvoicesProps {
+  erpData: ERPData;
+}
 
-export const Invoices: React.FC = () => {
+export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(
@@ -28,86 +30,6 @@ export const Invoices: React.FC = () => {
     () => {},
     ''
   );
-  const dummyData = [
-    {
-      sNo: 1,
-      invoiceNumber: 'INV1001',
-      invoiceDate: '2024-01-01',
-      coNumber: 'CO1234',
-      customerName: 'John Doe',
-      dueDate: '2024-01-15',
-      invoiceAmt: 500.0,
-      amountPaid: 250.0,
-      paymentID: 'PAY001',
-      mappingStatus: 'Exists',
-      mappingMsg: '',
-    },
-    {
-      sNo: 2,
-      invoiceNumber: 'INV1002',
-      invoiceDate: '2024-02-01',
-      coNumber: 'CO1235',
-      customerName: 'Jane Smith',
-      dueDate: '2024-02-15',
-      invoiceAmt: 750.0,
-      amountPaid: 750.0,
-      paymentID: 'PAY002',
-      mappingStatus: 'PARTIALLY MAPPED',
-      mappingMsg: 'Mapping found based on Firm Name',
-    },
-    {
-      sNo: 3,
-      invoiceNumber: 'INV1003',
-      invoiceDate: '2024-03-01',
-      coNumber: 'CO1236',
-      customerName: 'Alice Johnson',
-      dueDate: '2024-03-15',
-      invoiceAmt: 300.0,
-      amountPaid: 0.0,
-      paymentID: 'PAY003',
-      mappingStatus: 'UNPROCESSED',
-      mappingMsg: '',
-    },
-    {
-      sNo: 4,
-      invoiceNumber: 'INV1004',
-      invoiceDate: '2024-04-01',
-      coNumber: 'CO1237',
-      customerName: 'Bob Brown',
-      dueDate: '2024-04-15',
-      invoiceAmt: 450.0,
-      amountPaid: 450.0,
-      paymentID: 'PAY004',
-      mappingStatus: 'MAPPING FOUND',
-      mappingMsg: 'Mapped based on phone number',
-    },
-    {
-      sNo: 5,
-      invoiceNumber: 'INV1005',
-      invoiceDate: '2024-05-01',
-      coNumber: 'CO1238',
-      customerName: 'Charlie Davis',
-      dueDate: '2024-05-15',
-      invoiceAmt: 600.0,
-      amountPaid: 300.0,
-      paymentID: 'PAY005',
-      mappingStatus: 'PROCESSED',
-      mappingMsg: '',
-    },
-    {
-      sNo: 6,
-      invoiceNumber: 'INV1005',
-      invoiceDate: '2024-05-01',
-      coNumber: 'CO1238',
-      customerName: 'Charlie Davis',
-      dueDate: '2024-05-15',
-      invoiceAmt: 600.0,
-      amountPaid: 300.0,
-      paymentID: 'PAY005',
-      mappingStatus: 'MAPPING ERROR',
-      mappingMsg: 'Mapping not found, please find customer',
-    },
-  ];
 
   const getColor = (status: string) => {
     if (status === 'PROCESSED' || status === 'MAPPING FOUND') {
@@ -131,7 +53,7 @@ export const Invoices: React.FC = () => {
   };
 
   const getColumnData = () => {
-    return dummyData.map((item) => {
+    return erpData?.invoices?.map((item) => {
       return {
         sNo: item.sNo,
         invoiceNumber: item.invoiceNumber,
@@ -145,7 +67,7 @@ export const Invoices: React.FC = () => {
         mappingStatus: (
           <div className="invoice-mapping">
             <TexitWithBgColor
-              icon={getIcon()}
+              // icon={getIcon()}
               text={item.mappingStatus.toUpperCase()}
               bgColor={getColor(item.mappingStatus.toLocaleUpperCase()).bgColor}
               fontColor={

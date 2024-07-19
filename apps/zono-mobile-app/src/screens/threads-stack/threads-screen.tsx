@@ -63,15 +63,15 @@ export const ThreadsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const loggedInUserType = useGetLoggedInUserType();
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const principalWorkspaceIds =
     workspace.principal?.map((x) => x.principalWorkspaceId) || [];
 
   const { subHeaderText } = useGetHeaderText();
 
   const { channelMetadata } = useGetAllChannelsMetaData(
-    isSalesOrPricipal ? workspace.id : principalWorkspaceIds
+    isNotDistributor ? workspace.id : principalWorkspaceIds
   );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -90,7 +90,7 @@ export const ThreadsScreen: React.FC<
   };
 
   useEffect(() => {
-    if (isSalesOrPricipal) {
+    if (isNotDistributor) {
       dispatch(upsertChannel(channelMetadata));
     } else {
       const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
@@ -127,7 +127,7 @@ export const ThreadsScreen: React.FC<
   }, [channelMetadata]);
 
   useEffect(() => {
-    if (!isSalesOrPricipal) {
+    if (!isNotDistributor) {
       const principals = workspace.principal;
       allThreads
         .filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD)
@@ -301,7 +301,7 @@ export const ThreadsScreen: React.FC<
         onFilterClick={showFilter}
       />
 
-      {isSalesOrPricipal && (
+      {isNotDistributor && (
         <>
           <TabView
             selectedTab={selectedTab}
@@ -335,7 +335,7 @@ export const ThreadsScreen: React.FC<
           </PagerView>
         </>
       )}
-      {!isSalesOrPricipal && (
+      {!isNotDistributor && (
         <>
           <SectionList
             estimatedItemSize={90}
@@ -380,7 +380,7 @@ export const ThreadsScreen: React.FC<
       )}
       <ThreadsModalGroup
         ref={ref}
-        isSales={isSalesOrPricipal}
+        isSales={isNotDistributor}
         navigation={navigation}
       />
     </View>

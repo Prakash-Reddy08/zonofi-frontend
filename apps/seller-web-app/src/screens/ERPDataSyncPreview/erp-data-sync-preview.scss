@@ -31,6 +31,41 @@
   border-radius: 6px;
 }
 
+.erp-sync-preview-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 15px;
+}
+
+.erp-sync-preview-footer-btns {
+  display: flex;
+  gap: 15px;
+}
+
+.erp-footer-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  min-width: 180px;
+  border-radius: 6px;
+  background-color: #33a7e8;
+  cursor: pointer;
+  color: #fff;
+}
+
+.erp-footer-btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  min-width: 180px;
+  border-radius: 6px;
+  border: 1px solid #33a7e8;
+  color: #33a7e8;
+  cursor: pointer;
+}
+
 .erp-sync-preview {
   &-custom-header {
     padding: 9px 16px 14px 24px;

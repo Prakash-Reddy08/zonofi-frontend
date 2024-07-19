@@ -50,19 +50,19 @@ interface InvoiceLine extends LineData {
 }
 
 const ALLOWED_FILE_TYPES = [
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/csv',
-  'text/plain',
-  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  // 'application/vnd.ms-excel',
+  // 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  // 'text/csv',
+  // 'text/plain',
+  // 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
   'application/pdf',
+  'image/jpeg',
+  'image/png',
 ];
 
 const checkIfValidFile = (file: File) => {
   if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-    if (!file.type.startsWith('image')) {
-      return false;
-    }
+    return false;
   }
   const fileNameParts = file.name.split('.');
   if (fileNameParts.length >= 2) return true;
@@ -114,6 +114,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     dispatch(closeChatActionDrawer());
     dispatch(openZoeyDrawer());
   };
+
+  useEffect(() => {
+    setUploadedFiles([])
+    setErrorInput('')
+  },[actionDrawer])
+
 
   const onEditLines = () => {
     setView('editLines');
@@ -261,13 +267,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         console.log('files: ', files);
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
+
+
         files?.forEach((file) => {
           const fileSize = getFileSize(file.size);
           if (fileSize.size > 5 && fileSize.unit === 'mb') {
             setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
             areFilesValid = false;
           } else if (!checkIfValidFile(file?.file)) {
-            setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
+            setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
             areFilesValid = false;
           } else {
             setUploadError('');

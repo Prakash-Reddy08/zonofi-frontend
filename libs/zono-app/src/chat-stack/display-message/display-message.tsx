@@ -269,7 +269,7 @@ export const DisplayMessage: React.FC<Props> = ({
         data={
           isArray(data)
             ? (data as PriceListMessageItem[])
-            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={initialText}
         isOwn={isOwn}

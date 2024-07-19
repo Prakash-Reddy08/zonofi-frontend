@@ -9,6 +9,7 @@ import {
 import { SVGS } from '../../assets';
 import { navigationRef } from '../../helpers';
 import { ZONOAPPROUTES } from '../../constants';
+import { InviteUserType } from '../../types';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
@@ -117,7 +118,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   let chatActions: ChatActionOptions[] = [];
   if (inputDisabled) {
     chatActions = [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === InviteUserType.DISTRIBUTOR) {
     chatActions = MEDIA_ACTIONS;
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
