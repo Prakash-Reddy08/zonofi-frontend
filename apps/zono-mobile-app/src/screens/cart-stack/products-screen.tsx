@@ -23,6 +23,7 @@ import {
   getUserData,
   addListInputItems,
   ListInputItemOptions,
+  getIsDistributorFlow,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -43,7 +44,8 @@ export const ProductsScreen: React.FC<
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  
   const FirstRoute = (props) => {
     return (
       <ProductsView
@@ -122,7 +124,7 @@ export const ProductsScreen: React.FC<
           showNavigator: true,
           showFilter: true,
           showSearch: true,
-          showCart: true,
+          showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
         }}
         initialPagePosition={route?.params?.id || 0}
