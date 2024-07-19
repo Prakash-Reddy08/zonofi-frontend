@@ -82,7 +82,7 @@ export const Products: React.FC<ProductsProps> = ({
         <img
           alt="checkbox"
           className="erp-sync-checkbox"
-          src={SHARED_SVGS.CheckBoxBlueSVG}
+          src={SHARED_SVGS.CheckBoxZonoBlue}
           onClick={toggleSelection}
         />
       );
