@@ -29,7 +29,16 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
         }}
       >
         <Icon type={'evilicon'} name={iconName} size={14} color={color} />
-        <Text style={{ fontSize: 10, opacity: 10, color }}>{text}</Text>
+        <Text
+          style={{
+            fontSize: 10,
+            opacity: 10,
+            color,
+            ...theme.fontConfig.semiBold,
+          }}
+        >
+          {text}
+        </Text>
       </View>
     );
   };

@@ -165,6 +165,7 @@ import searchIcon from './svgs/search-icon.svg';
 
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
+import LockIcon from './svgs/lock.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -328,5 +329,6 @@ export const SHARED_SVGS = {
   InfoIcon,
   KebabMenuIcon2,
   AcceptTick,
-  searchIcon
+  searchIcon,
+  LockIcon
 };
