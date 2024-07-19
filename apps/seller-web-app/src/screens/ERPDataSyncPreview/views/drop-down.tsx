@@ -4,7 +4,7 @@ import { Avatar, ThemeContext } from '@zonofi/shared';
 
 interface DropDownProps {
   selectedValue: string;
-  options?: { text1: string; text2?: string }[];
+  options?: { id: string; text1: string; text2?: string }[];
   hideAvatar?: boolean;
 }
 

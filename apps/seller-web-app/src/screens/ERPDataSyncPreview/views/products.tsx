@@ -1,7 +1,12 @@
+import React, { useContext, useEffect, useMemo } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useContext } from 'react';
 import { ProductConfig } from '../configs/products';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  getWorkspaceId,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -10,9 +15,10 @@ import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { ProductData, optionsArray } from '../dummydata';
+import { optionsArray } from '../dummydata';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
+import { ERPData } from '../model';
 
 const getImageIcon = (src, width?, height?) => {
   return (
@@ -26,9 +32,22 @@ const getImageIcon = (src, width?, height?) => {
   );
 };
 
-export const Products = ({ erpData, onSkipStep, onContinue }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+interface ProductsProps {
+  erpData: ERPData;
+  onSkipStep: () => any;
+  onContinue: () => any;
+}
+
+export const Products: React.FC<ProductsProps> = ({
+  erpData,
+  onSkipStep,
+  onContinue,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [listProducts, listProductsResponse] = useGetProductsListMutation();
+
   const columns = useReactTableCell(
     ProductConfig,
     () => {},
@@ -36,6 +55,21 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
     () => {},
     ''
   );
+
+  const productOptions = useMemo(() => {
+    if (listProductsResponse?.isSuccess) {
+      return listProductsResponse?.data?.products?.map((product, index) => ({
+        id: product?.id?.toString(),
+        text1: product?.productVariants?.[0]?.name,
+        text2: 'sku: ' + product?.productVariants?.[0]?.sku,
+      }));
+    }
+    return optionsArray.map((option, index) => ({
+      id: index?.toString(),
+      text1: option.name,
+      text2: option.phone,
+    }));
+  }, [listProductsResponse]);
 
   const getColor = (status: string) => {
     if (status === 'PROCESSED' || status === 'MAPPING FOUND') {
@@ -66,18 +100,15 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
         </span>
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
-          hideAvatar = {true}
-          options={optionsArray.map((option) => ({
-            text1: option.name,
-            text2: option.phone,
-          }))}
+          hideAvatar={true}
+          options={productOptions}
         />
       </div>
     );
   };
 
   const getColumnData = () => {
-    return ProductData.map((item) => {
+    return erpData?.products?.map((item) => {
       return {
         sNo: item.sNo,
         updateData: getImageIcon(
@@ -133,6 +164,17 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
       };
     });
   };
+
+  useEffect(() => {
+    listProducts({
+      workspaceId,
+      body: {},
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+      },
+    });
+  }, []);
 
   return (
     <>
