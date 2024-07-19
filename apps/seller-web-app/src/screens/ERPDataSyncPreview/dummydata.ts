@@ -1,20 +1,15 @@
-import { MappingStatusTagType } from './model';
+import {
+  ERPDataCustomers,
+  ERPDataInvoices,
+  ERPDataProducts,
+  MappingStatusTagType,
+} from './model';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
-export const dummyCustomers: {
-  firmName: string;
-  uploadedFirmName: string;
-  customerId: string;
-  uploadedCustomerId: string;
-  phone: string;
-  uploadedPhone: string;
-  name: string;
-  uploadedName: string;
-  gst: string;
-  uploadedGst: string;
-  mappingStatus: MappingStatusTagType;
-}[] = [
+export const dummyCustomers: ERPDataCustomers[] = [
   {
     firmName: '',
+    updateData: true,
     uploadedFirmName: 'Waghmare Masale',
     customerId: 'OK13QLB3',
     uploadedCustomerId: 'Y4TG79QHRSAJJRSZ',
@@ -28,6 +23,7 @@ export const dummyCustomers: {
   },
   {
     firmName: 'Shridhar Ent Pvt Ltd',
+    updateData: true,
     uploadedFirmName: 'Shridhar Enterprises',
     customerId: '',
     uploadedCustomerId: 'K29HY0Z5UJH814YR',
@@ -41,6 +37,7 @@ export const dummyCustomers: {
   },
   {
     firmName: '',
+    updateData: false,
     uploadedFirmName: 'Dabur India',
     customerId: 'N.A',
     uploadedCustomerId: '7OOYDWKR0FR3T506',
@@ -54,6 +51,7 @@ export const dummyCustomers: {
   },
   {
     firmName: 'Godrej Consumer',
+    updateData: false,
     uploadedFirmName: 'Godrej Consumer',
     customerId: '',
     uploadedCustomerId: 'K29HY0Z5UJH814YR',
@@ -67,7 +65,7 @@ export const dummyCustomers: {
   },
 ];
 
-export const dummyInvoices = [
+export const dummyInvoices: ERPDataInvoices[] = [
   {
     sNo: 1,
     invoiceNumber: 'INV1001',
@@ -78,7 +76,7 @@ export const dummyInvoices = [
     invoiceAmt: 500.0,
     amountPaid: 250.0,
     paymentID: 'PAY001',
-    mappingStatus: 'Exists',
+    mappingStatus: 'MANUALLY_MAPPED',
     mappingMsg: '',
   },
   {
@@ -91,7 +89,7 @@ export const dummyInvoices = [
     invoiceAmt: 750.0,
     amountPaid: 750.0,
     paymentID: 'PAY002',
-    mappingStatus: 'PARTIALLY MAPPED',
+    mappingStatus: 'PARTIALLY_MAPPED',
     mappingMsg: 'Mapping found based on Firm Name',
   },
   {
@@ -104,7 +102,7 @@ export const dummyInvoices = [
     invoiceAmt: 300.0,
     amountPaid: 0.0,
     paymentID: 'PAY003',
-    mappingStatus: 'UNPROCESSED',
+    mappingStatus: 'UNMAPPED',
     mappingMsg: '',
   },
   {
@@ -117,7 +115,7 @@ export const dummyInvoices = [
     invoiceAmt: 450.0,
     amountPaid: 450.0,
     paymentID: 'PAY004',
-    mappingStatus: 'MAPPING FOUND',
+    mappingStatus: 'MAPPED',
     mappingMsg: 'Mapped based on phone number',
   },
   {
@@ -130,7 +128,7 @@ export const dummyInvoices = [
     invoiceAmt: 600.0,
     amountPaid: 300.0,
     paymentID: 'PAY005',
-    mappingStatus: 'PROCESSED',
+    mappingStatus: 'MAPPED',
     mappingMsg: '',
   },
   {
@@ -143,12 +141,12 @@ export const dummyInvoices = [
     invoiceAmt: 600.0,
     amountPaid: 300.0,
     paymentID: 'PAY005',
-    mappingStatus: 'MAPPING ERROR',
+    mappingStatus: 'UNMAPPED',
     mappingMsg: 'Mapping not found, please find customer',
   },
 ];
 
-export const ProductData = [
+export const ProductData: ERPDataProducts[] = [
   {
     sNo: 1,
     updateData: true,
@@ -158,7 +156,7 @@ export const ProductData = [
     sellingPrice: { firstPrice: 50, secondPrice: 60 },
     margin: 25.0,
     packSize: 10,
-    mappingStatus: 'Exists',
+    mappingStatus: 'MANUALLY_MAPPED',
     mappingMsg: '',
   },
   {
@@ -170,7 +168,7 @@ export const ProductData = [
     sellingPrice: { firstPrice: 50, secondPrice: 60 },
     margin: 20.0,
     packSize: 5,
-    mappingStatus: 'PARTIALLY MAPPED',
+    mappingStatus: 'PARTIALLY_MAPPED',
     mappingMsg: 'Mapping found based on Product Name',
   },
   {
@@ -182,7 +180,7 @@ export const ProductData = [
     sellingPrice: { firstPrice: 50, secondPrice: 60 },
     margin: 25.0,
     packSize: 8,
-    mappingStatus: 'UNPROCESSED',
+    mappingStatus: 'UNMAPPED',
     mappingMsg: 'Mapping not found, please find customer',
   },
   {
@@ -194,7 +192,7 @@ export const ProductData = [
     sellingPrice: { firstPrice: 50, secondPrice: 60 },
     margin: 15.0,
     packSize: 12,
-    mappingStatus: 'MAPPING FOUND',
+    mappingStatus: 'MAPPED',
     mappingMsg: 'Mapping found based on Product Name',
   },
   {
@@ -206,7 +204,40 @@ export const ProductData = [
     sellingPrice: { firstPrice: 50, secondPrice: 60 },
     margin: 30.0,
     packSize: 6,
-    mappingStatus: 'PROCESSED',
+    mappingStatus: 'MAPPED',
     mappingMsg: '',
+  },
+];
+
+export const optionsArray = [
+  { name: 'John Doe', phone: '123-456-7890' },
+  { name: 'Jane Smith', phone: '234-567-8901' },
+  { name: 'Alice Johnson', phone: '345-678-9012' },
+  { name: 'Bob Brown', phone: '456-789-0123' },
+  { name: 'Charlie Davis', phone: '567-890-1234' },
+  { name: 'John Doe', phone: '123-456-7890' },
+  { name: 'Jane Smith', phone: '234-567-8901' },
+  { name: 'Alice Johnson', phone: '345-678-9012' },
+  { name: 'Bob Brown', phone: '456-789-0123' },
+  { name: 'Charlie Davis', phone: '567-890-1234' },
+];
+
+export const confirmModalDummyData = [
+  {
+    img: Z_SVGS.TickGreenRound,
+    text1: '1 Customer Mapping Found',
+    text2:
+      'Customers from the file will be automatically updated to the master once you confirm.',
+  },
+  {
+    img: Z_SVGS.WarningRoundYellowSmall,
+    text1: '1 Customer Partially Mapped',
+    text2:
+      'Customers from the file will be automatically updated to the master once you confirm.',
+  },
+  {
+    img: Z_SVGS.WarningRoundRedSmall,
+    text1: '1 Customer Mapping Error',
+    text2: 'No record found to update the customers from master data.',
   },
 ];

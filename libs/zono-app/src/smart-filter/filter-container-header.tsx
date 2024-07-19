@@ -30,7 +30,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].filter.clearAll },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CLOSE}
@@ -57,7 +57,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].filter.clearAll },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CLEAR_ALL}

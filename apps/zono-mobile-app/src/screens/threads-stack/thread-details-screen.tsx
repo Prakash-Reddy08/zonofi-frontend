@@ -148,9 +148,11 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   }, [channel]);
 
   useEffect(() => {
-    getInvoiceList();
-    fetchOrderApi();
-  }, []);
+    if (type === ChannelTypeEnum.CUSTOMERTHREAD) {
+      getInvoiceList();
+      fetchOrderApi();
+    }
+  }, [type]);
 
   //doing api call for the thread details
   useEffect(() => {

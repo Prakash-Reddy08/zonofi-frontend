@@ -404,7 +404,7 @@ export type QuickLinksStackParamList = {
     isThread?: boolean;
   };
   ProductDetailsScreen: { id: number };
-  SchemeDetailsScreen: { id: number };
+  SchemeDetailsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
@@ -718,7 +718,9 @@ export type SellerActionStackParamList = {
     orderNumber?: string;
     orderId?: string;
   };
-  PaymentRequestScreen: undefined;
+  PaymentRequestScreen: { initialPage: number };
+  PaymentAddQRScreen: { data: string };
+  PaymentFromInvoicesScreen: { data: any[]; channelName: string };
 };
 
 /**

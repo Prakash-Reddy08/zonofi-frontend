@@ -197,7 +197,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
             onPress={(id) => {
               navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
                 screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
-                params: { id: id },
+                params: {
+                  id: id,
+                  isHideAddToCartOrOrder: route?.params?.isHideAddToCartOrOrder,
+                },
               });
             }}
             schemeItem={item}
