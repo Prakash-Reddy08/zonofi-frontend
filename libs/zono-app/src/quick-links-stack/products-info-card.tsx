@@ -8,6 +8,7 @@ import {
   ProductVariants,
   getCategoriesList,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
@@ -17,6 +18,7 @@ import { AddToCartVariant, ProductCardType } from '../types';
 import _ from 'lodash';
 import Divider from '../common/divider';
 import { AddToOrder } from '../chat-stack';
+import { SVGS } from '../assets';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -45,7 +47,12 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isHideAddToCartOrOrder = false,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
-
+  const cfaId = item?.cfas ? item?.cfas[0]?.cfaId : '';
+  const isActiveForOrder = item?.isActiveForOrderCfaIds
+    ? item?.isActiveForOrderCfaIds?.includes(cfaId)
+    : true;
+  const isCfa = useGetLoggedInUserType() == 'cfa';
+  
   return (
     <ThreeVerticalSectionsCard
       border={true}
@@ -90,14 +97,18 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               />
             ))}
           </View>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].primaryTextBlack },
-            ]}
-          >
-            {_.startCase(_.camelCase(item.name))}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                globalStyles.lineHeight14,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {_.startCase(_.camelCase(item.name))}
+            </Text>
+            {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
+          </View>
         </View>
       }
       secondSection={
