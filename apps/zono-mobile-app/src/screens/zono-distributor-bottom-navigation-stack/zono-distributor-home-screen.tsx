@@ -56,9 +56,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   const campaigns = useAppSelector(getCampaigns);
   const channelMemberInviteUrl = useAppSelector(getChannelMemberInvite);
   const [paginationIndex, setPaginationIndex] = useState(1);
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === 'distributor';
+  
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -79,8 +77,8 @@ export const ZonoDistributorHomeScreen: React.FC<
   );
 
   React.useEffect(() => {
-    dispatch(updateIsDistributorFlow(isDistributor));
-  }, [isDistributor]);
+    dispatch(updateIsDistributorFlow(true));
+  }, []);
 
   React.useEffect(() => {
     // hide intro screen
