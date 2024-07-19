@@ -25,6 +25,7 @@ import {
   ProductVariants,
   Scheme,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
@@ -47,6 +48,7 @@ export const SchemeDetailsScreen: React.FC<
   const [productDetails, setProductDetails] = useState<ProductVariants>();
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const {
     status: statusText,
     color: statusColor,
@@ -55,7 +57,8 @@ export const SchemeDetailsScreen: React.FC<
 
   useEffect(() => {
     fetchSchemeDetails({
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      principalWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
       id: schemeId,
     });
   }, []);
@@ -64,7 +67,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,

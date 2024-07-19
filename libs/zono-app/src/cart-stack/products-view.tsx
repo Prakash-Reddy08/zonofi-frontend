@@ -14,6 +14,7 @@ import {
   dispatch,
   getActivePoOrderFiles,
   getCategoriesList,
+  getIsDistributorFlow,
   getSelectedPrincipalAccount,
   store,
   updateCategoriesChipList,
@@ -71,6 +72,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const loggedInUserType = useGetLoggedInUserType();
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
@@ -85,13 +87,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
-  const FetchProducts = isNotDistributor
-    ? fetchProductsByTeamMember
-    : fetchProducts;
+  const FetchProducts =
+    isNotDistributor && isDistributorFlow
+      ? fetchProductsByTeamMember
+      : fetchProducts;
 
-  const FetchProductsResponse = isNotDistributor
-    ? productsByTeamMemberResponse
-    : fetchProductsResponse;
+  const FetchProductsResponse =
+    isNotDistributor && isDistributorFlow
+      ? productsByTeamMemberResponse
+      : fetchProductsResponse;
 
   const { productsData } = useGetProductsList({
     fetchProducts: FetchProducts,

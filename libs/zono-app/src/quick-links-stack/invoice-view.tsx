@@ -167,7 +167,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   return (
     <>
-      {screen !== 'payment' ? (
+      {screen != 'Daybook' ? (
         <View style={[{ height: 'auto' }]}>
           <ScrollView
             horizontal={true}
