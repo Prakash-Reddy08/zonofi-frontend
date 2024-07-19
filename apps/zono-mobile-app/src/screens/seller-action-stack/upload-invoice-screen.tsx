@@ -87,7 +87,6 @@ export const UploadInvoiceScreen: React.FC<
   const onUpdateInvoiceDetails = React.useCallback((key, value) => {
     setInvoiceDetails((prev) => ({ ...prev, [key]: value }));
   }, []);
-  console.log('invoice-details => ', invoiceDetails);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const isDisableSubmit = React.useMemo(
@@ -426,7 +425,7 @@ export const UploadInvoiceScreen: React.FC<
             type: item?.type,
           });
         } catch (e) {
-          console.log('error', e);
+          console.error(e);
           errorOccured = true;
         }
       }
