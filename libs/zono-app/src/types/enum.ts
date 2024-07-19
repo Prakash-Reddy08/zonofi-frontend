@@ -204,6 +204,8 @@ export enum InviteUserType {
   SALES = 'Sales',
   DISTRIBUTOR = 'distributor',
   PRINCIPAL = 'principal',
+  CFA_LOWER = 'cfa',
+  SALES_LOWER = 'sales',
 }
 
 export enum PromotionType {

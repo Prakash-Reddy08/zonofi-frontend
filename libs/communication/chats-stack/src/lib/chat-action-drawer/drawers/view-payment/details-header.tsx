@@ -42,7 +42,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               />
               <span
                 style={{
-                  ...theme.fontConfig.bold,
+                  ...theme.fontConfig.semiBold,
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}

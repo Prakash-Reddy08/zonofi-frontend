@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -14,6 +14,11 @@ import { confirmModalDummyData, optionsArray } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import { ConfirmationModal } from '@zonofi/commerce-common';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -28,6 +33,10 @@ export const Customers: React.FC<CustomersProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [listCustomers, listCustomersResponse] = useLazyGetCustomerListQuery();
+
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
     () => {},
@@ -35,6 +44,21 @@ export const Customers: React.FC<CustomersProps> = ({
     () => {},
     ''
   );
+
+  const customerOptions = useMemo(() => {
+    if (listCustomersResponse?.isSuccess) {
+      return listCustomersResponse?.data?.customers?.map((customer, index) => ({
+        id: customer?.id,
+        text1: customer?.spaceName?.length !== 0 ? customer?.spaceName : '-',
+        text2: `+91 ${customer?.phone?.substring(2)}`,
+      }));
+    }
+    return optionsArray.map((option, index) => ({
+      id: index?.toString(),
+      text1: option.name,
+      text2: option.phone,
+    }));
+  }, [listCustomersResponse]);
 
   const getCustomerDetails = (text) => {
     return (
@@ -44,10 +68,7 @@ export const Customers: React.FC<CustomersProps> = ({
         </span>
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
-          options={optionsArray.map((option) => ({
-            text1: option.name,
-            text2: option.phone,
-          }))}
+          options={customerOptions}
         />
       </div>
     );
@@ -115,6 +136,12 @@ export const Customers: React.FC<CustomersProps> = ({
       />
     );
   };
+  useEffect(() => {
+    listCustomers({
+      workspaceId,
+    });
+  }, []);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">

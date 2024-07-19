@@ -55,8 +55,9 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const isDiscountEdit =
     isEditable &&
-    ['principal'].includes(loggedInUser) &&
+    ['principal', 'cfa'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
+
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -146,7 +147,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium16,
+                    globalStyles.ttHovesDemiBold16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack

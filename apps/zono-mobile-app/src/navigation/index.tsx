@@ -1,11 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
-import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
-  AppName,
   ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
@@ -22,7 +20,6 @@ import {
   getIsAuthenticated,
   getUserData,
   getWorkspace,
-  store,
   updateChannelMemberInvite,
   useAppSelector,
   useGetLoggedInUserType,
@@ -141,12 +138,10 @@ export const SalesAppNavigator = () => {
 };
 
 export const AppNavigator = () => {
-  const user = getUserData(store.getState());
-  // const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  return isSalesOrPricipal ? SalesAppNavigator() : MainAppNavigator();
+  return isNotDistributor ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

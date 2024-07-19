@@ -1,7 +1,12 @@
+import React, { useContext, useEffect, useMemo } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useContext } from 'react';
 import { ProductConfig } from '../configs/products';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  getWorkspaceId,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -10,9 +15,10 @@ import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { ProductData, optionsArray } from '../dummydata';
+import { optionsArray } from '../dummydata';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
+import { ERPData } from '../model';
 
 const getImageIcon = (src, width?, height?) => {
   return (
@@ -26,9 +32,22 @@ const getImageIcon = (src, width?, height?) => {
   );
 };
 
-export const Products = () => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+interface ProductsProps {
+  erpData: ERPData;
+  onSkipStep: () => any;
+  onContinue: () => any;
+}
+
+export const Products: React.FC<ProductsProps> = ({
+  erpData,
+  onSkipStep,
+  onContinue,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [listProducts, listProductsResponse] = useGetProductsListMutation();
+
   const columns = useReactTableCell(
     ProductConfig,
     () => {},
@@ -36,6 +55,21 @@ export const Products = () => {
     () => {},
     ''
   );
+
+  const productOptions = useMemo(() => {
+    if (listProductsResponse?.isSuccess) {
+      return listProductsResponse?.data?.products?.map((product, index) => ({
+        id: product?.id?.toString(),
+        text1: product?.productVariants?.[0]?.name,
+        text2: 'sku: ' + product?.productVariants?.[0]?.sku,
+      }));
+    }
+    return optionsArray.map((option, index) => ({
+      id: index?.toString(),
+      text1: option.name,
+      text2: option.phone,
+    }));
+  }, [listProductsResponse]);
 
   const getColor = (status: string) => {
     if (status === 'PROCESSED' || status === 'MAPPING FOUND') {
@@ -66,18 +100,15 @@ export const Products = () => {
         </span>
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
-          hideAvatar = {true}
-          options={optionsArray.map((option) => ({
-            text1: option.name,
-            text2: option.phone,
-          }))}
+          hideAvatar={true}
+          options={productOptions}
         />
       </div>
     );
   };
 
   const getColumnData = () => {
-    return ProductData.map((item) => {
+    return erpData?.products?.map((item) => {
       return {
         sNo: item.sNo,
         updateData: getImageIcon(
@@ -111,7 +142,7 @@ export const Products = () => {
         mappingStatus: (
           <div className="invoice-mapping">
             <TexitWithBgColor
-              icon={getImageIcon(SHARED_SVGS.Warning)}
+              // icon={getImageIcon(SHARED_SVGS.Warning)}
               text={item.mappingStatus.toUpperCase()}
               bgColor={getColor(item.mappingStatus.toLocaleUpperCase()).bgColor}
               fontColor={
@@ -133,6 +164,17 @@ export const Products = () => {
       };
     });
   };
+
+  useEffect(() => {
+    listProducts({
+      workspaceId,
+      body: {},
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+      },
+    });
+  }, []);
 
   return (
     <>
@@ -176,6 +218,20 @@ export const Products = () => {
           data={getColumnData() || []}
           wrapperClassName={'fixActionColumn'}
         />
+      </div>
+      <div className="erp-sync-preview-footer">
+        <div></div>
+        <div
+          className="erp-sync-preview-footer-btns"
+          style={theme.fontConfig.semiBold}
+        >
+          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
+            Skip
+          </div>
+          <div className="erp-footer-btn-primary" onClick={onContinue}>
+            Confirm & Continue
+          </div>
+        </div>
       </div>
     </>
   );
