@@ -355,7 +355,7 @@ const AccordionExpandDefault: React.FC<{
               paddingRight: 16,
             }}
           >
-            Send Template
+            Send Message
           </Button>
         </AccordionDetails>
       </Accordion>
