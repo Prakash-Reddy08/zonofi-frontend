@@ -1,4 +1,3 @@
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
   StyleProp,

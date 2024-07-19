@@ -33,10 +33,10 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   const getSubTitle = (entity: string) => {
     let sub = '';
     if (entity === EntityType.Claim) {
-      let addInfo = getTypedArg<ClaimAddInfo>(item.addInfo);
+      const addInfo = getTypedArg<ClaimAddInfo>(item.addInfo);
       sub = addInfo.returnOrderNumber;
     } else if (entity === EntityType.Order) {
-      let addInfo = getTypedArg<OrderAddInfo>(item.addInfo);
+      const addInfo = getTypedArg<OrderAddInfo>(item.addInfo);
       sub = addInfo.refOrderNumber;
     }
     return sub;
@@ -53,13 +53,10 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
           principalWorkspaceId: orderData.principalWorkspaceId,
         })
       );
-
       navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
         params: {
           orderId: orderData.orderId,
-          poFileId: orderData.poNumber,
-          importSource: orderData.orderType,
           customerId: orderData.inviteId,
         },
       });

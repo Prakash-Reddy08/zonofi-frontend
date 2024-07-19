@@ -1,0 +1,108 @@
+:root {
+    --header__display: flex;
+    --header__justifyContent: space-between;
+    --header__flexDirection: row;
+    --header__alignItems: center;
+    --header__padding: 6px 8px;
+    --header__border: 1px solid var(--chat--light__border--1);
+    --header__fontFamily: var(--chat__font-semibold);
+    
+  }
+  
+  .pn-header:hover {
+
+  }
+  
+  .pn-header {
+    display: var(--header__display);
+    flex-direction: var(--header__flexDirection);
+    align-items: var(--header__alignItems);
+    justify-content: var(--header__justifyContent);
+    padding: var(--header__padding);
+    border-bottom: var(--header__border);
+    min-height: 48px;
+    max-height: 48px;
+    box-shadow: 0px 3px 10px 0px #00000014;
+    z-index: 4;
+    background: white;
+    cursor: pointer;
+    &
+    &__left {
+      display: var(--header__display);
+      flex-direction: var(--header__flexDirection);
+      align-items: var(--header__alignItems);
+      font-family: var(--header__fontFamily);
+  
+      &__text {
+        color: var(--chat--light__color--1);
+        font-size: 18px;
+        font-weight: 900;
+      }
+
+      &__icon {
+        height: 20px;
+        width: 20px;
+        margin-right: 20px;
+      }
+    }
+  }
+
+  .thread-orders-items-list-container {
+      padding: 10px;
+      overflow-y: scroll;
+      padding-top: 0px;
+      height: 88.8vh;
+      width: 97.3%;
+  }
+
+  .thread-orders-items-ul {
+    background-color: #fff;
+    border: 1px solid #D5DAE3;
+    border-radius: 5px;
+    border-radius: 8px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    // margin-bottom: 15px;
+    padding-left: 0px;
+    list-style-type: none;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    margin-top: 8px;
+    margin-bottom: 0px;
+  }
+  
+  .thread-orders-items-ul-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    cursor: pointer;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    &:hover {
+      background-color: #e8f4fb;
+    }
+  }
+  .thread-orders-items-font {
+    font-size: 12px;
+  }
+
+  .thread-order-time-stamp-text {
+    margin-top: 6px;
+    margin-bottom: 3px;
+    font-size: 12px;
+    color: #758195;
+    padding-left: 12px;
+  }
+
+
+  .thread-order-hr-line {
+    width: 94.5%;
+    background-color: #dfe0e0;
+    height: 1.2px;
+    margin-left: 12px;
+    margin-right: 12px;
+}

@@ -7,9 +7,9 @@ import {
   useGetLoggedInUserType,
   useSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChartSkeleton, ThemeContext, colors, hash } from '@zonofi/shared';
+import { ChartSkeleton, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '../../../Assets';
-import { getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount, hash } from '@zonofi/common';
 
 export const SalesLeaderboard: React.FC<{
   startDate: string;

@@ -1,6 +1,6 @@
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { getCalculatedAmount } from '@zonofi/common';
-import { OrderData } from '@zonofi/seller-rtk-store';
+import { OrderData, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
@@ -31,12 +31,7 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   isLatest: boolean;
-  onPress?: (
-    orderId: number,
-    importSource?: string,
-    pofileId?: string,
-    customerId?: string
-  ) => void;
+  onPress?: (orderId: string, customerId?: string) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
@@ -94,9 +89,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       showShadow={true}
       onPress={() =>
         onPress(
-          orderItem?.id,
-          orderItem?.poFile?.id,
-          orderItem?.poFile?.importSource,
+          orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
+            ? orderItem?.poFile?.id
+            : String(orderItem?.id),
           orderItem?.customerId
         )
       }
@@ -183,33 +178,35 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 </View>
               </View>
               <View style={[globalStyles.flex1]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {orderItem?.orderMetaData?.refOrderNumber ||
-                    Strings.NOT_AVAILABLE}
-                </Text>
                 <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      globalStyles.lineHeight24,
-                      { color: colors['lightTheme'].textSecondary },
-                    ]}
-                  >
-                    {isShowCustomerName
-                      ? startCase(
-                          camelCase(
-                            orderItem?.customerName ||
-                              orderItem?.createdByName ||
-                              ''
+                  <View style={[globalStyles.mT3]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].primaryTextBlack },
+                      ]}
+                    >
+                      {orderItem?.orderMetaData?.refOrderNumber ||
+                        Strings.NOT_AVAILABLE}
+                    </Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        globalStyles.lineHeight16,
+                        { color: colors['lightTheme'].textSecondary },
+                      ]}
+                    >
+                      {isShowCustomerName
+                        ? startCase(
+                            camelCase(
+                              orderItem?.customerName ||
+                                orderItem?.createdByName ||
+                                ''
+                            )
                           )
-                        )
-                      : importSource.text}
-                  </Text>
+                        : importSource.text}
+                    </Text>
+                  </View>
                   <Text
                     style={[
                       globalStyles.pH8,
@@ -225,7 +222,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                           : 'tranparent',
                         position: 'absolute',
                         right: 0,
-                        bottom: 13,
+                        top: 14,
                       },
                     ]}
                   >
@@ -243,7 +240,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             style={{
               height: 1,
               backgroundColor: colors['lightTheme'].background,
-              marginHorizontal: 16,
+              marginHorizontal: 0,
             }}
           />
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, lastSection]}>
@@ -277,7 +274,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               }
               header={Strings.SKU_COUNT}
               sub={orderItem?.skucount?.toString()}
-              alignContents="center"
+              alignContents="flex-start"
             />
             <HeaderWithSub
               headerFontStyle={
@@ -293,7 +290,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               header={Strings.ORDER_AMOUNT}
               sub={getCalculatedAmount(orderItem?.totalWithTax || '0')}
               alignContents="flex-start"
-              isAmount={true}
             />
           </View>
         </>

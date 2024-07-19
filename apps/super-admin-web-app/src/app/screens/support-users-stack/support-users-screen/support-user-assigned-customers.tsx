@@ -13,8 +13,6 @@ import {
   WarningModal,
   colors,
   fontConfig,
-  hash,
-  titleTruncate,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import React, { useContext, useRef, useState } from 'react';
@@ -44,6 +42,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Modal } from 'react-native';
 import Popup from 'reactjs-popup';
+import { hash, titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];

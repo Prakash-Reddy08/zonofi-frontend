@@ -22,7 +22,9 @@
   border-left-width: 1px;
   border-left-style: solid; */
 }
-
+/* .generic-table tbody td:first-child .css-view-175oi2r {
+	justify-content: center;
+} */
 .generic-table tbody td:last-child {
   /* border-top-right-radius: 6px;
   border-bottom-right-radius: 6px; */

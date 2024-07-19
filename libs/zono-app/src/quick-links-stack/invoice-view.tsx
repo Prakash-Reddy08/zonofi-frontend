@@ -111,8 +111,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: sortField.field,
-      sortDirection: sortField.direction,
+      sortBy: sortField?.field ? sortField?.field : 'createdDate',
+      sortDirection:
+        sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
     }).then(() => {
       setLoading(false);
     });

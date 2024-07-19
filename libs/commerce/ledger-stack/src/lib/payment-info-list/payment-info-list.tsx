@@ -5,10 +5,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ThemeContext,
+  getLedgerDocType,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
-import { getDocType } from '../ledger-list/ledger-list';
 import { currencyFormat } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -45,7 +49,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
         invoiceDate: formatDate(item?.invoice?.invoiceDate),
         dueDate: formatDate(item?.invoice?.dueDate),
         invoiceNumber: item?.invoice?.docNumber,
-        transactionType: getDocType(item?.invoice.docType),
+        transactionType: getLedgerDocType(item?.invoice.docType),
         invoiceAmount: currencyFormat.format(item?.invoice?.invoiceAmount),
         amountCleared: currencyFormat.format(item?.amountCleared),
         totalSettled: currencyFormat.format(item?.invoice?.paidAmount),

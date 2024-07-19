@@ -14,7 +14,7 @@ interface FloatingButtonProps {
   iconComponent: JSX.Element;
   title: string;
   titleStyle?: StyleProp<TextStyle>;
-  onFloaitngButtonPress?: () => void;
+  onFloatingButtonPress?: () => void;
 }
 
 export const FloatingButton: React.FC<FloatingButtonProps> = ({
@@ -22,7 +22,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
   iconComponent,
   title,
   titleStyle,
-  onFloaitngButtonPress,
+  onFloatingButtonPress,
 }) => {
   const translateY = new Animated.Value(100);
 
@@ -48,7 +48,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
       ]}
     >
       <TouchableOpacity
-        onPress={onFloaitngButtonPress}
+        onPress={onFloatingButtonPress}
         activeOpacity={0.7}
         accessibilityRole="button"
         style={[

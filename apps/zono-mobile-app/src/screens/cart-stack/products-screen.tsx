@@ -21,6 +21,8 @@ import {
   useAppSelector,
   getSelectedPrincipalAccount,
   getUserData,
+  addListInputItems,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -121,12 +123,13 @@ export const ProductsScreen: React.FC<
           showFilter: true,
           showSearch: true,
           showCart: true,
-          subHeaderText: selectedPrincipal.spaceName,
+          subHeaderText: selectedPrincipal?.spaceName,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
+          tabContainerStyle: { marginTop: 15 },
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:

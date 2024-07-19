@@ -60,6 +60,7 @@ export const FirmSection = ({
           globalStyles.mH16,
           globalStyles.mT20,
           globalStyles.mB12,
+          globalStyles.letterSpaceOneAndtwoTenth,
         ]}
       >
         {title.toUpperCase()}

@@ -6,8 +6,6 @@ import { Avatar } from '../common';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
-  getWorkspace,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -16,8 +14,7 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, TourGuideConfig } from '../constants';
 import { NofiticationBell } from './notification-bell';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 
 interface HomeScreenHeaderProps {
   openDrawer: () => void;
@@ -31,10 +28,9 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  // const isSalesRoleEnabled =
-  //   useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   return (
     <SafeAreaView
@@ -47,7 +43,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         },
       ]}
     >
-      {isSalesOrPricipal ? (
+      {isNotDistributor ? (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
           <Avatar
             profileUrl={selectedPrincipalAccount?.profilePic}

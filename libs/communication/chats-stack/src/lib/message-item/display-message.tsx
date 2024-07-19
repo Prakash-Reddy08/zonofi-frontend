@@ -41,7 +41,7 @@ import {
   messageTemplateSchema,
 } from '@zonofi/pubnub-common';
 import { MessageTemplate } from './message-template';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -207,9 +207,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={
-          data?.isBatmanFlow
-            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
-            : (data as PriceListMessageItem[])
+          isArray(data)
+            ? (data as PriceListMessageItem[])
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={msgText}
         isOwn={isOwn}

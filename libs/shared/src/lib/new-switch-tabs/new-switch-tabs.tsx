@@ -1,20 +1,23 @@
-import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
-
+import { ThemeContext } from '../contexts/ThemeContext';
+import { CustomSvg } from '../custom-svg/custom-svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
-import { maxWidth } from '@mui/system';
 
 /* eslint-disable-next-line */
+
+interface Tabs {
+  tabName: string;
+  tabIcon?: any;
+}
 export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
   selectedTab: number;
-  tabs: string[];
+  tabs: Tabs[];
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
-  tabWidth?: number;
-  tabSpace?: number;
+  tabTextStyle?: any;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -23,11 +26,12 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabs,
   tabButtonContainerStyles,
   tabButtonStyle,
-  tabWidth = 115,
-  tabSpace = 0,
+  tabTextStyle,
+  // tabWidth = 115,
+  // minHeight,
+  // tabSpace = 0,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const theme = useContext(ThemeContext).theme;
 
   return (
     <View style={[styles['tabButtons'], tabButtonContainerStyles]}>
@@ -37,12 +41,22 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           style={[
             styles['tabButton'],
             selectedTab === index && styles['activeTabButton'],
-            {minWidth: tabWidth, marginRight: tabSpace }
+            tabButtonStyle,
           ]}
           onPress={() => {
             setSelectedTab(index);
           }}
         >
+          {tab?.tabIcon && !_.isEmpty(tab?.tabIcon) && (
+            <View style={{ marginRight: 4 }}>
+              <CustomSvg
+                svg={tab?.tabIcon}
+                colors={{
+                  fill: selectedTab === index ? '#2C9AD9' : theme.text.primary,
+                }}
+              />
+            </View>
+          )}
           <Text
             style={[
               {
@@ -51,10 +65,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontSize: 16,
               },
-              tabButtonStyle,
+              tabTextStyle,
             ]}
           >
-            {tab}
+            {tab?.tabName}
           </Text>
         </TouchableOpacity>
       ))}
@@ -73,6 +87,7 @@ const styles = EStyleSheet.create({
   tabButton: {
     flexDirection: 'row',
     justifyContent: 'center',
+    alignItems: 'center',
     paddingVertical: 8,
     minWidth: 115,
     height: 35,

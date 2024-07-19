@@ -2,8 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
-import { hash } from '@zonofi/seller-utilities';
 import { FastImage, ThemeContext } from '@zonofi/shared';
+import { hash } from '@zonofi/common';
 
 const CustomAvatar = (props) => {
   const { theme } = useContext(ThemeContext);

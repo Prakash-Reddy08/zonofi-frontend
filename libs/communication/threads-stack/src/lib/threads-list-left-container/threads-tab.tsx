@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import {
+  CustomerListStatusTag,
   Theme,
   ThemeContext,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -29,6 +29,7 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
+import { titleTruncate } from '@zonofi/common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -159,7 +160,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       .toLowerCase()
       .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
-  
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
@@ -177,7 +178,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     }
     return value;
   };
-  
 
   const onPress = () => {
     const threadId = tab.id;
@@ -235,21 +235,32 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                   }}
                 >
                   <div
-                    style={
-                      unreadMessages
-                        ? {
-                            ...theme.fontConfig.semiBoldRegFW,
-                            ...styles.textBlack,
-                          }
-                        : { ...theme.fontConfig.regular, ...styles.textBlack }
-                    }
-                    className="comms-font-size-regular"
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
                   >
-                    {titleTruncate(
-                      tab?.channelName?.toLowerCase() || tab.description,
-                      30
+                    <div
+                      style={
+                        unreadMessages
+                          ? {
+                              ...theme.fontConfig.semiBoldRegFW,
+                              ...styles.textBlack,
+                            }
+                          : { ...theme.fontConfig.regular, ...styles.textBlack }
+                      }
+                      className="comms-font-size-regular"
+                    >
+                      {titleTruncate(
+                        tab?.channelName?.toLowerCase() || tab.description,
+                        30
+                      )}
+                    </div>
+                    {tab.isActive === false && (
+                      <CustomerListStatusTag isActive={tab?.isActive} />
                     )}
                   </div>
+
                   {unreadMessages && (
                     <div
                       style={{ ...styles.unreadCount, marginRight: 0 }}

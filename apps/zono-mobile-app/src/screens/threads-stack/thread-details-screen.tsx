@@ -39,6 +39,7 @@ import { isEmpty } from 'lodash';
 import { ThreadsStackNavProps } from '../../navigation';
 import { getConfigValue } from '@zonofi/common';
 import Clipboard from '@react-native-clipboard/clipboard';
+import moment from 'moment';
 
 export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   navigation,
@@ -49,6 +50,7 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     selectedPrincipalAccount,
     userData,
     isSalesOrPricipal,
+    appliedFilters,
   } = useChannelDetails();
 
   const {
@@ -65,7 +67,10 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     channelRole,
   } = channel || {};
 
-  const { principalWorkspaceId: sellerWorkSpaceId } = selectedPrincipalAccount;
+  const {
+    principalWorkspaceId: sellerWorkSpaceId,
+    inviteId: principalInviteId,
+  } = selectedPrincipalAccount;
   const { inviteId, id: userId } = userData;
 
   const [customerSelected, setCustomerSelected] = useState<
@@ -112,10 +117,24 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,
+    fetchInvoice,
+    fetchInvoiceResponse,
+    fetchOrders,
+    fetchOrdersResponse,
   } = useThreadApiCalls();
 
   const isThread = threadTypes.includes(type);
   const showArchive = isThread && userId === ownerId;
+  const [showAll, setShowAll] = useState(false);
+  const sortField = appliedFilters?.sortField;
+
+  const [dateRange, setDateRange] = useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
 
   useEffect(() => {
     if (!isEmpty(customers)) {
@@ -128,10 +147,47 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     }
   }, [channel]);
 
+  useEffect(() => {
+    getInvoiceList();
+    fetchOrderApi();
+  }, []);
+
   //doing api call for the thread details
   useEffect(() => {
     fetchChannelDetails();
   }, []);
+
+  const fetchOrderApi = () => {
+    fetchOrders({
+      params: {
+        workspaceId:
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+      },
+      body: {
+        workspaceId:
+          selectedPrincipalAccount.principalWorkspaceId || sId || workSpaceId,
+        customerId: customerId,
+        pageNo: 1,
+        pageSize: 20,
+        skip: 1,
+        sortBy: sortField.field,
+        sortDirection: sortField.direction,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format(),
+        endDate: moment(dateRange?.endDate?.toString())
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
+      },
+    });
+  };
 
   //Various api respnse success
   useEffect(() => {
@@ -154,6 +210,19 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
         spaceName: channelName,
       })
     );
+  };
+
+  const getInvoiceList = () => {
+    fetchInvoice({
+      workspaceId: sellerWorkSpaceId || sId || workSpaceId,
+      inviteId: principalInviteId || customerId,
+      pageNo: 1,
+      pageSize: 20,
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      sortBy: sortField.field,
+      sortDirection: sortField.direction,
+    });
   };
 
   const fetchChannelDetails = () => {
@@ -302,7 +371,6 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     );
   };
 
-  const [showAll, setShowAll] = useState(false);
   const ContactDetails = generateContactDetails({
     channelRole,
     onAddMembers,
@@ -336,6 +404,8 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
   const TransactionDetailsObj = generateTransactionDetails({
     onOrderPress,
     onInvoicePress,
+    invoiceCount: fetchInvoiceResponse?.data?.totalInvoices,
+    orderCount: fetchOrdersResponse?.data?.totalRecords,
   });
 
   // -----  Media details obj -----
