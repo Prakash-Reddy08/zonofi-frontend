@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper } from '../../common';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
@@ -297,6 +297,12 @@ export const AddOrderDiscountModal = React.forwardRef(
         snapPoints={snapPoints}
         topInset={insets.top}
         onDismiss={handleClosePress}
+        handleIndicatorStyle={[
+          {
+            backgroundColor: colors['lightTheme'].silverSand,
+            width: ACTUAL_WIDTH * 0.28,
+          },
+        ]}
       >
         <View
           style={[
@@ -309,6 +315,7 @@ export const AddOrderDiscountModal = React.forwardRef(
           <Text
             style={[
               globalStyles.ttHovesDemiBold18,
+              globalStyles.mT8,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
