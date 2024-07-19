@@ -21,7 +21,7 @@ on:
         type: boolean
         required: true
         default: false 
-      zono-digital-admin:
+      zono-digital-super-admin:
         type: boolean
         required: true
         default: false

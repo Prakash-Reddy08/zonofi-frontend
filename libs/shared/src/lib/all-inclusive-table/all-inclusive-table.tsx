@@ -9,8 +9,6 @@ import {
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
 import _ from 'lodash';
-import { BoxShadow } from '@shopify/react-native-skia';
-import { borderBottom, borderRadius, borderTop } from '@mui/system';
 
 export interface RowData {
   subRows: any[];
@@ -90,7 +88,7 @@ interface AllInclusiveTableProps {
   modifiedRowIndices?: any[];
 }
 
-export const AllInclusiveTable = ({
+export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   columns,
   data,
   ExpandableComponent = null,
@@ -111,7 +109,7 @@ export const AllInclusiveTable = ({
   headerPaddingLeft,
   rowPaddingLeft,
   modifiedRowIndices=[],
-}: AllInclusiveTableProps) => {
+}) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
   useEffect(() => {

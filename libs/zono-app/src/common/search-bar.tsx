@@ -22,6 +22,7 @@ interface SearchBarProps {
   showSearchIcon?: boolean;
   showTag?: boolean;
   tagText?: string;
+  placeholderTextColor?: string;
 }
 
 const ICON_SIZE = 18;
@@ -38,6 +39,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   showSearchIcon = false,
   showTag = false,
   tagText = '',
+  placeholderTextColor,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -95,7 +97,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             <Icon
               type="octicon"
               name="search"
-              color={colors['lightTheme'].textSecondaryGRey}
+              color={
+                placeholderTextColor || colors['lightTheme'].textSecondaryGRey
+              }
               size={ICON_SIZE}
               style={[globalStyles.mL2, globalStyles.mR4]}
             />
@@ -105,7 +109,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             ref={textInputRef}
             defaultValue={value}
             placeholder={placeholder}
-            placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+            placeholderTextColor={
+              placeholderTextColor || colors['lightTheme'].textSecondaryGRey
+            }
             style={[
               placeHolderStyle,
               globalStyles.flex1,

@@ -154,7 +154,7 @@ export const MessageCard = (
         {
           id: 'createInvoice',
           text: 'Upload Invoice',
-          condition: isWeb() && loggedInUserType !== 'distributor',
+          condition: loggedInUserType !== 'distributor',
         },
         {
           id: 'viewOrder',

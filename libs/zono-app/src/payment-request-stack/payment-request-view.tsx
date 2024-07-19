@@ -12,55 +12,50 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInput, GradientButton } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import {
+  Invoice,
   getWorkspaceId,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import { PaymentDetailSection } from './payment-detail-section';
+import { isEmpty } from 'lodash';
 
-const commonTextInputProps = {
+export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,
   labelText: globalStyles.ttHovesMedium14.fontFamily,
   bordercolor: colors['lightTheme'].textSecondary,
   labeltextColor: colors['lightTheme'].textSecondary,
 };
 
-const PaymentDetailSection = ({ title, subtitle }) => (
-  <View>
-    <Text
-      style={[
-        globalStyles.ttHovesDemiBold10,
-        globalStyles.letterSpaceOneAndtwoTenth,
-        {
-          color: colors['lightTheme'].secondaryBlack,
-        },
-      ]}
-    >
-      {title}
-    </Text>
-    <Text
-      style={[
-        globalStyles.ttHovesRegular12,
-        globalStyles.pV12,
-        {
-          color: colors['lightTheme'].darkGrey,
-        },
-      ]}
-    >
-      {subtitle}
-    </Text>
-  </View>
-);
-
-export const PaymentRequestView: React.FC = () => {
+interface PaymentRequestViewProps {
+  onAddNewQRPress?: () => void;
+  allItems?: Invoice[];
+}
+export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
+  onAddNewQRPress,
+  allItems,
+}) => {
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [paginationIndex, setPaginationIndex] = useState(1);
+  const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
+
+  const [invoiceState, setInvoiceState] = useState<string>('');
+  const [noteState, setNoteState] = useState<string>('');
+
+  useEffect(() => {
+    if (!isEmpty(allItems)) {
+      const totalInvoiceAmount = allItems.reduce((total, item) => {
+        return total + item.invoiceAmount;
+      }, 0);
+      setInvoiceState(totalInvoiceAmount.toString());
+    }
+  }, [allItems]);
 
   useEffect(() => {
     fetchPaymentQRListApi();
@@ -92,7 +87,7 @@ export const PaymentRequestView: React.FC = () => {
     });
   };
 
-  const handleSelect = (index) => {
+  const handleSelect = (index: number) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
       ...item,
       selected: idx === index,
@@ -118,7 +113,7 @@ export const PaymentRequestView: React.FC = () => {
       >
         <TouchableOpacity
           key={index}
-          activeOpacity={0.8}
+          activeOpacity={0.7}
           onPress={() => handleSelect(index)}
         >
           <View
@@ -126,10 +121,12 @@ export const PaymentRequestView: React.FC = () => {
               globalStyles.posAbsolute,
               globalStyles.flexRowAlCenter,
               globalStyles.width100,
+              index === 0 ? globalStyles.p16 : globalStyles.p18,
+              index === 0
+                ? globalStyles.justifyContentSpcbtwn
+                : globalStyles.justifyContentFlexEnd,
               {
-                justifyContent: index === 0 ? 'space-between' : 'flex-end',
                 zIndex: 999,
-                padding: index === 0 ? 16 : 18,
               },
             ]}
           >
@@ -142,7 +139,7 @@ export const PaymentRequestView: React.FC = () => {
                   globalStyles.borderWidth1,
                   {
                     backgroundColor: colors['lightTheme'].cloudedPearl,
-                    borderColor: '#DCDFE4',
+                    borderColor: colors['lightTheme'].grayishblue,
                   },
                 ]}
               >
@@ -154,7 +151,7 @@ export const PaymentRequestView: React.FC = () => {
                     },
                   ]}
                 >
-                  {'Default'}
+                  {Strings.DEFAULT}
                 </Text>
               </View>
             )}
@@ -194,7 +191,10 @@ export const PaymentRequestView: React.FC = () => {
             },
           ]}
         >
-          <TouchableOpacity style={[globalStyles.flexRowAlCenter]}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[globalStyles.flexRowAlCenter]}
+          >
             <Icon
               type={'entypo'}
               name={'share'}
@@ -210,10 +210,10 @@ export const PaymentRequestView: React.FC = () => {
                 },
               ]}
             >
-              {'Share'}
+              {Strings.SHARE}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity>
+          <TouchableOpacity activeOpacity={0.7}>
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
@@ -222,10 +222,64 @@ export const PaymentRequestView: React.FC = () => {
                 },
               ]}
             >
-              {'Manage'}
+              {Strings.MANAGE}
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
+    );
+  };
+
+  const Pagination = ({ currentIndex, total }) => {
+    return (
+      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mV16]}>
+        {Array.from({ length: total }).map((_, index) => (
+          <View
+            key={index}
+            style={[
+              globalStyles.borderRd4,
+              globalStyles.mH2,
+              {
+                width: currentIndex === index ? 18 : 8,
+                height: 8,
+                backgroundColor:
+                  currentIndex === index
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].lightSlateGray,
+              },
+            ]}
+          />
+        ))}
+      </View>
+    );
+  };
+
+  const AddNewQRComponent = () => {
+    return (
+      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mB18]}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p4]}
+          onPress={onAddNewQRPress}
+        >
+          <Icon
+            type={'entypo'}
+            name={'plus'}
+            size={16}
+            color={colors['lightTheme'].brandiesBlue}
+          />
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.mL4,
+              {
+                color: colors['lightTheme'].brandiesBlue,
+              },
+            ]}
+          >
+            {Strings.ADD_NEW_QR}
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   };
@@ -235,7 +289,7 @@ export const PaymentRequestView: React.FC = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[globalStyles.pV16]}
+        contentContainerStyle={[globalStyles.pT16, globalStyles.pB80]}
       >
         <View style={[globalStyles.pH16]}>
           <PaymentDetailSection
@@ -255,9 +309,12 @@ export const PaymentRequestView: React.FC = () => {
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={''}
+              value={invoiceState}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
-              onChangeText={(text) => {}}
+              onChangeText={(text) => {
+                setInvoiceState(text);
+              }}
+              prefix='₹'
               onValidate={(valid) => {}}
               maxLength={16}
               containerStyle={[
@@ -272,9 +329,11 @@ export const PaymentRequestView: React.FC = () => {
 
             <AnimatedTextInput
               ref={noteRef}
-              value={''}
+              value={noteState}
               label={` ${Strings.NOTE} `}
-              onChangeText={(text) => {}}
+              onChangeText={(text) => {
+                setNoteState(text);
+              }}
               onValidate={(valid) => {}}
               containerStyle={[
                 globalStyles.width100,
@@ -298,36 +357,32 @@ export const PaymentRequestView: React.FC = () => {
           renderItem={({ item: QRcode, index }) => (
             <RenderItem QRcode={QRcode} index={index} />
           )}
+          keyExtractor={(item, index) => item.id || index.toString()}
           horizontal
-          contentContainerStyle={{ paddingEnd: 16 }}
+          // pagingEnabled
+          onMomentumScrollEnd={(event) => {
+            const index = Math.floor(
+              event.nativeEvent.contentOffset.x / ACTUAL_WIDTH
+            );
+            setPaginationIndex(index + 1);
+          }}
+          contentContainerStyle={[globalStyles.pR16]}
           showsHorizontalScrollIndicator={false}
         />
-
-        <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
-          <Icon
-            type={'entypo'}
-            name={'plus'}
-            size={14}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.mV20,
-              globalStyles.mL4,
-              {
-                color: colors['lightTheme'].brandiesBlue,
-              },
-            ]}
-          >
-            {'Add New QR'}
-          </Text>
-        </TouchableOpacity>
+        <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
+        {isEmpty(allItems) && <AddNewQRComponent />}
       </ScrollView>
-      <View style={[globalStyles.pH18, globalStyles.pV7]}>
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft10,
+          globalStyles.posRight10,
+        ]}
+      >
         <GradientButton
           onPress={() => {}}
-          text={'Send Payment Request'}
+          text={Strings.SEND_PAYMENT_REQUEST}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         />
       </View>

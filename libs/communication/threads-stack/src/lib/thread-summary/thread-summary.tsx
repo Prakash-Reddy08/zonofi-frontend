@@ -1,15 +1,16 @@
 import {
+  CustomerData,
   Invoice,
   OrderData,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetCustomerInvoicesMutation,
-  useLazyGetCustomerListSearchQuery,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  CustomerListStatusTag,
   SHARED_SVGS,
   ThemeContext,
   TogglePopUp,
@@ -36,13 +37,18 @@ import {
 import _ from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 
-interface ThreadPaymentProps {}
+interface ThreadPaymentProps {
+  customers: CustomerData[];
+  isCustomerLoading: boolean;
+}
 
-export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
+export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
+  customers,
+  isCustomerLoading,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
-  const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
   const [fetchLatestInvoices, latestInvoicesResponse] =
     useLazyGetInvoiceListQuery();
@@ -65,17 +71,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
         inviteId: channel.customerId,
         includeOpeningBalance: true,
       };
-      const customerPayload = {
-        workspaceId: selectedPrincipal.sellerId,
-        includeCustomerGroupAssignments: 1,
-        includeWorkspaceMembers: 1,
-        searchKey: '',
-        inviteIds: [channel?.customerId],
-        includeTeamCustomersMapping: true,
-      };
-
       fetchSummary(ledgerSummaryData);
-      fetchCustomer(customerPayload);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
     }
@@ -188,15 +184,15 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
   };
 
   const customerDetails = {
-    name: customerResponse?.isLoading
+    name: isCustomerLoading
       ? '-----'
-      : customerResponse?.data?.customers?.[0]?.name ?? '<Not Available>',
-    mobile: customerResponse?.isLoading
+      : customers?.[0]?.name ?? '<Not Available>',
+    mobile: isCustomerLoading
       ? '-----'
-      : customerResponse?.data?.customers?.[0]?.mobile ?? '<Not Available>',
-    email: customerResponse?.isLoading
+      : customers?.[0]?.mobile ?? '<Not Available>',
+    email: isCustomerLoading
       ? '-----'
-      : customerResponse?.data?.customers?.[0]?.email ?? '<Not Available>',
+      : customers?.[0]?.email ?? '<Not Available>',
   };
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
@@ -230,6 +226,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
             size="small"
             title={title}
             id={channel?.id}
+            imgUrl={
+              customers?.[0]
+                ? customers?.[0]?.isActive === 1
+                  ? ''
+                  : SHARED_SVGS.LockIcon
+                : ''
+            }
             emoji={channel?.emojiId}
           />
           <div>
@@ -239,6 +242,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
             >
               {title}
             </div>
+
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -258,11 +262,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = () => {
                 }}
                 className="comms-font-size-regular"
               >
-                {customerResponse?.data?.customers
-                  ? `${
-                      customerResponse?.data?.customers?.[0]?.cityName ??
-                      '<Not Available>'
-                    }`
+                {customers
+                  ? `${customers?.[0]?.cityName ?? '<Not Available>'}`
                   : ''}
               </div>
             </div>

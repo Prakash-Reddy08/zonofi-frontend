@@ -1,9 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  OrderImportSourceEnum,
-  RecentSearchTypes,
-} from '@zonofi/seller-rtk-store';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -493,9 +490,7 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  */
 export type OrderStackParamList = {
   OrderDetailsScreen: {
-    orderId: number;
-    importSource?: OrderImportSourceEnum;
-    poFileId?: string;
+    orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
   };
@@ -718,8 +713,14 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
  * @property UploadInvoiceScreen
  */
 export type SellerActionStackParamList = {
-  UploadInvoiceScreen: undefined;
-  PaymentRequestScreen: undefined;
+  UploadInvoiceScreen: {
+    customerId?: string;
+    orderNumber?: string;
+    orderId?: string;
+  };
+  PaymentRequestScreen: { initialPage: number };
+  PaymentAddQRScreen: { data: string };
+  PaymentFromInvoicesScreen: { data: any[]; channelName: string };
 };
 
 /**
