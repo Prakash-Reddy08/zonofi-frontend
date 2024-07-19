@@ -2,8 +2,12 @@ import React, { useEffect, useState } from 'react';
 import {
   ChannelCustomer,
   ChannelTeamMember,
+  dispatch,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
+  updateSelectedThreadCustomer,
   useAppSelector,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
@@ -26,6 +30,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const [fetchCustomerSearchList, customerSearchListRes] =
+  useLazyGetCustomerListSearchQuery();
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -41,6 +47,37 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
+    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+
+    React.useEffect(() => {
+      const customerPayload = {
+        workspaceId: selectedPrincipal.sellerId,
+        includeCustomerGroupAssignments: 1,
+        includeWorkspaceMembers: 1,
+        searchKey: '',
+        inviteIds: [channel?.customerId],
+        includeTeamCustomersMapping: true,
+      };
+      fetchCustomerSearchList(customerPayload);
+    }, [channel]);  
+
+
+    useEffect(() => {
+      if (
+        customerSearchListRes?.data?.customers &&
+        customerSearchListRes?.isSuccess
+      ) {
+        if (customerSearchListRes?.data?.customers?.[0]) {
+          dispatch(
+            updateSelectedThreadCustomer(
+              customerSearchListRes?.data?.customers?.[0]
+            )
+          );
+  
+        }
+      }
+    }, [customerSearchListRes]);
 
 
   useEffect(() => {
@@ -141,6 +178,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 customer={selectedCustomer}
                 setSelectedTab={setSelectedTab}
                 setToastMsg={setToastMsg}
+                isActive={
+                  customerSearchListRes?.data?.customers?.[0]
+                    ? customerSearchListRes?.data?.customers?.[0].isActive === 1
+                      ? true
+                      : false
+                    : true
+                }
               />
               <Toast
                 open={toastMsg.toast}

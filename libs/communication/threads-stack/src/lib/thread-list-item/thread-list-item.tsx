@@ -67,6 +67,7 @@ interface threadListItemProps {
   customer: ChannelCustomer;
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  isActive: boolean;
 }
 
 interface Member {
@@ -102,6 +103,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   setSelectedCustomer,
   setSelectedTab,
   setToastMsg,
+  isActive
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
@@ -933,6 +935,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <Avatar
           size="large"
           title={title}
+          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
           id={channel?.id}
           emoji={
             customer?.inviteId === channel?.customerId ? channel?.emojiId : ''

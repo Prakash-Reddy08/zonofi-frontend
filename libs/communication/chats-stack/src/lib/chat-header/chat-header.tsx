@@ -9,8 +9,9 @@ import {
   useAppSelector,
   useUpdateThreadStateMutation,
   ChannelTypeEnum,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
-import { titleTruncate, ThemeContext } from '@zonofi/shared';
+import { titleTruncate, ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -31,16 +32,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const channel = useAppSelector(getCurrentChannel);
 
   const uuid = useAppSelector(getUserData).id;
-  const {
-    id,
-    isActive,
-    emojiId,
-    channelName,
-    type,
-    customers,
-    teamMembers,
-    ownerId,
-  } = channel;
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const { id, emojiId, channelName, type, customers, teamMembers, ownerId } =
+    channel;
   const title = titleTruncate(channelName, 50);
   const isApp = type !== ChannelTypeEnum.APP;
   const threadTypes = [
@@ -48,6 +42,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     ChannelTypeEnum.ISSUETHREAD,
     ChannelTypeEnum.CUSTOMERTHREAD,
   ] as string[];
+
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
 
   const isThread = threadTypes.includes(type);
 
@@ -78,7 +78,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     updateThread({
       sellerWorkspaceId,
       channelId: id,
-      isActive: !isActive,
+      isActive: !channel?.isActive,
     });
   };
 
@@ -87,7 +87,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   return (
     <div className="pn-header">
       <div className="pn-header__left">
-        <Avatar size="small" title={title} id={id} emoji={emojiId} />
+        <Avatar
+          size="small"
+          title={title}
+          id={id}
+          emoji={emojiId}
+          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+        />
         <div>
           <div
             style={theme.fontConfig.semiBold}
@@ -121,7 +127,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div className="pn-header__right">
           {isThread && uuid === ownerId && (
             <span className="pn-header__right__action" onClick={onPress}>
-              {isActive ? 'End Thread' : 'Re-open Thread'}
+              {channel?.isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
           <span
