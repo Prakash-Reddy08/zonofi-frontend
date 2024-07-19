@@ -1,14 +1,19 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
-import { optionsArray } from '../dummydata';
+import { confirmModalDummyData, optionsArray } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
+import { ConfirmationModal } from '@zonofi/commerce-common';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -27,6 +32,7 @@ export const Customers: React.FC<CustomersProps> = ({
   onContinue,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [listCustomers, listCustomersResponse] = useLazyGetCustomerListQuery();
@@ -73,7 +79,7 @@ export const Customers: React.FC<CustomersProps> = ({
         sNo: index + 1,
         updateData: (
           <div>
-            <img src={SHARED_SVGS.CheckBoxDefault} />
+            <img alt="checkbox" src={SHARED_SVGS.CheckBoxDefault} />
           </div>
         ),
         firmName: getCustomerDetails(item.uploadedFirmName),
@@ -95,6 +101,41 @@ export const Customers: React.FC<CustomersProps> = ({
     });
   };
 
+  const ConfirmModalContent = () => {
+    return (
+      <div className="modal-main-con">
+        {confirmModalDummyData.map((item) => (
+          <div className="modal-second-con">
+            <img alt="img" src={item.img} style={{ marginTop: '4px' }} />
+            <TextPair
+              firstText={item.text1}
+              textStyle1={{ fontWeight: 600 }}
+              secondText={item.text2}
+              textStyle2={{ color: '#758195' }}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const ConfirmModal = () => {
+    return (
+      <ConfirmationModal
+        modalWidth={'38%'}
+        confirmTitle="Product sync confirmation!"
+        confirmTitleStyle={{
+          ...theme.fontConfig.semiBold,
+          fontSize: 20,
+          color: '#414854',
+        }}
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={() => onContinue()}
+        confirmMessage={<ConfirmModalContent />}
+      />
+    );
+  };
   useEffect(() => {
     listCustomers({
       workspaceId,
@@ -130,11 +171,15 @@ export const Customers: React.FC<CustomersProps> = ({
           <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
             Skip
           </div>
-          <div className="erp-footer-btn-primary" onClick={onContinue}>
+          <div
+            className="erp-footer-btn-primary"
+            onClick={() => setOpenConfirmationModal(true)}
+          >
             Confirm & Continue
           </div>
         </div>
       </div>
+      {ConfirmModal()}
     </>
   );
 };
