@@ -3,13 +3,12 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
   MessageType,
+  OrderImportSourceEnum,
   OrderMessage,
   OrderStatusEnum,
-  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspace,
-  updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -54,45 +53,31 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return getOrderCardVariant(order?.status || '');
   }, [order, type]);
 
-  const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const { sellerWorkspaceId: sId, customerId, channelName } = channel || {};
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
-    return workspace.spaceName;
-  }, [workspace]);
+    return selectedPrincipal.spaceName || workspace.spaceName;
+  }, [selectedPrincipal.spaceName, workspace.spaceName]);
 
   const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
     {}
   );
 
-  const onUpdateSelectedPrincipal = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: customerId,
-        principalWorkspaceId: isNotDistributor ? workspace.id : sId,
-        spaceName: isNotDistributor ? workspace.spaceName : channelName,
-      })
-    );
-  };
-
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
       case 'viewOrder': {
-        onUpdateSelectedPrincipal();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: {
-            orderId: order?.orderId,
-            poFileId: order?.poFileId || order?.poNumber,
-            importSource: order?.orderType,
+            orderId:
+              order?.orderType === OrderImportSourceEnum.MANUAL
+                ? String(order?.orderId)
+                : order?.poFileId || order?.poNumber,
+            customerId: order?.inviteId || '',
           },
         });
         break;
