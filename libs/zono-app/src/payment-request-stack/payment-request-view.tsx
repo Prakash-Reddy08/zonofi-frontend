@@ -48,7 +48,15 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
 
-  console.log('allItems------>', allItems);
+  useEffect(() => {
+    if (!isEmpty(allItems)) {
+      const totalInvoiceAmount = allItems.reduce((total, item) => {
+        return total + item.invoiceAmount;
+      }, 0);
+      setInvoiceState(totalInvoiceAmount.toString());
+    }
+  }, [allItems]);
+
   useEffect(() => {
     fetchPaymentQRListApi();
   }, []);
@@ -306,6 +314,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               onChangeText={(text) => {
                 setInvoiceState(text);
               }}
+              prefix='₹'
               onValidate={(valid) => {}}
               maxLength={16}
               containerStyle={[
@@ -348,6 +357,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           renderItem={({ item: QRcode, index }) => (
             <RenderItem QRcode={QRcode} index={index} />
           )}
+          keyExtractor={(item, index) => item.id || index.toString()}
           horizontal
           // pagingEnabled
           onMomentumScrollEnd={(event) => {
