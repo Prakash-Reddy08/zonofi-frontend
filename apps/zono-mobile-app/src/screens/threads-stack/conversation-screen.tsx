@@ -1,10 +1,12 @@
-import { useNavigation } from '@react-navigation/native';
 import { Conversation } from '@zonofi/chats-native';
+import { ChatActionType } from '@zonofi/common';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
   ChannelTypeEnum,
+  closeChatActionDrawer,
   dispatch,
   ErrorVariants,
+  getChatActionDrawer,
   getCurrentChannel,
   showToast,
   updateCurrentChannel,
@@ -19,18 +21,21 @@ import {
 import axios from 'axios';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo } from 'react';
+import { ThreadsStackNavProps } from '../../navigation';
 
 type MessageActionsPressProps = Partial<
   Record<MessageActionKeys, (val?: string) => void>
 > & {
   zoom: (url: string) => void;
 };
-export const ConversationScreen: React.FC = () => {
+export const ConversationScreen: React.FC<
+  ThreadsStackNavProps<'ConversationScreen'>
+> = ({ navigation }) => {
   const ref = React.useRef<ConversationModalRef>(null);
   const channel = useAppSelector(getCurrentChannel);
+  const chatActions = useAppSelector(getChatActionDrawer);
 
   const {
-    channelName,
     customers = [],
     teamMembers = [],
     companyTeamMembers = [],
@@ -39,6 +44,26 @@ export const ConversationScreen: React.FC = () => {
     isActive,
     sellerWorkspaceId,
   } = channel || {};
+  const { open, type: actionType, customerId, entityId } = chatActions;
+
+  useEffect(() => {
+    if (open) {
+      switch (actionType) {
+        case ChatActionType.VIEW_ORDER:
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+            params: {
+              orderId: entityId,
+              customerId: customerId,
+            },
+          });
+          break;
+        default:
+          break;
+      }
+    }
+  }, [open, actionType]);
 
   const [parseFile, parseResponse] = useParseFileMutation();
 
@@ -106,9 +131,9 @@ export const ConversationScreen: React.FC = () => {
     companyTeamMembers.length
   } Members`;
 
-  const navigation = useNavigation();
   const onGoBack = () => {
     dispatch(updateCurrentChannel(''));
+    dispatch(closeChatActionDrawer());
     navigation.canGoBack && navigation.goBack();
   };
   const isClosedThread = type?.includes('THT') && !isActive;

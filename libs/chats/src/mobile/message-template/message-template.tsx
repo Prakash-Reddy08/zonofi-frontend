@@ -158,7 +158,12 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
       >
         {isForwarded && (
           <View style={[conversationStyles.flexRowAlCenter]}>
-            <ChatSVGS.ForwardArrow />
+            <ChatSVGS.ForwardArrow
+              // @ts-ignore
+              height={16}
+              width={16}
+              color={theme.text.secondary}
+            />
             <Text style={chatStyles.fontRegular10SecondaryItalic}>
               {'FORWARDED'}
             </Text>
@@ -181,6 +186,7 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
             // @ts-ignore
             height={6}
             width={12}
+            color={theme.text.secondary}
           />
           <Text style={[chatStyles.fontRegular10Secondary]}>
             {`${seen}/${delivered}`}
@@ -193,23 +199,16 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
           />
           <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
         </View>
-        {buttons.map((x) => {
+        {buttons.map(({ text, onPress }) => {
           return (
             <TouchableOpacity
               style={[
                 conversationStyles.flexRowAlCenterJcCenter,
                 styles.actionButton,
               ]}
+              onPress={onPress}
             >
-              <Text style={[chatStyles.fontSemiBold14Highlight]}>{x.text}</Text>
-              {x.url && (
-                <Icon
-                  name="external-link"
-                  type="feather"
-                  size={14}
-                  color={theme.text.highlight}
-                />
-              )}
+              <Text style={[chatStyles.fontSemiBold14Highlight]}>{text}</Text>
             </TouchableOpacity>
           );
         })}
@@ -258,6 +257,7 @@ export const styles = StyleSheet.create({
   receiverHeader: { borderRadius: 0 },
   footer: {
     paddingHorizontal: 12,
+    marginBottom: 4,
   },
   actionButton: {
     borderTopWidth: 1,
