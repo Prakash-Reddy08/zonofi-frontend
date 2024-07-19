@@ -8,14 +8,10 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-
-interface PaymentFromInvoicesScreenProps {
-  navigation: any;
-  route: any;
-}
+import { SellerActionStackNavProps } from '../../navigation';
 
 export const PaymentFromInvoicesScreen: React.FC<
-  PaymentFromInvoicesScreenProps
+  SellerActionStackNavProps<'PaymentFromInvoicesScreen'>
 > = ({ navigation, route }) => {
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
