@@ -65,7 +65,7 @@ export const SalesRepHomeScreen: React.FC<
   const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const memberInviteWecomeRef = React.useRef<BottomSheetModal>(null);
   const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
   const { acceptInviteResponse, getChannelNameResponse, handleInviteAccept } =
     useMemberInvite(
       memberInviteWecomeRef,

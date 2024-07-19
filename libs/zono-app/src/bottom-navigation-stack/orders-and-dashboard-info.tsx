@@ -24,12 +24,7 @@ import { useFocusEffect } from '@react-navigation/native';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
-  navigateToOrderDetails: (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => void;
+  navigateToOrderDetails: (orderId: string, customerId?: string) => void;
   navigateToReturns: () => void;
   navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;

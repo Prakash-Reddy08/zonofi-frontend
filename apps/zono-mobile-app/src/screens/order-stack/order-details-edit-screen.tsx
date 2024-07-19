@@ -4,7 +4,6 @@ import {
   ComOrderData,
   ComOrderDataLine,
   ErrorVariants,
-  OrderImportSourceEnum,
   OrderStatusEnum,
   ProductVariants,
   UpdatedLine,
@@ -55,6 +54,14 @@ import { camelCase, isUndefined, startCase } from 'lodash';
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ navigation, route }) => {
+  // route params
+  const {
+    orderId,
+    fromDaybook: isDaybook,
+    customerId: routeCustomerId,
+  } = route.params || {};
+  const isPOFile = isNaN(Number(orderId));
+
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
@@ -93,27 +100,21 @@ export const OrderDetailsEditScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
-  const customerId = selectedPrincipal.inviteId || route.params.customerId;
-  const isDaybook = route?.params?.fromDaybook;
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const customerId = selectedPrincipal?.inviteId || routeCustomerId;
   const loggedInUser = useGetLoggedInUserType();
   const userData = getUserData(store.getState());
   const includeArray = ['distributor', 'sales'];
 
   const subHeaderText = startCase(
-    camelCase(
-      loggedInUser === InviteUserType.DISTRIBUTOR
-        ? selectedPrincipal?.spaceName || ''
-        : userData.firstName || ''
-    )
+    camelCase(selectedPrincipal?.spaceName || userData.firstName || '')
   );
   const data: ComOrderData = React.useMemo(() => {
-    if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
+    if (!isPOFile) {
       return extractDataFromOrder(orderResponse.data);
     }
-
     return extractDataFromPO(poFileResponse.data);
-  }, [orderResponse, poFileResponse]);
+  }, [isPOFile, orderResponse, poFileResponse]);
 
   const [editLines, setEditLines] = React.useState<ComOrderDataLine[]>(
     data?.lines || []
@@ -156,10 +157,9 @@ export const OrderDetailsEditScreen: React.FC<
   ]);
 
   const isLoading = React.useMemo(() => {
-    if (route?.params?.importSource === OrderImportSourceEnum.MANUAL) {
+    if (!isPOFile) {
       return orderResponse.isLoading || orderResponse.isUninitialized;
     }
-
     return poFileResponse.isLoading || poFileResponse.isUninitialized;
   }, [orderResponse, poFileResponse]);
 
@@ -209,10 +209,10 @@ export const OrderDetailsEditScreen: React.FC<
   };
   // actions
   const getOrder = React.useCallback(() => {
-    if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
+    if (!isPOFile) {
       fetchOrder({
         workspaceId: sellerWorkspaceId,
-        orderId: Number(route.params?.orderId),
+        orderId: Number(orderId),
         dispatchFilters: false,
         body: {
           includeInvoice: true,
@@ -228,13 +228,13 @@ export const OrderDetailsEditScreen: React.FC<
         body: {
           includeInvoice: true,
           includeTax: true,
-          pofileId: route.params?.poFileId,
+          pofileId: orderId,
           sortBy: 'sequence',
           sortDirection: 'ASC',
         },
       });
     }
-  }, [route.params]);
+  }, [customerId, isPOFile, orderId, sellerWorkspaceId]);
 
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
@@ -263,7 +263,7 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onAddNewProduct = (selectedProduct: ProductVariants) => {
-    let body: any = {
+    const body: any = {
       customerId: customerId,
       lines: [
         {
@@ -272,7 +272,7 @@ export const OrderDetailsEditScreen: React.FC<
           unitPrice: selectedProduct?.price,
         },
       ],
-      orderId: route.params?.orderId,
+      orderId: orderId,
     };
     editOrder({
       workspaceId: sellerWorkspaceId,
@@ -292,7 +292,7 @@ export const OrderDetailsEditScreen: React.FC<
             orderLineId: selectedLine?.orderLineId,
           },
         ],
-        orderId: route.params?.orderId.toString(),
+        orderId: orderId.toString(),
       },
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
@@ -411,7 +411,7 @@ export const OrderDetailsEditScreen: React.FC<
     editOrder({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: selectedPrincipal.inviteId || route?.params?.customerId,
+        customerId: customerId,
         lines: [
           {
             quantity: '0',
@@ -467,11 +467,11 @@ export const OrderDetailsEditScreen: React.FC<
     });
   };
   const onAcceptOrder = () => {
-    if (route.params?.importSource === OrderImportSourceEnum.MANUAL) {
+    if (isPOFile) {
       approvePo({
         sellerWorkspaceId,
         customerId: customerId,
-        poFileId: route.params?.poFileId,
+        poFileId: orderId,
         status: OrderStatusEnum.APPROVED,
       });
     } else {
@@ -479,7 +479,7 @@ export const OrderDetailsEditScreen: React.FC<
         workspaceId: sellerWorkspaceId,
         body: [
           {
-            orderId: route.params?.orderId,
+            orderId: Number(orderId),
             status: OrderStatusEnum.APPROVED,
           },
         ],
@@ -553,7 +553,6 @@ export const OrderDetailsEditScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-
           message: errorMessage,
           canDisplay: true,
           responseStatus: '',
@@ -572,7 +571,6 @@ export const OrderDetailsEditScreen: React.FC<
           responseStatus: '',
         })
       );
-
       setTimeout(() => navigation.goBack(), 200);
     } else if (approveOrderResponse.isError || approvePoResponse.isError) {
       dispatch(
@@ -688,21 +686,11 @@ export const OrderDetailsEditScreen: React.FC<
       />
       {allowEdit && renderFooter()}
       <OrderDetailsEditModalGroup
-        downloadId={
-          route?.params?.importSource === OrderImportSourceEnum.MANUAL
-            ? String(route?.params?.orderId)
-            : route?.params?.poFileId
-        }
-        variant={
-          route?.params?.importSource === OrderImportSourceEnum.MANUAL
-            ? 'order'
-            : 'po'
-        }
+        downloadId={orderId}
+        variant={isPOFile ? 'order' : 'po'}
         invoices={[]}
-        orderNumber={String(route?.params?.orderId) || route?.params?.poFileId}
-        orderFileName={
-          String(route?.params?.orderId) || route?.params?.poFileId
-        }
+        orderNumber={orderId}
+        orderFileName={orderId}
         status={data?.status}
         ref={orderDetailsEditModalGroupRef}
         modalType={modalType}

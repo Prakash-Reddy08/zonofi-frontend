@@ -56,7 +56,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     useGetOrdersPlacedBySalesManForCustomerMutation();
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
-
+  
   React.useEffect(() => {
     if (inviteId) {
       fetchVisits({

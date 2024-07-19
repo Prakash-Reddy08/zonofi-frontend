@@ -47,6 +47,7 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
+  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -102,8 +103,8 @@ export const HomeScreen: React.FC<
     () =>
       allCampaigns.filter(
         (campaign) =>
-          campaign.principalWorkspaceId ===
-          selectedPrincipalAccount.principalWorkspaceId
+          campaign?.principalWorkspaceId ===
+          selectedPrincipalAccount?.principalWorkspaceId
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
@@ -175,16 +176,11 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { orderId, poFileId, importSource, customerId },
+      params: { orderId, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {
@@ -236,7 +232,7 @@ export const HomeScreen: React.FC<
           },
         ]}
       >
-        {selectedPrincipalAccount.customerCode}
+        {selectedPrincipalAccount?.customerCode}
       </Text>
     </View>
   );
