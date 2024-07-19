@@ -1,15 +1,25 @@
 import { checkIsValidFile } from '@zonofi/common';
 import { Z_PNGS } from '@zonofi/seller-design-system';
+import {
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useErpFileUploadMutation,
+} from '@zonofi/seller-rtk-store';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 
-export const useERPDataSyncSetup = () => {
+export const useERPDataSyncSetup = (onClickUploadSync) => {
   const [selectedErp, setSelectedErp] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
-  const [fileUploaded, setFileUploaded] = useState<boolean>(false);
+  const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+
+  const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
 
   const erps: {
     id: string;
@@ -52,11 +62,25 @@ export const useERPDataSyncSetup = () => {
     getDocumentAsync({})
       .then((result) => {
         setUploadedFile(result?.output[0]?.file);
-        setFileUploaded(true);
+        setIsFileUploaded(true);
       })
       .catch((err) => {
         console.log('err: ', err);
       });
+  };
+
+  const onFileUpload = () => {
+    const formData = new FormData();
+    formData.append('file', uploadedFile);
+    uploadFile({
+      workspaceId,
+      params: {
+        syncType: 'Manual',
+        erpSystemCode: 'TALLY',
+        companyCode: workspaceCode,
+      },
+      body: formData,
+    });
   };
 
   useEffect(() => {
@@ -64,7 +88,13 @@ export const useERPDataSyncSetup = () => {
       const fileSize = getFileSize(uploadedFile.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!checkIsValidFile(uploadedFile)) {
+      } else if (
+        !checkIsValidFile(uploadedFile, [
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+        ])
+      ) {
         setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);
@@ -73,17 +103,27 @@ export const useERPDataSyncSetup = () => {
     }
   }, [uploadedFile]);
 
+  useEffect(() => {
+    if (uploadFileResponse?.isSuccess) {
+      console.log('uploadFileResponse: ', uploadFileResponse?.data);
+      onClickUploadSync();
+    }
+    if (uploadFileResponse?.isError) {
+      onClickUploadSync();
+    }
+  }, [uploadFileResponse]);
+
   return {
     erps,
     selectedErp,
     setSelectedErp,
     selectedType,
     setSelectedType,
-    fileUploaded,
+    isFileUploaded,
     uploadedFile,
-    setFileUploaded,
     openFileSelector,
     fileSize,
     fileError,
+    onFileUpload,
   };
 };

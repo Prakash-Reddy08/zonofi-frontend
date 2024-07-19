@@ -864,5 +864,7 @@
   "UPLOAD_QR_IMAGE": "Upload QR Image",
   "QR_NAME": "QR Name*",
   "SELECT_BELOW_PENDING_INVOICES": "Select the below pending invoices to sent the payment request",
-  "BACK": "Back"
+  "BACK": "Back",
+  "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
+  "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported"
 }

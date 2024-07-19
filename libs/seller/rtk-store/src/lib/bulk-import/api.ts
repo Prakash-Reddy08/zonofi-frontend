@@ -3,6 +3,7 @@ import {
   BulkImportDataResponse,
   BulkImportResponse,
   BulkUploadRequest,
+  ErpFileUploadRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -34,6 +35,16 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    erpFileUpload: builder.mutation<any, ErpFileUploadRequest>({
+      query(args) {
+        return {
+          url: `mdm-integration/erp-sync/file-upload/${args?.workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -42,4 +53,5 @@ export const {
   useLazyGetBulkImportsQuery,
   useLazyGetBulkImportDataQuery,
   useGetBulkImportDataQuery,
+  useErpFileUploadMutation,
 } = bulkImportApi;

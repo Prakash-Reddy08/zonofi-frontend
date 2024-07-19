@@ -13,8 +13,16 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const { steps, activeStep, setActiveStep, getActiveStep } =
-    useERPDataSyncPreview();
+  const {
+    steps,
+    activeStep,
+    setActiveStep,
+    getActiveStep,
+    erpData,
+    setErpData,
+    onContinue,
+    onSkipStep,
+  } = useERPDataSyncPreview();
 
   return (
     <div className="erp-data-sync-preview">
@@ -32,7 +40,14 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
         </div>
         <div></div>
       </div>
-      <div className="erp-sync-preview-body">{getActiveStep(activeStep)}</div>
+      <div
+        className="erp-sync-preview-body"
+        style={{
+          backgroundColor: activeStep === 'Column Mapping' ? 'initial' : '#fff',
+        }}
+      >
+        {getActiveStep(activeStep)}
+      </div>
     </div>
   );
 };
