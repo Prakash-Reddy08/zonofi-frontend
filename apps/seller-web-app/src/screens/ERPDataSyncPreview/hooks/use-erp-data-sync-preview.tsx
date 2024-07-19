@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ColumnMapping, Customers, Invoices } from '../views';
 import { ActiveStep, ERPData } from '../model';
 import { ProductData, dummyCustomers, dummyInvoices } from '../dummydata';
@@ -26,14 +26,32 @@ export const useERPDataSyncPreview = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
   };
 
+  const onMapColumns = () => {
+    setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
+  };
+
+  const updateErpData = (updatedData: ERPData) => {
+    setErpData(updatedData);
+  };
+
+  const isMapColumnDisable = useMemo(() => {
+    return false;
+  }, []);
+
   const getActiveStep = (activeStep: ActiveStep) => {
     switch (activeStep) {
       case 'Column Mapping':
-        return <ColumnMapping />;
+        return (
+          <ColumnMapping
+            onMapColumns={onMapColumns}
+            isMapColumnDisable={isMapColumnDisable}
+          />
+        );
       case 'Customers':
         return (
           <Customers
             erpData={erpData}
+            updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
           />
@@ -42,6 +60,7 @@ export const useERPDataSyncPreview = () => {
         return (
           <Products
             erpData={erpData}
+            updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
           />

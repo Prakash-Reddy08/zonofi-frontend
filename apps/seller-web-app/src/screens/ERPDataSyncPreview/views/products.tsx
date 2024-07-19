@@ -1,82 +1,65 @@
+import React, { useContext, useEffect, useMemo } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useContext } from 'react';
-import { ProductConfig } from '../configs/products';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { ERPDataSyncProductConfig } from '../configs/products';
+import {
+  ListInputItemOptions,
+  getWorkspaceId,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { ProductData } from '../dummydata';
+import { optionsArray } from '../dummydata';
+import { DropDown } from './drop-down';
+import TextPair from './text-pair';
+import { ERPData } from '../model';
+import { MappingStatusTag } from './mapping-status-tag';
 
-const getImageIcon = (src, width?, height?) => {
-  return (
-    <img
-      alt="icon"
-      src={src}
-      width={width || '12px'}
-      height={height || '12px'}
-      style={{ width: '100%', display: 'flex', alignItems: 'center' }}
-    />
-  );
-};
+interface ProductsProps {
+  erpData: ERPData;
+  updateErpData: (updatedData: ERPData) => void;
+  onSkipStep: () => any;
+  onContinue: () => any;
+}
 
-export const Products = ({ erpData, onSkipStep, onContinue }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+export const Products: React.FC<ProductsProps> = ({
+  erpData,
+  updateErpData,
+  onSkipStep,
+  onContinue,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [listProducts, listProductsResponse] = useGetProductsListMutation();
+
   const columns = useReactTableCell(
-    ProductConfig,
+    ERPDataSyncProductConfig,
     () => {},
     '',
     () => {},
     ''
   );
 
-  const getColor = (status: string) => {
-    if (status === 'PROCESSED' || status === 'MAPPING FOUND') {
-      return {
-        bgColor: '#DEF8ED',
-        fontColor: '#2ABB7F',
-      };
-    } else if (status === 'UNPROCESSED' || status === 'MAPPING ERROR') {
-      return {
-        bgColor: '#FDE0D9',
-        fontColor: '#DD360C',
-      };
-    } else if (status === 'PARTIALLY MAPPED') {
-      return {
-        bgColor: '#FFF3DC',
-        fontColor: '#B27800',
-      };
+  const productOptions = useMemo(() => {
+    if (listProductsResponse?.isSuccess) {
+      return listProductsResponse?.data?.products?.map((product, index) => ({
+        id: product?.id?.toString(),
+        text1: product?.productVariants?.[0]?.name,
+        text2: 'sku: ' + product?.productVariants?.[0]?.sku,
+      }));
     }
-
-    return { bgColor: '#DBE9FF', fontColor: '#0067FF' };
-  };
-
-  const getTextPairUI = (firstText: string, secondText?: string) => {
-    return (
-      <div className="products-column-pair">
-        <span style={{ ...theme.fontConfig.regular, fontSize: '14px' }}>
-          {firstText}
-        </span>
-        {secondText && (
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontStyle: 'italic',
-              fontSize: '14px',
-              color: '#8590A2',
-            }}
-          >
-            {secondText}
-          </span>
-        )}
-      </div>
-    );
-  };
+    return optionsArray.map((option, index) => ({
+      id: index?.toString(),
+      text1: option.name,
+      text2: option.phone,
+    }));
+  }, [listProductsResponse]);
 
   const getProductDetails = (text) => {
     return (
@@ -84,62 +67,95 @@ export const Products = ({ erpData, onSkipStep, onContinue }) => {
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
           {text}
         </span>
+        <DropDown
+          selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
+          hideAvatar={true}
+          options={productOptions}
+        />
       </div>
     );
   };
 
+  const renderCheckbox = (value, disabled, toggleSelection) => {
+    if (value) {
+      return (
+        <img
+          alt="checkbox"
+          className="erp-sync-checkbox"
+          src={SHARED_SVGS.CheckBoxBlueSVG}
+          onClick={toggleSelection}
+        />
+      );
+    }
+    return (
+      <img
+        alt="checkbox"
+        className="erp-sync-checkbox"
+        src={SHARED_SVGS.CheckBoxDefault}
+        onClick={toggleSelection}
+      />
+    );
+  };
+
   const getColumnData = () => {
-    return ProductData.map((item) => {
+    return erpData?.products?.map((item, index) => {
+      const toggleSelection = () => {
+        updateErpData({
+          ...erpData,
+          products: erpData?.products?.map((val, i) => {
+            if (index === i) {
+              return {
+                ...val,
+                updateData: !val?.updateData,
+              };
+            }
+            return val;
+          }),
+        });
+      };
       return {
         sNo: item.sNo,
-        updateData: getImageIcon(
-          item.updateData
-            ? SHARED_SVGS.CheckBoxZonoBlue
-            : SHARED_SVGS.CheckBoxDefault,
-          '16px',
-          '16px'
-        ),
+        updateData: renderCheckbox(item?.updateData, false, toggleSelection),
         productName: getProductDetails(item.productName),
-        sku: getTextPairUI(item.sku.firstSku, item.sku.secondSku),
-        buyingPrice: getTextPairUI(
-          getFormattedAmount(item.buyingPrice.firstPrice),
-          getFormattedAmount(item.buyingPrice.secondPrice)
+        sku: (
+          <TextPair
+            firstText={item.sku.firstSku}
+            secondText={item.sku.secondSku}
+          />
         ),
-        sellingPrice: getTextPairUI(
-          getFormattedAmount(item.sellingPrice.firstPrice),
-          getFormattedAmount(item.sellingPrice.secondPrice)
+        buyingPrice: (
+          <TextPair
+            firstText={getFormattedAmount(item.buyingPrice.firstPrice)}
+            secondText={getFormattedAmount(item.buyingPrice.secondPrice)}
+          />
         ),
-        margin: getTextPairUI(getFormattedAmount(item.margin)),
+        sellingPrice: (
+          <TextPair
+            firstText={getFormattedAmount(item.sellingPrice.firstPrice)}
+            secondText={getFormattedAmount(item.sellingPrice.secondPrice)}
+          />
+        ),
+        margin: <TextPair firstText={getFormattedAmount(item.margin)} />,
         packSize: item.packSize,
-        mappingStatus: (
-          <div className="invoice-mapping">
-            <TexitWithBgColor
-              // icon={getImageIcon(SHARED_SVGS.Warning)}
-              text={item.mappingStatus.toUpperCase()}
-              bgColor={getColor(item.mappingStatus.toLocaleUpperCase()).bgColor}
-              fontColor={
-                getColor(item.mappingStatus.toLocaleUpperCase()).fontColor
-              }
-            />
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontStyle: 'italic',
-                fontSize: '12px',
-                color: '#414854',
-              }}
-            >
-              {item.mappingMsg}
-            </span>
-          </div>
-        ),
+        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
 
+  useEffect(() => {
+    listProducts({
+      workspaceId,
+      body: {},
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+      },
+    });
+  }, []);
+
   return (
     <>
-      <div className="erp-sync-preview-custom-header">
+      <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
         <CustomHeader
           customHeight={50}
           heading={{ text: 'Products', fontSize: 16 }}
