@@ -23,7 +23,11 @@ import {
   CommonMessageInputProps,
   useMessageInputCore,
 } from '@zonofi/pubnub-common';
-import { MessageType } from '@zonofi/seller-rtk-store';
+import {
+  MessageType,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { FileUploadOutput } from '@zonofi/common';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -139,6 +143,8 @@ export const MessageInput: FC<MessageInputProps> = (
     [disabled, isValidInputText, loader]
   );
 
+  const userData = useAppSelector(getUserData);
+
   return (
     <div className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}>
       <ReplyingToMessage />
@@ -150,6 +156,7 @@ export const MessageInput: FC<MessageInputProps> = (
       >
         <MessageOptionsMenu
           handleFileChange={handleFileChange}
+          isMember={userData?.workspaceRoles?.[0] === 'member'}
           disabled={disabled}
         />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>

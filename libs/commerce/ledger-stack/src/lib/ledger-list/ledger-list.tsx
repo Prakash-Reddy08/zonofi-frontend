@@ -7,7 +7,7 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, colors, SHARED_SVGS, ThemeContext, getLedgerDocType } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
@@ -25,24 +25,6 @@ export interface LedgerListProps {
   handleNavigate: (value: string) => void;
 }
 
-export const getDocType = (type: string) => {
-  switch (type) {
-    case 'INV':
-      return 'Purchase Invoice';
-    case 'PYMNT':
-      return 'Payment Transaction';
-    case 'CN':
-      return 'Credit Note';
-    case 'DN':
-      return 'Debit Note';
-    case 'COB':
-      return 'Credit Opening Balance';
-    case 'DOB':
-      return 'Debit Opening Balance';
-    default:
-      return '';
-  }
-};
 
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,
@@ -110,7 +92,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
         division: ledger?.divisionName ?? '-',
-        documentType: getDocType(ledger?.transactionType),
+        documentType: getLedgerDocType(ledger?.transactionType),
         credited: (
           <Text
             style={{

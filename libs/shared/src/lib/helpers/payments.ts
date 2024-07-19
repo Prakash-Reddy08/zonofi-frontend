@@ -1,4 +1,4 @@
-import { PaymentModeCode } from '../types';
+import { PaymentModeCode, PaymentStatusCode } from '../types';
 
 enum PaymentMode {
   OfflineCash = 'Cash',
@@ -37,5 +37,40 @@ export const getMapOfPaymentsModeCode = (code: string) => {
       return PaymentMode.CreditNote;
     default:
       return null;
+  }
+};
+
+
+export const getLedgerDocType = (type: string) => {
+  switch (type) {
+    case 'INV':
+      return 'Purchase Invoice';
+    case 'PYMNT':
+      return 'Payment Transaction';
+    case 'CN':
+      return 'Credit Note';
+    case 'DN':
+      return 'Debit Note';
+    case 'COB':
+      return 'Credit Opening Balance';
+    case 'DOB':
+      return 'Debit Opening Balance';
+    default:
+      return '';
+  }
+};
+
+
+
+export const getPaymentStatusName = (status: string) => {
+  switch (status) {
+    case PaymentStatusCode.PAID:
+      return 'PAID';
+    case PaymentStatusCode.Settled:
+      return 'SETTLED';
+    case PaymentStatusCode.CONFIRMED:
+      return 'CONFIRMED';
+    default:
+      return '';
   }
 };

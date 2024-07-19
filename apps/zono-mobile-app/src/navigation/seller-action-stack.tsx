@@ -1,0 +1,24 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import React from 'react';
+import { PaymentRequestScreen, UploadInvoiceScreen } from '../screens';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import { SellerActionStackParamList } from './stack-param-list';
+
+const Stack = createNativeStackNavigator();
+
+export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name={ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN}
+        component={UploadInvoiceScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN}
+        component={PaymentRequestScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+};

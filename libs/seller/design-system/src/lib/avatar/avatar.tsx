@@ -4,7 +4,8 @@ import { colors } from '../colors/colors';
 import { Avatar } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { fontConfig, hash } from '@zonofi/shared';
+import { fontConfig } from '@zonofi/shared';
+import { hash } from '@zonofi/common';
 
 enum AvatarSizeVariants {
   SMALL = 'small',

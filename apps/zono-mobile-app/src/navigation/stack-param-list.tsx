@@ -1,9 +1,6 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  OrderImportSourceEnum,
-  RecentSearchTypes,
-} from '@zonofi/seller-rtk-store';
+import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { DateRange, RouteDataType } from '@zonofi/zono-app';
 
 /**
@@ -30,6 +27,7 @@ export type RootStackParamList = {
   SideDrawerStack: undefined;
   ThreadsStack: undefined;
   CustomerStack: undefined;
+  SellerActionStack: undefined;
   NotificationEnableScreen: undefined;
 };
 
@@ -492,9 +490,7 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  */
 export type OrderStackParamList = {
   OrderDetailsScreen: {
-    orderId: number;
-    importSource?: OrderImportSourceEnum;
-    poFileId?: string;
+    orderId: string;
     customerId?: string;
     fromDaybook?: boolean;
   };
@@ -689,6 +685,7 @@ export type CustomerStackParamList = {
     headerText: string;
     navigationScreen: string;
   };
+  CustomerCFAsPreviewScreen: { data: any };
 };
 
 /**
@@ -705,4 +702,39 @@ export type CustomerStackParamList = {
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
   route: RouteProp<CustomerStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for SellerActionStackParamList.
+ *
+ * Represents the navigation parameter types for the SellerAction Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @property UploadInvoiceScreen
+ */
+export type SellerActionStackParamList = {
+  UploadInvoiceScreen: {
+    customerId?: string;
+    orderNumber?: string;
+    orderId?: string;
+  };
+  PaymentRequestScreen: undefined;
+};
+
+/**
+ * @description
+ * SellerActionStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof SellerActionStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in SellerActionStackParamList for the given screen.
+ */
+export type SellerActionStackNavProps<
+  T extends keyof SellerActionStackParamList
+> = {
+  navigation: NativeStackNavigationProp<SellerActionStackParamList, T>;
+  route: RouteProp<SellerActionStackParamList, T>;
 };

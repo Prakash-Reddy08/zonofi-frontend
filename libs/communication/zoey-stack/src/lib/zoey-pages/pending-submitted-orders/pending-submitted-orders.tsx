@@ -22,6 +22,7 @@ import {
   ChatActionType,
   OrderStatusEnum,
   MessageType,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -239,7 +240,11 @@ export const PendingSubmittedOrders: React.FC = () => {
                   updateChatActionDrawer({
                     open: true,
                     type: null,
-                    entityId: order?.poFile?.id || order?.id.toString(),
+                    entityId:
+                      order?.poFile?.importSource ===
+                      OrderImportSourceEnum.MANUAL
+                        ? String(order?.id)
+                        : order?.poFile?.id || order?.poFile?.poNumber,
                     customerId: order?.customerId,
                   })
                 );

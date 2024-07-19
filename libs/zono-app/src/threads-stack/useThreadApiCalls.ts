@@ -4,13 +4,16 @@ import {
   useLazyGetChannelDetailsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCommonThreadsQuery,
+  useLazyGetInvoiceListQuery,
   useLeaveChannelMutation,
+  useListOrdersMutation,
   useRemoveChannelMemberMutation,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const useThreadApiCalls = () => {
-  const [getChannelDetails, getChannelDetailsResponse] = useLazyGetChannelDetailsQuery();
+  const [getChannelDetails, getChannelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
   const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
   const [removeChannelMember, removeChannelMemberResponse] =
     useRemoveChannelMemberMutation();
@@ -22,6 +25,8 @@ export const useThreadApiCalls = () => {
   const [addChannelMembers, addChannelMembersResponse] =
     useAddChannelMemberMutation();
   const [getCommonThreadsApi] = useLazyGetCommonThreadsQuery();
+  const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
+  const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
   return {
     getChannelDetails,
@@ -38,5 +43,9 @@ export const useThreadApiCalls = () => {
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,
+    fetchInvoice,
+    fetchInvoiceResponse,
+    fetchOrders,
+    fetchOrdersResponse,
   };
 };

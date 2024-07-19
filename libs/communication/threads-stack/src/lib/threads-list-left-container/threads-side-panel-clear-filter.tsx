@@ -30,7 +30,7 @@ export const ThreadSidePanelClearFilter: React.FC<
             color: colors.white.color,
             fontSize: 12,
           }}
-          className="comms-font-size-semi-bold"
+          className="comms-font-size-regular"
         >
           Clear Filter
         </p>

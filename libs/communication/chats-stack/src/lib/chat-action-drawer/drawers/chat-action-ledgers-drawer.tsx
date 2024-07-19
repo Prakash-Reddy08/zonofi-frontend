@@ -4,7 +4,10 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  TostMsg,
+  ToastType,
 } from '@zonofi/shared';
+import { Toast } from '@zonofi/seller-design-system';
 import {
   MessageType,
   useAppSelector,
@@ -23,6 +26,7 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  getSelectedThreadCustomer
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -55,7 +59,14 @@ export const ChatActionsLedgersDrawer: React.FC<
   const [openCalender, setOpenCalender] = useState(false);
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [dateSelectionValue, setDateSelectionValue] = useState<number>(2);
+  const [dateSelectionValue, setDateSelectionValue] = useState<number>(3);
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const [selectedOptions, setSelectedOptions] = useState<PartyAccountBook[]>(
     []
@@ -84,6 +95,14 @@ export const ChatActionsLedgersDrawer: React.FC<
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendLedger')
   );
+
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
+
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -143,6 +162,11 @@ export const ChatActionsLedgersDrawer: React.FC<
     fetchSummary(summaryPayload);
   }, []);
 
+  const listItemProps = {
+    className: 'comms-font-size-regular',
+    style: theme.fontConfig.regular,
+  };
+
   const renderTopSection = () => {
     return (
       <div
@@ -165,6 +189,7 @@ export const ChatActionsLedgersDrawer: React.FC<
             labelId="demo-simple-select-filled-label"
             id="demo-simple-select-filled"
             value={dateSelectionValue}
+            {...listItemProps}
             sx={{ backgroundColor: 'white' }}
             onChange={(e) => {
               setDateSelectionValue(Number(e.target.value));
@@ -215,12 +240,24 @@ export const ChatActionsLedgersDrawer: React.FC<
               }
             }}
           >
-            <MenuItem value={1}>Today</MenuItem>
-            <MenuItem value={2}>This week</MenuItem>
-            <MenuItem value={3}>This Month</MenuItem>
-            <MenuItem value={4}>Last 6 Months</MenuItem>
-            <MenuItem value={5}>Last 1 Year</MenuItem>
-            <MenuItem value={6}>Customise</MenuItem>
+            <MenuItem {...listItemProps} value={1}>
+              Today
+            </MenuItem>
+            <MenuItem {...listItemProps} value={2}>
+              This week
+            </MenuItem>
+            <MenuItem {...listItemProps} value={3}>
+              This Month
+            </MenuItem>
+            <MenuItem {...listItemProps} value={4}>
+              Last 6 Months
+            </MenuItem>
+            <MenuItem {...listItemProps} value={5}>
+              Last 1 Year
+            </MenuItem>
+            <MenuItem {...listItemProps} value={6}>
+              Customise
+            </MenuItem>
           </Select>
         </FormControl>
         <div
@@ -306,34 +343,40 @@ export const ChatActionsLedgersDrawer: React.FC<
             style={theme.fontConfig.semiBold}
             disabled={postBotMessageAPIResponse?.isLoading}
             onClick={() => {
-              const formData = new FormData();
-
-              formData.append(
-                'activity',
-                JSON.stringify({
-                  type: 'send',
-                  intent: 'ledger',
-                  conversation: { id: uuid.v4() },
-                  channelId: currentChannel?.id,
-                  inviteId: currentChannel?.customerId,
-                  workspaceId: workspaceId,
-                  text: 'Ledger Request',
-                  sendLedgerRequest: {
-                    startDate: moment(dateSelectionRange.startDate).format(
-                      'YYYY-MM-DD'
-                    ),
-                    endDate: moment(dateSelectionRange.endDate).format(
-                      'YYYY-MM-DD'
-                    ),
+              if (isActive) {
+                const formData = new FormData();
+                formData.append(
+                  'activity',
+                  JSON.stringify({
+                    type: 'send',
+                    intent: 'ledger',
+                    conversation: { id: uuid.v4() },
+                    channelId: currentChannel?.id,
                     inviteId: currentChannel?.customerId,
-                  },
-                })
-              );
-              {
+                    workspaceId: workspaceId,
+                    text: 'Ledger Request',
+                    sendLedgerRequest: {
+                      startDate: moment(dateSelectionRange.startDate).format(
+                        'DD-MM-YYYY'
+                      ),
+                      endDate: moment(dateSelectionRange.endDate).format(
+                        'DD-MM-YYYY'
+                      ),
+                      inviteId: currentChannel?.customerId,
+                    },
+                  })
+                );
                 !postBotMessageAPIResponse?.isLoading &&
                   postBotMessage({
                     body: { formData, sellerWorkspaceId: workspaceId },
                   });
+              } else {
+                setToastMsg({
+                  toast: true,
+                  toastType: ToastType.ERROR,
+                  msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                  title: `Error`,
+                });
               }
             }}
           >
@@ -510,6 +553,15 @@ export const ChatActionsLedgersDrawer: React.FC<
           {listOptions.length > 0 && renderFooter()}
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

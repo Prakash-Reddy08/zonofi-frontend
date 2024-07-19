@@ -10,11 +10,10 @@ export const useNotificationServices = () => {
     data: { [key: string]: string | number | object }
   ) {
     try {
-      // const permissions = await notifee.requestPermission();
-      // if (permissions.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
       const channelId = await notifee.createChannel({
         id: 'orders',
         name: 'Orders',
+        sound: 'default',
       });
 
       // Display a notification
@@ -27,19 +26,17 @@ export const useNotificationServices = () => {
           pressAction: {
             id: 'default',
           },
+          sound: 'default',
         },
         data: data,
       });
-      // }
     } catch (error) {
       console.log('error ::---->', error);
     }
   }
 
   const navigateToOrderDetailScreen = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
+    orderId: string,
     customerId?: string
   ) => {
     if (orderId) {
@@ -47,8 +44,6 @@ export const useNotificationServices = () => {
         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
         params: {
           orderId,
-          poFileId,
-          importSource,
           customerId,
         },
       });
@@ -101,9 +96,9 @@ export const useNotificationServices = () => {
         NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
           params: {
-            orderId: initialNotification.notification.data?.id,
-            poFileId: initialNotification.notification.data?.pofileId,
-            importSource: initialNotification.notification.data?.importSource,
+            orderId:
+              initialNotification.notification.data?.id ||
+              initialNotification.notification.data?.pofileId,
             customerId: initialNotification.notification.data?.customerIds,
           },
         });
@@ -123,13 +118,6 @@ export const useNotificationServices = () => {
           navigateToOrderDetailScreen(
             notification.data?.orderId,
             notification.data?.id
-            
-          );
-          navigateToOrderDetailScreen(
-           notification.data?.orderId,
-            notification.data?.pofileId,
-            notification.data?.importSource,
-            notification.data?.customerId
           );
         }
       });

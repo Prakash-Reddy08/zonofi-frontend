@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   colors,
   ThemeContext,
-  titleTruncate,
   AllInclusiveTable,
   CustomPopUp,
   Tag,
@@ -38,7 +37,7 @@ import {
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import Checkbox from '@mui/material/Checkbox';
 import './product-list.scss';
 export interface ProductsListProps {

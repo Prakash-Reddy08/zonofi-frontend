@@ -32,11 +32,15 @@ interface SearchInput {
   placeholderText?: string;
 }
 
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
+
 interface Tabs {
-  tabs: string[];
+  tabItems: TabItems[];
   selectedTab: number;
-  tabWidth: number;
-  tabSpace: number;
+  tabButtonStyle: any;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -316,11 +320,10 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             </TouchableOpacity>
           </View>
           <NewSwitchTabs
-            tabs={tabs.tabs}
-            selectedTab={tabs.selectedTab}
-            setSelectedTab={tabs.setSelectedTab}
-            tabWidth={tabs.tabWidth}
-            tabSpace={tabs.tabSpace}
+            tabs={tabs?.tabItems}
+            selectedTab={tabs?.selectedTab}
+            setSelectedTab={tabs?.setSelectedTab}
+            tabButtonStyle={tabs?.tabButtonStyle}
             tabButtonContainerStyles={{paddingTop: 12}}
           />
           <View style={styles.hrLine} />

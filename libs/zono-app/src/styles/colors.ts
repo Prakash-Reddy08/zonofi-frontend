@@ -35,6 +35,8 @@ const common = {
   transparentBlack: '#00000033',
   midnightBlue: '#0E1723',
   vividBlue: '#0100ff',
+  lightGray: '#D1D1D180',
+  silverSand: '#BFC0C2',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -201,6 +203,8 @@ const common = {
   pumpkinOrange: '#F39C26',
   raddishOrange: '#dd360c1a',
   disabledGrey: '#555555',
+  cobaltBlue: '#0048B3',
+  paleBlue: '#EDF4FF',
   threadTags: {
     background: [
       '#fac4b7',

@@ -23,6 +23,7 @@ export const ZONOAPPROUTES = {
   ROUTES_SCREEN: 'RoutesScreen',
   CUSTOMERS_SCREEN: 'CustomersScreen',
   CUSTOMERS_SELECTION_SCREEN: 'CustomerSelectionScreen',
+  CUSTOMER_CFA_PREVIEW_SCREEN: 'CustomerCFAsPreviewScreen',
   DAYBOOK_SCREEN: 'DayBookScreen',
   CART_SCREEN: 'CartScreen',
   MORE_OPTIONS_SCREEN: 'MoreOptionsScreen',
@@ -73,4 +74,7 @@ export const ZONOAPPROUTES = {
   FEEDS_SCREEN: 'FeedsScreen',
   SALES_LEADERBOARD_SCREEN: 'SalesLeaderboardScreen',
   CUSTOMER_STACK: 'CustomerStack',
+  SELLER_ACTION_STACK: 'SellerActionStack',
+  UPLOAD_INVOICE_SCREEN: 'UploadInvoiceScreen',
+  PAYMENT_REQUEST_SCREEN: 'PaymentRequestScreen',
 } as const;
