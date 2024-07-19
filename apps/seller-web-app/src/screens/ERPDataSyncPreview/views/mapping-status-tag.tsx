@@ -27,6 +27,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
     };
     let tagStyle: React.CSSProperties = {
       display: 'flex',
+      alignItems: 'center',
       gap: 3,
       borderRadius: 4,
       padding: '2px 6px',
@@ -41,7 +42,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.TickBlueRound} />
+            <img alt="tick-blue" src={Z_SVGS.TickBlueRound} />
             <span style={tagStyleText}>EXISTING</span>
           </div>
         );
@@ -53,7 +54,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.WarningRoundYellowSmall} />
+            <img alt="warning-yellow" src={Z_SVGS.WarningRoundYellowSmall} />
             <span style={tagStyleText}>PARTIALLY MAPPED</span>
           </div>
         );
@@ -65,7 +66,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.TickGreenRound} />
+            <img alt="tick-green" src={Z_SVGS.TickGreenRound} />
             <span style={tagStyleText}>MAPPING FOUND</span>
           </div>
         );
@@ -77,7 +78,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.WarningRoundRedSmall} />
+            <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
             <span style={tagStyleText}>MAPPING ERROR</span>
           </div>
         );
