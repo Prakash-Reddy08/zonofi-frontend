@@ -760,6 +760,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceParsedDataResponse?.isLoading ||
                   invoiceParsedDataResponse?.isFetching
                 }
+                isInvoiceGettingParsed={invoiceParsedDataResponse?.isLoading}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
