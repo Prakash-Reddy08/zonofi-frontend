@@ -1,12 +1,21 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { AnimatedSearchBar, GradientButton } from '../common';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
+import { Invoice } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
-export const FromInvoicesRequestView: React.FC = () => {
+interface FromInvoicesRequestViewProps {
+  navigation: any;
+  channelName?: string;
+}
+
+export const FromInvoicesRequestView: React.FC<
+  FromInvoicesRequestViewProps
+> = ({ navigation, channelName }) => {
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
@@ -14,6 +23,19 @@ export const FromInvoicesRequestView: React.FC = () => {
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
+
+  const [allItems, setAllItems] = React.useState<Invoice[]>([]);
+
+  const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
+    setAllItems(updatedItems);
+  };
+
+  const handleContinuePress = () => {
+    navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
+      data: allItems,
+      channelName: channelName,
+    });
+  };
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -44,7 +66,11 @@ export const FromInvoicesRequestView: React.FC = () => {
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
+      <PaymentInvoiceView
+        dateRange={dateRange}
+        screen={'payment'}
+        onAllItemsUpdate={handleAllItemsUpdate}
+      />
       <View
         style={[
           globalStyles.posAbsolute,
@@ -54,9 +80,10 @@ export const FromInvoicesRequestView: React.FC = () => {
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={handleContinuePress}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isEmpty(allItems)}
         />
       </View>
     </View>

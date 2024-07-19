@@ -23,12 +23,14 @@ interface PaymentInvoiceViewProps {
   dateRange: DateRange;
   paddingTop?: number;
   screen?: string;
+  onAllItemsUpdate: (items: Invoice[]) => void;
 }
 
 export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   paddingTop = 0,
   dateRange,
   screen = '',
+  onAllItemsUpdate,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -152,10 +154,11 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           ),
         }))
       );
-
+      onAllItemsUpdate(updatedItems);
       return updatedItems;
     });
   };
+
   const renderItem = React.useCallback(
     ({ item }: { item: Invoice }) => {
       return (

@@ -12,6 +12,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInput, GradientButton } from '../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import {
+  Invoice,
   getWorkspaceId,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
@@ -19,6 +20,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { PaymentDetailSection } from './payment-detail-section';
+import { isEmpty } from 'lodash';
 
 export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,
@@ -28,11 +30,12 @@ export const commonTextInputProps = {
 };
 
 interface PaymentRequestViewProps {
-  onAddNewQRPress: () => void;
+  onAddNewQRPress?: () => void;
+  allItems?: Invoice[];
 }
-
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   onAddNewQRPress,
+  allItems,
 }) => {
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
@@ -42,6 +45,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
 
+  const [invoiceState, setInvoiceState] = useState<string>('');
+  const [noteState, setNoteState] = useState<string>('');
+
+  console.log('allItems------>', allItems);
   useEffect(() => {
     fetchPaymentQRListApi();
   }, []);
@@ -294,9 +301,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           >
             <AnimatedTextInput
               ref={invoiceAmountRef}
-              value={''}
+              value={invoiceState}
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
-              onChangeText={(text) => {}}
+              onChangeText={(text) => {
+                setInvoiceState(text);
+              }}
               onValidate={(valid) => {}}
               maxLength={16}
               containerStyle={[
@@ -311,9 +320,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
             <AnimatedTextInput
               ref={noteRef}
-              value={''}
+              value={noteState}
               label={` ${Strings.NOTE} `}
-              onChangeText={(text) => {}}
+              onChangeText={(text) => {
+                setNoteState(text);
+              }}
               onValidate={(valid) => {}}
               containerStyle={[
                 globalStyles.width100,
@@ -349,7 +360,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           showsHorizontalScrollIndicator={false}
         />
         <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
-        <AddNewQRComponent />
+        {isEmpty(allItems) && <AddNewQRComponent />}
       </ScrollView>
       <View
         style={[

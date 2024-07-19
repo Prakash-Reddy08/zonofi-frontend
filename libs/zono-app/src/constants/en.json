@@ -863,5 +863,6 @@
   "SEND_PAYMENT_REQUEST": "Send Payment Request",
   "UPLOAD_QR_IMAGE": "Upload QR Image",
   "QR_NAME": "QR Name*",
-  "SELECT_BELOW_PENDING_INVOICES": "Select the below pending invoices to sent the payment request"
+  "SELECT_BELOW_PENDING_INVOICES": "Select the below pending invoices to sent the payment request",
+  "BACK": "Back"
 }
