@@ -157,21 +157,21 @@ export const DayBookScreen: React.FC<
   );
 
   const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
-    if (isPrincipal) {
-      return (
-        <InvoiceView
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-          screen={'Daybook'}
-        />
-      );
-    } else if (isSales) {
+    if (isSales) {
       return (
         <CheckInsView
           navigate={(id) => {}}
           paddingTop={props?.absoluteHeaderHeight}
           headerTransparentOnScroll={headerTransparentOnScroll}
           dateRange={dateRange}
+        />
+      );
+    } else {
+      return (
+        <InvoiceView
+          paddingTop={props?.absoluteHeaderHeight}
+          dateRange={dateRange}
+          screen={'Daybook'}
         />
       );
     }
@@ -187,14 +187,14 @@ export const DayBookScreen: React.FC<
     second: SecondRoute,
   };
 
-  if (isPrincipal) {
+  if (isSales) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+    });
+  } else {
     renderScene = SceneMap({
       ...commonRoutes,
       third: ThirdRoute,
-    });
-  } else if (isSales) {
-    renderScene = SceneMap({
-      ...commonRoutes,
     });
   }
 
@@ -204,7 +204,7 @@ export const DayBookScreen: React.FC<
       ...salesSceneList,
       { key: 'second', title: Strings.CHECKINS },
     ];
-  } else if (isPrincipal) {
+  } else {
     salesSceneList = [
       ...salesSceneList,
       { key: 'second', title: Strings.INVOICES },
