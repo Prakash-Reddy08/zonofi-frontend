@@ -108,14 +108,18 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         </Text>
       );
     },
-    document: (_x: string, _y: string, file?: FileParams[]) => (
+    document: (templateName: string, _y: string, file?: FileParams[]) => (
       <View>
-        {file?.map((doc) => (
-          <DocumentView {...doc} />
+        {file?.map(({ link, fileName }) => (
+          <DocumentView link={link} fileName={fileName || templateName} />
         ))}
       </View>
     ),
-    documentHeader: (_: string, text: string, file?: FileParams[]) => (
+    documentHeader: (
+      templateName: string,
+      text: string,
+      file?: FileParams[]
+    ) => (
       <View>
         <Text
           style={[
@@ -126,8 +130,8 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         >
           {text}
         </Text>
-        {file?.map((doc) => (
-          <DocumentView {...doc} />
+        {file?.map(({ link, fileName }) => (
+          <DocumentView link={link} fileName={fileName || templateName} />
         ))}
       </View>
     ),

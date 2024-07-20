@@ -1,5 +1,5 @@
 import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isUndefined, startCase } from 'lodash';
 import { ReactNode } from 'react';
 import { replacePlaceholders } from '../functions';
 
@@ -27,7 +27,7 @@ type TemplateComponentsType =
   | 'documentHeader';
 
 export interface FileParams {
-  link?: string;
+  link: string;
   fileName?: string;
 }
 
@@ -50,7 +50,8 @@ export const renderComponent = (
   templateUI: TemplateComponentsProps
 ): ReactNode[] => {
   const templateValues = Object.entries(template)?.[0];
-  const templateName = templateValues?.[0] || '';
+  const temp = templateValues?.[0] || '';
+  const templateName = startCase(temp.slice(temp.lastIndexOf('_') + 1));
   const currentTemplate = templateValues?.[1];
   const data = mapComponentsToParams(currentTemplate);
 

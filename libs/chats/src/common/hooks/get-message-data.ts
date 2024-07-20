@@ -7,9 +7,9 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { isOwnMessage } from '@zonofi/pubnub-common';
 import { startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
+import { isOwnMessage } from '../functions';
 
 type MessageVariant = 'sender' | 'receiver';
 
