@@ -55,8 +55,9 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const isDiscountEdit =
     isEditable &&
-    ['principal'].includes(loggedInUser) &&
+    ['principal', 'cfa'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
+
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);

@@ -54,7 +54,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const profilePicTag = React.useMemo(() => {
     let tag = user?.workspaceRoles?.[0];
 
-    if (user?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
+    if (
+      user?.workspaceRoles?.length > 1 &&
+      loggedInUserType === InviteUserType.CFA_LOWER
+    ) {
       if (user.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
       } else {
