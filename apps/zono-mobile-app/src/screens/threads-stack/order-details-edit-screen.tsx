@@ -92,8 +92,8 @@ export const OrderDetailsEditScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
-    selectedPrincipal.principalWorkspaceId || workspaceId;
-  const customerId = selectedPrincipal.inviteId || route.params.customerId;
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const customerId = selectedPrincipal?.inviteId || route.params.customerId;
   const isDaybook = route?.params?.fromDaybook;
   const loggedInUser = useGetLoggedInUserType();
   const userData = getUserData(store.getState());

@@ -1,9 +1,11 @@
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  dispatch,
   getAppliedFilters,
   getUserData,
+  updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
@@ -57,6 +59,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
   const [DATA, setDATA] = useState([]);
+  const [totalCustomers, setTotalCustomers] = useState<number>();
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
   const isPrincipal = loggedInUserType === 'principal';
@@ -167,6 +170,7 @@ export const CustomersScreen = ({ navigation, route }) => {
         fetchAssignedCustomersResponse?.data?.data
       ) {
         setDATA(fetchAssignedCustomersResponse?.data?.data);
+        setTotalCustomers(fetchAssignedCustomersResponse?.data?.data.length);
       }
     } else if (
       !config.loading &&
@@ -175,7 +179,7 @@ export const CustomersScreen = ({ navigation, route }) => {
       fetchCustomersResponse.data?.customers
     ) {
       const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
-
+      setTotalCustomers(fetchCustomersResponse.data?.totalCount);
       setDATA((prevData) => {
         if (currentPageNo === 1) {
           return fetchCustomersResponse.data?.customers;
@@ -244,6 +248,10 @@ export const CustomersScreen = ({ navigation, route }) => {
     getCustomerDivisions();
   }, []);
 
+  useFocusEffect(() => {
+    dispatch(updateSelectedPrincipal());
+  });
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -255,7 +263,7 @@ export const CustomersScreen = ({ navigation, route }) => {
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        subHeaderText={`${DATA.length || 0} ${
+        subHeaderText={`${totalCustomers || 0} ${
           isSales ? `Customers Assigned` : 'Customers'
         }`}
         onOpenMenuDrawer={() =>

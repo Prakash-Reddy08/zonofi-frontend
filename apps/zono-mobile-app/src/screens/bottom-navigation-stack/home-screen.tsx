@@ -47,6 +47,7 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
+  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -70,6 +71,7 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === 'sales';
   const isPrincipal = loggedInUserType === 'principal';
+  const isDistributor = loggedInUserType === 'distributor';
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -98,8 +100,8 @@ export const HomeScreen: React.FC<
     () =>
       allCampaigns.filter(
         (campaign) =>
-          campaign.principalWorkspaceId ===
-          selectedPrincipalAccount.principalWorkspaceId
+          campaign?.principalWorkspaceId ===
+          selectedPrincipalAccount?.principalWorkspaceId
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
@@ -232,7 +234,7 @@ export const HomeScreen: React.FC<
           },
         ]}
       >
-        {selectedPrincipalAccount.customerCode}
+        {selectedPrincipalAccount?.customerCode}
       </Text>
     </View>
   );
@@ -240,7 +242,7 @@ export const HomeScreen: React.FC<
 
   const subHeaderText = () => {
     if (isPrincipal) {
-      return selectedPrincipalAccount.address;
+      return selectedPrincipalAccount?.address;
     } else if (isSales) {
       return selectedAssignedCustomer?.physicalAddress?.address1;
     } else {
@@ -277,7 +279,7 @@ export const HomeScreen: React.FC<
   };
 
   const onGoBack = () => {
-    if (isSales || isPrincipal) {
+    if (!isDistributor) {
       dispatch(updateIsDistributorFlow(false));
     }
     navigation?.canGoBack && navigation?.goBack();
