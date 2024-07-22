@@ -92,6 +92,7 @@ export const getThreadInvoiceItem = (
                     suggestions: [],
                     entityId: '',
                     tab,
+                    animations: false,
                     customerId: '',
                     timetoken: '',
                   })
