@@ -50,6 +50,7 @@ const common = {
     '#FFE1D9',
     '#E5EFFF',
   ],
+  babyBlue: '#E5EFFF',
   lightSkyBlueOpacity99: '#93CEFFFC',
   vividLime: '#ADD219',
   vividCerulean: '#00AAE7',
