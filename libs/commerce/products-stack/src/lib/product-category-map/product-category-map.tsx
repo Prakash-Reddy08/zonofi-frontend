@@ -375,6 +375,29 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     }
   }, [categoriesResponse, selectedIds]);
 
+  const onClickCategory = (item: CategoryObj) => {
+    if (selectedCategoryCodes?.includes(item?.categoryCode)) {
+      setSelectedCategoryCodes(
+        selectedCategoryCodes?.filter(
+          (x) => x !== item?.categoryCode
+        )
+      );
+    } else {
+      setSelectedCategoryCodes([
+        ...selectedCategoryCodes,
+        item?.categoryCode,
+      ]);
+    }
+
+    if (selectedCategoryIds?.includes(item?.id)) {
+      setSelectedCategoryIds(
+        selectedCategoryIds?.filter((x) => x !== item?.id)
+      );
+    } else {
+      setSelectedCategoryIds([...selectedCategoryIds, item?.id]);
+    }
+  }
+
   const getOption = (item: CategoryObj, marginLeft: number) => {
     return (
       <Hoverable>
@@ -384,7 +407,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               styles['subContainer'],
               {
                 width: '100%',
-
                 marginLeft,
                 backgroundColor: hovered
                   ? theme.enableEdit
@@ -431,36 +453,20 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 }}
                 alt=""
                 onClick={() => {
-                  if (selectedCategoryCodes?.includes(item?.categoryCode)) {
-                    setSelectedCategoryCodes(
-                      selectedCategoryCodes?.filter(
-                        (x) => x !== item?.categoryCode
-                      )
-                    );
-                  } else {
-                    setSelectedCategoryCodes([
-                      ...selectedCategoryCodes,
-                      item?.categoryCode,
-                    ]);
-                  }
-
-                  if (selectedCategoryIds?.includes(item?.id)) {
-                    setSelectedCategoryIds(
-                      selectedCategoryIds?.filter((x) => x !== item?.id)
-                    );
-                  } else {
-                    setSelectedCategoryIds([...selectedCategoryIds, item?.id]);
-                  }
+                  onClickCategory(item)
                 }}
               />
             )}
-
+           
             <Text
               style={{
                 fontSize: 14,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
                 marginLeft: 4,
+              }}
+              onPress={() => {
+                onClickCategory(item)
               }}
             >
               {item?.categoryName}
