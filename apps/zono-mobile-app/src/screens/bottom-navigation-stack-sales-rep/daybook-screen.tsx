@@ -1,10 +1,11 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { View, Animated as RNAnimated, Text } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   ComingSoonPlaceholder,
   InitialSortValues,
+  InviteUserType,
   InvoiceSearchModal,
   InvoiceView,
   OrdersScreenSearchModal,
@@ -18,7 +19,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
@@ -68,8 +68,8 @@ export const DayBookScreen: React.FC<
   };
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -114,20 +114,12 @@ export const DayBookScreen: React.FC<
     }
   }, [route]);
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string,
-    fromDaybook?: boolean
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: {
         orderId,
-        poFileId,
-        importSource,
         customerId,
         fromDaybook: true,
       },
@@ -157,21 +149,21 @@ export const DayBookScreen: React.FC<
   );
 
   const SecondRoute = (props: { absoluteHeaderHeight: number }) => {
-    if (isPrincipal) {
-      return (
-        <InvoiceView
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-          screen={'Daybook'}
-        />
-      );
-    } else if (isSales) {
+    if (isSales) {
       return (
         <CheckInsView
           navigate={(id) => {}}
           paddingTop={props?.absoluteHeaderHeight}
           headerTransparentOnScroll={headerTransparentOnScroll}
           dateRange={dateRange}
+        />
+      );
+    } else {
+      return (
+        <InvoiceView
+          paddingTop={props?.absoluteHeaderHeight}
+          dateRange={dateRange}
+          screen={'Daybook'}
         />
       );
     }
@@ -187,14 +179,14 @@ export const DayBookScreen: React.FC<
     second: SecondRoute,
   };
 
-  if (isPrincipal) {
+  if (isSales) {
+    renderScene = SceneMap({
+      ...commonRoutes,
+    });
+  } else {
     renderScene = SceneMap({
       ...commonRoutes,
       third: ThirdRoute,
-    });
-  } else if (isSales) {
-    renderScene = SceneMap({
-      ...commonRoutes,
     });
   }
 
@@ -204,13 +196,17 @@ export const DayBookScreen: React.FC<
       ...salesSceneList,
       { key: 'second', title: Strings.CHECKINS },
     ];
-  } else if (isPrincipal) {
+  } else {
     salesSceneList = [
       ...salesSceneList,
       { key: 'second', title: Strings.INVOICES },
       { key: 'third', title: Strings.PAYMENTS },
     ];
   }
+
+  const shouldShow =
+    (isSales && currentTabIndex === 0) ||
+    (!isSales && currentTabIndex !== salesSceneList.length - 1);
 
   return (
     <View style={{ flex: 1 }}>
@@ -241,12 +237,8 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter:
-            (isSales && currentTabIndex === 0) ||
-            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
-          showSearch:
-            (isSales && currentTabIndex === 0) ||
-            (isPrincipal && currentTabIndex !== salesSceneList.length - 1),
+          showFilter: shouldShow,
+          showSearch: shouldShow,
           showCalender: currentTabIndex !== 2,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
@@ -282,7 +274,7 @@ export const DayBookScreen: React.FC<
           />
         </>
       )}
-      {isPrincipal && currentTabIndex === 1 && (
+      {!isSales && currentTabIndex === 1 && (
         <>
           <InvoiceSearchModal
             ref={ordersScreenSearchFilterBottomSheetModalRef}

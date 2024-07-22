@@ -50,6 +50,7 @@ export const initialUserAuthState: UserAuthState = {
     isVerified: false,
     integrationToken: '',
     userProfile: '',
+    workspaceRoles: [],
     loggedInOnBehalfData: {
       supportUserToken: '',
       supportUserRefereshToken: '',

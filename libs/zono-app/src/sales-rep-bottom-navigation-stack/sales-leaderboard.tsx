@@ -2,7 +2,6 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useGetLoggedInUserType,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -42,7 +41,7 @@ interface Props {
 export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
   const customerId = useAppSelector(getUserData)?.inviteId;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUser = useGetLoggedInUserType();
+
   const navigation = useNavigation();
   const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
     useGetSalesLeaderBoardMutation();
@@ -123,7 +122,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                     <View>
                       <Avatar
                         title={data.name}
-                        size={60}
+                        size={65}
                         styles={[
                           globalStyles.borderWidth2,
                           { borderColor: colors['lightTheme'].dandelion },
@@ -136,7 +135,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       <StarView
                         style={[
                           globalStyles.posAbsolute,
-                          { top: 44, left: 20 },
+                          { top: 50, left: 21 },
                         ]}
                         value={data.position}
                       />

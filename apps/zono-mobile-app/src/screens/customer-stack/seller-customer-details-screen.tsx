@@ -20,10 +20,10 @@ import {
   colors,
   formatAddress,
   globalStyles,
-  hash,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { hash } from '@zonofi/common';
 
 interface SellerCustomerDetailScreenProps {
   navigation: any;
@@ -46,9 +46,15 @@ export const SellerCustomerDetailScreen: React.FC<
     setIsEnabled(!getSellerCustomer?.invite?.isActive);
   }, [getSellerCustomer]);
 
-  const onGoBack = () => {
-    navigation.canGoBack && navigation.goBack();
-  };
+  const onGoBack = React.useCallback(() => {
+    if (!isEnabled) {
+      navigation.canGoBack && navigation.goBack();
+    } else {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+        screen: ZONOAPPROUTES.CUSTOMERS_SCREEN,
+      });
+    }
+  }, [isEnabled]);
   const options = ['call', 'message'];
 
   const FirmDetailsObj = [

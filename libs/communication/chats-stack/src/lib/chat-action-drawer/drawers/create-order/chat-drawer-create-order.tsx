@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
   closeChatActionDrawer,
@@ -14,6 +14,7 @@ import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-u
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
+import { Toast } from '@zonofi/seller-design-system';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -32,6 +33,12 @@ export const ChatDrawerForCreateOrder: React.FC<
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId } = currentChannel || {};
   const [currentTab, setCurrentTab] = useState<TabType>('UploadFile');
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isOpen = actionDrawer?.open;
@@ -129,15 +136,26 @@ export const ChatDrawerForCreateOrder: React.FC<
             <ChatDrawerCreateOrderUploadFileTab
               onCloseDrawer={onCloseDrawer}
               publishMessage={publishMessage}
+              setToastMsg={setToastMsg}
             />
           ) : (
             <ChatDrawerForCreateOrderInputText
               onCloseDrawer={onCloseDrawer}
               publishMessage={publishMessage}
+              setToastMsg={setToastMsg}
             />
           )}
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

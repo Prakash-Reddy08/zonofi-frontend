@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
 import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, InviteUserType } from '../types';
 
 interface POProductInfoProps {
   name: string;
@@ -94,7 +94,7 @@ export const POProductInfo: React.FC<POProductInfoProps> = ({
             {getCalculatedAmount(discountAmount)}
           </Text>
 
-          {loggedInUserType?.toLowerCase() !== 'distributor' &&
+          {loggedInUserType?.toLowerCase() !== InviteUserType.DISTRIBUTOR &&
             selectedOrder?.modeOfOrder !== ImportSourceEnum.MANUAL &&
             !showAddDiscount &&
             (showLoader ? (

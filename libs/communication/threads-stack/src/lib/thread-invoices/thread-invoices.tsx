@@ -26,6 +26,8 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import { formatTime } from '../thread-orders/thread-orders';
+import './styles.scss';
+import Icon from 'react-native-easy-icon';
 
 interface ThreadInvoiceProps {
   goBack: () => void;
@@ -65,90 +67,112 @@ export const getThreadInvoiceItem = (
   invoice: Invoice,
   theme: Theme,
   width: string,
-  tab: number
+  tab: number,
+  showHr: boolean,
+  height: number,
+  showRight?: boolean
 ) => {
   return (
-    <li
-      className="thread-orders-items-ul-item"
-      onClick={() => {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.VIEW_INVOICE,
-            entityId: invoice?.id,
-            customerId: invoice?.inviteId,
-            onClickNavigation: () => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: false,
-                  type: ChatActionType.DETAILS,
-                  subType: SelectedTabEnum.INVOICES,
-                  suggestions: [],
-                  entityId: '',
-                  tab,
-                  customerId: '',
-                  timetoken: '',
-                })
-              );
-            },
-          })
-        );
-      }}
-      style={{width}}
-    >
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenterJcCenter,
+    <>
+      <li
+        className="thread-orders-items-ul-item"
+        onClick={() => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_INVOICE,
+              entityId: invoice?.id,
+              customerId: invoice?.inviteId,
+              onClickNavigation: () => {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.DETAILS,
+                    subType: SelectedTabEnum.INVOICES,
+                    suggestions: [],
+                    entityId: '',
+                    tab,
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+              },
+            })
+          );
         }}
+        style={{ width, height }}
       >
-        <img
-          src={SHARED_SVGS.InvoiceIcon}
-          alt=""
-          style={{ height: 24, width: 24, ...globalStyles.mR8 }}
-        />
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexColumn,
+            ...globalStyles.flexRowAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.InvoiceIcon}
+            alt=""
+            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <div
+              className="comms-font-size-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: '#676769',
+              }}
+            >{`Invoice: ${invoice?.docNumber ?? '<Not Available>'}`}</div>
+            <div
+              className="comms-font-size-semi-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#676769',
+              }}
+            >{`${moment(invoice?.invoiceDate).format('Do MMM')}${
+              invoice?.dueDate && renderDays(invoice?.dueDate) !== 0
+                ? ` •  Due in ${renderDays(invoice?.dueDate)} days`
+                : ''
+            }`}</div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
           }}
         >
           <div
-            className="comms-font-size-semi-bold thread-orders-items-font"
+            className="comms-font-size-regular thread-orders-items-font"
             style={{
               ...theme.fontConfig.semiBold,
               color: '#676769',
             }}
-          >{`Invoice: ${invoice?.docNumber ?? '<Not Available>'}`}</div>
-          <div
-            className="comms-font-size-semi-regular thread-orders-items-font"
-            style={{
-              ...theme.fontConfig.regular,
-              color: '#676769',
-            }}
-          >{`${moment(invoice?.invoiceDate).format('Do MMM')}${
-            invoice?.dueDate && renderDays(invoice?.dueDate) !== 0
-              ? ` •  Due in ${renderDays(invoice?.dueDate)} days`
-              : ''
-          }`}</div>
+          >
+            {getFormattedAmount(Number(invoice?.invoiceAmount))}
+          </div>
+          {showRight && (
+            <div className="arrow right" style={{ ...globalStyles.mL10 }}>
+              <Icon
+                type="entypo"
+                name="chevron-thin-right"
+                size={24}
+                color={'#808285'}
+              />
+            </div>
+          )}
         </div>
-      </div>
-      <div
-        className="comms-font-size-semi-bold thread-orders-items-font"
-        style={{
-          ...theme.fontConfig.semiBold,
-          color: '#676769',
-        }}
-      >
-        {getFormattedAmount(Number(invoice?.invoiceAmount))}
-      </div>
-    </li>
+      </li>
+      {showHr && <div className="thread-invoice-hr-line" />}
+    </>
   );
 };
 
-export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
-  goBack,
-}) => {
+export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
   const [fetchInvoices, invoicesResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { theme } = React.useContext(ThemeContext);
@@ -159,7 +183,6 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
     if (channel?.customerId) {
       fetchInvoices(getInvoicePayload(selectedPrincipal, channel));
     }
-
   }, [channel]);
 
   useEffect(() => {
@@ -206,7 +229,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
             <img
               src={SHARED_SVGS.ArrowLeft}
               alt=""
-              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
+              style={{ marginLeft: 6, marginRight: 10, marginTop: 6 }}
             />
           </div>
 
@@ -250,13 +273,21 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={theme.fontConfig.semiBold}
-                  className="comms-font-size-semi-bold thread-order-time-stamp-text thread-orders-items-font"
+                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+                  className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}
                 </p>
                 {invoiceData?.[x]?.map((invoice: Invoice) =>
-                  getThreadInvoiceItem(invoice, theme, 'auto', 1)
+                  getThreadInvoiceItem(
+                    invoice,
+                    theme,
+                    'auto',
+                    1,
+                    false,
+                    48,
+                    true
+                  )
                 )}
               </ul>
             </div>

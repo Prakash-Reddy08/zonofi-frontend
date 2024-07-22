@@ -902,15 +902,8 @@ export const BulkImports: React.FC = () => {
 };
 const styles = StyleSheet.create({
   modalContent: {
-    marginLeft: 10,
-    marginTop: 10,
-    // paddingHorizontal: 20,
-    width: '98.6%',
-    // @ts-ignore
-    maxHeight: '89.5vh',
-    height: '99%',
     borderRadius: 4,
-    position: 'relative',
+    flex: 1,
     zIndex: 0,
   },
   flexRowCenter: {

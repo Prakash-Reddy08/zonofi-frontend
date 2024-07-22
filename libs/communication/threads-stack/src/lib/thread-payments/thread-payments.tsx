@@ -23,14 +23,13 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
+import Icon from 'react-native-easy-icon';
 
 interface ThreadPaymentProps {
   goBack: () => void;
 }
 
-export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
-  goBack,
-}) => {
+export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
@@ -51,7 +50,6 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
       };
       fetchPayments(requestObject);
     }
-
   }, [channel]);
 
   useEffect(() => {
@@ -98,7 +96,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
             <img
               src={SHARED_SVGS.ArrowLeft}
               alt=""
-              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
+              style={{ marginLeft: 6, marginRight: 10, marginTop: 6 }}
             />
           </div>
 
@@ -142,8 +140,8 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={theme.fontConfig.semiBold}
-                  className="comms-font-size-semi-bold thread-order-time-stamp-text thread-orders-items-font"
+                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+                  className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}
                 </p>
@@ -193,7 +191,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                         }}
                       >
                         <div
-                          className="comms-font-size-semi-bold thread-orders-items-font"
+                          className="comms-font-size-regular thread-orders-items-font"
                           style={{
                             ...theme.fontConfig.semiBold,
                             color: '#676769',
@@ -214,19 +212,38 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({
                     <div
                       style={{
                         ...globalStyles.displayFlex,
-                        ...globalStyles.flexColumnAlFlexEnd,
+                        ...globalStyles.flexRowAlCenter,
                       }}
                     >
                       <div
-                        className="comms-font-size-semi-bold thread-orders-items-font"
                         style={{
-                          ...theme.fontConfig.semiBold,
-                          color: '#676769',
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexColumnAlFlexEnd,
                         }}
                       >
-                        {getFormattedAmount(Number(payment?.amountPaid))}
+                        <div
+                          className="comms-font-size-regular thread-orders-items-font"
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            color: '#676769',
+                          }}
+                        >
+                          {getFormattedAmount(Number(payment?.amountPaid))}
+                        </div>
+                        <PaymentStatusTags paymentStatus={payment?.status} />
                       </div>
-                      <PaymentStatusTags paymentStatus={payment?.status} /> 
+
+                      <div
+                        className="arrow right"
+                        style={{ ...globalStyles.mL10 }}
+                      >
+                        <Icon
+                          type="entypo"
+                          name="chevron-thin-right"
+                          size={24}
+                          color={'#808285'}
+                        />
+                      </div>
                     </div>
                   </li>
                 ))}

@@ -11,7 +11,6 @@ import {
   TopHeader,
   colors,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/zono-app';
 import {
   ActivityIndicator,
@@ -35,6 +34,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { titleTruncate } from '@zonofi/common';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>

@@ -12,7 +12,7 @@ import {
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { Theme, ThemeContext, colors } from '@zonofi/shared';
+import { Theme, ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
@@ -20,7 +20,9 @@ import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import moment from 'moment';
+import { Toast } from '@zonofi/seller-design-system';
 import Item from 'libs/seller/components/src/lib/Events/Item';
+
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;
@@ -50,6 +52,13 @@ export const ChatActionSendPaymentLink: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const { id, channelName, emojiId } = currentChannel || {};
   const { open } = actionDrawer;
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
@@ -153,6 +162,7 @@ export const ChatActionSendPaymentLink: React.FC<
           publishMessage={publishMessage}
           selected={selected}
           setSelected={setSelected}
+          setToastMsg={setToastMsg}
         />
       ),
       showSearch: false,
@@ -161,7 +171,7 @@ export const ChatActionSendPaymentLink: React.FC<
       title: 'Send payment request for the pending invoices',
       subtitle: 'Select invoices and send the payment request.',
       component: (
-        <PendingInvoiceList onContinue={onContinue} searchKey={searchKey} />
+        <PendingInvoiceList onContinue={onContinue} searchKey={searchKey} setToastMsg={setToastMsg} />
       ),
       showSearch: true,
     },
@@ -276,11 +286,21 @@ export const ChatActionSendPaymentLink: React.FC<
                 amount={mode.amount}
                 selected={selected}
                 setSelected={setSelected}
+                setToastMsg={setToastMsg}
               />
             </div>
           </div>
         )}
       </main>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </DrawerWrapper>
   );
 };

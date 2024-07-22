@@ -1,4 +1,4 @@
-export const hash = (text: string, size: number) => {
+export const hash = (text: string = '', size: number) => {
   let total = 0;
   if (text) {
     for (let i = 0; i < text.length; i++) {
@@ -6,6 +6,7 @@ export const hash = (text: string, size: number) => {
     }
     total = total % size;
     return total;
+  } else {
+    return 0;
   }
-  return 0;
 };

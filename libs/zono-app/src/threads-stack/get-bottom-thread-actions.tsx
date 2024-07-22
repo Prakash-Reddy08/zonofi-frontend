@@ -43,6 +43,9 @@ export const createBottomThreadOptions = ({
 }: CreateBottomThreadOptionsParams): BottomThreadOption[] => {
   const bottomOptions: BottomThreadOption[] = [];
   const loggedInUserType = useGetLoggedInUserType();
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
 
   const addAction = (
     leftIcon: JSX.Element,
@@ -114,7 +117,7 @@ export const createBottomThreadOptions = ({
 
   if (
     type === ChannelTypeEnum.CUSTOMERTHREAD &&
-    (loggedInUserType === InviteUserType.PRINCIPAL ||
+    (isPrincipalOrIsCfa ||
       channelRole === AdminType.ADMIN ||
       channelRole === AdminType.CUSTOMERADMIN) &&
     hasValue(memberSelected)

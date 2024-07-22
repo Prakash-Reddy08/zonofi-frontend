@@ -1,4 +1,3 @@
-import { DrawerActions } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
@@ -16,6 +15,7 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  InviteUserType,
   RNSmartFilter,
   SVGS,
   Strings,
@@ -56,9 +56,10 @@ export const CustomerSelectionScreen: React.FC<
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
   const [DATA, setDATA] = useState([]);
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const pageSize = 20;
   const navigationScreen = ZONOAPPROUTES.LEDGER_SCREEN;
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -167,26 +168,28 @@ export const CustomerSelectionScreen: React.FC<
       ) {
         setDATA(fetchAssignedCustomersResponse.data.data);
       }
-    } else if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !fetchCustomersResponse.isFetching &&
-      fetchCustomersResponse.data?.customers
-    ) {
-      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+    } else {
+      if (
+        !config.loading &&
+        !config.paginatedLoading &&
+        !fetchCustomersResponse.isFetching &&
+        fetchCustomersResponse.data?.customers
+      ) {
+        const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
 
-      setDATA((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchCustomersResponse.data?.customers;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchCustomersResponse.data?.customers];
+        setDATA((prevData) => {
+          if (currentPageNo === 1) {
+            return fetchCustomersResponse.data?.customers;
           } else {
-            return prevData;
+            if (currentPageNo !== lastPageNo) {
+              return [...prevData, ...fetchCustomersResponse.data?.customers];
+            } else {
+              return prevData;
+            }
           }
-        }
-      });
-      setLastPageNo(currentPageNo);
+        });
+        setLastPageNo(currentPageNo);
+      }
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -226,8 +229,7 @@ export const CustomerSelectionScreen: React.FC<
   useEffect(() => {
     if (isSales) {
       fetchAssignedCustomersData();
-    }
-    if (isPrincipal) {
+    } else {
       fetchCustomersData();
     }
   }, [
@@ -254,7 +256,7 @@ export const CustomerSelectionScreen: React.FC<
         onGoBack={navigation.canGoBack && navigation.goBack}
         subHeaderText={`${DATA.length || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
-        onFilterClick={isPrincipal && showFilter}
+        onFilterClick={!isSales && showFilter}
       />
       <View
         style={[

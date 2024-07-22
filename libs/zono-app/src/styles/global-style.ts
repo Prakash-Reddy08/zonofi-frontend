@@ -224,6 +224,9 @@ export const globalStyles = StyleSheet.create({
   justifyContentFlexEnd: {
     justifyContent: 'flex-end',
   },
+  justifyContentSpcbtwn: {
+    justifyContent: 'space-between',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -426,17 +429,17 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT22: { marginTop: 22 },
   mT24: { marginTop: 24 },
+  mT27: { marginTop: 27 },
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
+  mT56: { marginTop: 56 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
   mT0: { marginTop: 0 },
   mT2: { marginTop: 2 },
-  mT8: {
-    marginTop: 8,
-  },
+  mT8: { marginTop: 8 },
   mT3: { marginTop: 3 },
   mT4: { marginTop: 4 },
   mT5: { marginTop: 5 },
@@ -1371,6 +1374,9 @@ export const globalStyles = StyleSheet.create({
   posLeft0: {
     left: 0,
   },
+  posLeft10: {
+    left: 10,
+  },
   posLeft15: {
     left: 15,
   },
@@ -1397,6 +1403,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRight10: {
+    right: 10,
   },
   posRight20: {
     right: 20,
@@ -1453,8 +1462,14 @@ export const globalStyles = StyleSheet.create({
   height35: {
     height: 35,
   },
+  height50: {
+    height: 50,
+  },
   height32: {
     height: 32,
+  },
+  height140: {
+    height: 140,
   },
   maxW205: {
     maxWidth: 205,
@@ -1638,5 +1653,9 @@ export const globalStyles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     marginRight: 45,
+  },
+  bottomSheetIndicator: {
+    backgroundColor: colors['lightTheme'].silverSand,
+    width: ACTUAL_WIDTH * 0.28,
   },
 });

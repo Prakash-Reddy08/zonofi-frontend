@@ -15,6 +15,7 @@ import {
   CartScreenModalGroupRefObject,
   ImportSourceEnum,
   AppName,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import {
   POLineData,
@@ -37,7 +38,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const userData = useAppSelector(getUserData);
-  const isSales = useGetLoggedInUserType() === 'sales';
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const isNotShowCartCheckoutButton =
     userData?.workspaceRoles[0] === 'member' && isSales;
   const getCartList = () => {

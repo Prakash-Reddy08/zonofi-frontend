@@ -9,6 +9,7 @@ import {
   Platform,
   ColorValue,
   TextStyle,
+  DimensionValue,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -45,6 +46,10 @@ interface AnimatedTextInputProps {
   setInputText?: (text: string) => void;
   errorTextStyle?: StyleProp<TextStyle>;
   multiline?: boolean;
+  labelText?: string;
+  bordercolor?: ColorValue;
+  textInputheight?: DimensionValue;
+  labeltextColor?: ColorValue;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -71,6 +76,10 @@ export const AnimatedTextInput = forwardRef(
       setInputText,
       errorTextStyle = [],
       multiline = false,
+      labelText,
+      bordercolor,
+      textInputheight,
+      labeltextColor,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -107,13 +116,12 @@ export const AnimatedTextInput = forwardRef(
           fontFamily:
             animatedShared.value === 0
               ? globalStyles.ttHovesRegular16.fontFamily
-              : globalStyles.ttHovesBold10.fontFamily,
+              : labelText || globalStyles.ttHovesBold10.fontFamily,
         };
       }),
     };
 
     const [text, setText] = React.useState(value);
-    const [focus, setFocus] = React.useState(!_.isEmpty(prefix));
     const { checkValue } = useInput();
     const [errors, setErrors] = React.useState('');
     const validate = (isValid: boolean, text: string) => {
@@ -189,7 +197,7 @@ export const AnimatedTextInput = forwardRef(
               borderColor:
                 errors.length > 0
                   ? colors['lightTheme'].darkRed
-                  : colors['lightTheme'].black,
+                  : bordercolor || colors['lightTheme'].black,
             },
           ]}
         >
@@ -221,6 +229,8 @@ export const AnimatedTextInput = forwardRef(
               {
                 opacity: !editable ? 0.5 : 1,
                 color: colors['lightTheme'].textPrimary,
+                height: textInputheight,
+                textAlignVertical: multiline ? 'top' : 'center',
               },
             ]}
             onFocus={onFocus}
@@ -246,7 +256,7 @@ export const AnimatedTextInput = forwardRef(
             {errors}
           </Text>
         )}
-        <Pressable onPress={onFocus} style={{ position: 'absolute' }}>
+        <Pressable onPress={onFocus} style={[globalStyles.posAbsolute]}>
           <Animated.Text
             style={[
               animatedStyle.animatedText,
@@ -256,7 +266,7 @@ export const AnimatedTextInput = forwardRef(
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed
-                    : colors['lightTheme'].textPrimary,
+                    : labeltextColor || colors['lightTheme'].textPrimary,
               },
             ]}
             onLayout={(event) => {

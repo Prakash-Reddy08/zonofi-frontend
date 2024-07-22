@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, SelectedTabEnum } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -32,17 +32,19 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const location = useLocation();
 
+
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const setDetailsDrawer = (val: boolean) => {
-    setDetailsDrawerState(val);
+  const setDetailsDrawer = (val?: boolean) => {
+    setDetailsDrawerState(prevState => val ? val : !prevState );
     dispatch(
       updateChatActionDrawer({
         open: false,
         type: ChatActionType.DETAILS,
         suggestions: [],
         entityId: null,
+        tab: 0,
         customerId: '',
         timetoken: '',
       })
@@ -50,7 +52,7 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setDetailsDrawerState(true);
+    setDetailsDrawer(true);
   }, [channel]);
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
@@ -81,6 +83,7 @@ export const ThreadsListScreen: React.FC = () => {
       theme.secondary
     );
     setDetailsDrawer(true);
+    
   }, []);
 
   useEffect(() => {

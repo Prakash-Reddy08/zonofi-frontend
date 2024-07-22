@@ -17,7 +17,7 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { hash, usePagination } from '../helpers';
+import { usePagination } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
+import { hash } from '@zonofi/common';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;

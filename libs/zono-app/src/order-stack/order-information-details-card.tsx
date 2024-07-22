@@ -12,9 +12,8 @@ import {
   getImportSource,
   getOrderStatus,
   getOrderStyle,
-  titleTruncate,
 } from '../helpers';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { Tag } from '../common';
 import { SVGS } from '../assets';
 import { getOrderSvg } from '../common/orderSvg';

@@ -20,6 +20,7 @@ import {
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   HeaderWithSub,
+  InviteUserType,
   PoFileTemplateStatus,
   PoProductsList,
   SVGS,
@@ -47,7 +48,7 @@ export const PoDetails: React.FC<{
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
   const userData = useAppSelector(getUserData);
-  const isSales = useGetLoggedInUserType() === 'sales';
+  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const isNotShowCartCheckoutButton =
     userData?.workspaceRoles?.[0] === 'member' && isSales;
   const onDeletePoFile = (id: string) => {

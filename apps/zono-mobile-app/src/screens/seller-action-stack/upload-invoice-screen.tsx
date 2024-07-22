@@ -1,25 +1,49 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { UploadToS3 } from '@zonofi/common';
 import {
-  ACTUAL_HEIGHT,
+  DocumentMimeTypes,
+  ErrorVariants,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useCreateInvoiceMutation,
+  useLazyGetInvoiceParsedDataQuery,
+  useUploadWorkspaceDocumentsMutation,
+} from '@zonofi/seller-rtk-store';
+import {
   ACTUAL_WIDTH,
-  AnimatedTextInput,
-  BottomSheetModalWrapper,
-  InputKeyboardType,
-  SVGS,
+  DocumentView,
+  Encoding,
+  InvoiceInputs,
   Strings,
   TopHeader,
+  UploadFile,
+  UploadInvoiceButton,
+  UploadInvoiceInputs,
+  UploadInvoiceModal,
   colors,
+  getFileSize,
   globalStyles,
-  onlyDigits,
-  titleTruncate,
-  valueRequired,
 } from '@zonofi/zono-app';
+import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-easy-icon';
-import { DatePickerInput } from 'react-native-paper-dates';
-import { SellerActionStackNavProps } from '../../navigation';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Divider } from 'react-native-paper';
+import ImagePicker, {
+  Image as CropRectImage,
+} from 'react-native-image-crop-picker';
 import {
   PERMISSIONS,
   RESULTS,
@@ -27,12 +51,8 @@ import {
   openSettings,
   request,
 } from 'react-native-permissions';
-import { Platform } from 'react-native';
-import ImagePicker, {
-  Image as CropRectImage,
-} from 'react-native-image-crop-picker';
-import { Image } from 'react-native';
-import { isEmpty } from 'lodash';
+import { v4 as uuidv4 } from 'uuid';
+import { SellerActionStackNavProps } from '../../navigation';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -40,73 +60,8 @@ const pickerProps = {
   cropping: false,
   freeStyleCropEnabled: true,
 };
-interface File {
-  type: string;
-  path: string;
-  size: number;
-  name: string;
-}
 
-const DocumentView: React.FC<{ item: File }> = ({ item }) => {
-  return (
-    <TouchableOpacity
-      style={[
-        globalStyles.borderWidth1,
-        globalStyles.borderRd12,
-        {
-          borderColor: colors['lightTheme'].textSecondaryGRey,
-        },
-      ]}
-    >
-      <Image
-        source={{ uri: item.path }}
-        style={[
-          globalStyles.borderRdTop12,
-          {
-            width: ACTUAL_WIDTH * 0.38,
-            height: ACTUAL_HEIGHT * 0.14,
-          },
-        ]}
-        resizeMode="stretch"
-      />
-      <View
-        style={[
-          globalStyles.p8,
-          globalStyles.borderRdBottom12,
-          {
-            backgroundColor: colors['lightTheme'].textSecondaryGRey,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesMedium8,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {`${titleTruncate(item.name, 20)}.${item.type}`}
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium8,
-            { color: colors['lightTheme'].brandiesBlue },
-          ]}
-        >
-          {Strings.VIEW}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-};
-interface IInvoiceDetails {
-  orderNumber: string;
-  invoiceNumber: string;
-  invoiceAmount: string;
-  invoiceDate: Date;
-  dueDate: Date;
-  note: string;
-}
-const initialInvoiceDetails: IInvoiceDetails = {
+const initialInvoiceDetails: UploadInvoiceInputs = {
   orderNumber: '',
   invoiceNumber: '',
   invoiceAmount: undefined,
@@ -116,32 +71,66 @@ const initialInvoiceDetails: IInvoiceDetails = {
 };
 export const UploadInvoiceScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
-  const [uploadedFiles, setUploadedFiles] = React.useState<File[]>([]);
-  const [invoiceDetails, setInvoiceDetails] = React.useState<IInvoiceDetails>(
-    initialInvoiceDetails
-  );
+  const [uploadedFiles, setUploadedFiles] = React.useState<UploadFile[]>([]);
+  const [isUploadButtonLoading, setUploadButtonLoading] =
+    React.useState<boolean>(false);
+  const [invoiceDetails, setInvoiceDetails] =
+    React.useState<UploadInvoiceInputs>(initialInvoiceDetails);
+  const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
+    useLazyGetInvoiceParsedDataQuery();
+  const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
+  const [createInvoice2, createInvoiceResponse2] = useCreateInvoiceMutation();
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const onUpdateInvoiceDetails = React.useCallback((key, value) => {
     setInvoiceDetails((prev) => ({ ...prev, [key]: value }));
   }, []);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const isDisableSubmit = React.useMemo(
     () =>
-      isEmpty(invoiceDetails.orderNumber) ||
       isEmpty(invoiceDetails.invoiceNumber) ||
       isEmpty(invoiceDetails.invoiceAmount) ||
       !Boolean(invoiceDetails.invoiceDate) ||
       isEmpty(uploadedFiles),
     [uploadedFiles, invoiceDetails]
   );
-  console.log('uploadedFiles => ', uploadedFiles);
-  console.log(
-    'isEmpty(invoiceDetails.invoiceDate) => ',
-    isEmpty(invoiceDetails.orderNumber),
-    invoiceDetails.orderNumber,
-    isEmpty(uploadedFiles),
-    isDisableSubmit
-  );
+
+  const onUpdateUploadedFiles = (newFile: UploadFile) => {
+    const fileSize = getFileSize(newFile?.size);
+    if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.FILE_SIZE_EXCEEDED_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      return;
+    }
+
+    if (
+      !newFile?.type?.startsWith('image') &&
+      !Object.values(DocumentMimeTypes).includes(
+        newFile?.type as DocumentMimeTypes
+      )
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.INVALID_FILE_FORMAT_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      return;
+    }
+    setUploadedFiles((prev) => [...prev, newFile]);
+  };
+
   const onOpenUploadInvoiceModal = () => {
     uploadInvoiceModalRef.current?.present();
   };
@@ -150,8 +139,7 @@ export const UploadInvoiceScreen: React.FC<
     uploadInvoiceModalRef.current?.dismiss();
   };
 
-  const snapPoints = React.useMemo(() => ['31%'], []);
-  const showAlert = (type: 'Gallery' | 'Camera') => {
+  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
     Alert.alert(
       Strings.X_PERMISSION.replace('X', type),
       Strings.X_OPEN_SETTINGS.replace('X', type),
@@ -176,15 +164,17 @@ export const UploadInvoiceScreen: React.FC<
   };
   const onUploadPic = async (media: CropRectImage) => {
     onCloseUploadInvoiceModal();
-    setUploadedFiles((prev) => [
-      ...prev,
-      {
-        type: media?.mime,
-        path: media?.path,
-        name: media?.filename,
-        size: media?.size,
-      },
-    ]);
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      media?.path,
+      Encoding.BASE_64
+    );
+    onUpdateUploadedFiles({
+      type: media?.mime,
+      path: media?.path,
+      name: media?.filename,
+      size: media?.size,
+      file: fileData,
+    });
   };
   const requestCameraPermission = () => {
     request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
@@ -210,14 +200,12 @@ export const UploadInvoiceScreen: React.FC<
       }
     });
   };
-
   const requestGalleryPermission = () => {
     request(
       Platform.OS === 'android'
         ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
         : PERMISSIONS.IOS.PHOTO_LIBRARY
     ).then((result) => {
-      console.log('result => ', result);
       switch (result) {
         case RESULTS.GRANTED:
           ImagePicker.openPicker(pickerProps).then(
@@ -244,10 +232,32 @@ export const UploadInvoiceScreen: React.FC<
       }
     });
   };
+  const requestDocumentPermission = () => {
+    request(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    ).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          onUploadDoc();
+          break;
+        case RESULTS.LIMITED:
+          onUploadDoc();
+          break;
+        case RESULTS.BLOCKED:
+          //  showAlert('Document');
+          onUploadDoc();
+          break;
+        default:
+          uploadInvoiceModalRef.current?.dismiss();
+          break;
+      }
+    });
+  };
   const onCameraOpen = () => {
     check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
       .then((result) => {
-        console.log('result => ', result);
         switch (result) {
           case RESULTS.UNAVAILABLE:
             Alert.alert('Feature is unavailable');
@@ -273,7 +283,9 @@ export const UploadInvoiceScreen: React.FC<
             break;
         }
       })
-      .catch((error) => {});
+      .catch((error) => {
+        console.error(error);
+      });
   };
   const onGalleryOpen = () => {
     check(
@@ -307,10 +319,245 @@ export const UploadInvoiceScreen: React.FC<
             break;
         }
       })
-      .catch((error) => {});
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+  const onUploadDoc = React.useCallback(async () => {
+    uploadInvoiceModalRef.current?.close();
+    try {
+      const response = await DocumentPicker.pick({
+        presentationStyle: 'fullScreen',
+      });
+      const fileData = await ReactNativeBlobUtil.fs.readFile(
+        response?.[0]?.uri,
+        Encoding.BASE_64
+      );
+      onUpdateUploadedFiles({
+        type: response?.[0]?.type,
+        path: response?.[0]?.uri,
+        size: response?.[0]?.size,
+        name: response?.[0]?.name,
+        file: fileData,
+      });
+    } catch (err) {
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: 'Something went wrong!',
+          canDisplay: true,
+          responseStatus: '',
+        })
+      );
+
+      console.error(err);
+    }
+  }, []);
+  const onDocumentOpen = () => {
+    check(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    )
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            Alert.alert('Feature is unavailable');
+            uploadInvoiceModalRef.current?.dismiss();
+            break;
+          case RESULTS.DENIED:
+            requestDocumentPermission();
+            break;
+          case RESULTS.LIMITED:
+            onUploadDoc();
+            break;
+          case RESULTS.GRANTED:
+            onUploadDoc();
+            break;
+          case RESULTS.BLOCKED:
+            showAlert('Document');
+            break;
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+  const onUploadInvoicePress = () => {
+    setUploadButtonLoading(true);
+    createInvoice({
+      workspaceId: workspaceId,
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
+      dueDate: invoiceDetails?.dueDate?.toISOString(),
+      docNumber: invoiceDetails?.invoiceNumber,
+      inviteId:
+        selectedPrincipal?.inviteId ||
+        route.params?.customerId ||
+        currentChannel?.customerId,
+      description: invoiceDetails?.note,
+      orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
+      dontPublishEvent: true,
+      docs: '',
+    });
   };
 
-  const UploadInvoiceFileBtn = () => (
+  const uploadFilesToS3 = async (invoiceId: string) => {
+    let errorOccured = false;
+    let presignedUrls: string[] = [];
+    const uploadPromises = uploadedFiles.map(async (item, index) => {
+      const response = await uploadDocument({
+        workspaceId: workspaceId,
+        documentType: 'invoice',
+        entityId: invoiceId,
+        mimeType: item?.type,
+        subType: 'invoice_copy',
+        sequenceNo: (index + 1).toString(),
+      }).unwrap();
+
+      if (response?.presignedUrl) {
+        const presignedUrl = response.presignedUrl;
+        presignedUrls.push(presignedUrl);
+
+        try {
+          await UploadToS3(presignedUrl, {
+            uri: item.path?.toString(),
+            type: item?.type,
+          });
+        } catch (e) {
+          console.error(e);
+          errorOccured = true;
+        }
+      }
+    });
+
+    await Promise.all(uploadPromises);
+
+    createInvoice2({
+      workspaceId: workspaceId,
+      docs: presignedUrls?.join(','),
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
+      dueDate: invoiceDetails?.dueDate?.toISOString(),
+      docNumber: invoiceDetails?.invoiceNumber,
+      inviteId: selectedPrincipal?.inviteId || route.params?.customerId,
+      description: invoiceDetails?.note,
+      orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
+    });
+
+    if (errorOccured) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to upload file(s)',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  };
+
+  React.useEffect(() => {
+    if (!isEmpty(uploadedFiles)) {
+      const formData = new FormData();
+      const activity = {
+        type: 'upload',
+        intent: 'invoice',
+        conversation: { id: uuidv4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
+        text: 'Upload Invoice',
+      };
+      formData.append('activity', JSON.stringify(activity));
+      formData.append('file', uploadedFiles.at(-1)?.file);
+
+      fetchInvoiceParsedData({
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        body: formData,
+      });
+    }
+  }, [uploadedFiles]);
+
+  React.useEffect(() => {
+    if (
+      invoiceParsedDataResponse?.isSuccess &&
+      invoiceParsedDataResponse?.data
+    ) {
+      setInvoiceDetails((prev) => ({
+        ...prev,
+        invoiceNumber:
+          invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
+        invoiceAmount:
+          invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
+        invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
+          ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
+          : prev?.invoiceDate,
+        dueDate: invoiceParsedDataResponse?.data?.dueDate
+          ? new Date(invoiceParsedDataResponse?.data?.dueDate)
+          : prev?.dueDate,
+        note: !isUndefined(invoiceParsedDataResponse?.data?.note)
+          ? invoiceParsedDataResponse?.data?.note
+          : '',
+      }));
+    }
+  }, [invoiceParsedDataResponse]);
+
+  React.useEffect(() => {
+    if (createInvoiceResponse?.isSuccess && uploadedFiles?.length > 0) {
+      uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
+    }
+    if (createInvoiceResponse?.isError) {
+      setUploadButtonLoading(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to create an invoice',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createInvoiceResponse]);
+
+  React.useEffect(() => {
+    if (createInvoiceResponse2.isSuccess) {
+      setUploadButtonLoading(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Invoice created successfully!',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+
+      navigation.canGoBack && navigation.goBack();
+    }
+    if (createInvoiceResponse2?.isError) {
+      setUploadButtonLoading(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to create an invoice',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createInvoiceResponse2]);
+
+  React.useEffect(() => {
+    if (route.params?.orderNumber) {
+      setInvoiceDetails((prev) => ({
+        ...prev,
+        orderNumber: route.params?.orderNumber,
+      }));
+    }
+  }, [route?.params]);
+
+  const InvoiceDocument = () => (
     <View
       style={[
         globalStyles.flexRow,
@@ -360,38 +607,28 @@ export const UploadInvoiceScreen: React.FC<
     () => [
       {
         name: Strings.INVOICE_DOCUMENT.toUpperCase(),
-        element: <UploadInvoiceFileBtn />,
+        element: <InvoiceDocument />,
       },
       {
         name: Strings.INVOICE_DETAILS.toUpperCase(),
         element: (
-          <InvoiceDetails
+          <InvoiceInputs
             invoiceDetails={invoiceDetails}
             onUpdateInvoiceDetails={onUpdateInvoiceDetails}
+            isLoading={
+              invoiceParsedDataResponse?.isFetching ||
+              invoiceParsedDataResponse?.isLoading
+            }
+            isShowOrderInput={
+              Boolean(route.params?.orderNumber) &&
+              Boolean(route.params?.orderId)
+            }
           />
         ),
       },
     ],
-    [invoiceDetails, uploadedFiles]
+    [invoiceDetails, uploadedFiles, invoiceParsedDataResponse]
   );
-
-  const uploadActions = [
-    {
-      icon: <SVGS.UploadBlack />,
-      text: Strings.UPLOAD_FILE,
-      onPress: onGalleryOpen,
-    },
-    {
-      icon: <SVGS.CameraBlack />,
-      text: Strings.TAKE_PHOTO,
-      onPress: onCameraOpen,
-    },
-    {
-      icon: <SVGS.PhotoBlack />,
-      text: Strings.CHOOSE_FROM_PHOTOS,
-      onPress: onGalleryOpen,
-    },
-  ];
 
   return (
     <View
@@ -426,212 +663,17 @@ export const UploadInvoiceScreen: React.FC<
           </React.Fragment>
         ))}
       </ScrollView>
-      <UploadInvoiceButton isDisable={isDisableSubmit} onPress={() => {}} />
-      <BottomSheetModalWrapper
+      <UploadInvoiceButton
+        isDisable={isDisableSubmit}
+        isLoading={isUploadButtonLoading}
+        onPress={onUploadInvoicePress}
+      />
+      <UploadInvoiceModal
         ref={uploadInvoiceModalRef}
-        snapPoints={snapPoints}
-        backgroundStyle={{
-          backgroundColor: colors['lightTheme'].background,
-        }}
-        handleIndicatorStyle={{
-          display: 'none',
-        }}
-        onDismiss={onCloseUploadInvoiceModal}
-      >
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.pH16,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
-        >
-          <View style={globalStyles.mB16}>
-            <TouchableOpacity onPress={onCloseUploadInvoiceModal}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.alignSelfFlexStart,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
-                ]}
-              >
-                {Strings.CLOSE}
-              </Text>
-            </TouchableOpacity>
-            <Text
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posLeft0,
-                globalStyles.posRight0,
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.textAlignCenter,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {Strings.UPLOAD_INVOICE}
-            </Text>
-          </View>
-          <View
-            style={[
-              globalStyles.flex1,
-              globalStyles.borderRd12,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
-            ]}
-          >
-            {uploadActions.map((item, index) => (
-              <View>
-                <TouchableOpacity
-                  onPress={item.onPress}
-                  key={index}
-                  style={[
-                    globalStyles.p16,
-                    globalStyles.flexRow,
-                    globalStyles.gap12,
-                    globalStyles.alignItemsCenter,
-                  ]}
-                >
-                  {item.icon}
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
-                    ]}
-                  >
-                    {item.text}
-                  </Text>
-                </TouchableOpacity>
-                {index !== 2 && <Divider style={[globalStyles.divider]} />}
-              </View>
-            ))}
-          </View>
-        </View>
-      </BottomSheetModalWrapper>
+        onDocumentOpen={onDocumentOpen}
+        onCameraOpen={onCameraOpen}
+        onGalleryOpen={onGalleryOpen}
+      />
     </View>
-  );
-};
-
-interface UploadInvoiceButtonProps {
-  isDisable: boolean;
-  onPress: () => void;
-}
-const UploadInvoiceButton: React.FC<UploadInvoiceButtonProps> = ({
-  isDisable,
-  onPress,
-}) => {
-  return (
-    <TouchableOpacity
-      disabled={isDisable}
-      onPress={onPress}
-      style={[
-        globalStyles.pV16,
-        globalStyles.mH16,
-        globalStyles.borderRd12,
-        {
-          backgroundColor: colors['lightTheme'][isDisable ? 'grey' : 'black'],
-        },
-      ]}
-    >
-      <Text
-        style={[
-          globalStyles.textAlignCenter,
-          globalStyles.ttHovesDemiBold16,
-          { color: colors['lightTheme'].white },
-        ]}
-      >
-        {Strings.UPLOAD_INVOICE}
-      </Text>
-    </TouchableOpacity>
-  );
-};
-
-interface InvoiceDetailsProps {
-  invoiceDetails: IInvoiceDetails;
-  onUpdateInvoiceDetails: (key: string, value: any) => void;
-}
-const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
-  invoiceDetails,
-  onUpdateInvoiceDetails,
-}) => {
-  return (
-    <ScrollView
-      contentContainerStyle={{
-        gap: 24,
-      }}
-      style={[
-        // globalStyles.flexRow,
-        globalStyles.p16,
-        globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <AnimatedTextInput
-        label="Order Number*"
-        value={invoiceDetails.orderNumber}
-        onChangeText={(orderNumber) =>
-          onUpdateInvoiceDetails('orderNumber', orderNumber)
-        }
-        validationRules={[valueRequired]}
-      />
-      <AnimatedTextInput
-        label="Invoice Number*"
-        value={invoiceDetails.invoiceNumber}
-        onChangeText={(invoiceNumber) => {
-          onUpdateInvoiceDetails('invoiceNumber', invoiceNumber);
-        }}
-        validationRules={[valueRequired]}
-      />
-      <AnimatedTextInput
-        label="Invoice Amount*"
-        prefix="₹"
-        value={invoiceDetails.invoiceAmount}
-        onChangeText={(invoiceAmount) => {
-          onUpdateInvoiceDetails('invoiceAmount', invoiceAmount);
-        }}
-        validationRules={[valueRequired, onlyDigits]}
-        keyboardType={InputKeyboardType.NUMBER}
-      />
-      <DatePickerInput
-        locale="en"
-        label="Invoice Date*"
-        value={invoiceDetails?.invoiceDate}
-        onChange={(invoiceDate) => {
-          onUpdateInvoiceDetails('invoiceDate', invoiceDate);
-        }}
-        inputMode="start"
-        style={[
-          globalStyles.borderWidth1,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-        withDateFormatInLabel={false}
-      />
-      <DatePickerInput
-        locale="en"
-        label="Due date"
-        value={invoiceDetails?.dueDate}
-        onChange={(dueDate) => {
-          onUpdateInvoiceDetails('dueDate', dueDate);
-        }}
-        inputMode="start"
-        style={[
-          globalStyles.borderWidth1,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-        withDateFormatInLabel={false}
-      />
-      <AnimatedTextInput
-        label="Note(if any)"
-        multiline={true}
-        onChangeText={(note) => {
-          onUpdateInvoiceDetails('note', note);
-        }}
-      />
-    </ScrollView>
   );
 };

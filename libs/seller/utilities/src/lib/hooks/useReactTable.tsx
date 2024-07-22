@@ -466,6 +466,24 @@ export const useReactTableCell = (
             </View>
           </View>
         );
+      case 'multiLine2':
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={theme.fontConfig.regular} id="generic-table-cell-text">
+              {value[0]}
+            </span>
+            <span
+              style={{
+                color: '#8590A2',
+                fontSize: 13,
+                ...theme.fontConfig.italic,
+              }}
+              id="generic-table-cell-text"
+            >
+              {value[1]}
+            </span>
+          </div>
+        );
       case 'dropdown':
         return value.list && !value.hide ? (
           <SearchDropDown

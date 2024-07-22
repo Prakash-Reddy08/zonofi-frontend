@@ -12,6 +12,7 @@ export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
+  MAPPING_REPORT:"/mapping/reports"
 };
 
 export type allRoutesType = {
@@ -163,13 +164,13 @@ export const ALL_ROUTES: any = {
     isSellerPath: true,
   },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
-  IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
+  IMPORTS: { path: '/admin/import', permissions: ['settings_write'] },
   BULK_IMPORTS: {
-    path: '/admin/bulk/imports',
+    path: '/admin/import',
     permissions: ['settings_write'],
   },
   BULK_IMPORT_DETAILS: {
-    path: '/admin/bulk/import/details',
+    path: '/admin/import/details',
     permissions: ['settings_read'],
     isSellerPath: true,
   },
@@ -532,8 +533,8 @@ export const PERMISSIONS_LIST = {
     permissions: ['payments_read'],
   },
   PRICE_LIST: {
-   permission: [],
-  }
+    permission: [],
+  },
   // PRINCIPAL SETTINGS CASES
 };
 
@@ -546,7 +547,7 @@ export const ALL_ROUTES_VARIABLES = {
   LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
   BULK_IMPORT_DETAILS: (data: any) =>
-    `/admin/bulk/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
+    `/admin/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,
   HIERARCHY_GROUP_CREATE: (data: {
