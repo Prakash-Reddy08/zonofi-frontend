@@ -83,6 +83,7 @@ export const MessageList: React.FC = () => {
             // To achieve better performance, specify the type based on the item
             return typeof item === 'string' ? 'sectionHeader' : 'row';
           }}
+          contentContainerStyle={{ paddingHorizontal: 4 }}
           inverted={fetchingMessages || isEmpty(messages) ? false : true}
           estimatedItemSize={300}
           keyExtractor={(_, index) => index.toString()}

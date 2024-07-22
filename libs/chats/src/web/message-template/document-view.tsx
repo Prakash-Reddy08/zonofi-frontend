@@ -1,12 +1,47 @@
 import React from 'react';
-import { ChatSVGS, FileParams } from '../../common';
+import { chatStyles, FileParams } from '../../common';
+import Icon from 'react-native-easy-icon';
+import { theme } from '@zonofi/common';
+import { ActivityIndicator } from 'react-native-paper';
+import { useFileDownloader } from '../helpers';
 
-export const DocumentView: React.FC<FileParams> = ({ link, fileName }) => {
+export const DocumentView: React.FC<FileParams> = ({
+  link = '',
+  filename = '',
+}) => {
+  const { downloadFile, loading } = useFileDownloader();
+
   return (
-    <div className="chat-flexRowAlCenterJcSpaceBetn document-view">
-      <div className="chat-flexRowAlCenter">
-        <img src={ChatSVGS.PdfIcon} alt="pdf-icon" />
+    <div
+      className="chat-flexRowAlCenterJcSpaceBetn document-view"
+      style={{ borderColor: `${theme.text.secondary}80` }}
+      onClick={() => {
+        window.open(link, '_blank');
+      }}
+    >
+      <div className="chat-flexRowAlCenter file-container">
+        <Icon name="file" type="feather" size={20} color={theme.text.primary} />
+        <div>
+          <span style={chatStyles.fontSemiBold14Primary}>{filename}</span>
+        </div>
       </div>
+      {loading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : (
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            downloadFile(link, filename);
+          }}
+        >
+          <Icon
+            name="download"
+            type="material-community"
+            size={20}
+            color={theme.text.secondary}
+          />
+        </div>
+      )}
     </div>
   );
 };

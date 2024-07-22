@@ -8,6 +8,7 @@ import {
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
+  MessageVariant,
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
@@ -36,94 +37,6 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
     isForwarded,
   } = useGetMessageData(envelope);
 
-  const TemplateComponents: TemplateComponentsProps = {
-    header: (_: string, text: string) => (
-      <div
-        className={`message-header message-header-${variant} comms-font-size-regular`}
-        style={chatStyles.fontSemiBold14Primary}
-      >
-        {text}
-      </div>
-    ),
-    imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
-      <div>
-        <div
-          className="message-header comms-font-size-medium"
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-        {file?.map(({ link, fileName }) => (
-          <img
-            className="template-image"
-            src={link}
-            alt={fileName || templateName}
-          />
-        ))}
-      </div>
-    ),
-    image: (templateName: string, _: string, file?: FileParams[]) => (
-      <div>
-        {file?.map(({ link, fileName }) => (
-          <img
-            className="template-image"
-            src={link}
-            alt={fileName || templateName}
-          />
-        ))}
-      </div>
-    ),
-    body: (_: string, text: string) => {
-      const parseText = (): React.ReactNode[] => {
-        const parts = (text || '').split(/(\*.*?\*)/g);
-        return parts.map((part, index) => {
-          if (part.startsWith('*') && part.endsWith('*')) {
-            return (
-              <span key={index} style={theme.fontConfig.semiBold}>
-                {part.slice(1, -1)}
-              </span>
-            );
-          } else {
-            return (
-              <span key={index} style={theme.fontConfig.regular}>
-                {part}
-              </span>
-            );
-          }
-        });
-      };
-
-      return (
-        <div
-          className="message-body comms-font-size-regular"
-          style={chatStyles.fontRegular14Primary}
-        >
-          {parseText()}
-        </div>
-      );
-    },
-    document: (_x: string, _y: string, file?: FileParams[]) => (
-      <div>
-        {file?.map((doc) => (
-          <DocumentView {...doc} />
-        ))}
-      </div>
-    ),
-    documentHeader: (_: string, text: string, file?: FileParams[]) => (
-      <div>
-        <div
-          className="message-header comms-font-size-medium"
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-        {file?.map((doc) => (
-          <DocumentView {...doc} />
-        ))}
-      </div>
-    ),
-  };
-
   return (
     <div className={`chat-flexRowAlEnd template-root ${variant}`}>
       {variant === 'receiver' && (
@@ -138,6 +51,14 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         className={`message-template ${variant}`}
         style={{ background: msgTheme.background[variant] }}
       >
+        {variant === 'receiver' && (
+          <div
+            className="user-name comms-font-size-small"
+            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+          >
+            {userName}
+          </div>
+        )}
         {isForwarded && (
           <div
             className="forwarded-msg comms-font-size-small"
@@ -152,15 +73,7 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
             Forwarded
           </div>
         )}
-        {variant === 'receiver' && (
-          <div
-            className="user-name comms-font-size-small"
-            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-          >
-            {userName}
-          </div>
-        )}
-        {renderComponent(template, TemplateComponents)}
+        {renderComponent(template, TemplateComponents(variant))}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
           style={{
@@ -168,14 +81,22 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
             marginBottom: buttons.length > 0 ? 8 : 0,
           }}
         >
-          <img src={ChatSVGS.Eye} height={6} width={12} alt="seen" />
-          {`${seen}/${delivered}`}
-          <Icon
-            name="dot-single"
-            type="entypo"
-            size={12}
-            color={theme.text.secondary}
-          />
+          {variant === 'sender' && (
+            <>
+              <ChatSVGS.Eye
+                height={6}
+                width={12}
+                color={theme.text.secondary}
+              />
+              {`${seen}/${delivered}`}
+              <Icon
+                name="dot-single"
+                type="entypo"
+                size={12}
+                color={theme.text.secondary}
+              />
+            </>
+          )}
           {msgTime}
         </span>
         <div className="button-container">
@@ -197,3 +118,93 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
     </div>
   );
 };
+
+const TemplateComponents = (
+  variant: MessageVariant
+): TemplateComponentsProps => ({
+  header: (_: string, text: string) => (
+    <div
+      className={`message-header message-header-${variant} comms-font-size-regular`}
+      style={chatStyles.fontSemiBold14Primary}
+    >
+      {text}
+    </div>
+  ),
+  imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
+    <div>
+      <div
+        className="message-header comms-font-size-medium"
+        style={theme.fontConfig.semiBold}
+      >
+        {text}
+      </div>
+      {file?.map(({ link, filename }) => (
+        <img
+          className="template-image"
+          src={link}
+          alt={filename || templateName}
+        />
+      ))}
+    </div>
+  ),
+  image: (templateName: string, _: string, file?: FileParams[]) => (
+    <div>
+      {file?.map(({ link, filename }) => (
+        <img
+          className="template-image"
+          src={link}
+          alt={filename || templateName}
+        />
+      ))}
+    </div>
+  ),
+  body: (_: string, text: string) => {
+    const parseText = (): React.ReactNode[] => {
+      const parts = (text || '').split(/(\*.*?\*)/g);
+      return parts.map((part, index) => {
+        if (part.startsWith('*') && part.endsWith('*')) {
+          return (
+            <span key={index} style={theme.fontConfig.semiBold}>
+              {part.slice(1, -1)}
+            </span>
+          );
+        } else {
+          return (
+            <span key={index} style={theme.fontConfig.regular}>
+              {part}
+            </span>
+          );
+        }
+      });
+    };
+
+    return (
+      <div
+        className="message-body comms-font-size-regular"
+        style={chatStyles.fontRegular14Primary}
+      >
+        {parseText()}
+      </div>
+    );
+  },
+  document: (templateName: string, _: string, file?: FileParams[]) => (
+    <div>
+      {file?.map(({ link, filename }) => (
+        <DocumentView link={link} filename={filename || templateName} />
+      ))}
+    </div>
+  ),
+  documentHeader: (templateName: string, text: string, file?: FileParams[]) => (
+    <div>
+      <div
+        className="message-header comms-font-size-medium"
+        style={theme.fontConfig.semiBold}
+      >
+        {text}
+      </div>
+      {file?.map(({ link, filename }) => (
+        <DocumentView link={link} filename={filename || templateName} />
+      ))}
+    </div>
+  ),
+});

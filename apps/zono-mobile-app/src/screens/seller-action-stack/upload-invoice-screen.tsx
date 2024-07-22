@@ -3,6 +3,7 @@ import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
+  closeChatActionDrawer,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -640,7 +641,10 @@ export const UploadInvoiceScreen: React.FC<
       ]}
     >
       <TopHeader
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={() => {
+          navigation.canGoBack && navigation.goBack();
+          dispatch(closeChatActionDrawer());
+        }}
         headerText={Strings.UPLOAD_INVOICE}
       />
       <ScrollView

@@ -9,7 +9,8 @@ import ChatBackground from './chat-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import ForwardArrow from './forward.svg';
-import Eye from './eye.svg';
+import { ReactComponent as EyeWeb } from './eye.svg';
+import EyeNative from './eye.svg';
 import PdfIcon from './pdf.svg';
 
 export const ChatSVGS = {
@@ -20,6 +21,6 @@ export const ChatSVGS = {
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   ForwardArrow,
-  Eye,
+  Eye: isWeb() ? EyeWeb : EyeNative,
   PdfIcon,
 };

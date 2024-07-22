@@ -16,7 +16,10 @@ export type TemplateKeys =
   | 'price_list'
   | 'unknown';
 
-export type TemplateButtonKeys = 'view_order';
+export type TemplateButtonKeys =
+  | 'view_order'
+  | 'upload_invoice'
+  | 'view_invoice';
 
 type TemplateComponentsType =
   | 'image'
@@ -27,8 +30,8 @@ type TemplateComponentsType =
   | 'documentHeader';
 
 export interface FileParams {
-  link: string;
-  fileName?: string;
+  link?: string;
+  filename?: string;
 }
 
 export type TemplateComponentsProps = Record<
@@ -51,7 +54,7 @@ export const renderComponent = (
 ): ReactNode[] => {
   const templateValues = Object.entries(template)?.[0];
   const temp = templateValues?.[0] || '';
-  const templateName = startCase(temp.slice(temp.lastIndexOf('_') + 1));
+  const templateName = temp.split('_').map(startCase).join(' ');
   const currentTemplate = templateValues?.[1];
   const data = mapComponentsToParams(currentTemplate);
 

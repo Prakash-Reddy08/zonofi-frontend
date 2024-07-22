@@ -197,11 +197,37 @@ const TemplateButtonsMap = (
       );
     },
   },
+  upload_invoice: {
+    text: 'Upload Invoice',
+    onPress: () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.CREATE_INVOICE,
+          customerId,
+          entityId,
+        })
+      );
+    },
+  },
+  view_invoice: {
+    text: 'View Invoice',
+    onPress: () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.VIEW_INVOICE,
+          customerId,
+          entityId,
+        })
+      );
+    },
+  },
 });
 
 const TemplateTypeButtonsMap: Record<TemplateKeys, TemplateButtonKeys[]> = {
-  billed_order: ['view_order'],
-  order_confirmed_seller: ['view_order'],
+  billed_order: ['view_order', 'view_invoice'],
+  order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
   new_order_created: ['view_order'],
@@ -716,20 +742,16 @@ export const useGetTemplateFromData = (
       msgData?.orderType === OrderImportSourceEnum.MANUAL
         ? String(msgData?.orderId)
         : msgData?.poFileId || msgData?.poNumber,
+    upload_invoice: String(msgData?.orderId),
+    view_invoice: msgData?.invoiceId,
   };
 
   const sellerName = useMemo(() => {
-    if (
-      loggedInUserType === 'principal' ||
-      loggedInUserType === 'cfa' ||
-      loggedInUserType === 'sales'
-    ) {
-      return workspace?.spaceName || '';
-    }
     if (loggedInUserType === 'distributor') {
       return selectedPrincipal?.spaceName || '';
+    } else {
+      return workspace?.spaceName || '';
     }
-    return '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
   console.log(timetoken, messageTemplateSchema.safeParse(template));

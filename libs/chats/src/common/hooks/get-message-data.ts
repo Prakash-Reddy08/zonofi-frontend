@@ -11,7 +11,7 @@ import { startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import { isOwnMessage } from '../functions';
 
-type MessageVariant = 'sender' | 'receiver';
+export type MessageVariant = 'sender' | 'receiver';
 
 const getMessageVariant = (
   uuid: string,

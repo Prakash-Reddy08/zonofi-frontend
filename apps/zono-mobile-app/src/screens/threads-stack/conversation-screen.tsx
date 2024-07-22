@@ -59,6 +59,24 @@ export const ConversationScreen: React.FC<
             },
           });
           break;
+        case ChatActionType.CREATE_INVOICE:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+            params: {
+              customerId: customerId,
+              orderId: entityId,
+              orderNumber: entityId,
+            },
+          });
+          break;
+        case ChatActionType.VIEW_INVOICE:
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+            params: { id: entityId },
+          });
+          break;
         default:
           break;
       }

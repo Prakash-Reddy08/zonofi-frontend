@@ -1,7 +1,8 @@
 import React from 'react';
-import { chatStyles, ChatSVGS, FileParams } from '../../common';
+import { chatStyles, FileParams } from '../../common';
 import {
   ActivityIndicator,
+  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,24 +13,32 @@ import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 
-export const DocumentView: React.FC<FileParams> = ({ link, fileName }) => {
+export const DocumentView: React.FC<FileParams> = ({
+  link = '',
+  filename = '',
+}) => {
   const { downloadFile, loading } = useFileDownloader();
 
   return (
     <TouchableOpacity
       style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
+      onPress={() => Linking.openURL(link)}
     >
       <View style={[conversationStyles.flexRowAlCenter, styles.fileContainer]}>
-        <ChatSVGS.PdfIcon />
+        <Icon name="file" type="feather" size={20} color={theme.text.primary} />
         <View>
-          <Text style={chatStyles.fontSemiBold14Primary}>{fileName}</Text>
-          <Text style={chatStyles.fontRegular10Secondary}>{'PDF'}</Text>
+          <Text style={chatStyles.fontSemiBold14Primary}>{filename}</Text>
         </View>
       </View>
       {loading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
       ) : (
-        <TouchableOpacity onPress={() => downloadFile(link, fileName)}>
+        <TouchableOpacity
+          onPress={(e) => {
+            e.stopPropagation();
+            downloadFile(link, filename);
+          }}
+        >
           <Icon
             name="download"
             type="material-community"

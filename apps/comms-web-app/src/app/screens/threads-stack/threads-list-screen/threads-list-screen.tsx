@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
+import { ConversationView } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   useAppSelector,
@@ -21,7 +22,6 @@ import {
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
-import { Conversation } from '@zonofi/chats-web';
 import { ChatActionType } from '@zonofi/common';
 
 export const ThreadsListScreen: React.FC = () => {
@@ -29,7 +29,6 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
@@ -96,10 +95,8 @@ export const ThreadsListScreen: React.FC = () => {
           showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
-        <Conversation onOpenDetails={() => setDetailsDrawer(true)} />
-        {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
+        <ConversationView setDetailsDrawer={setDetailsDrawer} />
       </div>
-
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
