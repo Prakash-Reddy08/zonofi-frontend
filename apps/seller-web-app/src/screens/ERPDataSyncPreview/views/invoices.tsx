@@ -1,22 +1,17 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable } from '@zonofi/shared';
 import './views.scss';
-import { TexitWithBgColor } from '@zonofi/commerce-price-list-stack';
+
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 
-const getIcon = () => {
-  return (
-    <img alt="icon" src={SHARED_SVGS.Warning} width={'12px'} height={'12px'} />
-  );
-};
 interface InvoicesProps {
   erpData: ERPData;
 }

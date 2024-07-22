@@ -78,7 +78,7 @@ export const Customers: React.FC<CustomersProps> = ({
         <img
           alt="checkbox"
           className="erp-sync-checkbox"
-          src={SHARED_SVGS.CheckBoxBlueSVG}
+          src={SHARED_SVGS.CheckBoxZonoBlue}
           onClick={toggleSelection}
         />
       );
@@ -136,8 +136,20 @@ export const Customers: React.FC<CustomersProps> = ({
       <div className="modal-main-con">
         {confirmModalDummyData.map((item) => (
           <div className="modal-second-con">
-            <img alt="img" src={item.img} style={{ marginTop: '4px' }} />
+            <img
+              alt="img"
+              src={item.img}
+              width="14px"
+              height="14px"
+              style={{
+                marginTop: '4px',
+                padding: '10px',
+                borderRadius: '50%',
+                backgroundColor: item.bgColor,
+              }}
+            />
             <TextPair
+              style={{ gap: '4px' }}
               firstText={item.text1}
               textStyle1={{ fontWeight: 600 }}
               secondText={item.text2}
