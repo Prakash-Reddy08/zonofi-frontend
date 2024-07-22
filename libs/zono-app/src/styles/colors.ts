@@ -50,6 +50,7 @@ const common = {
     '#FFE1D9',
     '#E5EFFF',
   ],
+  babyBlue: '#E5EFFF',
   lightSkyBlueOpacity99: '#93CEFFFC',
   vividLime: '#ADD219',
   vividCerulean: '#00AAE7',
@@ -158,6 +159,7 @@ const common = {
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
+  lightSlateGray: '#778093',
   shadowWhiteGradient: {
     first: '#FCFCFC00',
     second: '#FAFAFA',
@@ -204,6 +206,7 @@ const common = {
   disabledGrey: '#555555',
   cobaltBlue: '#0048B3',
   paleBlue: '#EDF4FF',
+  blueRibbon: '#0167FF',
   threadTags: {
     background: [
       '#fac4b7',

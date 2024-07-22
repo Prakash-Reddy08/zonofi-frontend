@@ -26,20 +26,19 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
   useEffect(() => {
     fetch({
-      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
-        inviteId: selectedPrincipal?.inviteId,
         startDate:
           moment(dateRange.startDate).format('YYYY-MM-DD') + ' 00:00:00',
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
-        ...(selectedPrincipal?.inviteId && isSales
-          ? { inviteId: selectedPrincipal.inviteId }
+        ...(selectedPrincipal?.inviteId && isNotDistributor
+          ? { inviteId: selectedPrincipal?.inviteId }
           : []),
       },
     });

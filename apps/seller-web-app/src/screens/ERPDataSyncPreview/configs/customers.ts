@@ -9,23 +9,23 @@ export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
   },
   firmName: {
     name: 'Firm Name',
-    isComponent: true,
+    field: 'component',
   },
   customerId: {
     name: 'Customer ID',
-    field: 'multiLine2',
+    field: 'component',
   },
   phone: {
     name: 'Phone Number',
-    field: 'multiLine2',
+    field: 'component',
   },
   name: {
     name: 'Contact Name',
-    field: 'multiLine2',
+    field: 'component',
   },
   gst: {
     name: 'GST Number',
-    field: 'multiLine2',
+    field: 'component',
   },
   mappingStatus: {
     name: 'Mapping Status',

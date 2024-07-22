@@ -52,6 +52,7 @@ export interface InvoiceLine {
 }
 
 export interface Invoice {
+  isSelected?: boolean;
   id: string;
   createdDate: string;
   updatedDate: string;

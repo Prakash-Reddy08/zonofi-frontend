@@ -1,0 +1,24 @@
+.switch-tab-button-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-right: 20px;
+}
+.swicth-tab-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-width: 115px;
+    height: 35px;
+    cursor: pointer;
+}
+
+.swicth-active-tab-button {
+   border-style: solid;
+   border-width: 0px;
+   border-bottom-width: 2px;
+   border-bottom-color: #2C9AD9;
+   cursor: pointer;
+
+}

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import {
   flexRender,
@@ -9,8 +9,6 @@ import {
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
 import _ from 'lodash';
-import { BoxShadow } from '@shopify/react-native-skia';
-import { borderBottom, borderRadius, borderTop } from '@mui/system';
 
 export interface RowData {
   subRows: any[];
@@ -88,9 +86,10 @@ interface AllInclusiveTableProps {
   overrideCellWidth?: boolean;
   isLastColumnFixed?: boolean;
   modifiedRowIndices?: any[];
+  showFixedColumnShadow?: boolean;
 }
 
-export const AllInclusiveTable = ({
+export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   columns,
   data,
   ExpandableComponent = null,
@@ -110,24 +109,16 @@ export const AllInclusiveTable = ({
   isLastColumnFixed,
   headerPaddingLeft,
   rowPaddingLeft,
-  modifiedRowIndices=[],
-}: AllInclusiveTableProps) => {
-  const [zoomLevel, setZoomLevel] = useState(100);
-
-  useEffect(() => {
-    const handleResize = () => {
-      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
-      setZoomLevel(newZoomLevel);
-    };
-    handleResize(); // Initial calculation
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
+  modifiedRowIndices = [],
+  showFixedColumnShadow,
+}) => {
+  if (!containerRef) {
+    containerRef = useRef<HTMLTableElement>(null);
+  }
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [zoomLevel, setZoomLevel] = useState(100);
+  const [showLastColumnShadow, setShowLastColumnShadow] = useState(false);
   const tableInstance = useReactTable({
     columns,
     data,
@@ -140,7 +131,7 @@ export const AllInclusiveTable = ({
     autoResetExpanded: false,
   });
 
-  const getRowStyle = (evenRow: boolean, row: any, isSelected: boolean,) => {
+  const getRowStyle = (evenRow: boolean, row: any, isSelected: boolean) => {
     const styleObj = {
       // backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
@@ -160,19 +151,28 @@ export const AllInclusiveTable = ({
     evenRow: boolean,
     isSelected: boolean,
     row: any,
-    index: number,
-    cellIndex: number,
-    modifiedIndices: number[],
-    totalCells: number
-  ) => {
-    const styleObj = {
+    index?: number,
+    cellIndex?: number,
+    modifiedIndices?: number[],
+    totalCells?: number
+  ): React.CSSProperties => {
+    if (!totalCells) {
+      totalCells = 0;
+    }
+    if (!index && index !== 0) {
+      index = -1;
+    }
+
+    const styleObj: React.CSSProperties = {
       textAlign: 'left',
       paddingLeft: rowPaddingLeft || 12,
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
-        modifiedIndices.includes(index) && cellIndex === 0 ? '4px 0 0 4px' : '',
+        modifiedIndices?.includes(index) && cellIndex === 0
+          ? '4px 0 0 4px'
+          : '',
       borderLeft:
-        modifiedIndices.includes(index) && cellIndex === 0
+        modifiedIndices?.includes(index) && cellIndex === 0
           ? '4px solid #32A7E8'
           : '',
       backgroundColor: row?.original?.isParent
@@ -185,25 +185,29 @@ export const AllInclusiveTable = ({
       ...(row?.original?.style ? row?.original.style : {}),
       borderTop: isSelected ? '1px solid #3A94F5' : 'none',
       borderBottom: isSelected ? '1px solid #3A94F5' : 'none',
-      boxShadow: isSelected ? '0px 2px 0px #DDDDDD' : 'none',
     };
+    const boxShadowStyle = isSelected
+      ? { boxShadow: '0px 2px 0px #DDDDDD' }
+      : {};
     const borderStyle = isSelected
       ? {
           borderLeft: cellIndex === 0 ? '1px solid #3A94F5' : 'none',
-          borderRight: cellIndex === totalCells - 1 ? '1px solid #3A94F5' : 'none',
+          borderRight:
+            cellIndex === totalCells - 1 ? '1px solid #3A94F5' : 'none',
         }
       : {};
     const borderRadiusStyle = isSelected
-    ? {
-        borderTopLeftRadius: cellIndex === 0 ? '4px' : '0',
-        borderBottomLeftRadius: cellIndex === 0 ? '4px' : '0',
-        borderTopRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
-        borderBottomRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
-      }
-    : {};
+      ? {
+          borderTopLeftRadius: cellIndex === 0 ? '4px' : '0',
+          borderBottomLeftRadius: cellIndex === 0 ? '4px' : '0',
+          borderTopRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+          borderBottomRightRadius: cellIndex === totalCells - 1 ? '4px' : '0',
+        }
+      : {};
 
     return {
       ...styleObj,
+      ...boxShadowStyle,
       ...borderStyle,
       ...borderRadiusStyle,
     };
@@ -225,7 +229,6 @@ export const AllInclusiveTable = ({
           }
         >
           <td
-            // @ts-ignore
             style={getCellStyle(evenRow, isSelected, row)}
             colSpan={row.getVisibleCells().length}
           >
@@ -237,8 +240,66 @@ export const AllInclusiveTable = ({
     return null;
   };
 
-  const zoomLevelStyles =
-    zoomLevel < 79 ? { maxWidth: '110vw', maxHeight, minHeight } : {};
+  const containerClassName = useMemo(() => {
+    if (wrapperClassName?.includes('fixActionColumn')) {
+      if (showLastColumnShadow) {
+        return wrapperClassName + ' cellShadow';
+      } else {
+        return wrapperClassName?.replace('cellShadow', '');
+      }
+    }
+    return wrapperClassName;
+  }, [showLastColumnShadow]);
+
+  const handleScroll = () => {
+    const element = containerRef?.current;
+    if (element) {
+      const isAtRightEnd =
+        element.scrollLeft + element.clientWidth >= element.scrollWidth;
+      if (isAtRightEnd) {
+        console.log('Scrolled to the right end');
+        setShowLastColumnShadow(false);
+      } else if (showFixedColumnShadow) {
+        console.log('Scrolled to the left');
+        setShowLastColumnShadow(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handleResize = () => {
+      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
+      setZoomLevel(newZoomLevel);
+    };
+    handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    const tableElement = containerRef?.current;
+    console.log('tableElement: ', tableElement);
+    if (tableElement) {
+      tableElement.addEventListener('scroll', handleScroll);
+    }
+    return () => {
+      if (tableElement) {
+        tableElement.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const isScrollPresent =
+      containerRef?.current?.scrollWidth > containerRef?.current?.clientWidth;
+    if (isScrollPresent && showFixedColumnShadow) {
+      setShowLastColumnShadow(true);
+    } else {
+      setShowLastColumnShadow(false);
+    }
+  }, [data]);
 
   return (
     <div
@@ -250,14 +311,14 @@ export const AllInclusiveTable = ({
         ...tableContainerStyles,
         // ...zoomLevelStyles,
       }}
-      className={wrapperClassName}
+      className={containerClassName}
       ref={containerRef}
       onScroll={onScrollList}
     >
       <Table
         className="generic-table"
         style={{
-          borderSpacing: '0 2px',
+          borderSpacing: '0',
           width: '100%',
           ...TableStyles,
         }}
@@ -336,7 +397,6 @@ export const AllInclusiveTable = ({
                   {row.getVisibleCells().map((cell, cellIndex) => (
                     <td
                       key={cell.id}
-                      // @ts-ignore
                       style={getCellStyle(
                         evenRow,
                         isSelected,
@@ -344,7 +404,7 @@ export const AllInclusiveTable = ({
                         index,
                         cellIndex,
                         modifiedRowIndices,
-                      row.getVisibleCells().length
+                        row.getVisibleCells().length
                       )}
                     >
                       {flexRender(

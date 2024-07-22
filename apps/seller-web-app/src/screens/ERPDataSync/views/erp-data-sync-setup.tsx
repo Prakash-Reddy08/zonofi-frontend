@@ -19,13 +19,13 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     selectedType,
     setSelectedErp,
     setSelectedType,
-    fileUploaded,
+    isFileUploaded,
     uploadedFile,
-    setFileUploaded,
     openFileSelector,
     fileError,
     fileSize,
-  } = useERPDataSyncSetup();
+    onFileUpload,
+  } = useERPDataSyncSetup(onClickUploadSync);
 
   return (
     <div className="erp-data-sync-setup">
@@ -136,7 +136,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                 className="erp-data-sync-upload-box"
                 onClick={openFileSelector}
               >
-                {fileUploaded ? (
+                {isFileUploaded ? (
                   <>
                     <span style={theme.fontConfig.regular}>
                       {uploadedFile?.name}
@@ -168,12 +168,12 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             </div>
           </div>
         )}
-        {fileUploaded && (
+        {isFileUploaded && (
           <div className="erp-data-sync-footer">
             <div
               className="erp-data-sync-footer-btn"
               style={theme.fontConfig.semiBold}
-              onClick={onClickUploadSync}
+              onClick={onFileUpload}
             >
               Next
             </div>

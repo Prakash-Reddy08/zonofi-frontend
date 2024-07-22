@@ -251,6 +251,9 @@ import CameraBlack from './camera-black.svg';
 import PhotoBlack from './photo-black.svg';
 import UploadBlack from './upload-black.svg';
 import InfoIconBlue from './infoIcon_blue.svg';
+import OrdersIcon from './OrdersIcon.svg';
+import PaymentsIcon from './PaymentsIcon.svg';
+import SchemesIcon from './schemesIcon.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -493,4 +496,7 @@ export const SVGS = {
   PhotoBlack,
   UploadBlack,
   InfoIconBlue,
+  OrdersIcon,
+  PaymentsIcon,
+  SchemesIcon,
 };

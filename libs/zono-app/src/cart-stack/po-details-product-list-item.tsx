@@ -73,7 +73,7 @@ export const PoDetailsProductListItem: React.FC<
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
-  const customerId = selectedPrincipal.inviteId;
+  const customerId = selectedPrincipal?.inviteId;
   const [fetchScheme] = useLazyGetSchemeQuery();
   const [deleteLine] = useDeleteFromActiveOrderMutation();
   const [loading, setLoading] = useState(false);
