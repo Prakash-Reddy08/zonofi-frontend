@@ -3,11 +3,12 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   dispatch,
   getCurrentChannel,
+  getSelectedThreadCustomer,
   updateChatActionDrawer,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getDocumentAsync } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg, getDocumentAsync } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
@@ -16,18 +17,26 @@ import Popup from 'reactjs-popup';
 export interface MessageOptionsMenuProps {
   handleFileChange: (val: FileUploadOutput[]) => void;
   disabled?: boolean;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
   isMember?: boolean;
 }
 
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
   disabled = false,
+  setToastMsg,
   isMember,
 }) => {
   const ref = useRef(null);
   const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
   const loggedInUser = useGetLoggedInUserType();
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
 
   const location = useLocation();
   const isChannelsPage = location.pathname.includes('communication');
@@ -92,7 +101,16 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => {
-        !isMember && openActionDrawer(ChatActionType.SEND_LEDGER);
+        if (isActive) {
+          !isMember && openActionDrawer(ChatActionType.SEND_LEDGER);
+        } else {
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+            title: `Error`,
+          });
+        }
       },
     },
     sendPaymentRequest: {

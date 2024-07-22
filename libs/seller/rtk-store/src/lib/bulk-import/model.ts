@@ -107,3 +107,13 @@ export enum BulkImportEntityType {
   CUSTOMER_MASTER = 'CUSTOMER_MASTER',
   LEDGER_DETAILS = 'LEDGER_DETAILS',
 }
+
+export interface ErpFileUploadRequest {
+  workspaceId: string;
+  params: {
+    syncType: string;
+    erpSystemCode: string;
+    companyCode: string;
+  };
+  body: FormData;
+}

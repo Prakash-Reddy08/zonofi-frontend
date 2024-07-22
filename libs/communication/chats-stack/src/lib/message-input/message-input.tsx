@@ -15,7 +15,7 @@ import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
 import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
 import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
@@ -29,6 +29,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { FileUploadOutput } from '@zonofi/common';
+import { Toast } from '@zonofi/seller-design-system';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -65,6 +66,12 @@ export const MessageInput: FC<MessageInputProps> = (
 ) => {
   const { typingIndicator, hidden } = props;
   const { theme } = useContext(ThemeContext);
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const {
     file,
@@ -158,6 +165,7 @@ export const MessageInput: FC<MessageInputProps> = (
           handleFileChange={handleFileChange}
           isMember={userData?.workspaceRoles?.[0] === 'member'}
           disabled={disabled}
+          setToastMsg={setToastMsg}
         />
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <TextInput
@@ -193,6 +201,15 @@ export const MessageInput: FC<MessageInputProps> = (
           {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
         </button>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </div>
   );
 };

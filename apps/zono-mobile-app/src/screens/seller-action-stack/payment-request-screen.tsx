@@ -18,21 +18,36 @@ const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-
+  //@ts-ignore
+  const initialPage = route?.params?.initialPage ?? 0;
+  
   const firmList = [
     { key: 'first', title: 'Request' },
     { key: 'second', title: 'From Invoices' },
   ];
 
   const FirstRoute = () => {
-    return <PaymentRequestView />;
+    return (
+      <PaymentRequestView
+        onAddNewQRPress={() =>
+          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
+            data: channelName,
+          })
+        }
+      />
+    );
   };
   const SecondRoute = () => {
-    return <FromInvoicesRequestView />;
+    return (
+      <FromInvoicesRequestView
+        navigation={navigation}
+        channelName={channelName}
+      />
+    );
   };
 
   const renderFirm = (route: { key: any }) => {
@@ -85,6 +100,7 @@ export const PaymentRequestScreen: React.FC<
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         scrollEnabled={false}
+        initialPagePosition={initialPage}
       />
     </View>
   );

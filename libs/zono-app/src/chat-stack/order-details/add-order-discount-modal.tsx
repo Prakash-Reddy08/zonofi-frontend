@@ -166,7 +166,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                 100
               }`
             : orderDiscountType === OrderDiscountLevel.ITEM
-            ? `₹${discountPerQnty}`
+            ? `₹${discountPerQnty.toFixed(2)}`
             : `₹${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
@@ -188,7 +188,9 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas((data?.newQty || 0) * newPrice)}`,
+        value: `₹${formatNumberWithCommas(
+          Number(((data?.newQty || 0) * newPrice).toFixed(2))
+        )}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
         level: 'item',
@@ -297,12 +299,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         snapPoints={snapPoints}
         topInset={insets.top}
         onDismiss={handleClosePress}
-        handleIndicatorStyle={[
-          {
-            backgroundColor: colors['lightTheme'].silverSand,
-            width: ACTUAL_WIDTH * 0.28,
-          },
-        ]}
+        handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
       >
         <View
           style={[

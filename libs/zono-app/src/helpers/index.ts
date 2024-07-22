@@ -34,3 +34,6 @@ export * from './get-url-ids';
 export * from './useMemberInvite';
 export * from './get-formatted-number';
 export * from './get-formatted-address';
+export * from './get-doc-type-icon';
+export * from './get-file-extention';
+export * from './get-file-size';

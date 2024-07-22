@@ -258,3 +258,10 @@ export interface PaymentsChartData {
     paymentsMade: number;
   }[];
 }
+export interface UploadFile {
+  type: string;
+  path: string;
+  size: number;
+  name: string;
+  file: Blob;
+}
