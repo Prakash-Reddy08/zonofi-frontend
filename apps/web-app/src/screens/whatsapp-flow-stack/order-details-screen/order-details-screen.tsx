@@ -29,6 +29,7 @@ import { getConfigValue } from '@zonofi/common';
 import { display } from '@mui/system';
 import { Svg } from 'react-native-svg';
 import OrderDetailsScreenLayout from './order-details-screen-layout';
+import OrderEditScreenLayout from './order-edit-screen-layout';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -145,7 +146,8 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   return (
-    <OrderDetailsScreenLayout orderData={data} />
+    // <OrderDetailsScreenLayout orderData={data} />
+    <OrderEditScreenLayout orderData={data} />
     // <div
     //   className="screen"
     //   style={{ background: colors.cultured.color, height }}
