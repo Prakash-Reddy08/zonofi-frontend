@@ -74,6 +74,15 @@ export const Products: React.FC<ProductsProps> = ({
     );
   };
 
+  const getPrice = (text1: number, text2?: number) => {
+    return (
+      <TextPair
+        firstText={getFormattedAmount(text1)}
+        secondText={text2 && getFormattedAmount(text2)}
+      />
+    );
+  };
+
   const getColumnData = () => {
     return erpData?.products?.map((item, index) => {
       const toggleSelection = () => {
@@ -100,19 +109,15 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={item.sku.secondSku}
           />
         ),
-        buyingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.buyingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.buyingPrice.secondPrice)}
-          />
+        buyingPrice: getPrice(
+          item.buyingPrice.firstPrice,
+          item.buyingPrice.secondPrice
         ),
-        sellingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.sellingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.sellingPrice.secondPrice)}
-          />
+        sellingPrice: getPrice(
+          item.sellingPrice.firstPrice,
+          item.sellingPrice.secondPrice
         ),
-        margin: <TextPair firstText={getFormattedAmount(item.margin)} />,
+        margin: getPrice(item.margin),
         packSize: item.packSize,
         mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
