@@ -7,7 +7,7 @@ import moment from 'moment';
 import React, { useContext } from 'react';
 
 type Props = {
-  orderData: OrderData;
+  orderData: any;
 };
 
 const OrderDetailsScreenLayout = (props: Props) => {
@@ -40,8 +40,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
       totalAmount: 600,
     },
   ];
+  console.log(props?.orderData, 'orderData')
   return (
-    <div className="screen" style={{ ...theme.fontConfig.regular }}>
+    <div className="screen" style={{ ...theme.fontConfig.regular, gap:'0px' }}>
       <div
         id="header_section"
         style={{
@@ -52,13 +53,13 @@ const OrderDetailsScreenLayout = (props: Props) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0px 20px',
+          padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
         }}
       >
         <div style={{ display: 'flex' }}>
-          <div>
+          <div style={{display:'flex', alignItems:'center'}}>
             <img height={18} src={SVGS.UserProfileIcon} />
           </div>
           <div
@@ -71,7 +72,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             Hello, {buyer.name}
           </div>
         </div>
-        <div>
+        <div style={{display:'flex', alignItems:'center'}}>
           <img src={SVGS.ZoTokLogo} />
         </div>
       </div>
@@ -81,7 +82,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
           width: '100%',
           height: '100%',
           background: '#f1f1f1',
-          padding: '0px 20px',
+          padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
         }}
@@ -92,19 +93,21 @@ const OrderDetailsScreenLayout = (props: Props) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '20px 0',
+            padding: '16px 0',
           }}
         >
           <div>
             <h3
               style={{
-                padding: '0 0 5px',
+                padding: '0 0 0px',
                 margin: 0,
                 fontSize: '20px',
+                lineHeight:'20px',
                 color: '#091E42',
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
+              {}
               Order Details
             </h3>
             <p
@@ -122,20 +125,21 @@ const OrderDetailsScreenLayout = (props: Props) => {
             </p>
           </div>
           <div>
-            <button
+            <p
               style={{
                 background: '#D6EAED',
                 borderRadius: '2px',
                 boxShadow: 'none',
                 border: 'none',
                 padding: '6px 10px',
+                margin:0,
                 color: '#0067FF',
                 fontSize: '14px',
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
               {props?.orderData?.status || '-'}
-            </button>
+            </p>
           </div>
         </div>
         <div
@@ -149,14 +153,15 @@ const OrderDetailsScreenLayout = (props: Props) => {
         >
           <h4
             style={{
-              padding: '15px',
+              padding: '14px 16px',
               margin: 0,
               fontSize: '16px',
               color: '#091E42',
+              borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            {props?.orderData?.lines?.length} items in the order
+            {props?.orderData?.lines?.length} Items in the order
           </h4>
           {/* <div
             id="congrats_order"
@@ -189,27 +194,230 @@ const OrderDetailsScreenLayout = (props: Props) => {
           </div> */}
           <div
             id="orderdetails_itemlist"
-            style={{ padding: '0px', margin: '0px' }}
+            style={{ padding: '0px 0 10px', margin: '0px' }}
           >
             {props?.orderData?.lines.map((orderItem) => (
               <div
                 key={orderItem.title}
                 style={{
                   borderBottom: '1px solid #F1F2F4',
-                  padding: '15px',
+                  padding: '12px 16px',
                   margin: 0,
                 }}
               >
                 <h4
                   style={{
-                    padding: '0 0 4px',
+                    padding: '0 0 0px',
                     margin: 0,
                     fontSize: '12px',
                     color: '#091E42',
                     ...theme.fontConfig.condensedSemiBold,
                   }}
                 >
-                  {orderItem?.uploadedProductName}
+                 
+                  {
+                   //@ts-ignore
+                  orderItem?.title}
+                </h4>
+                {/* <p
+                  id="orderdetails_offer"
+                  style={{
+                    fontSize: '12px',
+                    color: '#249F6C',
+                    padding: 0,
+                    margin: 0,
+                  }}
+                >
+                  5% Offer applied!
+                  <span
+                    style={{ color: '#758195', padding: '0 5px', margin: 0 }}
+                  >
+                    worth
+                  </span>
+                  ₹429
+                </p> */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '0 0 0px',
+                    margin: 0,
+                  }}
+                >
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Buying Price{' '}
+                    </span>
+                    ₹{orderItem?.price}
+                  </p>
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Qty{' '}
+                    </span>
+                    {orderItem.quantity}
+                  </p>
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Total Amount{' '}
+                    </span>
+                    ₹{orderItem?.discountedTotal}
+                  </p>
+                </div>
+              </div>
+            ))}
+             {props?.orderData?.lines.map((orderItem) => (
+              <div
+                key={orderItem.title}
+                style={{
+                  borderBottom: '1px solid #F1F2F4',
+                  padding: '12px 16px',
+                  margin: 0,
+                }}
+              >
+                <h4
+                  style={{
+                    padding: '0 0 0px',
+                    margin: 0,
+                    fontSize: '12px',
+                    color: '#091E42',
+                    ...theme.fontConfig.condensedSemiBold,
+                  }}
+                >
+                 
+                  {
+                   //@ts-ignore
+                  orderItem?.title}
+                </h4>
+                {/* <p
+                  id="orderdetails_offer"
+                  style={{
+                    fontSize: '12px',
+                    color: '#249F6C',
+                    padding: 0,
+                    margin: 0,
+                  }}
+                >
+                  5% Offer applied!
+                  <span
+                    style={{ color: '#758195', padding: '0 5px', margin: 0 }}
+                  >
+                    worth
+                  </span>
+                  ₹429
+                </p> */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '0 0 0px',
+                    margin: 0,
+                  }}
+                >
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Buying Price{' '}
+                    </span>
+                    ₹{orderItem?.price}
+                  </p>
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Qty{' '}
+                    </span>
+                    {orderItem.quantity}
+                  </p>
+                  <p
+                    style={{
+                      padding: 0,
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 'normal',
+                      ...theme.fontConfig.condensedSemiBold,
+                    }}
+                  >
+                    <span
+                      style={{ color: '#758195', ...theme.fontConfig.regular }}
+                    >
+                      Total Amount{' '}
+                    </span>
+                    ₹{orderItem?.discountedTotal}
+                  </p>
+                </div>
+              </div>
+            ))}
+             {props?.orderData?.lines.map((orderItem) => (
+              <div
+                key={orderItem.title}
+                style={{
+                  borderBottom: '0px solid #F1F2F4',
+                  padding: '12px 16px',
+                  margin: 0,
+                }}
+              >
+                <h4
+                  style={{
+                    padding: '0 0 0px',
+                    margin: 0,
+                    fontSize: '12px',
+                    color: '#091E42',
+                    ...theme.fontConfig.condensedSemiBold,
+                  }}
+                >
+                 
+                  {
+                   //@ts-ignore
+                  orderItem?.title}
                 </h4>
                 {/* <p
                   id="orderdetails_offer"
@@ -302,7 +510,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
         >
           <h4
             style={{
-              padding: '15px',
+              padding: '14px 16px',
               margin: 0,
               fontSize: '16px',
               color: '#091E42',
@@ -315,7 +523,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
           <div
             id="billdetails_list"
             style={{
-              padding: '15px',
+              padding: '12px 16px',
               margin: 0,
               fontSize: '12px',
               color: '#091E42',
@@ -327,7 +535,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
@@ -349,7 +557,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
@@ -371,7 +579,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 color: '#2ABB7F',
                 margin: '0px',
                 ...theme.fontConfig.condensedSemiBold,
@@ -381,7 +589,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: '45%',
                   height: '1px',
                 }}
               ></li>
@@ -395,7 +603,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
@@ -419,7 +627,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
@@ -443,8 +651,8 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '15px 0 15px',
-                margin: '10px 0 0',
+                padding: '10px 0 5px',
+                margin: '6px 0 0',
                 fontWeight: 'bold',
                 borderTop: '1px solid #F1F2F4',
                 ...theme.fontConfig.condensedSemiBold,
@@ -469,7 +677,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
         >
           <h4
             style={{
-              padding: '15px',
+              padding: '14px 16px',
               margin: 0,
               fontSize: '16px',
               color: '#091E42',
@@ -482,7 +690,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
           <div
             id="ordersummary_list"
             style={{
-              padding: '15px',
+              padding: '14px 16px',
               margin: 0,
               fontSize: '12px',
               color: '#091E42',

@@ -40,7 +40,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const { height } = Dimensions.get('window');
-  const [data, setData] = useState<OrderData>();
+  const [data, setData] = useState<any>();
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
@@ -146,8 +146,8 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   return (
-    // <OrderDetailsScreenLayout orderData={data} />
-    <OrderEditScreenLayout orderData={data} />
+    <OrderDetailsScreenLayout orderData={data} />
+    // <OrderEditScreenLayout orderData={data} />
     // <div
     //   className="screen"
     //   style={{ background: colors.cultured.color, height }}
