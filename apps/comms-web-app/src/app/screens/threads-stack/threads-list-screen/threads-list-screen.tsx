@@ -32,12 +32,11 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const location = useLocation();
 
-
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
   const setDetailsDrawer = (val?: boolean) => {
-    setDetailsDrawerState(prevState => val ? val : !prevState );
+    setDetailsDrawerState((prevState) => (val ? val : !prevState));
     dispatch(
       updateChatActionDrawer({
         open: false,
@@ -83,7 +82,6 @@ export const ThreadsListScreen: React.FC = () => {
       theme.secondary
     );
     setDetailsDrawer(true);
-    
   }, []);
 
   useEffect(() => {
@@ -107,7 +105,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
           <ChatActionViewOrderDrawer isWindowComponent={true} />
