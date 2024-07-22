@@ -114,6 +114,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       sortBy: sortField?.field ? sortField?.field : 'createdDate',
       sortDirection:
         sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
+      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
     }).then(() => {
       setLoading(false);
     });
