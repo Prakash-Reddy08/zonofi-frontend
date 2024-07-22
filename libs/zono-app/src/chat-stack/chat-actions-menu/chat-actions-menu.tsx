@@ -111,8 +111,11 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       icon: 'Payment',
       onPress: () => {
         //@ts-ignore
-        navigationRef.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+          params: {
+            customerId: currentChannel?.customerId,
+          },
         });
       },
       color: '#FFF8C6',

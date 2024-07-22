@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -16,28 +16,31 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
+
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
 > = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+
   //@ts-ignore
   const initialPage = route?.params?.initialPage ?? 0;
-  
+
   const firmList = [
     { key: 'first', title: 'Request' },
     { key: 'second', title: 'From Invoices' },
   ];
-
   const FirstRoute = () => {
     return (
       <PaymentRequestView
+        navigation={navigation}
         onAddNewQRPress={() =>
           navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
             data: channelName,
           })
         }
+        channel={channel}
       />
     );
   };
@@ -50,16 +53,19 @@ export const PaymentRequestScreen: React.FC<
     );
   };
 
-  const renderFirm = (route: { key: any }) => {
-    switch (route.key) {
-      case 'first':
-        return <FirstRoute />;
-      case 'second':
-        return <SecondRoute />;
-      default:
-        return null;
-    }
-  };
+  const renderFirm = useCallback(
+    (route: { key: string }) => {
+      switch (route.key) {
+        case 'first':
+          return <FirstRoute />;
+        case 'second':
+          return <SecondRoute />;
+        default:
+          return null;
+      }
+    },
+    [FirstRoute, SecondRoute]
+  );
 
   return (
     <View

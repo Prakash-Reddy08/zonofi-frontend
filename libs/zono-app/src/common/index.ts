@@ -61,3 +61,4 @@ export * from './connectivity-component';
 export * from './floating-button';
 export * from './thread-member-list';
 export * from './image-with-alt';
+export * from './upload-media-modal';
