@@ -205,7 +205,7 @@ const common = {
   disabledGrey: '#555555',
   cobaltBlue: '#0048B3',
   paleBlue: '#EDF4FF',
-  blueRibbon:'#0167FF',
+  blueRibbon: '#0167FF',
   threadTags: {
     background: [
       '#fac4b7',
@@ -217,6 +217,8 @@ const common = {
     ],
     text: ['#7b3826', '#377058', '#654594', '#34568b', '#826222', '#4500FF'],
   },
+  aquaMist: '#C8FAF9',
+  sereneBlue: '#DCF0FB',
 };
 
 const zonoDigitalColors = {
