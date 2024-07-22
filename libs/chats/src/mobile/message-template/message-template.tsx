@@ -15,7 +15,7 @@ import {
 } from '../../common';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { conversationStyles } from '../styles';
-import { ImageWithAlt } from './image-with-alt';
+import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
@@ -74,7 +74,7 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
         )}
         {isForwarded && (
           <View style={[conversationStyles.flexRowAlCenter]}>
-            <ChatSVGS.ForwardArrow
+            <ChatSVGS.Forward
               // @ts-ignore
               height={16}
               width={16}
@@ -152,11 +152,10 @@ const TemplateComponents = (
         {text}
       </Text>
       {file?.map(({ link, filename }) => (
-        <ImageWithAlt
-          source={{ uri: link }}
-          style={styles.image}
-          resizeMode="cover"
-          alt={filename || templateName}
+        <ImageView
+          link={link}
+          filename={filename}
+          templateName={templateName}
         />
       ))}
     </View>
@@ -164,11 +163,10 @@ const TemplateComponents = (
   image: (templateName: string, _: string, file?: FileParams[]) => (
     <View>
       {file?.map(({ link, filename }) => (
-        <ImageWithAlt
-          source={{ uri: link }}
-          style={styles.image}
-          resizeMode="cover"
-          alt={filename || templateName}
+        <ImageView
+          link={link}
+          filename={filename}
+          templateName={templateName}
         />
       ))}
     </View>

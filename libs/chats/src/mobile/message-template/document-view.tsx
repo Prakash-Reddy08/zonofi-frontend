@@ -18,6 +18,7 @@ export const DocumentView: React.FC<FileParams> = ({
   filename = '',
 }) => {
   const { downloadFile, loading } = useFileDownloader();
+  const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   return (
     <TouchableOpacity
@@ -28,6 +29,7 @@ export const DocumentView: React.FC<FileParams> = ({
         <Icon name="file" type="feather" size={20} color={theme.text.primary} />
         <View>
           <Text style={chatStyles.fontSemiBold14Primary}>{filename}</Text>
+          <Text style={chatStyles.fontRegular10Secondary}>{ext}</Text>
         </View>
       </View>
       {loading ? (

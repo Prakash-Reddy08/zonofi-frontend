@@ -1,5 +1,3 @@
-import { dispatch, showToast } from '@zonofi/seller-rtk-store';
-import { ErrorVariants } from '@zonofi/zono-app';
 import { useState } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -60,14 +58,7 @@ export const useFileDownloader = () => {
         }
       })
       .catch((err) => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Failed to download file',
-            type: ErrorVariants.DANGER,
-            responseStatus: JSON.stringify(err),
-          })
-        );
+        console.error(err);
         setLoading(false);
       });
   };

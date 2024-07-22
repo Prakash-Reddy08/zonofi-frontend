@@ -36,12 +36,9 @@ const buttonSchema = z.object({
   example: z.array(z.string()).optional(),
 });
 
-const imageSchema = z.object({
+const fileSchema = z.object({
   link: z.string(),
-});
-
-const documentSchema = imageSchema.extend({
-  fileName: z.string().optional(),
+  filename: z.string().optional(),
 });
 
 const componentSchema = z.object({
@@ -56,8 +53,8 @@ export const parameterSchema = z.object({
   text: z.coerce.string().optional(),
   type: parameterTypeSchema,
   payload: z.string().optional(),
-  image: imageSchema.optional(),
-  document: documentSchema.optional(),
+  image: fileSchema.optional(),
+  document: fileSchema.optional(),
 });
 
 const paramsSchema = z.object({

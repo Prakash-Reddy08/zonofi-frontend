@@ -16,6 +16,7 @@ import {
 } from '../../common';
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
+import { ImageView } from './image-view';
 
 export const MessageTemplate: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -64,11 +65,10 @@ export const MessageTemplate: React.FC<MessageTemplateProps> = ({
             className="forwarded-msg comms-font-size-small"
             style={chatStyles.fontRegular10SecondaryItalic}
           >
-            <img
-              src={ChatSVGS.ForwardArrow}
+            <ChatSVGS.Forward
               height={16}
               width={16}
-              alt="forward"
+              color={theme.text.secondary}
             />
             Forwarded
           </div>
@@ -139,10 +139,10 @@ const TemplateComponents = (
         {text}
       </div>
       {file?.map(({ link, filename }) => (
-        <img
-          className="template-image"
-          src={link}
-          alt={filename || templateName}
+        <ImageView
+          link={link}
+          filename={filename}
+          templateName={templateName}
         />
       ))}
     </div>
@@ -150,10 +150,10 @@ const TemplateComponents = (
   image: (templateName: string, _: string, file?: FileParams[]) => (
     <div>
       {file?.map(({ link, filename }) => (
-        <img
-          className="template-image"
-          src={link}
-          alt={filename || templateName}
+        <ImageView
+          link={link}
+          filename={filename}
+          templateName={templateName}
         />
       ))}
     </div>

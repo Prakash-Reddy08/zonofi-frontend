@@ -36,43 +36,6 @@ interface TemplateButtons {
   onPress: () => void;
 }
 
-// export const onUploadInvoice = (data: OrderMessage) => {
-//   dispatch(
-//     updateChatActionDrawer({
-//       open: true,
-//       type: ChatActionType.CREATE_INVOICE,
-//       entityId: String(data?.orderId),
-//       customerId: data?.inviteId || '',
-//     })
-//   );
-// };
-
-// export const onViewInvoice = (data: InvoiceMessage) => {
-//   dispatch(
-//     updateChatActionDrawer({
-//       open: true,
-//       type: ChatActionType.VIEW_INVOICE,
-//       entityId: data?.invoiceId,
-//       customerId: data?.inviteId || '',
-//     })
-//   );
-// };
-
-// export const onReviewInvoice = (data: PaymentMessage) => {
-//   dispatch(
-//     updateChatActionDrawer({
-//       open: true,
-//       type: ChatActionType.REVIEW_PAYMENT_INVOICE,
-//       suggestions: isArray(data?.invoice)
-//         ? data?.invoice?.map(({ invoiceId }) => invoiceId) || []
-//         : [],
-//       customerId: isArray(data?.invoice)
-//         ? data?.invoice?.[0]?.inviteId
-//         : data?.invoice?.inviteId || '',
-//     })
-//   );
-// };
-
 const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   billed_order: [
     {
@@ -281,14 +244,25 @@ const getMediaTemplateFromObject = (
   media: Media[],
   text: string
 ): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path }) => ({
+  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
-    parameters: [{ type: 'image', image: { link: path || cUrl } }],
+    parameters: [
+      cntType.includes('image')
+        ? { type: 'image', image: { link: path || cUrl, filename: name } }
+        : {
+            type: 'document',
+            document: { link: path || cUrl, filename: name },
+          },
+    ],
   })) as TemplateParams;
-  const mediaComponents = Array.from({ length: media.length }, () => ({
-    type: 'HEADER',
-    format: 'IMAGE',
-  })) as TemplateComponents;
+  const mediaComponents = media.map(({ cntType }) =>
+    cntType.includes('image')
+      ? {
+          type: 'HEADER',
+          format: 'IMAGE',
+        }
+      : { type: 'HEADER', format: 'DOCUMENT' }
+  ) as TemplateComponents;
   return {
     media: {
       params: mediaParams,

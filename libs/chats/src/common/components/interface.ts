@@ -36,3 +36,12 @@ export interface UnreadCountBubbleProps {
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
 }
+
+export interface FileParams {
+  link?: string;
+  filename?: string;
+}
+
+export interface ImageViewProps extends FileParams {
+  templateName: string;
+}

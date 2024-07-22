@@ -2,6 +2,7 @@ import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
 import { isEmpty, isUndefined, startCase } from 'lodash';
 import { ReactNode } from 'react';
 import { replacePlaceholders } from '../functions';
+import { FileParams } from './interface';
 
 export type TemplateKeys =
   | 'billed_order'
@@ -28,11 +29,6 @@ type TemplateComponentsType =
   | 'document'
   | 'imageHeader'
   | 'documentHeader';
-
-export interface FileParams {
-  link?: string;
-  filename?: string;
-}
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,

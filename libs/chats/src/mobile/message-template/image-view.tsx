@@ -1,0 +1,100 @@
+import {
+  ImageProps,
+  Image,
+  Text,
+  NativeSyntheticEvent,
+  ImageErrorEventData,
+  ActivityIndicator,
+  StyleSheet,
+  TouchableOpacity,
+  Linking,
+} from 'react-native';
+import { chatStyles, ChatSVGS, ImageViewProps } from '../../common';
+import { useState } from 'react';
+import { useFileDownloader } from '../helpers';
+import { theme } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+
+export const ImageView: React.FC<ImageViewProps> = ({
+  link = '',
+  filename = '',
+  templateName,
+}) => {
+  const { downloadFile, loading } = useFileDownloader();
+
+  return (
+    <TouchableOpacity
+      style={[styles.imageWrapper]}
+      onPress={() => Linking.openURL(link)}
+    >
+      <ImageWithAlt
+        source={{ uri: link }}
+        style={styles.image}
+        resizeMode="cover"
+        alt={filename || templateName}
+      />
+
+      {filename.length > 0 && (
+        <TouchableOpacity
+          style={[styles.download]}
+          onPress={(e) => {
+            e.stopPropagation();
+            downloadFile(link, filename);
+          }}
+        >
+          {loading ? (
+            <ActivityIndicator size={20} color={theme.text.secondary} />
+          ) : (
+            <Icon
+              name="download"
+              type="material-community"
+              size={20}
+              color={theme.text.secondary}
+            />
+          )}
+        </TouchableOpacity>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const ImageWithAlt: React.FC<ImageProps> = (props) => {
+  const [showAltText, setShowAltText] = useState(false);
+  const { alt = '', onError = () => {} } = props;
+
+  const onImageError = (error: NativeSyntheticEvent<ImageErrorEventData>) => {
+    setShowAltText(true);
+    console.log(error);
+    onError(error);
+  };
+
+  return !showAltText ? (
+    <Image {...props} onError={onImageError} />
+  ) : (
+    <Text style={[chatStyles.fontRegular14Primary]}>
+      <ChatSVGS.Photos
+        // @ts-ignore
+        height={16}
+        width={16}
+      />
+      {alt}
+    </Text>
+  );
+};
+
+export const styles = StyleSheet.create({
+  imageWrapper: { position: 'relative' },
+  image: {
+    width: '100%',
+    aspectRatio: 1.5,
+    borderRadius: 12,
+  },
+  download: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    borderRadius: 5,
+    padding: 1,
+    backgroundColor: 'white',
+  },
+});

@@ -10,6 +10,7 @@ export const DocumentView: React.FC<FileParams> = ({
   filename = '',
 }) => {
   const { downloadFile, loading } = useFileDownloader();
+  const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   return (
     <div
@@ -22,7 +23,8 @@ export const DocumentView: React.FC<FileParams> = ({
       <div className="chat-flexRowAlCenter file-container">
         <Icon name="file" type="feather" size={20} color={theme.text.primary} />
         <div>
-          <span style={chatStyles.fontSemiBold14Primary}>{filename}</span>
+          <div style={chatStyles.fontSemiBold14Primary}>{filename}</div>
+          <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>
       {loading ? (

@@ -45,9 +45,25 @@
       padding: 4px 12px;
     }
 
-    img.template-image {
-      width: 100%;
-      border-radius: 12px;
+    .image-wrapper {
+      position: relative;
+      display: inline-block;
+      object-fit: contain;
+
+      img.template-image {
+        width: 100%;
+        border-radius: 12px;
+      }
+
+      button.download-button {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: white;
+        border-radius: 5px;
+        padding: 1px;
+        cursor: pointer;
+      }
     }
 
     .document-view {
