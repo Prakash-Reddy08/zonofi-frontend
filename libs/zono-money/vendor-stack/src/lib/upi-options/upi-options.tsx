@@ -1,11 +1,9 @@
-import { UPI } from '@zonofi/zono-money-payment-stack';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
 import {
   BrowserType,
-  ErrorVariants,
   getBrowserType,
   isWeb,
   PaymentProvider,
@@ -23,6 +21,7 @@ import {
   SVGS,
 } from '@zonofi/zono-money-design-system';
 import {
+  ErrorVariants,
   SelectedUPIApp,
   getCustomerInvite,
   getPaymentDetails,
@@ -34,6 +33,12 @@ import {
 } from '@zonofi/zono-money-store';
 import { useDispatch, useSelector } from 'react-redux';
 import { ItemUpiOptions } from '../item-upi-options/item-upi-options';
+
+interface UPI {
+  displayName: string;
+  icon: string;
+  id: string;
+}
 
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {
