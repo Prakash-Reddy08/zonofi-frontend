@@ -7,6 +7,7 @@ import {
   getDocumentAsync,
   getFileSize,
   TostMsg,
+  ToastType,
 } from '@zonofi/shared';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -24,11 +25,12 @@ import {
   getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
   publishMessage: (type: MessageType, data: File, text?: string) => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>
 }
 
 interface fileData {
@@ -40,6 +42,7 @@ interface fileData {
 export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   onCloseDrawer,
   publishMessage,
+  setToastMsg
 }: ChatDrawerForCreateOrderProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -57,12 +60,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [toastMsg, setToastMsg] = useState<TostMsg>({
-    toast: false,
-    toastType: ToastType.WARNING,
-    title: '',
-    msg: '',
-  });
+
   const channel = useAppSelector(getCurrentChannel);
 
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
@@ -377,15 +375,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
       {renderDescription()}
       {renderUploadButton()}
       {renderCreateOrderButton()}
-      <Toast
-        open={toastMsg.toast}
-        setToast={() =>
-          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-        }
-        title={toastMsg.title}
-        description={toastMsg.msg}
-        toastType={toastMsg.toastType}
-      />
     </>
   );
 };

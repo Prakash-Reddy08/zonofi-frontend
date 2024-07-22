@@ -25,6 +25,7 @@ import {
   ProductVariants,
   Scheme,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
@@ -38,6 +39,7 @@ export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
 > = ({ route }) => {
   const schemeId = route?.params?.id;
+  const isHideAddToCartOrOrder = route?.params?.isHideAddToCartOrOrder;
 
   const [fetchSchemeDetails, fetchSchemeDetailsResponse] =
     useLazyGetSchemeQuery();
@@ -46,6 +48,7 @@ export const SchemeDetailsScreen: React.FC<
   const [productDetails, setProductDetails] = useState<ProductVariants>();
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const {
     status: statusText,
     color: statusColor,
@@ -54,7 +57,8 @@ export const SchemeDetailsScreen: React.FC<
 
   useEffect(() => {
     fetchSchemeDetails({
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      principalWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
       id: schemeId,
     });
   }, []);
@@ -63,7 +67,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
@@ -426,20 +430,22 @@ export const SchemeDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <View
-        style={[
-          globalStyles.width100,
-          globalStyles.p12,
-          globalStyles.topBorderR8,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <AddToCart
-          selectedOrder={cartProduct}
-          isDisabled={status !== Strings.ACTIVE}
-          variant={AddToCartVariant.DETAILS}
-        />
-      </View>
+      {!isHideAddToCartOrOrder && (
+        <View
+          style={[
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.topBorderR8,
+            { backgroundColor: colors['lightTheme'].secondary },
+          ]}
+        >
+          <AddToCart
+            selectedOrder={cartProduct}
+            isDisabled={status !== Strings.ACTIVE}
+            variant={AddToCartVariant.DETAILS}
+          />
+        </View>
+      )}
     </SafeAreaView>
   );
 };

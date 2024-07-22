@@ -433,6 +433,7 @@ export const globalStyles = StyleSheet.create({
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
+  mT56: { marginTop: 56 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
@@ -1652,5 +1653,9 @@ export const globalStyles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     marginRight: 45,
+  },
+  bottomSheetIndicator: {
+    backgroundColor: colors['lightTheme'].silverSand,
+    width: ACTUAL_WIDTH * 0.28,
   },
 });

@@ -230,7 +230,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   };
 
   return (
-    <ScrollView>
+    <>
       <TransactionChips />
       {ledgerList?.length === 0 && config.loading ? (
         <View
@@ -276,6 +276,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
           paymentDetailsResponse={paymentDetailsResponse}
         />
       </BottomSheetModalWrapper>
-    </ScrollView>
+    </>
   );
 };

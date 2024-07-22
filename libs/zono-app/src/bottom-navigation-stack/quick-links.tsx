@@ -9,9 +9,20 @@ import {
 } from 'react-native';
 import { CopilotStep } from 'react-native-copilot';
 import { SVGS } from '../assets';
-import { Strings, TourGuideConfig, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_WIDTH,
+  Strings,
+  TourGuideConfig,
+  ZONOAPPROUTES,
+} from '../constants';
 import { colors, globalStyles } from '../styles';
 import { IconTextBox } from './icon-text-box';
+import {
+  getIsDistributorFlow,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { InviteUserType } from '../types';
 
 interface QuickLinksGroupProps {
   navigation: any;
@@ -23,6 +34,8 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
   containerStyle,
   isDistributorFlow = true,
 }) => {
+  const isCustomerFlow = useAppSelector(getIsDistributorFlow);
+
   const quickLinks: {
     name: string;
     iconName: string;
@@ -48,11 +61,32 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         }
       },
       alignment: 'col',
-      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
+    },
+    {
+      name: Strings.SCHEMES,
+      iconName: 'SchemesIcon',
+      onPress: () => {
+        if (isDistributorFlow) {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+          });
+        } else {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            params: {
+              isHideAddToCartOrOrder: true,
+              id: 1,
+            },
+          });
+        }
+      },
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
     {
       name: Strings.ORDERS,
-      iconName: 'LatestOrder',
+      iconName: 'OrdersIcon',
       onPress: () => {
         if (isDistributorFlow) {
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -65,7 +99,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         }
       },
       alignment: 'col',
-      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
     {
       name: Strings.LEDGER,
@@ -85,7 +119,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         }
       },
       alignment: 'col',
-      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
     {
       name: Strings.INVOICES,
@@ -96,7 +130,14 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
         });
       },
       alignment: 'col',
-      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -10 }],
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
+    },
+    {
+      name: Strings.PAYMENTS,
+      iconName: 'PaymentsIcon',
+      onPress: () => null,
+      alignment: 'col',
+      textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],
     },
   ];
   return (
@@ -112,44 +153,57 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       </Text>
       <View
         style={[
-          globalStyles.flex1,
-          globalStyles.flexRowAlCenterJcSpaceEve,
+          globalStyles.flexRowAlCenterJcFlexStart,
           globalStyles.mL4,
           globalStyles.mR8,
-          globalStyles.gap8,
-          globalStyles.mT16,
+          globalStyles.gap6,
+          globalStyles.mT24,
+          globalStyles.pH4,
+          globalStyles.flexWrap,
+          isCustomerFlow && globalStyles.mB16,
         ]}
       >
-        {quickLinks.map((val) => {
-          const isCatalaog = val.name === Strings.CATALOG;
-          const isComingSoon =
-            val.name === Strings.PAYMENTS || val.name === Strings.CHANNELS;
-          const SVG = SVGS[val.iconName];
-          return isCatalaog ? (
-            <CopilotStep
-              text={TourGuideConfig.four.text}
-              order={TourGuideConfig.four.order}
-              name={TourGuideConfig.four.name}
-            >
-              <IconTextBox
-                Icon={<SVG />}
-                text={val.name}
-                onPress={val.onPress}
-                alignment={val.alignment}
-                textStyle={val.textStyle}
-              />
-            </CopilotStep>
-          ) : (
-            <IconTextBox
-              Icon={<SVG width={74} height={64} />}
-              text={val.name}
-              comingSoon={isComingSoon}
-              onPress={val.onPress}
-              alignment={val.alignment}
-              textStyle={val.textStyle}
-            />
-          );
-        })}
+        {quickLinks
+          ?.filter((i) => {
+            if (isCustomerFlow) {
+              return ![Strings.SCHEMES, Strings.PAYMENTS]?.includes(i.name);
+            }
+            return i;
+          })
+          .map((val) => {
+            const isCatalaog = val.name === Strings.CATALOG;
+            const isComingSoon =
+              val.name === Strings.PAYMENTS || val.name === Strings.CHANNELS;
+            const SVG = SVGS[val.iconName];
+            return isCatalaog ? (
+              <CopilotStep
+                text={TourGuideConfig.four.text}
+                order={TourGuideConfig.four.order}
+                name={TourGuideConfig.four.name}
+              >
+                <View>
+                  <IconTextBox
+                    Icon={<SVG width={68} height={64} />}
+                    text={val.name}
+                    onPress={val.onPress}
+                    alignment={val.alignment}
+                    textStyle={val.textStyle}
+                  />
+                </View>
+              </CopilotStep>
+            ) : (
+              <View>
+                <IconTextBox
+                  Icon={<SVG width={68} height={64} />}
+                  text={val.name}
+                  comingSoon={isComingSoon}
+                  onPress={val.onPress}
+                  alignment={val.alignment}
+                  textStyle={val.textStyle}
+                />
+              </View>
+            );
+          })}
       </View>
     </View>
   );

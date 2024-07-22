@@ -57,10 +57,8 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
             tabButtonStyle={{
               minWidth: 130,
               marginRight: 15,
-              minHeight: 60,
-              marginTop: -10,
+              height: 60
             }}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
           />
         ) : (
           <div
