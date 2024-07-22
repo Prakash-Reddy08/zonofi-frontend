@@ -321,7 +321,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
@@ -358,9 +357,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       cfaDivisionLink: (
         <CustomerDrawerCfaAccordionSection
           setFormEdited={setFormEdited}
-          setCustomerDetails={setCustomerDetails}
-          customerDetails={customerDetails}
-          cfaDivisions={customerDetails?.cfa}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          cfaDivisions={
+            bulkCustomerEdit ? bulkEditRow?.cfa : customerDetails?.cfa
+          }
         />
       ),
     },
@@ -520,13 +523,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
-      setErrorModal({
-        show: true,
-        message: 'CFA and Division are required fields',
-      });
-      return;
-    }
+    // if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
+    //   setErrorModal({
+    //     show: true,
+    //     message: 'CFA and Division are required fields',
+    //   });
+    //   return;
+    // }
 
     const newObj = {
       customerName: bulkEditRow?.name,
@@ -729,7 +732,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
-        customHeaderName={`${customerDetails?.firmName ?? '' }`}
+        customHeaderName={`${customerDetails?.firmName ?? ''}`}
         drawerName="Customer"
       />
       <WarningModal
