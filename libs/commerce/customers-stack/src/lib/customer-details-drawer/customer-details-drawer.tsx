@@ -142,6 +142,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
+        creditLimitPeriod: data?.creditLimitPeriod,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);

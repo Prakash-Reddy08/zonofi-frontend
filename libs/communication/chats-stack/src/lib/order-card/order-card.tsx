@@ -67,6 +67,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ? String(order?.orderId)
                 : order?.poFileId || order?.poNumber,
             customerId: order?.inviteId || '',
+            animations: true,
           })
         );
         break;
@@ -76,6 +77,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             open: true,
             type: ChatActionType.VIEW_INVOICE,
             entityId: invoice?.invoiceId,
+            animations: true,
             customerId: invoice?.inviteId || '',
           })
         );

@@ -85,6 +85,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   }, [channel]);
 
   useEffect(() => {
+    if (tab === 1) {
+      setSelectedTab(SelectedTabEnum.DETAILS);
+    }
+  }, [tab]);
+
+  useEffect(() => {
     actionDrawer?.subType &&
       setSelectedTab(actionDrawer.subType as SelectedTabEnum);
     setTab(actionDrawer?.tab ?? 0);
@@ -138,7 +144,6 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             customerSearchListRes?.data?.customers?.[0]
           )
         );
-
       }
     }
   }, [customerSearchListRes]);
