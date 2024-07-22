@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Platform, Alert } from 'react-native';
 import {
   AnimatedTextInput,
   AnimatedTextInputRef,
@@ -7,23 +7,30 @@ import {
   PaymentDetailSection,
   Strings,
   TopHeader,
+  UploadMediaModal,
   colors,
   commonTextInputProps,
   globalStyles,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { SellerActionStackNavProps } from '../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PaymentAddQRScreen: React.FC<
   SellerActionStackNavProps<'PaymentAddQRScreen'>
 > = ({ navigation, route }) => {
   const qrNameRef = React.useRef<AnimatedTextInputRef>(null);
+  const uploadPaymentModalRef = React.useRef<BottomSheetModal>(null);
   const { data } = route.params;
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const onUploadQrPress = () => {
+    uploadPaymentModalRef.current?.present();
   };
 
   return (
@@ -54,7 +61,7 @@ export const PaymentAddQRScreen: React.FC<
           ]}
         >
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={onUploadQrPress}
             activeOpacity={0.7}
             style={[
               globalStyles.borderRd12,
@@ -111,6 +118,12 @@ export const PaymentAddQRScreen: React.FC<
           />
         </View>
       </View>
+      <UploadMediaModal
+        ref={uploadPaymentModalRef}
+        onDocumentOpen={() => {}}
+        onCameraOpen={() => {}}
+        onGalleryOpen={() => {}}
+      />
     </View>
   );
 };
