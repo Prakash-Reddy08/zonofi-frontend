@@ -132,39 +132,39 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const linkCustomComponent = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          flex: 1,
-          // margin: 20,
-        }}
-      >
-        <CustomerDrawerCfaSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-        />
-        <CustomerDrawerDivisionSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-          divisionDropdownOptions={divisionDropdownOptions}
-          onOpenDivisionDropdown={onOpenDivisionDropdown}
-          isFetching={divisionsAPIResponse?.isFetching}
-        />
+  // const linkCustomComponent = () => {
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         alignItems: 'stretch',
+  //         flex: 1,
+  //         // margin: 20,
+  //       }}
+  //     >
+  //       <CustomerDrawerCfaSection
+  //         setFormEdited={setFormEdited}
+  //         customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+  //         setCustomerDetails={
+  //           bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+  //         }
+  //       />
+  //       <CustomerDrawerDivisionSection
+  //         setFormEdited={setFormEdited}
+  //         customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+  //         setCustomerDetails={
+  //           bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+  //         }
+  //         divisionDropdownOptions={divisionDropdownOptions}
+  //         onOpenDivisionDropdown={onOpenDivisionDropdown}
+  //         isFetching={divisionsAPIResponse?.isFetching}
+  //       />
 
-        {/* <CustomerDrawerTeamSection /> */}
-      </div>
-    );
-  };
+  //       {/* <CustomerDrawerTeamSection /> */}
+  //     </div>
+  //   );
+  // };
 
   const onOpenStatesDropdown = () => {
     getStatesAPI();
