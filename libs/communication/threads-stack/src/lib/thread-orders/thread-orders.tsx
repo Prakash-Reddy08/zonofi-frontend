@@ -92,6 +92,7 @@ export const getThreadOrderItem = (
   tab: number,
   showHr: boolean,
   height: number,
+  subType: SelectedTabEnum,
   showRight?: boolean
 ) => {
   return (
@@ -115,7 +116,7 @@ export const getThreadOrderItem = (
                   updateChatActionDrawer({
                     open: false,
                     type: ChatActionType.DETAILS,
-                    subType: SelectedTabEnum.ORDERS,
+                    subType: subType,
                     tab,
                     suggestions: [],
                     entityId: '',
@@ -339,6 +340,7 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
                     1,
                     isShowhr,
                     48,
+                    SelectedTabEnum.ORDERS,
                     true
                   );
                 })}
