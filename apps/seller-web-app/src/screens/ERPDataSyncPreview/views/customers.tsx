@@ -73,22 +73,13 @@ export const Customers: React.FC<CustomersProps> = ({
   };
 
   const renderCheckbox = (value, disabled, toggleSelection) => {
-    if (value) {
-      return (
-        <img
-          alt="checkbox"
-          className="erp-sync-checkbox"
-          src={SHARED_SVGS.CheckBoxZonoBlue}
-          onClick={toggleSelection}
-        />
-      );
-    }
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
-        src={SHARED_SVGS.CheckBoxDefault}
+        src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
         onClick={toggleSelection}
+        style={{ padding: '0px 32px' }}
       />
     );
   };
@@ -200,6 +191,9 @@ export const Customers: React.FC<CustomersProps> = ({
         />
       </div>
       <AllInclusiveTable
+        headerPaddingLeft={32}
+        rowPaddingLeft={32}
+        overrideCellWidth={true}
         columns={columns}
         data={getData() || []}
         wrapperClassName={'fixActionColumn'}
