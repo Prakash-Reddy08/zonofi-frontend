@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import './views.scss';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface DropDownProps {
   selectedValue: string;
@@ -72,6 +72,12 @@ export const DropDown = (props: DropDownProps) => {
         >
           {selectedValue}
         </span>
+        <img
+          alt="icon"
+          src={showOption ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+          width="12px"
+          height="7px"
+        />
       </div>
       {showOption && (
         <div
