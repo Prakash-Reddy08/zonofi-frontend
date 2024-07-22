@@ -58,6 +58,13 @@ import DoubleTick from './svgs/double_tick.svg';
 import Plus from './svgs/plus.svg';
 import Replace from './svgs/replace.svg';
 import DownloadIcon from './svgs/download.svg';
+import PlusIcon from './svgs/plus_icon.svg';
+import MinusIcon from './svgs/minus_icon.svg';
+import SearchIconOrder from './svgs/search_icon_order.svg';
+import ErrorIcon from './svgs/icons8-error.svg';
+import DiscountIconFindProduct from './svgs/discount_sticker_findproduct.svg';
+import InvoiceFileIcon from './svgs/invoice_file_icon.svg';
+import DownloadInvoiceIcon from './svgs/download_icon.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -113,8 +120,15 @@ export const SVGS = {
   EditIcon,
   DoubleTick,
   Plus,
+  PlusIcon,
+  MinusIcon,
+  SearchIconOrder,
   Replace,
   DownloadIcon,
+  ErrorIcon,
+  DiscountIconFindProduct,
+  InvoiceFileIcon,
+  DownloadInvoiceIcon,
 };
 
 export const PNGS = {
