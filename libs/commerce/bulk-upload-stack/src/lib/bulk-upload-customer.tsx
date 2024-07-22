@@ -23,6 +23,7 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   ErrorVariants,
+  CustomerSearchCFA,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -480,13 +481,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
   const postCustomers = () => {
     const customers = editableData?.map((item: any) => {
-      const newCfas = item?.cfa?.map((i: any) => {
+      const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
         return {
-          divisionCodes: item?.division
-            ? item?.division?.map((i: any) => {
-                return { code: i?.value, isActive: i?.isActive };
-              })
-            : [],
+          divisionCodes: i?.divisions?.map((x) => ({
+            code: x?.code,
+            isActive: x?.isActive,
+          })),
           cfaCode: i?.cfaCode,
           salesOrg: i?.salesOrg,
         };
