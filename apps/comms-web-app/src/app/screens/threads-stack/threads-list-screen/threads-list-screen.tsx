@@ -114,7 +114,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
           <ChatActionViewInvoiceDrawer isWindowComponent={true} />
