@@ -1,10 +1,14 @@
+import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
+import moment from 'moment';
 import React, { useContext } from 'react';
 
-type Props = {};
+type Props = {
+  orderData: OrderData;
+};
 
 const OrderDetailsScreenLayout = (props: Props) => {
   const { theme } = useContext(ThemeContext);
@@ -64,7 +68,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Hello, Aditya Pvt. Ltd.
+            Hello, {buyer.name}
           </div>
         </div>
         <div>
@@ -111,7 +115,10 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 color: '#758195',
               }}
             >
-              Created on 12 Jan 2024, 11:23 AM
+              Created on{' '}
+              {moment(props?.orderData?.createdDate).format(
+                'DD MMM YYYY, hh:mm A'
+              )}
             </p>
           </div>
           <div>
@@ -127,7 +134,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              Submitted
+              {props?.orderData?.status || '-'}
             </button>
           </div>
         </div>
@@ -149,9 +156,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            4 items in the order
+            {props?.orderData?.lines?.length} items in the order
           </h4>
-          <div
+          {/* <div
             id="congrats_order"
             style={{
               display: 'flex',
@@ -179,12 +186,12 @@ const OrderDetailsScreenLayout = (props: Props) => {
             <p style={{ padding: 0, margin: 0 }}>
               You've got ₹1,000 off by scheme savings!
             </p>
-          </div>
+          </div> */}
           <div
             id="orderdetails_itemlist"
             style={{ padding: '0px', margin: '0px' }}
           >
-            {orderItems.map((orderItem) => (
+            {props?.orderData?.lines.map((orderItem) => (
               <div
                 key={orderItem.title}
                 style={{
@@ -202,9 +209,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     ...theme.fontConfig.condensedSemiBold,
                   }}
                 >
-                  {orderItem.title}
+                  {orderItem?.uploadedProductName}
                 </h4>
-                <p
+                {/* <p
                   id="orderdetails_offer"
                   style={{
                     fontSize: '12px',
@@ -220,7 +227,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     worth
                   </span>
                   ₹429
-                </p>
+                </p> */}
                 <div
                   style={{
                     display: 'flex',
@@ -244,7 +251,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     >
                       Buying Price{' '}
                     </span>
-                    ₹{orderItem.buyingPrice}
+                    ₹{orderItem?.price}
                   </p>
                   <p
                     style={{
@@ -260,7 +267,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     >
                       Qty{' '}
                     </span>
-                    {orderItem.qty}
+                    {orderItem.quantity}
                   </p>
                   <p
                     style={{
@@ -276,7 +283,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     >
                       Total Amount{' '}
                     </span>
-                    ₹{orderItem.totalAmount}
+                    ₹{orderItem?.discountedTotal}
                   </p>
                 </div>
               </div>
@@ -332,7 +339,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>04</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                {props?.orderData?.lines?.length}
+              </li>
             </ul>
             <ul
               style={{
@@ -352,7 +361,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>₹20,854</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                {getFormattedAmount(props?.orderData?.total)}
+              </li>
             </ul>
             <ul
               style={{
@@ -374,7 +385,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>- ₹1,000</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                - {getFormattedAmount(props?.orderData?.discount)}
+              </li>
             </ul>
             <ul
               style={{
@@ -394,7 +407,11 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>₹19,854</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                {getFormattedAmount(
+                  props?.orderData?.total - props?.orderData?.discount
+                )}
+              </li>
             </ul>
             <ul
               style={{
@@ -417,7 +434,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{ color: '#DD360C', width: '20%', textAlign: 'right' }}
               >
-                + ₹1,000
+                + {getFormattedAmount(props?.orderData?.tax)}
               </li>
             </ul>
             <ul
@@ -434,7 +451,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
               }}
             >
               <li>Net Order Amount</li>
-              <li style={{ textAlign: 'right' }}>₹20,854</li>
+              <li style={{ textAlign: 'right' }}>
+                {getFormattedAmount(props?.orderData?.totalWithTax)}
+              </li>
             </ul>
           </div>
         </div>
@@ -478,10 +497,10 @@ const OrderDetailsScreenLayout = (props: Props) => {
             >
               <li style={{ color: '#758195', padding: '0 0 4px' }}>Order Id</li>
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
-                322563030588
+                {props?.orderData?.poFileId}
               </li>
             </ul>
-            <ul
+            {/* <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 15px',
@@ -508,7 +527,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
                 765038728503717436
               </li>
-            </ul>
+            </ul> */}
           </div>
         </div>
       </div>

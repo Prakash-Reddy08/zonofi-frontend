@@ -145,7 +145,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   return (
-    <OrderDetailsScreenLayout />
+    <OrderDetailsScreenLayout orderData={data} />
     // <div
     //   className="screen"
     //   style={{ background: colors.cultured.color, height }}
