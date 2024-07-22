@@ -95,8 +95,15 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
     );
-
-    fetchInvoiceList(selectedInvoiceStatus.id, inviteIdFilter);
+    const invoiceStatusFilterId = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoiceStatus
+    )?.[0];
+    
+    fetchInvoiceList(
+      selectedInvoiceStatus.id || invoiceStatusFilterId,
+      inviteIdFilter
+    );
   }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
   const fetchInvoiceList = (
