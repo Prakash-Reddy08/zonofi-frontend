@@ -8,19 +8,32 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { AnimatedTextInput, GradientButton } from '../common';
-import { AnimatedTextInputRef, InputKeyboardType } from '../types';
+import {
+  AnimatedTextInputRef,
+  ErrorVariants,
+  InputKeyboardType,
+} from '../types';
 import {
   Invoice,
+  dispatch,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
+import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
 
 export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,
@@ -30,12 +43,16 @@ export const commonTextInputProps = {
 };
 
 interface PaymentRequestViewProps {
+  navigation: any;
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
+  channel?: any;
 }
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
+  navigation,
   onAddNewQRPress,
   allItems,
+  channel,
 }) => {
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
@@ -44,9 +61,15 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     useLazyGetSignedUrlListQuery();
   const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
+  const [invoiceErrorMessage, setInvoiceErrorMessage] =
+    React.useState('');
+  const validationRules = [valueRequired, onlyDigits];
 
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
+  const [loader, setLoader] = useState(false);
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const { fetchChannelDetails } = useFetchChannelDetails();
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -284,6 +307,75 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
+  const onSendPaymentRequest = () => {
+    setLoader(true);
+    const formData = new FormData();
+    const qrCode = QRcodeData.filter((item) => item.selected);
+
+    formData.append(
+      'activity',
+      JSON.stringify({
+        type: 'PaymentRequest',
+        intent: 'PaymentRequest',
+        conversation: { id: channel?.customerId },
+        channelId: channel?.id,
+        inviteId: channel?.customerId,
+        workspaceId: workspaceId,
+        text: 'Payment Request',
+        sendPaymentRequest: {
+          amount: Number(invoiceState),
+          inviteId: channel?.customerId,
+        },
+        fileUrl: qrCode[0].file,
+        amount: Number(invoiceState),
+        note: noteState,
+      })
+    );
+    postBotMessage({
+      body: {
+        formData,
+        sellerWorkspaceId: workspaceId || channel.sellerWorkspaceId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (postBotMessageAPIResponse.isSuccess) {
+      fetchChannelDetailsApi();
+    }
+  }, [postBotMessageAPIResponse]);
+
+  const fetchChannelDetailsApi = () => {
+    fetchChannelDetails(
+      channel.id,
+      workspaceId,
+      channel.sellerWorkspaceId,
+      () => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Payment Request sent',
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setLoader(false);
+      },
+      () => {
+        setLoader(false);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Something went wrong',
+            responseStatus: 'Warning',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    );
+  };
+
   return (
     <View style={[globalStyles.flex1]}>
       <ScrollView
@@ -313,9 +405,9 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
               onChangeText={(text) => {
                 setInvoiceState(text);
+                text && setInvoiceErrorMessage('');
               }}
-              prefix='₹'
-              onValidate={(valid) => {}}
+              prefix="₹"
               maxLength={16}
               containerStyle={[
                 globalStyles.width100,
@@ -324,8 +416,21 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
                 globalStyles.height50,
               ]}
               textInputheight={50}
+              validationRules={validationRules}
               {...commonTextInputProps}
             />
+            {invoiceErrorMessage && (
+              <View style={[globalStyles.pH20]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].danger },
+                    globalStyles.ttHovesMedium14,
+                  ]}
+                >
+                  {invoiceErrorMessage}
+                </Text>
+              </View>
+            )}
 
             <AnimatedTextInput
               ref={noteRef}
@@ -334,7 +439,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               onChangeText={(text) => {
                 setNoteState(text);
               }}
-              onValidate={(valid) => {}}
               containerStyle={[
                 globalStyles.width100,
                 globalStyles.mB4,
@@ -381,9 +485,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onSendPaymentRequest}
           text={Strings.SEND_PAYMENT_REQUEST}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isEmpty(invoiceState)}
+          isLoading={loader}
         />
       </View>
     </View>

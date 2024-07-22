@@ -34,11 +34,13 @@ export const PaymentRequestScreen: React.FC<
   const FirstRoute = () => {
     return (
       <PaymentRequestView
+        navigation={navigation}
         onAddNewQRPress={() =>
           navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
             data: channelName,
           })
         }
+        channel={channel}
       />
     );
   };

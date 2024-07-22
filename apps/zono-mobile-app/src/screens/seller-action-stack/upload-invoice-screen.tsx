@@ -598,7 +598,7 @@ export const UploadInvoiceScreen: React.FC<
         </Text>
       </TouchableOpacity>
       {uploadedFiles.map((item, index) => (
-        <DocumentView item={item} key={index} />
+        <DocumentView item={item} key={index} onCrossPress={() => {}} />
       ))}
     </View>
   );
