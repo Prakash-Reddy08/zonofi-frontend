@@ -284,7 +284,7 @@
     "react-native-safe-area-context": "4.7.4",
     "react-native-screens": "^3.18.2",
     "react-native-shadow-2": "^7.1.0",
-    "react-native-share": "^8.0.0",
+    "react-native-share": "^10.2.1",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-sidebar-navigator": "^0.2.1",
     "react-native-step-indicator": "^1.0.3",

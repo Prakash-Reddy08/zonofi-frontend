@@ -117,18 +117,20 @@ export const invoiceApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const customerInputItems = response?.data?.customers?.map((x) => ({
-            id: x?.customerId,
-            value: x?.name,
-            selected: false,
-            eitherOr: true,
-          }));
-          dispatch(
-            addListInputItems({
-              inputItems: customerInputItems,
-              key: ListInputItemOptions.cfaPrincipalCustomers,
-            })
-          );
+          if (request?.dispatchFilter) {
+            const customerInputItems = response?.data?.customers?.map((x) => ({
+              id: x?.customerId,
+              value: x?.name,
+              selected: false,
+              eitherOr: true,
+            }));
+            dispatch(
+              addListInputItems({
+                inputItems: customerInputItems,
+                key: ListInputItemOptions.cfaPrincipalCustomers,
+              })
+            );
+          }
         });
       },
     }),

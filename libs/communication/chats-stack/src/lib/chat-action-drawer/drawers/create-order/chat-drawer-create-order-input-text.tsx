@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { Button, ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
 import {
   actionToastContent,
   MultiToastType,
@@ -10,6 +10,7 @@ import {
   updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
+  getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 
@@ -18,11 +19,13 @@ type TabType = 'UploadFile' | 'InputText';
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
   publishMessage: (type: MessageType, data: string, text?: string) => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
 }
 
 export const ChatDrawerForCreateOrderInputText = <T,>({
   onCloseDrawer,
   publishMessage,
+  setToastMsg,
 }: ChatDrawerForCreateOrderProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -32,6 +35,14 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
+  const isActive = selectedCustomer
+    ? selectedCustomer?.isActive === 1
+      ? true
+      : false
+    : true;
+  const ALLOWED_MIME_TYPES = ['text/csv'];
 
   React.useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
@@ -61,23 +72,31 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
         isLoading={postBotMessageAPIResponse?.isLoading}
         disabled={postBotMessageAPIResponse?.isLoading}
         onPress={() => {
-          const formData = new FormData();
-
-          formData.append(
-            'activity',
-            JSON.stringify({
-              type: 'create',
-              intent: 'order',
-              conversation: { id: uuid.v4() },
-              channelId: currentChannel?.id,
-              inviteId: currentChannel?.customerId,
-              workspaceId: sellerWorkspaceId,
-              text: orderInput,
-            })
-          );
-          postBotMessage({
-            body: { formData, sellerWorkspaceId },
-          });
+          if (isActive) {
+            const formData = new FormData();
+            formData.append(
+              'activity',
+              JSON.stringify({
+                type: 'create',
+                intent: 'order',
+                conversation: { id: uuid.v4() },
+                channelId: currentChannel?.id,
+                inviteId: currentChannel?.customerId,
+                workspaceId: sellerWorkspaceId,
+                text: orderInput,
+              })
+            );
+            postBotMessage({
+              body: { formData, sellerWorkspaceId },
+            });
+          } else {
+            setToastMsg({
+              toast: true,
+              toastType: ToastType.ERROR,
+              msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+              title: `Error`,
+            });
+          }
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}

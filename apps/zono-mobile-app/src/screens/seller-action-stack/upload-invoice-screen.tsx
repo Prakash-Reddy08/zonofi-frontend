@@ -23,7 +23,7 @@ import {
   UploadFile,
   UploadInvoiceButton,
   UploadInvoiceInputs,
-  UploadInvoiceModal,
+  UploadMediaModal,
   colors,
   getFileSize,
   globalStyles,
@@ -87,7 +87,6 @@ export const UploadInvoiceScreen: React.FC<
   const onUpdateInvoiceDetails = React.useCallback((key, value) => {
     setInvoiceDetails((prev) => ({ ...prev, [key]: value }));
   }, []);
-  console.log('invoice-details => ', invoiceDetails);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const isDisableSubmit = React.useMemo(
@@ -426,7 +425,7 @@ export const UploadInvoiceScreen: React.FC<
             type: item?.type,
           });
         } catch (e) {
-          console.log('error', e);
+          console.error(e);
           errorOccured = true;
         }
       }
@@ -599,7 +598,7 @@ export const UploadInvoiceScreen: React.FC<
         </Text>
       </TouchableOpacity>
       {uploadedFiles.map((item, index) => (
-        <DocumentView item={item} key={index} />
+        <DocumentView item={item} key={index} onCrossPress={() => {}} />
       ))}
     </View>
   );
@@ -669,7 +668,7 @@ export const UploadInvoiceScreen: React.FC<
         isLoading={isUploadButtonLoading}
         onPress={onUploadInvoicePress}
       />
-      <UploadInvoiceModal
+      <UploadMediaModal
         ref={uploadInvoiceModalRef}
         onDocumentOpen={onDocumentOpen}
         onCameraOpen={onCameraOpen}

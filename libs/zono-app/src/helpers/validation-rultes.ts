@@ -69,3 +69,17 @@ export const emailOrMobileValidate: ValidationRule = (
   }
   return { success: true };
 };
+
+export const alphaNumericValidate: ValidationRule = (
+  value: string,
+  error = 'Value should be alpha numberic'
+): ValidationResult => {
+  const reg = /^[a-zA-Z][a-zA-Z0-9 ]*$/;
+
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
