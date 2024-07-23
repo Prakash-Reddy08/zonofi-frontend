@@ -35,12 +35,14 @@ interface PaymentRequestViewProps {
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
   channel?: any;
+  screen?: string;
 }
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   navigation,
   onAddNewQRPress,
   allItems,
   channel,
+  screen,
 }) => {
   const flatlistRef = useRef();
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
@@ -141,6 +143,17 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
       fetchChannelDetailsApi();
+    }
+    if (postBotMessageAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      setLoader(false);
     }
   }, [postBotMessageAPIResponse]);
 
@@ -271,6 +284,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           handleSelect={handleSelect}
           onAddNewQRPress={onAddNewQRPress}
           onSharePress={onSharePress}
+          screen={screen}
         />
       </ScrollView>
       <View

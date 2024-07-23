@@ -41,6 +41,7 @@ export const PaymentRequestScreen: React.FC<
           })
         }
         channel={channel}
+        screen={'paymentview'}
       />
     );
   };

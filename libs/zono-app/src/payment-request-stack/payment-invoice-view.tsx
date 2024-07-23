@@ -205,6 +205,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }
           onEndReachedThreshold={0.2}
           onEndReached={handleEndReached}
+          keyboardShouldPersistTaps="handled"
         />
       )}
     </ScrollView>

@@ -1,10 +1,9 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { View, FlatList, Image, Text, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { globalStyles, colors } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { isEmpty } from 'lodash';
 
 interface QRCodeListProps {
   QRcodeData: any[];
@@ -14,6 +13,7 @@ interface QRCodeListProps {
   onAddNewQRPress?: () => void;
   flatlistRef: any;
   onSharePress?: (item: any) => void;
+  screen?: string;
 }
 
 const QRCodeList: React.FC<QRCodeListProps> = ({
@@ -24,6 +24,7 @@ const QRCodeList: React.FC<QRCodeListProps> = ({
   onAddNewQRPress,
   flatlistRef,
   onSharePress,
+  screen = '',
 }) => {
   const RenderItem = ({ QRcode, index }) => (
     <View
@@ -229,7 +230,7 @@ const QRCodeList: React.FC<QRCodeListProps> = ({
         showsHorizontalScrollIndicator={false}
       />
       <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
-      {isEmpty(QRcodeData) && <AddNewQRComponent />}
+      {screen === 'paymentview' && <AddNewQRComponent />}
     </View>
   );
 };
