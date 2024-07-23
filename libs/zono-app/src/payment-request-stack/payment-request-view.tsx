@@ -20,8 +20,8 @@ import {
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
 import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
-import QRCodeList from './qr-code-list';
 import Share from 'react-native-share';
+import { QRCodeList } from './qr-code-list';
 
 export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,

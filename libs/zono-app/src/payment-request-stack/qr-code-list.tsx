@@ -16,7 +16,7 @@ interface QRCodeListProps {
   screen?: string;
 }
 
-const QRCodeList: React.FC<QRCodeListProps> = ({
+export const QRCodeList: React.FC<QRCodeListProps> = ({
   QRcodeData = [],
   paginationIndex = 0,
   setPaginationIndex,
@@ -234,5 +234,3 @@ const QRCodeList: React.FC<QRCodeListProps> = ({
     </View>
   );
 };
-
-export default QRCodeList;
