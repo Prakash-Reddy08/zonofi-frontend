@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 import { isEmpty } from 'lodash';
 
@@ -30,12 +30,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
   return (
     <div className="erp-data-sync-setup">
       <div className="erp-data-sync-setup-title-section">
-        <span
-          className="erp-setup-heading"
-          style={{ ...theme.fontConfig.semiBold }}
-        >
-          ERP Data Sync
-        </span>
+        <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
         <span
           className="erp-setup-sub-heading"
           style={{ ...theme.fontConfig.regular }}
@@ -158,8 +153,14 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                   </>
                 ) : (
                   <>
-                    <span style={theme.fontConfig.semiBold}>Upload file</span>
-                    <span style={theme.fontConfig.italic}>
+                    <div className="erp-data-sync-upload-box-title">
+                      <img src={SHARED_SVGS.UploadFileIcon} />
+                      <span style={theme.fontConfig.semiBold}>Upload file</span>
+                    </div>
+                    <span
+                      style={theme.fontConfig.italic}
+                      className="erp-data-sync-upload-box-subtitle"
+                    >
                       Xml file of maximum 5 mb size is supported.
                     </span>
                   </>
