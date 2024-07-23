@@ -127,7 +127,11 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
             textColor={getOrderStyle(data?.status).text}
             text={getOrderStatus(data?.status)}
             font={globalStyles.ttHovesMedium14}
-            containerStyle={[globalStyles.borderRd3]}
+            containerStyle={[
+              globalStyles.borderRd3,
+              globalStyles.mT2,
+              globalStyles.alignSelfFlexStart,
+            ]}
           />
         )}
       </View>
