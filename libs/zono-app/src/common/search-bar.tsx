@@ -65,10 +65,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <View
       style={[
-        globalStyles.flexRow,
         globalStyles.flex1,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pH12,
+        globalStyles.gap16,
       ]}
     >
       <View
@@ -139,7 +139,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </View>
       </View>
       {!hideCancel && (
-        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+        <View>
           <TouchableOpacity onPress={onCancel}>
             <Text
               style={[

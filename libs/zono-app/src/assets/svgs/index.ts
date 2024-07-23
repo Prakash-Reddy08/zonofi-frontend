@@ -254,6 +254,11 @@ import InfoIconBlue from './infoIcon_blue.svg';
 import OrdersIcon from './OrdersIcon.svg';
 import PaymentsIcon from './PaymentsIcon.svg';
 import SchemesIcon from './schemesIcon.svg';
+import FileBlue from './file-blue.svg';
+import GalleryBlue from './gallery-blue.svg';
+import PlusGreen from './plus-green.svg';
+import Upload from './upload.svg';
+import CamerIphone from './camera-iphone.svg';
 
 export const SVGS = {
   FirmEdit: FirmEdit,
@@ -499,4 +504,9 @@ export const SVGS = {
   OrdersIcon,
   PaymentsIcon,
   SchemesIcon,
+  FileBlue,
+  GalleryBlue,
+  PlusGreen,
+  Upload,
+  CamerIphone,
 };

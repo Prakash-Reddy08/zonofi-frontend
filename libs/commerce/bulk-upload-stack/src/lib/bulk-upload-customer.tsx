@@ -634,7 +634,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   shippingState: item?.shippingState,
                   shippingCountry: 'IN',
                   country: 'IN',
-                  cfa: item?.cfa,
+                  cfa: item?.cfa || [],
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
                     item?.shippingAddressIsSameAsPhysicalAddress
