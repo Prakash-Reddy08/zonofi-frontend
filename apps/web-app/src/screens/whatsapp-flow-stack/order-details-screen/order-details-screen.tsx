@@ -145,48 +145,49 @@ export const OrderDetailsScreen: React.FC = () => {
     window.location.href = getConfigValue('WAPP_REDIRECT');
   };
 
-  return (
+  return data?.status === OrderStatusEnum.ADDING_ITEMS ? (
+    <OrderEditScreenLayout orderData={data} />
+  ) : (
     <OrderDetailsScreenLayout orderData={data} />
-    // <OrderEditScreenLayout orderData={data} />
-    // <div
-    //   className="screen"
-    //   style={{ background: colors.cultured.color, height }}
-    // >
-    //   {showLoader ? (
-    //     <LoadingSpinner />
-    //   ) : data?.status === OrderStatusEnum.ADDING_ITEMS ? (
-    //     <OrderEditView
-    //       orderData={data}
-    //       getOrder={getOrder}
-    //       isEdit={isEdit}
-    //       setIsEdit={setIsEdit}
-    //     />
-    //   ) : (
-    //     <OrderDetailsView orderData={data} />
-    //   )}
-    //   {data?.status === OrderStatusEnum.ADDING_ITEMS && (
-    //     <Button
-    //       variant={'plain'}
-    //       text={'Send Order'}
-    //       disabled={isEdit}
-    //       plainColor={
-    //         isEdit ? theme.disabledButton.background : theme.secondary
-    //       }
-    //       style={styles.button}
-    //       textStyle={[
-    //         theme.fontConfig.bold,
-    //         styles.buttonText,
-    //         {
-    //           color: isEdit ? theme.disabledButton.text : colors.white.color,
-    //         },
-    //       ]}
-    //       onPress={onConfirm}
-    //     />
-    //   )}
-    //   {/* <ToastComponent onDismiss={onDismiss} /> */}
-    // </div>
   );
-};
+  // <div
+  //   className="screen"
+  //   style={{ background: colors.cultured.color, height }}
+  // >
+  //   {showLoader ? (
+  //     <LoadingSpinner />
+  //   ) : data?.status === OrderStatusEnum.ADDING_ITEMS ? (
+  //     <OrderEditView
+  //       orderData={data}
+  //       getOrder={getOrder}
+  //       isEdit={isEdit}
+  //       setIsEdit={setIsEdit}
+  //     />
+  //   ) : (
+  //     <OrderDetailsView orderData={data} />
+  //   )}
+  //   {data?.status === OrderStatusEnum.ADDING_ITEMS && (
+  //     <Button
+  //       variant={'plain'}
+  //       text={'Send Order'}
+  //       disabled={isEdit}
+  //       plainColor={
+  //         isEdit ? theme.disabledButton.background : theme.secondary
+  //       }
+  //       style={styles.button}
+  //       textStyle={[
+  //         theme.fontConfig.bold,
+  //         styles.buttonText,
+  //         {
+  //           color: isEdit ? theme.disabledButton.text : colors.white.color,
+  //         },
+  //       ]}
+  //       onPress={onConfirm}
+  //     />
+  //   )}
+  //   {/* <ToastComponent onDismiss={onDismiss} /> */}
+  // </div>
+};;
 
 const styles = StyleSheet.create({
   button: {
