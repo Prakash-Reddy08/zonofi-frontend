@@ -15,6 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Pagination } from './pagination';
 import { QRImageView } from './qr-image-view';
+import { QRImageViewSkeleton } from './qr-image-view-skeleton';
 
 interface QRCodeListProps {
   QRcodeData: any[];
@@ -22,6 +23,7 @@ interface QRCodeListProps {
   onAddNewQRPress?: () => void;
   onManagePress?: (item: any) => void;
   screen?: string;
+  isloading?: boolean;
 }
 
 export const QRCodeList: React.FC<QRCodeListProps> = ({
@@ -30,7 +32,9 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
   onAddNewQRPress,
   onManagePress,
   screen = '',
+  isloading = false,
 }) => {
+  //@ts-ignore
   const scrollViewRef = useAnimatedRef(null);
   const [newData, setNewData] = useState([
     { key: 'spacer-left' },
@@ -88,6 +92,27 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     </View>
   );
 
+  if (QRcodeData.length === 0) {
+    return (
+      <View style={[globalStyles.alignItemsCenter]}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            globalStyles.mB10,
+            globalStyles.textAlignCenter,
+            {
+              color: colors['lightTheme'].secondaryBlack,
+              maxWidth: '90%',
+            },
+          ]}
+        >
+          {"Sorry you don't have any QR, please add new QR"}
+        </Text>
+        {screen === 'paymentview' && <AddNewQRComponent />}
+      </View>
+    );
+  }
+
   return (
     <View>
       <Animated.ScrollView
@@ -100,23 +125,26 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
         bounces={false}
         showsHorizontalScrollIndicator={false}
         pagingEnabled
+        contentContainerStyle={[!isloading && globalStyles.mTMinus10]}
       >
-        {newData.map((item, index) => {
-          return (
-            <View>
-              <QRImageView
-                key={index}
-                index={index}
-                item={item}
-                x={x}
-                size={SIZE}
-                spacer={SPACER}
-                handleSelect={handleSelect}
-                onManagePress={onManagePress}
-              />
-            </View>
-          );
-        })}
+        {isloading
+          ? Array.from({ length: 5 }).map((_, index) => (
+              <QRImageViewSkeleton key={index} />
+            ))
+          : newData.map((item, index) => (
+              <View key={index}>
+                <QRImageView
+                  key={index}
+                  index={index}
+                  item={item}
+                  x={x}
+                  size={SIZE}
+                  spacer={SPACER}
+                  handleSelect={handleSelect}
+                  onManagePress={onManagePress}
+                />
+              </View>
+            ))}
       </Animated.ScrollView>
       <Pagination data={QRcodeData} x={x} size={SIZE} />
       {screen === 'paymentview' && <AddNewQRComponent />}

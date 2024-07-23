@@ -186,9 +186,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
-  const onManagePress = async (item: any) => {
-
-  };
+  const onManagePress = async (item: any) => {};
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -277,6 +275,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           onAddNewQRPress={onAddNewQRPress}
           onManagePress={onManagePress}
           screen={screen}
+          isloading={
+            fetchPaymentQRListResponse.isLoading ||
+            fetchPaymentQRListResponse.isFetching
+          }
         />
       </ScrollView>
       <View
