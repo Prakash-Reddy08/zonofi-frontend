@@ -158,8 +158,10 @@ export const ProductsScreen: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
   const loggedInUserType = useGetLoggedInUserType();
-
-  const tabs = ['Products', 'Categories'];
+  const tabs = [
+    { tabName: 'Products', tabIcon: '' },
+    { tabName: 'Categories', tabIcon: '' },
+  ];
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
