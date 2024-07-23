@@ -173,6 +173,11 @@ export const ALL_ROUTES: any = {
     permissions: ['settings_read'],
     isSellerPath: true,
   },
+  ERP_UPLOAD_ERP_BATCH_DETAILS: {
+    path: '/admin/import/:id',
+    method: (id: string) => `/admin/import/${id}`,
+    isSellerPath: true,
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
