@@ -160,7 +160,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -517,7 +517,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -684,7 +684,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,

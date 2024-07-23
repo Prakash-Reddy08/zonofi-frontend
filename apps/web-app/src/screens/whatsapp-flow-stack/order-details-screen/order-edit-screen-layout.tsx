@@ -272,14 +272,32 @@ const OrderEditScreenLayout = (props: Props) => {
               padding: '0 14px',
             }}
           >
-            <p style={{ padding: 0, margin: 0, display:'flex', alignItems:'center',}}>
-              <img height={20} width={20} src={SVGS.SearchIconOrder} />
-            </p>
-            <input
-              style={{ border: 0, fontSize: '16px', color: '#B3B9C4' }}
-              type="text"
-              placeholder="Search products to add"
-            />
+            <Button disableRipple
+                      disableFocusRipple
+                      disableElevation
+                      sx={{
+                        all: 'unset',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        background: 'none',
+                        boxShadow: 'none',
+                        border: 0,
+                        padding: 0,
+                        margin: 0,
+                        display:'flex',
+                        alignItems:'center',
+                        justifyContent:'center',
+                      }} onClick={toggleDrawer(true)} >
+                <p style={{ padding: 0, margin: 0, display:'flex', alignItems:'center',}}>
+                  <img height={20} width={20} src={SVGS.SearchIconOrder} />
+                </p>
+                <input
+                  style={{ border: 0, fontSize: '16px', color: '#B3B9C4' }}
+                  type="text"
+                  placeholder="Search products to add"
+                />
+             </Button>
+            
           </div>
         </div>
 
@@ -296,7 +314,7 @@ const OrderEditScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -318,44 +336,52 @@ const OrderEditScreenLayout = (props: Props) => {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                 }}
               >
                 <div>
                   <h4
                     style={{
-                      padding: '0 0 2px',
+                      padding: '0 0 4px',
                       margin: 0,
-                      fontSize: '12px',
+                      fontSize: '14px',
+                      lineHeight:'16px',
                       color: '#091E42',
                       ...theme.fontConfig.condensedSemiBold,
                     }}
                   >
                     {orderSummaryList.title}
                   </h4>
-                  <p
+                  <div
                     style={{
-                      fontSize: '10px',
-                      color: '#664400',
+                      display:'flex',
+                      justifyContent:'start',
+                      alignItems:'start',
                       padding: 0,
-                      margin: 0,
+                      margin: 0, gap:'4px',
                     }}
                   >
-                    <img
-                      style={{ padding: '0 4px 0 0' }}
+                    <span style={{display:'flex', justifyContent:'center', alignItems:'center', marginTop:'2px'}}><img
+                      style={{ padding: '0 0px 0 0' }}
                       src={SVGS.ErrorIcon}
                       height={10}
                       width={10}
-                    />
-                    Price available on order confirmation
-                  </p>
+                    /></span>
+                    <p style={{
+                      fontSize: '11px',
+                      color: '#664400',
+                      padding: 0,
+                      margin: 0,
+                      lineHeight:'12px',
+                    }}>Price available on order confirmation</p>
+                  </div>
                 </div>
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: '10px',
+                    gap: '8px',
                   }}
                 >
                   <div>
@@ -377,7 +403,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       alignItems: 'center',
                       gap: '5px',
                       padding: '0px',
-                      width: '80px',
+                      width: '70px',
                       height: '28px',
                       lineHeight: '28px',
                     }}
@@ -390,7 +416,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         all: 'unset',
                         cursor: 'pointer',
                         textAlign: 'center',
-                        width: '14px',
+                        width: '12px',
                         height: '28px',
                         lineHeight: '32px',
                         background: 'none',
@@ -398,15 +424,19 @@ const OrderEditScreenLayout = (props: Props) => {
                         border: 0,
                         padding: 0,
                         margin: 0,
+                        display:'flex',
+                        alignItems:'center',
+                        justifyContent:'center',
                       }}
                     >
-                      <img height={16} width={16} src={SVGS.MinusIcon} />
+                      <img height={12} width={12} src={SVGS.MinusIcon} />
                     </Button>
                     <span
                       style={{
                         margin: '0px',
-                        width: '24px',
+                        width: '22px',
                         padding: 0,
+                        fontSize:'14px',
                         textAlign: 'center',
                       }}
                     >
@@ -420,7 +450,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         all: 'unset',
                         cursor: 'pointer',
                         textAlign: 'center',
-                        width: '14px',
+                        width: '12px',
                         height: '28px',
                         lineHeight: '32px',
                         background: 'none',
@@ -428,9 +458,12 @@ const OrderEditScreenLayout = (props: Props) => {
                         border: 0,
                         padding: 0,
                         margin: 0,
+                        display:'flex',
+                        alignItems:'center',
+                        justifyContent:'center',
                       }}
                     >
-                      <img height={16} width={12} src={SVGS.PlusIcon} />
+                      <img height={12} width={10} src={SVGS.PlusIcon} />
                     </Button>
                   </div>
                 </div>
@@ -499,20 +532,30 @@ const OrderEditScreenLayout = (props: Props) => {
                       margin: 0,
                     }}
                   >
-                    Find Product
+                    Replace Product
                   </h3>
-                  <Button
-                    style={{
-                      width: 'auto',
-                      minWidth: 'auto',
-                      textTransform: 'capitalize',
-                      textAlign: 'right',
-                      fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
-                      fontSize: '16px',
-                      color: '#32A7E8',
-                      padding: 0,
-                      margin: 0,
-                    }}
+                  <Button disableRipple
+                      disableFocusRipple
+                      disableElevation
+                      sx={{
+                        all: 'unset',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        background: 'none',
+                        boxShadow: 'none',
+                        border: 0,
+                        padding: 0,
+                        margin: 0,
+                        display:'flex',
+                        alignItems:'center',
+                        justifyContent:'center',
+                        fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+                        fontSize: '16px',
+                        color: '#32A7E8',
+                        width: 'auto',
+                        minWidth: 'auto',
+                        textTransform: 'capitalize',
+                        }}
                     onClick={toggleDrawer(false)}
                   >
                     Close
@@ -539,14 +582,14 @@ const OrderEditScreenLayout = (props: Props) => {
                       borderRadius: '8px',
                     }}
                   >
-                    <p style={{ padding: 0, margin: 0 }}>
+                    <p style={{ padding: 0, margin: 0, display:'flex', alignItems:'center', }}>
                       <img height={20} width={20} src={SVGS.SearchIconOrder} />
                     </p>
                     <input
                       style={{ border: 0, fontSize: '16px', color: '#B3B9C4', 
                         fontFamily: `${theme.fontConfig.regular} !important`, }}
                       type="text"
-                      placeholder="Search products to add"
+                      placeholder="Search product to replace"
                     />
                   </div>
                 </div>
@@ -563,7 +606,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 mt: '0px',
               }}
             >
-              <div id="findproduct_itemlist" style={{ margin: '28px 0 0' }}>
+              <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
                 {findProductLists.map((findProductList) => (
                   <div
                     key={findProductList.title}
@@ -572,7 +615,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       borderRadius: '12px',
                       border: '1px solid #DCDFE4',
                       padding: '14px 16px',
-                      margin: '0 0 10px',
+                      margin: '0 0 8px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -606,7 +649,7 @@ const OrderEditScreenLayout = (props: Props) => {
                       </div>
                       <h4
                         style={{
-                          padding: '0 0 10px',
+                          padding: '0 0 5px',
                           margin: 0,
                           fontSize: '14px',
                           lineHeight:'16px',
@@ -618,10 +661,14 @@ const OrderEditScreenLayout = (props: Props) => {
                       </h4>
                       <p
                         style={{
-                          padding: '0 0 4px',
+                          padding: '0 0 0px',
                           margin: 0,
                           fontSize: '14px',
                           color: '#091E42',
+                          display:'flex',
+                          justifyContent:'start',
+                          alignItems:'center',
+                          gap:4,
                           ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
@@ -634,15 +681,17 @@ const OrderEditScreenLayout = (props: Props) => {
                         >
                           Pack Size
                         </span>
+                        <span>
                         {findProductList.packSize}
+                        </span>
                       </p>
                     </div>
                     <div
                       style={{
                         border: '1px solid #000',
                         borderRadius: '16px',
-                        width: '84px',
-                        height: '32px',
+                        width: '70px',
+                        height: '28px',
                         ...theme.fontConfig.condensedSemiBold,
                       }}
                     >
@@ -658,11 +707,11 @@ const OrderEditScreenLayout = (props: Props) => {
                             background: 'none',
                             border: '0px',
                             boxShadow: 'none',
-                            width: '84px',
-                            height: '32px',
-                            lineHeight: '32px',
+                            width: '70px',
+                            height: '28px',
+                            lineHeight: '28px',
                             color: '#000',
-                            fontSize: '16px',
+                            fontSize: '14px',
                             fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
                             padding: '0px',
                             margin: '0px',
@@ -677,8 +726,8 @@ const OrderEditScreenLayout = (props: Props) => {
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            width: '84px',
-                            height: '32px',
+                            width: '70px', fontSize:'14px',
+                            height: '28px',
                           }}
                         >
                           <Button
@@ -689,8 +738,8 @@ const OrderEditScreenLayout = (props: Props) => {
                               all: 'unset',
                               cursor: 'pointer',
                               textAlign: 'center',
-                              width: '20px',
-                              height: '32px',
+                              width: '18px',
+                              height: '28px',
                               background: 'none',
                               boxShadow: 'none',
                               border: 0,
@@ -702,13 +751,14 @@ const OrderEditScreenLayout = (props: Props) => {
                             }}
                             onClick={handleDecrease}
                           >
-                            <img height={16} width={16} src={SVGS.MinusIcon} />
+                            <img height={12} width={12} src={SVGS.MinusIcon} />
                           </Button>
                           <span
                             style={{
                               margin: '0px',
-                              width: '32px',
+                              width: '24px',
                               padding: 0,
+                              fontSize:'14px',
                               textAlign: 'center',
                             }}
                           >
@@ -722,8 +772,8 @@ const OrderEditScreenLayout = (props: Props) => {
                               all: 'unset',
                               cursor: 'pointer',
                               textAlign: 'center',
-                              width: '20px',
-                              height: '32px',
+                              width: '18px',
+                              height: '28px',
                               background: 'none',
                               boxShadow: 'none',
                               border: 0,
@@ -735,7 +785,7 @@ const OrderEditScreenLayout = (props: Props) => {
                             }}
                             onClick={handleIncrease}
                           >
-                            <img height={16} width={12} src={SVGS.PlusIcon} />
+                            <img height={12} width={10} src={SVGS.PlusIcon} />
                           </Button>
                         </div>
                       )}
@@ -760,7 +810,7 @@ const OrderEditScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -773,7 +823,7 @@ const OrderEditScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '12px',
+              fontSize: '14px',
               color: '#091E42',
             }}
           >
@@ -791,7 +841,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '58%',
+                  width: '50%',
                   height: '1px',
                 }}
               ></li>
@@ -811,7 +861,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: '44%',
                   height: '1px',
                 }}
               ></li>
@@ -833,7 +883,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '45%',
+                  width: '40%',
                   height: '1px',
                 }}
               ></li>
@@ -853,7 +903,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: '44%',
                   height: '1px',
                 }}
               ></li>
@@ -873,7 +923,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '60%',
+                  width: '54%',
                   height: '1px',
                 }}
               ></li>
@@ -915,7 +965,7 @@ const OrderEditScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -940,7 +990,7 @@ const OrderEditScreenLayout = (props: Props) => {
               }}
             >
               <li style={{ color: '#758195', padding: '0 0 4px' }}>Order Id</li>
-              <li style={{ ...theme.fontConfig.condensedSemiBold }}>
+              <li style={{ ...theme.fontConfig.condensedSemiBold, fontSize:'14px' }}>
                 322563030588
               </li>
             </ul>
@@ -954,7 +1004,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li style={{ color: '#758195', padding: '0 0 4px' }}>
                 Invoice Id
               </li>
-              <li style={{ ...theme.fontConfig.condensedSemiBold }}>
+              <li style={{ ...theme.fontConfig.condensedSemiBold, fontSize:'14px' }}>
                 INVB5283126
               </li>
             </ul>
@@ -968,7 +1018,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <li style={{ color: '#758195', padding: '0 0 4px' }}>
                 Payment Id
               </li>
-              <li style={{ ...theme.fontConfig.condensedSemiBold }}>
+              <li style={{ ...theme.fontConfig.condensedSemiBold, fontSize:'14px' }}>
                 765038728503717436
               </li>
             </ul>
@@ -983,25 +1033,33 @@ const OrderEditScreenLayout = (props: Props) => {
           bottom: 0,
           zIndex: 9,
           width: '100%',
-          height: '45px',
+          height: '52px',
           padding: '0px',
           margin: '0px',
         }}
       >
-        <button
-          style={{
-            color: '#fff',
-            fontSize: '16px',
-            ...theme.fontConfig.condensedSemiBold,
-            textAlign: 'center',
-            background: '#000',
-            border: '0px',
-            width: '100%',
-            lineHeight: '45px',
+        <Button 
+        disableRipple
+        disableFocusRipple
+        disableElevation
+        sx={{
+          all: 'unset',
+          cursor: 'pointer',
+          textAlign: 'center',
+          background: '#000',
+          boxShadow: 'none',
+          border: 0,
+          padding: 0,
+          margin: 0,
+          fontFamily: `${theme.fontConfig.condensedSemiBold} !important`,
+          fontSize: '16px',
+          color: '#fff',
+          lineHeight: '52px',
+          width: '100%',
           }}
-        >
+          >
           Send Order
-        </button>
+        </Button>
       </div>
     </div>
   );
