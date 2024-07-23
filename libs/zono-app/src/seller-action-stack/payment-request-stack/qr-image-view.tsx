@@ -5,10 +5,15 @@ import Animated, {
   interpolate,
   SharedValue,
 } from 'react-native-reanimated';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface QRImageViewProps {
   handleSelect?: (index: number) => void;

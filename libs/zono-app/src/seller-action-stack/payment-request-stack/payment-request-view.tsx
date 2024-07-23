@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { AnimatedTextInput, GradientButton } from '../common';
-import {
-  AnimatedTextInputRef,
-  ErrorVariants,
-  InputKeyboardType,
-} from '../types';
+
 import {
   Invoice,
   dispatch,
@@ -19,8 +12,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
-import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
 import { QRCodeList } from './qr-code-list';
+import {
+  AnimatedTextInput,
+  AnimatedTextInputRef,
+  ErrorVariants,
+  GradientButton,
+  InputKeyboardType,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+  onlyDigits,
+  useFetchChannelDetails,
+  valueRequired,
+} from '@zonofi/zono-app';
 
 export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,

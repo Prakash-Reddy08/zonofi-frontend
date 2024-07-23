@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import ContentLoader, { Rect } from 'react-content-loader/native';
-import { colors } from '../styles';
+import { colors } from '@zonofi/zono-app';
 
 export const QRImageViewSkeleton: React.FC = () => {
   const { width } = useWindowDimensions();

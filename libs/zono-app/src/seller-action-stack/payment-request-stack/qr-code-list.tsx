@@ -6,8 +6,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { globalStyles, colors } from '../styles';
-import { Strings } from '../constants';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
@@ -16,6 +14,7 @@ import Animated, {
 import { Pagination } from './pagination';
 import { QRImageView } from './qr-image-view';
 import { QRImageViewSkeleton } from './qr-image-view-skeleton';
+import { Strings, colors, globalStyles } from '@zonofi/zono-app';
 
 interface QRCodeListProps {
   QRcodeData: any[];
