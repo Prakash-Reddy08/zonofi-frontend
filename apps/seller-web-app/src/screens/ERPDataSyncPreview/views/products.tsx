@@ -165,6 +165,7 @@ export const Products: React.FC<ProductsProps> = ({
           columns={columns}
           data={getColumnData() || []}
           wrapperClassName={'fixActionColumn'}
+          showFixedColumnShadow={true}
         />
       </div>
       <div className="erp-sync-preview-footer">
