@@ -8,10 +8,16 @@ import ZoeyIcon from './zoey-icon.svg';
 import ChatBackground from './chat-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
-import ForwardArrow from './forward.svg';
+import { ReactComponent as ForwardArrowWeb } from './forward.svg';
+import ForwardArrowNative from './forward.svg';
 import { ReactComponent as EyeWeb } from './eye.svg';
 import EyeNative from './eye.svg';
-import PdfIcon from './pdf.svg';
+import { ReactComponent as CopyWeb } from './copy.svg';
+import CopyNative from './copy.svg';
+import { ReactComponent as EditWeb } from './edit.svg';
+import EditNative from './edit.svg';
+import { ReactComponent as ReplyWeb } from './reply.svg';
+import ReplyNative from './reply.svg';
 
 export const ChatSVGS = {
   BackIcon,
@@ -20,7 +26,9 @@ export const ChatSVGS = {
   ZoeyIcon,
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
-  ForwardArrow,
+  Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
   Eye: isWeb() ? EyeWeb : EyeNative,
-  PdfIcon,
+  Copy: isWeb() ? CopyWeb : CopyNative,
+  Edit: isWeb() ? EditWeb : EditNative,
+  Reply: isWeb() ? ReplyWeb : ReplyNative,
 };

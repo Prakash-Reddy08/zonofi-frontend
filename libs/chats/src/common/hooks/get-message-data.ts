@@ -10,8 +10,8 @@ import {
 import { startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import { isOwnMessage } from '../functions';
-
-export type MessageVariant = 'sender' | 'receiver';
+import { useGetMessageActionsMap } from './get-message-actions';
+import { MessageVariant } from '../components';
 
 const getMessageVariant = (
   uuid: string,
@@ -48,6 +48,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     userDetails,
   } = message || {};
+  const msgActions = useGetMessageActionsMap(envelope);
   const { id: userId = '', fName, firstName, mobile } = user || {};
   const variant = getMessageVariant(uuid, channel);
   const userNameColor = getUserNameColor(userId);
@@ -60,7 +61,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     message,
     timetoken as string
   );
-  console.log(timetoken, template, buttons);
+  // console.log(timetoken, template, buttons);
 
   const delivered =
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
@@ -84,5 +85,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     shortText,
     template,
     isForwarded,
+    msgActions: Object.values(msgActions).filter((x) => x.condition),
   };
 };

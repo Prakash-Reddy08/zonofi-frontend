@@ -33,6 +33,8 @@ export interface UnreadCountBubbleProps {
 }
 
 // MESSAGE TEMPLATE
+export type MessageVariant = 'sender' | 'receiver';
+
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
 }
@@ -44,4 +46,33 @@ export interface FileParams {
 
 export interface ImageViewProps extends FileParams {
   templateName: string;
+}
+
+// MESSAGE ACTIONS
+export type MessageActionKeys = 'copy';
+//   | 'edit'
+//   | 'reply';
+//   | 'forward'
+//   | 'thread'
+//   | 'delete'
+//   | 'star'
+//   | 'pin'
+//   | 'parse';
+
+export interface MessageActionProps {
+  actions: MessageActionInterface[];
+  posX: number;
+  variant: MessageVariant;
+}
+
+export type MessageActionsData = Record<
+  MessageActionKeys,
+  MessageActionInterface
+>;
+
+export interface MessageActionInterface {
+  title: string;
+  icon: string;
+  condition: boolean;
+  onPress: () => void;
 }

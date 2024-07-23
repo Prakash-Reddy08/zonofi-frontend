@@ -1,5 +1,6 @@
 .template-root {
   margin: 8px 0;
+  position: relative;
 
   &.sender {
     justify-content: flex-end;
@@ -125,6 +126,12 @@
           padding: 16px;
         }
       }
+    }
+  }
+
+  &:hover {
+    .message-actions {
+      display: block;
     }
   }
 }
