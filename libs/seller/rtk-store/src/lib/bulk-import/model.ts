@@ -117,3 +117,22 @@ export interface ErpFileUploadRequest {
   };
   body: FormData;
 }
+
+export interface ListErpUploadsRequest {
+  workspaceId: string;
+}
+
+export interface ListErpUploadsResponse {
+  id: string;
+  sync_type: string;
+  createdAt: string;
+  totalRecords: string;
+  processedRecords: string;
+  notProcessedRecords: string;
+  successfulRecords: string;
+  failedRecords: string;
+}
+
+export interface ErpUploadBatchDetailsRequest {
+  uploadBatchId: string;
+}

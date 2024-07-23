@@ -24,6 +24,7 @@ import {
   useLazyGetDivisionsQuery,
   ErrorVariants,
   CustomerSearchCFA,
+  CustomerSearchDivision,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -41,8 +42,9 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-import { isArray } from 'lodash';
+import { isArray, uniqBy } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import moment from 'moment';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -348,7 +350,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const parseData = async (data: customerUpload[]) => {
     const temp = data?.map((item: any) => {
       let reformedItem = item;
-
       if (
         item?.shippingAddressIsSameAsPhysicalAddress
           ?.toString()
@@ -378,54 +379,36 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               state?.label?.toLowerCase()?.trim() ===
               reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
           )[0];
-      const divisions = divisionDropdownOptions?.filter((i) => {
-        if (isArray(reformedItem?.division)) {
-          return reformedItem?.division
-            ?.map((i: any) => i?.value?.toLowerCase()?.trim())
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        } else {
-          return reformedItem?.division
-            ?.toLowerCase()
-            ?.trim()
-            ?.split(',')
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        }
-      });
-      const cfas = cfaSearchAPIResponse?.data?.cfas
-        ?.filter((cfa) => {
-          if (isArray(reformedItem?.cfa)) {
-            return reformedItem?.cfa
-              ?.map((i: any) => i?.cfaCode?.toLowerCase()?.trim())
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          } else {
-            return reformedItem?.cfa
-              ?.toLowerCase()
-              ?.trim()
-              ?.split(',')
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          }
-        })
-        ?.map((i) => {
-          const selectedCfaInReform = reformedItem?.cfa?.filter(
-            (cfa: any) => cfa?.id === i?.id
-          );
-          if (selectedCfaInReform?.length !== 0) {
-            return {
-              cfaCode: i?.fulfillmentLocationCode,
-              divisions: selectedCfaInReform?.[0]?.divisions,
-              id: i?.id,
-              name: i?.supplierName,
-              salesOrg: '',
-            };
-          }
-          return {
-            cfaCode: i?.fulfillmentLocationCode,
-            divisions: i?.divisionData,
-            id: i?.id,
-            name: i?.supplierName,
-            salesOrg: '',
-          };
-        });
+      const cfas = isArray(reformedItem?.cfa)
+        ? reformedItem?.cfa
+        : cfaSearchAPIResponse?.data?.cfas
+            ?.filter((cfa) => {
+              return reformedItem?.cfa
+                ?.toLowerCase()
+                ?.trim()
+                ?.split(',')
+                ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
+            })
+            ?.map((i) => {
+              return {
+                id: i?.id ?? '',
+                salesOrg: '',
+                cfaCode: i?.fulfillmentLocationCode ?? '',
+                name: i?.supplierName ?? '',
+                divisions: reformedItem?.division
+                  ? uniqBy(
+                      i?.divisionData?.filter((divisionItem) =>
+                        reformedItem?.division
+                          ?.toLowerCase()
+                          ?.trim()
+                          ?.split(',')
+                          ?.includes(divisionItem?.code?.toLowerCase())
+                      ),
+                      'code'
+                    )
+                  : [],
+              };
+            });
 
       const dlExp = reformedItem?.dlExpiry?.includes('-')
         ? dayjs(
@@ -438,12 +421,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.dlExpiry;
-      if (selectedState || selectedShippingState || divisions || cfas) {
+      if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
           shippingState: selectedShippingState,
-          division: divisions,
+          division: [],
           dlExpiry: dlExp,
           cfa: cfas,
           country: 'IN',
@@ -518,7 +501,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
           dlExpiry: item?.licenseExpiryDate
-            ? dayjs(item?.licenseExpiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+            ? moment(item?.licenseExpiryDate).format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -569,8 +552,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         licenseExpiryDate: item?.licenseExpiryDate
           ? item?.licenseExpiryDate
           : '',
-        division: Array.isArray(item?.division)
-          ? item?.division?.map((i: any) => i?.value)?.join(',')
+        division: Array.isArray(item?.cfa)
+          ? item?.cfa?.map((i: CustomerSearchCFA) =>
+              i?.divisions
+                ?.map((item: CustomerSearchDivision) => item?.code)
+                ?.join(',')
+            )
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
