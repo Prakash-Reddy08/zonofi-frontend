@@ -7,7 +7,6 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { EmptyView } from '@zonofi/seller-components';
-import { useNavigate } from 'react-router-dom';
 import { useErpDataSyncList } from '../hooks/use-erp-data-sync-list';
 
 interface ERPDataSyncListProps {
@@ -17,7 +16,6 @@ interface ERPDataSyncListProps {
 export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
   goToSetup,
 }) => {
-  const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const { columns, getData, listErpUploadsAPIResponse } = useErpDataSyncList();
 

@@ -1,22 +1,39 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ColumnMapping, Customers, Invoices } from '../views';
 import { ActiveStep, ERPData } from '../model';
 import { ProductData, dummyCustomers, dummyInvoices } from '../dummydata';
 import Products from '../views/products';
+import { ErpUploadBatchDetailsResponse } from '@zonofi/seller-rtk-store';
 
-export const useERPDataSyncPreview = () => {
+export const useERPDataSyncPreview = (
+  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse[]
+) => {
+  enum MasterEnum {
+    'BATCH_MASTER' = 'Batchs',
+    'CFA_MASTER' = 'CFAs',
+    'CUSTOMER_MASTER' = 'Customers',
+    'DIVISION_MASTER' = 'Divisions',
+    'HEADER_DIVISION_MASTER' = 'Head Divisions',
+    'PRODUCT_MASTER' = 'Products',
+    'LEDGER_DETAILS' = 'Ledgers',
+    'ORDER_INBOUND' = 'Orders',
+    'RETURN_ORDER_INBOUND' = 'Returns',
+    'INVOICE_INBOUND' = 'Invoices',
+  }
+
   const [erpData, setErpData] = useState<ERPData>({
     customers: [...dummyCustomers],
     products: [...ProductData],
     invoices: [...dummyInvoices],
   });
-  const [activeStep, setActiveStep] = useState<ActiveStep>('Customers');
-  const steps: ActiveStep[] = [
-    'Column Mapping',
-    'Customers',
-    'Products',
-    'Invoices',
-  ];
+
+  // 'Column Mapping',
+  // 'Customers',
+  // 'Products',
+  // 'Invoices',
+
+  const [steps, setSteps] = useState<string[]>([]);
+  const [activeStep, setActiveStep] = useState<string>();
 
   const onSkipStep = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -38,7 +55,7 @@ export const useERPDataSyncPreview = () => {
     return false;
   }, []);
 
-  const getActiveStep = (activeStep: ActiveStep) => {
+  const getActiveStep = (activeStep: string) => {
     switch (activeStep) {
       case 'Column Mapping':
         return (
@@ -71,6 +88,23 @@ export const useERPDataSyncPreview = () => {
         return <div></div>;
     }
   };
+
+  useEffect(() => {
+    if (erpBatchDetailsAPIResponse?.length !== 0) {
+      setSteps(
+        erpBatchDetailsAPIResponse?.map((item) => {
+          if (MasterEnum[item?.entity]) {
+            return MasterEnum[item?.entity];
+          }
+          return 'Invalid Step';
+        })
+      );
+      setActiveStep(MasterEnum[erpBatchDetailsAPIResponse?.[0]?.entity]);
+    }
+  }, [erpBatchDetailsAPIResponse]);
+
+  console.log('steps: ', steps);
+  console.log('activeStep: ', activeStep);
 
   return {
     steps,

@@ -9,7 +9,7 @@ import {
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 
-export const useERPDataSyncSetup = (onClickUploadSync) => {
+export const useERPDataSyncSetup = (goToList) => {
   const [selectedErp, setSelectedErp] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
   const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
@@ -106,10 +106,10 @@ export const useERPDataSyncSetup = (onClickUploadSync) => {
   useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
       console.log('uploadFileResponse: ', uploadFileResponse?.data);
-      onClickUploadSync();
+      goToList();
     }
     if (uploadFileResponse?.isError) {
-      onClickUploadSync();
+      goToList();
     }
   }, [uploadFileResponse]);
 
