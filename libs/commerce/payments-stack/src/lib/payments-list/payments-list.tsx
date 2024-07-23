@@ -1,10 +1,9 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+
 import {
   ThemeContext,
   AllInclusiveTable,
   colors,
-  fontConfig,
   PaymentStatusCode,
   SHARED_SVGS,
 } from '@zonofi/shared';
@@ -23,18 +22,30 @@ interface PaymentsListProps {
 }
 
 const getTag = (mainText: string, background: string, color: string) => (
-  <View
-    style={[
-      {
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 5,
-      },
-      styles.tagContainer,
-    ]}
+  <div
+    style={{
+      display: 'flex',
+      borderRadius: '3px',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: 17,
+      backgroundColor: background,
+      borderColor: 'transparent',
+      padding: '2px 6px',
+    }}
   >
-    <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-  </View>
+    <span
+      style={{
+        fontFamily: 'Segoe-UI',
+        fontSize: '12px',
+        lineHeight: '25px',
+        color: color,
+      }}
+    >
+      {mainText}
+    </span>
+  </div>
 );
 
 const getStatusName = (status: string) => {
@@ -162,37 +173,3 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
     />
   );
 };
-
-const styles = StyleSheet.create({
-  tagContainer: {
-    borderRadius: 3,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 17,
-  },
-  flexColumn: {
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-  },
-  flexRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-  },
-  title: {
-    marginRight: 4,
-    fontSize: 16,
-  },
-  tagText: {
-    fontSize: 12,
-    lineHeight: 25,
-    ...fontConfig.default.regular,
-  },
-  extraValue: {
-    color: colors.white.color,
-    fontSize: 13,
-    padding: 3,
-    ...fontConfig.default.regular,
-  },
-});

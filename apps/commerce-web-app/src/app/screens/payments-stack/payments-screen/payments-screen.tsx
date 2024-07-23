@@ -1,6 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
   PaymentsList,
@@ -266,50 +264,47 @@ export const PaymentsScreen: React.FC = () => {
       : paymentsResponse?.data?.payments;
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <div
       style={{
-        width: '100%',
         overflow: 'hidden',
-        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        height: '100vh',
+        padding:'8px 12px 0px 12px'
       }}
     >
-      <View
-        style={[
-          styles.summaryCard,
-          {
-            margin: 8,
-          },
-        ]}
+      <div
+        style={{
+          ...styles.summaryCard,
+        }}
       >
-        <Text
+        <span
           style={{
-            fontSize: 20,
+            fontSize: '20px',
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginLeft: 10,
+            marginLeft: '10px',
           }}
         >
           Payments
-        </Text>
+        </span>
         <PaymentSummaryCardGroup summaryData={summaryData} />
-      </View>
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
+      </div>
+      <div
         style={{
           height: '100%',
-          marginHorizontal: 8,
-          borderRadius: 4,
+          borderRadius: '4px',
         }}
       >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
+        <div
+          style={{
+            position: 'relative',
+            zIndex: '1',
+            backgroundColor: 'white',
+            borderRadius: '4px',
+          }}
+        >
           <CustomHeader
             left={[]}
             right={[
@@ -362,25 +357,23 @@ export const PaymentsScreen: React.FC = () => {
             }}
           />
           <AppliedSmartFilterView />
-        </View>
+        </div>
 
-        <View
+        <div
           style={{
-            borderRadius: 4,
+            borderRadius: '4px',
             zIndex: -2,
-            height: '79%',
+            height: '80%',
+             backgroundColor:'white'
           }}
         >
           {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
-            >
+            <div style={{ height: '100vh', display: 'flex', }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
-            </View>
+            </div>
           ) : paymentsResponse?.data?.payments?.length > 0 ? (
             <PaymentsList
               paymentsList={listData}
@@ -398,18 +391,15 @@ export const PaymentsScreen: React.FC = () => {
               minHeight={'75vh'}
             />
           )}
-        </View>
-      </LinearGradient>
-    </LinearGradient>
+        </div>
+      </div>
+    </div>
   );
 };
 
 const styles = EStyleSheet.create({
-  linearGradient: {
-    borderRadius: '5rem',
-    marginTop: '62rem',
-  },
   summaryCard: {
+    display: 'flex',
     flexDirection: 'row',
     wdth: '100%',
     alignItems: 'center',
