@@ -31,6 +31,10 @@ interface SearchInput {
   isSearchIncludes: boolean;
   placeholderText?: string;
 }
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
 
 interface TabItems {
   tabName: string;
@@ -469,7 +473,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: 8
+    paddingVertical: 8,
   },
   lstItemContainer: {
     display: 'flex',
@@ -482,5 +486,5 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 1,
     backgroundColor: '#DFE0E0',
-  }
+  },
 });

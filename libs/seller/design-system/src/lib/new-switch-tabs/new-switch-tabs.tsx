@@ -62,6 +62,7 @@ export default NewSwitchTabs;
 const styles = EStyleSheet.create({
   tabButtons: {
     flexDirection: 'row',
+    alignItems: 'center',
     paddingTop: 2.5,
     paddingRight: 20,
   },
