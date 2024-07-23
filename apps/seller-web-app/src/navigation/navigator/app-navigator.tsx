@@ -393,12 +393,12 @@ const AppNavigator: React.FC = () => {
                 }
               />
               <Route
-                key={ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.path}
-                path={ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.path}
+                key={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
+                path={ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}
                 element={
                   <BaseLayout
                     component={permissions(
-                      [...ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.permissions],
+                      [...ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions],
                       ERPDataSyncPreview
                     )}
                   />

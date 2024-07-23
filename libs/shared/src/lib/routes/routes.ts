@@ -174,11 +174,9 @@ export const ALL_ROUTES: any = {
     permissions: ['settings_read'],
     isSellerPath: true,
   },
-  ERP_UPLOAD_ERP_BATCH_DETAILS: {
-    path: '/admin/import/erp-upload/:id',
-    method: (id: string) => `/admin/import/erp-upload/${id}`,
-    permissions: ['settings_write'],
-    isSellerPath: true,
+  ERP_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-upload/details',
+    permissions: ['settings_read'],
   },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',

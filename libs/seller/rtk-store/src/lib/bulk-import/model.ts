@@ -124,6 +124,7 @@ export interface ListErpUploadsRequest {
 
 export interface ListErpUploadsResponse {
   id: string;
+  fileName: string;
   sync_type: string;
   createdAt: string;
   totalRecords: string;
