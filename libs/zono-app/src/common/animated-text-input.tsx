@@ -50,6 +50,7 @@ interface AnimatedTextInputProps {
   bordercolor?: ColorValue;
   textInputheight?: DimensionValue;
   labeltextColor?: ColorValue;
+  requireCount?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -80,6 +81,7 @@ export const AnimatedTextInput = forwardRef(
       bordercolor,
       textInputheight,
       labeltextColor,
+      requireCount = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -241,6 +243,16 @@ export const AnimatedTextInput = forwardRef(
             cursorColor={colors['lightTheme'].textPrimary}
             multiline={multiline}
           />
+          {requireCount && (
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].textPrimaryGrey,
+                },
+              ]}
+            >{`${text.length}/${maxLength}`}</Text>
+          )}
         </View>
         {displayError && errors.length > 0 && (
           <Text

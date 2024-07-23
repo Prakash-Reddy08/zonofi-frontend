@@ -69,7 +69,7 @@ export const PaymentAddQRScreen: React.FC<
     useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [loader, setLoader] = useState(false);
-
+  const [defaultState, setDefaultState] = useState(false);
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
       initialPage: 0,
@@ -405,6 +405,10 @@ export const PaymentAddQRScreen: React.FC<
     setLoader(false);
   };
 
+  const onDefaultPress = () => {
+    setDefaultState(!defaultState);
+  };
+
   return (
     <View
       style={[
@@ -482,7 +486,7 @@ export const PaymentAddQRScreen: React.FC<
               setQrNameState(text);
               text && setqrNameErrorMessage('');
             }}
-            maxLength={16}
+            maxLength={32}
             containerStyle={[
               globalStyles.width100,
               globalStyles.mB20,
@@ -490,6 +494,7 @@ export const PaymentAddQRScreen: React.FC<
             ]}
             textInputheight={50}
             validationRules={validationRules}
+            requireCount
             {...commonTextInputProps}
           />
           {qrNameErrorMessage && (
@@ -505,6 +510,29 @@ export const PaymentAddQRScreen: React.FC<
             </View>
           )}
 
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onDefaultPress}
+            style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
+          >
+            <Icon
+              type={'material-community'}
+              size={20}
+              color={colors['lightTheme'].black}
+              name={defaultState ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.mL8,
+                {
+                  color: colors['lightTheme'].secondaryBlack,
+                },
+              ]}
+            >
+              {Strings.MARK_AS_DEFAULT_QR}
+            </Text>
+          </TouchableOpacity>
           <GradientButton
             onPress={onAddQrPress}
             text={Strings.ADD}
