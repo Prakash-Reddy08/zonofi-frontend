@@ -1,11 +1,10 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -36,8 +35,6 @@ export const Products: React.FC<ProductsProps> = ({
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [listProducts, listProductsResponse] = useGetProductsListMutation();
-
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
     () => {},
@@ -45,21 +42,6 @@ export const Products: React.FC<ProductsProps> = ({
     () => {},
     ''
   );
-
-  const productOptions = useMemo(() => {
-    if (listProductsResponse?.isSuccess) {
-      return listProductsResponse?.data?.products?.map((product, index) => ({
-        id: product?.id?.toString(),
-        text1: product?.productVariants?.[0]?.name,
-        text2: 'sku: ' + product?.productVariants?.[0]?.sku,
-      }));
-    }
-    return optionsArray.map((option, index) => ({
-      id: index?.toString(),
-      text1: option.name,
-      text2: option.phone,
-    }));
-  }, [listProductsResponse]);
 
   const getProductDetails = (text) => {
     return (
@@ -70,29 +52,33 @@ export const Products: React.FC<ProductsProps> = ({
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
           hideAvatar={true}
-          options={productOptions}
+          options={optionsArray.map((option, index) => ({
+            id: index.toString(),
+            text1: option.name,
+            text2: option.phone,
+          }))}
         />
       </div>
     );
   };
 
   const renderCheckbox = (value, disabled, toggleSelection) => {
-    if (value) {
-      return (
-        <img
-          alt="checkbox"
-          className="erp-sync-checkbox"
-          src={SHARED_SVGS.CheckBoxZonoBlue}
-          onClick={toggleSelection}
-        />
-      );
-    }
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
-        src={SHARED_SVGS.CheckBoxDefault}
+        src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
         onClick={toggleSelection}
+        style={{ padding: '0px 32px' }}
+      />
+    );
+  };
+
+  const getPrice = (text1: number, text2?: number) => {
+    return (
+      <TextPair
+        firstText={getFormattedAmount(text1)}
+        secondText={text2 && getFormattedAmount(text2)}
       />
     );
   };
@@ -123,35 +109,20 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={item.sku.secondSku}
           />
         ),
-        buyingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.buyingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.buyingPrice.secondPrice)}
-          />
+        buyingPrice: getPrice(
+          item.buyingPrice.firstPrice,
+          item.buyingPrice.secondPrice
         ),
-        sellingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.sellingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.sellingPrice.secondPrice)}
-          />
+        sellingPrice: getPrice(
+          item.sellingPrice.firstPrice,
+          item.sellingPrice.secondPrice
         ),
-        margin: <TextPair firstText={getFormattedAmount(item.margin)} />,
+        margin: getPrice(item.margin),
         packSize: item.packSize,
         mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
-
-  useEffect(() => {
-    listProducts({
-      workspaceId,
-      body: {},
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
-  }, []);
 
   return (
     <>

@@ -29,6 +29,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const location = useLocation();
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
@@ -100,7 +101,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
           <ChatActionViewOrderDrawer isWindowComponent={true} />
@@ -109,7 +110,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
           <ChatActionViewInvoiceDrawer isWindowComponent={true} />

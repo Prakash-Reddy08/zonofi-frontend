@@ -5,19 +5,51 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getDocTypeIcon, getFileExtension } from '../../helpers';
 import { Text } from 'react-native';
 import { titleTruncate } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
-export const DocumentView: React.FC<{ item: UploadFile }> = ({ item }) => {
+export const DocumentView: React.FC<{
+  item: UploadFile;
+  onCrossPress: (item: any) => void;
+}> = ({ item, onCrossPress }) => {
   return (
-    <TouchableOpacity
+    <View
       style={[
         globalStyles.borderWidth1,
         globalStyles.borderRd12,
         {
           borderColor: colors['lightTheme'].textSecondaryGRey,
-          // minWidth: 140,
         },
       ]}
     >
+      <TouchableOpacity
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posTop8,
+          globalStyles.posRight8,
+          {
+            zIndex: 999,
+          },
+        ]}
+        onPress={onCrossPress}
+      >
+        <View
+          style={[
+            globalStyles.p6,
+            globalStyles.alCentJcCenter,
+            globalStyles.borderRd50,
+            {
+              backgroundColor: colors['lightTheme'].babyBlue,
+            },
+          ]}
+        >
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            size={10}
+            color={colors['lightTheme'].black}
+          />
+        </View>
+      </TouchableOpacity>
       {item?.type?.includes('image') && (
         <Image
           source={{ uri: item.path }}
@@ -43,7 +75,7 @@ export const DocumentView: React.FC<{ item: UploadFile }> = ({ item }) => {
           {getDocTypeIcon(getFileExtension(item.type))}
         </View>
       )}
-      <View
+      <TouchableOpacity
         style={[
           globalStyles.p8,
           globalStyles.borderRdBottom12,
@@ -68,7 +100,7 @@ export const DocumentView: React.FC<{ item: UploadFile }> = ({ item }) => {
         >
           {Strings.VIEW}
         </Text>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
   );
 };

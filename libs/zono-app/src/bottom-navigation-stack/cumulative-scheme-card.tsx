@@ -114,7 +114,13 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
           >
             {scheme?.name || ''}
           </Text>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap8,
+              globalStyles.flexWrap,
+            ]}
+          >
             <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
               <SVGS.Valid />
               <Text

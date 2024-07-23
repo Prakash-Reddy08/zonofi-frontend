@@ -12,6 +12,7 @@ export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
+  MAPPING_REPORT:"/mapping/reports"
 };
 
 export type allRoutesType = {
@@ -171,6 +172,11 @@ export const ALL_ROUTES: any = {
   BULK_IMPORT_DETAILS: {
     path: '/admin/import/details',
     permissions: ['settings_read'],
+    isSellerPath: true,
+  },
+  ERP_UPLOAD_ERP_BATCH_DETAILS: {
+    path: '/admin/import/:id',
+    method: (id: string) => `/admin/import/${id}`,
     isSellerPath: true,
   },
   FIRM_DETAILS: {

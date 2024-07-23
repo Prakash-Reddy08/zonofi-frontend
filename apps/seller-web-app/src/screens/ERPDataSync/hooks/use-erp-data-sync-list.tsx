@@ -1,0 +1,93 @@
+import React, { useEffect } from 'react';
+import {
+  ColumnConfig,
+  ListErpUploadsResponse,
+  getWorkspaceId,
+  useAppSelector,
+  useListErpUploadsMutation,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
+
+export const useErpDataSyncList = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [listErpUploadsAPI, listErpUploadsAPIResponse] =
+    useListErpUploadsMutation();
+
+  const columnConfig: Record<any, ColumnConfig> = {
+    sNo: {
+      name: 'S. No.',
+    },
+    fileName: {
+      name: 'File Name',
+      field: 'NavigateLink',
+    },
+    createdData: {
+      name: 'Time of Upload',
+    },
+    taskType: {
+      name: 'Task Type',
+    },
+    numberOfRecords: {
+      name: 'No. of Records',
+      alignment: 'flex-end',
+    },
+    numberOfProcessedRecords: {
+      name: 'Processed',
+      alignment: 'flex-end',
+    },
+    numberOfUploadedRecords: {
+      name: 'Uploaded',
+      alignment: 'flex-end',
+    },
+    numberOfFailedRecords: {
+      name: 'Failed',
+      alignment: 'flex-end',
+    },
+    status: {
+      name: 'Task Status',
+      alignment: 'center',
+    },
+    action: {
+      name: '',
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
+
+  const getData = (data: ListErpUploadsResponse[]) => {
+    return data?.map((item, index) => {
+      return {
+        sNo: index + 1,
+        fileName: {
+          title: '<Not Available>',
+          isHyperLink: true,
+          navigate: () => {},
+        },
+        createdData: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
+        taskType: item?.sync_type === 'Manula' ? 'File Upload' : 'Automatic',
+        numberOfRecords: item?.totalRecords,
+        numberOfProcessedRecords: item?.processedRecords,
+        numberOfUploadedRecords: 0,
+        numberOfFailedRecords: item?.failedRecords,
+        status: '-',
+        action: <></>,
+      };
+    });
+  };
+
+  useEffect(() => {
+    listErpUploadsAPI({
+      workspaceId,
+    });
+  }, []);
+
+  return { listErpUploadsAPIResponse, columns, getData };
+};

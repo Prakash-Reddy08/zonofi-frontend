@@ -261,6 +261,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -312,6 +313,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })

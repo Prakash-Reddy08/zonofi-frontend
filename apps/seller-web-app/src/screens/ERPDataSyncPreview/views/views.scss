@@ -30,6 +30,10 @@
     background-color: white;
     border: 1px solid #B3B9C4;
     border-radius: 4px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
   }
 
   &-option-list {

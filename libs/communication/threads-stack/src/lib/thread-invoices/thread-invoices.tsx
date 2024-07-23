@@ -69,6 +69,7 @@ export const getThreadInvoiceItem = (
   tab: number,
   showHr: boolean,
   height: number,
+  subType: SelectedTabEnum,
   showRight?: boolean
 ) => {
   return (
@@ -87,10 +88,11 @@ export const getThreadInvoiceItem = (
                   updateChatActionDrawer({
                     open: false,
                     type: ChatActionType.DETAILS,
-                    subType: SelectedTabEnum.INVOICES,
+                    subType: subType,
                     suggestions: [],
                     entityId: '',
                     tab,
+                    animations: false,
                     customerId: '',
                     timetoken: '',
                   })
@@ -285,6 +287,7 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
                     1,
                     false,
                     48,
+                    SelectedTabEnum.INVOICES,
                     true
                   )
                 )}
