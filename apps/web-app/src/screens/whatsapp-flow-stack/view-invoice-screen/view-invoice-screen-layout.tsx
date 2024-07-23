@@ -2,17 +2,20 @@ import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { Invoice, getCustomerInvite } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { SVGS, ToastComponent } from '@zonofi/zono-money-design-system';
 import React, { useContext } from 'react';
 
-type Props = {};
+type Props = {
+  invoiceData: Invoice;
+};
 
 const ViewInvoiceScreenLayout = (props: Props) => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;
+  const { invoiceData } = props;
   const orderItems = [
     {
       title: 'Chilly Powder Premium 500 gm',
@@ -74,7 +77,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Hello, Aditya Pvt. Ltd.
+            Hello, {buyer?.name}
           </div>
         </div>
         <div>
@@ -120,7 +123,10 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 color: '#758195',
               }}
             >
-              Created on 12 Jan 2024, 11:23 AM
+              Created on{' '}
+              {moment(props?.invoiceData?.createdDate).format(
+                'DD MMM YYYY, hh:mm A'
+              )}
             </p>
           </div>
           <div>
@@ -136,7 +142,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              Billed
+              {invoiceData?.status}
             </button>
           </div>
         </div>
@@ -168,7 +174,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              4 items in the invoice
+              {invoiceData?.lines?.length} items in the invoice
             </h4>
             <Button
               disableRipple
@@ -192,7 +198,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               Download
             </Button>
           </div>
-          <div
+          {/* <div
             id="congrats_order"
             style={{
               display: 'flex',
@@ -220,14 +226,14 @@ const ViewInvoiceScreenLayout = (props: Props) => {
             <p style={{ padding: 0, margin: 0 }}>
               You've got ₹1,000 off by scheme savings!
             </p>
-          </div>
+          </div> */}
           <div
             id="orderdetails_itemlist"
             style={{ padding: '0px', margin: '0px' }}
           >
-            {orderItems.map((orderItem) => (
+            {invoiceData?.lines.map((invoiceItem) => (
               <div
-                key={orderItem.title}
+                key={invoiceItem?.productTitle}
                 style={{
                   borderBottom: '1px solid #F1F2F4',
                   padding: '15px',
@@ -243,9 +249,9 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                     ...theme.fontConfig.condensedSemiBold,
                   }}
                 >
-                  {orderItem.title}
+                  {invoiceItem.productTitle}
                 </h4>
-                <p
+                {/* <p
                   id="orderdetails_offer"
                   style={{
                     fontSize: '12px',
@@ -261,7 +267,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                     worth
                   </span>
                   ₹429
-                </p>
+                </p> */}
                 <div
                   style={{
                     display: 'flex',
@@ -285,7 +291,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                     >
                       Buying Price{' '}
                     </span>
-                    ₹{orderItem.buyingPrice}
+                    ₹{invoiceItem.listPrice}
                   </p>
                   <p
                     style={{
@@ -301,7 +307,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                     >
                       Qty{' '}
                     </span>
-                    {orderItem.qty}
+                    {invoiceItem.invoicedQuantity}
                   </p>
                   <p
                     style={{
@@ -317,7 +323,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                     >
                       Total Amount{' '}
                     </span>
-                    ₹{orderItem.totalAmount}
+                    ₹{invoiceItem.lineTotalWithTax}
                   </p>
                 </div>
               </div>
@@ -325,7 +331,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
           </div>
         </div>
 
-        <div
+        {/* <div
           id="invoice_document"
           style={{
             background: '#fff',
@@ -472,7 +478,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               </li>
             </ul>
           </div>
-        </div>
+        </div> */}
 
         <div
           id="invoice_details"
@@ -522,7 +528,9 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>04</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                {invoiceData?.lines?.length}
+              </li>
             </ul>
             <ul
               style={{
@@ -551,7 +559,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                   ...theme.fontConfig.condensedSemiBold,
                 }}
               >
-                ₹20,854
+                {getFormattedAmount(props?.invoiceData?.invoiceAmount)}
               </li>
             </ul>
             <ul
@@ -574,7 +582,10 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>₹19,854</li>
+              <li style={{ width: '20%', textAlign: 'right' }}>
+                {' '}
+                {getFormattedAmount(props?.invoiceData?.paidAmount)}
+              </li>
             </ul>
             <ul
               style={{
@@ -609,7 +620,9 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                   ...theme.fontConfig.condensedSemiBold,
                 }}
               >
-                ₹1000
+                {getFormattedAmount(
+                  props?.invoiceData?.invoiceAmount - invoiceData?.paidAmount
+                )}
               </li>
             </ul>
           </div>
@@ -654,7 +667,9 @@ const ViewInvoiceScreenLayout = (props: Props) => {
             >
               <li style={{ color: '#758195', padding: '0 0 4px' }}>Due Date</li>
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
-                April 11, 2024
+                {moment(props?.invoiceData?.dueDate).format(
+                  'DD MMM YYYY'
+                )}
               </li>
             </ul>
             <ul
@@ -668,7 +683,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 Invoice Number
               </li>
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
-                INV8384000
+                {invoiceData?.docNumber}
               </li>
             </ul>
             <ul
@@ -682,10 +697,10 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 Payment Id
               </li>
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
-                xxxx2382322
+                {invoiceData?.payments[0]?.id || '-'}
               </li>
             </ul>
-            <ul
+            {/* <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 15px',
@@ -698,7 +713,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               <li style={{ ...theme.fontConfig.condensedSemiBold }}>
                 INV8384000
               </li>
-            </ul>
+            </ul> */}
           </div>
         </div>
       </div>
