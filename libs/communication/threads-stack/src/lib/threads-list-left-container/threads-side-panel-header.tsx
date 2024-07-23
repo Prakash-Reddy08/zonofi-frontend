@@ -68,7 +68,10 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     React.useState(false);
-  const tabs = ['Tags', 'Team Members'];
+    const tabItems = [
+      { tabName: 'Tags', tabIcon: '' },
+      { tabName: 'Team Members', tabIcon: '' },
+    ];
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -180,9 +183,11 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             }}
             textWithImage={selectedTab === 1}
             tabs={{
-              tabWidth: 130,
-              tabSpace: 10,
-              tabs,
+              tabButtonStyle: {
+                minWidth: 130,
+                marginRight: 10,
+              },
+              tabItems: tabItems,
               selectedTab,
               setSelectedTab,
             }}

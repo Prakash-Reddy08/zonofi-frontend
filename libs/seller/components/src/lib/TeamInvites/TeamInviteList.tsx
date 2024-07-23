@@ -808,11 +808,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       <AddActionModal
         isOpen={openAddActionModal}
         onClose={() => setOpenAddActionModal(false)}
-        headerText={
-          assignedCustomerToTeamMember.actionType === 'Assign'
-            ? 'Assign customers'
-            : 'Remove customers'
-        }
+        headerText={'Manage customers'}
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember

@@ -31,12 +31,15 @@ interface SearchInput {
   isSearchIncludes: boolean;
   placeholderText?: string;
 }
+interface TabItems {
+  tabName: string;
+  tabIcon?: string;
+}
 
 interface Tabs {
-  tabs: string[];
+  tabItems: TabItems[];
   selectedTab: number;
-  tabWidth: number;
-  tabSpace: number;
+  tabButtonStyle: any;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -316,12 +319,11 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             </TouchableOpacity>
           </View>
           <NewSwitchTabs
-            tabs={tabs.tabs}
-            selectedTab={tabs.selectedTab}
-            setSelectedTab={tabs.setSelectedTab}
-            tabWidth={tabs.tabWidth}
-            tabSpace={tabs.tabSpace}
-            tabButtonContainerStyles={{paddingTop: 12}}
+            tabs={tabs?.tabItems}
+            selectedTab={tabs?.selectedTab}
+            setSelectedTab={tabs?.setSelectedTab}
+            tabButtonStyle={tabs?.tabButtonStyle}
+            tabButtonContainerStyles={{ paddingTop: 12 }}
           />
           <View style={styles.hrLine} />
           {searchInput?.isSearchIncludes && (
@@ -466,7 +468,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: 8
+    paddingVertical: 8,
   },
   lstItemContainer: {
     display: 'flex',
@@ -479,5 +481,5 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 1,
     backgroundColor: '#DFE0E0',
-  }
+  },
 });

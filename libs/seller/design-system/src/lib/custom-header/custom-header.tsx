@@ -6,6 +6,7 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  NewSwitchTabs
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -23,7 +24,6 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -70,10 +70,11 @@ export interface CustomHeaderProps {
   subHeading?: { text: string; fontSize?: number };
   subHeaderRight?: boolean;
   tabs?: {
-    tabContent: string[];
+    tabContent: any;
     setSelectedTab: (id: number) => void;
     selectedTab: number;
     dropDownTabs?: string[];
+    tabHeight?: number;
     selectedDropDown?: string;
   };
   filter?: {
@@ -298,6 +299,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          tabButtonStyle={{height: tabs.tabHeight}}
         />
       ) : null,
     },
