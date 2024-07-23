@@ -1,186 +1,66 @@
-import React from 'react';
-import { View, FlatList, Image, Text, TouchableOpacity } from 'react-native';
-import { Divider } from 'react-native-paper';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { globalStyles, colors } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import Animated, {
+  useSharedValue,
+  useAnimatedScrollHandler,
+  useAnimatedRef,
+} from 'react-native-reanimated';
+import { CustomImage } from './custom-image';
 
 interface QRCodeListProps {
   QRcodeData: any[];
-  paginationIndex: number;
-  setPaginationIndex: (index: number) => void;
   handleSelect: (index: number) => void;
   onAddNewQRPress?: () => void;
-  flatlistRef: any;
-  onSharePress?: (item: any) => void;
+  onManagePress?: (item: any) => void;
   screen?: string;
 }
 
 export const QRCodeList: React.FC<QRCodeListProps> = ({
   QRcodeData = [],
-  paginationIndex = 0,
-  setPaginationIndex,
   handleSelect,
   onAddNewQRPress,
-  flatlistRef,
-  onSharePress,
+  onManagePress,
   screen = '',
 }) => {
-  const RenderItem = ({ QRcode, index }) => (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.mL16,
-        globalStyles.borderWidth1,
-        globalStyles.borderRd16,
-        {
-          borderColor: QRcode.selected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].cloudedPearl,
-        },
-      ]}
-      key={index}
-    >
-      <TouchableOpacity
-        key={index}
-        activeOpacity={0.7}
-        onPress={() => handleSelect(index)}
-      >
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.flexRowAlCenter,
-            globalStyles.width100,
-            index === 0 ? globalStyles.p16 : globalStyles.p18,
-            index === 0
-              ? globalStyles.justifyContentSpcbtwn
-              : globalStyles.justifyContentFlexEnd,
-            {
-              zIndex: 999,
-            },
-          ]}
-        >
-          {index === 0 && (
-            <View
-              style={[
-                globalStyles.pH6,
-                globalStyles.pV4,
-                globalStyles.borderRd4,
-                globalStyles.borderWidth1,
-                {
-                  backgroundColor: colors['lightTheme'].cloudedPearl,
-                  borderColor: colors['lightTheme'].grayishblue,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].secondaryBlack,
-                  },
-                ]}
-              >
-                {Strings.DEFAULT}
-              </Text>
-            </View>
-          )}
+  const scrollViewRef = useAnimatedRef(null);
+  const [newData, setNewData] = useState([
+    { key: 'spacer-left' },
+    ...QRcodeData,
+    { key: 'spacer-right' },
+  ]);
+  const [paginationIndex, setPaginationIndex] = useState(0);
+  const { width } = useWindowDimensions();
+  const SIZE = width * 0.8;
+  const SPACER = (width - SIZE) / 2;
+  const x = useSharedValue(0);
+  const offSet = useSharedValue(0);
 
-          <Icon
-            type={'material-community'}
-            name={
-              QRcode.selected
-                ? 'checkbox-marked-circle'
-                : 'checkbox-blank-circle-outline'
-            }
-            size={20}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-        </View>
-        <Image
-          key={index}
-          style={[
-            globalStyles.borderRdTop16,
-            {
-              width: ACTUAL_WIDTH * 0.7,
-              height: ACTUAL_HEIGHT * 0.4,
-              resizeMode: 'contain',
-            },
-          ]}
-          source={{ uri: QRcode.file }}
-        />
-      </TouchableOpacity>
-      <Divider style={[globalStyles.divider]} />
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.p16,
-          globalStyles.borderRdBottom16,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-      >
-        <TouchableOpacity
-          onPress={() => onSharePress(QRcode)}
-          activeOpacity={0.7}
-          style={[globalStyles.flexRowAlCenter]}
-        >
-          <Icon
-            type={'entypo'}
-            name={'share'}
-            size={16}
-            color={colors['lightTheme'].brandiesBlue}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesMedium14,
-              globalStyles.mL6,
-              {
-                color: colors['lightTheme'].brandiesBlue,
-              },
-            ]}
-          >
-            {Strings.SHARE}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity activeOpacity={0.7}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium14,
-              {
-                color: colors['lightTheme'].brandiesBlue,
-              },
-            ]}
-          >
-            {Strings.MANAGE}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  useEffect(() => {
+    setNewData([
+      { key: 'spacer-left' },
+      ...QRcodeData,
+      { key: 'spacer-right' },
+    ]);
+  }, [QRcodeData]);
 
-  const Pagination = ({ currentIndex, total }) => (
-    <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mV16]}>
-      {Array.from({ length: total }).map((_, index) => (
-        <View
-          key={index}
-          style={[
-            globalStyles.borderRd4,
-            globalStyles.mH2,
-            {
-              width: currentIndex === index ? 18 : 8,
-              height: 8,
-              backgroundColor:
-                currentIndex === index
-                  ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].lightSlateGray,
-            },
-          ]}
-        />
-      ))}
-    </View>
-  );
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      x.value = event.contentOffset.x;
+    },
+    onMomentumEnd: (e) => {
+      offSet.value = e.contentOffset.x;
+      const index = Math.floor(e.contentOffset.x / ACTUAL_WIDTH);
+      setPaginationIndex(index + 1);
+    },
+  });
 
   const AddNewQRComponent = () => (
     <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mB18]}>
@@ -210,25 +90,58 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     </View>
   );
 
+  const Pagination = ({ currentIndex, total }) => (
+    <View style={[globalStyles.flexRowAlCenterJcCenter,globalStyles.mB5, { bottom: 10 }]}>
+      {Array.from({ length: total }).map((_, index) => (
+        <View
+          key={index}
+          style={[
+            globalStyles.borderRd4,
+            globalStyles.mH2,
+            {
+              width: currentIndex === index ? 18 : 8,
+              height: 8,
+              backgroundColor:
+                currentIndex === index
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].lightSlateGray,
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+
   return (
-    <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>
-      <FlatList
-        ref={flatlistRef}
-        data={QRcodeData}
-        renderItem={({ item: QRcode, index }) => (
-          <RenderItem QRcode={QRcode} index={index} />
-        )}
-        keyExtractor={(item, index) => item.id || index.toString()}
+    <View>
+      <Animated.ScrollView
+        ref={scrollViewRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        decelerationRate="fast"
+        snapToInterval={SIZE}
         horizontal
-        onMomentumScrollEnd={(event) => {
-          const index = Math.floor(
-            event.nativeEvent.contentOffset.x / ACTUAL_WIDTH
-          );
-          setPaginationIndex(index + 1);
-        }}
-        contentContainerStyle={[globalStyles.pR16]}
+        bounces={false}
         showsHorizontalScrollIndicator={false}
-      />
+        pagingEnabled
+      >
+        {newData.map((item, index) => {
+          return (
+            <View>
+              <CustomImage
+                key={index}
+                index={index}
+                item={item}
+                x={x}
+                size={SIZE}
+                spacer={SPACER}
+                handleSelect={handleSelect}
+                onManagePress={onManagePress}
+              />
+            </View>
+          );
+        })}
+      </Animated.ScrollView>
       <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
       {screen === 'paymentview' && <AddNewQRComponent />}
     </View>

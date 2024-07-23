@@ -1,19 +1,39 @@
-import { StyleSheet, Image, View, TouchableOpacity, Text } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
+import { StyleSheet, Image, View, TouchableOpacity, Text } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   interpolate,
+  SharedValue,
 } from 'react-native-reanimated';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-export const CustomImage = ({ item, x, index, size, spacer }) => {
+
+interface CustomImageProps {
+  handleSelect?: (index: number) => void;
+  onManagePress?: (item: any) => void;
+  item: any;
+  x: SharedValue<number>;
+  index: number;
+  size: number;
+  spacer: number;
+}
+
+export const CustomImage: React.FC<CustomImageProps> = ({
+  item,
+  x,
+  index,
+  size,
+  spacer,
+  handleSelect,
+  onManagePress,
+}) => {
   const [aspectRatio, setAspectRatio] = useState(1);
 
   useLayoutEffect(() => {
     if (item.file) {
-      setAspectRatio(ACTUAL_WIDTH / (ACTUAL_HEIGHT - 300));
+      setAspectRatio(ACTUAL_WIDTH / (ACTUAL_HEIGHT - 350));
     }
   }, [item.file]);
 
@@ -21,7 +41,7 @@ export const CustomImage = ({ item, x, index, size, spacer }) => {
     const scale = interpolate(
       x.value,
       [(index - 2) * size, (index - 1) * size, index * size],
-      [0.9, 0.9, 0.9]
+      [0.95, 0.95, 0.95]
     );
     return {
       transform: [{ scale }],
@@ -29,20 +49,37 @@ export const CustomImage = ({ item, x, index, size, spacer }) => {
   });
 
   if (!item.file) {
-    return <View style={{ width: spacer - 30 }} key={index} />;
+    return <View style={{ width: spacer - 35 }} key={index} />;
   }
 
   return (
     <View style={{ width: size }} key={index}>
-      <Animated.View style={[styles.imageContainer, style]}>
-        <TouchableOpacity key={index} activeOpacity={0.7} onPress={() => {}}>
+      <Animated.View
+        style={[
+          style,
+          globalStyles.borderWidth1,
+          globalStyles.borderRd16,
+          globalStyles.borderRd16,
+          {
+            overflow: 'hidden',
+            borderColor: item.selected
+              ? colors['lightTheme'].brandiesBlue
+              : colors['lightTheme'].cloudedPearl,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          key={index}
+          activeOpacity={0.7}
+          onPress={() => handleSelect(item)}
+        >
           <View
             style={[
               globalStyles.posAbsolute,
               globalStyles.flexRowAlCenter,
               globalStyles.width100,
-              index === 1 ? globalStyles.p16 : globalStyles.p18,
-              index === 1
+              index === 0 ? globalStyles.p16 : globalStyles.p18,
+              index === 0
                 ? globalStyles.justifyContentSpcbtwn
                 : globalStyles.justifyContentFlexEnd,
               {
@@ -50,7 +87,7 @@ export const CustomImage = ({ item, x, index, size, spacer }) => {
               },
             ]}
           >
-            {index === 1 && (
+            {index === 0 && (
               <View
                 style={[
                   globalStyles.pH6,
@@ -98,40 +135,31 @@ export const CustomImage = ({ item, x, index, size, spacer }) => {
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.p16,
+            globalStyles.p20,
             globalStyles.borderRdBottom16,
             {
               backgroundColor: colors['lightTheme'].white,
             },
           ]}
         >
-          <TouchableOpacity
-            onPress={() => {}}
-            activeOpacity={0.7}
-            style={[globalStyles.flexRowAlCenter]}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              {
+                color: colors['lightTheme'].secondaryBlack,
+                maxWidth: '75%',
+              },
+            ]}
           >
-            <Icon
-              type={'entypo'}
-              name={'share'}
-              size={16}
-              color={colors['lightTheme'].brandiesBlue}
-            />
+            {item.filename}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => onManagePress(item)}
+          >
             <Text
               style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.mL6,
-                {
-                  color: colors['lightTheme'].brandiesBlue,
-                },
-              ]}
-            >
-              {Strings.SHARE}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
+                globalStyles.ttHovesMedium16,
                 {
                   color: colors['lightTheme'].brandiesBlue,
                 },
@@ -147,10 +175,6 @@ export const CustomImage = ({ item, x, index, size, spacer }) => {
 };
 
 const styles = StyleSheet.create({
-  imageContainer: {
-    overflow: 'hidden',
-    borderRadius: 16,
-  },
   image: {
     width: '100%',
     height: undefined,

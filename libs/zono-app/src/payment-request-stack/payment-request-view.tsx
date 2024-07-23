@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -20,7 +20,6 @@ import {
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
 import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
-import Share from 'react-native-share';
 import { QRCodeList } from './qr-code-list';
 
 export const commonTextInputProps = {
@@ -44,13 +43,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   channel,
   screen,
 }) => {
-  const flatlistRef = useRef();
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
   const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const validationRules = [valueRequired, onlyDigits];
@@ -83,6 +80,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         (item, index) => ({
           ...item,
           selected: index === 0,
+          id: index + 1,
         })
       );
       setQRcodeData(dataWithSelected);
@@ -100,10 +98,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     });
   };
 
-  const handleSelect = (index: number) => {
+  const handleSelect = (selectedItem: any) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
       ...item,
-      selected: idx === index,
+      selected: item.id === selectedItem.id,
     }));
     setQRcodeData(updatedQRcodeData);
   };
@@ -188,11 +186,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
-  const onSharePress = async (item: any) => {
-    const shareOptions = {
-      url: item.file,
-    };
-    await Share.open(shareOptions);
+  const onManagePress = async (item: any) => {
+
   };
 
   return (
@@ -277,13 +272,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         </View>
 
         <QRCodeList
-          flatlistRef={flatlistRef}
           QRcodeData={QRcodeData}
-          paginationIndex={paginationIndex}
-          setPaginationIndex={setPaginationIndex}
           handleSelect={handleSelect}
           onAddNewQRPress={onAddNewQRPress}
-          onSharePress={onSharePress}
+          onManagePress={onManagePress}
           screen={screen}
         />
       </ScrollView>
