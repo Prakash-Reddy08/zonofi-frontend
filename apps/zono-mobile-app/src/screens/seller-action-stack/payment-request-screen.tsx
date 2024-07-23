@@ -40,7 +40,6 @@ export const PaymentRequestScreen: React.FC<
             data: channelName,
           })
         }
-        channel={channel}
         screen={'paymentview'}
       />
     );

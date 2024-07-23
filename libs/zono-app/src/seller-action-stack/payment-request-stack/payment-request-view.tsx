@@ -3,9 +3,11 @@ import { ScrollView, View, Text } from 'react-native';
 import {
   Invoice,
   dispatch,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -17,7 +19,6 @@ import {
   AnimatedTextInputRef,
   ErrorVariants,
   GradientButton,
-  InputKeyboardType,
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
@@ -28,9 +29,9 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { RemoveFromS3 } from '@zonofi/common';
 
 export const commonTextInputProps = {
-  keyboardType: InputKeyboardType.EMAIL,
   labelText: globalStyles.ttHovesMedium14.fontFamily,
   bordercolor: colors['lightTheme'].textSecondary,
   labeltextColor: colors['lightTheme'].textSecondary,
@@ -40,16 +41,18 @@ interface PaymentRequestViewProps {
   navigation: any;
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
-  channel?: any;
   screen?: string;
+  commonTextInputProps?: any;
 }
+
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   navigation,
   onAddNewQRPress,
   allItems,
-  channel,
   screen,
+  commonTextInputProps,
 }) => {
+  const channel = useAppSelector(getCurrentChannel);
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
   const QRManageModalRef = useRef<BottomSheetModal>(null);
@@ -65,7 +68,9 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
+  const [qrSelectedItem, setQrSelectedItem] = useState(null);
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -107,6 +112,40 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     });
   };
 
+  const onManagePress = async (item: any) => {
+    setQrSelectedItem(item);
+    QRManageModalRef.current.present();
+  };
+
+  const onQrRemovePress = () => {
+    deleteQrFile({
+      workspaceId,
+      documentType: 'payment',
+      entityId: qrSelectedItem?.filename.substring(
+        0,
+        qrSelectedItem?.filename.lastIndexOf('.')
+      ),
+      subType: 'qr_code',
+    });
+  };
+
+  useEffect(() => {
+    if (deleteQrFileResponse.isSuccess && deleteQrFileResponse.data) {
+      const firstItem = deleteQrFileResponse.data[0];
+      if (firstItem && firstItem.url) {
+        onQrRemoveFile(firstItem.url);
+      } else {
+        QRManageModalRef.current.close();
+      }
+    }
+  }, [deleteQrFileResponse]);
+
+  const onQrRemoveFile = async (presignedUrl: string) => {
+    RemoveFromS3(presignedUrl);
+    fetchPaymentQRListApi();
+    QRManageModalRef.current.close();
+  };
+
   const handleSelect = (selectedItem: any) => {
     const updatedQRcodeData = QRcodeData.map((item, idx) => ({
       ...item,
@@ -142,7 +181,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     postBotMessage({
       body: {
         formData,
-        sellerWorkspaceId: workspaceId || channel.sellerWorkspaceId,
+        sellerWorkspaceId: workspaceId || channel?.sellerWorkspaceId,
       },
     });
   };
@@ -193,13 +232,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         );
       }
     );
-  };
-
-  const [selectedItem, setSelectedItem] = useState(null);
-
-  const onManagePress = async (item: any) => {
-    setSelectedItem(item);
-    QRManageModalRef.current.present(item);
   };
 
   return (
@@ -316,7 +348,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         onClosePress={() => {
           QRManageModalRef.current.close();
         }}
-        onRemovePress={() => {}}
+        onRemovePress={onQrRemovePress}
         onEditPress={() => {}}
         onAcceptPress={() => {}}
       />

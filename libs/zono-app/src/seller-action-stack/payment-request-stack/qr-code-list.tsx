@@ -91,27 +91,6 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     </View>
   );
 
-  if (QRcodeData.length === 0) {
-    return (
-      <View style={[globalStyles.alignItemsCenter]}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            globalStyles.mB10,
-            globalStyles.textAlignCenter,
-            {
-              color: colors['lightTheme'].secondaryBlack,
-              maxWidth: '90%',
-            },
-          ]}
-        >
-          {"Sorry you don't have any QR, please add new QR"}
-        </Text>
-        {screen === 'paymentview' && <AddNewQRComponent />}
-      </View>
-    );
-  }
-
   return (
     <View>
       <Animated.ScrollView
