@@ -866,5 +866,9 @@
   "SELECT_BELOW_PENDING_INVOICES": "Select the below pending invoices to sent the payment request",
   "BACK": "Back",
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
-  "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported"
+  "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
+  "EDIT_DETAILS": "Edit Details",
+  "MARK_AS_DEFAULT": "Mark as Default",
+  "REMOVE_QR": "Remove QR",
+  "MANAGE_QR": "Manage QR"
 }

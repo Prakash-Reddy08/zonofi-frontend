@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
-
 import {
   Invoice,
   dispatch,
@@ -19,6 +18,7 @@ import {
   ErrorVariants,
   GradientButton,
   InputKeyboardType,
+  QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
   colors,
@@ -27,6 +27,7 @@ import {
   useFetchChannelDetails,
   valueRequired,
 } from '@zonofi/zono-app';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const commonTextInputProps = {
   keyboardType: InputKeyboardType.EMAIL,
@@ -51,6 +52,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 }) => {
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
+  const QRManageModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
@@ -192,7 +195,12 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
-  const onManagePress = async (item: any) => {};
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const onManagePress = async (item: any) => {
+    setSelectedItem(item);
+    QRManageModalRef.current.present(item);
+  };
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -303,6 +311,15 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           isLoading={loader}
         />
       </View>
+      <QRManageSelectionModal
+        ref={QRManageModalRef}
+        onClosePress={() => {
+          QRManageModalRef.current.close();
+        }}
+        onRemovePress={() => {}}
+        onEditPress={() => {}}
+        onAcceptPress={() => {}}
+      />
     </View>
   );
 };

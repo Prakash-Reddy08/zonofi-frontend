@@ -6,3 +6,4 @@ export * from './qr-code-list';
 export * from './qr-image-view'
 export * from './pagination'
 export * from './qr-image-view-skeleton'
+export * from './qa-manage-modal'
