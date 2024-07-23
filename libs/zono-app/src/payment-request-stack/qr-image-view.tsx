@@ -10,7 +10,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 
-interface CustomImageProps {
+interface QRImageViewProps {
   handleSelect?: (index: number) => void;
   onManagePress?: (item: any) => void;
   item: any;
@@ -20,7 +20,7 @@ interface CustomImageProps {
   spacer: number;
 }
 
-export const CustomImage: React.FC<CustomImageProps> = ({
+export const QRImageView: React.FC<QRImageViewProps> = ({
   item,
   x,
   index,
@@ -143,6 +143,7 @@ export const CustomImage: React.FC<CustomImageProps> = ({
           ]}
         >
           <Text
+            numberOfLines={1}
             style={[
               globalStyles.ttHovesMedium16,
               {
@@ -153,6 +154,7 @@ export const CustomImage: React.FC<CustomImageProps> = ({
           >
             {item.filename}
           </Text>
+
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => onManagePress(item)}

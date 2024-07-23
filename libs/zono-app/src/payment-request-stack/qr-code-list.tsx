@@ -7,13 +7,14 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { globalStyles, colors } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
   useAnimatedRef,
 } from 'react-native-reanimated';
-import { CustomImage } from './custom-image';
+import { Pagination } from './pagination';
+import { QRImageView } from './qr-image-view';
 
 interface QRCodeListProps {
   QRcodeData: any[];
@@ -36,7 +37,6 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     ...QRcodeData,
     { key: 'spacer-right' },
   ]);
-  const [paginationIndex, setPaginationIndex] = useState(0);
   const { width } = useWindowDimensions();
   const SIZE = width * 0.8;
   const SPACER = (width - SIZE) / 2;
@@ -57,8 +57,6 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     },
     onMomentumEnd: (e) => {
       offSet.value = e.contentOffset.x;
-      const index = Math.floor(e.contentOffset.x / ACTUAL_WIDTH);
-      setPaginationIndex(index + 1);
     },
   });
 
@@ -90,28 +88,6 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
     </View>
   );
 
-  const Pagination = ({ currentIndex, total }) => (
-    <View style={[globalStyles.flexRowAlCenterJcCenter,globalStyles.mB5, { bottom: 10 }]}>
-      {Array.from({ length: total }).map((_, index) => (
-        <View
-          key={index}
-          style={[
-            globalStyles.borderRd4,
-            globalStyles.mH2,
-            {
-              width: currentIndex === index ? 18 : 8,
-              height: 8,
-              backgroundColor:
-                currentIndex === index
-                  ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].lightSlateGray,
-            },
-          ]}
-        />
-      ))}
-    </View>
-  );
-
   return (
     <View>
       <Animated.ScrollView
@@ -128,7 +104,7 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
         {newData.map((item, index) => {
           return (
             <View>
-              <CustomImage
+              <QRImageView
                 key={index}
                 index={index}
                 item={item}
@@ -142,7 +118,7 @@ export const QRCodeList: React.FC<QRCodeListProps> = ({
           );
         })}
       </Animated.ScrollView>
-      <Pagination currentIndex={paginationIndex} total={QRcodeData.length} />
+      <Pagination data={QRcodeData} x={x} size={SIZE} />
       {screen === 'paymentview' && <AddNewQRComponent />}
     </View>
   );
