@@ -29,6 +29,6 @@ export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
   },
   mappingStatus: {
     name: 'Mapping Status',
-    isComponent: true,
+    alignment: 'center',
   },
 };

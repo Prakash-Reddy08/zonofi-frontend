@@ -257,10 +257,8 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       const isAtRightEnd =
         element.scrollLeft + element.clientWidth >= element.scrollWidth;
       if (isAtRightEnd) {
-        console.log('Scrolled to the right end');
         setShowLastColumnShadow(false);
       } else if (showFixedColumnShadow) {
-        console.log('Scrolled to the left');
         setShowLastColumnShadow(true);
       }
     }
@@ -280,7 +278,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
   useEffect(() => {
     const tableElement = containerRef?.current;
-    console.log('tableElement: ', tableElement);
     if (tableElement) {
       tableElement.addEventListener('scroll', handleScroll);
     }
