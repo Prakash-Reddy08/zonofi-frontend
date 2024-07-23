@@ -6,6 +6,11 @@ export interface BulkUploadRequest {
   workspaceId: string;
 }
 
+export interface BulkImportDataRequest {
+  entity: string;
+  uploadBatchId: string;
+}
+
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
   recordsCount: number;
