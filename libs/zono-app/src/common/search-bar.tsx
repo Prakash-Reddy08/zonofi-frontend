@@ -139,7 +139,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </View>
       </View>
       {!hideCancel && (
-        <View style={[]}>
+        <View>
           <TouchableOpacity onPress={onCancel}>
             <Text
               style={[

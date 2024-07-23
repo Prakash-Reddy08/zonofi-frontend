@@ -1,9 +1,7 @@
 import {
   ListInputItem,
   ListInputItemOptions,
-  getAppliedFilters,
   getFilters,
-  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
