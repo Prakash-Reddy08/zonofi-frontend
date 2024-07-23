@@ -20,6 +20,7 @@ import {
   CreateGroupsLayout,
   HierarchySegmentationLayout,
   UploadedBulkFileView,
+  ERPDataSyncPreview,
 } from '../../screens';
 import {
   dispatch,
@@ -387,6 +388,18 @@ const AppNavigator: React.FC = () => {
                     component={permissions(
                       [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
                       UploadedBulkFileView
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.path}
+                path={ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.permissions],
+                      ERPDataSyncPreview
                     )}
                   />
                 }

@@ -5,6 +5,7 @@ import {
   BulkUploadRequest,
   ErpFileUploadRequest,
   ErpUploadBatchDetailsRequest,
+  ErpUploadBatchDetailsResponse,
   ListErpUploadsRequest,
   ListErpUploadsResponse,
 } from './model';
@@ -59,7 +60,10 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    erpUploadBatchDetails: builder.mutation<any, ErpUploadBatchDetailsRequest>({
+    erpUploadBatchDetails: builder.mutation<
+      ErpUploadBatchDetailsResponse[],
+      ErpUploadBatchDetailsRequest
+    >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/details/${args?.uploadBatchId}`,

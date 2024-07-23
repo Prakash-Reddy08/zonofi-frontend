@@ -8,8 +8,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useErpDataSyncList = () => {
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
@@ -69,7 +72,9 @@ export const useErpDataSyncList = () => {
         fileName: {
           title: '<Not Available>',
           isHyperLink: true,
-          navigate: () => {},
+          navigate: () => {
+            navigate(ALL_ROUTES.ERP_UPLOAD_ERP_BATCH_DETAILS.method(item?.id));
+          },
         },
         createdData: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
         taskType: item?.sync_type === 'Manula' ? 'File Upload' : 'Automatic',

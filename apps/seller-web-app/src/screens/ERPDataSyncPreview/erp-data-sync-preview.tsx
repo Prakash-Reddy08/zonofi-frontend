@@ -4,13 +4,7 @@ import { SVGS } from '@zonofi/seller-components';
 import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
 
-interface ERPDataSyncPreviewProps {
-  onBack: () => any;
-}
-
-export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
-  onBack,
-}) => {
+export const ERPDataSyncPreview: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
   const {
@@ -30,7 +24,7 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
         <div
           className="erp-sync-preview-back-section"
           style={{ ...theme.fontConfig.semiBold, cursor: 'pointer' }}
-          onClick={onBack}
+          onClick={() => {}}
         >
           <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back
