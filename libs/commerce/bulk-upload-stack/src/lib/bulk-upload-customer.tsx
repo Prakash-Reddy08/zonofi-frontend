@@ -23,6 +23,7 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   ErrorVariants,
+  CustomerSearchCFA,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -405,6 +406,18 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           }
         })
         ?.map((i) => {
+          const selectedCfaInReform = reformedItem?.cfa?.filter(
+            (cfa: any) => cfa?.id === i?.id
+          );
+          if (selectedCfaInReform?.length !== 0) {
+            return {
+              cfaCode: i?.fulfillmentLocationCode,
+              divisions: selectedCfaInReform?.[0]?.divisions,
+              id: i?.id,
+              name: i?.supplierName,
+              salesOrg: '',
+            };
+          }
           return {
             cfaCode: i?.fulfillmentLocationCode,
             divisions: i?.divisionData,
@@ -480,13 +493,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
   const postCustomers = () => {
     const customers = editableData?.map((item: any) => {
-      const newCfas = item?.cfa?.map((i: any) => {
+      const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
         return {
-          divisionCodes: item?.division
-            ? item?.division?.map((i: any) => {
-                return { code: i?.value, isActive: i?.isActive };
-              })
-            : [],
+          divisionCodes: i?.divisions?.map((x) => ({
+            code: x?.code,
+            isActive: x?.isActive,
+          })),
           cfaCode: i?.cfaCode,
           salesOrg: i?.salesOrg,
         };
@@ -622,7 +634,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   shippingState: item?.shippingState,
                   shippingCountry: 'IN',
                   country: 'IN',
-                  cfa: item?.cfa,
+                  cfa: item?.cfa || [],
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
                     item?.shippingAddressIsSameAsPhysicalAddress

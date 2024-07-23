@@ -12,6 +12,7 @@ import {
 import {
   CustomerListStatusTag,
   SHARED_SVGS,
+  SelectedTabEnum,
   ThemeContext,
   TogglePopUp,
   colors,
@@ -322,7 +323,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                   '100%',
                   0,
                   isShowhr,
-                  50
+                  50,
+                  SelectedTabEnum.DETAILS,
+                  false
                 );
               })}
             </div>
@@ -342,7 +345,16 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           >{`0${latestOrders?.length} Active Orders`}</div>
           {latestOrders.map((order: OrderData, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
-            return getThreadOrderItem(order, theme, 'auto', 0, isShowhr, 50);
+            return getThreadOrderItem(
+              order,
+              theme,
+              'auto',
+              0,
+              isShowhr,
+              50,
+              SelectedTabEnum.DETAILS,
+              false
+            );
           })}
         </div>
       )}

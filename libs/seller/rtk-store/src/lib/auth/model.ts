@@ -418,6 +418,8 @@ export interface PrincipalUser {
   gst: string;
 }
 
+
+
 export interface WorkspaceAutRequest {
   workspaceId: string;
   purpose?: string;

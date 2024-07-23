@@ -1,26 +1,26 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { Ref, useCallback, useMemo } from 'react';
-import { BottomSheetModalWrapper } from '../../common';
-import { colors, globalStyles } from '../../styles';
+import React, { Ref } from 'react';
+import { BottomSheetModalWrapper } from '.';
+import { colors, globalStyles } from '../styles';
 import { TouchableOpacity, View } from 'react-native';
 import { Text } from 'react-native';
-import { Strings } from '../../constants';
-import { SVGS } from '../../assets';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
 import { Divider } from 'react-native-paper';
 
-interface UploadInvoiceModalProps {
+interface UploadMediaModalProps {
   // itemLevel || orderLevel
   onDocumentOpen: () => void;
   onCameraOpen: () => void;
   onGalleryOpen: () => void;
 }
 
-export const UploadInvoiceModal = React.forwardRef(
+export const UploadMediaModal = React.forwardRef(
   (
-    { onDocumentOpen, onCameraOpen, onGalleryOpen }: UploadInvoiceModalProps,
+    { onDocumentOpen, onCameraOpen, onGalleryOpen }: UploadMediaModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const snapPoints = React.useMemo(() => ['31%'], []);
+    const snapPoints = React.useMemo(() => ['30%'], []);
 
     const onClose = () => {
       // @ts-ignore
@@ -61,12 +61,11 @@ export const UploadInvoiceModal = React.forwardRef(
         <View
           style={[
             globalStyles.flex1,
-            globalStyles.pH16,
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={globalStyles.mB16}>
-            {/* <TouchableOpacity onPress={onClose}>
+          <View style={[globalStyles.pH16, globalStyles.mB16]}>
+            <TouchableOpacity onPress={onClose}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
@@ -78,24 +77,25 @@ export const UploadInvoiceModal = React.forwardRef(
               >
                 {Strings.CLOSE}
               </Text>
-            </TouchableOpacity> */}
-            <Text
-              style={[
-                // globalStyles.posAbsolute,
-                // globalStyles.posLeft0,
-                // globalStyles.posRight0,
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.textAlignCenter,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {Strings.UPLOAD_INVOICE}
-            </Text>
+            </TouchableOpacity>
+            <View style={[globalStyles.centerItem]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold18,
+                  globalStyles.textAlignCenter,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {Strings.UPLOAD_INVOICE}
+              </Text>
+            </View>
           </View>
           <View
             style={[
               globalStyles.flex1,
               globalStyles.borderRd12,
+              globalStyles.mH20,
+              globalStyles.mB20,
               {
                 backgroundColor: colors['lightTheme'].white,
               },

@@ -1365,6 +1365,9 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop8: {
+    top: 8,
+  },
   posTop38: {
     top: 38,
   },
@@ -1403,6 +1406,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRight8: {
+    right: 8,
   },
   posRight10: {
     right: 10,

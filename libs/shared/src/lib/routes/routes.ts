@@ -12,6 +12,7 @@ export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
+  MAPPING_REPORT:"/mapping/reports"
 };
 
 export type allRoutesType = {

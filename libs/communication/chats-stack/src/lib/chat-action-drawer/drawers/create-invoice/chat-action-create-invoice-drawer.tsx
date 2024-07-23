@@ -7,6 +7,7 @@ import {
   colors,
   getDocumentAsync,
   getFileSize,
+  parseDate,
 } from '@zonofi/shared';
 import {
   ItemList,
@@ -135,10 +136,18 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   };
 
   useEffect(() => {
-    setUploadedFiles([])
-    setErrorInput('')
-  },[actionDrawer])
-
+    setUploadedFiles([]);
+    setErrorInput('');
+    setInvoiceDetails({
+      orderNumbers: [],
+      invoiceNumber: '',
+      invoiceAmount: '',
+      invoiceDate: new Date()?.toISOString(),
+      dueDate: '',
+      disableAmount: false,
+      note: '',
+    });
+  }, [actionDrawer]);
 
   const onEditLines = () => {
     setView('editLines');
@@ -183,60 +192,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     }
   }, [uploadedFiles]);
 
-  // const parseDate = (dateString: string) => {
-  //   const months: { [key: string]: number } = {
-  //     jan: 0,
-  //     feb: 1,
-  //     mar: 2,
-  //     apr: 3,
-  //     may: 4,
-  //     jun: 5,
-  //     jul: 6,
-  //     aug: 7,
-  //     sep: 8,
-  //     oct: 9,
-  //     nov: 10,
-  //     dec: 11,
-  //   };
 
-  //   function parseYear(year: string): number {
-  //     return year.length === 2 ? 2000 + parseInt(year) : parseInt(year);
-  //   }
-
-  //   if (
-  //     /^\d{2}-[A-Za-z]{3}-\d{2}$/.test(dateString) ||
-  //     /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(dateString)
-  //   ) {
-  //     const [day, month, year] = dateString.split('-');
-  //     return new Date(
-  //       parseYear(year),
-  //       months[month.toLowerCase()],
-  //       parseInt(day)
-  //     );
-  //   } else if (
-  //     /^\d{2}\/[A-Za-z]{3}\/\d{2}$/.test(dateString) ||
-  //     /^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(dateString)
-  //   ) {
-  //     const [day, month, year] = dateString.split('/');
-  //     return new Date(
-  //       parseYear(year),
-  //       months[month.toLowerCase()],
-  //       parseInt(day)
-  //     );
-  //   } else if (/^\d{1,2}[a-z]{2} [A-Za-z]{3}, \d{4}$/.test(dateString)) {
-  //     const [dayWithSuffix, month, year] = dateString
-  //       .replace(',', '')
-  //       .split(' ');
-  //     const day = parseInt(dayWithSuffix, 10);
-  //     return new Date(parseInt(year), months[month.toLowerCase()], day);
-  //   } else if (
-  //     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(dateString)
-  //   ) {
-  //     return new Date(dateString);
-  //   } else {
-  //     return new Date(dateString);
-  //   }
-  // };
 
   useEffect(() => {
     if (
@@ -246,11 +202,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const parsedInvoiceDate =
         invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
-      const invoiceDate = moment(parsedInvoiceDate).toISOString();
+      const invoiceDate = parseDate(parsedInvoiceDate)
+      //@ts-ignore
+        ? parseDate(parsedInvoiceDate).toISOString()
+        : '';
 
       const parsedDueDate: string =
         invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
-      const dueDate = moment(parsedDueDate).toISOString();
+      const dueDate = parseDate(parsedDueDate)
+       //@ts-ignore
+        ? parseDate(parsedDueDate).toISOString()
+        : '';
 
       setInvoiceDetails({
         ...invoiceDetails,
@@ -286,7 +248,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         console.log('files: ', files);
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
-
 
         files?.forEach((file) => {
           const fileSize = getFileSize(file.size);
@@ -785,7 +746,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
                   invoiceParsedDataResponse?.isLoading ||
                   invoiceParsedDataResponse?.isFetching
                 }
-                isInvoiceGettingParsed={invoiceParsedDataResponse?.isLoading}
+                isInvoiceGettingParsed={
+                  invoiceParsedDataResponse?.isLoading ||
+                  invoiceParsedDataResponse?.isFetching
+                }
               />
             ) : (
               <ChatActionCreateInvoiceEdit
