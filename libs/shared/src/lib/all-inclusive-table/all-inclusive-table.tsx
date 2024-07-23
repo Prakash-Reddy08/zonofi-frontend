@@ -165,7 +165,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
     const styleObj: React.CSSProperties = {
       textAlign: 'left',
-      paddingLeft: rowPaddingLeft || 12,
+      paddingLeft: cellIndex === 0 && (rowPaddingLeft || 12),
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
         modifiedIndices?.includes(index) && cellIndex === 0
@@ -338,7 +338,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                   key={header.id}
                   style={{
                     textAlign: 'left',
-                    paddingLeft: headerPaddingLeft || 12,
+                    paddingLeft: index === 0 && (headerPaddingLeft || 12),
                     paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??

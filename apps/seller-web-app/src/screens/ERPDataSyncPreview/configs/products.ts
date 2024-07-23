@@ -18,15 +18,19 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
   },
   buyingPrice: {
     name: 'Buying Price',
+    alignment: 'flex-end',
   },
   sellingPrice: {
     name: 'Selling Price',
+    alignment: 'flex-end',
   },
   margin: {
     name: 'Margin',
+    alignment: 'flex-end',
   },
   packSize: {
     name: 'Pack Size',
+    alignment: 'flex-end',
   },
   mappingStatus: {
     name: 'Mapping Status',
