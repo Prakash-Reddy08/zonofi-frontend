@@ -56,6 +56,9 @@ const OrderDetailsScreenLayout = (props: Props) => {
           padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
+          position:'fixed',
+          top: 0,
+          zIndex: 9,
         }}
       >
         <div style={{ display: 'flex' }}>
@@ -66,6 +69,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             style={{
               paddingLeft: '10px',
               fontSize: '16px',
+              lineHeight: '20px',
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
@@ -85,6 +89,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
           padding: '0px 14px',
           margin: '0px',
           boxSizing: 'border-box',
+          marginTop:'52px',
         }}
       >
         <div
@@ -209,7 +214,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   style={{
                     padding: '0 0 0px',
                     margin: 0,
-                    fontSize: '12px',
+                    fontSize: '14px',
                     color: '#091E42',
                     ...theme.fontConfig.condensedSemiBold,
                   }}
@@ -257,7 +262,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Buying Price{' '}
+                      Buying Price: {' '}
                     </span>
                     ₹{orderItem?.price}
                   </p>
@@ -273,7 +278,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Qty{' '}
+                      Qty: {' '}
                     </span>
                     {orderItem.quantity}
                   </p>
@@ -289,7 +294,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Total Amount{' '}
+                      Amount: {' '}
                     </span>
                     ₹{orderItem?.discountedTotal}
                   </p>
@@ -309,7 +314,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   style={{
                     padding: '0 0 0px',
                     margin: 0,
-                    fontSize: '12px',
+                    fontSize: '14px',
                     color: '#091E42',
                     ...theme.fontConfig.condensedSemiBold,
                   }}
@@ -357,7 +362,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Buying Price{' '}
+                      Buying Price: {' '}
                     </span>
                     ₹{orderItem?.price}
                   </p>
@@ -373,7 +378,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Qty{' '}
+                      Qty: {' '}
                     </span>
                     {orderItem.quantity}
                   </p>
@@ -389,7 +394,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Total Amount{' '}
+                      Amount: {' '}
                     </span>
                     ₹{orderItem?.discountedTotal}
                   </p>
@@ -409,7 +414,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                   style={{
                     padding: '0 0 0px',
                     margin: 0,
-                    fontSize: '12px',
+                    fontSize: '14px',
                     color: '#091E42',
                     ...theme.fontConfig.condensedSemiBold,
                   }}
@@ -457,7 +462,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Buying Price{' '}
+                      Buying Price: {' '}
                     </span>
                     ₹{orderItem?.price}
                   </p>
@@ -473,7 +478,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Qty{' '}
+                      Qty: {' '}
                     </span>
                     {orderItem.quantity}
                   </p>
@@ -489,7 +494,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
                     <span
                       style={{ color: '#758195', ...theme.fontConfig.regular }}
                     >
-                      Total Amount{' '}
+                      Amount: {' '}
                     </span>
                     ₹{orderItem?.discountedTotal}
                   </p>
@@ -525,7 +530,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
             style={{
               padding: '12px 16px',
               margin: 0,
-              fontSize: '12px',
+              fontSize: '14px',
               color: '#091E42',
             }}
           >
@@ -543,7 +548,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '58%',
+                  width: '50%',
                   height: '1px',
                 }}
               ></li>
@@ -565,7 +570,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: '44%',
                   height: '1px',
                 }}
               ></li>
@@ -589,7 +594,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '45%',
+                  width: '38%',
                   height: '1px',
                 }}
               ></li>
@@ -611,7 +616,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: '44%',
                   height: '1px',
                 }}
               ></li>
@@ -635,7 +640,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '60%',
+                  width: '54%',
                   height: '1px',
                 }}
               ></li>
@@ -704,7 +709,7 @@ const OrderDetailsScreenLayout = (props: Props) => {
               }}
             >
               <li style={{ color: '#758195', padding: '0 0 4px' }}>Order Id</li>
-              <li style={{ ...theme.fontConfig.condensedSemiBold }}>
+              <li style={{ ...theme.fontConfig.condensedSemiBold, fontSize:'14px' }}>
                 {props?.orderData?.poFileId}
               </li>
             </ul>
