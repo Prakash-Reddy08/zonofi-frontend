@@ -88,8 +88,8 @@ public class MainActivity extends ReactActivity {
                             .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
                             .emit("ShareFile", fileUri.toString());
                 } else if (!fromNewIntent) {
-                    initialIntent = intent;
-                }
+                    initialIntent = fileUri;
+                
             } else {
                 Log.d(TAG, "handleIncomingShareIntent: fileUri is null");
             }
