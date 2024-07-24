@@ -576,12 +576,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 }}
                 slotProps={{
                   textField: {
-                    required:
-                      actionDrawer?.type === ChatActionType.CREATE_INVOICE ||
-                      false,
-                    error: errorInput === 'dueDate' || false,
-                    helperText:
-                      errorInput === 'dueDate' ? 'Required field' : null,
+                    required: false,
                   },
                 }}
                 sx={{
