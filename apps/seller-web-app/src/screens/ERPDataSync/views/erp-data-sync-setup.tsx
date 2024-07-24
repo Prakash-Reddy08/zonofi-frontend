@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 import { isEmpty } from 'lodash';
 
@@ -25,6 +25,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     fileError,
     fileSize,
     onFileUpload,
+    cancelUpload,
   } = useERPDataSyncSetup(goToList);
 
   return (
@@ -129,14 +130,20 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               <span style={theme.fontConfig.semiBold}>Upload file</span>
               <div
                 className="erp-data-sync-upload-box"
-                onClick={openFileSelector}
+                onClick={!isEmpty(fileError) ? null : openFileSelector}
               >
                 {isFileUploaded ? (
                   <>
-                    <span style={theme.fontConfig.regular}>
+                    <span
+                      style={theme.fontConfig.semiBold}
+                      className="erp-data-sync-upload-box-title"
+                    >
                       {uploadedFile?.name}
                     </span>
-                    <span style={theme.fontConfig.italic}>
+                    <span
+                      style={theme.fontConfig.italic}
+                      className="erp-data-sync-upload-box-subtitle"
+                    >
                       {`${fileSize.size} ${fileSize.unit} - `}
                       <span
                         style={{
@@ -150,6 +157,16 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                         {!isEmpty(fileError) ? fileError : `Uploaded`}
                       </span>
                     </span>
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: colors.persianRed.color,
+                        fontSize: 13,
+                      }}
+                      onClick={cancelUpload}
+                    >
+                      Cancel Upload
+                    </span>
                   </>
                 ) : (
                   <>
@@ -161,7 +178,8 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                       style={theme.fontConfig.italic}
                       className="erp-data-sync-upload-box-subtitle"
                     >
-                      Xml file of maximum 5 mb size is supported.
+                      {selectedErp === 'tally' ? 'XML' : 'CSV'} file of maximum
+                      5 mb size is supported.
                     </span>
                   </>
                 )}
@@ -169,7 +187,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             </div>
           </div>
         )}
-        {isFileUploaded && (
+        {isFileUploaded && isEmpty(fileError) && (
           <div className="erp-data-sync-footer">
             <div
               className="erp-data-sync-footer-btn"
