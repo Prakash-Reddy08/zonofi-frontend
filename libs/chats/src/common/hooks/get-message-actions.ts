@@ -28,7 +28,7 @@ const handleCopy = async (text: string) => {
 export const useGetMessageActionsMap = (
   envelope: MessageEnvelope
 ): MessageActionsData => {
-  const { message, actions, channel } = envelope;
+  const { message, actions, channel } = envelope || {};
   const { text, type, sType, sId, template, media = [] } = message || {};
   const isIssue = type === MessageType.ISSUE;
   const messageType = type === MessageType.ISSUE ? sType || type : type;
@@ -39,7 +39,7 @@ export const useGetMessageActionsMap = (
   const { inviteUserType = '' } = userData || {};
   const loggedInUser = useGetLoggedInUserType();
 
-  const { type: channelType, status = false } = currentChannel;
+  const { type: channelType, status = false } = currentChannel || {};
 
   const isOwn = isOwnMessage(sId, currentChannel);
 
@@ -66,13 +66,13 @@ export const useGetMessageActionsMap = (
     //   icon: 'Edit',
     //   condition: false,
     // },
-    // reply: {
-    //   title: 'Reply',
-    //   icon: 'Reply',
-    //   condition: !isIssue,
-    //   onPress: () =>
-    //     dispatch(updateSelectedMessage({ action: 'reply', envelope })),
-    // },
+    reply: {
+      title: 'Reply',
+      icon: 'Reply',
+      condition: !isIssue,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'reply', envelope })),
+    },
     // forward: {
     //   title: 'Forward',
     //   icon: 'Forward',

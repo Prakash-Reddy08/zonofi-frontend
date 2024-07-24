@@ -67,6 +67,7 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
   };
 
   const {
+    deleted,
     variant,
     userId,
     userName,
@@ -80,6 +81,8 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     isForwarded,
     msgActions,
   } = useGetMessageData(envelope);
+
+  if (deleted) return null;
 
   return (
     <Pressable

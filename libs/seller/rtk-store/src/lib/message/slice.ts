@@ -13,6 +13,10 @@ import {
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
+interface SelectedMessageAction {
+  action: null | 'reply';
+  envelope: MessageEnvelope | undefined;
+}
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
@@ -25,6 +29,7 @@ export interface MsgState {
   scrollToBottom: boolean;
   deleteMessage?: MessageEnvelope;
   forwardMessage?: MessageEnvelope;
+  selectedMessage?: SelectedMessageAction;
 }
 
 export const initialMsgState: MsgState = {
@@ -207,6 +212,9 @@ export const msgSlice = createSlice({
     ) {
       state.forwardMessage = action.payload;
     },
+    updateSelectedMessage(state, action: PayloadAction<SelectedMessageAction>) {
+      state.selectedMessage = action.payload;
+    },
   },
 });
 
@@ -225,6 +233,7 @@ export const {
   closeChatActionDrawer,
   updateDeleteMessage,
   updateForwardMessage,
+  updateSelectedMessage,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -296,4 +305,9 @@ export const getDeleteMessage = createSelector(
 export const getForwardMessage = createSelector(
   getMsgSliceState,
   (state) => state.forwardMessage
+);
+
+export const getSelectedMessage = createSelector(
+  getMsgSliceState,
+  (state) => state.selectedMessage
 );

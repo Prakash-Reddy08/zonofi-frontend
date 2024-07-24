@@ -38,6 +38,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     channel,
     message,
     uuid = '',
+    publisher = '',
     actions,
     timetoken = 0,
   } = envelope || {};
@@ -50,7 +51,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   } = message || {};
   const msgActions = useGetMessageActionsMap(envelope);
   const { id: userId = '', fName, firstName, mobile } = user || {};
-  const variant = getMessageVariant(uuid, channel);
+  const variant = getMessageVariant(uuid || publisher, channel);
   const userNameColor = getUserNameColor(userId);
   const userName =
     fName || firstName || userDetails?.firstName || mobile?.slice(3) || '-';
@@ -62,6 +63,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken as string
   );
   // console.log(timetoken, template, buttons);
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
   const delivered =
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
@@ -73,6 +75,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isForwarded = type === MessageType.FORWARD;
 
   return {
+    deleted,
     variant,
     userId,
     userName,

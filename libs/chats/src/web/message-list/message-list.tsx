@@ -59,14 +59,7 @@ export const MessageList: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        backgroundImage: `url(${ChatSVGS.ChatBackground})`,
-        backgroundRepeat: 'repeat',
-        backgroundColor: '#FCF9F3',
-      }}
-      className="pn-msg-list"
-    >
+    <div className="pn-msg-list">
       <UnreadCountBubble
         unreadMessages={unreadMessages}
         scrollToBottom={scrollToBottom}

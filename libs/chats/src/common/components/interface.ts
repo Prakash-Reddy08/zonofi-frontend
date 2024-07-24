@@ -49,9 +49,10 @@ export interface ImageViewProps extends FileParams {
 }
 
 // MESSAGE ACTIONS
-export type MessageActionKeys = 'copy';
-//   | 'edit'
-//   | 'reply';
+export type MessageActionKeys =
+  | 'copy'
+  //   | 'edit'
+  | 'reply';
 //   | 'forward'
 //   | 'thread'
 //   | 'delete'
@@ -75,4 +76,9 @@ export interface MessageActionInterface {
   icon: string;
   condition: boolean;
   onPress: () => void;
+}
+
+// MESSAGE INPUT
+export interface MessageInputProps {
+  hidden: boolean;
 }

@@ -37,7 +37,13 @@ export const MessageActions: React.FC<MessageActionsNativeProps> = ({
           ]}
         >
           {actions.map((action) => (
-            <ActionItem {...action} />
+            <ActionItem
+              {...action}
+              onPress={() => {
+                action.onPress();
+                onClose();
+              }}
+            />
           ))}
         </View>
       </Pressable>

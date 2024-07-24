@@ -3,9 +3,14 @@ import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import { theme } from '@zonofi/common';
-import { ConversationProps, useGetCurrentChannelData } from '../../common';
+import {
+  ChatSVGS,
+  ConversationProps,
+  useGetCurrentChannelData,
+} from '../../common';
 import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
+import { MessageInput } from '../message-input';
 
 export const Conversation: React.FC<ConversationProps> = ({
   onOpenDetails,
@@ -14,19 +19,31 @@ export const Conversation: React.FC<ConversationProps> = ({
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const { channelId } = useGetCurrentChannelData();
+  const { channelId, hideInput } = useGetCurrentChannelData();
 
   return isEmpty(channelId) ? (
     <div
       className="pn-msg__empty comms-font-size-medium"
-      style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
+      style={{
+        ...theme.fontConfig.regular,
+        color: theme.text.primary,
+        background: theme.chat.header,
+      }}
     >
       Please select a {entityName}
     </div>
   ) : (
-    <div className="conversation">
+    <div
+      className="conversation"
+      style={{
+        backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+        backgroundRepeat: 'repeat',
+        backgroundColor: '#FCF9F3',
+      }}
+    >
       <ChatHeader onOpenDetails={onOpenDetails} />
       <MessageList />
+      <MessageInput hidden={hideInput} />
     </div>
   );
 };
