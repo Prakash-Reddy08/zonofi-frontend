@@ -370,26 +370,6 @@ const Customers: React.FC = () => {
       appliedFilters?.stringInputItem &&
       appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
 
-    const statusCode: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.customerStatus
-      ]?.filter((x) => x.selected);
-    let isActive;
-    let statusArray: boolean[] = [];
-    statusCode?.forEach((x) => {
-      if (x.value === 'Unlocked') {
-        statusArray = [...statusArray, true];
-      } else if (x.value === 'Locked') {
-        statusArray = [...statusArray, false];
-      }
-    });
-
-    if (statusArray?.length > 0) {
-      const regexPattern = new RegExp('true');
-      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
-    }
-
     if (selectedRoutes?.length > 0) {
       payloadObj = {
         ...payloadObj,
@@ -952,6 +932,26 @@ const Customers: React.FC = () => {
   const findStatus = selectedFilters.find((x) => x[0] === 'Status');
   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
 
+  const statusCode: InputItem[] =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
+      (x) => x.selected
+    );
+  let isActive;
+  let statusArray: boolean[] = [];
+  statusCode?.forEach((x) => {
+    if (x.value === 'Unlocked') {
+      statusArray = [...statusArray, true];
+    } else if (x.value === 'Locked') {
+      statusArray = [...statusArray, false];
+    }
+  });
+
+  if (statusArray?.length > 0) {
+    const regexPattern = new RegExp('true');
+    isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+  }
+
   const onClickFilteredDownload = () => {
     let payload: DownloadCustomerListRequest = {
       workspaceId: workspaceId,
@@ -989,6 +989,7 @@ const Customers: React.FC = () => {
             ?.filter((x) => x.selected)
             .map((x) => x.id)
             .toString(),
+          ...(statusArray?.length > 0 ? { isActive } : {}),
         },
       };
     }

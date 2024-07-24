@@ -409,18 +409,21 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   : [],
               };
             });
-
-      const dlExp = reformedItem?.dlExpiry?.includes('-')
+      const dlExp = reformedItem?.licenseExpiryDate?.includes('-')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD-MM-YYYY'
+              : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry?.includes('/')
+        : reformedItem?.licenseExpiryDate?.includes('/')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD/MM/YYYY'
+              : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry;
+        : reformedItem?.licenseExpiryDate;
       if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
@@ -486,7 +489,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           salesOrg: i?.salesOrg,
         };
       });
-
       return {
         phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
         phone2: '',
@@ -501,7 +503,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
           dlExpiry: item?.licenseExpiryDate
-            ? moment(item?.licenseExpiryDate).format('YYYY-MM-DD')
+            ? moment(
+                item?.licenseExpiryDate,
+                item?.licenseExpiryDate?.includes('-')
+                  ? 'DD-MM-YYYY'
+                  : 'DD/MM/YYYY'
+              ).format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {

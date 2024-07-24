@@ -5,11 +5,11 @@ import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 import { isEmpty } from 'lodash';
 
 interface ERPDataSyncSetupProps {
-  onClickUploadSync: () => any;
+  goToList: () => any;
 }
 
 export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
-  onClickUploadSync,
+  goToList,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -25,7 +25,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     fileError,
     fileSize,
     onFileUpload,
-  } = useERPDataSyncSetup(onClickUploadSync);
+  } = useERPDataSyncSetup(goToList);
 
   return (
     <div className="erp-data-sync-setup">
