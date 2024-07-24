@@ -2,6 +2,7 @@ import { Global } from '@emotion/react';
 import {
   Box,
   Button,
+  Tooltip,
   SwipeableDrawer,
   Typography,
   styled,
@@ -386,12 +387,14 @@ const OrderEditScreenLayout = (props: Props) => {
                 >
                   <div>
                     <Box sx={{ textAlign: 'center' }}>
-                      <Button
-                        style={{ width: '16px', minWidth: '16px' }}
-                        onClick={toggleDrawer(true)}
-                      >
-                        <img height={16} width={16} src={SVGS.Replace} />
-                      </Button>
+                      <Tooltip title="Replace" arrow>
+                        <Button
+                          style={{ width: '16px', minWidth: '16px' }}
+                          onClick={toggleDrawer(true)}
+                        >
+                          <img height={16} width={16} src={SVGS.Replace} />
+                        </Button>
+                      </Tooltip>
                     </Box>
                   </div>
                   <div
