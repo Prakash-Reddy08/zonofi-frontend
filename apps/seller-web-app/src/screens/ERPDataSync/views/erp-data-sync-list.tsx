@@ -6,7 +6,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { EmptyView } from '@zonofi/seller-components';
+import { EmptyView } from '@zonofi/seller-design-system';
 import { useErpDataSyncList } from '../hooks/use-erp-data-sync-list';
 
 interface ERPDataSyncListProps {
@@ -65,7 +65,14 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
         <EmptyView
           header="No records found"
           image={SHARED_SVGS.InfoIcon}
-          subHeader="No data sync has been initiated yet. Click on the settings icon to set up automatic data sync from your ERP. To create a manual sync, click on the “New Data Sync” button."
+          subHeader={
+            <>
+              No data sync has been initiated yet. Click on the settings icon to
+              set up automatic data sync from your ERP.
+              <br /> To create a manual sync, click on the “New Data Sync”
+              button.
+            </>
+          }
         />
       ) : (
         <AllInclusiveTable
