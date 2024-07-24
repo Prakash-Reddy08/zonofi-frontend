@@ -23,6 +23,8 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   ErrorVariants,
+  CustomerSearchCFA,
+  CustomerSearchDivision,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -40,8 +42,9 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-import { isArray } from 'lodash';
+import { isArray, uniqBy } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import moment from 'moment';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -347,7 +350,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const parseData = async (data: customerUpload[]) => {
     const temp = data?.map((item: any) => {
       let reformedItem = item;
-
       if (
         item?.shippingAddressIsSameAsPhysicalAddress
           ?.toString()
@@ -377,60 +379,57 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               state?.label?.toLowerCase()?.trim() ===
               reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
           )[0];
-      const divisions = divisionDropdownOptions?.filter((i) => {
-        if (isArray(reformedItem?.division)) {
-          return reformedItem?.division
-            ?.map((i: any) => i?.value?.toLowerCase()?.trim())
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        } else {
-          return reformedItem?.division
-            ?.toLowerCase()
-            ?.trim()
-            ?.split(',')
-            ?.includes(i?.value?.trim()?.toLowerCase());
-        }
-      });
-      const cfas = cfaSearchAPIResponse?.data?.cfas
-        ?.filter((cfa) => {
-          if (isArray(reformedItem?.cfa)) {
-            return reformedItem?.cfa
-              ?.map((i: any) => i?.cfaCode?.toLowerCase()?.trim())
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          } else {
-            return reformedItem?.cfa
-              ?.toLowerCase()
-              ?.trim()
-              ?.split(',')
-              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
-          }
-        })
-        ?.map((i) => {
-          return {
-            cfaCode: i?.fulfillmentLocationCode,
-            divisions: i?.divisionData,
-            id: i?.id,
-            name: i?.supplierName,
-            salesOrg: '',
-          };
-        });
-
-      const dlExp = reformedItem?.dlExpiry?.includes('-')
+      const cfas = isArray(reformedItem?.cfa)
+        ? reformedItem?.cfa
+        : cfaSearchAPIResponse?.data?.cfas
+            ?.filter((cfa) => {
+              return reformedItem?.cfa
+                ?.toLowerCase()
+                ?.trim()
+                ?.split(',')
+                ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
+            })
+            ?.map((i) => {
+              return {
+                id: i?.id ?? '',
+                salesOrg: '',
+                cfaCode: i?.fulfillmentLocationCode ?? '',
+                name: i?.supplierName ?? '',
+                divisions: reformedItem?.division
+                  ? uniqBy(
+                      i?.divisionData?.filter((divisionItem) =>
+                        reformedItem?.division
+                          ?.toLowerCase()
+                          ?.trim()
+                          ?.split(',')
+                          ?.includes(divisionItem?.code?.toLowerCase())
+                      ),
+                      'code'
+                    )
+                  : [],
+              };
+            });
+      const dlExp = reformedItem?.licenseExpiryDate?.includes('-')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD-MM-YYYY'
+              : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry?.includes('/')
+        : reformedItem?.licenseExpiryDate?.includes('/')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD/MM/YYYY'
+              : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry;
-      if (selectedState || selectedShippingState || divisions || cfas) {
+        : reformedItem?.licenseExpiryDate;
+      if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
           shippingState: selectedShippingState,
-          division: divisions,
+          division: [],
           dlExpiry: dlExp,
           cfa: cfas,
           country: 'IN',
@@ -480,18 +479,16 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
   const postCustomers = () => {
     const customers = editableData?.map((item: any) => {
-      const newCfas = item?.cfa?.map((i: any) => {
+      const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
         return {
-          divisionCodes: item?.division
-            ? item?.division?.map((i: any) => {
-                return { code: i?.value, isActive: i?.isActive };
-              })
-            : [],
+          divisionCodes: i?.divisions?.map((x) => ({
+            code: x?.code,
+            isActive: x?.isActive,
+          })),
           cfaCode: i?.cfaCode,
           salesOrg: i?.salesOrg,
         };
       });
-
       return {
         phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
         phone2: '',
@@ -506,7 +503,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
           dlExpiry: item?.licenseExpiryDate
-            ? dayjs(item?.licenseExpiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+            ? moment(
+                item?.licenseExpiryDate,
+                item?.licenseExpiryDate?.includes('-')
+                  ? 'DD-MM-YYYY'
+                  : 'DD/MM/YYYY'
+              ).format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -557,8 +559,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         licenseExpiryDate: item?.licenseExpiryDate
           ? item?.licenseExpiryDate
           : '',
-        division: Array.isArray(item?.division)
-          ? item?.division?.map((i: any) => i?.value)?.join(',')
+        division: Array.isArray(item?.cfa)
+          ? item?.cfa?.map((i: CustomerSearchCFA) =>
+              i?.divisions
+                ?.map((item: CustomerSearchDivision) => item?.code)
+                ?.join(',')
+            )
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
@@ -622,7 +628,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   shippingState: item?.shippingState,
                   shippingCountry: 'IN',
                   country: 'IN',
-                  cfa: item?.cfa,
+                  cfa: item?.cfa || [],
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
                     item?.shippingAddressIsSameAsPhysicalAddress
