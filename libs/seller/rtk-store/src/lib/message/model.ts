@@ -378,6 +378,7 @@ export interface ActionDrawer {
   entityId?: string;
   customerId?: string;
   isRedirectFromZoAI?: boolean;
+  animations?: boolean;
   tab?: number;
   onClickNavigation?: () => void;
 }

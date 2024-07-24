@@ -5,6 +5,7 @@ import {
   useLazyDownloadGeneratedCustomerListQuery,
   useLazyDownloadedCustomersHistoryQuery,
 } from '@zonofi/seller-rtk-store';
+import { Linking } from 'react-native';
 import {
   CustomSvg,
   LoadingSpinner,
@@ -41,13 +42,13 @@ export const HistoryTab: React.FC = () => {
     if (downloadCustomerListFileResponse?.isSuccess) {
       const url =
         downloadCustomerListFileResponse?.data?.data?.signedUrl?.signedURL;
-
-      downloadFile(
-        url,
-        downloadCustomerListFileResponse?.originalArgs?.key?.split(
-          '/customers/'
-        )[1] || 'customers-list.csv'
-      );
+        Linking.openURL(url)
+      // downloadFile(
+      //   url,
+      //   downloadCustomerListFileResponse?.originalArgs?.key?.split(
+      //     '/customers/'
+      //   )[1] || 'customers-list.csv'
+      // );
     }
   }, [downloadCustomerListFileResponse]);
 

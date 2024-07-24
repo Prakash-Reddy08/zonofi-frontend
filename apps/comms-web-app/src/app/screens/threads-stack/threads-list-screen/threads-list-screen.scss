@@ -23,8 +23,11 @@
   width: 0;
   flex: 0;
   border-left: 1px solid #dfe0e0;
-  transition: 0.3s;
+
   display: flex;
+}
+.threads-order-drawer-animation {
+  transition: 0.3s;
 }
 
 .threads-order-drawer-open {

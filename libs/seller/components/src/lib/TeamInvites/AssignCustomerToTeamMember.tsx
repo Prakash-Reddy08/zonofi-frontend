@@ -10,13 +10,20 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
+  useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   AssignAction,
+  AvatarNameStatus,
   LinearGradientCard,
+  SHARED_SVGS,
   ThemeContext,
   colors,
+  CustomFooter,
+  Button,
+  WarningModal,
 } from '@zonofi/shared';
 import {
   AddMemberButton,
@@ -28,7 +35,7 @@ import {
   Z_PNGS,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 interface AssignCustomerToTeamMemberProps {
@@ -42,15 +49,12 @@ interface AssignCustomerToTeamMemberProps {
 const customersColumnConfig = {
   customerName: {
     name: 'Customers',
-    field: 'avatarNameStatus',
+    field: 'checkboxText',
+    isCheckboxField: true,
   },
   customerId: { name: 'Customer Id' },
   phone: { name: 'Phone' },
   state: { name: 'State' },
-  action: {
-    name: '',
-    field: 'component',
-  },
 };
 
 export const AssignCustomerToTeamMember: React.FC<
@@ -68,24 +72,57 @@ export const AssignCustomerToTeamMember: React.FC<
     useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [showSearchCard, setShowSearchCard] = React.useState(true);
+  const [selectedTab, setSelectedTab] = React.useState(0);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = React.useState(20);
   const [pageNo, setPageNo] = React.useState(1);
+
+  const [openWarningModal, setOpenWarningModal] = React.useState(false);
+  const [assignTeamMemberOrCustomer, assignTeamMemberOrCustomerRes] =
+    useAssignTeamMemberOrCustomerMutation();
+  const [deleteTeamMemberOrCustomer, deleteTeamMemberOrCustomerRes] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const isLoading =
+    assignTeamMemberOrCustomerRes.isLoading ||
+    deleteTeamMemberOrCustomerRes.isLoading;
+  const onAddMember = (customerIds: string[]) => {
+    assignTeamMemberOrCustomer({
+      workspaceId,
+      customerIds: customerIds,
+      teamMemberIds: [teamMemberId],
+    });
+    setSelectedIds([]);
+  };
+
+
+  const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id)
+
+  const onRemoveMember = (customerIds: string[]) => {
+    deleteTeamMemberOrCustomer({
+      customerIds: customerIds,
+      teamMemberIds: [teamMemberId],
+      workspaceId,
+    });
+    setSelectedIds([]);
+  };
+
   const searchTerm = useAppSelector(getSearchKey);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const [isHovered, setIsHovered] = React.useState(false);
-  const handlePressIn = () => {
-    setIsHovered(true);
-  };
+  
+  const tabs = [
+    { tabName: 'All', tabIcon: '' },
+    { tabName: 'Assigned', tabIcon: '' },
+  ];
 
-  const handlePressOut = () => {
-    setIsHovered(false);
-  };
+  React.useEffect(() => {
+    setSelectedIds([]);
+  }, [selectedTab]);
 
   const getCustomerData = async (eventType?: string) => {
     let payloadObj: any = {
@@ -282,55 +319,148 @@ export const AssignCustomerToTeamMember: React.FC<
     }
   }, [searchTerm, appliedFilters, pageNo, pageSize]);
 
+  React.useEffect(() => {
+    if (
+      deleteTeamMemberOrCustomerRes?.isSuccess &&
+      deleteTeamMemberOrCustomerRes?.data
+    ) {
+      handlePostAction()
+      getCustomerData();
+    }
+  }, [deleteTeamMemberOrCustomerRes]);
+
+  React.useEffect(() => {
+    if (
+      assignTeamMemberOrCustomerRes?.isSuccess &&
+      assignTeamMemberOrCustomerRes?.data
+    ) {
+      handlePostAction()
+      getCustomerData();
+    }
+  }, [assignTeamMemberOrCustomerRes]);
+
   const getRowCellDataMap = (customers: CustomerData[]) =>
-    customers.map((item: CustomerData) => {
+    customers?.map((item: CustomerData) => {
+      const isCustomerAdded = item?.teamCustomers?.some(
+        (customer) => customer?.id === teamMemberId 
+      ) || assignedCustomerIds?.includes(item?.id);
       return {
         customerName: {
-          companyName: item?.name ?? '',
+          title: (
+            <AvatarNameStatus
+              companyName={item?.name ?? '<Not-Available>'}
+              profilePic={item.profilePic}
+              status={''}
+              showStatus={false}
+              onClick={() => {}}
+              textOverflowLimit={40}
+            />
+          ),
+          image: (
+            <TouchableOpacity
+              onPress={() => {
+                if (selectedIds?.includes(item?.id)) {
+                  setSelectedIds(selectedIds?.filter((x) => x !== item?.id));
+                } else {
+                  setSelectedIds([...selectedIds, item?.id]);
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+              disabled={selectedTab === 0 ? isCustomerAdded : false}
+            >
+              <Image
+                source={{
+                  uri:
+                    selectedTab === 0 && isCustomerAdded
+                      ? SHARED_SVGS.ChechBoxGreySVG
+                      : selectedIds?.includes(item?.id)
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault,
+                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                ]}
+              />
+            </TouchableOpacity>
+          ),
           profilePic: item?.profilePic,
           onClick: () => {},
           textOverflowLimit: 40,
           isHyperLink: false,
         },
+
         customerId: item?.customerCode ?? '',
         phone: item?.phone ? item.phone.slice(1) : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
-        action: (
-          <AddMemberButton
-            fetchAllList={getCustomerData}
-            handlePostAction={handlePostAction}
-            type={AssignAction.TO_TEAM_MEMBER}
-            customerId={item.id}
-            teamMemberId={teamMemberId}
-            actionType={
-              actionType === 'Remove'
-                ? 'Remove'
-                : item.teamCustomers?.find(
-                    (customer) => customer.id == teamMemberId
-                  )
-                ? 'Delete'
-                : 'Add'
-            }
-          />
-        ),
       };
     });
 
   const data = React.useMemo(
     () =>
-      (actionType === 'Remove'
+      (selectedTab === 1
         ? assignedCustomerList
         : customersResponse?.data?.customers) ?? [],
-    [actionType, assignedCustomerList, customersResponse]
+    [actionType, selectedTab, customersResponse, assignedCustomerList]
   );
 
-  // @ts-ignore
-  const addActionTableConfig = useReactTableCell(customersColumnConfig);
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      const dataLength = data?.filter(
+        (item: CustomerData) =>
+          !item?.teamCustomers?.some(
+            (customer) => customer?.id === teamMemberId
+          ) && !assignedCustomerIds?.includes(item?.id)
+      )?.length;
+      if (
+        (selectedTab === 0 && dataLength === selectedIds?.length) ||
+        selectedIds?.length === data?.length
+      ) {
+        setSelectedIds([]);
+      } else {
+        if (selectedTab === 0) {
+          setSelectedIds(
+            data
+              ?.filter(
+                (item: CustomerData) =>
+                  !item?.teamCustomers?.some(
+                    (customer) => customer?.id === teamMemberId
+                  ) && !assignedCustomerIds?.includes(item?.id)
+              )
+              ?.map((x: CustomerData) => x?.id)
+          );
+        } else {
+          setSelectedIds(data?.map((x: CustomerData) => x?.id));
+        }
+      }
+    },
+  };
+
+  const addActionTableConfig = useReactTableCell(
+    // @ts-ignore
+    customersColumnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
   const rightActions: HeaderFeatures[] =
-    actionType === 'Assign' ? ['search', 'filter', 'pagination'] : ['other'];
-  const leftActions: HeaderFeatures[] =
-    actionType === 'Assign' ? [] : ['heading'];
+    selectedTab === 0 ? ['search', 'filter', 'pagination'] : ['other'];
+  const leftActions: HeaderFeatures[] = ['heading', 'newTabs'];
   return (
     <LinearGradientCard
       cardStyle={{
@@ -340,26 +470,34 @@ export const AssignCustomerToTeamMember: React.FC<
         borderWidth: 1,
       }}
     >
-      <View style={{ paddingVertical: 6 }}>
+      <View>
         <CustomHeader
           left={leftActions}
           right={rightActions}
           heading={{
             fontSize: 16,
-            text: 'Assigned Customers',
+            text: '',
           }}
           headingStyle={{
             paddingLeft: 10,
           }}
           pagination={{
-            startRecord: customersResponse.data?.startRecord,
-            endRecord: customersResponse.data?.endRecord,
-            totalRecords: customersResponse.data?.totalCount,
+            startRecord: customersResponse?.data?.startRecord,
+            endRecord: customersResponse?.data?.endRecord,
+            totalRecords: customersResponse?.data?.totalCount,
             setPageNo: setPageNo,
             pageNo: pageNo,
-            lastPage: Math.ceil(customersResponse.data?.totalCount / pageSize),
+            lastPage: Math.ceil(customersResponse?.data?.totalCount / pageSize),
             pageSize: pageSize,
             setPageSize: onSelectPage,
+          }}
+          tabs={{
+            setSelectedTab: (e) => {
+              setSelectedTab(e);
+            },
+            selectedTab: selectedTab,
+            tabContent: tabs,
+            tabHeight: 50,
           }}
           filter={{
             listInputItemOptions: [
@@ -382,46 +520,6 @@ export const AssignCustomerToTeamMember: React.FC<
             placeholderText:
               'Search by Customer Name, Customer Code, Mobile Number',
           }}
-          extraJSXElements={[
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderColor: isHovered ? theme.secondary : 'transparent',
-                backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
-                borderWidth: 1,
-                borderRadius: 4,
-                borderStyle: 'solid',
-                marginInline: 2,
-                padding: 8,
-                gap: 2,
-                cursor: 'pointer',
-              }}
-              onMouseEnter={handlePressIn}
-              onMouseLeave={handlePressOut}
-              onClick={() => {
-                if (actionType === 'Remove') {
-                  toggleAssignedCustomerToMemberAction();
-                }
-              }}
-            >
-              <Icon
-                type={'font-awesome'}
-                name={'plus'}
-                color={theme.secondary}
-              />{' '}
-              <Text
-                style={{
-                  color: theme.secondary,
-                  ...theme.fontConfig.semiBold,
-                  fontSize: 16,
-                }}
-              >
-                Assign Customers
-              </Text>
-            </div>,
-          ]}
         />
       </View>
       <AppliedSmartFilterView />
@@ -440,6 +538,70 @@ export const AssignCustomerToTeamMember: React.FC<
           header={'No Customer Assigned'}
         />
       )}
+      {selectedIds.length > 0 && (
+        <CustomFooter
+          left={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedIds.length} Customers Selected`}</Text>
+          }
+          right={
+            <Button
+              variant={'gradient'}
+              text={selectedTab === 0 ? 'Assign' : 'Remove'}
+              onPress={() => {
+                if (selectedTab === 0) {
+                  onAddMember(selectedIds);
+                } else {
+                  setOpenWarningModal(true);
+                }
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={{
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: colors.white.color,
+                fontSize: 16,
+                textAlign: 'center',
+              }}
+              style={{
+                paddingVertical: 10,
+                borderRadius: 10,
+                paddingHorizontal: 15,
+              }}
+              icon={
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={'white'}
+                  size={16}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              }
+              isLoading={isLoading}
+            />
+          }
+        />
+      )}
+      <WarningModal
+        open={openWarningModal}
+        onClose={() => setOpenWarningModal(false)}
+        heading={'Warning!'}
+        content={`Are you sure you want to ${actionType.toLocaleLowerCase()} this customer from the list`}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Continue',
+          onPress: () => {
+            onRemoveMember(selectedIds);
+            setOpenWarningModal(false);
+          },
+        }}
+      />
     </LinearGradientCard>
   );
 };

@@ -90,7 +90,7 @@ export const dummyInvoices: ERPDataInvoices[] = [
     amountPaid: 750.0,
     paymentID: 'PAY002',
     mappingStatus: 'PARTIALLY_MAPPED',
-    mappingMsg: 'Mapping found based on Firm Name',
+    mappingMsg: 'Similar data found based on Firm Name',
   },
   {
     sNo: 3,
@@ -169,7 +169,7 @@ export const ProductData: ERPDataProducts[] = [
     margin: 20.0,
     packSize: 5,
     mappingStatus: 'PARTIALLY_MAPPED',
-    mappingMsg: 'Mapping found based on Product Name',
+    mappingMsg: 'Similar data found based on Product Name',
   },
   {
     sNo: 3,
@@ -193,7 +193,7 @@ export const ProductData: ERPDataProducts[] = [
     margin: 15.0,
     packSize: 12,
     mappingStatus: 'MAPPED',
-    mappingMsg: 'Mapping found based on Product Name',
+    mappingMsg: 'Similar data found based on Product Name',
   },
   {
     sNo: 5,
@@ -225,18 +225,21 @@ export const optionsArray = [
 export const confirmModalDummyData = [
   {
     img: Z_SVGS.TickGreenRound,
+    bgColor:'#DEF8ED',
     text1: '1 Customer Mapping Found',
     text2:
       'Customers from the file will be automatically updated to the master once you confirm.',
   },
   {
     img: Z_SVGS.WarningRoundYellowSmall,
-    text1: '1 Customer Partially Mapped',
+    bgColor:'#FFF3DC',
+    text1: '1 Customer Partial Data found ',
     text2:
       'Customers from the file will be automatically updated to the master once you confirm.',
   },
   {
     img: Z_SVGS.WarningRoundRedSmall,
+    bgColor:'#FDE0D9',
     text1: '1 Customer Mapping Error',
     text2: 'No record found to update the customers from master data.',
   },
