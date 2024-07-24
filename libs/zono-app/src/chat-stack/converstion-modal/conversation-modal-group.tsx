@@ -7,28 +7,30 @@ import { usePubNub } from 'pubnub-react';
 import { deleteMessage } from '@zonofi/pubnub-common';
 import {
   dispatch,
-  getDeleteMessage,
   getForwardMessage,
   showToast,
-  updateDeleteMessage,
+  updateSelectedMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { ImageZoomModal } from './image-zoom-modal';
+import { MessageEnvelope } from '@zonofi/common';
 
-interface ConversationModalGroupProps {}
+interface ConversationModalGroupProps {
+  envelope: MessageEnvelope;
+}
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
+    const { envelope } = props;
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-    const deleteMsg = useAppSelector(getDeleteMessage);
     const forwardMessage = useAppSelector(getForwardMessage);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
-    
+
     const onDeleteSuccess = () => {
       dispatch(
         showToast({
@@ -38,7 +40,7 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.SUCCESS,
         })
       );
-      dispatch(updateDeleteMessage(undefined));
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       warningRef.current?.close();
     };
 
@@ -51,12 +53,12 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.DANGER,
         })
       );
-      dispatch(updateDeleteMessage(undefined));
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       warningRef.current?.close();
     };
 
     const onDeleteMessage = () => {
-      deleteMessage(pubnub, deleteMsg, onDeleteSuccess, onDeleteError);
+      deleteMessage(pubnub, envelope, onDeleteSuccess, onDeleteError);
     };
 
     React.useImperativeHandle(ref, () => ({

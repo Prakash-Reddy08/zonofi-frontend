@@ -30,7 +30,6 @@ export const useGetMessageActionsMap = (
 ): MessageActionsData => {
   const { message, actions, channel } = envelope || {};
   const { text, type, sType, sId, template, media = [] } = message || {};
-  const isIssue = type === MessageType.ISSUE;
   const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
     channel || ''
@@ -56,7 +55,6 @@ export const useGetMessageActionsMap = (
       title: 'Copy',
       icon: 'Copy',
       condition:
-        !isIssue &&
         [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
         (editedText || text)?.length !== 0,
       onPress: () => handleCopy(editedText || text || ''),
@@ -69,7 +67,7 @@ export const useGetMessageActionsMap = (
     reply: {
       title: 'Reply',
       icon: 'Reply',
-      condition: !isIssue,
+      condition: channelType !== ChannelTypeEnum.PRINCIPAL,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'reply', envelope })),
     },
@@ -93,11 +91,21 @@ export const useGetMessageActionsMap = (
     //   icon: '',
     //   condition: false,
     // },
-    // delete: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
+    delete: {
+      title: 'Delete',
+      icon: 'Delete',
+      condition:
+        isOwn &&
+        msgThreads.length === 0 &&
+        !(
+          [
+            ChannelTypeEnum.CUSTOMERTHREAD,
+            ChannelTypeEnum.PRINCIPAL,
+          ] as string[]
+        ).includes(channelType),
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'delete', envelope })),
+    },
     // star: {
     //   title: '',
     //   icon: '',

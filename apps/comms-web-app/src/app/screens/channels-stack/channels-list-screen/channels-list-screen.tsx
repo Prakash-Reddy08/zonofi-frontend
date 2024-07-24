@@ -1,7 +1,7 @@
 import { colors } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
-import { ConversationView } from '../../conversation/conversation';
+import { ConversationView } from '../../conversation/conversation-view';
 import {
   AddChannelMembers,
   ChannelDetailsDrawer,

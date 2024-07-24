@@ -11,6 +11,7 @@ import {
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
+  useGetCurrentChannelData,
   useGetMessageData,
 } from '../../common';
 import {
@@ -66,6 +67,8 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     }
   };
 
+  const { isApp } = useGetCurrentChannelData();
+
   const {
     deleted,
     variant,
@@ -79,6 +82,7 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     buttons,
     template,
     isForwarded,
+    isIssue,
     msgActions,
   } = useGetMessageData(envelope);
 
@@ -178,14 +182,16 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
           })}
         </View>
       </View>
-      <MessageActions
-        show={showActions}
-        onClose={onHideActions}
-        posX={position.x}
-        posY={position.y}
-        actions={msgActions}
-        variant={variant}
-      />
+      {!isApp && !isIssue && (
+        <MessageActions
+          show={showActions}
+          onClose={onHideActions}
+          posX={position.x}
+          posY={position.y}
+          actions={msgActions}
+          variant={variant}
+        />
+      )}
     </Pressable>
   );
 };

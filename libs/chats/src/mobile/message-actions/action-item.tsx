@@ -13,7 +13,7 @@ export const ActionItem: React.FC<MessageActionInterface> = ({
 
   return (
     <TouchableOpacity
-      style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.item]}
+      style={[conversationStyles.flexRowAlCenter, styles.item]}
       onPress={onPress}
     >
       {Icon && <Icon height={20} color={theme.text.primary} />}

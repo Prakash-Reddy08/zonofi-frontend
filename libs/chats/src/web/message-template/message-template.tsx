@@ -12,6 +12,7 @@ import {
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
+  useGetCurrentChannelData,
   useGetMessageData,
 } from '../../common';
 import { DocumentView } from './document-view';
@@ -24,13 +25,8 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     chat: { message: msgTheme },
   } = theme;
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
 
-  useEffect(() => {
-    if (ref.current) {
-      setWidth(ref.current.offsetWidth);
-    }
-  }, []);
+  const { isApp } = useGetCurrentChannelData();
 
   const {
     deleted,
@@ -45,6 +41,7 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     buttons,
     template,
     isForwarded,
+    isIssue,
     msgActions,
   } = useGetMessageData(envelope);
 
@@ -129,7 +126,13 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
           </div>
         </div>
       </div>
-      <MessageActions posX={width} actions={msgActions} variant={variant} />
+      {!isApp && !isIssue && (
+        <MessageActions
+          posX={ref.current?.clientWidth || 250}
+          actions={msgActions}
+          variant={variant}
+        />
+      )}
     </div>
   );
 };

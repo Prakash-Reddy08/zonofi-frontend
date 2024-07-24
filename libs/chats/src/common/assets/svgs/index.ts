@@ -18,6 +18,8 @@ import { ReactComponent as EditWeb } from './edit.svg';
 import EditNative from './edit.svg';
 import { ReactComponent as ReplyWeb } from './reply.svg';
 import ReplyNative from './reply.svg';
+import { ReactComponent as DeleteWeb } from './delete.svg';
+import DeleteNative from './delete.svg';
 import Emoji from './emoji.svg';
 import { ReactComponent as AirplaneWeb } from './airplane.svg';
 import AirplaneNative from './airplane.svg';
@@ -36,6 +38,7 @@ export const ChatSVGS = {
   Copy: isWeb() ? CopyWeb : CopyNative,
   Edit: isWeb() ? EditWeb : EditNative,
   Reply: isWeb() ? ReplyWeb : ReplyNative,
+  Delete: isWeb() ? DeleteWeb : DeleteNative,
   Emoji,
   Airplane: isWeb() ? AirplaneWeb : AirplaneNative,
   Close: isWeb() ? CloseWeb : CloseNative,

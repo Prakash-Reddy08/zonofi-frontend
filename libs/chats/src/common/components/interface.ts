@@ -52,10 +52,10 @@ export interface ImageViewProps extends FileParams {
 export type MessageActionKeys =
   | 'copy'
   //   | 'edit'
-  | 'reply';
-//   | 'forward'
-//   | 'thread'
-//   | 'delete'
+  | 'reply'
+  //   | 'forward'
+  //   | 'thread'
+  | 'delete';
 //   | 'star'
 //   | 'pin'
 //   | 'parse';

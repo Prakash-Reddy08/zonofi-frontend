@@ -9,10 +9,7 @@ export const ActionItem: React.FC<MessageActionInterface> = ({
 }) => {
   const Icon = ChatSVGS[icon];
   return (
-    <div
-      className="chat-flexRowAlCenterJcSpaceBetn action-item"
-      onClick={onPress}
-    >
+    <div className="chat-flexRowAlCenter action-item" onClick={onPress}>
       {Icon && <Icon height={20} color={theme.text.primary} />}
       <span
         className="comms-font-size-medium"

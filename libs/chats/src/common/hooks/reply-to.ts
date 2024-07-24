@@ -10,7 +10,7 @@ import { isUndefined } from 'lodash';
 import { MessageEnvelope } from '@zonofi/common';
 
 export const useGetReplyForMessage = () => {
-  const { envelope } = useAppSelector(getSelectedMessage) || {};
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
 
   const { userNameColor, shortText, userName, variant } = useGetMessageData(
     envelope as MessageEnvelope
@@ -21,8 +21,9 @@ export const useGetReplyForMessage = () => {
   };
 
   const showReplyView = useMemo(
-    () => !isUndefined(envelope) && shortText.length !== 0,
-    [envelope, shortText]
+    () =>
+      action === 'reply' && !isUndefined(envelope) && shortText.length !== 0,
+    [action, envelope, shortText.length]
   );
 
   return {

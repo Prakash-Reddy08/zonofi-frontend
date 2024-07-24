@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
-import { ConversationView } from '../../conversation/conversation';
+import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
   useAppSelector,

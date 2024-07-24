@@ -12,6 +12,7 @@ import {
   updateCurrentChannel,
   useAppSelector,
   useParseFileMutation,
+  getSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -34,6 +35,7 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
   const channel = useAppSelector(getCurrentChannel);
   const chatActions = useAppSelector(getChatActionDrawer);
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
 
   const {
     customers = [],
@@ -82,6 +84,16 @@ export const ConversationScreen: React.FC<
       }
     }
   }, [open, actionType]);
+
+  useEffect(() => {
+    switch (action) {
+      case 'delete':
+        ref?.current?.onDeleteMessage();
+        break;
+      default:
+        break;
+    }
+  }, [action]);
 
   const [parseFile, parseResponse] = useParseFileMutation();
 
@@ -175,7 +187,7 @@ export const ConversationScreen: React.FC<
         }
         onGoBack={onGoBack}
       />
-      <ConversationModalGroup ref={ref} />
+      <ConversationModalGroup ref={ref} envelope={envelope} />
     </>
   );
 };

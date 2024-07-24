@@ -73,6 +73,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const shortText = titleTruncate(startCase(text || type), 50);
 
   const isForwarded = type === MessageType.FORWARD;
+  const isIssue = type === MessageType.ISSUE;
 
   return {
     deleted,
@@ -88,6 +89,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     shortText,
     template,
     isForwarded,
+    isIssue,
     msgActions: Object.values(msgActions).filter((x) => x.condition),
   };
 };
