@@ -125,9 +125,19 @@ export interface ErpFileUploadRequest {
 
 export interface ListErpUploadsRequest {
   workspaceId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
 }
 
 export interface ListErpUploadsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ListErpUploadsResponseRecord[];
+}
+
+export interface ListErpUploadsResponseRecord {
   id: string;
   fileName: string;
   sync_type: string;
@@ -141,9 +151,19 @@ export interface ListErpUploadsResponse {
 
 export interface ErpUploadBatchDetailsRequest {
   uploadBatchId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
 }
 
 export interface ErpUploadBatchDetailsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ErpUploadBatchDetailsResponseRecord[];
+}
+
+export interface ErpUploadBatchDetailsResponseRecord {
   id: string;
   createdAt: string;
   updatedAt: string;
