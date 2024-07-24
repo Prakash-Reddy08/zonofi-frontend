@@ -97,8 +97,7 @@ export const AssignCustomerToTeamMember: React.FC<
     setSelectedIds([]);
   };
 
-
-  const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id)
+  const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id);
 
   const onRemoveMember = (customerIds: string[]) => {
     deleteTeamMemberOrCustomer({
@@ -114,7 +113,7 @@ export const AssignCustomerToTeamMember: React.FC<
     setPageSize(pageSize);
     setPageNo(1);
   };
-  
+
   const tabs = [
     { tabName: 'All', tabIcon: '' },
     { tabName: 'Assigned', tabIcon: '' },
@@ -324,7 +323,7 @@ export const AssignCustomerToTeamMember: React.FC<
       deleteTeamMemberOrCustomerRes?.isSuccess &&
       deleteTeamMemberOrCustomerRes?.data
     ) {
-      handlePostAction()
+      handlePostAction();
       getCustomerData();
     }
   }, [deleteTeamMemberOrCustomerRes]);
@@ -334,16 +333,15 @@ export const AssignCustomerToTeamMember: React.FC<
       assignTeamMemberOrCustomerRes?.isSuccess &&
       assignTeamMemberOrCustomerRes?.data
     ) {
-      handlePostAction()
+      handlePostAction();
       getCustomerData();
     }
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
     customers?.map((item: CustomerData) => {
-      const isCustomerAdded = item?.teamCustomers?.some(
-        (customer) => customer?.id === teamMemberId 
-      ) || assignedCustomerIds?.includes(item?.id);
+      const isCustomerAdded =
+         assignedCustomerIds?.includes(item?.id);
       return {
         customerName: {
           title: (
@@ -395,7 +393,7 @@ export const AssignCustomerToTeamMember: React.FC<
           isHyperLink: false,
         },
 
-        customerId: item?.customerCode ?? '',
+        customerId: item?.customerCode ?? item?.distributorCode ?? '',
         phone: item?.phone ? item.phone.slice(1) : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
@@ -420,9 +418,7 @@ export const AssignCustomerToTeamMember: React.FC<
     handleCheckboxClick: () => {
       const dataLength = data?.filter(
         (item: CustomerData) =>
-          !item?.teamCustomers?.some(
-            (customer) => customer?.id === teamMemberId
-          ) && !assignedCustomerIds?.includes(item?.id)
+           !assignedCustomerIds?.includes(item?.id)
       )?.length;
       if (
         (selectedTab === 0 && dataLength === selectedIds?.length) ||
@@ -435,9 +431,7 @@ export const AssignCustomerToTeamMember: React.FC<
             data
               ?.filter(
                 (item: CustomerData) =>
-                  !item?.teamCustomers?.some(
-                    (customer) => customer?.id === teamMemberId
-                  ) && !assignedCustomerIds?.includes(item?.id)
+                   !assignedCustomerIds?.includes(item?.id)
               )
               ?.map((x: CustomerData) => x?.id)
           );
@@ -538,7 +532,7 @@ export const AssignCustomerToTeamMember: React.FC<
           header={'No Customer Assigned'}
         />
       )}
-      {selectedIds.length > 0 && (
+      {(selectedIds.length > 0 || isLoading) && (
         <CustomFooter
           left={
             <Text
