@@ -164,6 +164,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               alignItems: 'center',
               padding: '14px 16px',
               margin: 0,
+              borderBottom: '1px solid #F1F2F4',
               boxSizing: 'border-box',
             }}
           >
@@ -171,7 +172,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               style={{
                 padding: '0px',
                 margin: 0,
-                fontSize: '16px',
+                fontSize: '18px',
                 color: '#091E42',
                 ...theme.fontConfig.condensedSemiBold,
               }}
@@ -231,20 +232,20 @@ const ViewInvoiceScreenLayout = (props: Props) => {
           </div> */}
           <div
             id="orderdetails_itemlist"
-            style={{ padding: '0px', margin: '0px' }}
+            style={{ padding: '0px 0 10px', margin: '0px' }}
           >
             {invoiceData?.lines.map((invoiceItem) => (
               <div
                 key={invoiceItem?.productTitle}
                 style={{
                   borderBottom: '1px solid #F1F2F4',
-                  padding: '14px 16px',
+                  padding: '12px 16px',
                   margin: 0,
                 }}
               >
                 <h4
                   style={{
-                    padding: '0 0 4px',
+                    padding: '0 0 0px',
                     margin: 0,
                     fontSize: '14px',
                     color: '#091E42',
@@ -495,7 +496,7 @@ const ViewInvoiceScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
@@ -518,19 +519,19 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
-              <li>SKU Count</li>
+              <li style={{width:'80px'}}>SKU Count</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: 'calc(100% - 170px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {invoiceData?.lines?.length}
               </li>
             </ul>
@@ -540,23 +541,23 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
-              <li style={{ ...theme.fontConfig.condensedSemiBold }}>
+              <li style={{ ...theme.fontConfig.condensedSemiBold, width:'110px' }}>
                 Invoice Amount
               </li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '40%',
+                  width: 'calc(100% - 200px)',
                   height: '1px',
                 }}
               ></li>
               <li
                 style={{
-                  width: '20%',
+                  width: '90px',
                   textAlign: 'right',
                   ...theme.fontConfig.condensedSemiBold,
                 }}
@@ -570,21 +571,21 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 color: '#2ABB7F',
                 margin: '0px',
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li>Amount Paid</li>
+              <li style={{width:'90px'}}>Amount Paid</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '44%',
+                  width: 'calc(100% - 180px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {' '}
                 {getFormattedAmount(props?.invoiceData?.paidAmount)}
               </li>
@@ -595,14 +596,14 @@ const ViewInvoiceScreenLayout = (props: Props) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 listStyle: 'none',
-                padding: '0px 0 10px',
+                padding: '0px 0 6px',
                 margin: '0px',
               }}
             >
               <li
                 style={{
                   color: '#DA9100',
-                  ...theme.fontConfig.condensedSemiBold,
+                  ...theme.fontConfig.condensedSemiBold, width:'110px'
                 }}
               >
                 Balance Amount
@@ -610,13 +611,13 @@ const ViewInvoiceScreenLayout = (props: Props) => {
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '38%',
+                  width: 'calc(100% - 200px)',
                   height: '1px',
                 }}
               ></li>
               <li
                 style={{
-                  width: '20%',
+                  width: '90px',
                   textAlign: 'right',
                   color: '#DA9100',
                   ...theme.fontConfig.condensedSemiBold,
@@ -643,13 +644,13 @@ const ViewInvoiceScreenLayout = (props: Props) => {
             style={{
               padding: '14px 16px',
               margin: 0,
-              fontSize: '16px',
+              fontSize: '18px',
               color: '#091E42',
               borderBottom: '1px solid #F1F2F4',
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Invoice Summary
+            Invoice summary
           </h4>
           <div
             id="invoicesummary_list"
