@@ -815,9 +815,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           assignedCustomerList={assignedCustomerToTeamMember.customerList}
           teamMemberId={assignedCustomerToTeamMember.teamMemberId}
           actionType={assignedCustomerToTeamMember.actionType}
-          toggleAssignedCustomerToMemberAction={
-            toggleAssignedCustomerToMemberAction
-          }
           handlePostAction={fetchTeams}
         />
       </AddActionModal>
