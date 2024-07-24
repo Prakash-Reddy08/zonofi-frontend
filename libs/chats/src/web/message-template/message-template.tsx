@@ -1,5 +1,4 @@
 import React from 'react';
-import './message-template.scss';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
@@ -111,25 +110,16 @@ const TemplateComponents = (
       {text}
     </div>
   ),
-  imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
+  image: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
-      <div
-        className={`message-header message-header-${variant} comms-font-size-regular`}
-        style={theme.fontConfig.semiBold}
-      >
-        {text}
-      </div>
-      {file?.map(({ link, filename }) => (
-        <ImageView
-          link={link}
-          filename={filename}
-          templateName={templateName}
-        />
-      ))}
-    </div>
-  ),
-  image: (templateName: string, _: string, file?: FileParams[]) => (
-    <div>
+      {text.length > 0 && (
+        <div
+          className={`message-header message-header-${variant} comms-font-size-regular`}
+          style={theme.fontConfig.semiBold}
+        >
+          {text}
+        </div>
+      )}
       {file?.map(({ link, filename }) => (
         <ImageView
           link={link}
@@ -169,21 +159,16 @@ const TemplateComponents = (
       </div>
     );
   },
-  document: (templateName: string, _: string, file?: FileParams[]) => (
+  document: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
-      {file?.map(({ link, filename }) => (
-        <DocumentView link={link} filename={filename || templateName} />
-      ))}
-    </div>
-  ),
-  documentHeader: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      <div
-        className="message-header comms-font-size-medium"
-        style={theme.fontConfig.semiBold}
-      >
-        {text}
-      </div>
+      {text.length > 0 && (
+        <div
+          className="message-header comms-font-size-medium"
+          style={theme.fontConfig.semiBold}
+        >
+          {text}
+        </div>
+      )}
       {file?.map(({ link, filename }) => (
         <DocumentView link={link} filename={filename || templateName} />
       ))}

@@ -13,9 +13,14 @@ import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 
-export const DocumentView: React.FC<FileParams> = ({
+interface DocumentViewParams extends FileParams {
+  onLongPress: () => void;
+}
+
+export const DocumentView: React.FC<DocumentViewParams> = ({
   link = '',
   filename = '',
+  onLongPress = () => {},
 }) => {
   const { downloadFile, loading } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
@@ -24,6 +29,7 @@ export const DocumentView: React.FC<FileParams> = ({
     <TouchableOpacity
       style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
       onPress={() => Linking.openURL(link)}
+      onLongPress={onLongPress}
     >
       <View style={[conversationStyles.flexRowAlCenter, styles.fileContainer]}>
         <Icon name="file" type="feather" size={20} color={theme.text.primary} />

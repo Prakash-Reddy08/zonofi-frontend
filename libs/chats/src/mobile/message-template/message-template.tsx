@@ -16,7 +16,14 @@ import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 
-const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
+interface MessageTemplateNativeProps extends MessageTemplateProps {
+  onLongPress: () => void;
+}
+
+const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
+  envelope,
+  onLongPress,
+}) => {
   const {
     chat: { message: msgTheme },
   } = theme;
@@ -65,7 +72,7 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
           </Text>
         </View>
       )}
-      {renderComponent(template, TemplateComponents(variant))}
+      {renderComponent(template, TemplateComponents(variant, onLongPress))}
       <View style={[conversationStyles.flexRowAlCenter, styles.footer]}>
         {variant === 'sender' && (
           <>
@@ -106,7 +113,8 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
 };
 
 const TemplateComponents = (
-  variant: MessageVariant
+  variant: MessageVariant,
+  onLongPress: () => void
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) => (
     <Text
@@ -119,33 +127,25 @@ const TemplateComponents = (
       {text}
     </Text>
   ),
-  imageHeader: (templateName: string, text: string, file?: FileParams[]) => (
+  image: (templateName: string, text: string, file?: FileParams[]) => (
     <View>
-      <Text
-        style={[
-          styles.header,
-          styles[`${variant}Header`],
-          chatStyles.fontSemiBold14Primary,
-        ]}
-      >
-        {text}
-      </Text>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
       {file?.map(({ link, filename }) => (
         <ImageView
           link={link}
           filename={filename}
           templateName={templateName}
-        />
-      ))}
-    </View>
-  ),
-  image: (templateName: string, _: string, file?: FileParams[]) => (
-    <View>
-      {file?.map(({ link, filename }) => (
-        <ImageView
-          link={link}
-          filename={filename}
-          templateName={templateName}
+          onLongPress={onLongPress}
         />
       ))}
     </View>
@@ -177,26 +177,25 @@ const TemplateComponents = (
       </Text>
     );
   },
-  document: (templateName: string, _y: string, file?: FileParams[]) => (
+  document: (templateName: string, text: string, file?: FileParams[]) => (
     <View>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
       {file?.map(({ link, filename }) => (
-        <DocumentView link={link} filename={filename || templateName} />
-      ))}
-    </View>
-  ),
-  documentHeader: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
-      <Text
-        style={[
-          styles.header,
-          styles[`${variant}Header`],
-          chatStyles.fontSemiBold14Primary,
-        ]}
-      >
-        {text}
-      </Text>
-      {file?.map(({ link, filename }) => (
-        <DocumentView link={link} filename={filename || templateName} />
+        <DocumentView
+          link={link}
+          filename={filename || templateName}
+          onLongPress={onLongPress}
+        />
       ))}
     </View>
   ),

@@ -7,6 +7,7 @@ import {
 } from '../../common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
+import './message-item.scss';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -21,6 +22,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     userId,
     userName,
     avatarVariant,
+    actionsLoading,
   } = useGetMessageData(envelope);
 
   if (deleted) return null;
@@ -43,6 +45,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           posX={ref.current?.clientWidth || 250}
           actions={msgActions}
           variant={variant}
+          actionsLoading={actionsLoading}
         />
       )}
     </div>

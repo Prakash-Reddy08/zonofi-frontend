@@ -19,6 +19,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
   filename = '',
   templateName,
+  onLongPress = () => {},
 }) => {
   const { downloadFile, loading } = useFileDownloader();
 
@@ -26,6 +27,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
     <TouchableOpacity
       style={[styles.imageWrapper]}
       onPress={() => Linking.openURL(link)}
+      onLongPress={onLongPress}
     >
       <ImageWithAlt
         source={{ uri: link }}

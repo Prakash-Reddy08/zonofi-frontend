@@ -22,13 +22,7 @@ export type TemplateButtonKeys =
   | 'upload_invoice'
   | 'view_invoice';
 
-type TemplateComponentsType =
-  | 'image'
-  | 'header'
-  | 'body'
-  | 'document'
-  | 'imageHeader'
-  | 'documentHeader';
+type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -69,15 +63,9 @@ export const renderComponent = (
 
     switch (type) {
       case 'HEADER':
-        if (!isEmpty(text)) {
-          if (imageParameters.length > 0) templateType = 'imageHeader';
-          else if (documentParameters.length > 0)
-            templateType = 'documentHeader';
-          else templateType = 'header';
-        } else {
-          if (imageParameters.length > 0) templateType = 'image';
-          else if (documentParameters.length > 0) templateType = 'document';
-        }
+        if (imageParameters.length > 0) templateType = 'image';
+        else if (documentParameters.length > 0) templateType = 'document';
+        else templateType = 'header';
         break;
       case 'BODY':
         templateType = 'body';

@@ -49,7 +49,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     userDetails,
   } = message || {};
-  const msgActions = useGetMessageActionsMap(envelope);
+  const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
   const { id: userId = '', fName, firstName, mobile } = user || {};
   const variant = getMessageVariant(uuid || publisher, channel);
   const userNameColor = getUserNameColor(userId);
@@ -91,5 +91,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     isForwarded,
     isIssue,
     msgActions: Object.values(msgActions).filter((x) => x.condition),
+    actionsLoading,
   };
 };

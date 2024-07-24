@@ -57,19 +57,20 @@ export interface FileParams {
 
 export interface ImageViewProps extends FileParams {
   templateName: string;
+  onLongPress?: () => void;
 }
 
 // MESSAGE ACTIONS
 export type MessageActionKeys =
   | 'copy'
-  //   | 'edit'
   | 'reply'
   | 'forward'
   //   | 'thread'
-  | 'delete';
-//   | 'star'
-//   | 'pin'
-//   | 'parse';
+  | 'delete'
+  //   | 'edit'
+  //   | 'star'
+  //   | 'pin'
+  | 'parse';
 
 export interface MessageActionProps {
   actions: MessageActionInterface[];

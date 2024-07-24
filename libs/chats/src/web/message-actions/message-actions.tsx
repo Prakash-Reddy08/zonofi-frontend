@@ -4,16 +4,22 @@ import { ActionItem } from './action-item';
 import './message-actions.scss';
 import { colors } from '@zonofi/common';
 
-export const MessageActions: React.FC<MessageActionProps> = ({
+interface MessageActionsWebProps extends MessageActionProps {
+  actionsLoading: boolean;
+}
+
+export const MessageActions: React.FC<MessageActionsWebProps> = ({
   actions,
   posX,
   variant,
+  actionsLoading,
 }) => {
   return (
     actions.length > 0 && (
       <div
         className="message-actions"
         style={{
+          ...(actionsLoading ? { display: 'block' } : {}),
           background: colors.white,
           ...(variant === 'sender' ? { right: posX } : { left: posX }),
         }}

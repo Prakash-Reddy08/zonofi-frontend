@@ -28,6 +28,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   });
 
   const [showActions, setShowActions] = useState(false);
+
   const onShowActions = () => setShowActions(true);
   const onHideActions = () => setShowActions(false);
 
@@ -43,8 +44,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   };
 
   const onLongPress = () => {
-    updatePosition();
-    if (msgActions.length > 0) {
+    if (!isAppChannel && !isIssue && msgActions.length > 0) {
+      updatePosition();
       Vibration.vibrate(200);
       setTimeout(() => onShowActions(), 10);
     }
@@ -58,6 +59,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     userId,
     userName,
     avatarVariant,
+    actionsLoading,
   } = useGetMessageData(envelope);
 
   if (deleted) return null;
@@ -87,11 +89,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             size="mini"
           />
         )}
-        <MessageTemplate envelope={envelope} />
+        <MessageTemplate envelope={envelope} onLongPress={onLongPress} />
       </View>
       {!isAppChannel && !isIssue && (
         <MessageActions
-          show={showActions}
+          show={showActions || actionsLoading}
           onClose={onHideActions}
           posX={position.x}
           posY={position.y}
