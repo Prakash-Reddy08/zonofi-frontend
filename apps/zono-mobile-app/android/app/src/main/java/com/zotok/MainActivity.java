@@ -89,6 +89,7 @@ public class MainActivity extends ReactActivity {
                             .emit("ShareFile", fileUri.toString());
                 } else if (!fromNewIntent) {
                     initialIntent = fileUri;
+                }
                 
             } else {
                 Log.d(TAG, "handleIncomingShareIntent: fileUri is null");
