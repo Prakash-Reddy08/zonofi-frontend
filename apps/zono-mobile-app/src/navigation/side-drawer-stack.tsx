@@ -1,15 +1,12 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import {
-  useGetUnreadMessageCount,
-  usePubnubListener,
-} from '@zonofi/pubnub-common';
+import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
 import {
   dispatch,
   getUserData,
   getWorkspaceId,
   store,
   updateUnreadMessageCount,
-  useGetLoggedInUserType
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -23,6 +20,7 @@ import React from 'react';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { SideDrawerStackParamList } from './stack-param-list';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
+import { usePubnubListener } from '@zonofi/chats-native';
 
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
@@ -57,7 +55,7 @@ export const SideDrawerStack: React.FC = () => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
 
-  usePubnubListener(pubnub);
+  usePubnubListener();
 
   return (
     <Drawer.Navigator

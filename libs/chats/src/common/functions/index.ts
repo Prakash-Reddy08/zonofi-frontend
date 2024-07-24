@@ -2,3 +2,4 @@ export * from './group-messages-by-day';
 export * from './get-presigned-url';
 export * from './replace-placeholders';
 export * from './is-own-messgge';
+export * from './set-message-delivered';

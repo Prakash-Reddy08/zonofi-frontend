@@ -29,7 +29,6 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const channel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const location = useLocation();
 
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');

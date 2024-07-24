@@ -1,5 +1,4 @@
 import { MessageEnvelope, MessagePayload } from '@zonofi/common';
-import { setMessageDelivered, usePrevious } from '@zonofi/pubnub-common';
 import {
   getCurrentChannel,
   getCurrentChannelMessages,
@@ -16,7 +15,8 @@ import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useState } from 'react';
-import { getPresignedUrl } from '../functions';
+import { getPresignedUrl, setMessageDelivered } from '../functions';
+import { usePrevious } from './previous';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
