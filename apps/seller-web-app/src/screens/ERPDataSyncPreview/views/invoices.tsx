@@ -1,22 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  useLazyGetBulkImportDataQuery,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable } from '@zonofi/shared';
-import './views.scss';
-
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
+import { useSearchParams } from 'react-router-dom';
+import './views.scss';
 
 interface InvoicesProps {
   erpData: ERPData;
 }
 
 export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
+  const [params] = useSearchParams();
+  const uploadBatchId = params?.get('batchId');
+
+  const [getInvoicesListAPI, getInvoicesListAPIResponse] =
+    useLazyGetBulkImportDataQuery();
+
   const columns = useReactTableCell(
     ERPDataSyncInvoiceConfig,
     () => {},
@@ -41,6 +50,13 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
       };
     });
   };
+
+  useEffect(() => {
+    getInvoicesListAPI({
+      entity: 'INVOICE_INBOUND',
+      uploadBatchId: uploadBatchId,
+    });
+  }, []);
 
   return (
     <>
@@ -77,14 +93,18 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        <AllInclusiveTable
-          headerPaddingLeft={32}
-          rowPaddingLeft={32}
-          overrideCellWidth = {true}
-          columns={columns}
-          data={getColumnData() || []}
-          wrapperClassName={'fixActionColumn'}
-        />
+        {getInvoicesListAPIResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            headerPaddingLeft={32}
+            rowPaddingLeft={32}
+            overrideCellWidth={true}
+            columns={columns}
+            data={getColumnData() || []}
+            wrapperClassName={'fixActionColumn'}
+          />
+        )}
       </div>
     </>
   );

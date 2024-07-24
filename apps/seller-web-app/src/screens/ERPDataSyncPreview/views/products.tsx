@@ -1,16 +1,20 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   ListInputItemOptions,
-  getWorkspaceId,
-  useAppSelector,
+  useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
 import { optionsArray } from '../dummydata';
@@ -18,6 +22,7 @@ import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
+import { useSearchParams } from 'react-router-dom';
 
 interface ProductsProps {
   erpData: ERPData;
@@ -32,8 +37,12 @@ export const Products: React.FC<ProductsProps> = ({
   onSkipStep,
   onContinue,
 }) => {
+  const [params] = useSearchParams();
+  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getProductsListAPI, getProductsListAPIResponse] =
+    useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -124,6 +133,13 @@ export const Products: React.FC<ProductsProps> = ({
     });
   };
 
+  useEffect(() => {
+    getProductsListAPI({
+      entity: 'PRODUCT_MASTER',
+      uploadBatchId: uploadBatchId,
+    });
+  }, []);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header" style={{ zIndex: 0 }}>
@@ -159,13 +175,18 @@ export const Products: React.FC<ProductsProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        <AllInclusiveTable
-          headerPaddingLeft={32}
-          rowPaddingLeft={32}
-          columns={columns}
-          data={getColumnData() || []}
-          wrapperClassName={'fixActionColumn'}
-        />
+        {getProductsListAPIResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            headerPaddingLeft={32}
+            rowPaddingLeft={32}
+            columns={columns}
+            data={getColumnData() || []}
+            wrapperClassName={'fixActionColumn'}
+            showFixedColumnShadow={true}
+          />
+        )}
       </div>
       <div className="erp-sync-preview-footer">
         <div></div>
