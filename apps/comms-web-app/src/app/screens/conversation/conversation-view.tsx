@@ -3,6 +3,7 @@ import {
   Chat,
   ChatActionDrawer,
   ChatHeader,
+  ForwardMessage,
   MessageInput,
   MessageList,
   ThreadFooter,
@@ -59,7 +60,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { channel } = envelope || {};
   const unReadMessagesCount =
     useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
-  const [openWarningModal, setOpenWarningModal] = useState(false);
+
+  const onCloseModal = () => {
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+  };
 
   const onDeleteMessage = () => {
     const onSuccess = () => {
@@ -77,9 +81,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
         entity: 'message',
         status: MultiToastType.SUCCESS,
       });
-      setOpenWarningModal(false);
       dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
-      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+      onCloseModal();
     };
     const onError = () => {
       const actionsContent = actionToastContent({
@@ -87,37 +90,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
         entity: 'message',
         status: MultiToastType.ERROR,
       });
-      setOpenWarningModal(false);
       dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
-      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+      onCloseModal();
     };
     deleteMessage(pubnub, envelope, onSuccess, onError);
   };
-
-  useEffect(() => {
-    switch (action) {
-      case 'delete':
-        setOpenWarningModal(true);
-        break;
-      default:
-        break;
-    }
-  }, [action]);
 
   return (
     <>
       <Conversation onOpenDetails={() => setDetailsDrawer(true)} />
       <ChatActionDrawer />
+      <ForwardMessage
+        openModal={action === 'forward'}
+        onClose={onCloseModal}
+        envelope={envelope}
+      />
       <WarningModal
-        open={openWarningModal}
+        open={action === 'delete'}
         heading={'Warning'}
         content={'Do you want to delete this message?'}
         cancelButton={{
           text: 'Cancel',
-          onPress: () => setOpenWarningModal(false),
+          onPress: onCloseModal,
         }}
         primaryButton={{ text: 'Yes', onPress: onDeleteMessage }}
-        onClose={() => setOpenWarningModal(false)}
+        onClose={onCloseModal}
       />
     </>
   );

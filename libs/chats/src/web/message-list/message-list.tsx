@@ -4,15 +4,16 @@ import './message-list.scss';
 import { isEmpty } from 'lodash';
 import {
   ChatSVGS,
+  MessageListProps,
   chatStyles,
   groupMessagesByDay,
   useMessageListCore,
 } from '../../common';
 import { UnreadCountBubble } from './unread-count-bubble';
 import { displayDateTime, theme } from '@zonofi/common';
-import { MessageTemplate } from '../message-template';
+import { MessageItem } from '../message-item';
 
-export const MessageList: React.FC = () => {
+export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
   const {
     setScrolledBottom,
     setUnreadMessages,
@@ -78,7 +79,10 @@ export const MessageList: React.FC = () => {
                 .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
                 .map((message, index) => (
                   <React.Fragment key={message.timetoken}>
-                    <MessageTemplate envelope={message} />
+                    <MessageItem
+                      envelope={message}
+                      isAppChannel={isAppChannel}
+                    />
                     {index === groupedMessages[date].length - 1 && (
                       <div className="dateSeparator">
                         <div

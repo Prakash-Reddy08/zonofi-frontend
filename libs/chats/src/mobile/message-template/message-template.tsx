@@ -1,9 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { theme } from '@zonofi/common';
-import { Avatar } from '../avatar';
 import Icon from 'react-native-easy-icon';
 import {
-  AvatarVariant,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -11,70 +9,21 @@ import {
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
-  useGetCurrentChannelData,
   useGetMessageData,
 } from '../../common';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Vibration,
-  Pressable,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
-import { MessageActions } from '../message-actions';
-
-interface Position {
-  x: number;
-  y: number;
-}
 
 const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
   const {
     chat: { message: msgTheme },
   } = theme;
 
-  const ref = useRef<View>(null);
-  const [itemWidth, setItemWidth] = useState(0);
-  const [position, setPosition] = useState<Position>({
-    y: 0,
-    x: 0,
-  });
-
-  const [showActions, setShowActions] = useState(false);
-  const onShowActions = () => setShowActions(true);
-  const onHideActions = () => setShowActions(false);
-
-  const updatePosition = () => {
-    if (ref.current) {
-      ref.current.measure((_x, _y, _width, _height, pageX, pageY) => {
-        setPosition({
-          x: pageX + itemWidth,
-          y: pageY,
-        });
-      });
-    }
-  };
-
-  const onLongPress = () => {
-    updatePosition();
-    if (msgActions.length > 0) {
-      Vibration.vibrate(200);
-      setTimeout(() => onShowActions(), 10);
-    }
-  };
-
-  const { isApp } = useGetCurrentChannelData();
-
   const {
-    deleted,
     variant,
-    userId,
     userName,
-    avatarVariant,
     userNameColor,
     seen,
     delivered,
@@ -82,117 +31,77 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     buttons,
     template,
     isForwarded,
-    isIssue,
-    msgActions,
   } = useGetMessageData(envelope);
 
-  if (deleted) return null;
-
   return (
-    <Pressable
-      ref={ref}
+    <View
       style={[
-        conversationStyles.flexRowAlEnd,
-        styles.root,
-        styles[`${variant}Root`],
-        showActions && styles.shadow,
+        styles.container,
+        styles[variant],
+        { backgroundColor: msgTheme.background[variant] },
       ]}
-      onLongPress={onLongPress}
     >
-      <View
-        style={[conversationStyles.flexRowAlEnd]}
-        onLayout={(e) => {
-          setItemWidth(e.nativeEvent.layout.width);
-        }}
-      >
-        {variant === 'receiver' && (
-          <Avatar
-            id={userId}
-            title={userName}
-            variant={avatarVariant as AvatarVariant}
-            size="mini"
-          />
-        )}
-        <View
+      {variant === 'receiver' && (
+        <Text
           style={[
-            styles.container,
-            styles[variant],
-            { backgroundColor: msgTheme.background[variant] },
+            chatStyles.fontSemiBold12,
+            styles.userName,
+            { color: userNameColor },
           ]}
         >
-          {variant === 'receiver' && (
-            <Text
-              style={[
-                chatStyles.fontSemiBold12,
-                styles.userName,
-                { color: userNameColor },
-              ]}
-            >
-              {userName}
-            </Text>
-          )}
-          {isForwarded && (
-            <View style={[conversationStyles.flexRowAlCenter]}>
-              <ChatSVGS.Forward
-                // @ts-ignore
-                height={16}
-                width={16}
-                color={theme.text.secondary}
-              />
-              <Text style={chatStyles.fontRegular10SecondaryItalic}>
-                {'FORWARDED'}
-              </Text>
-            </View>
-          )}
-          {renderComponent(template, TemplateComponents(variant))}
-          <View style={[conversationStyles.flexRowAlCenter, styles.footer]}>
-            {variant === 'sender' && (
-              <>
-                <ChatSVGS.Eye
-                  // @ts-ignore
-                  height={6}
-                  width={12}
-                  color={theme.text.secondary}
-                />
-                <Text style={[chatStyles.fontRegular10Secondary]}>
-                  {`${seen}/${delivered}`}
-                </Text>
-                <Icon
-                  name="dot-single"
-                  type="entypo"
-                  size={12}
-                  color={theme.text.secondary}
-                />
-              </>
-            )}
-            <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
-          </View>
-          {buttons.map(({ text, onPress }) => {
-            return (
-              <TouchableOpacity
-                style={[
-                  conversationStyles.flexRowAlCenterJcCenter,
-                  styles.actionButton,
-                ]}
-                onPress={onPress}
-              >
-                <Text style={[chatStyles.fontSemiBold14Highlight]}>{text}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-      {!isApp && !isIssue && (
-        <MessageActions
-          show={showActions}
-          onClose={onHideActions}
-          posX={position.x}
-          posY={position.y}
-          actions={msgActions}
-          variant={variant}
-        />
+          {userName}
+        </Text>
       )}
-    </Pressable>
+      {isForwarded && (
+        <View style={[conversationStyles.flexRowAlCenter]}>
+          <ChatSVGS.Forward
+            // @ts-ignore
+            height={16}
+            width={16}
+            color={theme.text.secondary}
+          />
+          <Text style={chatStyles.fontRegular10SecondaryItalic}>
+            {'FORWARDED'}
+          </Text>
+        </View>
+      )}
+      {renderComponent(template, TemplateComponents(variant))}
+      <View style={[conversationStyles.flexRowAlCenter, styles.footer]}>
+        {variant === 'sender' && (
+          <>
+            <ChatSVGS.Eye
+              // @ts-ignore
+              height={6}
+              width={12}
+              color={theme.text.secondary}
+            />
+            <Text style={[chatStyles.fontRegular10Secondary]}>
+              {`${seen}/${delivered}`}
+            </Text>
+            <Icon
+              name="dot-single"
+              type="entypo"
+              size={12}
+              color={theme.text.secondary}
+            />
+          </>
+        )}
+        <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+      </View>
+      {buttons.map(({ text, onPress }) => {
+        return (
+          <TouchableOpacity
+            style={[
+              conversationStyles.flexRowAlCenterJcCenter,
+              styles.actionButton,
+            ]}
+            onPress={onPress}
+          >
+            <Text style={[chatStyles.fontSemiBold14Highlight]}>{text}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
   );
 };
 
@@ -294,11 +203,6 @@ const TemplateComponents = (
 });
 
 export const styles = StyleSheet.create({
-  root: {
-    marginVertical: 8,
-  },
-  senderRoot: { justifyContent: 'flex-end' },
-  receiverRoot: { justifyContent: 'flex-start' },
   container: {
     borderRadius: 12,
     padding: 4,
@@ -340,10 +244,6 @@ export const styles = StyleSheet.create({
     borderTopColor: '#00000029',
     padding: 12,
     gap: 8,
-  },
-  shadow: {
-    borderRadius: 4,
-    backgroundColor: `${theme.text.secondary}33`,
   },
 });
 

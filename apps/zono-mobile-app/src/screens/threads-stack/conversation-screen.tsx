@@ -90,6 +90,9 @@ export const ConversationScreen: React.FC<
       case 'delete':
         ref?.current?.onDeleteMessage();
         break;
+      case 'forward':
+        ref?.current?.onForwardMessage();
+        break;
       default:
         break;
     }

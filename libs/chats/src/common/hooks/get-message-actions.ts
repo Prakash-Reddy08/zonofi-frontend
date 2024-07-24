@@ -50,7 +50,7 @@ export const useGetMessageActionsMap = (
   const ownThread =
     msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
 
-  const msgActions: Record<MessageActionKeys, MessageActionInterface> = {
+  const msgActions: MessageActionsData = {
     copy: {
       title: 'Copy',
       icon: 'Copy',
@@ -71,21 +71,22 @@ export const useGetMessageActionsMap = (
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'reply', envelope })),
     },
-    // forward: {
-    //   title: 'Forward',
-    //   icon: 'Forward',
-    //   condition:
-    //     (!isIssue && channelType === ChannelTypeEnum.CUSTOMER) ||
-    //     (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-    //       !isUndefined(template) &&
-    //       loggedInUser !== 'distributor') ||
-    //     (
-    //       [ChannelTypeEnum.ISSUETHREAD, ChannelTypeEnum.GROUPTHREAD] as string[]
-    //     ).includes(channelType),
-    //   onPress: function (): void {
-    //     throw new Error('Function not implemented.');
-    //   },
-    // },
+    forward: {
+      title: 'Forward',
+      icon: 'Forward',
+      condition:
+        channelType === ChannelTypeEnum.CUSTOMERTHREAD
+          ? ![
+              MessageType.ORDER,
+              MessageType.INVOICE,
+              MessageType.PAYMENT,
+              MessageType.ISSUE,
+              MessageType.INVOICE_LIST,
+            ].includes(messageType)
+          : channelType !== ChannelTypeEnum.PRINCIPAL,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'forward', envelope })),
+    },
     // thread: {
     //   title: '',
     //   icon: '',

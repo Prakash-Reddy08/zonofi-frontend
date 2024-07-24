@@ -19,7 +19,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const { channelId, hideInput } = useGetCurrentChannelData();
+  const { channelId, hideInput, isApp } = useGetCurrentChannelData();
 
   return isEmpty(channelId) ? (
     <div
@@ -42,7 +42,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       }}
     >
       <ChatHeader onOpenDetails={onOpenDetails} />
-      <MessageList />
+      <MessageList isAppChannel={isApp} />
       <MessageInput hidden={hideInput} />
     </div>
   );

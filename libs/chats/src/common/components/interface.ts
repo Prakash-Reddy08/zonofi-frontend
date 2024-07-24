@@ -32,6 +32,17 @@ export interface UnreadCountBubbleProps {
   scrollToBottom: () => void;
 }
 
+// MESSAGE LIST
+export interface MessageListProps {
+  isAppChannel: boolean;
+}
+
+// MESSAGE ITEM
+export interface MessageItemProps {
+  isAppChannel: boolean;
+  envelope: MessageEnvelope;
+}
+
 // MESSAGE TEMPLATE
 export type MessageVariant = 'sender' | 'receiver';
 
@@ -53,7 +64,7 @@ export type MessageActionKeys =
   | 'copy'
   //   | 'edit'
   | 'reply'
-  //   | 'forward'
+  | 'forward'
   //   | 'thread'
   | 'delete';
 //   | 'star'

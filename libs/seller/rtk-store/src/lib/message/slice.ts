@@ -14,7 +14,7 @@ import {
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
-  action: null | 'reply' | 'delete';
+  action: null | 'reply' | 'delete' | 'forward';
   envelope: MessageEnvelope | undefined;
 }
 export interface MsgState {

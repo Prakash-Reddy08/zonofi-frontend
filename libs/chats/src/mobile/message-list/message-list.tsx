@@ -5,6 +5,7 @@ import { isEmpty } from 'lodash';
 import {
   chatStyles,
   groupMessagesByDay,
+  MessageListProps,
   useMessageListCore,
 } from '../../common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -12,9 +13,9 @@ import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
-import { MessageTemplate } from '../message-template';
+import { MessageItem } from '../message-item';
 
-export const MessageList: React.FC = () => {
+export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
   const {
     setScrolledBottom,
     setUnreadMessages,
@@ -60,7 +61,7 @@ export const MessageList: React.FC = () => {
       );
     } else {
       // Render item
-      return <MessageTemplate envelope={item} />;
+      return <MessageItem isAppChannel={isAppChannel} envelope={item} />;
     }
   };
 

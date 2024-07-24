@@ -10,13 +10,13 @@ export const Conversation: React.FC<ConversationProps> = ({
   onOpenDetails,
   onGoBack,
 }) => {
-  const { hideInput } = useGetCurrentChannelData();
+  const { hideInput, isApp } = useGetCurrentChannelData();
 
   return (
     <View style={[conversationStyles.flex1]}>
       <ChatHeader onOpenDetails={onOpenDetails} onGoBack={onGoBack} />
       <View style={[conversationStyles.flex1]}>
-        <MessageList />
+        <MessageList isAppChannel={isApp} />
         <MessageInput hidden={hideInput} />
       </View>
     </View>

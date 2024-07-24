@@ -1,10 +1,8 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React from 'react';
 import './message-template.scss';
 import { theme } from '@zonofi/common';
-import { Avatar } from '../avatar';
 import Icon from 'react-native-easy-icon';
 import {
-  AvatarVariant,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -12,28 +10,20 @@ import {
   TemplateComponentsProps,
   chatStyles,
   renderComponent,
-  useGetCurrentChannelData,
   useGetMessageData,
 } from '../../common';
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
 import { ImageView } from './image-view';
-import { MessageActions } from '../message-actions';
 
 const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
   const {
     chat: { message: msgTheme },
   } = theme;
-  const ref = useRef<HTMLDivElement>(null);
-
-  const { isApp } = useGetCurrentChannelData();
 
   const {
-    deleted,
     variant,
-    userId,
     userName,
-    avatarVariant,
     userNameColor,
     seen,
     delivered,
@@ -41,98 +31,71 @@ const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
     buttons,
     template,
     isForwarded,
-    isIssue,
-    msgActions,
   } = useGetMessageData(envelope);
 
-  if (deleted) return null;
-
   return (
-    <div className={`chat-flexRowAlEnd template-root ${variant}`}>
-      <div ref={ref} className="chat-flexRowAlEnd">
-        {variant === 'receiver' && (
-          <Avatar
-            id={userId}
-            title={userName}
-            variant={avatarVariant as AvatarVariant}
-            size="mini"
-          />
-        )}
+    <div
+      className={`message-template ${variant}`}
+      style={{ background: msgTheme.background[variant] }}
+    >
+      {variant === 'receiver' && (
         <div
-          className={`message-template ${variant}`}
-          style={{ background: msgTheme.background[variant] }}
+          className="user-name comms-font-size-small"
+          style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
         >
-          {variant === 'receiver' && (
-            <div
-              className="user-name comms-font-size-small"
-              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-            >
-              {userName}
-            </div>
-          )}
-          {isForwarded && (
-            <div
-              className="forwarded-msg comms-font-size-small"
-              style={chatStyles.fontRegular10SecondaryItalic}
-            >
-              <ChatSVGS.Forward
-                height={16}
-                width={16}
-                color={theme.text.secondary}
-              />
-              Forwarded
-            </div>
-          )}
-          {renderComponent(template, TemplateComponents(variant))}
-          <span
-            className="chat-flexRowAlCenter message-footer comms-font-size-mini"
-            style={{
-              ...chatStyles.fontRegular10Secondary,
-              marginBottom: buttons.length > 0 ? 8 : 0,
-            }}
-          >
-            {variant === 'sender' && (
-              <>
-                <ChatSVGS.Eye
-                  height={6}
-                  width={12}
-                  color={theme.text.secondary}
-                />
-                {`${seen}/${delivered}`}
-                <Icon
-                  name="dot-single"
-                  type="entypo"
-                  size={12}
-                  color={theme.text.secondary}
-                />
-              </>
-            )}
-            {msgTime}
-          </span>
-          <div className="button-container">
-            {buttons?.map(({ text, onPress }, index) => {
-              return (
-                <Button
-                  variant="text"
-                  key={index}
-                  style={chatStyles.fontSemiBold14Highlight}
-                  onClick={onPress}
-                  className="comms-font-size-regular"
-                >
-                  {text}
-                </Button>
-              );
-            })}
-          </div>
+          {userName}
         </div>
-      </div>
-      {!isApp && !isIssue && (
-        <MessageActions
-          posX={ref.current?.clientWidth || 250}
-          actions={msgActions}
-          variant={variant}
-        />
       )}
+      {isForwarded && (
+        <div
+          className="forwarded-msg comms-font-size-small"
+          style={chatStyles.fontRegular10SecondaryItalic}
+        >
+          <ChatSVGS.Forward
+            height={16}
+            width={16}
+            color={theme.text.secondary}
+          />
+          Forwarded
+        </div>
+      )}
+      {renderComponent(template, TemplateComponents(variant))}
+      <span
+        className="chat-flexRowAlCenter message-footer comms-font-size-mini"
+        style={{
+          ...chatStyles.fontRegular10Secondary,
+          marginBottom: buttons.length > 0 ? 8 : 0,
+        }}
+      >
+        {variant === 'sender' && (
+          <>
+            <ChatSVGS.Eye height={6} width={12} color={theme.text.secondary} />
+            {`${seen}/${delivered}`}
+            <Icon
+              name="dot-single"
+              type="entypo"
+              size={12}
+              color={theme.text.secondary}
+            />
+          </>
+        )}
+        {msgTime}
+      </span>
+      <div className="button-container">
+        {buttons?.map(({ text, onPress }, index) => {
+          return (
+            <Button
+              variant="text"
+              key={index}
+              style={chatStyles.fontSemiBold14Highlight}
+              onClick={onPress}
+              className="comms-font-size-regular"
+            >
+              {text}
+            </Button>
+          );
+        })}
+      </div>
     </div>
   );
 };

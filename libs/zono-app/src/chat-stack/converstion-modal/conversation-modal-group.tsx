@@ -4,18 +4,16 @@ import React from 'react';
 import { WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
-import { deleteMessage } from '@zonofi/pubnub-common';
 import {
   dispatch,
-  getForwardMessage,
   showToast,
   updateSelectedMessage,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { ImageZoomModal } from './image-zoom-modal';
 import { MessageEnvelope } from '@zonofi/common';
+import { deleteMessage } from '@zonofi/chats-native';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -27,9 +25,11 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-    const forwardMessage = useAppSelector(getForwardMessage);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
+    const onCloseModal = () => {
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    };
 
     const onDeleteSuccess = () => {
       dispatch(
@@ -40,8 +40,8 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.SUCCESS,
         })
       );
-      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       warningRef.current?.close();
+      onCloseModal();
     };
 
     const onDeleteError = () => {
@@ -53,8 +53,8 @@ export const ConversationModalGroup = forwardRef(
           type: ErrorVariants.DANGER,
         })
       );
-      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       warningRef.current?.close();
+      onCloseModal();
     };
 
     const onDeleteMessage = () => {
@@ -75,14 +75,20 @@ export const ConversationModalGroup = forwardRef(
         <WarningModal
           ref={warningRef}
           content={Strings.DELETE_MESSAGE_WARNING}
-          cancelButtonOnPress={() => warningRef.current?.close()}
+          cancelButtonOnPress={() => {
+            warningRef.current?.close();
+            onCloseModal();
+          }}
           primaryButtonOnPress={onDeleteMessage}
           primaryButtonText={Strings.DELETE}
         />
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
-          closeModal={() => bottomSheetModalRef.current?.close()}
-          envelope={forwardMessage}
+          closeModal={() => {
+            bottomSheetModalRef.current?.close();
+            onCloseModal();
+          }}
+          envelope={envelope}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}

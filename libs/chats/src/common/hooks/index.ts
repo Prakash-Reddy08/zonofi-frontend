@@ -4,3 +4,4 @@ export * from './get-message-data';
 export * from './message-input';
 export * from './reply-to';
 export * from './pubnub-listener';
+export * from './forward-message';
