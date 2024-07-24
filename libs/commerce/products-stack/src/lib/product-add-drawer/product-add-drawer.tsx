@@ -48,6 +48,7 @@ import {
 } from '../product-category-map/product-category-map';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
+import './product-add-drawer.scss';
 
 type ExtendedCategory = {
   [key: string]: CategoryObj[];
@@ -89,6 +90,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
   const [allCategories, setAllCategories] = useState<AllCategories>();
+  const [openHeadDivisionOption, setOpenHeadDivisionOption] =
+    useState<boolean>(false);
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
   const [assignCategoriesToProduct, assignCategoriesToProductResponse] =
@@ -200,6 +203,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     show: false,
     message: '',
   });
+  const [headDivisionData, setHeadDivisionData] = useState<any>([]);
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -598,6 +602,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const onOpenHeadDivisionDropdown = () => {
     listHeadDivisionAPI(selectedPrincipal.sellerId);
+    listDivisionAPI({
+      workspaceId: selectedPrincipal.sellerId,
+    });
+    setOpenHeadDivisionOption(true);
   };
 
   const onOpenDivisionDropdown = (headDivision?: string) => {
@@ -806,6 +814,61 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     );
   };
 
+  const onDivisionClick = (code: string, name: string) => {
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        headDivision: {
+          value: code,
+          label: name,
+        },
+        division: {
+          value: code,
+          label: name,
+        },
+      };
+    });
+    setOpenHeadDivisionOption(false);
+  };
+
+  const renderHeadDivisionOptions = () => {
+    return (
+      <>
+        {headDivisionData.map((item) => (
+          <>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#000000',
+              }}
+            >
+              {item?.code}
+            </span>
+            <div className="head-divison-option-list">
+              {item?.data?.map((subHead) => (
+                <span
+                  onClick={() => {
+                    onDivisionClick(subHead?.code, subHead.name);
+                  }}
+                  className="head-divison-option"
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '14px',
+                    color: '#000000',
+                    padding: '4px 8px',
+                  }}
+                >
+                  {subHead.name}
+                </span>
+              ))}
+            </div>
+          </>
+        ))}
+      </>
+    );
+  };
+
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
@@ -838,6 +901,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onChangeDropdown: onChangeDropdown,
     customDropdown: {
       category: renderCategoriesOptions(),
+      headDivision: renderHeadDivisionOptions(),
+    },
+    openDropDown: {
+      headDivision: openHeadDivisionOption,
     },
     onChangeDate: onChangeDate,
     customSectionComponent: {
@@ -1039,6 +1106,27 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }
   }, [createProductResponse]);
 
+  const extractHeadDivisionData = (data: any) => {
+    const result: { code: string; data: any }[] = [];
+
+    data.forEach((item: any) => {
+      const existing = result.find(
+        (entry) => entry.code === item.headDivision.code
+      );
+
+      if (existing) {
+        existing.data.push({name:item.name, code:item.code});
+      } else {
+        result.push({
+          code: item.headDivision.code,
+          data: [{ name: item.name, code: item.code }],
+        });
+      }
+    });
+
+    return result;
+  };
+
   useEffect(() => {
     if (listDivisionAPIResponse?.isSuccess) {
       const divisionList = listDivisionAPIResponse?.data?.divisions?.map(
@@ -1047,6 +1135,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         }
       );
       setDivisionOptions(divisionList);
+      const extractData = extractHeadDivisionData(
+        listDivisionAPIResponse.data.divisions
+      );
+      setHeadDivisionData(extractData);
+      console.log(
+        'extractHeadDivisionDat',
+        extractHeadDivisionData(listDivisionAPIResponse.data.divisions)
+      );
     }
   }, [listDivisionAPIResponse]);
 

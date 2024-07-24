@@ -35,6 +35,7 @@ const common = {
   transparentBlack: '#00000033',
   midnightBlue: '#0E1723',
   vividBlue: '#0100ff',
+  lightGray: '#D1D1D180',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -49,6 +50,7 @@ const common = {
     '#FFE1D9',
     '#E5EFFF',
   ],
+  babyBlue: '#E5EFFF',
   lightSkyBlueOpacity99: '#93CEFFFC',
   vividLime: '#ADD219',
   vividCerulean: '#00AAE7',
@@ -157,6 +159,7 @@ const common = {
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
+  lightSlateGray: '#778093',
   shadowWhiteGradient: {
     first: '#FCFCFC00',
     second: '#FAFAFA',
@@ -201,6 +204,9 @@ const common = {
   pumpkinOrange: '#F39C26',
   raddishOrange: '#dd360c1a',
   disabledGrey: '#555555',
+  cobaltBlue: '#0048B3',
+  paleBlue: '#EDF4FF',
+  blueRibbon: '#0167FF',
   threadTags: {
     background: [
       '#fac4b7',
@@ -212,6 +218,8 @@ const common = {
     ],
     text: ['#7b3826', '#377058', '#654594', '#34568b', '#826222', '#4500FF'],
   },
+  aquaMist: '#C8FAF9',
+  sereneBlue: '#DCF0FB',
 };
 
 const zonoDigitalColors = {

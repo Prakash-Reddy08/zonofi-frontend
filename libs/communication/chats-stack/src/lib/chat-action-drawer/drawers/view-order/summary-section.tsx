@@ -1,6 +1,6 @@
 import React from 'react';
 import { OrderData } from './interface';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface SummarySectionProps {
@@ -38,7 +38,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
   ];
 
   return (
-    <section className="summary-section">
+    <section className="summary-section" style={{...globalStyles.pL6}}>
       {summaryData.map(({ header, value, color }, index) => (
         <div style={{ display: 'flex', flex: 1 }} key={index}>
           <div className="item">

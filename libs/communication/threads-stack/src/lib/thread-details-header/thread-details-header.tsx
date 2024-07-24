@@ -45,7 +45,7 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
             <img
               src={SHARED_SVGS.ArrowLeft}
               alt=""
-              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
+              style={{ marginLeft: 6, marginRight: 10, marginTop: 6 }}
             />
           </div>
         )}
@@ -57,10 +57,8 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
             tabButtonStyle={{
               minWidth: 130,
               marginRight: 15,
-              minHeight: 60,
-              marginTop: -10,
+              height: 60
             }}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
           />
         ) : (
           <div

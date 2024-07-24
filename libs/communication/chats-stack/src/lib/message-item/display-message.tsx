@@ -209,7 +209,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         data={
           isArray(data)
             ? (data as PriceListMessageItem[])
-            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={msgText}
         isOwn={isOwn}
@@ -267,6 +267,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })
@@ -318,6 +319,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
+              animations: true,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })

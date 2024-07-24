@@ -33,8 +33,6 @@ import {
   Tag,
   ThemeContext,
   colors,
-  hash,
-  titleTruncate,
 } from '@zonofi/shared';
 import _, { isArray, isEmpty } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
@@ -43,7 +41,12 @@ import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  hash,
+  titleTruncate,
+} from '@zonofi/common';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

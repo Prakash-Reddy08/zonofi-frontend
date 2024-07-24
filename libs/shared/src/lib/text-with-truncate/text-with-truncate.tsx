@@ -1,8 +1,8 @@
- import React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { colors } from '../colors/colors';
-import { titleTruncate } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
 
 interface TexWithTruncateProps {
   title: string;
@@ -60,8 +60,8 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
       style={{
         color: theme.text.primary,
         fontFamily: fontFamily
-        ? fontFamily
-        : theme.fontConfig.regular.fontFamily,
+          ? fontFamily
+          : theme.fontConfig.regular.fontFamily,
         fontSize: 16,
         padding: 0,
         margin: 0,
@@ -69,7 +69,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
         whiteSpace: 'nowrap',
       }}
     >
-      {title} 
+      {title}
     </p>
   );
 };

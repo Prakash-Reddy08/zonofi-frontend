@@ -3,9 +3,10 @@ import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
-import { titleTruncate, isWeb, imageTitle } from '@zonofi/shared';
+import { imageTitle } from '@zonofi/shared';
 import MobileActionModal from '../MobileActionModal';
 import { AnalyticsService } from '@zonofi/seller-utilities';
+import { isWeb, titleTruncate } from '@zonofi/common';
 
 const channelActions = [
   { title: 'Pin Channel', type: 'Pin' },

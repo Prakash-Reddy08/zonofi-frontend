@@ -58,6 +58,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const onHandleShowAction = (isShow: boolean) => {
+    setShowActionsMenu(isShow);
+  };
 
   return hidden ? (
     <View
@@ -168,7 +171,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         /> */}
         </View>
       </View>
-      {showActionsMenu && <ChatActionsMenu />}
+      {showActionsMenu && (
+        <ChatActionsMenu onHandleShowAction={onHandleShowAction} />
+      )}
     </View>
   );
 };

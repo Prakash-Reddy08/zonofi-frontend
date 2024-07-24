@@ -1,11 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
-import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Linking, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
-  AppName,
   ConnectivityComponent,
   InviteUserType,
   ZONOAPPROUTES,
@@ -22,7 +20,6 @@ import {
   getIsAuthenticated,
   getUserData,
   getWorkspace,
-  store,
   updateChannelMemberInvite,
   useAppSelector,
   useGetLoggedInUserType,
@@ -42,6 +39,7 @@ import { PubNubProvider } from 'pubnub-react';
 import React, { useEffect } from 'react';
 import moment from 'moment-timezone';
 import { CustomerStack } from './customer-stack';
+import { SellerActionStack } from './seller-action-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -56,7 +54,6 @@ export const AuthNavigator = () => {
 };
 
 export const MainAppNavigator = () => {
-  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
@@ -132,17 +129,19 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.THREADS_STACK}
         component={ThreadsStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SELLER_ACTION_STACK}
+        component={SellerActionStack}
+      />
     </RootStack.Group>
   );
 };
 
 export const AppNavigator = () => {
-  const user = getUserData(store.getState());
-  // const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
   const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  return isSalesOrPricipal ? SalesAppNavigator() : MainAppNavigator();
+  return isNotDistributor ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

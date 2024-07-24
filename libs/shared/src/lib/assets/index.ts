@@ -123,10 +123,13 @@ import ArrowUp from './svgs/arrow-down.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
-import CalendarIcon from './svgs/calendarIcon.svg'
+import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
+import LockIcon from './svgs/lock.svg';
+import DownIcon from './svgs/down-icon.svg';
+import UpIcon from './svgs/up-icon.svg';
 
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
@@ -164,18 +167,21 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
-import { ReactComponent as  detailsBlue  }from './svgs/detailsBlue.svg';
-import { ReactComponent as  otherInfoBlue  }from './svgs/otherInfoBlue.svg';
+import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
+import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
+import UserIcon from './svgs/user-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
-}; 
+};
 
 export const SHARED_SVGS = {
+  UpIcon: UpIcon,
+  DownIcon: DownIcon,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
   TrashIcon: TrashIcon,
@@ -339,5 +345,7 @@ export const SHARED_SVGS = {
   detailsBlue,
   otherInfoBlue,
   Location,
-  PhoneIcon
+  PhoneIcon,
+  UserIcon,
+  LockIcon
 };

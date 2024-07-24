@@ -15,6 +15,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../whatsapp-flow.scss';
 import { Dimensions, StyleSheet } from 'react-native';
+import ViewInvoiceScreenLayout from './view-invoice-screen-layout';
 
 export const ViewInvoiceScreen: React.FC = () => {
   const { invoiceId } = useParams();
@@ -62,29 +63,30 @@ export const ViewInvoiceScreen: React.FC = () => {
   }, [response]);
 
   return (
-    <div className="screen" style={{ background: colors.cultured.color }}>
-      <div className="container" style={{ height }}>
-        <UserDetails variant="invoice" />
-        <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
-        {invoiceData?.lines?.length !== 0 && (
-          <InvoiceLinesList lines={invoiceData?.lines || []} />
-        )}
-      </div>
-      {/* <Button
-        variant={'plain'}
-        text={'Pay ₹18,000'}
-        plainColor={theme.secondary}
-        style={styles.button}
-        textStyle={[
-          theme.fontConfig.bold,
-          styles.buttonText,
-          {
-            color: colors.white.color,
-          },
-        ]}
-        onPress={onConfirm}
-      /> */}
-    </div>
+    // <div className="screen" style={{ background: colors.cultured.color }}>
+    //   <div className="container" style={{ height }}>
+    //     <UserDetails variant="invoice" />
+    //     <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
+    //     {invoiceData?.lines?.length !== 0 && (
+    //       <InvoiceLinesList lines={invoiceData?.lines || []} />
+    //     )}
+    //   </div>
+    //   {/* <Button
+    //     variant={'plain'}
+    //     text={'Pay ₹18,000'}
+    //     plainColor={theme.secondary}
+    //     style={styles.button}
+    //     textStyle={[
+    //       theme.fontConfig.bold,
+    //       styles.buttonText,
+    //       {
+    //         color: colors.white.color,
+    //       },
+    //     ]}
+    //     onPress={onConfirm}
+    //   /> */}
+    // </div>
+    <ViewInvoiceScreenLayout />
   );
 };
 

@@ -337,6 +337,7 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
+    
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },

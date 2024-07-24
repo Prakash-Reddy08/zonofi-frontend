@@ -1,0 +1,294 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, View, Text } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { AnimatedTextInput, GradientButton } from '../common';
+import {
+  AnimatedTextInputRef,
+  ErrorVariants,
+  InputKeyboardType,
+} from '../types';
+import {
+  Invoice,
+  dispatch,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useLazyGetSignedUrlListQuery,
+  usePublishToBotMutation,
+} from '@zonofi/seller-rtk-store';
+import { PaymentDetailSection } from './payment-detail-section';
+import { isEmpty } from 'lodash';
+import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
+import QRCodeList from './qr-code-list';
+import Share from 'react-native-share';
+
+export const commonTextInputProps = {
+  keyboardType: InputKeyboardType.EMAIL,
+  labelText: globalStyles.ttHovesMedium14.fontFamily,
+  bordercolor: colors['lightTheme'].textSecondary,
+  labeltextColor: colors['lightTheme'].textSecondary,
+};
+
+interface PaymentRequestViewProps {
+  navigation: any;
+  onAddNewQRPress?: () => void;
+  allItems?: Invoice[];
+  channel?: any;
+}
+export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
+  navigation,
+  onAddNewQRPress,
+  allItems,
+  channel,
+}) => {
+  const flatlistRef = useRef();
+  const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
+  const noteRef = React.useRef<AnimatedTextInputRef>(null);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchPaymentQRList, fetchPaymentQRListResponse] =
+    useLazyGetSignedUrlListQuery();
+  const [paginationIndex, setPaginationIndex] = useState(0);
+  const [QRcodeData, setQRcodeData] = useState([]);
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
+  const validationRules = [valueRequired, onlyDigits];
+
+  const [invoiceState, setInvoiceState] = useState<string>('');
+  const [noteState, setNoteState] = useState<string>('');
+  const [loader, setLoader] = useState(false);
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const { fetchChannelDetails } = useFetchChannelDetails();
+
+  useEffect(() => {
+    if (!isEmpty(allItems)) {
+      const totalInvoiceAmount = allItems.reduce((total, item) => {
+        return total + item.invoiceAmount;
+      }, 0);
+      setInvoiceState(totalInvoiceAmount.toString());
+    }
+  }, [allItems]);
+
+  useEffect(() => {
+    fetchPaymentQRListApi();
+  }, []);
+
+  useEffect(() => {
+    if (
+      !fetchPaymentQRListResponse.isFetching &&
+      fetchPaymentQRListResponse.isSuccess
+    ) {
+      const dataWithSelected = fetchPaymentQRListResponse.data.map(
+        (item, index) => ({
+          ...item,
+          selected: index === 0,
+        })
+      );
+      setQRcodeData(dataWithSelected);
+    }
+  }, [
+    fetchPaymentQRListResponse.isSuccess,
+    fetchPaymentQRListResponse.isFetching,
+  ]);
+
+  const fetchPaymentQRListApi = () => {
+    fetchPaymentQRList({
+      id: 'payment',
+      destination: 'workspaces',
+      path: `workspaces/${workspaceId}`,
+    });
+  };
+
+  const handleSelect = (index: number) => {
+    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
+      ...item,
+      selected: idx === index,
+    }));
+    setQRcodeData(updatedQRcodeData);
+  };
+
+  const onSendPaymentRequest = () => {
+    setLoader(true);
+    const formData = new FormData();
+    const qrCode = QRcodeData.filter((item) => item.selected);
+
+    formData.append(
+      'activity',
+      JSON.stringify({
+        type: 'PaymentRequest',
+        intent: 'PaymentRequest',
+        conversation: { id: channel?.customerId },
+        channelId: channel?.id,
+        inviteId: channel?.customerId,
+        workspaceId: workspaceId,
+        text: 'Payment Request',
+        sendPaymentRequest: {
+          amount: Number(invoiceState),
+          inviteId: channel?.customerId,
+        },
+        fileUrl: qrCode[0].file,
+        amount: Number(invoiceState),
+        note: noteState,
+      })
+    );
+    postBotMessage({
+      body: {
+        formData,
+        sellerWorkspaceId: workspaceId || channel.sellerWorkspaceId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (postBotMessageAPIResponse.isSuccess) {
+      fetchChannelDetailsApi();
+    }
+  }, [postBotMessageAPIResponse]);
+
+  const fetchChannelDetailsApi = () => {
+    fetchChannelDetails(
+      channel.id,
+      workspaceId,
+      channel.sellerWorkspaceId,
+      () => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Payment Request sent',
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setLoader(false);
+      },
+      () => {
+        setLoader(false);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Something went wrong',
+            responseStatus: 'Warning',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    );
+  };
+
+  const onSharePress = async (item: any) => {
+    const shareOptions = {
+      url: item.file,
+    };
+    await Share.open(shareOptions);
+  };
+
+  return (
+    <View style={[globalStyles.flex1]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[globalStyles.pT16, globalStyles.pB80]}
+      >
+        <View style={[globalStyles.pH16]}>
+          <PaymentDetailSection
+            title={Strings.PAYMENT_DETAILS}
+            subtitle={Strings.PAYMENT_DETAILS_SUB_TEXT}
+          />
+
+          <View
+            style={[
+              globalStyles.p16,
+              globalStyles.borderRd12,
+              globalStyles.mB28,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <AnimatedTextInput
+              ref={invoiceAmountRef}
+              value={invoiceState}
+              label={` ${Strings.INVOICE_PAYMENT_AMOUNT} `}
+              onChangeText={(text) => {
+                setInvoiceState(text);
+                text && setInvoiceErrorMessage('');
+              }}
+              prefix="₹"
+              maxLength={16}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.mB30,
+                globalStyles.alignSelfCenter,
+                globalStyles.height50,
+              ]}
+              textInputheight={50}
+              validationRules={validationRules}
+              {...commonTextInputProps}
+            />
+            {invoiceErrorMessage && (
+              <View style={[globalStyles.pH20]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].danger },
+                    globalStyles.ttHovesMedium14,
+                  ]}
+                >
+                  {invoiceErrorMessage}
+                </Text>
+              </View>
+            )}
+
+            <AnimatedTextInput
+              ref={noteRef}
+              value={noteState}
+              label={` ${Strings.NOTE} `}
+              onChangeText={(text) => {
+                setNoteState(text);
+              }}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.mB4,
+                globalStyles.alignSelfCenter,
+                globalStyles.height140,
+              ]}
+              textInputheight={140}
+              multiline={true}
+              {...commonTextInputProps}
+            />
+          </View>
+
+          <PaymentDetailSection
+            title={Strings.PAYMENT_REQUEST_ON}
+            subtitle={Strings.PAYMENT_REQUEST_ON_SUB_TEXT}
+          />
+        </View>
+
+        <QRCodeList
+          flatlistRef={flatlistRef}
+          QRcodeData={QRcodeData}
+          paginationIndex={paginationIndex}
+          setPaginationIndex={setPaginationIndex}
+          handleSelect={handleSelect}
+          onAddNewQRPress={onAddNewQRPress}
+          onSharePress={onSharePress}
+        />
+      </ScrollView>
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft10,
+          globalStyles.posRight10,
+        ]}
+      >
+        <GradientButton
+          onPress={onSendPaymentRequest}
+          text={Strings.SEND_PAYMENT_REQUEST}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isEmpty(invoiceState)}
+          isLoading={loader}
+        />
+      </View>
+    </View>
+  );
+};
