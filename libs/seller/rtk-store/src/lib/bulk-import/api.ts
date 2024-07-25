@@ -1,10 +1,12 @@
 import { Api } from '../api';
 import {
+  BulkImportDataRequest,
   BulkImportDataResponse,
   BulkImportResponse,
   BulkUploadRequest,
   ErpFileUploadRequest,
   ErpUploadBatchDetailsRequest,
+  ErpUploadBatchDetailsResponse,
   ListErpUploadsRequest,
   ListErpUploadsResponse,
 } from './model';
@@ -20,7 +22,10 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    getBulkImportData: builder.query<BulkImportDataResponse, any>({
+    getBulkImportData: builder.query<
+      BulkImportDataResponse,
+      BulkImportDataRequest
+    >({
       query(arg) {
         return {
           url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
@@ -49,21 +54,26 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     listErpUploads: builder.mutation<
-      ListErpUploadsResponse[],
+      ListErpUploadsResponse,
       ListErpUploadsRequest
     >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
+          params: args?.params,
         };
       },
     }),
-    erpUploadBatchDetails: builder.mutation<any, ErpUploadBatchDetailsRequest>({
+    erpUploadBatchDetails: builder.mutation<
+      ErpUploadBatchDetailsResponse,
+      ErpUploadBatchDetailsRequest
+    >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/details/${args?.uploadBatchId}`,
           method: 'POST',
+          params: args?.params,
         };
       },
     }),

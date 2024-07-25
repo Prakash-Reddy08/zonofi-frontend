@@ -1,6 +1,11 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -10,7 +15,8 @@ import { confirmModalDummyData, dummyCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import { ConfirmationModal } from '@zonofi/commerce-common';
-import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useLazyGetBulkImportDataQuery } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -25,9 +31,12 @@ export const Customers: React.FC<CustomersProps> = ({
   onSkipStep,
   onContinue,
 }) => {
+  const [params] = useSearchParams();
+  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getCustomersListAPI, getCustomersListAPIResponse] =
+    useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -153,6 +162,13 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
+  useEffect(() => {
+    getCustomersListAPI({
+      entity: 'CUSTOMER_MASTER',
+      uploadBatchId: uploadBatchId,
+    });
+  }, []);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">
@@ -168,15 +184,19 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      <AllInclusiveTable
-        headerPaddingLeft={32}
-        rowPaddingLeft={32}
-        overrideCellWidth={true}
-        columns={columns}
-        data={getData() || []}
-        wrapperClassName={'fixActionColumn'}
-        showFixedColumnShadow={true}
-      />
+      {getCustomersListAPIResponse?.isFetching ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <AllInclusiveTable
+          headerPaddingLeft={32}
+          rowPaddingLeft={32}
+          overrideCellWidth={true}
+          columns={columns}
+          data={getData() || []}
+          wrapperClassName={'fixActionColumn'}
+          showFixedColumnShadow={true}
+        />
+      )}
       <div className="erp-sync-preview-footer">
         <div></div>
         <div

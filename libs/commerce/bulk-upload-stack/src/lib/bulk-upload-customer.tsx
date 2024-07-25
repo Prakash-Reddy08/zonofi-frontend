@@ -396,31 +396,32 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                 cfaCode: i?.fulfillmentLocationCode ?? '',
                 name: i?.supplierName ?? '',
                 divisions: reformedItem?.division
-                  ? uniqBy(
-                      i?.divisionData?.filter((divisionItem) =>
+                  ? divisionsAPIResponse?.data?.divisions?.filter(
+                      (divisionItem) =>
                         reformedItem?.division
                           ?.toLowerCase()
                           ?.trim()
                           ?.split(',')
                           ?.includes(divisionItem?.code?.toLowerCase())
-                      ),
-                      'code'
                     )
                   : [],
               };
             });
-
-      const dlExp = reformedItem?.dlExpiry?.includes('-')
+      const dlExp = reformedItem?.licenseExpiryDate?.includes('-')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD-MM-YYYY'
+              : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry?.includes('/')
+        : reformedItem?.licenseExpiryDate?.includes('/')
         ? dayjs(
-            reformedItem?.dlExpiry,
-            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+            reformedItem?.licenseExpiryDate,
+            reformedItem?.licenseExpiryDate?.length > 8
+              ? 'DD/MM/YYYY'
+              : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
-        : reformedItem?.dlExpiry;
+        : reformedItem?.licenseExpiryDate;
       if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
@@ -486,7 +487,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           salesOrg: i?.salesOrg,
         };
       });
-
       return {
         phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
         phone2: '',
@@ -501,7 +501,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
           dlExpiry: item?.licenseExpiryDate
-            ? moment(item?.licenseExpiryDate).format('YYYY-MM-DD')
+            ? moment(
+                item?.licenseExpiryDate,
+                item?.licenseExpiryDate?.includes('-')
+                  ? 'DD-MM-YYYY'
+                  : 'DD/MM/YYYY'
+              ).format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -553,11 +558,13 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           ? item?.licenseExpiryDate
           : '',
         division: Array.isArray(item?.cfa)
-          ? item?.cfa?.map((i: CustomerSearchCFA) =>
-              i?.divisions
-                ?.map((item: CustomerSearchDivision) => item?.code)
-                ?.join(',')
-            )
+          ? item?.cfa
+              ?.map((i: CustomerSearchCFA) =>
+                i?.divisions
+                  ?.map((item: CustomerSearchDivision) => item?.code)
+                  ?.join(', ')
+              )
+              ?.join(' : ')
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,

@@ -2,19 +2,11 @@ import React, { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
-import { ERPDataSyncPreview } from '../ERPDataSyncPreview/erp-data-sync-preview';
-import { useImportSettingsLayout } from './use-import-settings-layout';
 import './index.scss';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-
-  const { selectedTab, setSelectedTab, onClickUploadSync } =
-    useImportSettingsLayout();
-
-  if (selectedTab === 2) {
-    return <ERPDataSyncPreview onBack={() => setSelectedTab(1)} />;
-  }
+  const [selectedTab, setSelectedTab] = useState(1);
 
   return (
     <div className="import-setting">
@@ -35,11 +27,7 @@ export const ImportSettingsLayout: React.FC = () => {
           ERP Data Sync
         </span>
       </div>
-      {selectedTab === 0 ? (
-        <BulkImports />
-      ) : (
-        <ERPDataSync onClickUploadSync={onClickUploadSync} />
-      )}
+      {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />}
     </div>
   );
 };

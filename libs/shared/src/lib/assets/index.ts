@@ -98,7 +98,7 @@ import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
 import { ReactComponent as PromotionPurple } from './svgs/promotionPurple.svg';
 import PromotionPurplePath from './svgs/promotionPurple.svg';
-import AddButton from './addButton.svg';
+import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
@@ -174,6 +174,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
+import UploadFileIcon from './svgs/upload-file.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -347,5 +348,6 @@ export const SHARED_SVGS = {
   Location,
   PhoneIcon,
   UserIcon,
-  LockIcon
+  LockIcon,
+  UploadFileIcon,
 };

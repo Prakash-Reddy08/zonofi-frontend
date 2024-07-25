@@ -1,15 +1,15 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 import { isEmpty } from 'lodash';
 
 interface ERPDataSyncSetupProps {
-  onClickUploadSync: () => any;
+  goToList: () => any;
 }
 
 export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
-  onClickUploadSync,
+  goToList,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -25,17 +25,13 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     fileError,
     fileSize,
     onFileUpload,
-  } = useERPDataSyncSetup(onClickUploadSync);
+    cancelUpload,
+  } = useERPDataSyncSetup(goToList);
 
   return (
     <div className="erp-data-sync-setup">
       <div className="erp-data-sync-setup-title-section">
-        <span
-          className="erp-setup-heading"
-          style={{ ...theme.fontConfig.semiBold }}
-        >
-          ERP Data Sync
-        </span>
+        <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
         <span
           className="erp-setup-sub-heading"
           style={{ ...theme.fontConfig.regular }}
@@ -134,14 +130,20 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               <span style={theme.fontConfig.semiBold}>Upload file</span>
               <div
                 className="erp-data-sync-upload-box"
-                onClick={openFileSelector}
+                onClick={!isEmpty(fileError) ? null : openFileSelector}
               >
                 {isFileUploaded ? (
                   <>
-                    <span style={theme.fontConfig.regular}>
+                    <span
+                      style={theme.fontConfig.semiBold}
+                      className="erp-data-sync-upload-box-title"
+                    >
                       {uploadedFile?.name}
                     </span>
-                    <span style={theme.fontConfig.italic}>
+                    <span
+                      style={theme.fontConfig.italic}
+                      className="erp-data-sync-upload-box-subtitle"
+                    >
                       {`${fileSize.size} ${fileSize.unit} - `}
                       <span
                         style={{
@@ -155,12 +157,29 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
                         {!isEmpty(fileError) ? fileError : `Uploaded`}
                       </span>
                     </span>
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: colors.persianRed.color,
+                        fontSize: 13,
+                      }}
+                      onClick={cancelUpload}
+                    >
+                      Cancel Upload
+                    </span>
                   </>
                 ) : (
                   <>
-                    <span style={theme.fontConfig.semiBold}>Upload file</span>
-                    <span style={theme.fontConfig.italic}>
-                      Xml file of maximum 5 mb size is supported.
+                    <div className="erp-data-sync-upload-box-title">
+                      <img src={SHARED_SVGS.UploadFileIcon} />
+                      <span style={theme.fontConfig.semiBold}>Upload file</span>
+                    </div>
+                    <span
+                      style={theme.fontConfig.italic}
+                      className="erp-data-sync-upload-box-subtitle"
+                    >
+                      {selectedErp === 'tally' ? 'XML' : 'CSV'} file of maximum
+                      5 mb size is supported.
                     </span>
                   </>
                 )}
@@ -168,7 +187,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
             </div>
           </div>
         )}
-        {isFileUploaded && (
+        {isFileUploaded && isEmpty(fileError) && (
           <div className="erp-data-sync-footer">
             <div
               className="erp-data-sync-footer-btn"

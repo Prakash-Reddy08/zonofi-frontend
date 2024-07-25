@@ -9,8 +9,7 @@ import {
   useAppSelector,
   getAppliedFilters,
   getConfigByTableKey,
-  MappingReportColumnKey,
-  ColumnConfig,
+  useMappingReportMutation
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -19,69 +18,6 @@ import { mappingReportDummy } from './dummy-data';
 
 import { MappingReportList } from './mapping-report-list';
 
-const mappingReportData: any = {
-  isFetching: false,
-  data: {
-    workspaces: mappingReportDummy,
-  },
-};
-
-const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> = {
-  sellername: {
-    name: 'SellerName',
-  },
-  sellercode: {
-    name: 'sellerCode',
-  },
-  buyercode: {
-    name: 'BuyerCode',
-  },
-  buyername: {
-    name: 'BuyerName',
-  },
-  uploadedproductname: {
-    name: 'UploadedProductName',
-  },
-  uploadedproductqty: {
-    name: 'UploadedProductQty',
-  },
-  mappedproductname: {
-    name: 'MappedProductName',
-  },
-  mappedproductqty: {
-    name: 'MappedProductQty',
-  },
-  skucode: {
-    name: 'SkuCode',
-  },
-  packing: {
-    name: 'Packing',
-  },
-  mappingstatus: {
-    name: 'MappingStatus',
-  },
-  errormessage: {
-    name: 'ErrorMessage',
-  },
-  orderstatus: {
-    name: 'orderstatus',
-  },
-  orderid: {
-    name: 'OrderId',
-  },
-  ordernumber: {
-    name: 'OrderNumber',
-  },
-  uuid: {
-    name: 'UUID',
-  },
-  mappingendtime: {
-    name: 'MappingEndTime',
-  },
-  mappingstarttime: {
-    name: 'MappingStartTime',
-  },
-};
 
 export const MappingReportScreen: React.FC = () => {
   const currentDate = new Date(moment().format());
@@ -91,13 +27,17 @@ export const MappingReportScreen: React.FC = () => {
     const date_ = new Date(date);
     return date_.setDate(date_.getDate() + 1);
   };
+
   const columnConfig = useAppSelector(getConfigByTableKey('mappingReport'));
-  // const [postMappingReport, postMappingReportResponse]=useMappingReportMutation()
-  // console.log(postMappingReportResponse,"return the mapping Report")
+  const [postMappingReport, postMappingReportResponse]=useMappingReportMutation()
+ 
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
+  const startDate = moment(defaultInitialDates.startDate).format("YYYY-MM-DD").toString();
+  const endDate = moment(defaultInitialDates.endDate).format("YYYY-MM-DD").toString();
+  
 
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
@@ -113,7 +53,16 @@ export const MappingReportScreen: React.FC = () => {
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
+    const dateObj={"startDate" :!_.isEmpty(selectedDateFilters)
+      ? moment(dateSelectionRange?.startDate).format("YYYY-MM-DD").toString()
+      : startDate,
+    "endDate": !_.isEmpty(selectedDateFilters)
+      ? moment(addDays(dateSelectionRange?.endDate)).format("YYYY-MM-DD").toString()
+      : endDate,}
+
+    postMappingReport(dateObj)
   }, [appliedFilters?.calendarInputItem]);
+
 
   return (
     <ListingPageBaseLayout
@@ -154,11 +103,11 @@ export const MappingReportScreen: React.FC = () => {
           }}
         />
         </div>
-        {mappingReportData.isFetching ? (
+        {postMappingReportResponse?.isLoading ? (
           <TableSkeleton columnCount={10} />
-        ) : !isEmpty(mappingReportData.data?.workspaces) ? (
+        ) : !isEmpty(postMappingReportResponse) ? (
           <MappingReportList
-            userList={mappingReportData.data?.workspaces ?? []}
+            userList={postMappingReportResponse?.data ?? []}
             columnConfig={columnConfig}
           />
         ) : (

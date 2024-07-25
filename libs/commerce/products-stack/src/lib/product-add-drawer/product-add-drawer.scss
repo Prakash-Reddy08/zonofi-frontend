@@ -1,0 +1,13 @@
+.head-divison {
+  &-option-list {
+    display: flex;
+    flex-direction: column;
+  };
+
+  &-option {
+    cursor: pointer;
+    &:hover {
+      background-color: #e8f4fb;
+    }
+  }
+}

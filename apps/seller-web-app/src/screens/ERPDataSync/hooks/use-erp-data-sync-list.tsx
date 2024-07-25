@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
@@ -8,9 +8,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useErpDataSyncList = () => {
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
@@ -62,17 +68,21 @@ export const useErpDataSyncList = () => {
     ''
   );
 
-  const getData = (data: ListErpUploadsResponse[]) => {
-    return data?.map((item, index) => {
+  const getData = (data: ListErpUploadsResponse) => {
+    return data?.records?.map((item, index) => {
       return {
         sNo: index + 1,
         fileName: {
-          title: '<Not Available>',
+          title: item?.fileName ? item?.fileName : '<Not Available>',
           isHyperLink: true,
-          navigate: () => {},
+          navigate: () => {
+            navigate(
+              `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+            );
+          },
         },
         createdData: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
-        taskType: item?.sync_type === 'Manula' ? 'File Upload' : 'Automatic',
+        taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
         numberOfRecords: item?.totalRecords,
         numberOfProcessedRecords: item?.processedRecords,
         numberOfUploadedRecords: 0,
@@ -86,8 +96,20 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     listErpUploadsAPI({
       workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
     });
-  }, []);
+  }, [pageNo, pageSize]);
 
-  return { listErpUploadsAPIResponse, columns, getData };
+  return {
+    listErpUploadsAPIResponse,
+    columns,
+    getData,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+  };
 };

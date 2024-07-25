@@ -6,6 +6,11 @@ export interface BulkUploadRequest {
   workspaceId: string;
 }
 
+export interface BulkImportDataRequest {
+  entity: string;
+  uploadBatchId: string;
+}
+
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
   recordsCount: number;
@@ -120,10 +125,21 @@ export interface ErpFileUploadRequest {
 
 export interface ListErpUploadsRequest {
   workspaceId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
 }
 
 export interface ListErpUploadsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ListErpUploadsResponseRecord[];
+}
+
+export interface ListErpUploadsResponseRecord {
   id: string;
+  fileName: string;
   sync_type: string;
   createdAt: string;
   totalRecords: string;
@@ -135,4 +151,117 @@ export interface ListErpUploadsResponse {
 
 export interface ErpUploadBatchDetailsRequest {
   uploadBatchId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
+}
+
+export interface ErpUploadBatchDetailsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ErpUploadBatchDetailsResponseRecord[];
+}
+
+export interface ErpUploadBatchDetailsResponseRecord {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  entityObj: ErpUploadBatchDetailsEntityObj;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  erpSyncBatchId: string;
+}
+
+export interface ErpUploadBatchDetailsEntityObj {
+  entity: string;
+  records: ErpUploadBatchDetailsRecord[];
+  fileName: string;
+  companyCode: string;
+  workspaceId: string;
+}
+
+export interface ErpUploadBatchDetailsRecord {
+  ledgerDetails?: ErpUploadBatchDetailsLedgerDetail[];
+  cfa?: ErpUploadBatchDetailsCfa[];
+  phone?: string;
+  phone2?: string;
+  isActive?: boolean;
+  companyCode?: string;
+  customerDetails?: ErpUploadBatchDetailsCustomerDetails;
+  creditLimitDetails?: any[];
+}
+
+export interface ErpUploadBatchDetailsLedgerDetail {
+  cfaCode: string;
+  dueDate: string;
+  division: string;
+  docNumber: string;
+  narration: string;
+  clearingDate: string;
+  customerCode: string;
+  divisionCode: string;
+  erpOrderNumber: string;
+  transactionDate: string;
+  transactionType: string;
+  customerFirmName: string;
+  clearingDocNumber: string;
+  transactionAmount: string;
+  chequeReferenceNumber: string;
+  invoiceReferenceNumber: string;
+  transactionReferenceCode: string;
+  docNumberAmountClearedList: any[];
+}
+
+export interface ErpUploadBatchDetailsCfa {
+  cfaCode: string;
+  salesOrg: string;
+  divisionCodes: ErpUploadBatchDetailsDivisionCode[];
+}
+
+export interface ErpUploadBatchDetailsDivisionCode {
+  code: string;
+  isActive: boolean;
+}
+
+export interface ErpUploadBatchDetailsCustomerDetails {
+  name: string;
+  email: string;
+  gstin: string;
+  cityName: string;
+  dlExpiry: string;
+  dlNumber: string;
+  CSTNumber: string;
+  stateCode: string;
+  telephone: string;
+  postalCode: string;
+  companyName: string;
+  countryCode: string;
+  distributorCode: string;
+  physicalAddress: ErpUploadBatchDetailsPhysicalAddress;
+  shippingAddress: ErpUploadBatchDetailsShippingAddress;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+}
+
+export interface ErpUploadBatchDetailsPhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+export interface ErpUploadBatchDetailsShippingAddress {
+  city: string;
+  state: string;
+  pincode: string;
+  countryCode: string;
+  shippingAddress1: string;
+  shippingAddress2: string;
 }
