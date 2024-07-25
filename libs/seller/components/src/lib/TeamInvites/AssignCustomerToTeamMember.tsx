@@ -26,6 +26,7 @@ import {
   WarningModal,
   ToastType,
   TostMsg,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AddMemberButton,
@@ -46,6 +47,8 @@ interface AssignCustomerToTeamMemberProps {
   actionType?: 'Remove' | 'Assign';
   assignedCustomerList: any[];
   handlePostAction: () => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
 }
 
 const customersColumnConfig = {
@@ -66,6 +69,8 @@ export const AssignCustomerToTeamMember: React.FC<
   actionType = 'Remove',
   assignedCustomerList,
   handlePostAction,
+  setToastMsg,
+  toastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
@@ -75,13 +80,6 @@ export const AssignCustomerToTeamMember: React.FC<
   const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-
-  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
-    toast: false,
-    toastType: ToastType.WARNING,
-    title: '',
-    msg: '',
-  });
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -325,10 +323,7 @@ export const AssignCustomerToTeamMember: React.FC<
   }, [searchTerm, appliedFilters, pageNo, pageSize]);
 
   React.useEffect(() => {
-    if (
-      deleteTeamMemberOrCustomerRes?.isSuccess &&
-      deleteTeamMemberOrCustomerRes?.data
-    ) {
+    if (deleteTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
       setToastMsg({
         toast: true,
@@ -338,7 +333,7 @@ export const AssignCustomerToTeamMember: React.FC<
         } Removed Successfully`,
         title: ToastType.SUCCESS,
       });
-
+      setSelectedIds([]);
     } else if (deleteTeamMemberOrCustomerRes?.error) {
       setToastMsg({
         toast: true,
@@ -346,15 +341,12 @@ export const AssignCustomerToTeamMember: React.FC<
         msg: `Something went wrong`,
         title: ToastType.ERROR,
       });
+      setSelectedIds([]);
     }
-    setSelectedIds([]);
   }, [deleteTeamMemberOrCustomerRes]);
 
   React.useEffect(() => {
-    if (
-      assignTeamMemberOrCustomerRes?.isSuccess &&
-      assignTeamMemberOrCustomerRes?.data
-    ) {
+    if (assignTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
       setToastMsg({
         toast: true,
@@ -364,15 +356,16 @@ export const AssignCustomerToTeamMember: React.FC<
         } Assigned Successfully`,
         title: ToastType.SUCCESS,
       });
-    } else if (deleteTeamMemberOrCustomerRes?.error){
+      setSelectedIds([]);
+    } else if (deleteTeamMemberOrCustomerRes?.error) {
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
         msg: `Something went wrong`,
         title: ToastType.ERROR,
       });
+      setSelectedIds([]);
     }
-    setSelectedIds([]);
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
@@ -565,21 +558,35 @@ export const AssignCustomerToTeamMember: React.FC<
         />
       </View>
       <AppliedSmartFilterView />
-
-      <AllInclusiveTable
-        data={getRowCellDataMap(data ?? [])}
-        columns={addActionTableConfig}
-        tableContainerStyles={{
-          zIndex: -1,
-        }}
-      />
-      {actionType === 'Remove' && data?.length === 0 && (
-        <EmptyView
-          subHeader={''}
-          image={Z_PNGS.PeopleGray}
-          header={'No Customer Assigned'}
-        />
+      {customersResponse?.isLoading || customersResponse?.isFetching ? (
+        <View
+          // @ts-ignore
+          style={{ height: '72vh' }}
+        >
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
+        </View>
+      ) : (
+        <>
+          <AllInclusiveTable
+            data={getRowCellDataMap(data ?? [])}
+            columns={addActionTableConfig}
+            tableContainerStyles={{
+              zIndex: -1,
+            }}
+          />
+          {actionType === 'Remove' && data?.length === 0 && (
+            <EmptyView
+              subHeader={''}
+              image={Z_PNGS.PeopleGray}
+              header={'No Customer Assigned'}
+            />
+          )}
+        </>
       )}
+
       {(selectedIds.length > 0 || isLoading) && (
         <CustomFooter
           left={
