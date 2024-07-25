@@ -7,6 +7,7 @@ import {
   AllInclusiveTable,
   colors,
   TableSkeleton,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -373,10 +374,12 @@ export const UploadedBulkFileView: React.FC = () => {
 
   useEffect(() => {
     fetchRecords({
-      entity: entity,
       uploadBatchId: id,
-      pageNo: pageNo,
-      pageSize: pageSize,
+      params: {
+        entity: entity,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
     });
   }, [id, pageNo, pageSize]);
 
@@ -680,7 +683,7 @@ export const UploadedBulkFileView: React.FC = () => {
   return (
     <>
       <BulkUploadHeader
-        goBack={() => navigate(-1)}
+        goBack={() => navigate(ALL_ROUTES.BULK_IMPORTS.path)}
         goBackText={`${fileName}`}
         redirectToMapping={false}
         showDownload={true}

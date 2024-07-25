@@ -26,6 +26,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     fileSize,
     onFileUpload,
     cancelUpload,
+    uploadFileResponse,
   } = useERPDataSyncSetup(goToList);
 
   return (
@@ -197,7 +198,7 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
               style={theme.fontConfig.semiBold}
               onClick={onFileUpload}
             >
-              Next
+              {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
             </div>
           </div>
         )}

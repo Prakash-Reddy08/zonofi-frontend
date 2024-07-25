@@ -33,7 +33,7 @@ export const useERPDataSyncPreview = (
   // 'Invoices',
 
   const [steps, setSteps] = useState<string[]>([]);
-  const [activeStep, setActiveStep] = useState<string>('Customers');
+  const [activeStep, setActiveStep] = useState<string>();
 
   const onSkipStep = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
@@ -99,9 +99,9 @@ export const useERPDataSyncPreview = (
           return 'Invalid Step';
         })
       );
-      // setActiveStep(
-      //   MasterEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
-      // );
+      setActiveStep(
+        MasterEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
+      );
     }
   }, [erpBatchDetailsAPIResponse]);
 

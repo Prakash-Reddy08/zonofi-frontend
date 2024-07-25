@@ -5,6 +5,8 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   ListInputItemOptions,
+  getWorkspaceId,
+  useAppSelector,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -22,6 +24,7 @@ interface InvoicesProps {
 export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
   const [params] = useSearchParams();
   const uploadBatchId = params?.get('batchId');
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getInvoicesListAPI, getInvoicesListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -53,10 +56,12 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
 
   useEffect(() => {
     getInvoicesListAPI({
-      entity: 'INVOICE_INBOUND',
       uploadBatchId: uploadBatchId,
-      pageNo: 1,
-      pageSize: 20,
+      params: {
+        entity: 'INVOICE_INBOUND',
+        pageNo: 1,
+        pageSize: 20,
+      },
     });
   }, []);
 

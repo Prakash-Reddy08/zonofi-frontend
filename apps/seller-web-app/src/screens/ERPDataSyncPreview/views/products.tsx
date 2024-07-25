@@ -3,6 +3,8 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   ListInputItemOptions,
+  getWorkspaceId,
+  useAppSelector,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -40,6 +42,7 @@ export const Products: React.FC<ProductsProps> = ({
   const [params] = useSearchParams();
   const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getProductsListAPI, getProductsListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -135,10 +138,12 @@ export const Products: React.FC<ProductsProps> = ({
 
   useEffect(() => {
     getProductsListAPI({
-      entity: 'PRODUCT_MASTER',
       uploadBatchId: uploadBatchId,
-      pageNo: 1,
-      pageSize: 20,
+      params: {
+        entity: 'PRODUCT_MASTER',
+        pageNo: 1,
+        pageSize: 20,
+      },
     });
   }, []);
 

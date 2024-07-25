@@ -17,7 +17,11 @@ import { confirmModalDummyData, dummyCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import { ConfirmationModal } from '@zonofi/commerce-common';
-import { useLazyGetBulkImportDataQuery } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetBulkImportDataQuery,
+} from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { SVGS } from '@zonofi/seller-components';
 
@@ -37,6 +41,8 @@ export const Customers: React.FC<CustomersProps> = ({
   const [params] = useSearchParams();
   const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -167,10 +173,12 @@ export const Customers: React.FC<CustomersProps> = ({
 
   useEffect(() => {
     getCustomersListAPI({
-      entity: 'CUSTOMER_MASTER',
       uploadBatchId: uploadBatchId,
-      pageNo: 1,
-      pageSize: 20,
+      params: {
+        entity: 'CUSTOMER_MASTER',
+        pageNo: 1,
+        pageSize: 20,
+      },
     });
   }, []);
 
@@ -219,22 +227,8 @@ export const Customers: React.FC<CustomersProps> = ({
           </div>
         </div>
       </div>
-      {/* {ConfirmModal()} */}
-      {/* <ConfirmationModal
-        modalWidth={'38%'}
-        confirmTitle="Product sync confirmation!"
-        confirmTitleStyle={{
-          ...theme.fontConfig.semiBold,
-          fontSize: 20,
-          color: '#414854',
-        }}
-        open={openConfirmationModal}
-        onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={() => onContinue()}
-        confirmMessage={<ConfirmModalContent />}
-      /> */}
       <Modal
-        open={true}
+        open={openConfirmationModal}
         onClickClose={() => setOpenConfirmationModal(false)}
         type={ModalType.MUI}
         modalContent={
