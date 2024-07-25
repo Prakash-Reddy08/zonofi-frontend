@@ -1,11 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  ListSubheader,
-  MenuItem,
-  SelectChangeEvent,
-} from '@mui/material';
+import { ListSubheader, MenuItem, SelectChangeEvent } from '@mui/material';
 import dayjs from 'dayjs';
 import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
@@ -524,14 +520,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const getNameByCode = (searchCode: string) => {
     for (let item of headDivisionOptions) {
-        for (let entry of item.data) {
-            if (entry.code === searchCode) {
-                return entry.name;
-            }
+      for (let entry of item.data) {
+        if (entry.code === searchCode) {
+          return entry.name;
         }
+      }
     }
     return null;
-}
+  };
 
   const onChangeDropdown = (
     e: SelectChangeEvent<string> | any,
@@ -565,7 +561,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       selectedOption = {
         label: getNameByCode(e.target.value),
         value: e.target.value,
-      }
+      };
     }
 
     if (name === 'division') {
@@ -823,33 +819,49 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     );
   };
 
-
   const renderHeadDivisionOptions = () => {
-    return headDivisionOptions.flatMap((item) => [
+    return headDivisionOptions.flatMap((item, index) => [
       <ListSubheader
-        key={`header-${item.code}`} // Unique key for ListSubheader
+        key={`header-${item.code}`}
+        disableSticky
+        sx={{ padding: '0px' }}
         style={{
           ...theme.fontConfig.semiBold,
           fontSize: '12px',
-          color: '#808285',
+          color: '#8590A2',
+          lineHeight: '20px',
+          padding: '0px 16px',
+          textTransform: 'uppercase',
         }}
       >
         {item?.code}
       </ListSubheader>,
       ...(item?.data?.map((subHead) => (
         <MenuItem
+          className="divisionMenuItem"
           key={subHead.code}
           value={subHead.code}
           style={{
-          ...theme.fontConfig.regular,
-          fontSize: '14px',
-          color: '#414854',
-          textTransform:'capitalize'
+            ...theme.fontConfig.regular,
+            fontSize: '14px',
+            color: '#414854',
+            textTransform: 'capitalize',
+            lineHeight: '20px',
+            padding: '8px 16px',
+            background: 'white',
+          }}
+          sx={{
+            '&.Mui-selected': {
+              backgroundColor: '#E8F4FA !important', // Custom selected color
+            },
           }}
         >
           {subHead.name}
         </MenuItem>
       )) || []),
+      headDivisionOptions.length - 1 !== index && (
+        <div className="head-divison-divider" />
+      ),
     ]);
   };
 
