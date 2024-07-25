@@ -29,6 +29,10 @@ export const ERPDataSyncPreview: React.FC = () => {
     if (uploadBatchId) {
       erpBatchDetailsAPI({
         uploadBatchId,
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
       });
     }
   }, []);

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
@@ -14,6 +14,9 @@ import { ALL_ROUTES } from '@zonofi/shared';
 export const useErpDataSyncList = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
@@ -65,8 +68,8 @@ export const useErpDataSyncList = () => {
     ''
   );
 
-  const getData = (data: ListErpUploadsResponse[]) => {
-    return data?.map((item, index) => {
+  const getData = (data: ListErpUploadsResponse) => {
+    return data?.records?.map((item, index) => {
       return {
         sNo: index + 1,
         fileName: {
@@ -93,8 +96,20 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     listErpUploadsAPI({
       workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
     });
-  }, []);
+  }, [pageNo, pageSize]);
 
-  return { listErpUploadsAPIResponse, columns, getData };
+  return {
+    listErpUploadsAPIResponse,
+    columns,
+    getData,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+  };
 };

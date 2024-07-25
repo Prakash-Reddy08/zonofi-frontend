@@ -6,7 +6,7 @@ import Products from '../views/products';
 import { ErpUploadBatchDetailsResponse } from '@zonofi/seller-rtk-store';
 
 export const useERPDataSyncPreview = (
-  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse[]
+  erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse
 ) => {
   enum MasterEnum {
     'BATCH_MASTER' = 'Batchs',
@@ -90,21 +90,20 @@ export const useERPDataSyncPreview = (
   };
 
   useEffect(() => {
-    if (erpBatchDetailsAPIResponse?.length !== 0) {
+    if (erpBatchDetailsAPIResponse?.records?.length !== 0) {
       setSteps(
-        erpBatchDetailsAPIResponse?.map((item) => {
+        erpBatchDetailsAPIResponse?.records?.map((item) => {
           if (MasterEnum[item?.entity]) {
             return MasterEnum[item?.entity];
           }
           return 'Invalid Step';
         })
       );
-      setActiveStep(MasterEnum[erpBatchDetailsAPIResponse?.[0]?.entity]);
+      setActiveStep(
+        MasterEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
+      );
     }
   }, [erpBatchDetailsAPIResponse]);
-
-  console.log('steps: ', steps);
-  console.log('activeStep: ', activeStep);
 
   return {
     steps,

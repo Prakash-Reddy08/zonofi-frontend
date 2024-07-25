@@ -25,7 +25,7 @@ export const superAdminApi = Api.injectEndpoints({
     mappingReport:builder.mutation<any, any>({
       query(body) {
         return {
-          url: `hub/reports/api/v2/mapping-report`,
+          url: `reports/api/v2/mapping-report`,
           method: 'POST',
           body: body,
         };

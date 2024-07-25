@@ -396,15 +396,13 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                 cfaCode: i?.fulfillmentLocationCode ?? '',
                 name: i?.supplierName ?? '',
                 divisions: reformedItem?.division
-                  ? uniqBy(
-                      i?.divisionData?.filter((divisionItem) =>
+                  ? divisionsAPIResponse?.data?.divisions?.filter(
+                      (divisionItem) =>
                         reformedItem?.division
                           ?.toLowerCase()
                           ?.trim()
                           ?.split(',')
                           ?.includes(divisionItem?.code?.toLowerCase())
-                      ),
-                      'code'
                     )
                   : [],
               };
@@ -560,11 +558,13 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           ? item?.licenseExpiryDate
           : '',
         division: Array.isArray(item?.cfa)
-          ? item?.cfa?.map((i: CustomerSearchCFA) =>
-              i?.divisions
-                ?.map((item: CustomerSearchDivision) => item?.code)
-                ?.join(',')
-            )
+          ? item?.cfa
+              ?.map((i: CustomerSearchCFA) =>
+                i?.divisions
+                  ?.map((item: CustomerSearchDivision) => item?.code)
+                  ?.join(', ')
+              )
+              ?.join(' : ')
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,

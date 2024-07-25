@@ -24,6 +24,8 @@ import {
   CustomFooter,
   Button,
   WarningModal,
+  ToastType,
+  TostMsg,
 } from '@zonofi/shared';
 import {
   AddMemberButton,
@@ -32,6 +34,7 @@ import {
   EmptyView,
   HeaderFeatures,
   SearchCard,
+  Toast,
   Z_PNGS,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -41,7 +44,6 @@ import Icon from 'react-native-easy-icon';
 interface AssignCustomerToTeamMemberProps {
   teamMemberId: string;
   actionType?: 'Remove' | 'Assign';
-  toggleAssignedCustomerToMemberAction: () => void;
   assignedCustomerList: any[];
   handlePostAction: () => void;
 }
@@ -62,7 +64,6 @@ export const AssignCustomerToTeamMember: React.FC<
 > = ({
   teamMemberId,
   actionType = 'Remove',
-  toggleAssignedCustomerToMemberAction,
   assignedCustomerList,
   handlePostAction,
 }) => {
@@ -74,6 +75,13 @@ export const AssignCustomerToTeamMember: React.FC<
   const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
+  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -94,11 +102,9 @@ export const AssignCustomerToTeamMember: React.FC<
       customerIds: customerIds,
       teamMemberIds: [teamMemberId],
     });
-    setSelectedIds([]);
   };
 
-
-  const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id)
+  const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id);
 
   const onRemoveMember = (customerIds: string[]) => {
     deleteTeamMemberOrCustomer({
@@ -106,7 +112,6 @@ export const AssignCustomerToTeamMember: React.FC<
       teamMemberIds: [teamMemberId],
       workspaceId,
     });
-    setSelectedIds([]);
   };
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -114,7 +119,7 @@ export const AssignCustomerToTeamMember: React.FC<
     setPageSize(pageSize);
     setPageNo(1);
   };
-  
+
   const tabs = [
     { tabName: 'All', tabIcon: '' },
     { tabName: 'Assigned', tabIcon: '' },
@@ -324,9 +329,25 @@ export const AssignCustomerToTeamMember: React.FC<
       deleteTeamMemberOrCustomerRes?.isSuccess &&
       deleteTeamMemberOrCustomerRes?.data
     ) {
-      handlePostAction()
-      getCustomerData();
+      handlePostAction();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: `${selectedIds?.length} Customer${
+          selectedIds?.length > 1 ? 's' : ''
+        } Removed Successfully`,
+        title: ToastType.SUCCESS,
+      });
+
+    } else if (deleteTeamMemberOrCustomerRes?.error) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: `Something went wrong`,
+        title: ToastType.ERROR,
+      });
     }
+    setSelectedIds([]);
   }, [deleteTeamMemberOrCustomerRes]);
 
   React.useEffect(() => {
@@ -334,16 +355,29 @@ export const AssignCustomerToTeamMember: React.FC<
       assignTeamMemberOrCustomerRes?.isSuccess &&
       assignTeamMemberOrCustomerRes?.data
     ) {
-      handlePostAction()
-      getCustomerData();
+      handlePostAction();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: `${selectedIds?.length} Customer${
+          selectedIds?.length > 1 ? 's' : ''
+        } Assigned Successfully`,
+        title: ToastType.SUCCESS,
+      });
+    } else if (deleteTeamMemberOrCustomerRes?.error){
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: `Something went wrong`,
+        title: ToastType.ERROR,
+      });
     }
+    setSelectedIds([]);
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
     customers?.map((item: CustomerData) => {
-      const isCustomerAdded = item?.teamCustomers?.some(
-        (customer) => customer?.id === teamMemberId 
-      ) || assignedCustomerIds?.includes(item?.id);
+      const isCustomerAdded = assignedCustomerIds?.includes(item?.id);
       return {
         customerName: {
           title: (
@@ -395,7 +429,7 @@ export const AssignCustomerToTeamMember: React.FC<
           isHyperLink: false,
         },
 
-        customerId: item?.customerCode ?? '',
+        customerId: item?.customerCode ?? item?.distributorCode ?? '',
         phone: item?.phone ? item.phone.slice(1) : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
@@ -410,37 +444,45 @@ export const AssignCustomerToTeamMember: React.FC<
     [actionType, selectedTab, customersResponse, assignedCustomerList]
   );
 
+  const selectedData = data
+    ?.filter((item: CustomerData) => !assignedCustomerIds?.includes(item?.id))
+    ?.map((x) => x?.id);
+
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
-        ? selectedIds?.length === data?.length
+        ? (selectedTab === 0 &&
+            selectedData?.every((x) => selectedIds?.includes(x))) ||
+          (selectedTab === 1 && selectedIds?.length === data?.length)
           ? SHARED_SVGS.CheckBoxBlueSVG
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      const dataLength = data?.filter(
-        (item: CustomerData) =>
-          !item?.teamCustomers?.some(
-            (customer) => customer?.id === teamMemberId
-          ) && !assignedCustomerIds?.includes(item?.id)
-      )?.length;
       if (
-        (selectedTab === 0 && dataLength === selectedIds?.length) ||
-        selectedIds?.length === data?.length
+        (selectedTab === 0 &&
+          selectedData?.every((x) => selectedIds?.includes(x))) ||
+        (selectedTab === 1 && selectedIds?.length === data?.length)
       ) {
-        setSelectedIds([]);
+        if (selectedTab === 0) {
+          if (selectedIds?.every((x) => selectedData?.includes(x))) {
+            setSelectedIds([]);
+          } else {
+            const filteredIds = selectedIds?.filter(
+              (y) => !selectedData?.includes(y)
+            );
+            setSelectedIds(filteredIds);
+          }
+        } else {
+          setSelectedIds([]);
+        }
       } else {
         if (selectedTab === 0) {
-          setSelectedIds(
-            data
-              ?.filter(
-                (item: CustomerData) =>
-                  !item?.teamCustomers?.some(
-                    (customer) => customer?.id === teamMemberId
-                  ) && !assignedCustomerIds?.includes(item?.id)
-              )
-              ?.map((x: CustomerData) => x?.id)
-          );
+          const ids_ = data
+            ?.filter(
+              (item: CustomerData) => !assignedCustomerIds?.includes(item?.id)
+            )
+            ?.map((x: CustomerData) => x?.id);
+          setSelectedIds([...selectedIds, ...ids_]);
         } else {
           setSelectedIds(data?.map((x: CustomerData) => x?.id));
         }
@@ -538,7 +580,7 @@ export const AssignCustomerToTeamMember: React.FC<
           header={'No Customer Assigned'}
         />
       )}
-      {selectedIds.length > 0 && (
+      {(selectedIds.length > 0 || isLoading) && (
         <CustomFooter
           left={
             <Text
@@ -601,6 +643,15 @@ export const AssignCustomerToTeamMember: React.FC<
             setOpenWarningModal(false);
           },
         }}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </LinearGradientCard>
   );
