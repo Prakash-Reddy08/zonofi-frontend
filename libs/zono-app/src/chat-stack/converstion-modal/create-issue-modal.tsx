@@ -1,0 +1,141 @@
+import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { MessageEnvelope } from '@zonofi/common';
+import {
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetChannelMembersSentInviteQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  ModalWrapper,
+  Strings,
+  ThreadMemberItem,
+  ThreadMemberList,
+  ZONOAPPROUTES,
+  useFetchChannelDetails,
+} from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
+import { useCreateIssueThread } from '@zonofi/chats-native';
+
+interface CreateIssueModalProps {
+  ref: React.ForwardedRef<BottomSheetModalMethods>;
+  envelope: MessageEnvelope;
+  closeModal: () => void;
+  navigation: any;
+}
+
+export const CreateIssueModal = forwardRef(
+  (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
+    const { envelope, closeModal, navigation } = props;
+    const { fetchChannelDetails } = useFetchChannelDetails();
+    const channel = useAppSelector(getCurrentChannel);
+    const { id: channelId, sellerWorkspaceId } = channel || {};
+
+    // const { issueFromCustomerThread } = useCreateIssueThread(envelope, () => {
+    //   fetchChannelDetails(
+    //     channelId,
+    //     workspaceId,
+    //     sellerWorkspaceId || workspaceId,
+    //     () => {
+    //       // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    //     }
+    //   ),
+    //     ref.current.close();
+    // });
+
+    const [teamMembers, setTeamMembers] = useState([]);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [searchText, setSearchText] = useState('');
+
+    const [fetchTeamMembers, fetchTeamMembersResponse] =
+      useLazyGetChannelMembersSentInviteQuery();
+    const workspaceId = useAppSelector(getWorkspaceId);
+
+    useEffect(() => {
+      fetchTeamMembersApi();
+    }, [ref.current]);
+
+    const fetchTeamMembersApi = () => {
+      fetchTeamMembers({
+        workspaceId: workspaceId,
+      });
+    };
+
+    useEffect(() => {
+      if (fetchTeamMembersResponse.isSuccess) {
+        setTeamMembers(fetchTeamMembersResponse.data ?? []);
+      }
+    }, [fetchTeamMembersResponse]);
+
+    const filteredList: { title: string; data: ThreadMemberItem[] }[] =
+      useMemo(() => {
+        const filteredMembers = !!searchText
+          ? teamMembers.filter((member) =>
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
+            )
+          : teamMembers;
+
+        return [
+          {
+            title: Strings.TEAM_MEMBERS,
+            data: filteredMembers?.map(
+              ({ id, name, teamMemberRole }, index) => ({
+                id: id,
+                name: name || '-',
+                isFirst: index === 0,
+                isLast: index === filteredMembers?.length - 1,
+                role: teamMemberRole.map((role: any) => role.title).join(', '),
+              })
+            ),
+          },
+        ];
+      }, [teamMembers, searchText]);
+
+    const onItemPress = (id: string) => {
+      const isSelected = selectedIds.includes(id);
+
+      if (isSelected) {
+        setSelectedIds(selectedIds.filter((x) => x !== id));
+      } else {
+        setSelectedIds([...selectedIds, id]);
+      }
+    };
+
+    const onStartPress = () => {
+      // issueFromCustomerThread(selectedIds);
+    };
+
+    const renderContent = () => {
+      return (
+        <ThreadMemberList
+          selectedIds={[...selectedIds]}
+          onItemPress={onItemPress}
+          list={filteredList}
+        />
+      );
+    };
+
+    return (
+      <ModalWrapper
+        ref={ref}
+        title={'Start thread'}
+        leftText={Strings.CLOSE}
+        onLeftPress={() => {
+          closeModal();
+        }}
+        onBackdropPress={closeModal}
+        content={renderContent()}
+        onActionPress={() => {
+          closeModal();
+        }}
+        requireSearchBar
+        onSearchChangeText={(text: string) => setSearchText(text)}
+        onCrossIconPress={() => setSearchText('')}
+        rightText={!isEmpty(selectedIds) && 'Start'}
+        onRightPress={onStartPress}
+      />
+    );
+  }
+);

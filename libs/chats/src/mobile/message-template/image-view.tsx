@@ -74,11 +74,11 @@ const ImageWithAlt: React.FC<ImageProps> = (props) => {
     <Image {...props} onError={onImageError} />
   ) : (
     <Text style={[chatStyles.fontRegular14Primary]}>
-      <ChatSVGS.Photos
+      {/* <ChatSVGS.Photos
         // @ts-ignore
         height={16}
         width={16}
-      />
+      /> */}
       {alt}
     </Text>
   );

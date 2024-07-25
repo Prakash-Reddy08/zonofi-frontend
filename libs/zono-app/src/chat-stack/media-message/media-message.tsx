@@ -1,12 +1,16 @@
 import { Text, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { SVGS } from '../../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { DownloadItem } from '../../order-stack';
 import React from 'react';
-import { ForwardMessageView } from '../forward-message';
-import { ImageWithAlt } from '../../common';
 import { displayDateTime, Media } from '@zonofi/common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  DownloadItem,
+  ForwardMessageView,
+  ImageWithAlt,
+  SVGS,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface Props {
   text?: string;
