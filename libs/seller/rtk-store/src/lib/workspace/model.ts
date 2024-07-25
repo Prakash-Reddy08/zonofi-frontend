@@ -171,7 +171,6 @@ export interface WorkspacePostRequest {
 }
 
 export interface UploadWorkspaceDocumentRequest {
-  name?: string;
   workspaceId: string;
   documentType: string;
   entityId: string;
