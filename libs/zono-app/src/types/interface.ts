@@ -261,7 +261,7 @@ export interface PaymentsChartData {
 export interface UploadFile {
   type: string;
   path: string;
-  size: number;
+  size?: number;
   name: string;
   file: Blob;
 }

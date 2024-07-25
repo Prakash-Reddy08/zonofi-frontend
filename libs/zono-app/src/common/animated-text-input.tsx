@@ -51,6 +51,8 @@ interface AnimatedTextInputProps {
   textInputheight?: DimensionValue;
   labeltextColor?: ColorValue;
   requireCount?: boolean;
+  textFontStyle?: StyleProp<TextStyle>;
+  prefixTextStyle?: StyleProp<TextStyle>;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -82,6 +84,8 @@ export const AnimatedTextInput = forwardRef(
       textInputheight,
       labeltextColor,
       requireCount = false,
+      textFontStyle,
+      prefixTextStyle,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -205,11 +209,13 @@ export const AnimatedTextInput = forwardRef(
         >
           {prefix && textRef?.current?.isFocused() && (
             <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.mR8,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
+              style={
+                prefixTextStyle || [
+                  globalStyles.ttHovesRegular16,
+                  globalStyles.mR8,
+                  { color: colors['lightTheme'].textPrimary },
+                ]
+              }
             >
               {prefix}
             </Text>
@@ -226,8 +232,8 @@ export const AnimatedTextInput = forwardRef(
               checkTheValue(text);
             }}
             style={[
-              globalStyles.ttHovesRegular16,
               globalStyles.flex1,
+              textFontStyle || globalStyles.ttHovesRegular16,
               {
                 opacity: !editable ? 0.5 : 1,
                 color: colors['lightTheme'].textPrimary,

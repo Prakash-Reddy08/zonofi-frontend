@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Platform, Alert } from 'react-native';
 import {
+  ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AnimatedTextInput,
   AnimatedTextInputRef,
@@ -14,7 +15,6 @@ import {
   UploadFile,
   UploadMediaModal,
   ZONOAPPROUTES,
-  alphaNumericValidate,
   colors,
   commonTextInputProps,
   getFileSize,
@@ -46,6 +46,7 @@ import {
 import DocumentPicker, { types } from 'react-native-document-picker';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -59,22 +60,36 @@ export const PaymentAddQRScreen: React.FC<
 > = ({ navigation, route }) => {
   const qrNameRef = useRef<AnimatedTextInputRef>(null);
   const uploadPaymentModalRef = useRef<BottomSheetModal>(null);
-  const { data } = route.params;
+  const { channelName, data } = route.params;
   const [uploadedFiles, setUploadedFiles] = useState<UploadFile | null>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const [qrNameState, setQrNameState] = useState<string>('');
   const [qrNameErrorMessage, setqrNameErrorMessage] = useState('');
-  const validationRules = [valueRequired, alphaNumericValidate];
+  const validationRules = [valueRequired];
   const [uploadDocument, uploadDocumentResponse] =
     useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [loader, setLoader] = useState(false);
   const [defaultState, setDefaultState] = useState(false);
+
   const handleGoBack = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN, {
       initialPage: 0,
     });
   };
+
+  useEffect(() => {
+    if (!isEmpty(data)) {
+      onUpdateUploadedFiles({
+        type: 'image',
+        path: data?.file,
+        name: data?.filename,
+        file: data?.file,
+      });
+      setQrNameState(data?.filename);
+    }
+  }, [data]);
 
   const onUploadQrPress = () => {
     uploadPaymentModalRef.current?.present();
@@ -376,12 +391,9 @@ export const PaymentAddQRScreen: React.FC<
     uploadDocument({
       workspaceId: workspaceId,
       documentType: 'payment',
-      entityId: uploadedFiles?.name
-        ? uploadedFiles.name.substring(0, uploadedFiles.name.lastIndexOf('.'))
-        : 'qr-code-' + Math.random().toString(36).substr(2, 16),
+      entityId: qrNameState,
       mimeType: uploadedFiles?.type,
       subType: 'qr_code',
-      name: qrNameState,
     });
   };
 
@@ -389,13 +401,23 @@ export const PaymentAddQRScreen: React.FC<
     if (uploadDocumentResponse.isSuccess) {
       const { presignedUrl } = uploadDocumentResponse.data;
       onUploadFile(presignedUrl);
+    } else if (uploadDocumentResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      setLoader(false);
     }
-  }, [uploadDocumentResponse.isSuccess]);
+  }, [uploadDocumentResponse]);
 
   const onUploadFile = async (presignedUrl: string) => {
     const uploadFile = {
       type: uploadedFiles?.type,
-      uri: uploadedFiles?.path,
+      uri: uploadedFiles?.file as unknown as string,
     };
 
     await UploadToS3(presignedUrl, uploadFile);
@@ -420,130 +442,141 @@ export const PaymentAddQRScreen: React.FC<
       <TopHeader
         headerText={Strings.ADD_NEW_QR}
         onGoBack={handleGoBack}
-        subHeaderText={`${Strings.PAYMENT_REQUEST} / ${Strings.THREADS} / ${data}`}
+        subHeaderText={`${Strings.PAYMENT_REQUEST} / ${Strings.THREADS} / ${channelName}`}
       />
-      <View style={[globalStyles.p16]}>
-        <PaymentDetailSection
-          title={Strings.PAYMENT_DETAILS}
-          subtitle={Strings.PAYMENT_DETAILS_SUB_TEXT}
-        />
-        <View
-          style={[
-            globalStyles.p16,
-            globalStyles.borderRd12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <TouchableOpacity
-            onPress={onUploadQrPress}
-            activeOpacity={0.7}
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+      >
+        <View style={[globalStyles.p16]}>
+          <PaymentDetailSection
+            title={Strings.PAYMENT_DETAILS}
+            subtitle={Strings.PAYMENT_DETAILS_SUB_TEXT}
+          />
+          <View
             style={[
+              globalStyles.p16,
               globalStyles.borderRd12,
-              globalStyles.alignItemsCenter,
-              globalStyles.mB20,
-              globalStyles.pV42,
               {
-                backgroundColor: colors['lightTheme'].cerulean,
+                backgroundColor: colors['lightTheme'].white,
               },
             ]}
-            disabled={!isEmpty(uploadedFiles)}
           >
-            {!isEmpty(uploadedFiles) ? (
-              <DocumentView
-                item={uploadedFiles}
-                onCrossPress={() => setUploadedFiles(null)}
-              />
-            ) : (
-              <>
-                <Icon
-                  type={'ionicon'}
-                  name={'cloud-upload-outline'}
-                  size={30}
-                  color={colors['lightTheme'].blueRibbon}
-                />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    globalStyles.mT5,
-                    {
-                      color: colors['lightTheme'].blueRibbon,
-                    },
-                  ]}
-                >
-                  {Strings.UPLOAD_QR_IMAGE}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <AnimatedTextInput
-            ref={qrNameRef}
-            value={qrNameState}
-            label={` ${Strings.QR_NAME} `}
-            onChangeText={(text) => {
-              setQrNameState(text);
-              text && setqrNameErrorMessage('');
-            }}
-            maxLength={32}
-            containerStyle={[
-              globalStyles.width100,
-              globalStyles.mB20,
-              globalStyles.alignSelfCenter,
-            ]}
-            textInputheight={50}
-            validationRules={validationRules}
-            requireCount
-            {...commonTextInputProps}
-          />
-          {qrNameErrorMessage && (
-            <View style={[globalStyles.pH20]}>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].danger },
-                  globalStyles.ttHovesMedium14,
-                ]}
-              >
-                {qrNameErrorMessage}
-              </Text>
-            </View>
-          )}
-
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onDefaultPress}
-            style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
-          >
-            <Icon
-              type={'material-community'}
-              size={20}
-              color={colors['lightTheme'].black}
-              name={defaultState ? 'checkbox-marked' : 'checkbox-blank-outline'}
-            />
-            <Text
+            <TouchableOpacity
+              onPress={onUploadQrPress}
+              activeOpacity={0.7}
               style={[
-                globalStyles.ttHovesMedium16,
-                globalStyles.mL8,
+                globalStyles.borderRd12,
+                globalStyles.alignItemsCenter,
+                globalStyles.mB20,
+                globalStyles.pV42,
                 {
-                  color: colors['lightTheme'].secondaryBlack,
+                  backgroundColor: colors['lightTheme'].cerulean,
                 },
               ]}
+              disabled={!isEmpty(uploadedFiles)}
             >
-              {Strings.MARK_AS_DEFAULT_QR}
-            </Text>
-          </TouchableOpacity>
-          <GradientButton
-            onPress={onAddQrPress}
-            text={Strings.ADD}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              {!isEmpty(uploadedFiles) ? (
+                <DocumentView
+                  item={uploadedFiles}
+                  onCrossPress={() => setUploadedFiles(null)}
+                  needViewComponent={false}
+                  imageWidth={ACTUAL_WIDTH * 0.5}
+                  imageHeight={ACTUAL_HEIGHT * 0.25}
+                />
+              ) : (
+                <>
+                  <Icon
+                    type={'ionicon'}
+                    name={'cloud-upload-outline'}
+                    size={30}
+                    color={colors['lightTheme'].blueRibbon}
+                  />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mT5,
+                      {
+                        color: colors['lightTheme'].blueRibbon,
+                      },
+                    ]}
+                  >
+                    {Strings.UPLOAD_QR_IMAGE}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <AnimatedTextInput
+              ref={qrNameRef}
+              value={qrNameState}
+              label={` ${Strings.QR_NAME} `}
+              onChangeText={(text) => {
+                setQrNameState(text);
+                text && setqrNameErrorMessage('');
+              }}
+              maxLength={32}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.mB20,
+                globalStyles.alignSelfCenter,
+              ]}
+              textInputheight={50}
+              validationRules={validationRules}
+              requireCount
+              {...commonTextInputProps}
+            />
+            {qrNameErrorMessage && (
+              <View style={[globalStyles.pH20]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].danger },
+                    globalStyles.ttHovesMedium14,
+                  ]}
+                >
+                  {qrNameErrorMessage}
+                </Text>
+              </View>
             )}
-            disabled={isEmpty(qrNameState) || isEmpty(uploadedFiles)}
-            isLoading={loader}
-          />
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onDefaultPress}
+              style={[globalStyles.flexRowAlCenter, globalStyles.mB20]}
+            >
+              <Icon
+                type={'material-community'}
+                size={20}
+                color={colors['lightTheme'].black}
+                name={
+                  defaultState ? 'checkbox-marked' : 'checkbox-blank-outline'
+                }
+              />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.mL8,
+                  {
+                    color: colors['lightTheme'].secondaryBlack,
+                  },
+                ]}
+              >
+                {Strings.MARK_AS_DEFAULT_QR}
+              </Text>
+            </TouchableOpacity>
+            <GradientButton
+              onPress={onAddQrPress}
+              text={Strings.ADD}
+              gradientColor={Object.values(
+                colors['lightTheme'].secondaryGradient
+              )}
+              disabled={isEmpty(qrNameState) || isEmpty(uploadedFiles)}
+              isLoading={loader}
+            />
+          </View>
         </View>
-      </View>
+      </KeyboardAwareScrollView>
       <UploadMediaModal
         ref={uploadPaymentModalRef}
         onDocumentOpen={onDocumentOpen}
