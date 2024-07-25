@@ -34,10 +34,13 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    getBulkImports: builder.query<BulkImportResponse, { companyCode: string }>({
+    getBulkImports: builder.query<
+      BulkImportResponse,
+      { companyCode: string; pageNo: number; pageSize: number }
+    >({
       query(arg) {
         return {
-          url: `mdm-integration/uploadbatch/allUploadedBatches`,
+          url: `mdm-integration/uploadbatch/history`,
           method: 'GET',
           params: arg,
         };

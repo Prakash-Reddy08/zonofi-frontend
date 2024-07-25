@@ -14,8 +14,11 @@ import {
   useLazyGetNotificationsQuery,
   getConfigByTableKey,
   getWorkspace,
+  getPaginationKey,
+  updatePaginationKey,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -23,7 +26,6 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useJsonToCsv } from 'react-json-csv';
-import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -36,9 +38,9 @@ export const UploadedBulkFileView: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const pagination = useAppSelector(getPaginationKey);
   const [pageNo, setPageNo] = useState(1);
-
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(pagination);
 
   const [searchParams] = useSearchParams();
   const id = searchParams.get('id');
@@ -282,11 +284,6 @@ export const UploadedBulkFileView: React.FC = () => {
     getNotifications({ workspaceId });
   }, []);
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
       let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
@@ -365,20 +362,6 @@ export const UploadedBulkFileView: React.FC = () => {
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
-
   const getCustomerSearchList = (eventType: any) => {
     return;
   };
@@ -386,15 +369,22 @@ export const UploadedBulkFileView: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     getCustomerSearchList('keyEnter');
-    // buildData()
   };
 
   useEffect(() => {
     fetchRecords({
       entity: entity,
       uploadBatchId: id,
+      pageNo: pageNo,
+      pageSize: pageSize,
     });
-  }, [id]);
+  }, [id, pageNo, pageSize]);
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
 
   const getTaskTag = (status) => {
     switch (status?.toLowerCase()) {
@@ -712,19 +702,29 @@ export const UploadedBulkFileView: React.FC = () => {
           >
             <CustomHeader
               left={['tabs']}
-              right={['search', 'filter']}
+              right={['search', 'filter', 'pagination']}
               headingStyle={{
                 fontSize: 16,
                 fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+              pagination={{
+                startRecord: recordsResponse?.data?.startRecord,
+                endRecord: recordsResponse?.data?.endRecord,
+                totalRecords: recordsResponse?.data?.totalRecords ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  recordsResponse?.data?.totalRecords / pageSize
+                ),
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
               }}
               filter={{
                 listInputItemOptions: [],
               }}
               search={{
                 handleKeyEnter: handleKeyEnter,
-                renderSearchCard: renderSearchCard,
                 searchData: searchData ?? [],
-                showSearchCard: showSearchCard,
               }}
               tabs={{
                 setSelectedTab: setSelectedTab,
