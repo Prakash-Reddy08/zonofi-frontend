@@ -46,6 +46,8 @@ interface AssignCustomerToTeamMemberProps {
   actionType?: 'Remove' | 'Assign';
   assignedCustomerList: any[];
   handlePostAction: () => void;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  toastMsg: TostMsg;
 }
 
 const customersColumnConfig = {
@@ -66,6 +68,8 @@ export const AssignCustomerToTeamMember: React.FC<
   actionType = 'Remove',
   assignedCustomerList,
   handlePostAction,
+  setToastMsg,
+  toastMsg
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
@@ -75,13 +79,6 @@ export const AssignCustomerToTeamMember: React.FC<
   const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-
-  const [toastMsg, setToastMsg] = React.useState<TostMsg>({
-    toast: false,
-    toastType: ToastType.WARNING,
-    title: '',
-    msg: '',
-  });
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -326,8 +323,7 @@ export const AssignCustomerToTeamMember: React.FC<
 
   React.useEffect(() => {
     if (
-      deleteTeamMemberOrCustomerRes?.isSuccess &&
-      deleteTeamMemberOrCustomerRes?.data
+      deleteTeamMemberOrCustomerRes?.isSuccess
     ) {
       handlePostAction();
       setToastMsg({
@@ -338,7 +334,7 @@ export const AssignCustomerToTeamMember: React.FC<
         } Removed Successfully`,
         title: ToastType.SUCCESS,
       });
-
+      setSelectedIds([]);
     } else if (deleteTeamMemberOrCustomerRes?.error) {
       setToastMsg({
         toast: true,
@@ -346,14 +342,14 @@ export const AssignCustomerToTeamMember: React.FC<
         msg: `Something went wrong`,
         title: ToastType.ERROR,
       });
+      setSelectedIds([]);
     }
-    setSelectedIds([]);
+
   }, [deleteTeamMemberOrCustomerRes]);
 
   React.useEffect(() => {
     if (
-      assignTeamMemberOrCustomerRes?.isSuccess &&
-      assignTeamMemberOrCustomerRes?.data
+      assignTeamMemberOrCustomerRes?.isSuccess
     ) {
       handlePostAction();
       setToastMsg({
@@ -364,6 +360,7 @@ export const AssignCustomerToTeamMember: React.FC<
         } Assigned Successfully`,
         title: ToastType.SUCCESS,
       });
+      setSelectedIds([]);
     } else if (deleteTeamMemberOrCustomerRes?.error){
       setToastMsg({
         toast: true,
@@ -371,8 +368,9 @@ export const AssignCustomerToTeamMember: React.FC<
         msg: `Something went wrong`,
         title: ToastType.ERROR,
       });
+      setSelectedIds([]);
     }
-    setSelectedIds([]);
+
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
