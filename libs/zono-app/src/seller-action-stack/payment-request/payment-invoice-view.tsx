@@ -11,13 +11,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import { globalStyles } from '../styles';
-import { DateRange } from '../types';
-import { usePagination } from '../helpers';
-import { EmptyStateView, ListShimmerLoader } from '../common';
-import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { InvoiceInfoCard } from '../quick-links-stack';
+import {
+  DateRange,
+  EmptyStateView,
+  InvoiceInfoCard,
+  ListShimmerLoader,
+  SVGS,
+  globalStyles,
+  usePagination,
+} from '@zonofi/zono-app';
 
 interface PaymentInvoiceViewProps {
   dateRange: DateRange;
@@ -205,6 +208,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }
           onEndReachedThreshold={0.2}
           onEndReached={handleEndReached}
+          keyboardShouldPersistTaps="handled"
         />
       )}
     </ScrollView>
