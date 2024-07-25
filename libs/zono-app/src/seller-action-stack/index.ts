@@ -1,2 +1,2 @@
 export * from './upload-invoice';
-export * from './payment-request-stack';
+export * from './payment-request';
