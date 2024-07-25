@@ -230,7 +230,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           />
         ),
         customerName: {
-          companyName: item?.customerName,
+          companyName:  item?.customerName? item.customerName : "-",
           profilePic: '',
           status: '',
           isHyperLink: false,

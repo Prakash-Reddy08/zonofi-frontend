@@ -49,8 +49,7 @@ export const MappingReportList: React.FC<MappingReportList> = ({
 
 
   const columns = useReactTableCell(columnConfig);
-  console.log(columns,"return the columns")
-  console.log("mappingReportList Data Return ")
+  
   
   return (
     <AllInclusiveTable
