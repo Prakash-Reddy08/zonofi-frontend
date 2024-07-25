@@ -3,7 +3,6 @@ import { colors } from '../colors/colors';
 import React, { useContext } from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { ThemeContext } from '../contexts/ThemeContext';
-import './avatar.scss';
 import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
 import { hash } from '@zonofi/common';
 

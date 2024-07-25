@@ -141,8 +141,9 @@ export interface ListErpUploadsRequest {
 }
 
 export interface ListErpUploadsResponse {
-  pageSize: number;
-  pageNo: number;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
   records: ListErpUploadsResponseRecord[];
 }
 
