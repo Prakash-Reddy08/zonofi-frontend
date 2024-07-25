@@ -53,43 +53,7 @@ export const AuthNavigator = () => {
   );
 };
 
-export const MainAppNavigator = () => {
-  return (
-    <RootStack.Group screenOptions={{ headerShown: false }}>
-      <RootStack.Screen
-        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
-        component={SideDrawerStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN}
-        component={NotificationEnableScreen}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.QUICK_LINKS_STACK}
-        component={QuickLinksStack}
-      />
-      <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.ORDER_STACK}
-        component={OrderStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.RETURNS_STACK}
-        component={ReturnStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.ACCOUNT_STACK}
-        component={AccountStack}
-      />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.THREADS_STACK}
-        component={ThreadsStack}
-      />
-    </RootStack.Group>
-  );
-};
-
-export const SalesAppNavigator = () => {
+export const AppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
@@ -113,10 +77,10 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
       />
-      <RootStack.Screen
+      {/* <RootStack.Screen
         name={ZONOAPPROUTES.RETURNS_STACK}
         component={ReturnStack}
-      />
+      /> */}
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
@@ -135,13 +99,6 @@ export const SalesAppNavigator = () => {
       />
     </RootStack.Group>
   );
-};
-
-export const AppNavigator = () => {
-  const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
-  return isNotDistributor ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {
