@@ -166,6 +166,8 @@ export const Customers: React.FC<CustomersProps> = ({
     getCustomersListAPI({
       entity: 'CUSTOMER_MASTER',
       uploadBatchId: uploadBatchId,
+      pageNo: 1,
+      pageSize: 20,
     });
   }, []);
 

@@ -55,6 +55,8 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
     getInvoicesListAPI({
       entity: 'INVOICE_INBOUND',
       uploadBatchId: uploadBatchId,
+      pageNo: 1,
+      pageSize: 20,
     });
   }, []);
 

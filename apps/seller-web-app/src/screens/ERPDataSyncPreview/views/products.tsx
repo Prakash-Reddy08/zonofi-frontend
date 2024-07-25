@@ -137,6 +137,8 @@ export const Products: React.FC<ProductsProps> = ({
     getProductsListAPI({
       entity: 'PRODUCT_MASTER',
       uploadBatchId: uploadBatchId,
+      pageNo: 1,
+      pageSize: 20,
     });
   }, []);
 

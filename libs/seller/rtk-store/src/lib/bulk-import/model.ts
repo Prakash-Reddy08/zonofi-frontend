@@ -9,8 +9,8 @@ export interface BulkUploadRequest {
 export interface BulkImportDataRequest {
   entity: string;
   uploadBatchId: string;
-  pageNo?: number;
-  pageSize?: number;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface BulkImportDataResponse {
