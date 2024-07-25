@@ -88,7 +88,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
   const [fileData, setFileData] = useState<any>();
 
   function convertToObjects(data: any) {
-    return data.map((item: any) => {
+    return data.map((item: any, i: number) => {
       const newObj = {};
       Object.entries(item).forEach(([key, value]) => {
         const keys = key.split('/');
@@ -105,7 +105,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
           currentObj = currentObj[k];
         });
       });
-      return newObj;
+      return { id: i + 1, ...newObj };
     });
   }
 

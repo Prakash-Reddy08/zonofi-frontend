@@ -50,7 +50,7 @@ export const UploadMediaModal = React.forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         backgroundStyle={{
-          backgroundColor: colors['lightTheme'].background,
+          backgroundColor: colors['lightTheme'].cloudedPearl,
         }}
         handleIndicatorStyle={{
           display: 'none',
@@ -61,7 +61,7 @@ export const UploadMediaModal = React.forwardRef(
         <View
           style={[
             globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
           <View style={[globalStyles.pH16, globalStyles.mB16]}>

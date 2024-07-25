@@ -10,7 +10,16 @@ import Icon from 'react-native-easy-icon';
 export const DocumentView: React.FC<{
   item: UploadFile;
   onCrossPress: (item: any) => void;
-}> = ({ item, onCrossPress }) => {
+  imageWidth?: number;
+  imageHeight?: number;
+  needViewComponent?: boolean;
+}> = ({
+  item,
+  onCrossPress,
+  imageWidth,
+  imageHeight,
+  needViewComponent = true,
+}) => {
   return (
     <View
       style={[
@@ -56,8 +65,8 @@ export const DocumentView: React.FC<{
           style={[
             globalStyles.borderRdTop12,
             {
-              width: ACTUAL_WIDTH * 0.38,
-              height: ACTUAL_HEIGHT * 0.14,
+              width: imageWidth || ACTUAL_WIDTH * 0.38,
+              height: imageHeight || ACTUAL_HEIGHT * 0.14,
             },
           ]}
           resizeMode="stretch"
@@ -75,32 +84,34 @@ export const DocumentView: React.FC<{
           {getDocTypeIcon(getFileExtension(item.type))}
         </View>
       )}
-      <TouchableOpacity
-        style={[
-          globalStyles.p8,
-          globalStyles.borderRdBottom12,
-          {
-            backgroundColor: colors['lightTheme'].textSecondaryGRey,
-          },
-        ]}
-      >
-        <Text
+      {needViewComponent && (
+        <TouchableOpacity
           style={[
-            globalStyles.ttHovesMedium8,
-            { color: colors['lightTheme'].black },
+            globalStyles.p8,
+            globalStyles.borderRdBottom12,
+            {
+              backgroundColor: colors['lightTheme'].textSecondaryGRey,
+            },
           ]}
         >
-          {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium8,
-            { color: colors['lightTheme'].brandiesBlue },
-          ]}
-        >
-          {Strings.VIEW}
-        </Text>
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium8,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {`${titleTruncate(item.name, 20)}.${getFileExtension(item.type)}`}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium8,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {Strings.VIEW}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
