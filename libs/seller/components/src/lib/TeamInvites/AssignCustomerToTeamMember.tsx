@@ -26,6 +26,7 @@ import {
   WarningModal,
   ToastType,
   TostMsg,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AddMemberButton,
@@ -69,7 +70,7 @@ export const AssignCustomerToTeamMember: React.FC<
   assignedCustomerList,
   handlePostAction,
   setToastMsg,
-  toastMsg
+  toastMsg,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
@@ -322,9 +323,7 @@ export const AssignCustomerToTeamMember: React.FC<
   }, [searchTerm, appliedFilters, pageNo, pageSize]);
 
   React.useEffect(() => {
-    if (
-      deleteTeamMemberOrCustomerRes?.isSuccess
-    ) {
+    if (deleteTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
       setToastMsg({
         toast: true,
@@ -344,13 +343,10 @@ export const AssignCustomerToTeamMember: React.FC<
       });
       setSelectedIds([]);
     }
-
   }, [deleteTeamMemberOrCustomerRes]);
 
   React.useEffect(() => {
-    if (
-      assignTeamMemberOrCustomerRes?.isSuccess
-    ) {
+    if (assignTeamMemberOrCustomerRes?.isSuccess) {
       handlePostAction();
       setToastMsg({
         toast: true,
@@ -361,7 +357,7 @@ export const AssignCustomerToTeamMember: React.FC<
         title: ToastType.SUCCESS,
       });
       setSelectedIds([]);
-    } else if (deleteTeamMemberOrCustomerRes?.error){
+    } else if (deleteTeamMemberOrCustomerRes?.error) {
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
@@ -370,7 +366,6 @@ export const AssignCustomerToTeamMember: React.FC<
       });
       setSelectedIds([]);
     }
-
   }, [assignTeamMemberOrCustomerRes]);
 
   const getRowCellDataMap = (customers: CustomerData[]) =>
@@ -563,21 +558,35 @@ export const AssignCustomerToTeamMember: React.FC<
         />
       </View>
       <AppliedSmartFilterView />
-
-      <AllInclusiveTable
-        data={getRowCellDataMap(data ?? [])}
-        columns={addActionTableConfig}
-        tableContainerStyles={{
-          zIndex: -1,
-        }}
-      />
-      {actionType === 'Remove' && data?.length === 0 && (
-        <EmptyView
-          subHeader={''}
-          image={Z_PNGS.PeopleGray}
-          header={'No Customer Assigned'}
-        />
+      {customersResponse?.isLoading || customersResponse?.isFetching ? (
+        <View
+          // @ts-ignore
+          style={{ height: '72vh' }}
+        >
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
+        </View>
+      ) : (
+        <>
+          <AllInclusiveTable
+            data={getRowCellDataMap(data ?? [])}
+            columns={addActionTableConfig}
+            tableContainerStyles={{
+              zIndex: -1,
+            }}
+          />
+          {actionType === 'Remove' && data?.length === 0 && (
+            <EmptyView
+              subHeader={''}
+              image={Z_PNGS.PeopleGray}
+              header={'No Customer Assigned'}
+            />
+          )}
+        </>
       )}
+
       {(selectedIds.length > 0 || isLoading) && (
         <CustomFooter
           left={
