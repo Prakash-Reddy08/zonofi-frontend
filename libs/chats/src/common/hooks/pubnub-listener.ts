@@ -48,6 +48,7 @@ export const usePubnubListener = () => {
           _id: msgId,
           text = '',
           type,
+          cId = '',
         } = message || {};
 
         if (pn_gcm) {
@@ -58,8 +59,8 @@ export const usePubnubListener = () => {
           if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
             dispatch(
               upsertChannel({
-                [channel]: {
-                  id: channel,
+                [cId]: {
+                  id: cId,
                   channelName,
                   emojiId,
                   channelType: chnType,

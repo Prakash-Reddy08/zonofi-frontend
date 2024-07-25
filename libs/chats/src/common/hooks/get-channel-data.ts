@@ -4,13 +4,17 @@ import {
   useAppSelector,
   ChannelTypeEnum,
   store,
+  getWorkspaceId,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull } from 'lodash';
 import { useMemo } from 'react';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const uuid = getUserData(store.getState()).id;
+  const workspaceId = getWorkspaceId(store.getState());
   const {
     id: channelId = '',
     channelName,
@@ -22,6 +26,7 @@ export const useGetCurrentChannelData = () => {
     ownerId,
     isActive,
     emojiId,
+    sellerWorkspaceId,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -73,5 +78,9 @@ export const useGetCurrentChannelData = () => {
     hideInput,
     isChannel,
     emojiId,
+    sellerWorkspaceId:
+      sellerWorkspaceId ||
+      selectedPrincipal?.principalWorkspaceId ||
+      workspaceId,
   };
 };

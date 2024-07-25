@@ -1,18 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
-  Chat,
   ChatActionDrawer,
-  ChatHeader,
   ForwardMessage,
-  MessageInput,
-  MessageList,
-  ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import _ from 'lodash';
+import { isUndefined } from 'lodash';
 import {
-  getCurrentChannel,
   useAppSelector,
-  ChannelTypeEnum,
   getSelectedMessage,
   actionToastContent,
   MultiToastType,
@@ -21,10 +14,19 @@ import {
   getUnreadMesssageCount,
   updateUnreadMessageCount,
   updateSelectedMessage,
+  useGetLoggedInUserType,
+  useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { Conversation, deleteMessage } from '@zonofi/chats-web';
-import { WarningModal } from '@zonofi/shared';
+import {
+  Conversation,
+  deleteMessage,
+  useCreateIssueThread,
+  useGetCurrentChannelData,
+} from '@zonofi/chats-web';
+import { ALL_ROUTES, WarningModal } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
+import { AddThreadMembers } from '@zonofi/comms-channels-stack';
+import { useNavigate } from 'react-router-dom';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -56,14 +58,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
   // );
 
   const pubnub = usePubNub();
+  const navigate = useNavigate();
+  const { channelId, isActive, isMyIssue, sellerWorkspaceId } =
+    useGetCurrentChannelData();
+  const [updateThread] = useUpdateThreadStateMutation();
+
+  const onUpdateThread = () => {
+    updateThread({
+      sellerWorkspaceId,
+      channelId: channelId,
+      isActive: !isActive,
+    });
+  };
+
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel } = envelope || {};
   const unReadMessagesCount =
     useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
-
+  const loggedInUser = useGetLoggedInUserType();
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
+  const { issueByDistributor } = useCreateIssueThread(envelope, () => {
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    onCloseModal();
+  });
 
   const onDeleteMessage = () => {
     const onSuccess = () => {
@@ -96,12 +115,36 @@ export const ConversationView: React.FC<ConversationProps> = ({
     deleteMessage(pubnub, envelope, onSuccess, onError);
   };
 
+  useEffect(() => {
+    if (
+      loggedInUser === 'distributor' &&
+      action === 'issue' &&
+      !isUndefined(envelope)
+    ) {
+      issueByDistributor();
+    }
+  }, [action, loggedInUser, envelope]);
+
   return (
     <>
-      <Conversation onOpenDetails={() => setDetailsDrawer(true)} />
+      <Conversation
+        onOpenDetails={() => setDetailsDrawer(true)}
+        headerRightSection={
+          isMyIssue ? (
+            <span className="pn-header__right__action" onClick={onUpdateThread}>
+              {isActive ? 'End Thread' : 'Re-open Thread'}
+            </span>
+          ) : null
+        }
+      />
       <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
+        onClose={onCloseModal}
+        envelope={envelope}
+      />
+      <AddThreadMembers
+        open={loggedInUser !== 'distributor' && action === 'issue'}
         onClose={onCloseModal}
         envelope={envelope}
       />

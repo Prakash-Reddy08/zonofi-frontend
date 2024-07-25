@@ -88,12 +88,12 @@ export const MessageItem: React.FC<MessageItemProps> = (props) => {
         envelope={envelope}
       />
       <AddThreadMembers
-        messageEnvelope={envelope}
+        envelope={envelope}
         open={addThreadMembersDrawerOpen}
         onClose={() => {
           setAddThreadMembersDrawerOpen(false);
         }}
-        displayMessage={<MessageItem envelope={envelope} />}
+        // displayMessage={<MessageItem envelope={envelope} />}
       />
     </>
   );

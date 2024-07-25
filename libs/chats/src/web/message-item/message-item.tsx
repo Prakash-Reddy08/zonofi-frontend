@@ -8,6 +8,7 @@ import {
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
 import './message-item.scss';
+import { theme } from '@zonofi/common';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -29,8 +30,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   return (
     <div className={`chat-flexRowAlEnd template-root ${variant}`}>
+      {isIssue && (
+        <div
+          className="issue-marker"
+          style={{ borderColor: theme.text.secondary }}
+        />
+      )}
       <div ref={ref} className="chat-flexRowAlEnd">
-        {variant === 'receiver' && (
+        {!isIssue && variant === 'receiver' && (
           <Avatar
             id={userId}
             title={userName}

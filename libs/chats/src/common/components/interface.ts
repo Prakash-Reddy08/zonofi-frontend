@@ -65,7 +65,7 @@ export type MessageActionKeys =
   | 'copy'
   | 'reply'
   | 'forward'
-  //   | 'thread'
+  | 'issue'
   | 'delete'
   //   | 'edit'
   //   | 'star'

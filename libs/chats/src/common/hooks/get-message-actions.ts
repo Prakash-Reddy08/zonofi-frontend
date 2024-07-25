@@ -7,15 +7,12 @@ import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
-  getUserData,
   getWorkspaceId,
   store,
   updateSelectedMessage,
-  useGetLoggedInUserType,
   useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
-import { isUndefined } from 'lodash';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import axios from 'axios';
@@ -28,23 +25,12 @@ const handleCopy = async (text: string) => {
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const [parseFile, parseResponse] = useParseFileMutation();
   const { message, actions, channel } = envelope || {};
-  const {
-    text,
-    type,
-    sType,
-    sId,
-    template,
-    media = [],
-    fileUrl,
-  } = message || {};
+  const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
     channel || ''
   ];
-  const userData = getUserData(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
-  const { inviteUserType = '' } = userData || {};
-  const loggedInUser = useGetLoggedInUserType();
 
   const {
     type: channelType,
@@ -122,11 +108,6 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         (editedText || text)?.length !== 0,
       onPress: () => handleCopy(editedText || text || ''),
     },
-    // edit: {
-    //   title: 'Edit',
-    //   icon: 'Edit',
-    //   condition: false,
-    // },
     reply: {
       title: 'Reply',
       icon: 'Reply',
@@ -150,11 +131,16 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
-    // thread: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
+    issue: {
+      title: 'Issue',
+      icon: 'Issue',
+      condition:
+        channelType === ChannelTypeEnum.CUSTOMERTHREAD
+          ? status && !ownThread
+          : !ownThread,
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'issue', envelope })),
+    },
     delete: {
       title: 'Delete',
       icon: 'Delete',
@@ -170,16 +156,6 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'delete', envelope })),
     },
-    // star: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
-    // pin: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
     parse: {
       title: 'Parse',
       icon: parseResponse.isLoading ? 'Spinner' : 'Copy',
@@ -191,6 +167,21 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       ),
       onPress: onParseFile,
     },
+    // edit: {
+    //   title: 'Edit',
+    //   icon: 'Edit',
+    //   condition: false,
+    // },
+    // star: {
+    //   title: '',
+    //   icon: '',
+    //   condition: false,
+    // },
+    // pin: {
+    //   title: '',
+    //   icon: '',
+    //   condition: false,
+    // },
   };
 
   return { msgActions, actionsLoading: parseResponse.isLoading };

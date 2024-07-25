@@ -12,8 +12,13 @@ import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 
-export const Conversation: React.FC<ConversationProps> = ({
+interface ConversationWebProps extends ConversationProps {
+  headerRightSection: JSX.Element;
+}
+
+export const Conversation: React.FC<ConversationWebProps> = ({
   onOpenDetails,
+  headerRightSection,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
@@ -41,7 +46,10 @@ export const Conversation: React.FC<ConversationProps> = ({
         backgroundColor: '#FCF9F3',
       }}
     >
-      <ChatHeader onOpenDetails={onOpenDetails} />
+      <ChatHeader
+        onOpenDetails={onOpenDetails}
+        rightSection={headerRightSection}
+      />
       <MessageList isAppChannel={isApp} />
       <MessageInput hidden={hideInput} />
     </div>

@@ -75,13 +75,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       ]}
       onLongPress={onLongPress}
     >
+      {isIssue && <View style={[styles.issueMarker]} />}
       <View
         style={[conversationStyles.flexRowAlEnd]}
         onLayout={(e) => {
           setItemWidth(e.nativeEvent.layout.width);
         }}
       >
-        {variant === 'receiver' && (
+        {!isIssue && variant === 'receiver' && (
           <Avatar
             id={userId}
             title={userName}
@@ -114,6 +115,15 @@ export const styles = StyleSheet.create({
   shadow: {
     borderRadius: 4,
     backgroundColor: `${theme.text.secondary}33`,
+  },
+  issueMarker: {
+    borderLeftWidth: 3,
+    borderTopWidth: 3,
+    borderTopLeftRadius: 20,
+    height: 50,
+    width: 30,
+    margin: 5,
+    borderColor: theme.text.secondary,
   },
 });
 

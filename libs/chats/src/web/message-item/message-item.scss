@@ -10,6 +10,15 @@
     justify-content: flex-start;
   }
 
+  .issue-marker {
+    border-left: 3px solid;
+    border-top: 3px solid;
+    border-top-left-radius: 20px;
+    height: 50px;
+    width: 30px;
+    margin: 5px;
+  }
+
   .forwarded-msg {
     display: flex;
     flex-direction: row;

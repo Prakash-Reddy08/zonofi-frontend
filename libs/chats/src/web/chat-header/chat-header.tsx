@@ -11,15 +11,16 @@ import {
   useGetCurrentChannelData,
 } from '../../common';
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({ onOpenDetails }) => {
-  const {
-    channelId,
-    channelName,
-    channelMembersNames,
-    isActive,
-    isApp,
-    isMyIssue,
-  } = useGetCurrentChannelData();
+interface ChatHeaderWebProps extends ChatHeaderProps {
+  rightSection: JSX.Element;
+}
+
+export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
+  onOpenDetails,
+  rightSection,
+}) => {
+  const { channelId, channelName, channelMembersNames, isApp } =
+    useGetCurrentChannelData();
 
   return (
     <div
@@ -50,14 +51,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onOpenDetails }) => {
       </div>
       {!isApp && (
         <div className="pn-header__right">
-          {isMyIssue && (
-            <span
-              className="pn-header__right__action"
-              // onClick={onPress}
-            >
-              {isActive ? 'End Thread' : 'Re-open Thread'}
-            </span>
-          )}
+          {rightSection}
           <span onClick={onOpenDetails} className="pn-header__right__button">
             <Tooltip title="Info">
               <ChatSVGS.InfoIcon

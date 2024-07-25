@@ -12,7 +12,7 @@ export const useForwardMessage = (envelope: MessageEnvelope) => {
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const { type: channelType } = currentChannel || {};
   const { publishMessage } = usePublishMessage();
-  const message = updateMessageOnAction('forward', envelope as MessageEnvelope);
+  const message = updateMessageOnAction('forward', envelope);
 
   const forwardMessage = (selectedIds: string[]) => {
     if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {

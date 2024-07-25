@@ -2,7 +2,7 @@ import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 import { getUserData, store } from '@zonofi/seller-rtk-store';
 
 export const updateMessageOnAction = (
-  action: 'thread' | 'forward',
+  action: 'issue' | 'forward',
   envelope: MessageEnvelope
 ): MessagePayload => {
   const userDetails = getUserData(store.getState());

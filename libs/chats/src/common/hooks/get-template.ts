@@ -802,6 +802,10 @@ export const useGetTemplateFromData = (
       unknown: [],
     } as Record<TemplateKeys, TemplateParams>;
 
+    if (templateName === 'unknown' && !isEmpty(text)) {
+      return { template: getUnknownTemplate(text), buttons: [] };
+    }
+
     const params = TemplateParamsMap[templateName];
     const components = TemplateComponentsMap[templateName];
 

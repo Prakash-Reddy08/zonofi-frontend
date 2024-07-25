@@ -22,6 +22,8 @@ import { ReactComponent as DeleteWeb } from './delete.svg';
 import DeleteNative from './delete.svg';
 import { ReactComponent as SpinnerWeb } from './spinner.svg';
 import SpinnerNative from './spinner.svg';
+import { ReactComponent as IssueWeb } from './issue.svg';
+import IssueNative from './issue.svg';
 import Emoji from './emoji.svg';
 import { ReactComponent as AirplaneWeb } from './airplane.svg';
 import AirplaneNative from './airplane.svg';
@@ -42,6 +44,7 @@ export const ChatSVGS = {
   Reply: isWeb() ? ReplyWeb : ReplyNative,
   Delete: isWeb() ? DeleteWeb : DeleteNative,
   Spinner: isWeb() ? SpinnerWeb : SpinnerNative,
+  Issue: isWeb() ? IssueWeb : IssueNative,
   Emoji,
   Airplane: isWeb() ? AirplaneWeb : AirplaneNative,
   Close: isWeb() ? CloseWeb : CloseNative,
