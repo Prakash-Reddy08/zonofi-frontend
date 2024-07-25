@@ -815,15 +815,15 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li>SKU Count</li>
+              <li style={{width:'80px'}}>SKU Count</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '50%',
+                  width: 'calc(100% - 170px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {orderData?.lines?.length}
               </li>
             </ul>
@@ -837,15 +837,15 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li>Order Amount</li>
+              <li style={{width:'110px'}}>Order Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '44%',
+                  width: 'calc(100% - 200px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {' '}
                 {getFormattedAmount(props?.orderData?.total)}
               </li>
@@ -862,15 +862,15 @@ const OrderEditScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li>Scheme Savings</li>
+              <li style={{width:'110px'}}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '40%',
+                  width: 'calc(100% - 200px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {' '}
                 - {getFormattedAmount(props?.orderData?.discount)}
               </li>
@@ -885,15 +885,15 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li>Gross Amount</li>
+              <li style={{width:'100px'}}>Gross Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '44%',
+                  width: 'calc(100% - 190px)',
                   height: '1px',
                 }}
               ></li>
-              <li style={{ width: '20%', textAlign: 'right' }}>
+              <li style={{ width: '90px', textAlign: 'right' }}>
                 {' '}
                 {getFormattedAmount(
                   props?.orderData?.total - props?.orderData?.discount
@@ -910,16 +910,16 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li>GST Tax</li>
+              <li style={{width:'70px'}}>GST Tax</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
-                  width: '54%',
+                  width: 'calc(100% - 160px)',
                   height: '1px',
                 }}
               ></li>
               <li
-                style={{ color: '#DD360C', width: '20%', textAlign: 'right' }}
+                style={{ color: '#DD360C', width: '90px', textAlign: 'right' }}
               >
                 + {getFormattedAmount(props?.orderData?.tax)}
               </li>
@@ -965,7 +965,7 @@ const OrderEditScreenLayout = (props: Props) => {
               ...theme.fontConfig.condensedSemiBold,
             }}
           >
-            Order Summary
+            Order summary
           </h4>
           <div
             id="ordersummary_list"
