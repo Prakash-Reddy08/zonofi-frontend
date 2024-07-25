@@ -846,6 +846,8 @@ export const useDrawer = ({
                   PaperProps: {
                     style: {
                       fontSize: 13,
+                      maxHeight:'22rem',
+                      paddingTop:'8px'
                     },
                   },
                 }}
