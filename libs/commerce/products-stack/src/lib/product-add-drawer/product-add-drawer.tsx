@@ -826,9 +826,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         disableSticky
         sx={{ padding: '0px' }}
         style={{
-          ...theme.fontConfig.semiBold,
+          ...theme.fontConfig.bold,
           fontSize: '12px',
-          color: '#8590A2',
+          color: '#414854',
           lineHeight: '20px',
           padding: '0px 16px',
           textTransform: 'uppercase',
