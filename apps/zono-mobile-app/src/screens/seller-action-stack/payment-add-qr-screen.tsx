@@ -330,37 +330,25 @@ export const PaymentAddQRScreen: React.FC<
       });
   };
 
-  const onUploadDoc = useCallback(async () => {
+  const onUploadDoc = async () => {
     uploadPaymentModalRef.current?.close();
-    try {
-      const response = await DocumentPicker.pick({
-        presentationStyle: 'fullScreen',
-        type: [types.images],
-      });
-      const fileData = await ReactNativeBlobUtil.fs.readFile(
-        response?.[0]?.uri,
-        Encoding.BASE_64
-      );
-      onUpdateUploadedFiles({
-        type: response?.[0]?.type,
-        path: response?.[0]?.uri,
-        size: response?.[0]?.size,
-        name: response?.[0]?.name,
-        file: fileData,
-      });
-    } catch (err) {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
-          canDisplay: true,
-          responseStatus: '',
-        })
-      );
 
-      console.error(err);
-    }
-  }, []);
+    const response = await DocumentPicker.pick({
+      presentationStyle: 'fullScreen',
+      type: [types.images],
+    });
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      response?.[0]?.uri,
+      Encoding.BASE_64
+    );
+    onUpdateUploadedFiles({
+      type: response?.[0]?.type,
+      path: response?.[0]?.uri,
+      size: response?.[0]?.size,
+      name: response?.[0]?.name,
+      file: fileData,
+    });
+  };
 
   const requestDocumentPermission = () => {
     request(
