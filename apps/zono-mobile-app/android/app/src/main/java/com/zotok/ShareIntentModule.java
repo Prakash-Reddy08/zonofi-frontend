@@ -4,6 +4,7 @@ import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.Promise;
+import com.facebook.react.bridge.WritableNativeMap;
 import android.content.Intent;
 import android.util.Log;
 
@@ -21,16 +22,11 @@ public class ShareIntentModule extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void getIntent(Promise promise) {
-        Intent intent = MainActivity.getInitialIntent();
+         WritableNativeMap sharedFileInfo  = MainActivity.getInitialIntent();
 
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
-         String action = intent.getAction();
-         String type = intent.getType();
-        Log.d(TAG, "getIntent called action " + action + " type = " + type);
-
-            String fileUri = intent.getParcelableExtra(Intent.EXTRA_STREAM).toString();
-            Log.d(TAG, "fileUri = " + fileUri);
-            promise.resolve(fileUri);
+    if(sharedFileInfo != null ) {
+         Log.d(TAG, "sharedFileInfo = " + sharedFileInfo);
+            promise.resolve(sharedFileInfo);
         } else {
             promise.resolve(null);
         }
