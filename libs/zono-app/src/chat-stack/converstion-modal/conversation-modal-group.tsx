@@ -21,12 +21,11 @@ import {
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
-  navigation: any;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, navigation } = props;
+    const { envelope } = props;
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -103,7 +102,6 @@ export const ConversationModalGroup = forwardRef(
           closeModal={() => {
             createIssueModalRef.current?.close();
           }}
-          navigation={navigation}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}

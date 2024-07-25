@@ -15,7 +15,7 @@ import { isArray } from 'lodash';
 
 export const useCreateIssueThread = (
   envelope: MessageEnvelope,
-  navigateToIssueThread: () => void
+  navigateToIssueThread: (threadId?: string) => void
 ) => {
   const pubnub = usePubNub();
   const { publishMessage } = usePublishMessage();
@@ -66,8 +66,8 @@ export const useCreateIssueThread = (
             messageTimetoken: timetoken as string,
             action: { type: 'thread', value: threadId },
           });
+          navigateToIssueThread(threadId);
         }
-        navigateToIssueThread();
       } catch (e) {
         console.error(e);
       }

@@ -13,7 +13,6 @@ import {
   Strings,
   ThreadMemberItem,
   ThreadMemberList,
-  ZONOAPPROUTES,
   useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
@@ -23,27 +22,20 @@ interface CreateIssueModalProps {
   ref: React.ForwardedRef<BottomSheetModalMethods>;
   envelope: MessageEnvelope;
   closeModal: () => void;
-  navigation: any;
 }
 
 export const CreateIssueModal = forwardRef(
   (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
-    const { envelope, closeModal, navigation } = props;
+    const { envelope, closeModal } = props;
     const { fetchChannelDetails } = useFetchChannelDetails();
     const channel = useAppSelector(getCurrentChannel);
-    const { id: channelId, sellerWorkspaceId } = channel || {};
+    const { sellerWorkspaceId } = channel || {};
 
-    // const { issueFromCustomerThread } = useCreateIssueThread(envelope, () => {
-    //   fetchChannelDetails(
-    //     channelId,
-    //     workspaceId,
-    //     sellerWorkspaceId || workspaceId,
-    //     () => {
-    //       // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-    //     }
-    //   ),
-    //     ref.current.close();
-    // });
+    const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
+      fetchChannelDetails(id, workspaceId, sellerWorkspaceId || workspaceId),
+        //@ts-ignore
+        ref.current.close();
+    });
 
     const [teamMembers, setTeamMembers] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -55,7 +47,7 @@ export const CreateIssueModal = forwardRef(
 
     useEffect(() => {
       fetchTeamMembersApi();
-    }, [ref.current]);
+    }, [ref]);
 
     const fetchTeamMembersApi = () => {
       fetchTeamMembers({
@@ -104,7 +96,7 @@ export const CreateIssueModal = forwardRef(
     };
 
     const onStartPress = () => {
-      // issueFromCustomerThread(selectedIds);
+      issueFromCustomerThread(selectedIds);
     };
 
     const renderContent = () => {

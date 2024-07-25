@@ -55,16 +55,9 @@ export const ConversationScreen: React.FC<
   } = channel || {};
   const { open, type: actionType, customerId, entityId } = chatActions;
 
-  // const { issueByDistributor } = useCreateIssueThread(envelope, () => {
-  //   fetchChannelDetails(
-  //     channelId,
-  //     workspaceId,
-  //     sellerWorkspaceId || workspaceId,
-  //     () => {
-  //       // navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-  //     }
-  //   );
-  // });
+  const { issueByDistributor } = useCreateIssueThread(envelope, (id) => {
+    fetchChannelDetails(id, workspaceId, sellerWorkspaceId || workspaceId);
+  });
 
   useEffect(() => {
     if (open) {
@@ -112,10 +105,9 @@ export const ConversationScreen: React.FC<
         ref?.current?.onForwardMessage();
         break;
       case 'issue':
-        ref?.current?.onCreateIssue();
-        // loggedInUser === InviteUserType.DISTRIBUTOR
-        //   ? issueByDistributor()
-        //   : ref?.current?.onCreateIssue();
+        loggedInUser === InviteUserType.DISTRIBUTOR
+          ? issueByDistributor()
+          : ref?.current?.onCreateIssue();
         break;
       default:
         break;
@@ -214,11 +206,7 @@ export const ConversationScreen: React.FC<
         }
         onGoBack={onGoBack}
       />
-      <ConversationModalGroup
-        ref={ref}
-        envelope={envelope}
-        navigation={navigation}
-      />
+      <ConversationModalGroup ref={ref} envelope={envelope} />
     </>
   );
 };
