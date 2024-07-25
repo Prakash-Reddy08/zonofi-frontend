@@ -6,7 +6,7 @@ import './index.scss';
 
 export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(1);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   return (
     <div className="import-setting">

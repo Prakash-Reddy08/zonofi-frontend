@@ -502,6 +502,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             <TextField
               label={'Invoice Amount'}
               variant="outlined"
+              type="number"
               required={true}
               placeholder="Enter amount"
               name={'invoiceAmount'}
@@ -579,12 +580,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 }}
                 slotProps={{
                   textField: {
-                    required:
-                      actionDrawer?.type === ChatActionType.CREATE_INVOICE ||
-                      false,
-                    error: errorInput === 'dueDate' || false,
-                    helperText:
-                      errorInput === 'dueDate' ? 'Required field' : null,
+                    required: false,
                   },
                 }}
                 sx={{

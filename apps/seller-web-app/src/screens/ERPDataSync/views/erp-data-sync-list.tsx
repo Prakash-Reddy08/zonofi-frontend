@@ -6,7 +6,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { EmptyView } from '@zonofi/seller-components';
+import { EmptyView } from '@zonofi/seller-design-system';
 import { useErpDataSyncList } from '../hooks/use-erp-data-sync-list';
 
 interface ERPDataSyncListProps {
@@ -17,7 +17,15 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
   goToSetup,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const { columns, getData, listErpUploadsAPIResponse } = useErpDataSyncList();
+  const {
+    columns,
+    getData,
+    listErpUploadsAPIResponse,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+  } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
     return (
@@ -47,11 +55,11 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             startRecord: 0,
             endRecord: 0,
             totalRecords: 0,
-            setPageNo: () => {},
-            pageNo: 1,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
             lastPage: 0,
-            pageSize: 20,
-            setPageSize: () => {},
+            pageSize: pageSize,
+            setPageSize: setPageSize,
           }}
           extraJSXElements={[<NewSyncBtn />]}
           heading={{
@@ -61,11 +69,18 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
       </div>
       {listErpUploadsAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
-      ) : listErpUploadsAPIResponse?.data?.length === 0 ? (
+      ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ? (
         <EmptyView
           header="No records found"
           image={SHARED_SVGS.InfoIcon}
-          subHeader="No data sync has been initiated yet. Click on the settings icon to set up automatic data sync from your ERP. To create a manual sync, click on the “New Data Sync” button."
+          subHeader={
+            <>
+              No data sync has been initiated yet. Click on the settings icon to
+              set up automatic data sync from your ERP.
+              <br /> To create a manual sync, click on the “New Data Sync”
+              button.
+            </>
+          }
         />
       ) : (
         <AllInclusiveTable

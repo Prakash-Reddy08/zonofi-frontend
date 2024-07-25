@@ -34,10 +34,13 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    getBulkImports: builder.query<BulkImportResponse, { companyCode: string }>({
+    getBulkImports: builder.query<
+      BulkImportResponse,
+      { companyCode: string; pageNo: number; pageSize: number }
+    >({
       query(arg) {
         return {
-          url: `mdm-integration/uploadbatch/allUploadedBatches`,
+          url: `mdm-integration/uploadbatch/history`,
           method: 'GET',
           params: arg,
         };
@@ -54,24 +57,26 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     listErpUploads: builder.mutation<
-      ListErpUploadsResponse[],
+      ListErpUploadsResponse,
       ListErpUploadsRequest
     >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
+          params: args?.params,
         };
       },
     }),
     erpUploadBatchDetails: builder.mutation<
-      ErpUploadBatchDetailsResponse[],
+      ErpUploadBatchDetailsResponse,
       ErpUploadBatchDetailsRequest
     >({
       query(args) {
         return {
           url: `mdm-integration/erp-sync/details/${args?.uploadBatchId}`,
           method: 'POST',
+          params: args?.params,
         };
       },
     }),

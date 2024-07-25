@@ -321,7 +321,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const key = Object.keys(invoiceDetails)[i];
       const ignoreKeys =
         actionDrawer?.type === ChatActionType.CREATE_INVOICE
-          ? ['note', 'presignedUrls']
+          ? ['note', 'presignedUrls', 'dueDate']
           : ['note', 'presignedUrls', 'dueDate', 'orderNumbers'];
       if (
         !ignoreKeys?.includes(key) &&
