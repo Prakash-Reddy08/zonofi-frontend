@@ -9,6 +9,7 @@ import {
   getCustomerInvite,
   showToast,
   useGetOrderDetailsMutation,
+  useGetProductsMutation,
   useGetTrackPODetailsMutation,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -45,8 +46,19 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
+  const [fetchProducts, productResponse] = useGetProductsMutation();
+
+  const [searchKey, setSearchKey] = useState('');
 
   const isPoFile = isNaN(Number(orderId));
+
+  const getProducts = () => {
+    fetchProducts({
+      workspaceId: seller?.workspaceId,
+      params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
+      body: { searchKey: searchKey },
+    });
+  };
 
   const getOrder = async () => {
     if (isPoFile) {
@@ -78,6 +90,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     getOrder();
+    getProducts();
   }, [orderId]);
 
   useEffect(() => {
@@ -146,10 +159,15 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   return data?.status === OrderStatusEnum.ADDING_ITEMS ? (
-    <OrderEditScreenLayout orderData={data} />
+    <OrderEditScreenLayout
+      productsData={{
+        products: productResponse?.data?.products,
+        searchKey: searchKey,
+      }}
+      orderData={data}
+    />
   ) : (
     <OrderDetailsScreenLayout orderData={data} />
-    
   );
   // <div
   //   className="screen"
