@@ -522,7 +522,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     for (let item of headDivisionOptions) {
       for (let entry of item.data) {
         if (entry.code === searchCode) {
-          return entry.name;
+          return `${item.name} (${entry.name})`;
         }
       }
     }
@@ -834,7 +834,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           textTransform: 'uppercase',
         }}
       >
-        {item?.code}
+        {item?.name}
       </ListSubheader>,
       ...(item?.data?.map((subHead) => (
         <MenuItem
@@ -1100,7 +1100,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [createProductResponse]);
 
   const extractHeadDivisionData = (data: any) => {
-    const result: { code: string; data: any }[] = [];
+    const result: { name:string, code: string; data: any }[] = [];
 
     data.forEach((item: any) => {
       const existing = result.find(
@@ -1111,6 +1111,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         existing.data.push({ name: item.name, code: item.code });
       } else {
         result.push({
+          name: item.headDivision.name,
           code: item.headDivision.code,
           data: [{ name: item.name, code: item.code }],
         });
