@@ -156,7 +156,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   return (
     <div
       style={{
-        backgroundImage: _.isEmpty(channel) ? '' : `url(${backgroundImage})`,
+        backgroundImage:
+          _.isEmpty(channel) && false ? '' : `url(${backgroundImage})`,
         backgroundRepeat: 'repeat',
         backgroundColor: _.isEmpty(channel) ? '#fff' : '#FCF9F3',
       }}
