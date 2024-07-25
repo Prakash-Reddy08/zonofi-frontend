@@ -9,7 +9,7 @@ import {
   getWorkspaceId,
   store,
   updateUnreadMessageCount,
-  useGetLoggedInUserType
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -27,7 +27,7 @@ import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-
 export const SideDrawerStack: React.FC = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
   const loggedInUserType = useGetLoggedInUserType();
-  const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
@@ -50,7 +50,7 @@ export const SideDrawerStack: React.FC = () => {
   }, [pubnub, userId]);
 
   const { unreadMessages } = useGetUnreadMessageCount(
-    isNotDistributor ? workspaceId : ''
+    !isDistributor ? workspaceId : ''
   );
 
   React.useEffect(() => {
@@ -72,13 +72,12 @@ export const SideDrawerStack: React.FC = () => {
       }}
       drawerContent={(props) => <MainSideDrawer {...props} />}
     >
-      {!isNotDistributor && (
+      {isDistributor ? (
         <Drawer.Screen
           name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
           component={ZonoDistributorBottomNavigationStack}
         />
-      )}
-      {isNotDistributor && (
+      ) : (
         <Drawer.Screen
           name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
           component={BottomNavigationSalesRepStack}

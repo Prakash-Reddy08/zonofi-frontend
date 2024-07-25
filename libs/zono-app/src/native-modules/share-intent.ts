@@ -1,7 +1,8 @@
+import { SharedIntent } from '@zonofi/seller-rtk-store';
 import { NativeModules } from 'react-native';
 
 type ShareIntentType = {
-  getIntent(): Promise<string | null>;
+  getIntent(): Promise<SharedIntent | null>;
 };
 
 const { ShareIntent } = NativeModules;

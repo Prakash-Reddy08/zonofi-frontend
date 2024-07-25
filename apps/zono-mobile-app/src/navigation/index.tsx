@@ -6,10 +6,12 @@ import { QuickLinksStack } from './quick-links-stack';
 import {
   ConnectivityComponent,
   InviteUserType,
+  SharedIntentModal,
   ZONOAPPROUTES,
   extractIdsFromUrl,
   navigationRef,
   useNotificationServices,
+  useShareIntent,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
@@ -24,7 +26,10 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetModalProvider,
+} from '@gorhom/bottom-sheet';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
 import {
@@ -107,8 +112,11 @@ export const RootNavigator = () => {
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
-
   const workspace = useAppSelector(getWorkspace);
+  const shareFileRef = React.useRef<BottomSheetModal>(null);
+  const showShareFileModal = () => {
+    shareFileRef.current?.present();
+  };
 
   useEffect(() => {
     if (workspace?.timeZone) {
@@ -128,6 +136,8 @@ export const RootNavigator = () => {
   }, [userId]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
+
+  useShareIntent({ onUpdateIntent: showShareFileModal });
 
   useEffect(() => {
     const getUrl = async () => {
@@ -166,6 +176,7 @@ export const RootNavigator = () => {
             {isAuthenticated ? AppNavigator() : AuthNavigator()}
           </RootStack.Navigator>
           <ConnectivityComponent />
+          <SharedIntentModal ref={shareFileRef} />
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>
