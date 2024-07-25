@@ -1,20 +1,20 @@
-import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
-
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { CustomSvg } from '../custom-svg/custom-svg';
 import _ from 'lodash';
-import { maxWidth } from '@mui/system';
+import './styles.scss';
 
-/* eslint-disable-next-line */
+interface Tabs {
+  tabName: string;
+  tabIcon?: any;
+}
 export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
   selectedTab: number;
-  tabs: string[];
+  tabs: Tabs[];
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
-  tabWidth?: number;
-  tabSpace?: number;
+  tabTextStyle?: any;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -23,63 +23,50 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabs,
   tabButtonContainerStyles,
   tabButtonStyle,
-  tabWidth = 115,
-  tabSpace = 0,
+  tabTextStyle,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const theme = useContext(ThemeContext).theme;
 
   return (
-    <View style={[styles['tabButtons'], tabButtonContainerStyles]}>
+    <div
+      className="switch-tab-button-container"
+      style={tabButtonContainerStyles}
+    >
       {tabs.map((tab, index) => (
-        <TouchableOpacity
+        <div
           key={index}
-          style={[
-            styles['tabButton'],
-            selectedTab === index && styles['activeTabButton'],
-            {minWidth: tabWidth, marginRight: tabSpace }
-          ]}
-          onPress={() => {
+          className={`swicth-tab-button ${
+            selectedTab === index ? 'swicth-active-tab-button' : ''
+          }`}
+          style={tabButtonStyle}
+          onClick={() => {
             setSelectedTab(index);
           }}
         >
-          <Text
-            style={[
-              {
-                alignSelf: 'center',
-                color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                fontSize: 16,
-              },
-              tabButtonStyle,
-            ]}
+          {tab?.tabIcon && !_.isEmpty(tab?.tabIcon) && (
+            <CustomSvg
+              svg={tab?.tabIcon}
+              colors={{
+                fill: selectedTab === index ? '#2C9AD9' : theme.text.primary,
+              }}
+            />
+          )}
+          <div
+            style={{
+              alignSelf: 'center',
+              color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontSize: 16,
+              marginLeft: 4,
+              ...tabTextStyle,
+            }}
           >
-            {tab}
-          </Text>
-        </TouchableOpacity>
+            {tab?.tabName}
+          </div>
+        </div>
       ))}
-    </View>
+    </div>
   );
 };
 
 export default NewSwitchTabs;
-
-const styles = EStyleSheet.create({
-  tabButtons: {
-    flexDirection: 'row',
-    paddingTop: 2.5,
-    paddingRight: 20,
-  },
-  tabButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    minWidth: 115,
-    height: 35,
-  },
-  activeTabButton: {
-    borderStyle: 'soild',
-    borderBottomWidth: 2,
-    borderBottomColor: '#2C9AD9',
-  },
-});
