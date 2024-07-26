@@ -20,6 +20,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
 
 interface ChatHeaderProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -78,11 +79,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
 
   const isThread = threadTypes.includes(type);
 
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
+
+  console.log('selectedCustomer', selectedCustomer?.data)
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -270,7 +273,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
           title={title}
           id={id}
           emoji={emojiId}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+          imgUrl={
+            isActive ||
+            selectedCustomer?.isLoading
+              ? ''
+              : SHARED_SVGS.LockIcon
+          }
         />
         <div>
           <div

@@ -1,15 +1,16 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import './views.scss';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface DropDownProps {
   selectedValue: string;
+  master: string;
   options?: { id: string; text1: string; text2?: string }[];
   hideAvatar?: boolean;
 }
 
 export const DropDown = (props: DropDownProps) => {
-  const { selectedValue, options, hideAvatar = false } = props;
+  const { selectedValue, master, options, hideAvatar = false } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [showOption, setShowOption] = useState(false);
@@ -72,6 +73,12 @@ export const DropDown = (props: DropDownProps) => {
         >
           {selectedValue}
         </span>
+        <img
+          alt="icon"
+          src={showOption ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+          width="12px"
+          height="7px"
+        />
       </div>
       {showOption && (
         <div
@@ -88,7 +95,7 @@ export const DropDown = (props: DropDownProps) => {
               padding: '12px 12px 8px 12px',
             }}
           >
-            Recommended Customers
+            Recommended {master}
           </span>
           <div
             style={{

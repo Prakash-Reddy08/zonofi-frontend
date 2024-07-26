@@ -31,7 +31,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({
             <img
               src={SHARED_SVGS.ArrowLeft}
               alt=""
-              style={{ marginLeft: 16, marginRight: 16, marginTop: 6 }}
+              style={{ marginLeft: 5, marginRight: 5, marginTop: 6 }}
             />
           </div>
         )}

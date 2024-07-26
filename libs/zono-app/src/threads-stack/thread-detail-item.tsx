@@ -104,7 +104,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.gap15,
         ]}
       >
-        {props.count && (
+        {props?.count !== undefined && (
           <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
         )}
         {showRightIcon &&

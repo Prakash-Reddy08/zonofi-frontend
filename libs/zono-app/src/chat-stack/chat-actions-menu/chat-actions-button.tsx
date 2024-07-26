@@ -44,7 +44,7 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
           // @ts-ignore
           width={28}
           height={28}
-          color={colors['lightTheme'].lynxBlue}
+          color={colors['lightTheme'].brandiesBlue}
         />
       </Animated.View>
     </Pressable>

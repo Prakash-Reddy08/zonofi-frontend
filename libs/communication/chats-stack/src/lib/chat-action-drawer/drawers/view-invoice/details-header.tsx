@@ -98,14 +98,14 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             endDate: '',
           }}
         />
-        {loggedInUserType !== 'distributor' ? (
+        {/* {loggedInUserType !== 'distributor' ? (
           <COMMS_SVGS.AccessibilityIcon
             width={22}
             height={22}
             style={{ cursor: 'pointer' }}
             onClick={onOpenKeyboardInfo}
           />
-        ) : null}
+        ) : null} */}
         {!hideCloseIcon && (
           <COMMS_SVGS.CloseCross
             height={22}

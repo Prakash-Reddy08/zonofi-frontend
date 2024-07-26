@@ -74,6 +74,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       includeTeamCustomersMapping: true,
     };
     fetchCustomerSearchList(customerPayload);
+    setSelectedTab(SelectedTabEnum.DETAILS);
   }, [channel]);
 
   useEffect(() => {
@@ -84,9 +85,15 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel]);
 
+  // useEffect(() => {
+  //   if (tab === 1) {
+  //     setSelectedTab(SelectedTabEnum.DETAILS);
+  //   }
+  // }, [tab]);
+
   useEffect(() => {
     actionDrawer?.subType &&
-      setSelectedTab(actionDrawer.subType as SelectedTabEnum);
+      setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
     setTab(actionDrawer?.tab ?? 0);
   }, [actionDrawer]);
 
@@ -132,13 +139,16 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       customerSearchListRes?.data?.customers &&
       customerSearchListRes?.isSuccess
     ) {
-      if (customerSearchListRes?.data?.customers?.[0]) {
+      if (
+        customerSearchListRes?.data?.customers?.[0] &&
+        customerSearchListRes?.data?.customers?.[0].id === channel?.customerId
+      ) {
         dispatch(
-          updateSelectedThreadCustomer(
-            customerSearchListRes?.data?.customers?.[0]
-          )
+          updateSelectedThreadCustomer({
+            data: customerSearchListRes?.data?.customers?.[0],
+            isLoading: false,
+          })
         );
-
       }
     }
   }, [customerSearchListRes]);

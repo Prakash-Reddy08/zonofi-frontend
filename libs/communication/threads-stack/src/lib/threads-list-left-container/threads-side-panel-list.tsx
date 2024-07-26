@@ -16,6 +16,9 @@ import {
   useFilterCustomerThreadMutation,
   getUserData,
   Enquiry,
+  getCurrentChannel,
+  useLazyGetChannelDetailsQuery,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { orderTags } from './threads-side-panel-header';
 
@@ -113,6 +116,25 @@ export const ThreadsSidePanelList: React.FC<ThreadsSidePanelListProps> = ({
       setFilteredThreadData(filterResults);
     }
   }, [filteredCustomerThreadResponse]);
+  const channel = useAppSelector(getCurrentChannel);
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+
+  const fetchChannelDetails = () => {
+    getChannelDetails({
+      channelId: channel?.id,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
+  useEffect(() => {
+    fetchChannelDetails();
+  }, [currentChannelId]);
+
 
   const data =
     !_.isUndefined(filteredThreadData) && threadTabNavigationValue === 'THC'

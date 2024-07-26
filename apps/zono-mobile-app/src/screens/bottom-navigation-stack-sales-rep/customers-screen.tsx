@@ -5,6 +5,7 @@ import {
   dispatch,
   getAppliedFilters,
   getUserData,
+  updateIsDistributorFlow,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
@@ -252,6 +253,7 @@ export const CustomersScreen = ({ navigation, route }) => {
 
   useFocusEffect(() => {
     dispatch(updateSelectedPrincipal());
+    dispatch(updateIsDistributorFlow(false));
   });
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);

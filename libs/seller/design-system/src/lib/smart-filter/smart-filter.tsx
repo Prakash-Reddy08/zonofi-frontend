@@ -442,6 +442,54 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+            case ListInputItemOptions.mappingStatus:
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.mappingStatus,
+                  inputItems: [
+                    {
+                      id: 'AUTO',
+                      value: 'auto',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                    {
+                      id: 'MANUAL',
+                      value: 'manual',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                  ],
+                })
+              );
+              break;
+              case ListInputItemOptions.adminImportSource:
+                dispatch(
+                  addListInputItems({
+                    key: ListInputItemOptions.adminImportSource,
+                    inputItems: [
+                      {
+                        id: 'manual',
+                        value: 'Manual',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                      {
+                        id: 'upload',
+                        value: 'Upload',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                      {
+                        id: 'whatsapp',
+                        value: 'Whatsapp',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                    ],
+                  })
+                );
+                break;
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({
@@ -609,6 +657,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          
 
           default:
             break;

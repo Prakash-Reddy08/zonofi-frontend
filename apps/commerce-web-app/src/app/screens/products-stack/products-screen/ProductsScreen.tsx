@@ -158,8 +158,10 @@ export const ProductsScreen: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
   const loggedInUserType = useGetLoggedInUserType();
-
-  const tabs = ['Products', 'Categories'];
+  const tabs = [
+    { tabName: 'Products', tabIcon: '' },
+    { tabName: 'Categories', tabIcon: '' },
+  ];
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -845,12 +847,13 @@ export const ProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
-        skuCode: '',
+        skuCode: skuCode,
         sortDirection: 'ASC',
         sortBy: '',
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
         cfaIds: [],
         categoryCodes: [],
         statusFilter: '',
@@ -869,11 +872,12 @@ export const ProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCfas: true,
         includeCategoryCodesList: true,
-        skuCode: '',
+        skuCode: skuCode,
         sortDirection: '',
         sortBy: '',
         inventoryFilter: '',
         stockFilter: '',
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
@@ -1219,14 +1223,7 @@ export const ProductsScreen: React.FC = () => {
                   // StringInputItemOptions.composition,
                 ],
                 listInputItemOptions: [
-                  ListInputItemOptions.activeStatus,
-                  ListInputItemOptions.divisions,
-                  ListInputItemOptions.categories,
-                  // ListInputItemOptions.collections,
-                  // ListInputItemOptions.cfaInventory,
-                  // ListInputItemOptions.stockLevel,
-                  ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                 ListInputItemOptions.mappingStatus
                 ],
                 sales: salesView || cfaView,
               }}
