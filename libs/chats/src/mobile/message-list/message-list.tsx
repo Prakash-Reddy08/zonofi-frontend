@@ -9,11 +9,12 @@ import {
   useMessageListCore,
 } from '../../common';
 import { FlashList } from '@shopify/flash-list/src';
-import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
+import { displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
+import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
   const {
@@ -30,6 +31,7 @@ export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
   const flatlistRef =
     React.useRef<FlashList<(string | MessageEnvelope)[]>>(null);
   const [loadMore, setLoadMore] = useState(false);
+  const showLoader = useAppSelector(getShowLoader);
 
   const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
     groupMessagesByDay(messages)
@@ -76,46 +78,53 @@ export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
       {!fetchingMessages && isEmpty(messages) ? (
         <EmptyConversationView />
       ) : (
-        <FlashList
-          ref={flatlistRef}
-          data={groupedMessages}
-          renderItem={renderItem}
-          getItemType={(item) => {
-            // To achieve better performance, specify the type based on the item
-            return typeof item === 'string' ? 'sectionHeader' : 'row';
-          }}
-          contentContainerStyle={{ paddingHorizontal: 4 }}
-          inverted={fetchingMessages || isEmpty(messages) ? false : true}
-          estimatedItemSize={300}
-          keyExtractor={(_, index) => index.toString()}
-          onEndReached={() => {
-            fetchingMessages && isEmpty(messages)
-              ? setLoadMore(false)
-              : setLoadMore(true);
-          }}
-          keyboardShouldPersistTaps={'handled'}
-          // ListEmptyComponent={ListEmptyComponent}
-          // ListFooterComponent={
-          //   loadMore ? (
-          //     <ActivityIndicator size="large" color={colors.textSecondary} />
-          //   ) : null
-          // }
-          // onScroll={handleScroll}
-          // onContentSizeChange={(_, contentHeight) => {
-          //   if (
-          //     contentHeight <= listHeight.current &&
-          //     !paginationEnd &&
-          //     !currentChannelInitMessagesLoaded
-          //   ) {
-          //     if (!fetchingMessages) fetchHistory();
-          //   } else {
-          //     setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
-          //   }
-          // }}
-          // onLayout={(ev) => {
-          //   listHeight.current = ev.nativeEvent.layout.height;
-          // }}
-        />
+        <View style={conversationStyles.flex1}>
+          {showLoader && (
+            <View style={conversationStyles.loaderStyle}>
+              <ActivityIndicator size="large" color="grey" />
+            </View>
+          )}
+          <FlashList
+            ref={flatlistRef}
+            data={groupedMessages}
+            renderItem={renderItem}
+            getItemType={(item) => {
+              // To achieve better performance, specify the type based on the item
+              return typeof item === 'string' ? 'sectionHeader' : 'row';
+            }}
+            contentContainerStyle={{ paddingHorizontal: 4 }}
+            inverted={fetchingMessages || isEmpty(messages) ? false : true}
+            estimatedItemSize={300}
+            keyExtractor={(_, index) => index.toString()}
+            onEndReached={() => {
+              fetchingMessages && isEmpty(messages)
+                ? setLoadMore(false)
+                : setLoadMore(true);
+            }}
+            keyboardShouldPersistTaps={'handled'}
+            // ListEmptyComponent={ListEmptyComponent}
+            // ListFooterComponent={
+            //   loadMore ? (
+            //     <ActivityIndicator size="large" color={colors.textSecondary} />
+            //   ) : null
+            // }
+            // onScroll={handleScroll}
+            // onContentSizeChange={(_, contentHeight) => {
+            //   if (
+            //     contentHeight <= listHeight.current &&
+            //     !paginationEnd &&
+            //     !currentChannelInitMessagesLoaded
+            //   ) {
+            //     if (!fetchingMessages) fetchHistory();
+            //   } else {
+            //     setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
+            //   }
+            // }}
+            // onLayout={(ev) => {
+            //   listHeight.current = ev.nativeEvent.layout.height;
+            // }}
+          />
+        </View>
       )}
     </>
   );

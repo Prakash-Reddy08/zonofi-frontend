@@ -17,6 +17,7 @@ import {
   ChannelTypeEnum,
   MessageType,
   AppId,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
@@ -68,6 +69,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const { type: channelType, appId } = currentChannel || {};
@@ -313,7 +315,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.VIEW_INVOICE,
-              animations: true,
+              animations:
+                actionDrawer.type === ChatActionType.NONE ? true : false,
               entityId: id,
               customerId: currentChannel?.customerId || '',
             })

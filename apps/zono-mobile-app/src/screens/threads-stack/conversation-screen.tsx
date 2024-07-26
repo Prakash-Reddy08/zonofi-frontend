@@ -15,6 +15,8 @@ import {
   getSelectedMessage,
   useGetLoggedInUserType,
   getWorkspaceId,
+  updateSelectedMessage,
+  updateShowLoader,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
@@ -54,9 +56,19 @@ export const ConversationScreen: React.FC<
     sellerWorkspaceId,
   } = channel || {};
   const { open, type: actionType, customerId, entityId } = chatActions;
+  const onCloseModal = () => {
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    dispatch(updateShowLoader(false));
+  };
 
   const { issueByDistributor } = useCreateIssueThread(envelope, (id) => {
-    fetchChannelDetails(id, workspaceId, sellerWorkspaceId || workspaceId);
+    fetchChannelDetails(
+      id,
+      workspaceId,
+      sellerWorkspaceId || workspaceId,
+      () => onCloseModal(),
+      () => onCloseModal()
+    );
   });
 
   useEffect(() => {
@@ -96,6 +108,11 @@ export const ConversationScreen: React.FC<
     }
   }, [open, actionType]);
 
+  const distributorIssueAction = () => {
+    dispatch(updateShowLoader(true));
+    issueByDistributor();
+  };
+
   useEffect(() => {
     switch (action) {
       case 'delete':
@@ -106,7 +123,7 @@ export const ConversationScreen: React.FC<
         break;
       case 'issue':
         loggedInUser === InviteUserType.DISTRIBUTOR
-          ? issueByDistributor()
+          ? distributorIssueAction()
           : ref?.current?.onCreateIssue();
         break;
       default:
