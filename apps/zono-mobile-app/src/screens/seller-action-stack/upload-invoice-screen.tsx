@@ -6,6 +6,7 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getSharedIntent,
   getWorkspaceId,
   showToast,
   useAppSelector,
@@ -89,6 +90,7 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const sharedIntent = useAppSelector(getSharedIntent);
   const isDisableSubmit = React.useMemo(
     () =>
       isEmpty(invoiceDetails.invoiceNumber) ||
@@ -554,6 +556,22 @@ export const UploadInvoiceScreen: React.FC<
         ...prev,
         orderNumber: route.params?.orderNumber,
       }));
+    }
+    if (route.params?.isFromSharedIntent && sharedIntent) {
+      const updatedUploadedFile = async () => {
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          sharedIntent.uri,
+          Encoding.BASE_64
+        );
+        onUpdateUploadedFiles({
+          type: sharedIntent?.type,
+          path: sharedIntent?.uri,
+          name: sharedIntent?.name,
+          size: sharedIntent?.size,
+          file: fileData,
+        });
+      };
+      updatedUploadedFile();
     }
   }, [route?.params]);
 
