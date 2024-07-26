@@ -2,7 +2,8 @@ import { Api } from '../api';
 import {
   BulkImportDataRequest,
   BulkImportDataResponse,
-  BulkImportResponse,
+  BulkImportListRequest,
+  BulkImportListResponse,
   BulkUploadRequest,
   ErpFileUploadRequest,
   ErpUploadBatchDetailsRequest,
@@ -22,6 +23,18 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getBulkImportsList: builder.query<
+      BulkImportListResponse,
+      BulkImportListRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/history`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     getBulkImportData: builder.query<
       BulkImportDataResponse,
       BulkImportDataRequest
@@ -30,19 +43,7 @@ export const bulkImportApi = Api.injectEndpoints({
         return {
           url: `mdm-integration/uploadbatch/details/${arg?.uploadBatchId}`,
           method: 'GET',
-          params: arg,
-        };
-      },
-    }),
-    getBulkImports: builder.query<
-      BulkImportResponse,
-      { companyCode: string; pageNo: number; pageSize: number }
-    >({
-      query(arg) {
-        return {
-          url: `mdm-integration/uploadbatch/history`,
-          method: 'GET',
-          params: arg,
+          params: arg?.params,
         };
       },
     }),
@@ -85,9 +86,8 @@ export const bulkImportApi = Api.injectEndpoints({
 
 export const {
   useBulkUploadMutation,
-  useLazyGetBulkImportsQuery,
+  useLazyGetBulkImportsListQuery,
   useLazyGetBulkImportDataQuery,
-  useGetBulkImportDataQuery,
   useErpFileUploadMutation,
   useListErpUploadsMutation,
   useErpUploadBatchDetailsMutation,

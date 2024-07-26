@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
+  getPaginationKey,
   getWorkspaceId,
   useAppSelector,
   useListErpUploadsMutation,
@@ -14,9 +15,10 @@ import { ALL_ROUTES } from '@zonofi/shared';
 export const useErpDataSyncList = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const pagination = useAppSelector(getPaginationKey);
 
   const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(pagination);
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();

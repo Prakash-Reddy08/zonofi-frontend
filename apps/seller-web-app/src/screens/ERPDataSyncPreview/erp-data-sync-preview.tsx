@@ -43,7 +43,11 @@ export const ERPDataSyncPreview: React.FC = () => {
         <div
           className="erp-sync-preview-back-section"
           style={{ ...theme.fontConfig.semiBold, cursor: 'pointer' }}
-          onClick={() => navigate(ALL_ROUTES.BULK_IMPORTS.path)}
+          onClick={() =>
+            navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+              state: 'erp',
+            })
+          }
         >
           <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back

@@ -110,6 +110,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       title: 'Send Payment Request',
       icon: 'Payment',
       onPress: () => {
+        onHandleShowAction(false);
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,

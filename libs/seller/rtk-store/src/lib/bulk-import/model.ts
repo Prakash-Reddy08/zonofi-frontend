@@ -7,10 +7,12 @@ export interface BulkUploadRequest {
 }
 
 export interface BulkImportDataRequest {
-  entity: string;
   uploadBatchId: string;
-  pageNo?: number;
-  pageSize?: number;
+  params: {
+    entity: string;
+    pageNo: number;
+    pageSize: number;
+  };
 }
 
 export interface BulkImportDataResponse {
@@ -87,12 +89,18 @@ export interface BulkImportDataMdmerror {
   createdAt: string;
 }
 
-export type BulkImportResponse = {
+export interface BulkImportListRequest {
+  companyCode: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface BulkImportListResponse {
   records: BulkImport[];
   endRecord: number;
   startRecord: number;
   totalRecords: number;
-};
+}
 
 export interface BulkImport {
   id: string;
@@ -141,8 +149,9 @@ export interface ListErpUploadsRequest {
 }
 
 export interface ListErpUploadsResponse {
-  pageSize: number;
-  pageNo: number;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
   records: ListErpUploadsResponseRecord[];
 }
 

@@ -1,54 +1,64 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { AnimatedTextInput, GradientButton } from '../common';
-import {
-  AnimatedTextInputRef,
-  ErrorVariants,
-  InputKeyboardType,
-} from '../types';
 import {
   Invoice,
   dispatch,
+  getCurrentChannel,
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
-import { onlyDigits, useFetchChannelDetails, valueRequired } from '../helpers';
-import QRCodeList from './qr-code-list';
-import Share from 'react-native-share';
+import { QRCodeList } from './qr-code-list';
+import {
+  AnimatedTextInput,
+  AnimatedTextInputRef,
+  ErrorVariants,
+  GradientButton,
+  QRManageSelectionModal,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+  onlyDigits,
+  useFetchChannelDetails,
+  valueRequired,
+} from '@zonofi/zono-app';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { RemoveFromS3 } from '@zonofi/common';
 
 export const commonTextInputProps = {
-  keyboardType: InputKeyboardType.EMAIL,
   labelText: globalStyles.ttHovesMedium14.fontFamily,
   bordercolor: colors['lightTheme'].textSecondary,
   labeltextColor: colors['lightTheme'].textSecondary,
+  textFontStyle: globalStyles.ttHovesMedium16,
 };
 
 interface PaymentRequestViewProps {
   navigation: any;
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
-  channel?: any;
+  screen?: string;
 }
+
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   navigation,
   onAddNewQRPress,
   allItems,
-  channel,
+  screen,
 }) => {
-  const flatlistRef = useRef();
+  const channel = useAppSelector(getCurrentChannel);
   const invoiceAmountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
+  const QRManageModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
-  const [paginationIndex, setPaginationIndex] = useState(0);
   const [QRcodeData, setQRcodeData] = useState([]);
   const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const validationRules = [valueRequired, onlyDigits];
@@ -57,7 +67,9 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
+  const [qrSelectedItem, setQrSelectedItem] = useState(null);
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -81,6 +93,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         (item, index) => ({
           ...item,
           selected: index === 0,
+          id: index + 1,
         })
       );
       setQRcodeData(dataWithSelected);
@@ -96,14 +109,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
     });
-  };
-
-  const handleSelect = (index: number) => {
-    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
-      ...item,
-      selected: idx === index,
-    }));
-    setQRcodeData(updatedQRcodeData);
   };
 
   const onSendPaymentRequest = () => {
@@ -133,7 +138,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     postBotMessage({
       body: {
         formData,
-        sellerWorkspaceId: workspaceId || channel.sellerWorkspaceId,
+        sellerWorkspaceId: workspaceId || channel?.sellerWorkspaceId,
       },
     });
   };
@@ -141,6 +146,17 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
       fetchChannelDetailsApi();
+    }
+    if (postBotMessageAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      setLoader(false);
     }
   }, [postBotMessageAPIResponse]);
 
@@ -150,14 +166,6 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       workspaceId,
       channel.sellerWorkspaceId,
       () => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Payment Request sent',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
         navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
         setLoader(false);
       },
@@ -175,11 +183,54 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     );
   };
 
-  const onSharePress = async (item: any) => {
-    const shareOptions = {
-      url: item.file,
-    };
-    await Share.open(shareOptions);
+  const onManagePress = async (item: any) => {
+    setQrSelectedItem(item);
+    QRManageModalRef.current.present();
+  };
+
+  const onQrRemovePress = () => {
+    deleteQrFile({
+      workspaceId,
+      documentType: 'payment',
+      entityId: qrSelectedItem?.filename.substring(
+        0,
+        qrSelectedItem?.filename.lastIndexOf('.')
+      ),
+      subType: 'qr_code',
+    });
+  };
+
+  useEffect(() => {
+    if (deleteQrFileResponse.isSuccess && deleteQrFileResponse.data) {
+      const firstItem = deleteQrFileResponse.data[0];
+      if (firstItem && firstItem.url) {
+        onQrRemoveFile(firstItem.url);
+      } else {
+        QRManageModalRef.current.close();
+      }
+    }
+  }, [deleteQrFileResponse]);
+
+  const onQrRemoveFile = async (presignedUrl: string) => {
+    RemoveFromS3(presignedUrl);
+    fetchPaymentQRListApi();
+    QRManageModalRef.current.close();
+  };
+
+  const handleSelect = (selectedItem: any) => {
+    const updatedQRcodeData = QRcodeData.map((item, idx) => ({
+      ...item,
+      selected: item.id === selectedItem.id,
+    }));
+    setQRcodeData(updatedQRcodeData);
+  };
+
+  const onEditQrPress = () => {
+    QRManageModalRef.current.close();
+    navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
+      channelName: channel.channelName,
+      data: qrSelectedItem,
+    });
   };
 
   return (
@@ -223,6 +274,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               ]}
               textInputheight={50}
               validationRules={validationRules}
+              prefixTextStyle={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
               {...commonTextInputProps}
             />
             {invoiceErrorMessage && (
@@ -264,13 +319,15 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         </View>
 
         <QRCodeList
-          flatlistRef={flatlistRef}
           QRcodeData={QRcodeData}
-          paginationIndex={paginationIndex}
-          setPaginationIndex={setPaginationIndex}
           handleSelect={handleSelect}
           onAddNewQRPress={onAddNewQRPress}
-          onSharePress={onSharePress}
+          onManagePress={onManagePress}
+          screen={screen}
+          isloading={
+            fetchPaymentQRListResponse.isLoading ||
+            fetchPaymentQRListResponse.isFetching
+          }
         />
       </ScrollView>
       <View
@@ -289,6 +346,15 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           isLoading={loader}
         />
       </View>
+      <QRManageSelectionModal
+        ref={QRManageModalRef}
+        onClosePress={() => {
+          QRManageModalRef.current.close();
+        }}
+        onRemovePress={onQrRemovePress}
+        onEditPress={onEditQrPress}
+        onAcceptPress={() => {}}
+      />
     </View>
   );
 };
