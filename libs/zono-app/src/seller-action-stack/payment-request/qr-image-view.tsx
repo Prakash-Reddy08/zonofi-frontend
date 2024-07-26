@@ -35,7 +35,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
   onManagePress,
 }) => {
   const [aspectRatio, setAspectRatio] = useState(1);
-
+  console.log('index-------->', index, item.filename);
   useLayoutEffect(() => {
     if (item.file) {
       setAspectRatio(ACTUAL_WIDTH / (ACTUAL_HEIGHT - 350));
@@ -83,8 +83,8 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
               globalStyles.posAbsolute,
               globalStyles.flexRowAlCenter,
               globalStyles.width100,
-              index === 0 ? globalStyles.p16 : globalStyles.p18,
-              index === 0
+              index === 1 ? globalStyles.p16 : globalStyles.p18,
+              index === 1
                 ? globalStyles.justifyContentSpcbtwn
                 : globalStyles.justifyContentFlexEnd,
               {
@@ -92,7 +92,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
               },
             ]}
           >
-            {index === 0 && (
+            {index === 1 && (
               <View
                 style={[
                   globalStyles.pH6,
