@@ -1,21 +1,21 @@
-// .reply-msg-root {
-//   padding: 8px 16px;
-//   margin-bottom: 10px;
-//   border-radius: 4px;
-//   background-color: var(--chat--light__background--1);
-//   display: flex;
-//   border-left: 3px solid;
-// }
+.reply-msg-root {
+  padding: 8px 16px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  background-color: var(--chat--light__background--1);
+  display: flex;
+  border-left: 3px solid;
+}
 
-// .reply-msg {
-//   flex: 1;
-//   color: var(--chat--light__color--2);
-// }
+.reply-msg {
+  flex: 1;
+  color: var(--chat--light__color--2);
+}
 
-// .reply-msg-icon {
-//   width: 10px;
-//   height: 10px;
-//   cursor: pointer;
-//   margin-left: 4px;
-//   margin-top: 2px;
-// }
+.reply-msg-icon {
+  width: 10px;
+  height: 10px;
+  cursor: pointer;
+  margin-left: 4px;
+  margin-top: 2px;
+}

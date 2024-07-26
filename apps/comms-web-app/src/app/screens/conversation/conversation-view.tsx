@@ -1,5 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
+  ChatHeader,
+  MessageInput,
+  MessageList,
+  ThreadFooter,
   ChatActionDrawer,
   ForwardMessage,
 } from '@zonofi/communication-chats-stack';
@@ -16,6 +20,8 @@ import {
   updateSelectedMessage,
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
+  getCurrentChannel,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   Conversation,
@@ -27,6 +33,7 @@ import { ALL_ROUTES, WarningModal } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
 
 interface ConversationProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -125,9 +132,38 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [action, loggedInUser, envelope]);
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { id: currentChannelId, type } = currentChannel || {};
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const isClosedThread =
+    threadTypes.includes(type) && !currentChannel?.isActive;
+
+  const canType = useMemo(
+    () =>
+      !_.isEmpty(currentChannelId) &&
+      !isClosedThread &&
+      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [currentChannelId, isClosedThread, type]
+  );
+
   return (
     <>
-      <Conversation
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+        {!_.isEmpty(currentChannelId) && (
+          <ChatHeader setDetailsDrawer={setDetailsDrawer} />
+        )}
+        <MessageList addCustomerModal={addCustomerModal} />
+        <MessageInput hidden={!canType} />
+        {isClosedThread && <ThreadFooter />}
+      </div>
+      {/* <Conversation
         onOpenDetails={() => setDetailsDrawer(true)}
         headerRightSection={
           isMyIssue ? (
@@ -136,7 +172,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             </span>
           ) : null
         }
-      />
+      /> */}
       <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
