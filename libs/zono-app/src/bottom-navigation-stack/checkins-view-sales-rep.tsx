@@ -56,7 +56,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     useGetOrdersPlacedBySalesManForCustomerMutation();
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
-  
+
   React.useEffect(() => {
     if (inviteId) {
       fetchVisits({
@@ -217,7 +217,11 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, ordersCount }) => {
             {item?.workspaceInfo?.address
               ? startCase(
                   camelCase(
-                    `${item?.workspaceInfo?.address.city}, ${item?.workspaceInfo?.address?.postcode}, ${item?.workspaceInfo?.address?.state}, ${item?.workspaceInfo?.address?.country}`
+                    `${item?.workspaceInfo?.address?.city || ''}, ${
+                      item?.workspaceInfo?.address?.postcode || ''
+                    }, ${item?.workspaceInfo?.address?.state || ''}, ${
+                      item?.workspaceInfo?.address?.country || ''
+                    }`
                   )
                 )
               : '-'}
