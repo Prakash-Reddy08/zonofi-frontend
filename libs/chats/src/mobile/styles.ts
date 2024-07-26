@@ -32,4 +32,11 @@ export const conversationStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
+  loaderStyle: {
+    position: 'absolute',
+    top: ACTUAL_WIDTH / 2,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
 });
