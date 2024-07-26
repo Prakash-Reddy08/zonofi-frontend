@@ -93,7 +93,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
 
   useEffect(() => {
     actionDrawer?.subType &&
-    setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
+      setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
     setTab(actionDrawer?.tab ?? 0);
   }, [actionDrawer]);
 
@@ -139,11 +139,15 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       customerSearchListRes?.data?.customers &&
       customerSearchListRes?.isSuccess
     ) {
-      if (customerSearchListRes?.data?.customers?.[0]) {
+      if (
+        customerSearchListRes?.data?.customers?.[0] &&
+        customerSearchListRes?.data?.customers?.[0].id === channel?.customerId
+      ) {
         dispatch(
-          updateSelectedThreadCustomer(
-            customerSearchListRes?.data?.customers?.[0]
-          )
+          updateSelectedThreadCustomer({
+            data: customerSearchListRes?.data?.customers?.[0],
+            isLoading: false,
+          })
         );
       }
     }

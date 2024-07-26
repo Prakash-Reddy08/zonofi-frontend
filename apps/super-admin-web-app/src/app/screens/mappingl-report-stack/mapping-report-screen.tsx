@@ -5,19 +5,22 @@ import {
 } from '@zonofi/shared';
 import { CustomHeader, EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import React, { useContext, useState, useEffect } from 'react';
+
 import {
+  InputItem,
   useAppSelector,
   getAppliedFilters,
   getConfigByTableKey,
-  useMappingReportMutation
+  useMappingReportMutation,
+  ListInputItemOptions,
+  StringInputItemOptions
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 import { isEmpty } from 'lodash';
-import { mappingReportDummy } from './dummy-data';
+
 
 import { MappingReportList } from './mapping-report-list';
-
 
 export const MappingReportScreen: React.FC = () => {
   const currentDate = new Date(moment().format());
@@ -27,21 +30,28 @@ export const MappingReportScreen: React.FC = () => {
     const date_ = new Date(date);
     return date_.setDate(date_.getDate() + 1);
   };
+  const [sellerName, setSellerName] = useState('');
+
 
   const columnConfig = useAppSelector(getConfigByTableKey('mappingReport'));
-  const [postMappingReport, postMappingReportResponse]=useMappingReportMutation()
- 
+  const [postMappingReport, postMappingReportResponse] =
+    useMappingReportMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const defaultInitialDates = {
-    startDate: new Date(moment().subtract(30, 'days').format()),
+    startDate: new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(addDays(currentDate)),
   };
-  const startDate = moment(defaultInitialDates.startDate).format("YYYY-MM-DD").toString();
-  const endDate = moment(defaultInitialDates.endDate).format("YYYY-MM-DD").toString();
-  
+  const startDate = moment(defaultInitialDates.startDate)
+    .format('YYYY-MM-DD')
+    .toString();
+  const endDate = moment(defaultInitialDates.endDate)
+    .format('YYYY-MM-DD')
+    .toString();
 
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const [openCalender, setOpenCalender] = useState(false);
   const { theme } = useContext(ThemeContext);
 
@@ -49,20 +59,44 @@ export const MappingReportScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
+ 
+
   useEffect(() => {
+    const mappingStatusCode: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.mappingStatus]?.filter(
+        (x) => x.selected
+      );
+    const sellerName = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.sellerName]
+      : '';
+      setSellerName(sellerName);
+   
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
-    const dateObj={"startDate" :!_.isEmpty(selectedDateFilters)
-      ? moment(dateSelectionRange?.startDate).format("YYYY-MM-DD").toString()
-      : startDate,
-    "endDate": !_.isEmpty(selectedDateFilters)
-      ? moment(addDays(dateSelectionRange?.endDate)).format("YYYY-MM-DD").toString()
-      : endDate,}
+    const dateObj = {
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD').toString()
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(addDays(dateSelectionRange?.endDate))
+            .format('YYYY-MM-DD')
+            .toString()
+        : endDate,
+        "pageNumber":  pageNo,
+    "pageSize": pageSize,
+    };
+    if (mappingStatusCode?.[0]?.id) {
+      dateObj['mappingStatus'] = mappingStatusCode?.[0]?.id;
+    }
+    if (sellerName){
+      dateObj["sellerName"]=sellerName
+    }
+    
 
-    postMappingReport(dateObj)
-  }, [appliedFilters?.calendarInputItem]);
-
+    postMappingReport(dateObj);
+  }, [appliedFilters,pageNo, pageSize]);
 
   return (
     <ListingPageBaseLayout
@@ -83,8 +117,14 @@ export const MappingReportScreen: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Report' }}
           left={['heading']}
-          right={['calendar',"pagination"]}
-          filter={{}}
+          right={['filter', 'calendar', 'pagination']}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.mappingStatus],
+            stringInputItemOptions: [
+              StringInputItemOptions.sellerName,
+            
+            ],
+          }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
             setDateSelectionRange: setDateSelectionRange,
@@ -96,27 +136,27 @@ export const MappingReportScreen: React.FC = () => {
             pageSize,
             setPageNo,
             setPageSize,
-            startRecord: 1,
-            endRecord: 20,
-            totalRecords:mappingReportDummy.length,
-            lastPage: ( mappingReportDummy?.length?? 0) / pageSize,
+            startRecord: postMappingReportResponse?.data?.startRecord??0,
+            endRecord: postMappingReportResponse?.data?.endRecord??0,
+            totalRecords: postMappingReportResponse?.data?.totalRecords??0,
+            lastPage: (postMappingReportResponse?.data?.totalRecords?? 0) / pageSize,
+      
           }}
         />
-        </div>
-        {postMappingReportResponse?.isLoading ? (
-          <TableSkeleton columnCount={10} />
-        ) : !isEmpty(postMappingReportResponse) ? (
-          <MappingReportList
-            userList={postMappingReportResponse?.data ?? []}
-            columnConfig={columnConfig}
-          />
-        ) : (
-          <EmptyView
-            image={Z_SVGS.InfoIcon}
-            header={'No principal user found.'}
-          />
-        )}
-      
+      </div>
+      {postMappingReportResponse?.isLoading ? (
+        <TableSkeleton columnCount={10} />
+      ) : !isEmpty(postMappingReportResponse) ? (
+        <MappingReportList
+          userList={postMappingReportResponse?.data?.data ?? []}
+          columnConfig={columnConfig}
+        />
+      ) : (
+        <EmptyView
+          image={Z_SVGS.InfoIcon}
+          header={'No principal user found.'}
+        />
+      )}
     </ListingPageBaseLayout>
   );
 };
