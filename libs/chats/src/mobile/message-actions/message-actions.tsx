@@ -12,7 +12,7 @@ interface MessageActionsNativeProps extends MessageActionProps {
   posY: number;
 }
 
-const ACTION_ITEM_HEIGHT = 45;
+const ACTION_ITEM_HEIGHT = 32;
 const MESSAGE_INPUT_HEIGHT = 80;
 const YOffSetTop = 100;
 const YOffSetBottom = 60;

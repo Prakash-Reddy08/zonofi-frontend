@@ -83,7 +83,7 @@ const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
       format: 'IMAGE',
     },
     {
-      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n📦 Total SKUs: {{1}}\n\n*Your Requirement is*\n{{2}}\n{{3}}\n{{4}}\n\nTeam {{5}}',
+      text: '🏠 {{5}}\n-------------------------------------------------\n🛒 *New Order Created 🎉*\n\nYour order is ready for submission. Please review and submit\n\n*Your Requirement is*\n{{1}}\n{{2}}\n📦 Total SKUs: {{3}}\n{{4}}\n\nTeam {{5}}',
       type: 'BODY',
     },
     {
@@ -291,7 +291,6 @@ const getOrderTemplateParams = (
       {
         type: 'body',
         parameters: [
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
           {
             type: 'text',
             text:
@@ -300,6 +299,7 @@ const getOrderTemplateParams = (
                 .join('\n') || '',
           },
           { type: 'text', text: '' },
+          { type: 'text', text: data?.itemCount?.toString() || '-' },
           { type: 'text', text: '' },
           { type: 'text', text: sellerName },
         ],
