@@ -174,6 +174,7 @@
     "@types/pubnub": "^7.2.0",
     "@types/react-date-range": "^1.4.4",
     "@types/react-native-vector-icons": "^6.4.12",
+    "all": "^0.0.0",
     "axios": "^0.27.2",
     "babel-plugin-import": "^1.13.8",
     "buffer": "6.0.3",

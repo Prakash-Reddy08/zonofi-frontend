@@ -3,7 +3,7 @@ import {
   ThemeContext,
   TableSkeleton,
 } from '@zonofi/shared';
-import { CustomHeader, EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
+import { AppliedSmartFilterView, CustomHeader, EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import React, { useContext, useState, useEffect } from 'react';
 
 import {
@@ -54,13 +54,16 @@ export const MappingReportScreen: React.FC = () => {
 
   const [openCalender, setOpenCalender] = useState(false);
   const { theme } = useContext(ThemeContext);
-
+  
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
  
-
+  useEffect(()=>{
+    setPageNo(1)
+    setPageSize(20)
+  },[appliedFilters.calendarInputItem])
   useEffect(() => {
     const mappingStatusCode: InputItem[] =
       appliedFilters?.listInputItem &&
@@ -126,7 +129,7 @@ export const MappingReportScreen: React.FC = () => {
       >
         <CustomHeader
           heading={{ text: 'Report' }}
-          left={['heading']}
+          left={['heading','newTabs']}
          
           right={['filter', 'calendar', 'pagination']}
           filter={{
@@ -155,9 +158,11 @@ export const MappingReportScreen: React.FC = () => {
           }}
         />
       </div>
+      efdrdrfr
+      <AppliedSmartFilterView/>
       {postMappingReportResponse?.isLoading ? (
         <TableSkeleton columnCount={10} />
-      ) : !isEmpty(postMappingReportResponse) ? (
+      ) : !isEmpty(postMappingReportResponse?.data?.data) ? (
         <MappingReportList
           userList={postMappingReportResponse?.data?.data ?? []}
           columnConfig={columnConfig}
@@ -165,7 +170,7 @@ export const MappingReportScreen: React.FC = () => {
       ) : (
         <EmptyView
           image={Z_SVGS.InfoIcon}
-          header={'No principal user found.'}
+          header={'No mappingReport user found.'}
         />
       )}
     </ListingPageBaseLayout>
