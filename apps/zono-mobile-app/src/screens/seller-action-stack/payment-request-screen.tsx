@@ -27,11 +27,15 @@ export const PaymentRequestScreen: React.FC<
   //@ts-ignore
   const initialPage = route?.params?.initialPage ?? 0;
 
-  const firmList = [
-    { key: 'first', title: 'Request' },
-    { key: 'second', title: 'From Invoices' },
-  ];
-  const FirstRoute = () => {
+  const firmList = useMemo(
+    () => [
+      { key: 'first', title: 'Request' },
+      { key: 'second', title: 'From Invoices' },
+    ],
+    []
+  );
+
+  const FirstRoute = useCallback(() => {
     return (
       <PaymentRequestView
         navigation={navigation}
@@ -43,15 +47,16 @@ export const PaymentRequestScreen: React.FC<
         screen={'paymentview'}
       />
     );
-  };
-  const SecondRoute = () => {
+  }, [navigation, channelName]);
+
+  const SecondRoute = useCallback(() => {
     return (
       <FromInvoicesRequestView
         navigation={navigation}
         channelName={channelName}
       />
     );
-  };
+  }, [navigation, channelName]);
 
   const renderFirm = useCallback(
     (route: { key: string }) => {

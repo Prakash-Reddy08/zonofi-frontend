@@ -128,7 +128,7 @@ export const PaymentAddQRScreen: React.FC<
         }
       })
       .catch((error) => {
-        console.error(error);
+        console.log(error);
       });
   };
 
@@ -262,7 +262,7 @@ export const PaymentAddQRScreen: React.FC<
         }
       })
       .catch((error) => {
-        console.error(error);
+        console.log(error);
       });
   };
 
@@ -326,7 +326,7 @@ export const PaymentAddQRScreen: React.FC<
         }
       })
       .catch((error) => {
-        console.error(error);
+        console.log(error);
       });
   };
 
