@@ -62,7 +62,10 @@ export interface CustomersState {
   allAssignedCustomers: CustomerAssignedDetail[];
   selectedAssignedCustomer: CustomerAssignedDetail | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
-  selectedThreadCustomer: CustomerData | null;
+  selectedThreadCustomer: {
+    data: CustomerData | null;
+    isLoading: boolean;
+  };
 }
 
 export const initialCustomerState: CustomersState = {
@@ -86,7 +89,10 @@ export const initialCustomerState: CustomersState = {
     totalCount: null,
   },
   selectedCustomerIds: [],
-  selectedThreadCustomer: null,
+  selectedThreadCustomer: {
+    data: null,
+    isLoading: false,
+  },
   inviteId: null,
   ledgerSearchFilterInputs: {
     startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
@@ -117,9 +123,17 @@ export const customersSlice = createSlice({
     updateCustomerSelectedTab(state, action: PayloadAction<boolean>) {
       state.isAllCustomersTab = action.payload;
     },
-    updateSelectedThreadCustomer(state, action: PayloadAction<CustomerData>) {
-      console.log('triggered', action.payload)
-      state.selectedThreadCustomer = action.payload
+    updateSelectedThreadCustomer(
+      state,
+      action: PayloadAction<{
+        data: CustomerData | null;
+        isLoading: boolean;
+      }>
+    ) {
+      state.selectedThreadCustomer = {
+        data: action.payload.data,
+        isLoading: action.payload.isLoading,
+      };
     },
     getOutstandingCustomerList(
       state,
@@ -431,7 +445,7 @@ export const {
   updateAllAssignedCustomers,
   updateSelectedAssignedCustomer,
   updateSellerCustomerDetails,
-  updateSelectedThreadCustomer
+  updateSelectedThreadCustomer,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -485,4 +499,4 @@ export const getSellerCustomerDetail = createSelector(
 export const getSelectedThreadCustomer = createSelector(
   getCustomersSliceState,
   (state) => state.selectedThreadCustomer
-)
+);

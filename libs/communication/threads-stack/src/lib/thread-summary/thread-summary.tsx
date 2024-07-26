@@ -231,6 +231,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               customers?.[0]
                 ? customers?.[0]?.isActive === 1
                   ? ''
+                  : isCustomerLoading
+                  ? ''
                   : SHARED_SVGS.LockIcon
                 : ''
             }
