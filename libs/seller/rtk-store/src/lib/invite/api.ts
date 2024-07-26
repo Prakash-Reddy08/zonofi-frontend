@@ -1,6 +1,7 @@
 import { Api } from '../api/root-api';
 import { updateUser } from '../auth';
 import { store } from '../root';
+import { workspaceApi } from '../workspace';
 import {
   PrincipalInvite,
   PrincipalInviteResponse,
@@ -14,6 +15,7 @@ import {
   MergeWorkspacesByGSTRequest,
   AcceptInviteRequest,
 } from './model';
+import { updatePrincipalInvite } from './slice';
 
 export const inviteApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -44,6 +46,37 @@ export const inviteApi = Api.injectEndpoints({
       },
       transformResponse: (response: PrincipalInviteResponse) => {
         return response.principalInvites;
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const getProfilePic = async (principal: PrincipalInvite) => {
+            try {
+              const res = await dispatch(
+                workspaceApi.endpoints.getDocuments.initiate({
+                  workspaceId: principal?.senderWorkspaceId,
+                  sequenceNo: '1',
+                  subType: 'passport_photo',
+                  entityId: principal?.senderWorkspaceId,
+                  documentType: 'customer',
+                })
+              );
+              const updatedPrincipal: PrincipalInvite = {
+                ...principal,
+                profilePic: res.data?.[0]?.url || '',
+              };
+              return updatedPrincipal;
+            } catch (error) {
+              console.log(error);
+              return principal;
+            }
+          };
+
+          const updatedInvites = await Promise.all(data.map(getProfilePic));
+          dispatch(updatePrincipalInvite(updatedInvites));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     acceptTeamInvite: builder.mutation<AcceptInviteResponse, string>({
