@@ -3,8 +3,10 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { MessageEnvelope } from '@zonofi/common';
 import {
+  dispatch,
   getCurrentChannel,
   getWorkspaceId,
+  updateSelectedMessage,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
@@ -31,15 +33,27 @@ export const CreateIssueModal = forwardRef(
     const channel = useAppSelector(getCurrentChannel);
     const { sellerWorkspaceId } = channel || {};
 
-    const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
-      fetchChannelDetails(id, workspaceId, sellerWorkspaceId || workspaceId),
-        //@ts-ignore
-        ref.current.close();
-    });
-
     const [teamMembers, setTeamMembers] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
     const [searchText, setSearchText] = useState('');
+    const [loader, setLoader] = useState(false);
+
+    const onCloseModal = () => {
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+      setLoader(false);
+    };
+
+    const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
+      fetchChannelDetails(
+        id,
+        workspaceId,
+        sellerWorkspaceId || workspaceId,
+        () => onCloseModal(),
+        () => onCloseModal()
+      ),
+        //@ts-ignore
+        ref.current.close();
+    });
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =
       useLazyGetChannelMembersSentInviteQuery();
@@ -96,6 +110,7 @@ export const CreateIssueModal = forwardRef(
     };
 
     const onStartPress = () => {
+      setLoader(true);
       issueFromCustomerThread(selectedIds);
     };
 
@@ -127,6 +142,7 @@ export const CreateIssueModal = forwardRef(
         onCrossIconPress={() => setSearchText('')}
         rightText={!isEmpty(selectedIds) && 'Start'}
         onRightPress={onStartPress}
+        loading={loader}
       />
     );
   }

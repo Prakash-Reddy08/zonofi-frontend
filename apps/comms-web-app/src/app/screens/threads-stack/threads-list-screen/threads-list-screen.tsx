@@ -128,7 +128,20 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel && <ThreadDetailsScreen onClose={setDetailsDrawerState} />}
+        channel && <ThreadDetailsScreen onClose={(val) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: false,
+              type: ChatActionType.NONE,
+              suggestions: [],
+              entityId: null,
+              tab: 0,
+              customerId: '',
+              timetoken: '',
+            })
+          );
+          setDetailsDrawerState(val)
+        }} />}
 
       {actionToastData.visibility && (
         <MultiToast

@@ -101,6 +101,7 @@ export const ConversationModalGroup = forwardRef(
           envelope={envelope}
           closeModal={() => {
             createIssueModalRef.current?.close();
+            onCloseModal();
           }}
         />
         <ImageZoomModal

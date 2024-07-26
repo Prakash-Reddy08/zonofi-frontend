@@ -30,6 +30,7 @@ export interface MsgState {
   deleteMessage?: MessageEnvelope;
   forwardMessage?: MessageEnvelope;
   selectedMessage?: SelectedMessageAction;
+  showLoader: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -50,6 +51,7 @@ export const initialMsgState: MsgState = {
   },
   scrollToBottom: false,
   forwardMessage: undefined,
+  showLoader: false,
 };
 
 export const msgSlice = createSlice({
@@ -215,6 +217,9 @@ export const msgSlice = createSlice({
     updateSelectedMessage(state, action: PayloadAction<SelectedMessageAction>) {
       state.selectedMessage = action.payload;
     },
+    updateShowLoader(state, action: PayloadAction<boolean>) {
+      state.showLoader = action.payload;
+    },
   },
 });
 
@@ -234,6 +239,7 @@ export const {
   updateDeleteMessage,
   updateForwardMessage,
   updateSelectedMessage,
+  updateShowLoader,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -310,4 +316,9 @@ export const getForwardMessage = createSelector(
 export const getSelectedMessage = createSelector(
   getMsgSliceState,
   (state) => state.selectedMessage
+);
+
+export const getShowLoader = createSelector(
+  getMsgSliceState,
+  (state) => state.showLoader
 );

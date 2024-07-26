@@ -13,6 +13,7 @@ import {
   useGetLoggedInUserType,
   OrderStatusEnum,
   MessageType,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -51,6 +52,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const loadingButton: Record<string, boolean> = {};
 
@@ -66,7 +68,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ? String(order?.orderId)
                 : order?.poFileId || order?.poNumber,
             customerId: order?.inviteId || '',
-            animations: true,
+            animations:
+              actionDrawer.type === ChatActionType.NONE ? true : false,
           })
         );
         break;
@@ -76,7 +79,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             open: true,
             type: ChatActionType.VIEW_INVOICE,
             entityId: invoice?.invoiceId,
-            animations: true,
+            animations:
+              actionDrawer.type === ChatActionType.NONE ? true : false,
             customerId: invoice?.inviteId || '',
           })
         );
