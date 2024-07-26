@@ -1223,14 +1223,7 @@ export const ProductsScreen: React.FC = () => {
                   // StringInputItemOptions.composition,
                 ],
                 listInputItemOptions: [
-                  ListInputItemOptions.activeStatus,
-                  ListInputItemOptions.divisions,
-                  ListInputItemOptions.categories,
-                  // ListInputItemOptions.collections,
-                  // ListInputItemOptions.cfaInventory,
-                  // ListInputItemOptions.stockLevel,
-                  ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                 ListInputItemOptions.mappingStatus
                 ],
                 sales: salesView || cfaView,
               }}

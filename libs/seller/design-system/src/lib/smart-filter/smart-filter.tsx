@@ -442,6 +442,27 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+            case ListInputItemOptions.mappingStatus:
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.mappingStatus,
+                  inputItems: [
+                    {
+                      id: 'AUTO',
+                      value: 'AUTO',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                    {
+                      id: 'MANUAL',
+                      value: 'MANUAL',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                  ],
+                })
+              );
+              break;
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({
@@ -609,6 +630,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          
 
           default:
             break;
