@@ -844,36 +844,84 @@ export const ProductsScreen: React.FC = () => {
      }
    }, [disableEnableProductResponse]);
 
-   const selectedFilters =
-     (appliedFilters?.listInputItem &&
-       Object.entries(appliedFilters?.listInputItem)) ||
-     [];
-   const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-   const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const downloadProductList = () => {
+    downloadCatalogListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: skuCode,
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
+        cfaIds: [],
+        categoryCodes: [],
+        statusFilter: '',
+        collectionIds: [],
+      },
+    });
+    setPopup(false);
+  };
 
-   const downloadProductList = () => {
-     downloadCatalogListAPI({
-       workspaceId: workspaceId,
-       body: {
-         searchKey: '',
-         includeFacets: true,
-         includeDivisions: true,
-         includeCfas: true,
-         includeCategoryCodesList: true,
-         skuCode: '',
-         sortDirection: 'ASC',
-         sortBy: '',
-         inventoryFilter: '',
-         stockFilter: '',
-         divisionIds: [],
-         cfaIds: [],
-         categoryCodes: [],
-         statusFilter: '',
-         collectionIds: [],
-       },
-     });
-     setPopup(false);
-   };
+  const onDownloadClick = () => {
+    downloadCatalogListAPI({
+      workspaceId: workspaceId,
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        skuCode: skuCode,
+        sortDirection: '',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        statusFilter: selectedStatus
+          ?.filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        collectionIds: [],
+      },
+    });
+  };
+  const renderSearchCard = (
+    item: any,
+    searchKey: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => {
+    return (
+      <ProductSearchCard
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        setIsOpen={setIsOpenDeatilsDrawer}
+        data={item?.productVariants[0]}
+        enableDivider={true}
+        keyboardItemMetaData={keyboardItemMetaData}
+        isActiveForOrder={item?.isActiveForOrder}
+      />
+    );
+  };
 
    const onDownloadClick = () => {
      downloadCatalogListAPI({
@@ -1176,12 +1224,105 @@ export const ProductsScreen: React.FC = () => {
      );
    };
 
-   console.log(
-     userType,
-     isZonoDigital,
-     isUserPermittedToCreateProducts,
-     'product screen debug'
-   );
+  return (
+    <>
+      <LinearGradientCard
+        colors={Object.values(theme.table.linearGradient)}
+        cardStyle={{
+          flex: 1,
+          borderRadius: 4,
+          overflow: 'hidden',
+          margin: 8,
+          height: '100%',
+        }}
+      >
+        {selectedTab === 0 && (
+          <View
+            style={{
+              paddingVertical: 8,
+              paddingRight: 12,
+              paddingLeft: userType === 'distributor' ? 12 : 0,
+            }}
+          >
+            <CustomHeader
+              left={
+                userType === 'distributor'
+                  ? ['heading']
+                  : ['heading', 'newTabs']
+              }
+              right={
+                loggedInUserType !== 'principal'
+                  ? headerRight?.filter((item) => item !== 'download')
+                  : headerRight
+              }
+              heading={{ text: userType === 'distributor' ? 'Products' : '' }}
+              pagination={{
+                startRecord: activeResponse?.startRecord ?? 0,
+                endRecord: activeResponse?.endRecord ?? 0,
+                totalRecords: activeResponse?.total ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(activeResponse?.total / pageSize),
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
+              }}
+              tabs={{
+                setSelectedTab: (e) => {
+                  setSelectedIds([]);
+                  setCategoryEdit(false);
+                  setSelectedTab(e);
+                },
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }}
+              filter={{
+                stringInputItemOptions: [
+                  StringInputItemOptions.skuCode,
+                  // StringInputItemOptions.composition,
+                ],
+                listInputItemOptions: [
+                 ListInputItemOptions.mappingStatus
+                ],
+                sales: salesView || cfaView,
+              }}
+              // toggleEdit={() => {
+              //   setCategoryEdit(!categoryEdit);
+              // }}
+              // editEnable={categoryEdit}
+              search={{
+                searchData:
+                  selectedTab === 0
+                    ? productSearchResponse?.data?.products
+                    : [],
+                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
+                renderSearchCard: renderSearchCard,
+                showSearchCard: selectedTab === 0 ? showSearchCard : false,
+                isLoading: productSearchResponse?.isLoading,
+                placeholderText: 'Search by Product Name, SKU Code',
+                searchKeyboardHandler: true,
+              }}
+              iconViewColor={theme.table.linearGradient.primary}
+              download={{
+                onClick: () => setIsOpenDownloads(true),
+              }}
+              extraJSXElements={
+                isZonoDigital &&
+                userType !== 'distributor' &&
+                isUserPermittedToCreateProducts
+                  ? [createProductDropdown()]
+                  : []
+              }
+            />
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left:
+                  productsResponse?.data?.products?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
+            />
+          </View>
+        )}
 
    return (
      <>

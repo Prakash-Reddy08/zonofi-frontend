@@ -122,8 +122,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
   });
 
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
@@ -324,7 +324,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
       const key = Object.keys(invoiceDetails)[i];
       const ignoreKeys =
         actionDrawer?.type === ChatActionType.CREATE_INVOICE
-          ? ['note', 'presignedUrls']
+          ? ['note', 'presignedUrls', 'dueDate']
           : ['note', 'presignedUrls', 'dueDate', 'orderNumbers'];
       if (
         !ignoreKeys?.includes(key) &&

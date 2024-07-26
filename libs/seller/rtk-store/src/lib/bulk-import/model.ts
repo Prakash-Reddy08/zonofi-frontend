@@ -7,13 +7,19 @@ export interface BulkUploadRequest {
 }
 
 export interface BulkImportDataRequest {
-  entity: string;
   uploadBatchId: string;
+  params: {
+    entity: string;
+    pageNo: number;
+    pageSize: number;
+  };
 }
 
 export interface BulkImportDataResponse {
   records: BulkImportDataRecord[];
-  recordsCount: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface BulkImportDataRecord {
@@ -83,7 +89,18 @@ export interface BulkImportDataMdmerror {
   createdAt: string;
 }
 
-export type BulkImportResponse = BulkImport[];
+export interface BulkImportListRequest {
+  companyCode: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface BulkImportListResponse {
+  records: BulkImport[];
+  endRecord: number;
+  startRecord: number;
+  totalRecords: number;
+}
 
 export interface BulkImport {
   id: string;
@@ -125,9 +142,20 @@ export interface ErpFileUploadRequest {
 
 export interface ListErpUploadsRequest {
   workspaceId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
 }
 
 export interface ListErpUploadsResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  records: ListErpUploadsResponseRecord[];
+}
+
+export interface ListErpUploadsResponseRecord {
   id: string;
   fileName: string;
   sync_type: string;
@@ -141,9 +169,19 @@ export interface ListErpUploadsResponse {
 
 export interface ErpUploadBatchDetailsRequest {
   uploadBatchId: string;
+  params: {
+    pageSize: number;
+    pageNo: number;
+  };
 }
 
 export interface ErpUploadBatchDetailsResponse {
+  pageSize: number;
+  pageNo: number;
+  records: ErpUploadBatchDetailsResponseRecord[];
+}
+
+export interface ErpUploadBatchDetailsResponseRecord {
   id: string;
   createdAt: string;
   updatedAt: string;

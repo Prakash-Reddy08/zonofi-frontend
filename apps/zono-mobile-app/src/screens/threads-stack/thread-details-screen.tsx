@@ -401,13 +401,13 @@ export const ThreadDetails: React.FC<ThreadsStackNavProps<'ThreadDetails'>> = ({
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.INVOICE_SCREEN,
     });
-  };
+  }; 
 
   const TransactionDetailsObj = generateTransactionDetails({
     onOrderPress,
     onInvoicePress,
-    invoiceCount: fetchInvoiceResponse?.data?.totalInvoices,
-    orderCount: fetchOrdersResponse?.data?.totalRecords,
+    invoiceCount: fetchInvoiceResponse?.data?.totalInvoices ?? 0,
+    orderCount: fetchOrdersResponse?.data?.totalRecords ?? 0,
   });
 
   // -----  Media details obj -----

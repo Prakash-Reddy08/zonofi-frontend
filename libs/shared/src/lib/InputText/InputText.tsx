@@ -121,6 +121,10 @@ export interface InputTextProps {
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
+  /**
+   * Color for input border
+   */
+  borderColor?: string;
 }
 
 export const InputText: React.FC<InputTextProps> = ({
@@ -147,6 +151,7 @@ export const InputText: React.FC<InputTextProps> = ({
   onKeyDown,
   focusInput = false,
   onFocus,
+  borderColor,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -192,7 +197,6 @@ export const InputText: React.FC<InputTextProps> = ({
       onBlur={(e) => onBlur(e?.target?.value)}
       required={required}
       style={{
-        width: '100%',
         height: '44px',
         backgroundColor: 'white',
         ...textFeildStyleProps,
@@ -210,7 +214,7 @@ export const InputText: React.FC<InputTextProps> = ({
         },
         '& .MuiOutlinedInput-root': {
           '& fieldset': {
-            borderColor: '#626F86', // Default border color
+            borderColor: borderColor || '#626F86', // Default border color
             borderWidth: '1px',
             borderRadius: '6px',
           },

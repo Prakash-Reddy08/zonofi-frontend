@@ -83,17 +83,23 @@ export const useERPDataSyncSetup = (goToList) => {
     });
   };
 
+  const cancelUpload = () => {
+    setUploadedFile(undefined);
+    setIsFileUploaded(false);
+    setFileError('');
+  };
+
   useEffect(() => {
     if (uploadedFile) {
+      console.log('uploadedFile: ', uploadedFile);
       const fileSize = getFileSize(uploadedFile.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (
-        !checkIsValidFile(uploadedFile, [
-          'application/vnd.ms-excel',
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-        ])
+        !checkIsValidFile(
+          uploadedFile,
+          selectedErp === 'tally' ? ['text/xml'] : ['text/csv']
+        )
       ) {
         setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
@@ -113,6 +119,10 @@ export const useERPDataSyncSetup = (goToList) => {
     }
   }, [uploadFileResponse]);
 
+  useEffect(() => {
+    setSelectedType('');
+  }, [selectedErp]);
+
   return {
     erps,
     selectedErp,
@@ -125,5 +135,7 @@ export const useERPDataSyncSetup = (goToList) => {
     fileSize,
     fileError,
     onFileUpload,
+    cancelUpload,
+    uploadFileResponse,
   };
 };
