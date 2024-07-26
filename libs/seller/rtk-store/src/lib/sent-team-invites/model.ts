@@ -394,6 +394,7 @@ export interface MappingReportWorkspace{
   orderstatus: string;
   errormessage: string;
   mappingstatus: string;
+  importsource:string;
   mappingendtime: string;
   mappedproductqty: string;
   mappingstarttime: string;

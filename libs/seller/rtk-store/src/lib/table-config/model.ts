@@ -295,11 +295,12 @@ export type PrincipalUserColumnKey =
   | 'email'
   | 'gst'
   | 'action';
-export type MappingReportColumnKey=
+export type MappingReportColumnKey =
   | 'sellername'
   | 'sellercode'
   | 'buyercode'
   | 'buyername'
+  | 'importsource'
   | 'uploadedproductname'
   | 'uploadedproductqty'
   | 'mappedproductname'
@@ -314,7 +315,6 @@ export type MappingReportColumnKey=
   | 'uuid'
   | 'mappingendtime'
   | 'mappingstarttime';
-  
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -1064,7 +1064,7 @@ export type TableKey =
   | 'paymentRequest'
   | 'category'
   | 'principalAddProductToOrder'
-  |  "mappingReport";
+  | 'mappingReport';
 
 export type BankAccountColumnKey =
   | 'bankName'
