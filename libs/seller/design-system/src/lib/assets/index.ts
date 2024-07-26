@@ -146,6 +146,7 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
+import InfoIcon2 from './svgs/infoIcon2.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -378,6 +379,7 @@ export const Z_SVGS = {
   WarningRoundRedSmall,
   TickGreenRound,
   TickBlueRound,
+  InfoIcon2,
 };
 
 export const Z_PNGS = {
