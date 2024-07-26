@@ -25,10 +25,10 @@ export const MappingReportList: React.FC<MappingReportList> = ({
   const getRowCellDataMap = (userList: MappingReportWorkspace[]) => {
     return userList.map((item: MappingReportWorkspace) => ({
       sellername: item?.sellername,
-
       sellercode:item?.sellercode,
       buyercode:item?.buyercode,
       buyername:item?.buyername,
+      importsource:item?.importsource,
       uploadedproductname:item?.uploadedproductname,
       uploadedproductqty:item?.uploadedproductqty,
       mappedproductname:item?.mappedproductname,
