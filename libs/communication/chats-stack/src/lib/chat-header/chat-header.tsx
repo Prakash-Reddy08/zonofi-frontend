@@ -26,6 +26,7 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
 
 interface ChatHeaderProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -46,9 +47,7 @@ function toTitleCase(str = '') {
   });
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  setDetailsDrawer,
-}) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
   const channel = useAppSelector(getCurrentChannel);
@@ -66,11 +65,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const isThread = threadTypes.includes(type);
 
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
+
+  console.log('selectedCustomer', selectedCustomer?.data)  
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -224,7 +225,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           title={title}
           id={id}
           emoji={emojiId}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+          imgUrl={
+            isActive ||
+            selectedCustomer?.isLoading
+              ? ''
+              : SHARED_SVGS.LockIcon
+          }
         />
         <div>
           <div
