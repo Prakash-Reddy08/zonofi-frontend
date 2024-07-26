@@ -409,6 +409,7 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
+  isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
 }
 

@@ -68,7 +68,7 @@
   border-left: 1px;
   border-left-style: solid;
   border-left-color: #dfe0e0;
-  box-shadow: -7px 15px 20px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: -2px 2px 6px #0000001F;
 }
 
 .fixActionColumn2 .generic-table thead th:nth-last-child(1),

@@ -54,7 +54,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
-          companyName: item?.customerName,
+          companyName: item?.customerName? item.customerName : "-",
           profilePic: '',
           status: '',
           isHyperLink: false,

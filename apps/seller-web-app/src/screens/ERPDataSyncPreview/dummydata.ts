@@ -90,7 +90,7 @@ export const dummyInvoices: ERPDataInvoices[] = [
     amountPaid: 750.0,
     paymentID: 'PAY002',
     mappingStatus: 'PARTIALLY_MAPPED',
-    mappingMsg: 'Mapping found based on Firm Name',
+    mappingMsg: 'Similar data found based on Firm Name',
   },
   {
     sNo: 3,
@@ -169,7 +169,7 @@ export const ProductData: ERPDataProducts[] = [
     margin: 20.0,
     packSize: 5,
     mappingStatus: 'PARTIALLY_MAPPED',
-    mappingMsg: 'Mapping found based on Product Name',
+    mappingMsg: 'Similar data found based on Product Name',
   },
   {
     sNo: 3,
@@ -193,7 +193,7 @@ export const ProductData: ERPDataProducts[] = [
     margin: 15.0,
     packSize: 12,
     mappingStatus: 'MAPPED',
-    mappingMsg: 'Mapping found based on Product Name',
+    mappingMsg: 'Similar data found based on Product Name',
   },
   {
     sNo: 5,
@@ -214,30 +214,58 @@ export const optionsArray = [
   { name: 'Jane Smith', phone: '234-567-8901' },
   { name: 'Alice Johnson', phone: '345-678-9012' },
   { name: 'Bob Brown', phone: '456-789-0123' },
-  { name: 'Charlie Davis', phone: '567-890-1234' },
-  { name: 'John Doe', phone: '123-456-7890' },
-  { name: 'Jane Smith', phone: '234-567-8901' },
-  { name: 'Alice Johnson', phone: '345-678-9012' },
-  { name: 'Bob Brown', phone: '456-789-0123' },
-  { name: 'Charlie Davis', phone: '567-890-1234' },
 ];
 
 export const confirmModalDummyData = [
   {
     img: Z_SVGS.TickGreenRound,
-    text1: '1 Customer Mapping Found',
-    text2:
-      'Customers from the file will be automatically updated to the master once you confirm.',
+    bgColor: '#DEF8ED',
+    text1: '1 Existing Customer Found',
+    text2: 'No changes will be made',
+  },
+  {
+    img: Z_SVGS.TickGreenRound,
+    bgColor: '#DEF8ED',
+    text1: '1 New customer created',
+    text2: 'New customer record will be created',
   },
   {
     img: Z_SVGS.WarningRoundYellowSmall,
-    text1: '1 Customer Partially Mapped',
-    text2:
-      'Customers from the file will be automatically updated to the master once you confirm.',
+    bgColor: '#FFF3DC',
+    text1: '1 Customer Partial Data found ',
+    text2: 'Customer data will be updated as per the file data',
   },
   {
     img: Z_SVGS.WarningRoundRedSmall,
-    text1: '1 Customer Mapping Error',
-    text2: 'No record found to update the customers from master data.',
+    bgColor: '#FDE0D9',
+    text1: '1 Customer data not found',
+    text2: 'These customer records will not be created.',
+  },
+];
+
+export const confirmModalDummyDataProducts = [
+  {
+    img: Z_SVGS.TickGreenRound,
+    bgColor: '#DEF8ED',
+    text1: '1 Existing product Found',
+    text2: 'No changes will be made',
+  },
+  {
+    img: Z_SVGS.TickGreenRound,
+    bgColor: '#DEF8ED',
+    text1: '1 New product created',
+    text2: 'New product record will be created',
+  },
+  {
+    img: Z_SVGS.WarningRoundYellowSmall,
+    bgColor: '#FFF3DC',
+    text1: '1 product Partial Data found ',
+    text2: 'Product data will be updated as per the file data',
+  },
+  {
+    img: Z_SVGS.WarningRoundRedSmall,
+    bgColor: '#FDE0D9',
+    text1: '1 product data not found',
+    text2: 'These product records will not be created.',
   },
 ];

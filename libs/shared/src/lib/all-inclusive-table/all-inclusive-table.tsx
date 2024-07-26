@@ -165,7 +165,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
     const styleObj: React.CSSProperties = {
       textAlign: 'left',
-      paddingLeft: rowPaddingLeft || 12,
+      paddingLeft: cellIndex === 0 && (rowPaddingLeft || 12),
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
         modifiedIndices?.includes(index) && cellIndex === 0
@@ -257,10 +257,8 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       const isAtRightEnd =
         element.scrollLeft + element.clientWidth >= element.scrollWidth;
       if (isAtRightEnd) {
-        console.log('Scrolled to the right end');
         setShowLastColumnShadow(false);
       } else if (showFixedColumnShadow) {
-        console.log('Scrolled to the left');
         setShowLastColumnShadow(true);
       }
     }
@@ -280,7 +278,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
 
   useEffect(() => {
     const tableElement = containerRef?.current;
-    console.log('tableElement: ', tableElement);
     if (tableElement) {
       tableElement.addEventListener('scroll', handleScroll);
     }
@@ -338,7 +335,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                   key={header.id}
                   style={{
                     textAlign: 'left',
-                    paddingLeft: headerPaddingLeft || 12,
+                    paddingLeft: index === 0 && (headerPaddingLeft || 12),
                     paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??

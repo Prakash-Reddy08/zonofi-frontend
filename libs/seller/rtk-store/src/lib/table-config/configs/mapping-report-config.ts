@@ -14,6 +14,9 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     buyername: {
       name: 'BuyerName',
     },
+    importsource:{
+      name:"ImportSource"
+    },
     uploadedproductname: {
       name: 'UploadedProductName',
     },

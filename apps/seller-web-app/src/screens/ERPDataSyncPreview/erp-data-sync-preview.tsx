@@ -1,28 +1,41 @@
-import React, { useContext } from 'react';
-import { ScreenStepper, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect } from 'react';
+import {
+  ALL_ROUTES,
+  ScreenStepper,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/seller-components';
 import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useErpUploadBatchDetailsMutation } from '@zonofi/seller-rtk-store';
+import { Skeleton } from '@mui/material';
 
-interface ERPDataSyncPreviewProps {
-  onBack: () => any;
-}
-
-export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
-  onBack,
-}) => {
+export const ERPDataSyncPreview: React.FC = () => {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
+  const uploadBatchId = params?.get('batchId');
 
-  const {
-    steps,
-    activeStep,
-    setActiveStep,
-    getActiveStep,
-    erpData,
-    setErpData,
-    onContinue,
-    onSkipStep,
-  } = useERPDataSyncPreview();
+  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
+    useErpUploadBatchDetailsMutation();
+
+  const { steps, activeStep, getActiveStep } = useERPDataSyncPreview(
+    erpBatchDetailsAPIResponse?.data
+  );
+
+  useEffect(() => {
+    if (uploadBatchId) {
+      erpBatchDetailsAPI({
+        uploadBatchId,
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
+  }, []);
 
   return (
     <div className="erp-data-sync-preview">
@@ -30,13 +43,21 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
         <div
           className="erp-sync-preview-back-section"
           style={{ ...theme.fontConfig.semiBold, cursor: 'pointer' }}
-          onClick={onBack}
+          onClick={() =>
+            navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+              state: 'erp',
+            })
+          }
         >
           <img alt="back-btn" src={SVGS.BackArrowLT} height={14} width={14} />
           Back
         </div>
         <div>
-          <ScreenStepper activeStep={activeStep} steps={steps} />
+          {erpBatchDetailsAPIResponse?.isLoading ? (
+            <Skeleton animation="wave" variant="text" width={100} />
+          ) : (
+            <ScreenStepper steps={steps} activeStep={activeStep} />
+          )}
         </div>
         <div></div>
       </div>
@@ -46,7 +67,11 @@ export const ERPDataSyncPreview: React.FC<ERPDataSyncPreviewProps> = ({
           backgroundColor: activeStep === 'Column Mapping' ? 'initial' : '#fff',
         }}
       >
-        {getActiveStep(activeStep)}
+        {erpBatchDetailsAPIResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          getActiveStep(activeStep)
+        )}
       </div>
     </div>
   );

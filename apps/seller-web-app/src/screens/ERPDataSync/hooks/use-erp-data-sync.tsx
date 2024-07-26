@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 export const useERPDataSync = () => {
-  const [showList, setShowList] = useState(true);
+  const [showSetup, setShowSetup] = useState(false);
 
   return {
-    showList,
-    setShowList,
+    showSetup,
+    setShowSetup,
   };
 };

@@ -373,6 +373,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string;
   searchKey?: string;
+  dispatchFilter?: boolean;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 interface CustomerData {

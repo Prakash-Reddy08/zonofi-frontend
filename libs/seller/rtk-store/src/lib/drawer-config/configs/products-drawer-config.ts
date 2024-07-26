@@ -64,7 +64,7 @@ export const ProductsDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'dropdownSubInput',
+                inputType: 'dropDonwWithCustomOption',
                 name: 'headDivision',
                 label: 'Head Division (Division)',
                 required: true,

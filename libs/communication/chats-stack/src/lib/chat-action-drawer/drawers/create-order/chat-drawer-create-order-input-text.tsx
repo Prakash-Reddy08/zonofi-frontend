@@ -37,11 +37,11 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
-      ? true
-      : false
-    : true;
+  const isActive = selectedCustomer?.data
+  ? selectedCustomer?.data?.isActive === 1
+    ? true
+    : false
+  : true;
   const ALLOWED_MIME_TYPES = ['text/csv'];
 
   React.useEffect(() => {

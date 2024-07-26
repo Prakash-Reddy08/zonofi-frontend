@@ -9,7 +9,7 @@ import {
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 
-export const useERPDataSyncSetup = (onClickUploadSync) => {
+export const useERPDataSyncSetup = (goToList) => {
   const [selectedErp, setSelectedErp] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
   const [isFileUploaded, setIsFileUploaded] = useState<boolean>(false);
@@ -83,17 +83,23 @@ export const useERPDataSyncSetup = (onClickUploadSync) => {
     });
   };
 
+  const cancelUpload = () => {
+    setUploadedFile(undefined);
+    setIsFileUploaded(false);
+    setFileError('');
+  };
+
   useEffect(() => {
     if (uploadedFile) {
+      console.log('uploadedFile: ', uploadedFile);
       const fileSize = getFileSize(uploadedFile.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (
-        !checkIsValidFile(uploadedFile, [
-          'application/vnd.ms-excel',
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-        ])
+        !checkIsValidFile(
+          uploadedFile,
+          selectedErp === 'tally' ? ['text/xml'] : ['text/csv']
+        )
       ) {
         setFileError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
@@ -106,12 +112,16 @@ export const useERPDataSyncSetup = (onClickUploadSync) => {
   useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
       console.log('uploadFileResponse: ', uploadFileResponse?.data);
-      onClickUploadSync();
+      goToList();
     }
     if (uploadFileResponse?.isError) {
-      onClickUploadSync();
+      goToList();
     }
   }, [uploadFileResponse]);
+
+  useEffect(() => {
+    setSelectedType('');
+  }, [selectedErp]);
 
   return {
     erps,
@@ -125,5 +135,7 @@ export const useERPDataSyncSetup = (onClickUploadSync) => {
     fileSize,
     fileError,
     onFileUpload,
+    cancelUpload,
+    uploadFileResponse,
   };
 };

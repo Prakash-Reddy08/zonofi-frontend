@@ -2,7 +2,7 @@ import {
   ListInputItem,
   ListInputItemOptions,
   getFilters,
-  store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import React from 'react';
@@ -16,7 +16,7 @@ interface FilterListProps {
 }
 
 const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
-  const filterInputs = getFilters(store.getState());
+  const filterInputs = useAppSelector(getFilters);
 
   const listInputItem = filterInputs.listInputItem as ListInputItem;
 
