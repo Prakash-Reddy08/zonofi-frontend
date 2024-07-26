@@ -67,6 +67,13 @@ export const MappingReportScreen: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.mappingStatus]?.filter(
         (x) => x.selected
       );
+      const adminImportSource: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.adminImportSource]?.filter(
+        (x) => x.selected
+      );
+      
+    
     const sellerName = appliedFilters?.stringInputItem
       ? appliedFilters?.stringInputItem[StringInputItemOptions.sellerName]
       : '';
@@ -89,6 +96,9 @@ export const MappingReportScreen: React.FC = () => {
     };
     if (mappingStatusCode?.[0]?.id) {
       dateObj['mappingStatus'] = mappingStatusCode?.[0]?.id;
+    }
+    if (adminImportSource?.[0]?.id){
+      dateObj["importSource"]=adminImportSource?.[0]?.id
     }
     if (sellerName){
       dateObj["sellerName"]=sellerName
@@ -117,9 +127,10 @@ export const MappingReportScreen: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Report' }}
           left={['heading']}
+         
           right={['filter', 'calendar', 'pagination']}
           filter={{
-            listInputItemOptions: [ListInputItemOptions.mappingStatus],
+            listInputItemOptions: [ListInputItemOptions.mappingStatus,ListInputItemOptions.adminImportSource],
             stringInputItemOptions: [
               StringInputItemOptions.sellerName,
             

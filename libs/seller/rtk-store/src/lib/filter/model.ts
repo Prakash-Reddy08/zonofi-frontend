@@ -53,8 +53,8 @@ export enum ListInputItemOptions {
   threadActionsTags = 'Tags',
   principal = 'Principal',
   ledgerAmount = 'Amount',
-  sellerName="SellerName",
-  mappingStatus="MappingStatus"
+  adminImportSource="Import Source",
+  mappingStatus="Mapping Status"
 
 }
 
