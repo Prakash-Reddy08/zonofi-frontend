@@ -8,7 +8,7 @@ import {
 import { SVGS } from '@zonofi/seller-components';
 import { useERPDataSyncPreview } from './hooks/use-erp-data-sync-preview';
 import './erp-data-sync-preview.scss';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useErpUploadBatchDetailsMutation } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 
