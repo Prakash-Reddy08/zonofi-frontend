@@ -450,6 +450,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
             return reformedItem?.cfa
               ?.toLowerCase()
+              ?.replaceAll('"', '')
               ?.split(',')
               ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
           });
