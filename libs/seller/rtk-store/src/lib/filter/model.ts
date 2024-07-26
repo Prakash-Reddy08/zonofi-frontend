@@ -53,6 +53,9 @@ export enum ListInputItemOptions {
   threadActionsTags = 'Tags',
   principal = 'Principal',
   ledgerAmount = 'Amount',
+  sellerName="SellerName",
+  mappingStatus="MappingStatus"
+
 }
 
 export enum StringInputItemOptions {
@@ -61,6 +64,7 @@ export enum StringInputItemOptions {
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
+  sellerName="Seller Name"
 }
 
 export enum BooleanInputItemOptions {
