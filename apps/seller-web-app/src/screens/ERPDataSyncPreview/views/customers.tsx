@@ -1,7 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  Modal,
+  ModalType,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -15,8 +17,13 @@ import { confirmModalDummyData, dummyCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import { ConfirmationModal } from '@zonofi/commerce-common';
-import { useLazyGetBulkImportDataQuery } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetBulkImportDataQuery,
+} from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { SVGS } from '@zonofi/seller-components';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -34,6 +41,8 @@ export const Customers: React.FC<CustomersProps> = ({
   const [params] = useSearchParams();
   const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -116,9 +125,9 @@ export const Customers: React.FC<CustomersProps> = ({
 
   const ConfirmModalContent = () => {
     return (
-      <div className="modal-main-con">
+      <div>
         {confirmModalDummyData.map((item) => (
-          <div className="modal-second-con">
+          <div className="erp-confirmation-modal-section">
             <img
               alt="img"
               src={item.img}
@@ -164,8 +173,12 @@ export const Customers: React.FC<CustomersProps> = ({
 
   useEffect(() => {
     getCustomersListAPI({
-      entity: 'CUSTOMER_MASTER',
       uploadBatchId: uploadBatchId,
+      params: {
+        entity: 'CUSTOMER_MASTER',
+        pageNo: 1,
+        pageSize: 20,
+      },
     });
   }, []);
 
@@ -214,7 +227,26 @@ export const Customers: React.FC<CustomersProps> = ({
           </div>
         </div>
       </div>
-      {ConfirmModal()}
+      <Modal
+        open={openConfirmationModal}
+        onClickClose={() => setOpenConfirmationModal(false)}
+        type={ModalType.MUI}
+        modalContent={
+          <div className="erp-confirmation-modal">
+            <div>
+              <img src={Z_SVGS.InfoIcon} />
+            </div>
+            <span
+              className="erp-confirmation-modal-title"
+              style={theme.fontConfig.semiBold}
+            >
+              Customer sync confirmation!
+            </span>
+            <ConfirmModalContent />
+            <div></div>
+          </div>
+        }
+      />
     </>
   );
 };

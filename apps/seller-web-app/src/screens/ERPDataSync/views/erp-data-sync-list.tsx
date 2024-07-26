@@ -52,12 +52,14 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           left={['heading']}
           right={['other', 'break', 'pagination']}
           pagination={{
-            startRecord: 0,
-            endRecord: 0,
-            totalRecords: 0,
+            startRecord: listErpUploadsAPIResponse?.data?.startRecord ?? 0,
+            endRecord: listErpUploadsAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: listErpUploadsAPIResponse?.data?.totalRecords ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
-            lastPage: 0,
+            lastPage: Math.ceil(
+              listErpUploadsAPIResponse?.data?.totalRecords / pageSize
+            ),
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
