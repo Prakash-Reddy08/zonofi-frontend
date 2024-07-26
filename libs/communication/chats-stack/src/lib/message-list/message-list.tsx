@@ -3,7 +3,7 @@ import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import backgroundImage from './chat-bg-image.svg';
 import './message-list.scss';
-// import { MessageItem } from '../message-item';
+import { MessageItem } from '../message-item';
 import { useMessageListCore, usePrevious } from '@zonofi/pubnub-common';
 import {
   dispatch,
@@ -15,7 +15,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { WelcomeMessage } from './welcome-message';
 import { useLocation } from 'react-router-dom';
 import { displayDateTime } from '@zonofi/common';
-import { groupMessagesByDay, MessageItem } from '@zonofi/chats-web';
+import { groupMessagesByDay } from '@zonofi/chats-web';
 
 export type MessageListProps = {
   addCustomerModal?: () => void;
@@ -202,9 +202,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                   <React.Fragment key={message.timetoken}>
                     <MessageItem
                       envelope={message}
-                      isAppChannel={false}
-                      // allowActions={true}
-                      // scrollToItem={scrollToItem}
+                      // isAppChannel={false}
+                      allowActions={true}
+                      scrollToItem={scrollToItem}
                     />
                     {index === groupedMessages[date].length - 1 && (
                       <div className="dateSeparator">

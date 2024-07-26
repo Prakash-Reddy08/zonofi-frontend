@@ -155,15 +155,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+      {/* <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
         {!_.isEmpty(currentChannelId) && (
           <ChatHeader setDetailsDrawer={setDetailsDrawer} />
         )}
         <MessageList addCustomerModal={addCustomerModal} />
         <MessageInput hidden={!canType} />
         {isClosedThread && <ThreadFooter />}
-      </div>
-      {/* <Conversation
+      </div> */}
+      <Conversation
         onOpenDetails={() => setDetailsDrawer(true)}
         headerRightSection={
           isMyIssue ? (
@@ -172,7 +172,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             </span>
           ) : null
         }
-      /> */}
+      />
       <ChatActionDrawer />
       <ForwardMessage
         openModal={action === 'forward'}
