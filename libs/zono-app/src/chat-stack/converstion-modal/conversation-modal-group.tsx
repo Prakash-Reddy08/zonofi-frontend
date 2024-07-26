@@ -1,7 +1,5 @@
 import { Ref, forwardRef } from 'react';
-import { ConversationModalRef, ErrorVariants } from '../../types';
 import React from 'react';
-import { WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import {
@@ -9,11 +7,17 @@ import {
   showToast,
   updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
-import { ForwardMessageBottomModal } from '../forward-message';
-import { ImageZoomModal } from './image-zoom-modal';
 import { MessageEnvelope } from '@zonofi/common';
 import { deleteMessage } from '@zonofi/chats-native';
+import {
+  ConversationModalRef,
+  CreateIssueModal,
+  ErrorVariants,
+  ForwardMessageBottomModal,
+  ImageZoomModal,
+  Strings,
+  WarningModal,
+} from '@zonofi/zono-app';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -25,6 +29,7 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const onCloseModal = () => {
@@ -64,6 +69,7 @@ export const ConversationModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onDeleteMessage: () => warningRef.current?.present(),
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
+      onCreateIssue: () => createIssueModalRef.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
         setIsOpenImageModal(true);
@@ -89,6 +95,13 @@ export const ConversationModalGroup = forwardRef(
             onCloseModal();
           }}
           envelope={envelope}
+        />
+        <CreateIssueModal
+          ref={createIssueModalRef}
+          envelope={envelope}
+          closeModal={() => {
+            createIssueModalRef.current?.close();
+          }}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}

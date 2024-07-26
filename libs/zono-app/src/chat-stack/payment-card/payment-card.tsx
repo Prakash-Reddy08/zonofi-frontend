@@ -23,12 +23,17 @@ import {
   TouchableOpacity,
   Pressable,
 } from 'react-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { colors, globalStyles } from '../../styles';
-import { ForwardMessageView } from '../forward-message';
-import { ImageWithAlt, WarningModal } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { displayDateTime, MessageAction, titleTruncate } from '@zonofi/common';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  ForwardMessageView,
+  ImageWithAlt,
+  WarningModal,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

@@ -267,6 +267,7 @@ export const ForwardMessageBottomModal = forwardRef(
           dispatch(updateSearchKey(''));
           setSearchCustomerList([]);
         }}
+        requireSearchBar
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => {

@@ -2,11 +2,15 @@ import { MsgTemplate } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
 import React, { ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, globalStyles } from '../../styles';
-import { DownloadItem, ImageWithAlt } from '../../common';
-import { ACTUAL_WIDTH } from '../../constants';
-import { SVGS } from '../../assets';
 import { displayDateTime } from '@zonofi/common';
+import {
+  ACTUAL_WIDTH,
+  DownloadItem,
+  ImageWithAlt,
+  SVGS,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 type TemplateComponentsType =
   | 'image'

@@ -1,4 +1,4 @@
-import { Conversation } from '@zonofi/chats-native';
+import { Conversation, useCreateIssueThread } from '@zonofi/chats-native';
 import { ChatActionType } from '@zonofi/common';
 import { MessageActionKeys } from '@zonofi/pubnub-common';
 import {
@@ -13,11 +13,15 @@ import {
   useAppSelector,
   useParseFileMutation,
   getSelectedMessage,
+  useGetLoggedInUserType,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   ConversationModalGroup,
   ConversationModalRef,
+  InviteUserType,
   ZONOAPPROUTES,
+  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import axios from 'axios';
 import { isEmpty } from 'lodash';
@@ -36,6 +40,9 @@ export const ConversationScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const chatActions = useAppSelector(getChatActionDrawer);
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
+  const loggedInUser = useGetLoggedInUserType();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { fetchChannelDetails } = useFetchChannelDetails();
 
   const {
     customers = [],
@@ -47,6 +54,10 @@ export const ConversationScreen: React.FC<
     sellerWorkspaceId,
   } = channel || {};
   const { open, type: actionType, customerId, entityId } = chatActions;
+
+  const { issueByDistributor } = useCreateIssueThread(envelope, (id) => {
+    fetchChannelDetails(id, workspaceId, sellerWorkspaceId || workspaceId);
+  });
 
   useEffect(() => {
     if (open) {
@@ -92,6 +103,11 @@ export const ConversationScreen: React.FC<
         break;
       case 'forward':
         ref?.current?.onForwardMessage();
+        break;
+      case 'issue':
+        loggedInUser === InviteUserType.DISTRIBUTOR
+          ? issueByDistributor()
+          : ref?.current?.onCreateIssue();
         break;
       default:
         break;
