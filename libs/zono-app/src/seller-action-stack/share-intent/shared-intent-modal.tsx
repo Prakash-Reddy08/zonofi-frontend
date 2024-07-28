@@ -123,7 +123,7 @@ export const SharedIntentModal = forwardRef(
           ),
       [allThreads]
     );
-    console.log('all threads => ', allThreads);
+  
     const list: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
         const filteredThreads = searchTerm
