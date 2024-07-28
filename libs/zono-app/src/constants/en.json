@@ -870,5 +870,10 @@
   "USE_X_TO": "USE X TO",
   "CREATE_ORDER": "Create order",
   "UPLOAD_AS_INVOICE": "Upload as invoice",
-  "SEND_AS_IMAGE": "Send as image"
+  "SEND_AS_IMAGE": "Send as image",
+  "EDIT_DETAILS": "Edit Details",
+  "MARK_AS_DEFAULT": "Mark as Default",
+  "REMOVE_QR": "Remove QR",
+  "MANAGE_QR": "Manage QR",
+  "MARK_AS_DEFAULT_QR": "Mark these as default QR Code"
 }

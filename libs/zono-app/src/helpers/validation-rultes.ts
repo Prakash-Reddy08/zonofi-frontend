@@ -83,3 +83,15 @@ export const alphaNumericValidate: ValidationRule = (
   }
   return { success: true };
 };
+
+export const amountValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid amount'
+): ValidationResult => {
+  const reg = /^\d+\.?\d{0,2}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};

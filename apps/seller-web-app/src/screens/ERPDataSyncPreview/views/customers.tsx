@@ -1,6 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  AllInclusiveTable,
+  Modal,
+  ModalType,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -9,8 +16,12 @@ import { DropDown } from './drop-down';
 import { confirmModalDummyData, dummyCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
-import { ConfirmationModal } from '@zonofi/commerce-common';
-import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetBulkImportDataQuery,
+} from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -25,9 +36,14 @@ export const Customers: React.FC<CustomersProps> = ({
   onSkipStep,
   onContinue,
 }) => {
+  const [params] = useSearchParams();
+  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
-  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [getCustomersListAPI, getCustomersListAPIResponse] =
+    useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -37,9 +53,9 @@ export const Customers: React.FC<CustomersProps> = ({
     ''
   );
 
-  const getCustomerDetails = (text) => {
+  const getFirmNameWithDropdown = (text) => {
     return (
-      <div className="products-column-pair">
+      <div className="erp-title-with-dropdown">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
           {text}
         </span>
@@ -50,6 +66,7 @@ export const Customers: React.FC<CustomersProps> = ({
             text1: option.name,
             text2: option.phone,
           }))}
+          master="Customers"
         />
       </div>
     );
@@ -86,7 +103,7 @@ export const Customers: React.FC<CustomersProps> = ({
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.updateData, false, toggleSelection),
-        firmName: getCustomerDetails(item.uploadedFirmName),
+        firmName: getFirmNameWithDropdown(item.uploadedFirmName),
         customerId: (
           <TextPair
             firstText={item?.uploadedCustomerId}
@@ -107,17 +124,16 @@ export const Customers: React.FC<CustomersProps> = ({
 
   const ConfirmModalContent = () => {
     return (
-      <div className="modal-main-con">
+      <div className="erp-confirmation-modal-sections">
         {confirmModalDummyData.map((item) => (
-          <div className="modal-second-con">
+          <div className="erp-confirmation-modal-section">
             <img
               alt="img"
               src={item.img}
-              width="14px"
-              height="14px"
+              width={18}
+              height={18}
               style={{
-                marginTop: '4px',
-                padding: '10px',
+                padding: '6px',
                 borderRadius: '50%',
                 backgroundColor: item.bgColor,
               }}
@@ -125,7 +141,7 @@ export const Customers: React.FC<CustomersProps> = ({
             <TextPair
               style={{ gap: '4px' }}
               firstText={item.text1}
-              textStyle1={{ fontWeight: 600 }}
+              textStyle1={{ fontWeight: 600, color: '#414854' }}
               secondText={item.text2}
               textStyle2={{ color: '#758195' }}
             />
@@ -135,23 +151,16 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const ConfirmModal = () => {
-    return (
-      <ConfirmationModal
-        modalWidth={'38%'}
-        confirmTitle="Product sync confirmation!"
-        confirmTitleStyle={{
-          ...theme.fontConfig.semiBold,
-          fontSize: 20,
-          color: '#414854',
-        }}
-        open={openConfirmationModal}
-        onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={() => onContinue()}
-        confirmMessage={<ConfirmModalContent />}
-      />
-    );
-  };
+  useEffect(() => {
+    getCustomersListAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: 'CUSTOMER_MASTER',
+        pageNo: 1,
+        pageSize: 20,
+      },
+    });
+  }, []);
 
   return (
     <>
@@ -168,15 +177,19 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      <AllInclusiveTable
-        headerPaddingLeft={32}
-        rowPaddingLeft={32}
-        overrideCellWidth={true}
-        columns={columns}
-        data={getData() || []}
-        wrapperClassName={'fixActionColumn'}
-        showFixedColumnShadow={true}
-      />
+      {getCustomersListAPIResponse?.isFetching ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <AllInclusiveTable
+          headerPaddingLeft={32}
+          rowPaddingLeft={32}
+          overrideCellWidth={true}
+          columns={columns}
+          data={getData() || []}
+          wrapperClassName={'fixActionColumn'}
+          showFixedColumnShadow={true}
+        />
+      )}
       <div className="erp-sync-preview-footer">
         <div></div>
         <div
@@ -194,7 +207,44 @@ export const Customers: React.FC<CustomersProps> = ({
           </div>
         </div>
       </div>
-      {ConfirmModal()}
+      <Modal
+        open={openConfirmationModal}
+        onClickClose={() => setOpenConfirmationModal(false)}
+        type={ModalType.MUI}
+        customModalStyle={{
+          paddingVertical: 40,
+          paddingHorizontal: 50,
+        }}
+        customModalCloseButtonStyle={{ display: 'none' }}
+        modalContent={
+          <div className="erp-confirmation-modal">
+            <div>
+              <img src={Z_SVGS.InfoIcon2} />
+            </div>
+            <span
+              className="erp-confirmation-modal-title"
+              style={theme.fontConfig.semiBold}
+            >
+              Customer sync confirmation!
+            </span>
+            <ConfirmModalContent />
+            <div
+              className="erp-confirmation-modal-btns"
+              style={theme.fontConfig.semiBold}
+            >
+              <div
+                className="erp-footer-btn-secondary"
+                onClick={() => setOpenConfirmationModal(false)}
+              >
+                Cancel
+              </div>
+              <div className="erp-footer-btn-primary" onClick={onContinue}>
+                Confirm
+              </div>
+            </div>
+          </div>
+        }
+      />
     </>
   );
 };

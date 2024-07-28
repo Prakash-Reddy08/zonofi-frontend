@@ -15,17 +15,12 @@ import {
   useDeleteTeamMemberOrCustomerMutation,
   getSelectedThreadCustomer,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  Avatar as SharedAvatar,
-  SHARED_SVGS,
-  CustomerListStatusTag,
-  globalStyles,
-} from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS, InputText } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
 
 interface ChatHeaderProps {
   setDetailsDrawer: (val?: boolean) => void;
@@ -46,11 +41,29 @@ function toTitleCase(str = '') {
   });
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  setDetailsDrawer,
-}) => {
+const searchIcon = () => {
+  return (
+    <img
+      alt="search-icon"
+      src={SHARED_SVGS.searchIcon}
+      width={'26px'}
+      height={'26px'}
+      style={{ marginLeft: '6px' }}
+    />
+  );
+};
+
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
+  const [searchText, setSearchText] = React.useState('');
+  const [selectedMember, setSelectedMember] = useState<{
+    firstMember: string;
+    memberLength: number;
+  }>({ firstMember: '', memberLength: 0 });
+  const [searchMemberData, setSearchMemberData] = useState<
+    DropDownOptionProps[]
+  >([]);
   const channel = useAppSelector(getCurrentChannel);
   const uuid = useAppSelector(getUserData).id;
   const selectedCustomer = useAppSelector(getSelectedThreadCustomer);
@@ -66,11 +79,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const isThread = threadTypes.includes(type);
 
-  const isActive = selectedCustomer
-    ? selectedCustomer?.isActive === 1
+  const isActive = selectedCustomer?.data
+    ? selectedCustomer?.data?.isActive === 1
       ? true
       : false
     : true;
+
+  console.log('selectedCustomer', selectedCustomer?.data)
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -134,7 +149,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     if (channel.customerId) {
       customerListReq(customerPayload);
     }
-  }, [showDropDown]);
+  }, [channel, showDropDown]);
 
   useEffect(() => {
     if (teamMembersResponse.isSuccess) {
@@ -164,12 +179,36 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         isPreviouslyAssign: customerIds.includes(item.id) ? true : false,
       }));
       setChannelData(UpdatedData);
+      setSearchMemberData(UpdatedData);
+      let name = 'Select Member';
+      let isFirstNameFound = true;
+      let selectedMemberCount = 0;
+      for (let i = 0; i < UpdatedData.length; i++) {
+        if (UpdatedData[i].isClicked && isFirstNameFound) {
+          name = UpdatedData[i].name;
+          isFirstNameFound = false;
+        }
+
+        if (UpdatedData[i].isClicked) {
+          selectedMemberCount++;
+        }
+      }
+
+      setSelectedMember({
+        firstMember: name,
+        memberLength:
+          selectedMemberCount === 0 || selectedMemberCount === 1
+            ? 0
+            : selectedMemberCount - 1,
+      });
     }
   }, [customerListRes]);
 
-  const onClickCheckBox = (index: number) => {
+  const onClickCheckBox = (id?: string) => {
     const data = [...channelData];
-    data[index].isClicked = !data[index].isClicked;
+    data.filter((item) => item.id === id)[0].isClicked = !data.filter(
+      (item) => item.id === id
+    )[0].isClicked;
     setChannelData(data);
   };
 
@@ -215,7 +254,17 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
     return null;
   };
-
+  const searchTeamMember = (value: string) => {
+    if (value.length > 2) {
+      const data = channelData.filter((item) =>
+        item.name.toLowerCase().includes(value.toLowerCase())
+      );
+      setSearchMemberData(data);
+    } else {
+      setSearchMemberData(channelData);
+      console.log('🚀 ~ searchTeamMember ~ channelData:', channelData);
+    }
+  };
   return (
     <div className="pn-header" onClick={() => {}}>
       <div className="pn-header__left">
@@ -224,7 +273,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           title={title}
           id={id}
           emoji={emojiId}
-          imgUrl={isActive ? '' : SHARED_SVGS.LockIcon}
+          imgUrl={
+            isActive ||
+            selectedCustomer?.isLoading
+              ? ''
+              : SHARED_SVGS.LockIcon
+          }
         />
         <div>
           <div
@@ -264,17 +318,46 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             </span>
           )}
           {type === ChannelTypeEnum.CUSTOMERTHREAD && (
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative', marginRight: '8px' }}>
               <div
                 className="header-drop-down-main-con"
                 onClick={() => {
                   setShowDropDown(!showDropDown);
                 }}
               >
-                <SharedAvatar cfa={true} title={title} size={20} />
-                <span style={{ ...theme.fontConfig.regular, fontSize: '12px' }}>
-                  {title}
-                </span>
+                <Avatar
+                  size="mini"
+                  fontClass="NA"
+                  title={selectedMember.firstMember}
+                  id={id}
+                />
+                <CustomEllipsis
+                  content={selectedMember.firstMember}
+                  customTextStyle={{
+                    ...theme.fontConfig.regular,
+                    fontSize: '12px',
+                  }}
+                  maxLength={14}
+                />
+                {selectedMember.memberLength !== 0 && (
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: '12px',
+                      position: 'absolute',
+                      right: '26px',
+                    }}
+                  >
+                    {`+${selectedMember.memberLength}`}
+                  </span>
+                )}
+                <img
+                  alt=""
+                  width="12px"
+                  height="6px"
+                  style={{ position: 'absolute', right: '12px' }}
+                  src={showDropDown ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+                />
               </div>
               {showDropDown && (
                 <div className="header-drop-down-drop-down-con">
@@ -287,14 +370,50 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       padding: '0px 12px',
                     }}
                   >
-                    Assign customer to
+                    Assign team member to
                   </span>
+                  <InputText
+                    placeholder="Search Team Member"
+                    name={'search'}
+                    borderColor="#DCDFE4"
+                    startAdornment={searchIcon()}
+                    value={searchText}
+                    textFeildStyleProps={{
+                      padding: '0px 12px',
+                      height: '36px',
+                    }}
+                    onBlur={() => {}}
+                    inputFieldProps={{
+                      style: { padding: '0px 8px' },
+                      onChange: (e) => {
+                        setSearchText(e.target.value);
+                        searchTeamMember(e.target.value);
+                      },
+                    }}
+                    endAdornment={
+                      <div
+                        onClick={() => {
+                          setSearchText('');
+                          searchTeamMember('');
+                        }}
+                      >
+                        {searchText?.length !== 0 && (
+                          <COMMS_SVGS.CloseCross
+                            color="#808285"
+                            width={13}
+                            height={13}
+                            style={{ cursor: 'pointer' }}
+                          />
+                        )}
+                      </div>
+                    }
+                  />
                   <div style={{ maxHeight: '18rem', overflow: 'scroll' }}>
-                    {channelData.map((item, index) => (
+                    {searchMemberData.map((item, index) => (
                       <>
                         <div
                           className="header-drop-down-option"
-                          onClick={() => onClickCheckBox(index)}
+                          onClick={() => onClickCheckBox(item.id)}
                         >
                           <div className="header-drop-down-option-item">
                             <img
@@ -306,16 +425,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                               }
                               width="12px"
                               height="12px"
+                              style={{ marginRight: '12px' }}
                             />
-                            <SharedAvatar
-                              cfa={true}
+                            <Avatar
+                              id=""
+                              fontClass="NA"
+                              size="mini"
                               title={item.name}
-                              size={20}
                             />
                             <div
                               style={{
                                 display: 'flex',
                                 flexDirection: 'column',
+                                marginLeft: '4px',
                               }}
                             >
                               <span
@@ -330,7 +452,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                               <span
                                 style={{
                                   ...theme.fontConfig.regular,
-                                  fontSize: '10px',
+                                  fontSize: '12px',
                                   color:
                                     getOptionDetails(
                                       item.isPreviouslyAssign,

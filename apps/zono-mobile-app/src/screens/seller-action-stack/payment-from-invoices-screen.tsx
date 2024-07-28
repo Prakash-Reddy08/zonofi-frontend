@@ -36,7 +36,11 @@ export const PaymentFromInvoicesScreen: React.FC<
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
       />
 
-      <PaymentRequestView allItems={data} />
+      <PaymentRequestView
+        allItems={data}
+        navigation={navigation}
+        screen={'invoiceview'}
+      />
     </View>
   );
 };

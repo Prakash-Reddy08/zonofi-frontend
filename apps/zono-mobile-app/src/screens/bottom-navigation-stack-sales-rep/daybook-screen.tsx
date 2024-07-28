@@ -173,6 +173,17 @@ export const DayBookScreen: React.FC<
     return <ComingSoonPlaceholder featureName={Strings.PAYMENTS} />;
   };
 
+  const FourthRoute = (props: { absoluteHeaderHeight: number }) => {
+    return (
+      <CheckInsView
+        navigate={(id) => {}}
+        paddingTop={props?.absoluteHeaderHeight}
+        headerTransparentOnScroll={headerTransparentOnScroll}
+        dateRange={dateRange}
+      />
+    );
+  };
+
   let renderScene: any;
   const commonRoutes = {
     first: FirstRoute,
@@ -187,6 +198,7 @@ export const DayBookScreen: React.FC<
     renderScene = SceneMap({
       ...commonRoutes,
       third: ThirdRoute,
+      fourth: FourthRoute,
     });
   }
 
@@ -201,6 +213,7 @@ export const DayBookScreen: React.FC<
       ...salesSceneList,
       { key: 'second', title: Strings.INVOICES },
       { key: 'third', title: Strings.PAYMENTS },
+      { key: 'fourth', title: Strings.CHECKINS },
     ];
   }
 

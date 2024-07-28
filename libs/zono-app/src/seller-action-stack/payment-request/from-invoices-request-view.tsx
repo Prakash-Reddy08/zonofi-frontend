@@ -1,12 +1,17 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { AnimatedSearchBar, GradientButton } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { colors, globalStyles } from '../styles';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import {
+  AnimatedSearchBar,
+  GradientButton,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 
 interface FromInvoicesRequestViewProps {
   navigation: any;
