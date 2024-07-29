@@ -64,6 +64,7 @@ export const DocumentView: React.FC<{
           source={{ uri: item.path }}
           style={[
             globalStyles.borderRdTop12,
+            !needViewComponent && globalStyles.borderRdBottom12,
             {
               width: imageWidth || ACTUAL_WIDTH * 0.38,
               height: imageHeight || ACTUAL_HEIGHT * 0.14,
