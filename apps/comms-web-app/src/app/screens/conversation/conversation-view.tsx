@@ -21,6 +21,8 @@ import {
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
   getCurrentChannel,
+  updateThreadTabNavigationValue,
+  updateCurrentChannel,
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -152,6 +154,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
       ),
     [currentChannelId, isClosedThread, type]
   );
+  const navigateToIssueThread = (threadId: string) => {
+    dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
+    dispatch(updateCurrentChannel(threadId));
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+  };
 
   return (
     <>
@@ -165,6 +172,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       </div> */}
       <Conversation
         onOpenDetails={() => setDetailsDrawer(true)}
+        navigateToIssueThread={navigateToIssueThread}
         headerRightSection={
           isMyIssue ? (
             <span className="pn-header__right__action" onClick={onUpdateThread}>

@@ -19,6 +19,7 @@ interface ConversationWebProps extends ConversationProps {
 export const Conversation: React.FC<ConversationWebProps> = ({
   onOpenDetails,
   headerRightSection,
+  navigateToIssueThread,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
@@ -50,7 +51,10 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         onOpenDetails={onOpenDetails}
         rightSection={headerRightSection}
       />
-      <MessageList isAppChannel={isApp} />
+      <MessageList
+        isAppChannel={isApp}
+        navigateToIssueThread={navigateToIssueThread}
+      />
       <MessageInput hidden={hideInput} />
     </div>
   );

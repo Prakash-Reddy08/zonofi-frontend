@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   Linking,
 } from 'react-native';
-import { chatStyles, ChatSVGS, ImageViewProps } from '../../common';
+import { chatStyles, ImageViewProps } from '../../common';
 import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
@@ -74,11 +74,12 @@ const ImageWithAlt: React.FC<ImageProps> = (props) => {
     <Image {...props} onError={onImageError} />
   ) : (
     <Text style={[chatStyles.fontRegular14Primary]}>
-      {/* <ChatSVGS.Photos
-        // @ts-ignore
-        height={16}
-        width={16}
-      /> */}
+      <Icon
+        name="hide-image"
+        type="material"
+        size={16}
+        color={theme.text.primary}
+      />
       {alt}
     </Text>
   );

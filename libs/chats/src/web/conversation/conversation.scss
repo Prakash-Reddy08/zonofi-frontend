@@ -26,6 +26,11 @@
       flex-direction: row;
       align-items: flex-end;
     }
+    &-flexRowAlStart {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+    }
     &-flexColumnAlCenter {
       display: flex;
       flex-direction: column;
@@ -35,6 +40,11 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+    }
+    &-flexColumnJcEnd {
+      display: flex;
+      flex-direction: column;
+      justify-items: flex-end;
     }
   }
 }

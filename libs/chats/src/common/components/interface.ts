@@ -4,6 +4,7 @@ import { MessageEnvelope } from '@zonofi/common';
 export interface ConversationProps {
   onOpenDetails: () => void;
   onGoBack?: () => void;
+  navigateToIssueThread: (threadId: string) => void;
 }
 
 // CHAT HEADER
@@ -35,12 +36,14 @@ export interface UnreadCountBubbleProps {
 // MESSAGE LIST
 export interface MessageListProps {
   isAppChannel: boolean;
+  navigateToIssueThread: (threadId: string) => void;
 }
 
 // MESSAGE ITEM
 export interface MessageItemProps {
   isAppChannel: boolean;
   envelope: MessageEnvelope;
+  navigateToIssueThread: (threadId: string) => void;
 }
 
 // MESSAGE TEMPLATE

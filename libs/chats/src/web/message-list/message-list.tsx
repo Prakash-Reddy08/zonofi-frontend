@@ -13,7 +13,10 @@ import { UnreadCountBubble } from './unread-count-bubble';
 import { displayDateTime, theme } from '@zonofi/common';
 import { MessageItem } from '../message-item';
 
-export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
+export const MessageList: React.FC<MessageListProps> = ({
+  isAppChannel,
+  navigateToIssueThread,
+}) => {
   const {
     setScrolledBottom,
     setUnreadMessages,
@@ -82,6 +85,7 @@ export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
                     <MessageItem
                       envelope={message}
                       isAppChannel={isAppChannel}
+                      navigateToIssueThread={navigateToIssueThread}
                     />
                     {index === groupedMessages[date].length - 1 && (
                       <div className="dateSeparator">

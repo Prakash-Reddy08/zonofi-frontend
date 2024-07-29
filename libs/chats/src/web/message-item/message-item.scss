@@ -1,145 +1,86 @@
-.template-root {
+.message-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 8px 0;
-  position: relative;
 
-  &.sender {
-    justify-content: flex-end;
+  &-sender {
+    align-items: flex-end;
   }
 
-  &.receiver {
-    justify-content: flex-start;
+  &-receiver {
+    align-items: flex-start;
   }
 
-  .issue-marker {
-    border-left: 3px solid;
-    border-top: 3px solid;
-    border-top-left-radius: 20px;
-    height: 50px;
-    width: 30px;
-    margin: 5px;
-  }
-
-  .forwarded-msg {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  &:hover {
-    .message-actions {
-      display: block;
-    }
-  }
-}
-
-.message-template {
-  box-shadow: 0px 1px 0.5px #0b141a21;
-  padding: 4px;
-  max-width: 250px;
-  box-sizing: border-box;
-
-  @media screen and (max-width: 1440px) {
-    .message-template {
-      max-width: 250px;
-    }
-  }
-
-  @media screen and (min-width: 1441px) {
-    .message-template {
-      max-width: 300px;
-    }
-  }
-
-  &.sender {
-    border-radius: 12px 12px 0px 12px;
-  }
-
-  &.receiver {
-    border-radius: 12px 12px 12px 0px;
-  }
-
-  .user-name {
-    padding: 4px 12px;
-  }
-
-  .image-wrapper {
+  .template-root {
     position: relative;
-    display: inline-block;
-    object-fit: contain;
 
-    img.template-image {
-      width: 100%;
-      border-radius: 12px;
+    &.sender {
+      justify-content: flex-end;
     }
 
-    button.download-button {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      background: white;
-      border-radius: 5px;
-      padding: 1px;
-      cursor: pointer;
-    }
-  }
-
-  .document-view {
-    margin: 8px 0;
-    padding: 4px;
-    border-radius: 4px;
-    border-width: 1px;
-    border-style: solid;
-
-    .file-container {
-      gap: 4px;
-    }
-  }
-
-  .message-header {
-    background: #0000001a;
-    margin: -4px;
-    padding: 8px;
-
-    &-receiver {
-      border-radius: 0px;
+    &.receiver {
+      justify-content: flex-start;
     }
 
-    &-sender {
-      border-radius: 12px 12px 0px 0px;
-    }
-  }
-
-  .message-body {
-    padding: 8px 12px;
-    white-space: pre-line;
-    line-height: 18px;
-  }
-
-  .message-footer {
-    padding: 0px 12px;
-  }
-
-  .button-container {
-    display: flex;
-    flex-direction: column;
-
-    button {
-      border: none;
-      border-top: 1px solid #00000029;
-      text-transform: none;
-      line-height: 1;
-      cursor: pointer;
+    .issue-marker {
+      border-left: 3px solid;
+      border-top: 3px solid;
+      border-top-left-radius: 20px;
+      height: 50px;
+      width: 30px;
+      margin: 5px;
     }
 
-    @media screen and (max-width: 1440px) {
-      button {
-        padding: 12px;
+    .forwarded-msg {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    &:hover {
+      .message-actions {
+        display: block;
       }
     }
+  }
 
-    @media screen and (min-width: 1441px) {
-      button {
-        padding: 16px;
+  .view-thread {
+    display: flex;
+    padding: 2px 2px 2px 8px;
+    box-shadow: 0px 1px 0.5px #0b141a21;
+    cursor: pointer;
+    min-width: 150px;
+    align-items: center;
+    gap: 4px;
+
+    &-sender {
+      border-radius: 12px 0px 0px 12px;
+    }
+
+    &-receiver {
+      border-radius: 0px 12px 12px 0px;
+    }
+
+    .replyCount {
+      letter-spacing: -0.14px;
+    }
+
+    .lastReply {
+      display: block;
+    }
+
+    .view {
+      display: none;
+    }
+
+    &:hover {
+      .lastReply {
+        display: none;
+      }
+
+      .view {
+        display: block;
       }
     }
   }

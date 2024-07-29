@@ -1,4 +1,9 @@
-import { getAllChannelsAndThreads, store } from '@zonofi/seller-rtk-store';
+import {
+  getAllChannelsAndThreads,
+  getAllThreads,
+  getUserData,
+  store,
+} from '@zonofi/seller-rtk-store';
 import {
   MessageEnvelope,
   MessageType,
@@ -33,6 +38,32 @@ const getUserNameColor = (title: string) => {
   return color;
 };
 
+const findThreadByUuid = (
+  uuid: string,
+  threadsActions: Record<
+    string,
+    {
+      uuid?: string;
+      actionTimetoken?: string | number;
+    }[]
+  >
+) => {
+  const allThreads = getAllThreads(store.getState());
+  for (const threadId in threadsActions) {
+    const thread = threadsActions[threadId];
+    const found = thread?.find((item) => item.uuid === uuid);
+
+    if (found) {
+      const timetoken = found.actionTimetoken as string;
+      const current = allThreads?.[threadId];
+      const latestMessageTimeToken =
+        current?.latestMessageTimeToken || timetoken;
+      return { threadId, timetoken, latestMessageTimeToken };
+    }
+  }
+  return undefined;
+};
+
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
@@ -49,7 +80,11 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     userDetails,
   } = message || {};
+
+  const loggedInUserId = getUserData(store.getState()).id;
+
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
+
   const { id: userId = '', fName, firstName, mobile } = user || {};
   const userNameColor = getUserNameColor(userId);
   const userName =
@@ -68,6 +103,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen =
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+  const threadsActions = actions?.['thread'] || {};
+  const connectedThread = findThreadByUuid(loggedInUserId, threadsActions);
+
   const msgTime = displayDateTime(String(timetoken), 'time');
   const shortText = titleTruncate(startCase(text || type), 50);
 
@@ -94,5 +132,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     isIssue,
     msgActions: Object.values(msgActions).filter((x) => x.condition),
     actionsLoading,
+    // issueThread,
+    connectedThread,
   };
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, Ref } from 'react';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
@@ -14,90 +14,99 @@ import {
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
 import { ImageView } from './image-view';
+import './message-template.scss';
 
-const MessageTemplateView: React.FC<MessageTemplateProps> = ({ envelope }) => {
-  const {
-    chat: { message: msgTheme },
-  } = theme;
+const MessageTemplateView = forwardRef(
+  (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
+    const { envelope } = props;
+    const {
+      chat: { message: msgTheme },
+    } = theme;
 
-  const {
-    variant,
-    userName,
-    userNameColor,
-    seen,
-    delivered,
-    msgTime,
-    buttons,
-    template,
-    isForwarded,
-  } = useGetMessageData(envelope);
+    const {
+      variant,
+      userName,
+      userNameColor,
+      seen,
+      delivered,
+      msgTime,
+      buttons,
+      template,
+      isForwarded,
+    } = useGetMessageData(envelope);
 
-  return (
-    <div
-      className={`message-template ${variant}`}
-      style={{ background: msgTheme.background[variant] }}
-    >
-      {variant === 'receiver' && (
-        <div
-          className="user-name comms-font-size-small"
-          style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-        >
-          {userName}
-        </div>
-      )}
-      {isForwarded && (
-        <div
-          className="forwarded-msg comms-font-size-small"
-          style={chatStyles.fontRegular10SecondaryItalic}
-        >
-          <ChatSVGS.Forward
-            height={16}
-            width={16}
-            color={theme.text.secondary}
-          />
-          Forwarded
-        </div>
-      )}
-      {renderComponent(template, TemplateComponents(variant))}
-      <span
-        className="chat-flexRowAlCenter message-footer comms-font-size-mini"
-        style={{
-          ...chatStyles.fontRegular10Secondary,
-          marginBottom: buttons.length > 0 ? 8 : 0,
-        }}
+    return (
+      <div
+        ref={ref}
+        className={`message-template ${variant}`}
+        style={{ background: msgTheme.background[variant] }}
       >
-        {variant === 'sender' && (
-          <>
-            <ChatSVGS.Eye height={6} width={12} color={theme.text.secondary} />
-            {`${seen}/${delivered}`}
-            <Icon
-              name="dot-single"
-              type="entypo"
-              size={12}
+        {variant === 'receiver' && (
+          <div
+            className="user-name comms-font-size-small"
+            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+          >
+            {userName}
+          </div>
+        )}
+        {isForwarded && (
+          <div
+            className="forwarded-msg comms-font-size-small"
+            style={chatStyles.fontRegular10SecondaryItalic}
+          >
+            <ChatSVGS.Forward
+              height={16}
+              width={16}
               color={theme.text.secondary}
             />
-          </>
+            Forwarded
+          </div>
         )}
-        {msgTime}
-      </span>
-      <div className="button-container">
-        {buttons?.map(({ text, onPress }, index) => {
-          return (
-            <Button
-              variant="text"
-              key={index}
-              style={chatStyles.fontSemiBold14Highlight}
-              onClick={onPress}
-              className="comms-font-size-regular"
-            >
-              {text}
-            </Button>
-          );
-        })}
+        {renderComponent(template, TemplateComponents(variant))}
+        <span
+          className="chat-flexRowAlCenter message-footer comms-font-size-mini"
+          style={{
+            ...chatStyles.fontRegular10Secondary,
+            marginBottom: buttons.length > 0 ? 8 : 0,
+          }}
+        >
+          {variant === 'sender' && (
+            <>
+              <ChatSVGS.Eye
+                height={6}
+                width={12}
+                color={theme.text.secondary}
+              />
+              {`${seen}/${delivered}`}
+              <Icon
+                name="dot-single"
+                type="entypo"
+                size={12}
+                color={theme.text.secondary}
+              />
+            </>
+          )}
+          {msgTime}
+        </span>
+        <div className="button-container">
+          {buttons?.map(({ text, onPress }, index) => {
+            return (
+              <Button
+                variant="text"
+                key={index}
+                style={chatStyles.fontSemiBold14Highlight}
+                onClick={onPress}
+                className="comms-font-size-regular"
+              >
+                {text}
+              </Button>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
+);
 
 const TemplateComponents = (
   variant: MessageVariant
