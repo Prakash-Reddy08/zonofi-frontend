@@ -1,16 +1,25 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import './views.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import './drop-down.scss';
 
 interface DropDownProps {
   selectedValue: string;
   master: string;
   options?: { id: string; text1: string; text2?: string }[];
   hideAvatar?: boolean;
+  showViewAll?: boolean;
+  onClickViewAll?: () => any;
 }
 
-export const DropDown = (props: DropDownProps) => {
-  const { selectedValue, master, options, hideAvatar = false } = props;
+export const DropDown: React.FC<DropDownProps> = (props) => {
+  const {
+    selectedValue,
+    master,
+    options,
+    hideAvatar = false,
+    showViewAll,
+    onClickViewAll,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [showOption, setShowOption] = useState(false);
@@ -97,13 +106,7 @@ export const DropDown = (props: DropDownProps) => {
           >
             Recommended {master}
           </span>
-          <div
-            style={{
-              maxHeight: '294px',
-              minWidth: '350px',
-              overflow: 'scroll',
-            }}
-          >
+          <div>
             {options.map((option) => (
               <div className="drop-down-option-item">
                 {!hideAvatar && (
@@ -132,6 +135,15 @@ export const DropDown = (props: DropDownProps) => {
               </div>
             ))}
           </div>
+          {showViewAll && (
+            <span
+              className="drop-down-view-all"
+              style={theme.fontConfig.semiBold}
+              onClick={onClickViewAll}
+            >
+              View All {master}
+            </span>
+          )}
         </div>
       )}
     </div>
