@@ -2,10 +2,16 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './drop-down.scss';
 
+interface Option {
+  id: string;
+  text1: string;
+  text2?: string;
+}
 interface DropDownProps {
   selectedValue: string;
   master: string;
-  options?: { id: string; text1: string; text2?: string }[];
+  onSelectOption: (selectedOption: Option) => any;
+  options?: Option[];
   hideAvatar?: boolean;
   showViewAll?: boolean;
   onClickViewAll?: () => any;
@@ -15,6 +21,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
   const {
     selectedValue,
     master,
+    onSelectOption,
     options,
     hideAvatar = false,
     showViewAll,
@@ -30,7 +37,13 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
 
   const handleClickOutside = (event) => {
     if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-      setShowOption(false);
+      if (
+        optionListRef.current &&
+        !optionListRef.current.contains(event.target)
+      ) {
+        console.log('handle click outside');
+        setShowOption(false);
+      }
     }
   };
 
@@ -63,11 +76,12 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
   }, [showOption]);
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div className="erp-sync-dropdown">
       <div
         className="drop-down-main-con"
         ref={wrapperRef}
         onClick={() => {
+          console.log('on dropdown click');
           setShowOption(!showOption);
           updateDropdownPosition();
         }}
@@ -108,7 +122,13 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
           </span>
           <div>
             {options.map((option) => (
-              <div className="drop-down-option-item">
+              <div
+                className="drop-down-option-item"
+                onClick={() => {
+                  onSelectOption(option);
+                  setShowOption(false);
+                }}
+              >
                 {!hideAvatar && (
                   <Avatar cfa={true} title={option.text1} size={24} />
                 )}
