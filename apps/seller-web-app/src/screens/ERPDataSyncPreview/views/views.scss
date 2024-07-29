@@ -23,47 +23,6 @@
   }
 }
 
-.drop-down {
-  &-main-con {
-    width: fit-content;
-    padding: 4px 8px;
-    background-color: white;
-    border: 1px solid #b3b9c4;
-    border-radius: 4px;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &-option-list {
-    display: flex;
-    flex-direction: column;
-    background-color: white;
-    position: absolute;
-    z-index: 99;
-    border: 1px solid #dfe0e0;
-    border-radius: 4px;
-    box-shadow: 0px 3px 12px #00000029;
-  }
-
-  &-option-item {
-    padding: 8px 12px;
-    display: flex;
-    gap: 12px;
-    background-color: white;
-    cursor: pointer;
-
-    &:hover {
-      background-color: #e8f4fa;
-    }
-  }
-
-  &-drop-up {
-    bottom: 100%;
-  }
-}
-
 .erp-confirmation-modal {
   display: flex;
   flex-direction: column;

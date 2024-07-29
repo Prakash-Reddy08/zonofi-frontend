@@ -85,7 +85,14 @@ export const useERPDataSyncPreview = (
       case 'Invoices':
         return <Invoices erpData={erpData} />;
       default:
-        return <div></div>;
+        return (
+          <Customers
+            erpData={erpData}
+            updateErpData={updateErpData}
+            onSkipStep={onSkipStep}
+            onContinue={onContinue}
+          />
+        );
     }
   };
 

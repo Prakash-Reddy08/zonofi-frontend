@@ -119,6 +119,12 @@ export enum BulkImportStatus {
   PROCESSING = 'PROCESSING',
   FAILED = 'FAILED',
   SUCCESSFUL = 'SUCCESSFUL',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
+  SKIPPED = 'SKIPPED',
+  CONFIRMED = 'CONFIRMED',
+  SENT_TO_QUEUE = 'SENT_TO_QUEUE',
 }
 
 export enum BulkImportEntityType {
@@ -165,6 +171,15 @@ export interface ListErpUploadsResponseRecord {
   notProcessedRecords: string;
   successfulRecords: string;
   failedRecords: string;
+  status: ListErpUploadsStatus;
+}
+
+export enum ListErpUploadsStatus {
+  PREPARING = 'PREPARING',
+  CONFIRMED = 'CONFIRMED',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
+  PROCESSING = 'PROCESSING',
+  COMPLETED = 'COMPLETED',
 }
 
 export interface ErpUploadBatchDetailsRequest {

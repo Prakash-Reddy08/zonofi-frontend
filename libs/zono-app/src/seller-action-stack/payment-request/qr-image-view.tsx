@@ -37,7 +37,7 @@ export const QRImageView: React.FC<QRImageViewProps> = ({
   const [aspectRatio, setAspectRatio] = useState(1);
   useLayoutEffect(() => {
     if (item.file) {
-      setAspectRatio(ACTUAL_WIDTH / (ACTUAL_HEIGHT - 350));
+      setAspectRatio(ACTUAL_WIDTH / (ACTUAL_HEIGHT - 370));
     }
   }, [item.file]);
 

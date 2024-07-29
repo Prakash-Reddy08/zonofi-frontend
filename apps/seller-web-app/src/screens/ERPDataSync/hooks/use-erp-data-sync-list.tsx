@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
+  ListErpUploadsStatus,
   getPaginationKey,
   getWorkspaceId,
   useAppSelector,
@@ -10,9 +11,10 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export const useErpDataSyncList = () => {
+  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
@@ -22,6 +24,46 @@ export const useErpDataSyncList = () => {
 
   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
     useListErpUploadsMutation();
+
+  const getStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.PREPARING:
+      case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <div
+            style={{
+              padding: 2,
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              paddingLeft: 4,
+              paddingRight: 4,
+              ...theme.fontConfig.bold,
+            }}
+          >
+            <span style={{ color: '#5100C6', fontSize: 10 }}>PROCESSING</span>
+          </div>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <div
+            style={{
+              padding: 2,
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              paddingLeft: 4,
+              paddingRight: 4,
+              ...theme.fontConfig.bold,
+            }}
+          >
+            <span style={{ color: '#4F9E52', fontSize: 10 }}>SUCCESSFUL</span>
+          </div>
+        );
+      default:
+        return <>-</>;
+    }
+  };
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: {
@@ -89,7 +131,7 @@ export const useErpDataSyncList = () => {
         numberOfProcessedRecords: item?.processedRecords,
         numberOfUploadedRecords: 0,
         numberOfFailedRecords: item?.failedRecords,
-        status: '-',
+        status: item?.status ? getStatusTag(item?.status) : '-',
         action: <></>,
       };
     });
