@@ -50,7 +50,7 @@ export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
-  const [popup, setPopup] = useState(false)
+  const [popup, setPopup] = useState(false);
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -245,78 +245,90 @@ export const DivisionScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadDivisions();
   };
 
-  const CreateDropdown = (props: { name: string; label: string, width: number }) => {
+  const onBulkUploadClick = (name) => {
+    if (name === 'headDivision') {
+      goToUploadHeadDivisions();
+    } else {
+      goToUploadDivision();
+    }
+  };
+
+  const CreateDropdown = (props: {
+    name: string;
+    label: string;
+    width: number;
+  }) => {
     return (
       <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
-          icon={
-            <View
-              style={[
-                {
-                  flexDirection: 'row',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  height: 38,
-                  borderWidth: 1.2,
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  width: props?.width,
-                  backgroundColor:
-                    hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                },
-              ]}
-            >
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
               <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
+                style={[
+                  {
+                    flexDirection: 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 38,
+                    borderWidth: 1.2,
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    width: props?.width,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <span style={{ color: '#fff' }}>+</span>
+                <View
+                  style={{
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
+                  }}
+                >
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontSize: 16,
+                    marginBottom: 3,
+                  }}
+                >
+                  {props.label}
+                </Text>
               </View>
-              <Text
-                style={{
-                  color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
-                }}
-              >
-                {props.label}
-              </Text>
-            </View>
-          }
-          iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
-            backgroundColor: 'inherit',
-          }}
-          event="click"
-          arrow={false}
-          position={['bottom left', 'bottom right']}
-          content={
-            <View
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
@@ -326,12 +338,13 @@ export const DivisionScreen: React.FC = () => {
                 }}
               >
                 <Pressable
-                  onPress={() =>
+                  onPress={() => {
                     setIsOpenDrawer({
                       open: true,
                       type: 'new',
-                    })
-                  }
+                    });
+                    setPopup(false);
+                  }}
                   style={{
                     flexDirection: 'row',
                     paddingHorizontal: 15,
@@ -355,11 +368,9 @@ export const DivisionScreen: React.FC = () => {
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={
-                    props.name === 'headDivision'
-                      ? goToUploadHeadDivisions
-                      : goToUploadDivision
-                  }
+                  onPress={() => {
+                    onBulkUploadClick(props.name);
+                  }}
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
@@ -381,10 +392,10 @@ export const DivisionScreen: React.FC = () => {
                   </View>
                 </Pressable>
               </View>
-          }
-        />
-      )}
-    </Hoverable>
+            }
+          />
+        )}
+      </Hoverable>
     );
   };
 
