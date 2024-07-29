@@ -4,7 +4,7 @@ import {
   mediaSchema,
   messageActionSchema,
   messageEnvelopeSchema,
-  messagePayloadSchema,
+  messagePayload,
   orderMessageSchema,
   paymentMessageSchema,
   userSchema,
@@ -23,7 +23,7 @@ import {
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
-export type MessagePayload = z.infer<typeof messagePayloadSchema>;
+export type MessagePayload = z.infer<typeof messagePayload>;
 
 export type MessageAction = z.infer<typeof messageActionSchema>;
 

@@ -58,16 +58,6 @@ export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
 
 export const priceListMessageSchema = z.array(pricelistItemSchema);
 
-const dataSchema = z
-  .union([
-    orderMessageSchema,
-    invoiceMessageSchema,
-    paymentMessageSchema,
-    invoiceListMessageSchema,
-    priceListMessageSchema,
-  ])
-  .optional();
-
 export const mediaSchema = z.object({
   _id: z.string(),
   name: z.string(),
@@ -78,42 +68,63 @@ export const mediaSchema = z.object({
   text: z.string().optional(),
 });
 
-export const messagePayloadSchema = z.object({
-  medium: z.string().optional(),
-  type: messageTypeSchema,
-  _v: z.number().optional(),
-  sId: z.string(),
-  cAt: z.union([z.number(), z.string()]).optional(),
-  source: z.string(),
-  chnType: z.string().optional(),
-  text: z.string().optional(),
-  buyerDetails: buyerDetailsSchema.optional(),
-  sellerDetails: buyerDetailsSchema.optional(),
-  _id: z.string(),
-  latestTransactionMessage: z.string().optional(),
-  user: userSchema,
-  updateType: z.string().optional(),
-  cId: z.string().optional(),
-  userDetails: userSchema.optional(),
-  status: z.string().optional(),
-  productNotFound: z.boolean().optional(),
-  token: z.string().optional(),
-  template: messageTemplateSchema.optional(),
-  data: dataSchema.optional(),
-  media: z.array(mediaSchema).optional(),
-  fileUrl: z.string().optional(),
-  rFor: z.string().optional(),
-  isZoey: z.boolean().optional(),
-  pn_gcm: pngcmSchema.optional(),
-  sType: messageTypeSchema.optional(),
-  inviteId: z.string().optional(),
-});
+const messagePayloadSchema = (dataSchema: z.ZodTypeAny) =>
+  z.object({
+    medium: z.string().optional(),
+    _v: z.number().optional(),
+    sId: z.string(),
+    cAt: z.union([z.number(), z.string()]).optional(),
+    source: z.string(),
+    chnType: z.string().optional(),
+    text: z.string().optional(),
+    buyerDetails: buyerDetailsSchema.optional(),
+    sellerDetails: buyerDetailsSchema.optional(),
+    _id: z.string(),
+    latestTransactionMessage: z.string().optional(),
+    user: userSchema,
+    updateType: z.string().optional(),
+    cId: z.string().optional(),
+    userDetails: userSchema.optional(),
+    status: z.string().optional(),
+    productNotFound: z.boolean().optional(),
+    token: z.string().optional(),
+    template: messageTemplateSchema.optional(),
+    data: dataSchema.optional(),
+    media: z.array(mediaSchema).optional(),
+    fileUrl: z.string().optional(),
+    rFor: z.string().optional(),
+    isZoey: z.boolean().optional(),
+    pn_gcm: pngcmSchema.optional(),
+    sType: messageTypeSchema.optional(),
+    inviteId: z.string().optional(),
+  });
+
+export const messagePayload = z.union([
+  messagePayloadSchema(orderMessageSchema).extend({
+    type: z.literal(MessageType.ORDER),
+  }),
+  messagePayloadSchema(invoiceMessageSchema).extend({
+    type: z.literal(MessageType.INVOICE),
+  }),
+  messagePayloadSchema(paymentMessageSchema).extend({
+    type: z.literal(MessageType.PAYMENT),
+  }),
+  messagePayloadSchema(priceListMessageSchema).extend({
+    type: z.literal(MessageType.PRICE_LIST),
+  }),
+  messagePayloadSchema(invoiceListMessageSchema).extend({
+    type: z.literal(MessageType.INVOICE_LIST),
+  }),
+  messagePayloadSchema(z.undefined()).extend({
+    type: messageTypeSchema,
+  }),
+]);
 
 export const messageActionSchema = z.record(z.record(z.array(actionSchema)));
 
 export const messageEnvelopeSchema = z.object({
   channel: z.string(),
-  message: messagePayloadSchema,
+  message: messagePayload,
   timetoken: z.union([z.string(), z.number()]),
   messageType: z.union([z.string(), z.number()]).optional(),
   publisher: z.string().optional(),
