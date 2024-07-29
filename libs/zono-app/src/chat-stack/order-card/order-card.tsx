@@ -58,8 +58,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
-    return selectedPrincipal.spaceName || workspace.spaceName;
-  }, [selectedPrincipal.spaceName, workspace.spaceName]);
+    return selectedPrincipal?.spaceName || workspace?.spaceName;
+  }, [selectedPrincipal?.spaceName, workspace?.spaceName]);
 
   const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
@@ -83,7 +83,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         break;
       }
       case 'viewInvoice': {
-        onUpdateSelectedPrincipal();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
@@ -97,7 +96,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
             screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
             params: {
-              customerId: customerId,
+              customerId: order?.inviteId,
               orderId: order?.orderId,
               orderNumber: order?.refOrderNumber,
             },

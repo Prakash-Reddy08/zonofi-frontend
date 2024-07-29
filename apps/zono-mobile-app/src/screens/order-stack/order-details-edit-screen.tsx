@@ -273,7 +273,7 @@ export const OrderDetailsEditScreen: React.FC<
           unitPrice: selectedProduct?.price,
         },
       ],
-      orderId: orderId,
+      orderId: orderDetailsSummary.lines?.[0]?.orderId,
     };
     editOrder({
       workspaceId: sellerWorkspaceId,
@@ -293,7 +293,7 @@ export const OrderDetailsEditScreen: React.FC<
             orderLineId: selectedLine?.orderLineId,
           },
         ],
-        orderId: orderId.toString(),
+        orderId: orderDetailsSummary.lines?.[0]?.orderId.toString(),
       },
     }).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }

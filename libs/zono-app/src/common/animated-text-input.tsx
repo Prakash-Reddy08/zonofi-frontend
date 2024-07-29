@@ -53,6 +53,7 @@ interface AnimatedTextInputProps {
   requireCount?: boolean;
   textFontStyle?: StyleProp<TextStyle>;
   prefixTextStyle?: StyleProp<TextStyle>;
+  checkFocus?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -86,6 +87,7 @@ export const AnimatedTextInput = forwardRef(
       requireCount = false,
       textFontStyle,
       prefixTextStyle,
+      checkFocus = true,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -207,7 +209,7 @@ export const AnimatedTextInput = forwardRef(
             },
           ]}
         >
-          {prefix && textRef?.current?.isFocused() && (
+          {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
               style={
                 prefixTextStyle || [

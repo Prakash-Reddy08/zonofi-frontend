@@ -449,13 +449,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   inputItems: [
                     {
                       id: 'AUTO',
-                      value: 'AUTO',
+                      value: 'auto',
                       selected: false,
                       eitherOr: true,
                     },
                     {
                       id: 'MANUAL',
-                      value: 'MANUAL',
+                      value: 'manual',
                       selected: false,
                       eitherOr: true,
                     },
@@ -463,6 +463,33 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 })
               );
               break;
+              case ListInputItemOptions.adminImportSource:
+                dispatch(
+                  addListInputItems({
+                    key: ListInputItemOptions.adminImportSource,
+                    inputItems: [
+                      {
+                        id: 'manual',
+                        value: 'Manual',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                      {
+                        id: 'upload',
+                        value: 'Upload',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                      {
+                        id: 'whatsapp',
+                        value: 'Whatsapp',
+                        selected: false,
+                        eitherOr: true,
+                      },
+                    ],
+                  })
+                );
+                break;
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({

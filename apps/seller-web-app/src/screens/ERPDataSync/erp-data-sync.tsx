@@ -5,10 +5,10 @@ import { useERPDataSync } from './hooks/use-erp-data-sync';
 import './erp-data-sync.scss';
 
 export const ERPDataSync: React.FC = () => {
-  const { showList, setShowList } = useERPDataSync();
-  return showList ? (
-    <ERPDataSyncList goToSetup={() => setShowList(false)} />
+  const { showSetup, setShowSetup } = useERPDataSync();
+  return showSetup ? (
+    <ERPDataSyncSetup goToList={() => setShowSetup(false)} />
   ) : (
-    <ERPDataSyncSetup goToList={() => setShowList(true)} />
+    <ERPDataSyncList goToSetup={() => setShowSetup(true)} />
   );
 };

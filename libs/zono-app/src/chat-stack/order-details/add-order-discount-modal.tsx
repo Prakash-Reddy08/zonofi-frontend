@@ -19,6 +19,7 @@ import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
 import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { amountValidate } from '../../helpers';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
@@ -157,14 +158,13 @@ export const AddOrderDiscountModal = React.forwardRef(
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${
-                ((orderDiscountType === OrderDiscountLevel.ITEM
+            ? `₹${(
+                (orderDiscountType === OrderDiscountLevel.ITEM
                   ? Number(data?.price)
-                  : Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
-                  Number(discountValue)) /
-                100
-              }`
+                  : (Number(orderSummary?.total || 0) +
+                      Number(orderSummary?.discount || 0)) *
+                    Number(discountValue)) / 100
+              ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
             ? `₹${discountPerQnty.toFixed(2)}`
             : `₹${discountValue}`
@@ -176,7 +176,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.NEW_PRICE,
-        value: `₹${newPrice}`,
+        value: `₹${newPrice.toFixed(2)}`,
         sign: '= ',
       },
       {
@@ -275,7 +275,9 @@ export const AddOrderDiscountModal = React.forwardRef(
     };
 
     React.useEffect(() => {
-      if (discountType === DiscountType.PERCENT) {
+      if (amountValidate(discountValue).error) {
+        setError(amountValidate(discountValue).error);
+      } else if (discountType === DiscountType.PERCENT) {
         if (Number(discountValue) > 100) {
           setError('percent discount should not be greater than 100');
         } else {
@@ -444,25 +446,6 @@ export const AddOrderDiscountModal = React.forwardRef(
                       value={discountValue}
                       onChangeText={(text) => {
                         setDiscountValue(text);
-                        // if (discountType === 'percent') {
-                        //   if (Number(text) <= 100) {
-                        //     setDiscountValue(text);
-                        //   }
-                        // } else {
-                        //   if (
-                        //     orderDiscountType === OrderDiscountLevel.ITEM &&
-                        //     Number(text) < data.price * data.newQty
-                        //   ) {
-                        //     setDiscountValue(text);
-                        //   }
-                        //   if (
-                        //     orderDiscountType === OrderDiscountLevel.ORDER &&
-                        //     Number(text) <
-                        //       Number(orderSummary.discount) +
-                        //         Number(orderSummary.total)
-                        //   )
-                        //     setDiscountValue(text);
-                        // }
                       }}
                     />
                   </View>

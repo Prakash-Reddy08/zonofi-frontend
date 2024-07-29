@@ -40,8 +40,8 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     showRightSwiper = false,
     isEnabled,
     onSwitchChange,
+    count,
   } = props;
-
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -104,8 +104,17 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           globalStyles.gap15,
         ]}
       >
-        {props?.count !== undefined && (
-          <Text style={[globalStyles.ttHovesRegular16]}>{props?.count}</Text>
+        {count !== undefined && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              {
+                color: colors['lightTheme'].textPrimaryGrey,
+              },
+            ]}
+          >
+            {count}
+          </Text>
         )}
         {showRightIcon &&
           (props?.rightIcon ? (
