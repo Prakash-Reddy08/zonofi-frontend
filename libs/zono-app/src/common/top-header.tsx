@@ -63,6 +63,7 @@ export interface TopHeaderProps {
   showBorderBottom?: boolean;
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
+  truncateText?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -94,6 +95,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   showBorderBottom = false,
   headerTextWidth,
   subHeaderTextWidth,
+  truncateText = true,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -173,7 +175,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 },
               ]}
             >
-              {titleTruncate(startCase(camelCase(headerText)), 18)}
+              {truncateText
+                ? titleTruncate(startCase(camelCase(headerText)), 18)
+                : headerText}
             </Text>
             {getSubHeaderText()}
           </View>

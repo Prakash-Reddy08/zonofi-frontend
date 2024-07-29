@@ -431,6 +431,7 @@ export const PaymentAddQRScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.PAYMENT_REQUEST} / ${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+        truncateText={false}
       />
       <KeyboardAwareScrollView
         ref={scrollViewRef}
@@ -471,7 +472,7 @@ export const PaymentAddQRScreen: React.FC<
                   item={uploadedFiles}
                   onCrossPress={() => setUploadedFiles(null)}
                   needViewComponent={false}
-                  imageWidth={ACTUAL_WIDTH * 0.5}
+                  imageWidth={ACTUAL_WIDTH * 0.55}
                   imageHeight={ACTUAL_HEIGHT * 0.25}
                 />
               ) : (
