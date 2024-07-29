@@ -142,7 +142,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                           { color: colors['lightTheme'].brandiesBlue },
                         ]}
                       >
-                      {Strings.OTHER_DETAILS}
+                        {Strings.OTHER_DETAILS}
                       </Text>
                       <Icon
                         type="antdesign"

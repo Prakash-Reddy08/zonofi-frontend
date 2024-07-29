@@ -67,8 +67,8 @@ const pickerProps = {
 
 const initialInvoiceDetails: UploadInvoiceInputs = {
   orderNumbers: {
-    refOrderNumber: '',
-    orderId: undefined,
+    refOrderNumber: 'Select Order',
+    orderId: 0,
     orderValue: '',
     orderDate: '',
   },
@@ -523,16 +523,17 @@ export const UploadInvoiceScreen: React.FC<
         (order) => order?.id !== Number(route.params?.orderId)
       );
 
-      setOrderlistOptions(
-        orders?.map((item) => {
+      setOrderlistOptions([
+        initialInvoiceDetails.orderNumbers,
+        ...(orders?.map((item) => {
           return {
             refOrderNumber: item?.orderMetaData?.refOrderNumber,
             orderId: item?.id,
             orderDate: item?.documentDate,
             orderValue: item?.totalWithTax,
           };
-        })
-      );
+        }) || []),
+      ]);
     }
   }, [fetchOrdersResponse]);
 
@@ -637,10 +638,10 @@ export const UploadInvoiceScreen: React.FC<
       };
       setInvoiceDetails((prev) => ({
         ...prev,
-        orderNumber: orderNumbers,
+        orderNumbers: orderNumbers,
       }));
 
-      setOrderlistOptions([orderNumbers]);
+      setOrderlistOptions([initialInvoiceDetails.orderNumbers, orderNumbers]);
     } else {
       getOrders();
     }
