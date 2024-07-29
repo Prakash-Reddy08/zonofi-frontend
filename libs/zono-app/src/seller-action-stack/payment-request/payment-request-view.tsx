@@ -30,6 +30,7 @@ import {
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RemoveFromS3 } from '@zonofi/common';
+import moment from 'moment';
 
 export const commonTextInputProps = {
   labelText: globalStyles.ttHovesMedium14.fontFamily,
@@ -43,6 +44,14 @@ interface PaymentRequestViewProps {
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
   screen?: string;
+}
+
+interface PaymentRequestPayload {
+  amount: number;
+  inviteId: string;
+  invoiceId?: string;
+  docNumber?: string;
+  invoiceDate?: string;
 }
 
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
@@ -116,6 +125,39 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     const formData = new FormData();
     const qrCode = QRcodeData.filter((item) => item.selected);
 
+    let sentPaymentRequestPayload: PaymentRequestPayload[];
+    let sortedPaymentRequestPayload: PaymentRequestPayload[];
+
+    if (screen === 'invoiceview') {
+      sentPaymentRequestPayload = allItems?.map((item) => ({
+        amount: item.invoiceAmount,
+        inviteId: item.inviteId,
+        invoiceId: item.id,
+        docNumber: item.docNumber,
+        invoiceDate: item.invoiceDate,
+      }));
+
+      sortedPaymentRequestPayload = sentPaymentRequestPayload
+        .sort((a, b) => {
+          const dateA = moment(a.invoiceDate);
+          const dateB = moment(b.invoiceDate);
+          //@ts-ignore
+          return dateB - dateA;
+        })
+        .map((item) => ({
+          ...item,
+          invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+        }));
+    }
+
+    if (screen === 'paymentview') {
+      sortedPaymentRequestPayload = {
+        //@ts-ignore
+        amount: Number(invoiceState),
+        inviteId: channel?.customerId,
+      };
+    }
+
     formData.append(
       'activity',
       JSON.stringify({
@@ -126,10 +168,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         inviteId: channel?.customerId,
         workspaceId: workspaceId,
         text: 'Payment Request',
-        sendPaymentRequest: {
-          amount: Number(invoiceState),
-          inviteId: channel?.customerId,
-        },
+        sendPaymentRequest: sortedPaymentRequestPayload,
         fileUrl: qrCode[0].file,
         amount: Number(invoiceState),
         note: noteState,

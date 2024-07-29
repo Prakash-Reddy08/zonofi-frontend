@@ -86,7 +86,7 @@ export const ViewInvoiceScreen: React.FC = () => {
     //     onPress={onConfirm}
     //   /> */}
     // </div>
-    <ViewInvoiceScreenLayout />
+    <ViewInvoiceScreenLayout invoiceData={invoiceData} />
   );
 };
 

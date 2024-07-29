@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import {
   Avatar,
   SVGS,
@@ -21,6 +21,7 @@ interface InviteCardProps {
   onViewDetailsPress?: (item: any) => void;
   onConnectNow: (item: any) => void;
 }
+const IMAGE_DIMENTION = 60;
 
 export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
   item,
@@ -66,6 +67,18 @@ export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
               {item?.customerDetails?.distributorCode}
             </Text>
           </Text>
+        </View>
+        <View style={{ width: IMAGE_DIMENTION, height: IMAGE_DIMENTION }}>
+          {item?.profilePic && (
+            <Image
+              source={{ uri: item?.profilePic }}
+              style={{
+                width: IMAGE_DIMENTION,
+                height: IMAGE_DIMENTION,
+                resizeMode: 'contain',
+              }}
+            />
+          )}
         </View>
       </View>
       <Divider
