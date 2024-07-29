@@ -251,7 +251,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (cfaResponse) {
+    if (cfaResponse && isOpenDrawer.type === 'edit') {
       setStateOptions([
         {
           value: cfaResponse?.state?.stateCode ?? '',
@@ -360,7 +360,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCfaDrawer}
-        type={isOpenDrawer?.type}
+        type={'new'}
         isLoading={getCfaResponseIsLoading}
         isError={false}
         btnIsLoading={createCfaAPIResponse?.isLoading}
