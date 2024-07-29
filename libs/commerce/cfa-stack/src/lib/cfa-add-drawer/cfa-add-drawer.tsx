@@ -360,7 +360,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCfaDrawer}
-        type={'new'}
+        type={isOpenDrawer?.type}
         isLoading={getCfaResponseIsLoading}
         isError={false}
         btnIsLoading={createCfaAPIResponse?.isLoading}
