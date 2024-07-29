@@ -430,6 +430,7 @@ export const PaymentAddQRScreen: React.FC<
         headerText={Strings.ADD_NEW_QR}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.PAYMENT_REQUEST} / ${Strings.THREADS} / ${channelName}`}
+        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
       />
       <KeyboardAwareScrollView
         ref={scrollViewRef}
