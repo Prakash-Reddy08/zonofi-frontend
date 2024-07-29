@@ -62,6 +62,7 @@ export interface TopHeaderProps {
   blurryBackground?: boolean;
   showBorderBottom?: boolean;
   headerTextWidth?: number;
+  subHeaderTextWidth?: number;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -92,6 +93,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   blurryBackground = true,
   showBorderBottom = false,
   headerTextWidth,
+  subHeaderTextWidth,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const showAppliedFilter = useAppSelector(getFiltersActive);
@@ -108,7 +110,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
-            maxWidth: ACTUAL_WIDTH * 0.5,
+            maxWidth: subHeaderTextWidth || ACTUAL_WIDTH * 0.5,
           },
         ]}
       >

@@ -22,22 +22,15 @@ import {
   QRManageSelectionModal,
   Strings,
   ZONOAPPROUTES,
+  amountValidate,
   colors,
   globalStyles,
-  onlyDigits,
   useFetchChannelDetails,
   valueRequired,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RemoveFromS3 } from '@zonofi/common';
 import moment from 'moment';
-
-export const commonTextInputProps = {
-  labelText: globalStyles.ttHovesMedium14.fontFamily,
-  bordercolor: colors['lightTheme'].textSecondary,
-  labeltextColor: colors['lightTheme'].textSecondary,
-  textFontStyle: globalStyles.ttHovesMedium16,
-};
 
 interface PaymentRequestViewProps {
   navigation: any;
@@ -46,12 +39,24 @@ interface PaymentRequestViewProps {
   screen?: string;
 }
 
-interface PaymentRequestPayload {
+interface SentPaymentRequestPayload {
   amount: number;
   inviteId: string;
-  invoiceId?: string;
-  docNumber?: string;
-  invoiceDate?: string;
+  invoiceId: string;
+  docNumber: string;
+  invoiceDate: string;
+}
+
+interface SortedPaymentRequestPayload {
+  amount?: number;
+  inviteId?: string;
+  invoice?: {
+    id: string;
+    docNumber: string;
+    invoiceAmount: number;
+    invoiceDate: string;
+    inviteId: string;
+  }[];
 }
 
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
@@ -70,7 +75,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     useLazyGetSignedUrlListQuery();
   const [QRcodeData, setQRcodeData] = useState([]);
   const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
-  const validationRules = [valueRequired, onlyDigits];
+  const validationRules = [valueRequired, amountValidate];
 
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
@@ -125,8 +130,8 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     const formData = new FormData();
     const qrCode = QRcodeData.filter((item) => item.selected);
 
-    let sentPaymentRequestPayload: PaymentRequestPayload[];
-    let sortedPaymentRequestPayload: PaymentRequestPayload[];
+    let sentPaymentRequestPayload: SentPaymentRequestPayload[];
+    let sortedPaymentRequestPayload: SortedPaymentRequestPayload[];
 
     if (screen === 'invoiceview') {
       sentPaymentRequestPayload = allItems?.map((item) => ({
@@ -158,6 +163,18 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       };
     }
 
+    if (screen === 'invoiceview' && allItems.length !== 0) {
+      sortedPaymentRequestPayload.invoice = allItems.map(
+        ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
+          id,
+          docNumber,
+          invoiceAmount,
+          invoiceDate,
+          inviteId,
+        })
+      );
+    }
+
     formData.append(
       'activity',
       JSON.stringify({
@@ -174,6 +191,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
         note: noteState,
       })
     );
+
     postBotMessage({
       body: {
         formData,
@@ -303,7 +321,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
                 setInvoiceState(text);
                 text && setInvoiceErrorMessage('');
               }}
-              prefix="₹"
+              prefix={Strings.RUPEE_SIGN}
               maxLength={16}
               containerStyle={[
                 globalStyles.width100,
@@ -317,19 +335,21 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
                 globalStyles.ttHovesMedium16,
                 { color: colors['lightTheme'].textPrimary },
               ]}
-              {...commonTextInputProps}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              checkFocus={false}
             />
             {invoiceErrorMessage && (
-              <View style={[globalStyles.pH20]}>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].danger },
-                    globalStyles.ttHovesMedium14,
-                  ]}
-                >
-                  {invoiceErrorMessage}
-                </Text>
-              </View>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.ttHovesMedium14,
+                ]}
+              >
+                {invoiceErrorMessage}
+              </Text>
             )}
 
             <AnimatedTextInput
@@ -347,7 +367,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
               ]}
               textInputheight={140}
               multiline={true}
-              {...commonTextInputProps}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
             />
           </View>
 

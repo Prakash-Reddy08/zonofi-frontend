@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
   getAppliedFilters,
+  getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -36,6 +37,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   onAllItemsUpdate,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
+  const channel = useAppSelector(getCurrentChannel);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -63,6 +65,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     if (searchKey?.length > 2) {
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        inviteId: channel.customerId,
         searchKey: searchKey,
       }).finally(() => {
         setLoading(false);
@@ -81,6 +84,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       pageSize: 20,
       sortBy: sortField?.field || 'createdDate',
       sortDirection: 'DESC',
+      inviteId: channel.customerId,
     }).finally(() => {
       setLoading(false);
     });
