@@ -607,61 +607,71 @@ export const BulkImports: React.FC = () => {
     );
   };
 
-  const getTaskTag = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'processing':
+  const getTaskTag = (status: BulkImportStatus) => {
+    switch (status) {
+      case BulkImportStatus.ANALYSED:
+      case BulkImportStatus.CONFIRMED:
+      case BulkImportStatus.PROCESSING:
+      case BulkImportStatus.SENT_TO_QUEUE:
+      case BulkImportStatus.EXTRACTED:
+      case BulkImportStatus.TRANSFORMED:
         return (
           <View
             style={{
               padding: 2,
-              backgroundColor: '#CBC3E3',
+              backgroundColor: '#5100C61A',
               borderRadius: 4,
               paddingHorizontal: 4,
             }}
           >
             <Text
-              style={{ color: '#5100C6', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              PROCESSING
             </Text>
           </View>
         );
-      case 'failed':
+      case BulkImportStatus.FAILED:
         return (
           <View
             style={{
               padding: 2,
-              backgroundColor: '#FFD6D2',
+              backgroundColor: '#C936311A',
               borderRadius: 4,
               paddingHorizontal: 4,
             }}
           >
             <Text
-              style={{ color: '#C93631', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              FAILED
             </Text>
           </View>
         );
-      case 'successful':
+      case BulkImportStatus.SUCCESSFUL:
+      case BulkImportStatus.SKIPPED:
         return (
           <View
             style={{
               padding: 2,
-              backgroundColor: '#E0FFD2',
+              backgroundColor: '#4F9E521A',
               borderRadius: 4,
               paddingHorizontal: 4,
             }}
           >
             <Text
-              style={{ color: '#4F9E52', fontSize: 12, fontWeight: 'bold' }}
+              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
             >
-              {status}
+              SUCCESSFUL
             </Text>
           </View>
         );
       default:
-        return <View style={{}}>-</View>;
+        return (
+          <View style={{}}>
+            <span>{status}</span>
+          </View>
+        );
     }
   };
 
