@@ -33,6 +33,7 @@ import {
   colors,
   getFileSize,
   globalStyles,
+  parseDate,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
@@ -88,6 +89,7 @@ export const UploadInvoiceScreen: React.FC<
   const [uploadedFiles, setUploadedFiles] = React.useState<UploadFile[]>([]);
   const [isUploadButtonLoading, setUploadButtonLoading] =
     React.useState<boolean>(false);
+  const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [invoiceDetails, setInvoiceDetails] =
     React.useState<UploadInvoiceInputs>(initialInvoiceDetails);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
@@ -121,6 +123,9 @@ export const UploadInvoiceScreen: React.FC<
       currentChannel?.customerId,
     [route.params, selectedPrincipal, currentChannel]
   );
+  const onUploadError = () => {
+    setIsFileParsing(false);
+  };
 
   const getOrders = () => {
     fetchOrders({
@@ -549,46 +554,48 @@ export const UploadInvoiceScreen: React.FC<
 
   const uploadSuccess = (response: InvoiceParsedDataResponse) => {
     console.log('uploadSuccess', response);
+    setIsFileParsing(false);
     setInvoiceDetails((prev) => ({
       ...prev,
       invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
       invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
       invoiceDate: response?.invoiceDate
-        ? new Date(response?.invoiceDate)
+        ? parseDate(response?.invoiceDate)?.toDate()
         : prev?.invoiceDate,
-      dueDate: response?.dueDate ? new Date(response?.dueDate) : prev?.dueDate,
+      dueDate: response?.dueDate
+        ? parseDate(response?.dueDate)?.toDate()
+        : prev?.dueDate,
       note: !isUndefined(response?.note) ? response?.note : '',
     }));
   };
 
-  const onFileUpload = () => {
-    const activity = {
-      type: 'upload',
-      intent: 'invoice',
-      conversation: { id: uuidv4() },
-      channelId: currentChannel?.id,
-      inviteId: customerId,
-      workspaceId: workspaceId,
-      text: 'Upload Invoice',
-    };
-
-    const currentFile = uploadedFiles.at(-1);
-    const file = {
-      fileSource: currentFile?.path,
-      contentType: currentFile?.type,
-    };
-
-    UploadFileToBotApi(
-      selectedPrincipal?.principalWorkspaceId || workspaceId,
-      file,
-      activity,
-      uploadSuccess
-    );
-  };
-
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
-      onFileUpload();
+      setIsFileParsing(true);
+      // onFileUpload();
+      const activity = {
+        type: 'upload',
+        intent: 'invoice',
+        conversation: { id: uuidv4() },
+        channelId: currentChannel?.id,
+        inviteId: customerId,
+        workspaceId: workspaceId,
+        text: 'Upload Invoice',
+      };
+
+      const currentFile = uploadedFiles.at(-1);
+      const file = {
+        fileSource: currentFile?.path,
+        contentType: currentFile?.type,
+      };
+
+      UploadFileToBotApi(
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
+        file,
+        activity,
+        uploadSuccess,
+        onUploadError
+      );
       // const formData = new FormData();
       // const activity = {
       //   type: 'upload',
@@ -760,10 +767,7 @@ export const UploadInvoiceScreen: React.FC<
             orderList={orderlistOptions}
             invoiceDetails={invoiceDetails}
             onUpdateInvoiceDetails={onUpdateInvoiceDetails}
-            isLoading={
-              invoiceParsedDataResponse?.isFetching ||
-              invoiceParsedDataResponse?.isLoading
-            }
+            isLoading={isFileParsing}
             isDisableOrderSelection={
               Boolean(route.params?.orderNumber) &&
               Boolean(route.params?.orderId)
@@ -772,7 +776,13 @@ export const UploadInvoiceScreen: React.FC<
         ),
       },
     ],
-    [invoiceDetails, uploadedFiles, invoiceParsedDataResponse, orderlistOptions]
+    [
+      invoiceDetails,
+      uploadedFiles,
+      invoiceParsedDataResponse,
+      orderlistOptions,
+      isFileParsing,
+    ]
   );
 
   return (
