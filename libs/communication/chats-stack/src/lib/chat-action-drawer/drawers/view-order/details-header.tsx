@@ -50,7 +50,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             <span className="customer">
               <Avatar
                 id={data?.customerId}
-                size={'x_mini'}
+                size={'below_medium'}
                 title={currentChannel?.channelName}
               />
               <span

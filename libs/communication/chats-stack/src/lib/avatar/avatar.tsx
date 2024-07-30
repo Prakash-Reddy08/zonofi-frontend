@@ -10,7 +10,7 @@ interface AvatarProps {
   id: string;
   title?: string;
   imgUrl?: string;
-  size: 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
+  size: 'small' | 'below_medium' | 'medium' | 'large' | 'mini' | 'x_mini';
   emoji?: string;
   source?: string;
   fontClass?: string;
@@ -26,7 +26,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   source = '',
   fontClass,
 }) => {
-  const fontSize = { small: 14, medium: 24, large: 28, mini: 10, x_mini: 8 };
+  const fontSize = { small: 14, below_medium: 18, medium: 24, large: 28, mini: 10, x_mini: 8 };
   const { theme } = useContext(ThemeContext);
   const backGrounds = [
     // colors.lightGoldenrodYellow.color,
