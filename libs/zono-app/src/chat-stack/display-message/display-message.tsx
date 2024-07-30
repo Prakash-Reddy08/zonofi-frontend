@@ -276,7 +276,7 @@ export const DisplayMessage: React.FC<Props> = ({
         data={
           isArray(data)
             ? (data as PriceListMessageItem[])
-            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as BatmanPriceEnquiry)?.productListForSelectedDivision || []
         }
         text={initialText}
         isOwn={isOwn}
@@ -329,11 +329,26 @@ export const DisplayMessage: React.FC<Props> = ({
         onLongPress={onLongPress}
       />
     ),
-    [MessageType.INVOICE]: (
+    [MessageType.INVOICE]: (data as InvoiceMessage)?.orderId ? (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
+        latestTimeToken={messageTimetoken}
+        isForwarded={initialType === 'forward'}
+      />
+    ) : (
+      <InvoiceListMessage
+        data={[
+          {
+            id: (data as InvoiceMessage)?.invoiceId,
+            docNumber: (data as InvoiceMessage)?.invoiceNumber,
+            dueDate: (data as InvoiceMessage)?.dueDate,
+            invoiceAmount: (data as InvoiceMessage)?.invoiceAmount,
+          },
+        ]}
+        isOwn={isOwn}
+        fname={fname}
         latestTimeToken={messageTimetoken}
         isForwarded={initialType === 'forward'}
       />

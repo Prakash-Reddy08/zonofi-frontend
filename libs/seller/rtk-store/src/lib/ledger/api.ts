@@ -31,7 +31,7 @@ export const ledgerApi = Api.injectEndpoints({
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<
-    CustomerDivisionCreditLimitResponse,
+      CustomerDivisionCreditLimitResponse,
       CustomerDivisionCreditLimitRequest
     >({
       query(
@@ -42,7 +42,7 @@ export const ledgerApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
           method: 'POST',
-          body: otherParams
+          body: otherParams,
         };
       },
     }),

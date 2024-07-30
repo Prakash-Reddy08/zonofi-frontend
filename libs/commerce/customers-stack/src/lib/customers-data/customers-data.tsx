@@ -379,8 +379,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
+
     return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
+     
+
       return {
         customerSelection: {
           title: (
@@ -444,7 +447,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
         },
         customerName: {
-          companyName: item.companyName,
+          companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
           onClick: () => {

@@ -16,10 +16,7 @@ import {
 } from 'react-native-responsive-screen';
 import { CheckListItem } from './check-list-item';
 import { colors } from './floating-label-colors';
-import { titleTruncate } from './helpers';
-
-// import { fontConfig } from '../fonts/fonts';
-// import { hash, titleTruncate } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
 
 export interface Option {
   mainText: string;

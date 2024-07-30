@@ -9,6 +9,7 @@ import {
   getCustomerInvite,
   showToast,
   useGetOrderDetailsMutation,
+  useGetProductsMutation,
   useGetTrackPODetailsMutation,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -24,8 +25,12 @@ import {
 import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 import { isEmpty } from 'lodash';
-import { ToastComponent } from '@zonofi/zono-money-design-system';
+import { SVGS, ToastComponent } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
+import { display } from '@mui/system';
+import { Svg } from 'react-native-svg';
+import OrderDetailsScreenLayout from './order-details-screen-layout';
+import OrderEditScreenLayout from './order-edit-screen-layout';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -36,13 +41,24 @@ export const OrderDetailsScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const { height } = Dimensions.get('window');
-  const [data, setData] = useState<OrderData>();
+  const [data, setData] = useState<any>();
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
+  const [fetchProducts, productResponse] = useGetProductsMutation();
+
+  const [searchKey, setSearchKey] = useState('');
 
   const isPoFile = isNaN(Number(orderId));
+
+  const getProducts = () => {
+    fetchProducts({
+      workspaceId: seller?.workspaceId,
+      params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
+      body: { searchKey: searchKey },
+    });
+  };
 
   const getOrder = async () => {
     if (isPoFile) {
@@ -74,6 +90,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     getOrder();
+    getProducts();
   }, [orderId]);
 
   useEffect(() => {
@@ -141,46 +158,55 @@ export const OrderDetailsScreen: React.FC = () => {
     window.location.href = getConfigValue('WAPP_REDIRECT');
   };
 
-  return (
-    <div
-      className="screen"
-      style={{ background: colors.cultured.color, height }}
-    >
-      {showLoader ? (
-        <LoadingSpinner />
-      ) : data?.status === OrderStatusEnum.ADDING_ITEMS ? (
-        <OrderEditView
-          orderData={data}
-          getOrder={getOrder}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-        />
-      ) : (
-        <OrderDetailsView orderData={data} />
-      )}
-      {data?.status === OrderStatusEnum.ADDING_ITEMS && (
-        <Button
-          variant={'plain'}
-          text={'Send Order'}
-          disabled={isEdit}
-          plainColor={
-            isEdit ? theme.disabledButton.background : theme.secondary
-          }
-          style={styles.button}
-          textStyle={[
-            theme.fontConfig.bold,
-            styles.buttonText,
-            {
-              color: isEdit ? theme.disabledButton.text : colors.white.color,
-            },
-          ]}
-          onPress={onConfirm}
-        />
-      )}
-      <ToastComponent onDismiss={onDismiss} />
-    </div>
+  return data?.status === OrderStatusEnum.ADDING_ITEMS ? (
+    <OrderEditScreenLayout
+      productsData={{
+        products: productResponse?.data?.products,
+        searchKey: searchKey,
+      }}
+      orderData={data}
+    />
+  ) : (
+    <OrderDetailsScreenLayout orderData={data} />
   );
-};
+  // <div
+  //   className="screen"
+  //   style={{ background: colors.cultured.color, height }}
+  // >
+  //   {showLoader ? (
+  //     <LoadingSpinner />
+  //   ) : data?.status === OrderStatusEnum.ADDING_ITEMS ? (
+  //     <OrderEditView
+  //       orderData={data}
+  //       getOrder={getOrder}
+  //       isEdit={isEdit}
+  //       setIsEdit={setIsEdit}
+  //     />
+  //   ) : (
+  //     <OrderDetailsView orderData={data} />
+  //   )}
+  //   {data?.status === OrderStatusEnum.ADDING_ITEMS && (
+  //     <Button
+  //       variant={'plain'}
+  //       text={'Send Order'}
+  //       disabled={isEdit}
+  //       plainColor={
+  //         isEdit ? theme.disabledButton.background : theme.secondary
+  //       }
+  //       style={styles.button}
+  //       textStyle={[
+  //         theme.fontConfig.bold,
+  //         styles.buttonText,
+  //         {
+  //           color: isEdit ? theme.disabledButton.text : colors.white.color,
+  //         },
+  //       ]}
+  //       onPress={onConfirm}
+  //     />
+  //   )}
+  //   {/* <ToastComponent onDismiss={onDismiss} /> */}
+  // </div>
+};;
 
 const styles = StyleSheet.create({
   button: {

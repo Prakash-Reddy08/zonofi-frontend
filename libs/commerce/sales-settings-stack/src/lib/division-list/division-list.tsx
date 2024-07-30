@@ -1,11 +1,6 @@
+import { titleTruncate } from '@zonofi/common';
 import { Division } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  fontConfig,
-  ReactTable,
-  ThemeContext,
-  titleTruncate,
-} from '@zonofi/shared';
+import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';

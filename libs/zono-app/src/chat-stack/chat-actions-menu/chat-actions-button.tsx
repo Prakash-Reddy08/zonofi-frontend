@@ -34,12 +34,17 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
 
   return (
     <Pressable onPress={rotateIcon}>
-      <Animated.View style={animatedStyle}>
+      <Animated.View
+        style={[
+          animatedStyle,
+          !isRotated && { transform: [{ rotate: '0deg' }] },
+        ]}
+      >
         <SVGS.CreateOrder
           // @ts-ignore
           width={28}
           height={28}
-          color={colors['lightTheme'].lynxBlue}
+          color={colors['lightTheme'].brandiesBlue}
         />
       </Animated.View>
     </Pressable>

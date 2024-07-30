@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { VictoryLabel, VictoryPie } from 'victory-native';
-import { titleTruncate } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
 
 interface ProductsPieChartProps {}
 

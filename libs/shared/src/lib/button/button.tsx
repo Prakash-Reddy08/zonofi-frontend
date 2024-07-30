@@ -13,6 +13,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../colors/colors';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
+import { TailSpin } from 'react-loader-spinner';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -59,7 +60,13 @@ export const Button: React.FC<ButtonProps> = ({
             style={style ? style : styles.container}
           >
             {isLoading ? (
-              <LoadingSpinner size={'small'} color={colors.white.color} />
+              <TailSpin
+                height={25}
+                width={25}
+                color={colors.white.color}
+                strokeWidth={2.6}
+                // ariaLabel="loading"
+              />
             ) : icon ? (
               <View style={styles.alignmentStyle}>
                 {isLeftIcon && icon}

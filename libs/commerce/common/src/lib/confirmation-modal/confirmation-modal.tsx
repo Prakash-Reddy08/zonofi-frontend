@@ -1,7 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { Text } from 'react-native';
+import { DimensionValue, StyleProp, Text, TextStyle } from 'react-native';
 import { View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
@@ -11,7 +11,10 @@ export interface ConfirmationModalProps {
   onClose: () => void;
   onCheckout: () => void;
   isLoading?: boolean;
+  confirmTitle?: string;
+  confirmTitleStyle?: StyleProp<TextStyle>;
   confirmMessage: JSX.Element;
+  modalWidth?: DimensionValue;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -20,6 +23,9 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onCheckout,
   isLoading,
   confirmMessage,
+  modalWidth,
+  confirmTitle,
+  confirmTitleStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -30,7 +36,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
-        width: '30%',
+        width: modalWidth ?? '30%',
         paddingVertical: hp(5),
         borderRadius: 22,
       }}
@@ -46,15 +52,18 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             />
             <View style={{ marginVertical: 50, alignItems: 'center' }}>
               <Text
-                style={{
-                  fontSize: 22,
-                  ...theme.fontConfig.bold,
-                  color: theme.text.primary,
-                  lineHeight: 25,
-                  marginBottom: 12,
-                }}
+                style={[
+                  {
+                    fontSize: 22,
+                    ...theme.fontConfig.bold,
+                    color: theme.text.primary,
+                    lineHeight: 25,
+                    marginBottom: 12,
+                  },
+                  confirmTitleStyle,
+                ]}
               >
-                Confirmation!
+                {confirmTitle ?? 'Confirmation!'}
               </Text>
               <Text
                 style={{

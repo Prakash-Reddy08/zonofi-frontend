@@ -159,15 +159,14 @@ export type ChatActionViewInvoiceColumnKey =
   | 'taxAmount'
   | 'invoicedAmount';
 
-  export type ChatActionViewPaymentColumnKey = 
+export type ChatActionViewPaymentColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'dueDate'
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'
-  | 'totalPending'
-  ;
+  | 'totalPending';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -296,6 +295,26 @@ export type PrincipalUserColumnKey =
   | 'email'
   | 'gst'
   | 'action';
+export type MappingReportColumnKey =
+  | 'sellername'
+  | 'sellercode'
+  | 'buyercode'
+  | 'buyername'
+  | 'importsource'
+  | 'uploadedproductname'
+  | 'uploadedproductqty'
+  | 'mappedproductname'
+  | 'mappedproductqty'
+  | 'skucode'
+  | 'packing'
+  | 'mappingstatus'
+  | 'errormessage'
+  | 'orderstatus'
+  | 'orderid'
+  | 'ordernumber'
+  | 'uuid'
+  | 'mappingendtime'
+  | 'mappingstarttime';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -445,7 +464,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action';
-  // | 'gstNumber'
+// | 'gstNumber'
 
 export type CfaCustomersColumnKey =
   | 'customerName'
@@ -1044,7 +1063,8 @@ export type TableKey =
   | 'zoeyPOList'
   | 'paymentRequest'
   | 'category'
-  | 'principalAddProductToOrder';
+  | 'principalAddProductToOrder'
+  | 'mappingReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

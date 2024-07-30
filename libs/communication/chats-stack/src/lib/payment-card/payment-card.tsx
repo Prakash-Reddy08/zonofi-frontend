@@ -128,12 +128,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   };
 
   const onModalAction = async () => {
-    let intent;
-    let type;
-    if (modalData?.actionType === 'confirmPaymentReceived') {
+    let intent = '';
+    let type = '';
+    console.log('I am  in modal', modalData);
+    if (modalData?.actionType === 'confirm') {
       type = 'confirm';
       intent = 'payment';
-    } else if (modalData?.actionType === 'PaymentNotReceived') {
+    } else if (modalData?.actionType === 'reject') {
       type = 'reject';
       intent = 'payment';
     }
@@ -320,4 +321,4 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       />
     </div>
   ) : null;
-};
+};;

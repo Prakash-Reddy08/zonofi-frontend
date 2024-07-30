@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, SelectedTabEnum } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -35,14 +35,15 @@ export const ThreadsListScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
 
-  const setDetailsDrawer = (val: boolean) => {
-    setDetailsDrawerState(val);
+  const setDetailsDrawer = (val?: boolean) => {
+    setDetailsDrawerState((prevState) => (val ? val : !prevState));
     dispatch(
       updateChatActionDrawer({
         open: false,
         type: ChatActionType.DETAILS,
         suggestions: [],
         entityId: null,
+        tab: 0,
         customerId: '',
         timetoken: '',
       })
@@ -50,7 +51,7 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setDetailsDrawerState(true);
+    setDetailsDrawer(true);
   }, [channel]);
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
@@ -104,7 +105,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showOrderDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
           <ChatActionViewOrderDrawer isWindowComponent={true} />
@@ -113,7 +114,7 @@ export const ThreadsListScreen: React.FC = () => {
       <div
         className={`threads-order-drawer ${
           showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-        }`}
+        } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
       >
         {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
           <ChatActionViewInvoiceDrawer isWindowComponent={true} />
@@ -132,7 +133,20 @@ export const ThreadsListScreen: React.FC = () => {
 
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
-        channel && <ThreadDetailsScreen onClose={setDetailsDrawerState} />}
+        channel && <ThreadDetailsScreen onClose={(val) => {
+          dispatch(
+            updateChatActionDrawer({
+              open: false,
+              type: ChatActionType.NONE,
+              suggestions: [],
+              entityId: null,
+              tab: 0,
+              customerId: '',
+              timetoken: '',
+            })
+          );
+          setDetailsDrawerState(val)
+        }} />}
 
       {actionToastData.visibility && (
         <MultiToast

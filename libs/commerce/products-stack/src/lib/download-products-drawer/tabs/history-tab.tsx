@@ -12,6 +12,7 @@ import {
   downloadFile,
 } from '@zonofi/shared';
 import './history-tab.scss';
+import { Linking } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 
@@ -41,13 +42,14 @@ export const HistoryTab: React.FC = () => {
     if (downloadProductsListFileResponse?.isSuccess) {
       const url =
         downloadProductsListFileResponse?.data?.data?.signedUrl?.signedURL;
-
-      downloadFile(
-        url,
-        downloadProductsListFileResponse?.originalArgs?.key?.split(
-          '/products/'
-        )[1] || 'products-list.csv'
-      );
+  
+   Linking.openURL(url)
+      // downloadFile(
+      //   url,
+      //   downloadProductsListFileResponse?.originalArgs?.key?.split(
+      //     '/products/'
+      //   )[1] || 'products-list.csv'
+      // );
     }
   }, [downloadProductsListFileResponse]);
 

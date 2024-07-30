@@ -55,8 +55,9 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const isDiscountEdit =
     isEditable &&
-    ['principal'].includes(loggedInUser) &&
+    ['principal', 'cfa'].includes(loggedInUser) &&
     Boolean(data.productVariantId);
+
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -146,7 +147,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium16,
+                    globalStyles.ttHovesDemiBold16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack
@@ -218,7 +219,9 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View
+              style={[globalStyles.flex1, isEditable && globalStyles.gap10]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -237,7 +240,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium14,
+                    globalStyles.ttHovesDemiBold16,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
@@ -252,7 +255,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               </TouchableOpacity>
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -298,7 +301,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -336,7 +339,7 @@ export const ProductEditCard: React.FC<Props> = ({
           Boolean(data.productVariantId) &&
           isDiscountEdit &&
           !isDiscountApplied && (
-            <View style={globalStyles.alignSelfFlexEnd}>
+            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text
                   style={[

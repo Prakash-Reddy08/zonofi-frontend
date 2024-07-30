@@ -6,6 +6,7 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  NewSwitchTabs
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -23,7 +24,6 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -69,11 +69,13 @@ export interface CustomHeaderProps {
   heading?: { text: string; fontSize?: number };
   subHeading?: { text: string; fontSize?: number };
   subHeaderRight?: boolean;
+  customHeight?: number;
   tabs?: {
-    tabContent: string[];
+    tabContent: any;
     setSelectedTab: (id: number) => void;
     selectedTab: number;
     dropDownTabs?: string[];
+    tabHeight?: number;
     selectedDropDown?: string;
   };
   filter?: {
@@ -160,6 +162,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   editEnable,
   download,
   subHeaderRight,
+  customHeight,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -298,6 +301,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          tabButtonStyle={{height: tabs.tabHeight}}
         />
       ) : null,
     },
@@ -529,7 +533,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading && !subHeaderRight ? 100 : 50;
+  const containerHeight = subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>

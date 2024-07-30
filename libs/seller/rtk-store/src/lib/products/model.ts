@@ -802,6 +802,7 @@ export interface DownloadProductListRequest {
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: any[];
+    schemeType: string[];
     cfaIds: any[];
     categoryCodes: any[];
     statusFilter: string;

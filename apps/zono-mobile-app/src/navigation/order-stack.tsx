@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
-import { OrderDetailsEditScreen, OrderDetailsScreen, TrackPODetailsScreen } from '../screens';
+import { OrderDetailsEditScreen, TrackPODetailsScreen } from '../screens';
 import {
   Header,
   ReorderSuccessView,
@@ -22,18 +22,6 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
         options={{
           headerShown: false,
         }}
-        // options={{
-        //   header: (props) => (
-        //     <Header
-        //       title={Strings.ORDER_DETAILS}
-        //       onPress={() => {
-        //         const nav = props.navigation;
-        //         nav.canGoBack() && nav.goBack();
-        //         dispatch(clearAppliedFilter());
-        //       }}
-        //     />
-        //   ),
-        // }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN}

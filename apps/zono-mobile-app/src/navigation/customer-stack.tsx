@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
+  CustomerCFAsPreviewScreen,
   CustomerFirmDetailsScreen,
   CustomerSelectionScreen,
   SellerCustomerDetailScreen,
@@ -26,6 +27,11 @@ export const CustomerStack: React.FC<CustomertackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN}
         component={CustomerSelectionScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN}
+        component={CustomerCFAsPreviewScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

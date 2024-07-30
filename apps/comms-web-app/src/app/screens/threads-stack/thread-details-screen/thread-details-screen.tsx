@@ -4,9 +4,12 @@ import {
   ChannelTeamMember,
   getChatActionDrawer,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
+  updateSelectedThreadCustomer,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
@@ -51,26 +54,28 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
 
   const [selectedCustomer, setSelctedCustomer] = useState<
     ChannelCustomer | undefined
-  >(channel?.customers?.find((item) => item?.inviteId === channel.customerId));
+  >(channel?.customers?.find((item) => item?.inviteId === channel?.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
   const [tab, setTab] = React.useState(0);
-
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const tabs = [
     { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
     { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
   ];
 
   React.useEffect(() => {
-    const payloadObj = {
-      workspaceId: workspaceId,
+    const customerPayload = {
+      workspaceId: selectedPrincipal.sellerId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       searchKey: '',
       inviteIds: [channel?.customerId],
+      includeTeamCustomersMapping: true,
     };
-    fetchCustomerSearchList(payloadObj);
-  }, []);
+    fetchCustomerSearchList(customerPayload);
+    setSelectedTab(SelectedTabEnum.DETAILS);
+  }, [channel]);
 
   useEffect(() => {
     if (toastMsg) {
@@ -80,11 +85,16 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel]);
 
+  // useEffect(() => {
+  //   if (tab === 1) {
+  //     setSelectedTab(SelectedTabEnum.DETAILS);
+  //   }
+  // }, [tab]);
+
   useEffect(() => {
     actionDrawer?.subType &&
-      setSelectedTab(actionDrawer.subType as SelectedTabEnum);
-
-    actionDrawer?.tab && setTab(actionDrawer?.tab);
+      setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
+    setTab(actionDrawer?.tab ?? 0);
   }, [actionDrawer]);
 
   useEffect(() => {
@@ -124,11 +134,30 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [channel]);
 
+  useEffect(() => {
+    if (
+      customerSearchListRes?.data?.customers &&
+      customerSearchListRes?.isSuccess
+    ) {
+      if (
+        customerSearchListRes?.data?.customers?.[0] &&
+        customerSearchListRes?.data?.customers?.[0].id === channel?.customerId
+      ) {
+        dispatch(
+          updateSelectedThreadCustomer({
+            data: customerSearchListRes?.data?.customers?.[0],
+            isLoading: false,
+          })
+        );
+      }
+    }
+  }, [customerSearchListRes]);
+
   const renderThreadHeader = () => (
     <ThreadHeader
       onClose={onClose}
       headerText={'Thread Details'}
-      showTabs={true}
+      showTabs={_.isUndefined(selectedCustomer) ? false : true}
       tabsData={{
         tabs,
         setSelectedTab: setTab,
@@ -149,8 +178,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           });
         } else {
           setSelctedCustomer(
-            channel.customers?.find(
-              (item) => item?.inviteId === channel.customerId
+            channel?.customers?.find(
+              (item) => item?.inviteId === channel?.customerId
             )
           );
         }
@@ -206,6 +235,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 customer={selectedCustomer}
                 setSelectedTab={setSelectedTab}
                 setToastMsg={setToastMsg}
+                isActive={
+                  customerSearchListRes?.data?.customers?.[0]
+                    ? customerSearchListRes?.data?.customers?.[0].isActive === 1
+                      ? true
+                      : false
+                    : true
+                }
               />
               <Toast
                 open={toastMsg.toast}
@@ -227,7 +263,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
       {tab === 0 ? (
         <>
           {renderThreadHeader()}
-          <ThreadSummary />
+          <ThreadSummary
+            customers={customerSearchListRes?.data?.customers}
+            isCustomerLoading={
+              customerSearchListRes?.isLoading ||
+              customerSearchListRes?.isFetching
+            }
+          />
         </>
       ) : (
         returnDetailsItems()

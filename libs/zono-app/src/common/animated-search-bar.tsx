@@ -1,9 +1,4 @@
-import Animated, {
-  SlideInLeft,
-  SlideInRight,
-  SlideOutLeft,
-  SlideOutRight,
-} from 'react-native-reanimated';
+import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { Platform } from 'react-native';
 import { SearchBar } from './search-bar';
@@ -31,6 +26,8 @@ interface AnimatedSearchBarProps {
   showTag?: boolean;
   tagText?: string;
   onCrossIconPress?: () => void;
+  placeholderTextColor?: string;
+  placeHolderStyle?: Object[];
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -45,6 +42,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   showTag = false,
   tagText,
   onCrossIconPress,
+  placeholderTextColor,
+  placeHolderStyle,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -62,10 +61,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
 
   return (
     <Animated.View
-      style={[
-        globalStyles.flexRowAlCenter,
-        globalStyles.mV12,
-      ]}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
     >
@@ -92,10 +88,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
                 },
               ]
         }
-        placeHolderStyle={[
-          globalStyles.ttHovesMedium14,
-          { color: colors['lightTheme'].textSecondaryGRey },
-        ]}
+        placeHolderStyle={
+          placeHolderStyle || [
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textSecondaryGRey },
+          ]
+        }
         onChangeText={(text) => {
           if (!_.isUndefined(onChangeText)) {
             onChangeText(text);
@@ -105,6 +103,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
             updateSearchQuery(text);
           }
         }}
+        placeholderTextColor={placeholderTextColor}
       />
     </Animated.View>
   );

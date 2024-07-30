@@ -1,9 +1,12 @@
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  dispatch,
   getAppliedFilters,
   getUserData,
+  updateIsDistributorFlow,
+  updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
@@ -19,6 +22,7 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
+  InviteUserType,
   RNSmartFilter,
   SVGS,
   Strings,
@@ -57,9 +61,10 @@ export const CustomersScreen = ({ navigation, route }) => {
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
   const [DATA, setDATA] = useState([]);
+  const [totalCustomers, setTotalCustomers] = useState<number>();
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
   const pageSize = 20;
 
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -167,28 +172,31 @@ export const CustomersScreen = ({ navigation, route }) => {
         fetchAssignedCustomersResponse?.data?.data
       ) {
         setDATA(fetchAssignedCustomersResponse?.data?.data);
+        setTotalCustomers(fetchAssignedCustomersResponse?.data?.data.length);
       }
-    } else if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !fetchCustomersResponse.isFetching &&
-      fetchCustomersResponse.data?.customers
-    ) {
-      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
-
-      setDATA((prevData) => {
-        if (currentPageNo === 1) {
-          return fetchCustomersResponse.data?.customers;
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...fetchCustomersResponse.data?.customers];
+    } else {
+      if (
+        !config.loading &&
+        !config.paginatedLoading &&
+        !fetchCustomersResponse.isFetching &&
+        fetchCustomersResponse.data?.customers
+      ) {
+        const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+        setTotalCustomers(fetchCustomersResponse.data?.totalCount);
+        setDATA((prevData) => {
+          if (currentPageNo === 1) {
+            return fetchCustomersResponse.data?.customers;
           } else {
-            return prevData;
+            if (currentPageNo !== lastPageNo) {
+              return [...prevData, ...fetchCustomersResponse.data?.customers];
+            } else {
+              return prevData;
+            }
           }
-        }
-      });
-      setLastPageNo(currentPageNo);
-      setLoadingMore(false);
+        });
+        setLastPageNo(currentPageNo);
+        setLoadingMore(false);
+      }
     }
   }, [
     fetchAssignedCustomersResponse,
@@ -229,8 +237,7 @@ export const CustomersScreen = ({ navigation, route }) => {
   useEffect(() => {
     if (isSales) {
       fetchAssignedCustomersData();
-    }
-    if (isPrincipal) {
+    } else {
       fetchCustomersData();
     }
   }, [
@@ -244,6 +251,11 @@ export const CustomersScreen = ({ navigation, route }) => {
     getCustomerDivisions();
   }, []);
 
+  useFocusEffect(() => {
+    dispatch(updateSelectedPrincipal());
+    dispatch(updateIsDistributorFlow(false));
+  });
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -255,14 +267,14 @@ export const CustomersScreen = ({ navigation, route }) => {
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        subHeaderText={`${DATA.length || 0} ${
+        subHeaderText={`${totalCustomers || 0} ${
           isSales ? `Customers Assigned` : 'Customers'
         }`}
         onOpenMenuDrawer={() =>
           navigation?.dispatch(DrawerActions?.toggleDrawer())
         }
         onSearchClick={onSearchModalPress}
-        onFilterClick={isPrincipal && showFilter}
+        onFilterClick={!isSales && showFilter}
       />
       <View style={[globalStyles.flex1, globalStyles.mH16, globalStyles.mT16]}>
         {isSales && (
@@ -295,7 +307,7 @@ export const CustomersScreen = ({ navigation, route }) => {
               <ShimmerView
                 key={val}
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.90}
+                width={ACTUAL_WIDTH * 0.9}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />

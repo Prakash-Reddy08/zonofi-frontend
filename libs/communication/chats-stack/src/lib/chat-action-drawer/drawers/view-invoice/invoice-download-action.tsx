@@ -232,7 +232,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
             ) : (
               <>
                 <div
-                  className="comms-font-size-semi-bold"
+                  className="comms-font-size-regular"
                   style={{
                     ...theme.fontConfig.semiBold,
                     textAlign: 'left',

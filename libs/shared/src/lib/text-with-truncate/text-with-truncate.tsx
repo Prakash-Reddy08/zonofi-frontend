@@ -1,20 +1,22 @@
- import React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { colors } from '../colors/colors';
-import { titleTruncate } from '../helpers';
+import { titleTruncate } from '@zonofi/common';
 
 interface TexWithTruncateProps {
   title: string;
   promotionId?: number;
   truncateValue?: number;
   fontFamily?: string;
+  fontSize?: number;
 }
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   title,
   truncateValue = 17,
   fontFamily,
+  fontSize = 16,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -27,7 +29,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             fontFamily: fontFamily
               ? fontFamily
               : theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
+            fontSize,
             padding: 0,
             margin: 0,
             marginBottom: 3,
@@ -60,16 +62,16 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
       style={{
         color: theme.text.primary,
         fontFamily: fontFamily
-        ? fontFamily
-        : theme.fontConfig.regular.fontFamily,
-        fontSize: 16,
+          ? fontFamily
+          : theme.fontConfig.regular.fontFamily,
+        fontSize,
         padding: 0,
         margin: 0,
         marginBottom: 3,
         whiteSpace: 'nowrap',
       }}
     >
-      {title} 
+      {title}
     </p>
   );
 };

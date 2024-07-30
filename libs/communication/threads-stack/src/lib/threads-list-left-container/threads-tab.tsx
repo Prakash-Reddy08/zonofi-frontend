@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import {
+  CustomerListStatusTag,
   Theme,
   ThemeContext,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -29,6 +29,7 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 import { orderTags } from './threads-side-panel-header';
+import { titleTruncate } from '@zonofi/common';
 
 interface IThreadsTab {
   tab: ThreadListItem;
@@ -159,7 +160,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
       .toLowerCase()
       .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
-  
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
@@ -177,7 +178,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     }
     return value;
   };
-  
 
   const onPress = () => {
     const threadId = tab.id;
@@ -196,6 +196,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     return tab?.unreadCount > 0;
   }, [tab?.unreadCount]);
 
+  const isThirdRowRendered =
+    (loggedInUserType === 'principal' &&
+      tab?.action &&
+      orderTags?.includes(tab?.action as OrderAction)) ||
+    tab?.hasPriceListEnquiry; 
+ 
   return (
     <Hoverable>
       {({ hovered }) => {
@@ -235,21 +241,32 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                   }}
                 >
                   <div
-                    style={
-                      unreadMessages
-                        ? {
-                            ...theme.fontConfig.semiBoldRegFW,
-                            ...styles.textBlack,
-                          }
-                        : { ...theme.fontConfig.regular, ...styles.textBlack }
-                    }
-                    className="comms-font-size-regular"
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
                   >
-                    {titleTruncate(
-                      tab?.channelName?.toLowerCase() || tab.description,
-                      30
+                    <div
+                      style={
+                        unreadMessages
+                          ? {
+                              ...theme.fontConfig.semiBoldRegFW,
+                              ...styles.textBlack,
+                            }
+                          : { ...theme.fontConfig.regular, ...styles.textBlack }
+                      }
+                      className="comms-font-size-regular"
+                    >
+                      {titleTruncate(
+                        tab?.channelName?.toLowerCase() || tab.description,
+                        30
+                      )}
+                    </div>
+                    {tab.isActive === false && (
+                      <CustomerListStatusTag isActive={tab?.isActive} />
                     )}
                   </div>
+
                   {unreadMessages && (
                     <div
                       style={{ ...styles.unreadCount, marginRight: 0 }}
@@ -275,12 +292,29 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       40
                     )}
                   </div>
+                  {!isThirdRowRendered && (
+                    <div
+                      style={{
+                        ...styles.dateTimeText,
+                        color: unreadMessages
+                          ? theme.secondary
+                          : theme.text.tertiary,
+                      }}
+                      className="comms-font-size-small"
+                    >
+                      {displayDateTime(
+                        tab.latestMessageTimeToken || '0',
+                        'short'
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    {/* {tab?.hasLatestOrder && (
+                {isThirdRowRendered && (
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'row' }}>
+                      {/* {tab?.hasLatestOrder && (
                       <div style={{ ...styles.tag, marginRight: 4 }}>
                         <PulseDot
                           color="#4500FF"
@@ -299,57 +333,58 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                       </div>
                     )} */}
 
-                    {loggedInUserType === 'principal' &&
-                      tab?.action &&
-                      orderTags?.includes(tab?.action as OrderAction) && (
+                      {loggedInUserType === 'principal' &&
+                        tab?.action &&
+                        orderTags?.includes(tab?.action as OrderAction) && (
+                          <div
+                            style={{
+                              ...styles.tag,
+                              marginRight: 4,
+                              backgroundColor: renderColor(tab?.action),
+                              color: renderTextColor(tab?.action),
+                              padding: '2px 6px',
+                              ...theme.fontConfig.semiBold,
+                            }}
+                          >
+                            {tab?.action === OrderAction.orderToBeApproved
+                              ? 'Order To Be Accepted'
+                              : convertCamelCaseToRegularCase(tab?.action)}
+                          </div>
+                        )}
+                      {tab?.hasPriceListEnquiry && (
                         <div
                           style={{
                             ...styles.tag,
-                            marginRight: 4,
-                            backgroundColor: renderColor(tab?.action),
-                            color: renderTextColor(tab?.action),
+                            background: '#F1EFE6',
+                            color: '#A38E4E',
                             padding: '2px 6px',
                             ...theme.fontConfig.semiBold,
                           }}
                         >
-                          {tab?.action === OrderAction.orderToBeApproved
-                            ? 'Order To Be Accepted'
-                            : convertCamelCaseToRegularCase(tab?.action)}
+                          <PulseDot
+                            color="#A38E4E"
+                            style={{ fontSize: '0.5em', color: '#A38E4E' }}
+                          />{' '}
+                          {'Price Enquiry'}
                         </div>
                       )}
-                    {tab?.hasPriceListEnquiry && (
-                      <div
-                        style={{
-                          ...styles.tag,
-                          background: '#F1EFE6',
-                          color: '#A38E4E',
-                          padding: '2px 6px',
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        <PulseDot
-                          color="#A38E4E"
-                          style={{ fontSize: '0.5em', color: '#A38E4E' }}
-                        />{' '}
-                        {'Price Enquiry'}
-                      </div>
-                    )}
+                    </div>
+                    <div
+                      style={{
+                        ...styles.dateTimeText,
+                        color: unreadMessages
+                          ? theme.secondary
+                          : theme.text.tertiary,
+                      }}
+                      className="comms-font-size-small"
+                    >
+                      {displayDateTime(
+                        tab.latestMessageTimeToken || '0',
+                        'short'
+                      )}
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      ...styles.dateTimeText,
-                      color: unreadMessages
-                        ? theme.secondary
-                        : theme.text.tertiary,
-                    }}
-                    className="comms-font-size-small"
-                  >
-                    {displayDateTime(
-                      tab.latestMessageTimeToken || '0',
-                      'short'
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
             </ListItemButton>
           </ListItem>

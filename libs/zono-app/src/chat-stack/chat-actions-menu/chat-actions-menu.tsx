@@ -7,9 +7,13 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
+import { ZONOAPPROUTES } from '../../constants';
+import { InviteUserType } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 interface ChatActionMenuProps {
   inputDisabled?: boolean;
+  onHandleShowAction: (isShow: boolean) => void;
 }
 
 interface ChatActionOptions {
@@ -20,84 +24,110 @@ interface ChatActionOptions {
   disabled?: boolean;
 }
 
-const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
-  image: {
-    title: 'Photos',
-    icon: 'Photos',
-    onPress: () => {},
-    color: colors['lightTheme'].gainsboro,
-  },
-  camera: {
-    title: 'Camera',
-    icon: 'Camera',
-    onPress: () => {},
-    color: colors['lightTheme'].gainsboro,
-  },
-  file: {
-    title: 'Files',
-    icon: 'Attachment',
-    onPress: () => {},
-    color: colors['lightTheme'].gainsboro,
-  },
-  order: {
-    title: 'Create Order',
-    icon: 'CreateOrder',
-    onPress: () => {},
-    color: colors['lightTheme'].gainsboro,
-  },
-  price: {
-    title: 'Send Prices',
-    icon: 'Prices',
-    onPress: () => {},
-    color: '#EAEAFF',
-  },
-  scheme: {
-    title: 'Send Schemes',
-    icon: 'Scheme',
-    onPress: () => {},
-    color: '#E8D8FF',
-    disabled: true,
-  },
-  invoice: {
-    title: 'Send Invoices',
-    icon: 'InvoiceOption',
-    onPress: () => {},
-    color: '#FFE2F1',
-  },
-  template: {
-    title: 'Send Template',
-    icon: 'Template',
-    onPress: () => {},
-    color: colors['lightTheme'].gainsboro,
-  },
-  ledger: {
-    title: 'Send Ledger',
-    icon: 'Ledger',
-    onPress: () => {},
-    color: '#FFE5DE',
-  },
-  paymentRequest: {
-    title: 'Send Payment Request',
-    icon: 'Payment',
-    onPress: () => {},
-    color: '#FFF8C6',
-  },
-  // uploadInvoice: {
-  //   title: 'Upload Invoice',
-  //   icon: 'UploadArrow',
-  //   onPress: () => {},
-  //   color: colors['lightTheme'].gainsboro,
-  // },
-};
-
 export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   inputDisabled = false,
+  onHandleShowAction,
 }) => {
   const loggedInUser = useGetLoggedInUserType();
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const navigation = useNavigation();
   const { type } = currentChannel || {};
   const isChannel = !type.includes('TH');
+  const onUploadInvoicePress = () => {
+    onHandleShowAction(false);
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+      params: {
+        customerId: currentChannel?.customerId,
+      },
+    });
+  };
+  const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
+    image: {
+      title: 'Photos',
+      icon: 'GalleryBlue',
+      onPress: () => {},
+      color: colors['lightTheme'].aquaMist,
+    },
+    camera: {
+      title: 'Camera',
+      icon: 'CamerIphone',
+      onPress: () => {},
+      color: colors['lightTheme'].cloudedPearl,
+    },
+    file: {
+      title: 'Files',
+      icon: 'FileBlue',
+      onPress: () => {},
+      color: colors['lightTheme'].cerulean,
+    },
+    order: {
+      title: 'Create Order',
+      icon: 'PlusGreen',
+      onPress: () => {},
+      color: colors['lightTheme'].green10,
+    },
+    createInvoice: {
+      title: 'Upload Invoice',
+      icon: 'Upload',
+      onPress: onUploadInvoicePress,
+      color: colors['lightTheme'].sereneBlue,
+    },
+    price: {
+      title: 'Send Prices',
+      icon: 'Prices',
+      onPress: () => {},
+      color: '#EAEAFF',
+    },
+    scheme: {
+      title: 'Send Schemes',
+      icon: 'Scheme',
+      onPress: () => {},
+      color: '#E8D8FF',
+      disabled: true,
+    },
+    invoice: {
+      title: 'Send Invoices',
+      icon: 'InvoiceOption',
+      onPress: () => {},
+      color: '#FFE2F1',
+    },
+    template: {
+      title: 'Send Template',
+      icon: 'Template',
+      onPress: () => {},
+      color: colors['lightTheme'].gainsboro,
+    },
+    ledger: {
+      title: 'Send Ledger',
+      icon: 'Ledger',
+      onPress: () => {},
+      color: '#FFE5DE',
+    },
+    paymentRequest: {
+      title: 'Send Payment Request',
+      icon: 'Payment',
+      onPress: () => {
+        onHandleShowAction(false);
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+          params: {
+            customerId: currentChannel?.customerId,
+          },
+        });
+      },
+      color: '#FFF8C6',
+    },
+    // uploadInvoice: {
+    //   title: 'Upload Invoice',
+    //   icon: 'UploadArrow',
+    //   onPress: () => {},
+    //   color: colors['lightTheme'].gainsboro,
+    // },
+  };
 
   const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
     .filter(([k]) => ['image', 'camera', 'file'].includes(k))
@@ -110,7 +140,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   let chatActions: ChatActionOptions[] = [];
   if (inputDisabled) {
     chatActions = [CHAT_ACTION_BUTTONS['template']];
-  } else if (loggedInUser === 'distributor') {
+  } else if (loggedInUser === InviteUserType.DISTRIBUTOR) {
     chatActions = MEDIA_ACTIONS;
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)

@@ -4,13 +4,13 @@ import {
   useGetLoggedInUserType,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, DetailsItem } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { OrderTypeTag, DetailsSummaryWrapper } from '@zonofi/commerce-common';
 import _, { isFinite } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -98,7 +98,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'distributor',
       header: 'Distributor',
-      value: summary?.distributorName ?? '-',
+      value: summary?.distributorFirmName||summary?.distributorName|| '-',
     },
     {
       id: 'orderedBy',

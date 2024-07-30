@@ -42,7 +42,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               />
               <span
                 style={{
-                  ...theme.fontConfig.bold,
+                  ...theme.fontConfig.semiBold,
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}
@@ -81,14 +81,14 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         </div>
       </div>
       <div className="header-close">
-        {loggedInUserType !== 'distributor' ? (
+        {/* {loggedInUserType !== 'distributor' ? (
           <COMMS_SVGS.AccessibilityIcon
             width={22}
             height={22}
             style={{ cursor: 'pointer' }}
             onClick={onOpenKeyboardInfo}
           />
-        ) : null}
+        ) : null} */}
         {!hideCloseIcon && (
           <COMMS_SVGS.CloseCross
             height={22}

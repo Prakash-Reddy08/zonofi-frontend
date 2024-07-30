@@ -132,39 +132,39 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const linkCustomComponent = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          flex: 1,
-          // margin: 20,
-        }}
-      >
-        <CustomerDrawerCfaSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-        />
-        <CustomerDrawerDivisionSection
-          setFormEdited={setFormEdited}
-          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
-          setCustomerDetails={
-            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
-          }
-          divisionDropdownOptions={divisionDropdownOptions}
-          onOpenDivisionDropdown={onOpenDivisionDropdown}
-          isFetching={divisionsAPIResponse?.isFetching}
-        />
+  // const linkCustomComponent = () => {
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         alignItems: 'stretch',
+  //         flex: 1,
+  //         // margin: 20,
+  //       }}
+  //     >
+  //       <CustomerDrawerCfaSection
+  //         setFormEdited={setFormEdited}
+  //         customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+  //         setCustomerDetails={
+  //           bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+  //         }
+  //       />
+  //       <CustomerDrawerDivisionSection
+  //         setFormEdited={setFormEdited}
+  //         customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+  //         setCustomerDetails={
+  //           bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+  //         }
+  //         divisionDropdownOptions={divisionDropdownOptions}
+  //         onOpenDivisionDropdown={onOpenDivisionDropdown}
+  //         isFetching={divisionsAPIResponse?.isFetching}
+  //       />
 
-        {/* <CustomerDrawerTeamSection /> */}
-      </div>
-    );
-  };
+  //       {/* <CustomerDrawerTeamSection /> */}
+  //     </div>
+  //   );
+  // };
 
   const onOpenStatesDropdown = () => {
     getStatesAPI();
@@ -321,7 +321,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
@@ -358,9 +357,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       cfaDivisionLink: (
         <CustomerDrawerCfaAccordionSection
           setFormEdited={setFormEdited}
-          setCustomerDetails={setCustomerDetails}
-          customerDetails={customerDetails}
-          cfaDivisions={customerDetails?.cfa}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          cfaDivisions={
+            bulkCustomerEdit ? bulkEditRow?.cfa : customerDetails?.cfa
+          }
         />
       ),
     },
@@ -520,13 +523,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
-      setErrorModal({
-        show: true,
-        message: 'CFA and Division are required fields',
-      });
-      return;
-    }
+    // if (bulkEditRow?.division?.length === 0 || bulkEditRow?.cfa?.length === 0) {
+    //   setErrorModal({
+    //     show: true,
+    //     message: 'CFA and Division are required fields',
+    //   });
+    //   return;
+    // }
 
     const newObj = {
       customerName: bulkEditRow?.name,
@@ -566,7 +569,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (customerDetailsResponse) {
+    if (customerDetailsResponse && isOpenDrawer.type === 'edit') {
       const details: CustomerSearchResponse = customerDetailsResponse;
 
       const divisions: { label: string; value: string }[] = [];
@@ -712,6 +715,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
   }, [divisionsAPIResponse]);
 
+  useEffect(()=>{
+    if(isOpenDrawer.open && isOpenDrawer.type === 'new') {
+      setCustomerDetails(detailsInitialState);
+    }
+  },[isOpenDrawer])
+
   return (
     <div>
       <AllInclusiveDrawer
@@ -729,7 +738,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
-        customHeaderName={`${customerDetails?.firmName ?? '' }`}
+        customHeaderName={`${customerDetails?.firmName ?? ''}`}
         drawerName="Customer"
       />
       <WarningModal
