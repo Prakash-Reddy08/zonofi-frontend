@@ -6,8 +6,11 @@ import {
   OrderEditView,
 } from '@zonofi/zono-money-whatsapp-stack';
 import {
+  Product,
+  ProductVariant,
   getCustomerInvite,
   showToast,
+  useEditOrderMutation,
   useGetOrderDetailsMutation,
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
@@ -40,6 +43,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const { seller, inviteId } = inviteDetails;
   const [isEdit, setIsEdit] = useState(false);
 
+  const [productsList, setProductsList] = useState<ProductVariant[]>([]);
+
   const { height } = Dimensions.get('window');
   const [data, setData] = useState<any>();
 
@@ -57,6 +62,47 @@ export const OrderDetailsScreen: React.FC = () => {
       workspaceId: seller?.workspaceId,
       params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
       body: { searchKey: searchKey },
+    });
+  };
+
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const onIncrement = (productVariantId) => {
+    const selectedLine = data?.lines.find(
+      (item) => item?.productVariantId === productVariantId
+    );
+
+    editOrder({
+      workspaceId: seller?.workspaceId,
+      body: {
+        customerId: inviteId,
+        lines: [
+          {
+            quantity: selectedLine.quantity + 1,
+            productVariantId: productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDecrement = (productVariantId) => {
+    const selectedLine = data?.lines.find(
+      (item) => item?.productVariantId === productVariantId
+    );
+
+    editOrder({
+      workspaceId: seller?.workspaceId,
+      body: {
+        customerId: inviteId,
+        lines: [
+          {
+            quantity: selectedLine.quantity + 1,
+            productVariantId: productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
     });
   };
 
@@ -158,12 +204,40 @@ export const OrderDetailsScreen: React.FC = () => {
     window.location.href = getConfigValue('WAPP_REDIRECT');
   };
 
+  const onSearchHandler = (value: string) => {
+    setSearchKey(value);
+    if (value === '') setProductsList([]);
+    else {
+      fetchProducts({
+        workspaceId: seller?.workspaceId,
+        params: { pageNo: 1, pageSize: 40, customerId: inviteId },
+        body: { searchKey: value },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (productResponse?.isSuccess) {
+      const data = productResponse?.data?.products?.map(
+        (x) => x.productVariants?.[0]
+      );
+      setProductsList(data);
+    }
+  }, [productResponse]);
+
+  useEffect(() => {
+    onSearchHandler(searchKey);
+  }, [searchKey]);
+
   return data?.status === OrderStatusEnum.ADDING_ITEMS ? (
     <OrderEditScreenLayout
       productsData={{
-        products: productResponse?.data?.products,
+        products: productsList,
         searchKey: searchKey,
+        setSearchKey: setSearchKey,
       }}
+      onIncrement={onIncrement}
+      onDecrement={onDecrement}
       orderData={data}
     />
   ) : (

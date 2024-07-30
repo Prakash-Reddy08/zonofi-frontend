@@ -15,18 +15,23 @@ import { OrderData, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   Product,
   ProductListResponse,
+  ProductVariant,
   getCustomerInvite,
+  useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
 
 type ProductsData = {
   searchKey: string;
-  products: Product[];
+  products: ProductVariant[];
+  setSearchKey: (val: string) => void;
 };
 type Props = {
   orderData: OrderData;
   productsData: ProductsData;
+  onIncrement: (id: any) => void;
+  onDecrement: (id: any) => void;
 };
 
 // Drawer Find Product start
@@ -62,6 +67,7 @@ const OrderEditScreenLayout = (props: Props) => {
   const [open, setOpen] = React.useState(false);
   const [isSearchDrawer, setIsSearchDrawer] = React.useState(false);
 
+
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
     setIsSearchDrawer(false);
@@ -88,6 +94,8 @@ const OrderEditScreenLayout = (props: Props) => {
   };
 
   const { orderData, productsData } = props;
+
+  console.log(productsData, 'productsData');
   return (
     <div
       className="screen"
@@ -395,6 +403,9 @@ const OrderEditScreenLayout = (props: Props) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
+                      onClick={() =>
+                        props?.onDecrement(lineItem?.productVariantId)
+                      }
                     >
                       <img height={12} width={12} src={SVGS.MinusIcon} />
                     </Button>
@@ -429,6 +440,9 @@ const OrderEditScreenLayout = (props: Props) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
+                      onClick={() =>
+                        props?.onIncrement(lineItem?.productVariantId)
+                      }
                     >
                       <img height={12} width={10} src={SVGS.PlusIcon} />
                     </Button>
@@ -569,6 +583,10 @@ const OrderEditScreenLayout = (props: Props) => {
                       }}
                       type="text"
                       placeholder="Search product to replace"
+                      value={productsData?.searchKey}
+                      onChange={(e) =>
+                        productsData?.setSearchKey(e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -588,7 +606,7 @@ const OrderEditScreenLayout = (props: Props) => {
               <div id="findproduct_itemlist" style={{ margin: '22px 0 0' }}>
                 {productsData?.products?.map((product) => (
                   <div
-                    key={product?.productVariants?.[0].name}
+                    key={product?.name}
                     style={{
                       background: '#fff',
                       borderRadius: '12px',
@@ -636,7 +654,7 @@ const OrderEditScreenLayout = (props: Props) => {
                           ...theme.fontConfig.condensedSemiBold,
                         }}
                       >
-                        {product?.productVariants?.[0].name}
+                        {product?.name}
                       </h4>
                       <p
                         style={{
@@ -660,7 +678,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         >
                           Pack Size
                         </span>
-                        <span>{product?.productVariants?.[0].packSize}</span>
+                        <span>{product?.packSize}</span>
                       </p>
                     </div>
                     <div
@@ -815,7 +833,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'80px'}}>SKU Count</li>
+              <li style={{ width: '80px' }}>SKU Count</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -837,7 +855,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'110px'}}>Order Amount</li>
+              <li style={{ width: '110px' }}>Order Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -862,7 +880,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 ...theme.fontConfig.condensedSemiBold,
               }}
             >
-              <li style={{width:'110px'}}>Scheme Savings</li>
+              <li style={{ width: '110px' }}>Scheme Savings</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -885,7 +903,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'100px'}}>Gross Amount</li>
+              <li style={{ width: '100px' }}>Gross Amount</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -910,7 +928,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 margin: '0px',
               }}
             >
-              <li style={{width:'70px'}}>GST Tax</li>
+              <li style={{ width: '70px' }}>GST Tax</li>
               <li
                 style={{
                   borderBottom: '1px dashed #acacac',
@@ -990,7 +1008,7 @@ const OrderEditScreenLayout = (props: Props) => {
                   fontSize: '14px',
                 }}
               >
-                {props?.orderData?.poFileId}
+                {props?.orderData?.orderNumber || '-'}
               </li>
             </ul>
             {/* <ul
