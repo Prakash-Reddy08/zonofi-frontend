@@ -459,31 +459,29 @@ export const AddOrderDiscountModal = React.forwardRef(
               {orderEstimate()}
             </View>
           </View>
-          {!isKeyboardVisible && (
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.gap16,
-              ]}
-            >
-              {actions.map((button) => (
-                <TouchableOpacity
-                  style={[styles.button, { backgroundColor: button.bgColor }]}
-                  onPress={button.onPress}
-                  disabled={button.disabled}
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.gap16,
+            ]}
+          >
+            {actions.map((button) => (
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: button.bgColor }]}
+                onPress={button.onPress}
+                disabled={button.disabled}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: button.textColor },
+                  ]}
                 >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: button.textColor },
-                    ]}
-                  >
-                    {button.text}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+                  {button.text}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </BottomSheetModalWrapper>
     );
