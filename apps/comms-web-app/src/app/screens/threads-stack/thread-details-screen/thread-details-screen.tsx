@@ -153,11 +153,24 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   }, [customerSearchListRes]);
 
+
+  const backShow = () => {
+    switch (selectedTab) {
+      case SelectedTabEnum.MEDIA_LINKS_DOCS:
+      case SelectedTabEnum.ORDERS:
+      case SelectedTabEnum.INVOICES:
+      case SelectedTabEnum.PAYMENTS:
+        return true
+      default:
+        return false
+  }
+} 
+
   const renderThreadHeader = () => (
     <ThreadHeader
       onClose={onClose}
       headerText={'Thread Details'}
-      showTabs={_.isUndefined(selectedCustomer) ? false : true}
+      showTabs={!backShow()}
       tabsData={{
         tabs,
         setSelectedTab: setTab,
@@ -184,7 +197,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           );
         }
       }}
-      isBackShow={_.isUndefined(selectedCustomer)}
+      isBackShow={backShow()}
     />
   );
 

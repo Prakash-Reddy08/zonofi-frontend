@@ -74,17 +74,18 @@ main.invoice-container {
       background: #ecf0f4 0% 0% no-repeat padding-box;
       border: 1px solid #dfe0e0;
       border-radius: 8px;
-      padding: 16px;
-      padding-top: 12px;
-      padding-bottom: 12px;
+      padding: 8px;
+      padding-top: 8px;
+      padding-bottom: 8px;
 
       .item {
-        display: flex;
+        display: grid;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
         flex: 1;
         font-size: 14px;
-        line-height: 20px;
+        justify-content: center;
+        line-height: 16px;
       }
     }
 
@@ -93,6 +94,7 @@ main.invoice-container {
       flex-direction: column;
       flex: 0.8;
       margin: 6px 12px;
+      margin-right: 0px;
       position: relative;
 
       .search_bar {
@@ -157,7 +159,6 @@ main.invoice-container {
         align-items: center;
         justify-content: space-between;
         padding: 0 16px;
-        border-bottom: 1px solid #dfe0e0;
 
         .tab-navigator {
           display: flex;

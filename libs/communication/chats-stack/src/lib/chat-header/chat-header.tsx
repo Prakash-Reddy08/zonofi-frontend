@@ -71,7 +71,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
       : false
     : true;
 
-  console.log('selectedCustomer', selectedCustomer?.data)  
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -218,18 +217,20 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   };
 
   return (
-    <div className="pn-header" onClick={() => {}}>
-      <div className="pn-header__left">
+    <div className="pn-header">
+      <div
+        className="pn-header__left"
+        onClick={() => {
+          setDetailsDrawer();
+        }}
+      >
         <Avatar
           size="small"
           title={title}
           id={id}
           emoji={emojiId}
           imgUrl={
-            isActive ||
-            selectedCustomer?.isLoading
-              ? ''
-              : SHARED_SVGS.LockIcon
+            isActive || selectedCustomer?.isLoading ? '' : SHARED_SVGS.LockIcon
           }
         />
         <div>
@@ -372,7 +373,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"
-            onClick={() => setDetailsDrawer(true)}
+            onClick={() => setDetailsDrawer()}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
