@@ -68,8 +68,14 @@ export const Customers: React.FC<CustomersProps> = ({
         <DropDown
           master="Customers"
           selectedValue={'Waghmare Masale'}
+          onSelectOption={(option) => {
+            console.log('selected val: ', option);
+          }}
           showViewAll={true}
-          onClickViewAll={() => setOpenCustomerListDrawer(true)}
+          onClickViewAll={() => {
+            console.log('clicked');
+            setOpenCustomerListDrawer(true);
+          }}
           options={recommendedCustomers?.map((option, index) => ({
             id: index.toString(),
             text1: option?.name,

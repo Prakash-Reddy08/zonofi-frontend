@@ -86,7 +86,7 @@ export const useERPDataSyncPreview = (
         return <Invoices erpData={erpData} />;
       default:
         return (
-          <Customers
+          <Products
             erpData={erpData}
             updateErpData={updateErpData}
             onSkipStep={onSkipStep}

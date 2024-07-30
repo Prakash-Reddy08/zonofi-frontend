@@ -28,6 +28,7 @@ import TextPair from './text-pair';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { useSearchParams } from 'react-router-dom';
+import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 
 interface ProductsProps {
   erpData: ERPData;
@@ -46,6 +47,8 @@ export const Products: React.FC<ProductsProps> = ({
   const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
 
   const [getProductsListAPI, getProductsListAPIResponse] =
@@ -68,12 +71,20 @@ export const Products: React.FC<ProductsProps> = ({
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
           hideAvatar={true}
+          onSelectOption={(option) => {
+            console.log('selected val: ', option);
+          }}
           options={optionsArray.map((option, index) => ({
             id: index.toString(),
             text1: option.name,
             text2: option.phone,
           }))}
           master="Products"
+          showViewAll={true}
+          onClickViewAll={() => {
+            console.log('clicked');
+            setOpenProductListDrawer(true);
+          }}
         />
       </div>
     );
@@ -246,6 +257,11 @@ export const Products: React.FC<ProductsProps> = ({
           </div>
         </div>
       </div>
+      <ProductListDrawer
+        open={openProductListDrawer}
+        onClose={() => setOpenProductListDrawer(false)}
+        headingText="View All Products"
+      />
       <Modal
         open={openConfirmationModal}
         onClickClose={() => setOpenConfirmationModal(false)}
