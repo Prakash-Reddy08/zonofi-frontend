@@ -17,7 +17,6 @@ export const conversationStyles = StyleSheet.create({
     alignItems: 'center',
   },
   flexRowAlEnd: { flexDirection: 'row', alignItems: 'flex-end' },
-  flexRowReverseAlEnd: { flexDirection: 'row-reverse', alignItems: 'flex-end' },
   flexRowAlCenterJcCenter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -26,6 +25,14 @@ export const conversationStyles = StyleSheet.create({
   flexColumnAlCenter: {
     flexDirection: 'column',
     alignItems: 'center',
+  },
+  flexColumnAlStart: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
+  flexColumnAlEnd: {
+    flexDirection: 'column',
+    alignItems: 'flex-end',
   },
   flexRowAlCenterJcFlexStart: {
     flexDirection: 'row',

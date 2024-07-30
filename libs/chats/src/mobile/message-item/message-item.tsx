@@ -1,15 +1,25 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
+  chatStyles,
   MessageItemProps,
   useGetMessageData,
+  useGetTotalMessageCount,
 } from '../../common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
-import { Pressable, Vibration, View, StyleSheet } from 'react-native';
+import {
+  Pressable,
+  Vibration,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+} from 'react-native';
 import { conversationStyles } from '../styles';
-import { theme } from '@zonofi/common';
+import { displayDateTime, theme } from '@zonofi/common';
+import { isUndefined } from 'lodash';
 
 interface Position {
   x: number;
@@ -19,8 +29,13 @@ interface Position {
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
   isAppChannel,
+  navigateToIssueThread,
 }) => {
+  const {
+    chat: { message: msgTheme },
+  } = theme;
   const ref = useRef<View>(null);
+  const { messageCount, getMessageCount } = useGetTotalMessageCount();
   const [itemWidth, setItemWidth] = useState(0);
   const [position, setPosition] = useState<Position>({
     y: 0,
@@ -60,7 +75,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     userName,
     avatarVariant,
     actionsLoading,
+    connectedThread,
   } = useGetMessageData(envelope);
+
+  useEffect(() => {
+    if (connectedThread) {
+      const { threadId, timetoken } = connectedThread;
+      getMessageCount(threadId, timetoken);
+    }
+  }, [connectedThread]);
 
   if (deleted) return null;
 
@@ -68,20 +91,24 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     <Pressable
       ref={ref}
       style={[
-        conversationStyles.flexRowAlEnd,
+        variant === 'sender'
+          ? conversationStyles.flexColumnAlEnd
+          : conversationStyles.flexColumnAlStart,
         styles.root,
-        styles[`${variant}Root`],
-        showActions && styles.shadow,
       ]}
       onLongPress={onLongPress}
     >
-      {isIssue && <View style={[styles.issueMarker]} />}
       <View
-        style={[conversationStyles.flexRowAlEnd]}
+        style={[
+          conversationStyles.flexRowAlEnd,
+          styles[`${variant}Root`],
+          showActions && styles.shadow,
+        ]}
         onLayout={(e) => {
           setItemWidth(e.nativeEvent.layout.width);
         }}
       >
+        {isIssue && <View style={[styles.issueMarker]} />}
         {!isIssue && variant === 'receiver' && (
           <Avatar
             id={userId}
@@ -92,6 +119,30 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         )}
         <MessageTemplate envelope={envelope} onLongPress={onLongPress} />
       </View>
+      {!isUndefined(connectedThread) && (
+        <TouchableOpacity
+          onPress={() => navigateToIssueThread(connectedThread?.threadId || '')}
+          style={[
+            { backgroundColor: msgTheme.background[variant] },
+            styles.viewThread,
+            styles[`${variant}ViewThread`],
+          ]}
+        >
+          <Text style={[chatStyles.fontRegular10Secondary]}>
+            <Text
+              style={[
+                chatStyles.fontSemiBold10Highlight,
+                { letterSpacing: -0.14 },
+              ]}
+            >
+              {`${messageCount} replies `}
+            </Text>
+            {` Last reply ${displayDateTime(
+              connectedThread?.latestMessageTimeToken || '0'
+            )}`}
+          </Text>
+        </TouchableOpacity>
+      )}
       {!isAppChannel && !isIssue && (
         <MessageActions
           show={showActions || actionsLoading}
@@ -109,6 +160,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 export const styles = StyleSheet.create({
   root: {
     marginVertical: 8,
+    gap: 2,
   },
   senderRoot: { justifyContent: 'flex-end' },
   receiverRoot: { justifyContent: 'flex-start' },
@@ -124,6 +176,20 @@ export const styles = StyleSheet.create({
     width: 30,
     margin: 5,
     borderColor: theme.text.secondary,
+  },
+  viewThread: {
+    minWidth: 180,
+    padding: 4,
+  },
+  senderViewThread: {
+    paddingLeft: 8,
+    borderTopLeftRadius: 12,
+    borderBottomLeftRadius: 12,
+  },
+  receiverViewThread: {
+    paddingRight: 8,
+    borderTopRightRadius: 12,
+    borderBottomRightRadius: 12,
   },
 });
 

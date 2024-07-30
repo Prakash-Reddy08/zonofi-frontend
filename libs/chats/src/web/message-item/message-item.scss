@@ -1,16 +1,6 @@
 .message-item {
-  display: flex;
-  flex-direction: column;
   gap: 2px;
   margin: 8px 0;
-
-  &-sender {
-    align-items: flex-end;
-  }
-
-  &-receiver {
-    align-items: flex-start;
-  }
 
   .template-root {
     position: relative;
@@ -47,19 +37,21 @@
 
   .view-thread {
     display: flex;
-    padding: 2px 2px 2px 8px;
     box-shadow: 0px 1px 0.5px #0b141a21;
     cursor: pointer;
-    min-width: 150px;
+    min-width: 180px;
     align-items: center;
     gap: 4px;
+    padding: 2;
 
     &-sender {
       border-radius: 12px 0px 0px 12px;
+      padding-left: 8px;
     }
 
     &-receiver {
       border-radius: 0px 12px 12px 0px;
+      padding-right: 8px;
     }
 
     .replyCount {

@@ -18,11 +18,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   isAppChannel,
   navigateToIssueThread,
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const { messageCount, getMessageCount } = useGetTotalMessageCount();
   const {
     chat: { message: msgTheme },
   } = theme;
+  const ref = useRef<HTMLDivElement>(null);
+  const { messageCount, getMessageCount } = useGetTotalMessageCount();
 
   const {
     deleted,
@@ -46,7 +46,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   if (deleted) return null;
 
   return (
-    <div className={`message-item message-item-${variant}`}>
+    <div
+      className={`message-item chat-${
+        variant === 'sender' ? 'flexColumnAlEnd' : 'flexColumnAlStart'
+      }`}
+    >
       <div className={`chat-flexRowAlEnd template-root ${variant}`}>
         {isIssue && (
           <div
@@ -79,7 +83,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       </div>
       {!isUndefined(connectedThread) && (
         <div
-          className={`view-thread view-thread-${variant} comms-font-size-mini`}
+          className={`view-thread view-thread-${variant}`}
           style={{
             background: msgTheme.background[variant],
             ...chatStyles.fontRegular10Secondary,
