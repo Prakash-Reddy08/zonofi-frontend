@@ -36,7 +36,6 @@ export const ThreeVerticalSectionsCard: React.FC<
       disabled={disabled ? disabled : _.isUndefined(onPress)}
       onPress={onPress}
       style={[
-        globalStyles.flex1,
         isShowDefaultContainerStyle && globalStyles.pH16,
         isShowDefaultContainerStyle && globalStyles.pV16,
         globalStyles.mV8,
