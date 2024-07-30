@@ -871,5 +871,6 @@
   "MARK_AS_DEFAULT": "Mark as Default",
   "REMOVE_QR": "Remove QR",
   "MANAGE_QR": "Manage QR",
-  "MARK_AS_DEFAULT_QR": "Mark these as default QR Code"
+  "MARK_AS_DEFAULT_QR": "Mark these as default QR Code",
+  "RUPEE_SIGN": "\u20B9"
 }
