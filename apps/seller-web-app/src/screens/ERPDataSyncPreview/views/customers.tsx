@@ -22,6 +22,7 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
+import Footer from './footer';
 
 interface CustomersProps {
   erpData: ERPData;
@@ -201,23 +202,17 @@ export const Customers: React.FC<CustomersProps> = ({
           showFixedColumnShadow={true}
         />
       )}
-      <div className="erp-sync-preview-footer">
-        <div></div>
-        <div
-          className="erp-sync-preview-footer-btns"
-          style={theme.fontConfig.semiBold}
-        >
-          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
-            Skip
-          </div>
-          <div
-            className="erp-footer-btn-primary"
-            onClick={() => setOpenConfirmationModal(true)}
-          >
-            Confirm & Continue
-          </div>
-        </div>
-      </div>
+      <Footer
+        progressBar={{
+          percentage: 50,
+          totalValue: 20,
+          mappedValue: 10,
+        }}
+        firstButtonText="Skip"
+        onClickFirstButton={() => onSkipStep()}
+        secondButtonText={'Confirm & Continue'}
+        onClickSecondButton={() => setOpenConfirmationModal(true)}
+      />
       <CustomerListDrawer
         open={openCustomerListDrawer}
         onClose={() => setOpenCustomerListDrawer(false)}

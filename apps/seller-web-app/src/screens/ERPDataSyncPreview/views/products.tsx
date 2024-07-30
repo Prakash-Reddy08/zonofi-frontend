@@ -28,6 +28,7 @@ import TextPair from './text-pair';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
+import Footer from './footer';
 
 interface ProductsProps {
   erpData: ERPData;
@@ -239,23 +240,17 @@ export const Products: React.FC<ProductsProps> = ({
           />
         )}
       </div>
-      <div className="erp-sync-preview-footer">
-        <div></div>
-        <div
-          className="erp-sync-preview-footer-btns"
-          style={theme.fontConfig.semiBold}
-        >
-          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
-            Skip
-          </div>
-          <div
-            className="erp-footer-btn-primary"
-            onClick={() => setOpenConfirmationModal(true)}
-          >
-            Confirm & Continue
-          </div>
-        </div>
-      </div>
+      <Footer
+        progressBar={{
+          percentage: 50,
+          totalValue: 20,
+          mappedValue: 10,
+        }}
+        firstButtonText="Skip"
+        onClickFirstButton={() => onSkipStep()}
+        secondButtonText={'Confirm & Continue'}
+        onClickSecondButton={() => setOpenConfirmationModal(true)}
+      />
       <ProductListDrawer
         open={openProductListDrawer}
         onClose={() => setOpenProductListDrawer(false)}
