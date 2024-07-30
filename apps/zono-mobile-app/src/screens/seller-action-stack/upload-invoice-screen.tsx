@@ -3,6 +3,7 @@ import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
+  InvoiceParsedDataResponse,
   OrderStatusEnum,
   dispatch,
   getCurrentChannel,
@@ -25,6 +26,7 @@ import {
   Strings,
   TopHeader,
   UploadFile,
+  UploadFileToBotApi,
   UploadInvoiceButton,
   UploadInvoiceInputs,
   UploadMediaModal,
@@ -545,52 +547,92 @@ export const UploadInvoiceScreen: React.FC<
     }
   }, [fetchOrdersResponse]);
 
+  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
+    console.log('uploadSuccess', response);
+    setInvoiceDetails((prev) => ({
+      ...prev,
+      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
+      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
+      invoiceDate: response?.invoiceDate
+        ? new Date(response?.invoiceDate)
+        : prev?.invoiceDate,
+      dueDate: response?.dueDate ? new Date(response?.dueDate) : prev?.dueDate,
+      note: !isUndefined(response?.note) ? response?.note : '',
+    }));
+  };
+
+  const onFileUpload = () => {
+    const activity = {
+      type: 'upload',
+      intent: 'invoice',
+      conversation: { id: uuidv4() },
+      channelId: currentChannel?.id,
+      inviteId: customerId,
+      workspaceId: workspaceId,
+      text: 'Upload Invoice',
+    };
+
+    const currentFile = uploadedFiles.at(-1);
+    const file = {
+      fileSource: currentFile?.path,
+      contentType: currentFile?.type,
+    };
+
+    UploadFileToBotApi(
+      selectedPrincipal?.principalWorkspaceId || workspaceId,
+      file,
+      activity,
+      uploadSuccess
+    );
+  };
+
   React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
-      const formData = new FormData();
-      const activity = {
-        type: 'upload',
-        intent: 'invoice',
-        conversation: { id: uuidv4() },
-        channelId: currentChannel?.id,
-        inviteId: customerId,
-        workspaceId: workspaceId,
-        text: 'Upload Invoice',
-      };
-      formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFiles.at(-1)?.file);
+      onFileUpload();
+      // const formData = new FormData();
+      // const activity = {
+      //   type: 'upload',
+      //   intent: 'invoice',
+      //   conversation: { id: uuidv4() },
+      //   channelId: currentChannel?.id,
+      //   inviteId: customerId,
+      //   workspaceId: workspaceId,
+      //   text: 'Upload Invoice',
+      // };
+      // formData.append('activity', JSON.stringify(activity));
+      // formData.append('file', uploadedFiles.at(-1)?.file);
 
-      fetchInvoiceParsedData({
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: formData,
-      });
+      // fetchInvoiceParsedData({
+      //   sellerWorkspaceId:
+      //     selectedPrincipal?.principalWorkspaceId || workspaceId,
+      //   body: formData,
+      // });
     }
   }, [uploadedFiles]);
 
-  React.useEffect(() => {
-    if (
-      invoiceParsedDataResponse?.isSuccess &&
-      invoiceParsedDataResponse?.data
-    ) {
-      setInvoiceDetails((prev) => ({
-        ...prev,
-        invoiceNumber:
-          invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
-        invoiceAmount:
-          invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
-        invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
-          ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
-          : prev?.invoiceDate,
-        dueDate: invoiceParsedDataResponse?.data?.dueDate
-          ? new Date(invoiceParsedDataResponse?.data?.dueDate)
-          : prev?.dueDate,
-        note: !isUndefined(invoiceParsedDataResponse?.data?.note)
-          ? invoiceParsedDataResponse?.data?.note
-          : '',
-      }));
-    }
-  }, [invoiceParsedDataResponse]);
+  // React.useEffect(() => {
+  //   if (
+  //     invoiceParsedDataResponse?.isSuccess &&
+  //     invoiceParsedDataResponse?.data
+  //   ) {
+  //     setInvoiceDetails((prev) => ({
+  //       ...prev,
+  //       invoiceNumber:
+  //         invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
+  //       invoiceAmount:
+  //         invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
+  //       invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
+  //         ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
+  //         : prev?.invoiceDate,
+  //       dueDate: invoiceParsedDataResponse?.data?.dueDate
+  //         ? new Date(invoiceParsedDataResponse?.data?.dueDate)
+  //         : prev?.dueDate,
+  //       note: !isUndefined(invoiceParsedDataResponse?.data?.note)
+  //         ? invoiceParsedDataResponse?.data?.note
+  //         : '',
+  //     }));
+  //   }
+  // }, [invoiceParsedDataResponse]);
 
   React.useEffect(() => {
     if (createInvoiceResponse?.isSuccess && uploadedFiles?.length > 0) {
