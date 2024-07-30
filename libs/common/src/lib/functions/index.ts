@@ -8,3 +8,4 @@ export * from './get-config-value';
 export * from './hash';
 export * from './title-truncate';
 export * from './datetime-from-token';
+export * from './copy-text';

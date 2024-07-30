@@ -10,20 +10,17 @@ import {
   getWorkspaceId,
   store,
   updateSelectedMessage,
-  useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
-import axios from 'axios';
-import { useEffect } from 'react';
+import { useParseFile } from './parse-file';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
 };
 
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
-  const [parseFile, parseResponse] = useParseFileMutation();
   const { message, actions, channel } = envelope || {};
   const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
@@ -48,56 +45,18 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const ownThread =
     msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
 
-  const onParseFile = async () => {
-    try {
-      let data;
-      if (media[0]?.path) {
-        const checkText = 'base64,';
-        const index = media[0]?.path.indexOf(checkText);
-        const mediaData = media[0]?.path.slice(index + checkText.length);
-        const byteCharacters = Buffer.from(mediaData, 'base64').toString(
-          'binary'
-        );
-        const byteArrays = [];
-        const sliceSize = 1024;
-        for (
-          let offset = 0;
-          offset < byteCharacters.length;
-          offset += sliceSize
-        ) {
-          const slice = byteCharacters.slice(offset, offset + sliceSize);
-          const byteNumbers = new Array(slice.length);
-          for (let i = 0; i < slice.length; i++) {
-            byteNumbers[i] = slice.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          byteArrays.push(byteArray);
-        }
-        data = new Blob(byteArrays, { type: media[0].cntType });
-      } else {
-        const fileSource = fileUrl || media[0]?.cUrl || '';
-        const response = await axios.get(fileSource, {
-          method: 'GET',
-          responseType: 'blob',
-        });
-        data = response.data;
-      }
-      const formData = new FormData();
-      formData.append('file', data);
-      parseFile({
-        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-        body: formData,
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const { onParseFile, fileParseLoading } = useParseFile(
+    sellerWorkspaceId || workspaceId
+  );
 
-  useEffect(() => {
-    if (parseResponse?.status && parseResponse.data) {
-      handleCopy(parseResponse.data);
-    }
-  }, [parseResponse]);
+  const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
+  const contentType = media[0]?.cntType
+    ? media[0]?.cntType.includes('/')
+      ? media[0]?.cntType
+      : media[0]?.cntType === 'pdf'
+      ? 'application/pdf'
+      : `image/${media[0]?.cntType}`
+    : '';
 
   const msgActions: MessageActionsData = {
     copy: {
@@ -158,14 +117,14 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     },
     parse: {
       title: 'Parse',
-      icon: parseResponse.isLoading ? 'Spinner' : 'Copy',
+      icon: fileParseLoading ? 'Spinner' : 'Copy',
       condition: media.some(
         (x) =>
           x.cntType.includes('image') ||
           x.cntType.includes('pdf') ||
           ImageFileExtentions.includes(x.cntType)
       ),
-      onPress: onParseFile,
+      onPress: () => onParseFile(fileSource, contentType),
     },
     // edit: {
     //   title: 'Edit',
@@ -184,5 +143,5 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     // },
   };
 
-  return { msgActions, actionsLoading: parseResponse.isLoading };
+  return { msgActions, actionsLoading: fileParseLoading };
 };

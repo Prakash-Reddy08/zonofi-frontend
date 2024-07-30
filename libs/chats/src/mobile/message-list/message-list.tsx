@@ -16,7 +16,10 @@ import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
 import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
 
-export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
+export const MessageList: React.FC<MessageListProps> = ({
+  isAppChannel,
+  navigateToIssueThread,
+}) => {
   const {
     setScrolledBottom,
     setUnreadMessages,
@@ -63,7 +66,13 @@ export const MessageList: React.FC<MessageListProps> = ({ isAppChannel }) => {
       );
     } else {
       // Render item
-      return <MessageItem isAppChannel={isAppChannel} envelope={item} />;
+      return (
+        <MessageItem
+          isAppChannel={isAppChannel}
+          envelope={item}
+          navigateToIssueThread={navigateToIssueThread}
+        />
+      );
     }
   };
 

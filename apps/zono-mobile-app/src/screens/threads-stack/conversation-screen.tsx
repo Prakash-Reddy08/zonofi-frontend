@@ -235,6 +235,9 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS)
         }
         onGoBack={onGoBack}
+        navigateToIssueThread={(threadId) =>
+          dispatch(updateCurrentChannel(threadId))
+        }
       />
       <ConversationModalGroup ref={ref} envelope={envelope} />
     </>

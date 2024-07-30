@@ -9,6 +9,7 @@ import { MessageInput } from '../message-input';
 export const Conversation: React.FC<ConversationProps> = ({
   onOpenDetails,
   onGoBack,
+  navigateToIssueThread,
 }) => {
   const { hideInput, isApp } = useGetCurrentChannelData();
 
@@ -16,7 +17,10 @@ export const Conversation: React.FC<ConversationProps> = ({
     <View style={[conversationStyles.flex1]}>
       <ChatHeader onOpenDetails={onOpenDetails} onGoBack={onGoBack} />
       <View style={[conversationStyles.flex1]}>
-        <MessageList isAppChannel={isApp} />
+        <MessageList
+          isAppChannel={isApp}
+          navigateToIssueThread={navigateToIssueThread}
+        />
         <MessageInput hidden={hideInput} />
       </View>
     </View>
