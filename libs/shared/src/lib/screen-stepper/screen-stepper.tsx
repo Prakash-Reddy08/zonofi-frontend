@@ -48,7 +48,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
             <div
               className={`screen-stepper-step-circle ${getClasses()?.circle}`}
             >
-              {index + 1}
+              <span style={{...theme.fontConfig.semiBold, fontSize:'12px', }}>{index + 1} </span>
             </div>
             <span
               className={`screen-stepper-step-text screen-stepper-step-text-1  ${
@@ -58,7 +58,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
               {step}
             </span>
             {steps?.length !== index + 1 && (
-              <div className= {getClasses().divider} />
+              <div className={getClasses().divider} />
             )}
           </>
         );
