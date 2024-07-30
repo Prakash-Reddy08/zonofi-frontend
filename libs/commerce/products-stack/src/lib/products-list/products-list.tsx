@@ -846,6 +846,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           fromAddProduct: true,
           addingProductToOrder: addingProductToOrder,
         },
+        select: (
+          <div
+            style={{
+              cursor: 'pointer',
+              color: '#32A7E8',
+              fontSize: 13,
+            }}
+          >
+            <span style={theme.fontConfig.semiBold}>Select</span>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={12}
+              style={{
+                marginLeft: 6,
+              }}
+              color={'#32A7E8'}
+            />
+          </div>
+        ),
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
