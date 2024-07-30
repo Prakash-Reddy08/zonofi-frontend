@@ -69,6 +69,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         type: 'text',
         key: 'note',
         label: 'Note(if any)',
+        textInputheight: 100,
         multiline: true,
       },
       {
