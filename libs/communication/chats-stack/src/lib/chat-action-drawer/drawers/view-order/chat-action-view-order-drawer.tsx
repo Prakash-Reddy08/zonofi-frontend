@@ -156,7 +156,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
     isPriceUpdated?: boolean,
     type?: 'price' | 'quantity' | 'discount' | 'remap'
   ) => {
-    if (type === 'price' || type === 'quantity') {
+    if (type === 'price' || type === 'discount' || type === 'quantity') {
       editOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
@@ -326,7 +326,19 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
+    console.log(
+      '1  ======================================>',
+      editOrderResponse,
+      isEditOrderLevelDiscountInProgress
+    );
+
     if (editOrderResponse?.isSuccess && !isEditOrderLevelDiscountInProgress) {
+      console.log(
+        '2  ==================================>',
+        editOrderResponse,
+        isEditOrderLevelDiscountInProgress
+      );
+
       const formattedEditResponse = extractDataFromOrder(
         editOrderResponse?.data?.order
       );

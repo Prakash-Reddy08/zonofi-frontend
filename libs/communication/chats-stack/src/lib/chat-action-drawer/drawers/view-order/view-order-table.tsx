@@ -122,13 +122,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   setEditLineId(-1);
   // };
   //@ts-ignore
-  console.log(
-    //@ts-ignore
-    BeforeConfirmedOrderStatuses.includes(status),
-    status,
-    'VIEW ORDER TABLE STATUS',
-    BeforeConfirmedOrderStatuses
-  );
+
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     const hasMoreThanOneItem = data.length > 1;
@@ -143,7 +137,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
-        console.log(item, status, 'Order details item');
         return {
           ...item,
           sNo: index + 1,
