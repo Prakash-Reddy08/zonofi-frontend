@@ -49,7 +49,6 @@ import {
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import DocumentPicker, { types } from 'react-native-document-picker';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -186,37 +185,6 @@ export const PaymentAddQRScreen: React.FC<
       });
   };
 
-  const onDocumentOpen = () => {
-    check(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    )
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestDocumentPermission();
-            break;
-          case RESULTS.LIMITED:
-            onUploadDoc();
-            break;
-          case RESULTS.GRANTED:
-            onUploadDoc();
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Document');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
   const requestCameraPermission = () => {
     request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
       switch (result) {
@@ -275,30 +243,6 @@ export const PaymentAddQRScreen: React.FC<
     });
   };
 
-  const requestDocumentPermission = () => {
-    request(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    ).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          onUploadDoc();
-          break;
-        case RESULTS.LIMITED:
-          onUploadDoc();
-          break;
-        case RESULTS.BLOCKED:
-          // showAlert('Document');
-          onUploadDoc();
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
-  };
-
   const onUploadPic = async (media: CropRectImage) => {
     uploadPaymentModalRef.current?.close();
     const fileData = await ReactNativeBlobUtil.fs.readFile(
@@ -314,43 +258,6 @@ export const PaymentAddQRScreen: React.FC<
             path: media?.path,
             name: media?.filename,
             size: media?.size,
-            file: fileData,
-          });
-        }
-      })
-      .catch((error) => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: String(error),
-            responseStatus: 'Error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      });
-  };
-
-  const onUploadDoc = async () => {
-    uploadPaymentModalRef.current?.close();
-
-    const media = await DocumentPicker.pick({
-      presentationStyle: 'fullScreen',
-      type: [types.images],
-    });
-
-    const fileData = await ReactNativeBlobUtil.fs.readFile(
-      media?.[0]?.uri,
-      Encoding.BASE_64
-    );
-
-    decodeQRCode(fileData)
-      .then((response) => {
-        if (response) {
-          onUpdateUploadedFiles({
-            type: media?.[0]?.type,
-            path: media?.[0]?.uri,
-            size: media?.[0]?.size,
-            name: media?.[0]?.name,
             file: fileData,
           });
         }
@@ -621,7 +528,7 @@ export const PaymentAddQRScreen: React.FC<
       </KeyboardAwareScrollView>
       <UploadMediaModal
         ref={uploadPaymentModalRef}
-        onDocumentOpen={onDocumentOpen}
+        onDocumentOpen={onGalleryOpen}
         onCameraOpen={onCameraOpen}
         onGalleryOpen={onGalleryOpen}
       />
