@@ -14,17 +14,18 @@ import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
-import { useSearchParams } from 'react-router-dom';
 import './views.scss';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoicesProps {
   erpData: ERPData;
+  uploadBatchId: string;
 }
 
-export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
-  const [params] = useSearchParams();
-  const uploadBatchId = params?.get('batchId');
+export const Invoices: React.FC<InvoicesProps> = ({
+  erpData,
+  uploadBatchId,
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getInvoicesListAPI, getInvoicesListAPIResponse] =

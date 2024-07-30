@@ -13,11 +13,7 @@ import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
-import {
-  confirmModalDummyData,
-  dummyCustomers,
-  recommendedCustomers,
-} from '../dummydata';
+import { confirmModalDummyData, recommendedCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import {
@@ -25,7 +21,6 @@ import {
   useAppSelector,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
 import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 
 interface CustomersProps {
@@ -33,6 +28,7 @@ interface CustomersProps {
   updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
+  uploadBatchId: string;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
@@ -40,9 +36,8 @@ export const Customers: React.FC<CustomersProps> = ({
   updateErpData,
   onSkipStep,
   onContinue,
+  uploadBatchId,
 }) => {
-  const [params] = useSearchParams();
-  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
