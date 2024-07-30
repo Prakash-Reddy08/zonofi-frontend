@@ -8,6 +8,8 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
+  useGetCustomerPaymentsMutation,
+  PaymentList,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -30,6 +32,10 @@ import {
   getInvoicePayload,
   getThreadInvoiceItem,
 } from '../thread-invoices/thread-invoices';
+import {
+  getThreadPaymentItem,
+  getPaymentListPyload,
+} from '../thread-payments/thread-payments';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -54,6 +60,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
   const [fetchLatestInvoices, latestInvoicesResponse] =
     useLazyGetInvoiceListQuery();
+  const [fetchPayments, latestPaymentsResponse] =
+    useGetCustomerPaymentsMutation();
 
   const channel = useAppSelector(getCurrentChannel);
 
@@ -76,6 +84,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       fetchSummary(ledgerSummaryData);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
+      fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
   }, [channel]);
 
@@ -197,6 +206,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   };
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
+  const payments_ = latestPaymentsResponse?.data?.payments?.slice();
   const latestOrders =
     orders_
       ?.sort(
@@ -218,9 +228,25 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             parseInt(a?.invoiceDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
-
+  const latestPayments =
+    payments_
+      ?.sort(
+        (a, b) =>
+          new Date(b?.paymentDate).getTime() -
+            new Date(a?.paymentDate).getTime() ||
+          parseInt(b?.paymentDate?.slice(-3)) -
+            parseInt(a?.paymentDate?.slice(-3))
+      )
+      ?.slice(0, 2) ?? [];
   return (
-    <div style={globalStyles.flexColumn}>
+    <div
+      style={{
+        overflowY: 'scroll',
+        height: '90.5vh',
+        marginRight: -3,
+        ...globalStyles.flexColumn,
+      }}
+    >
       <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
         <div className="pn-header__left">
           <Avatar
@@ -240,7 +266,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           />
           <div>
             <div
-              style={{...theme.fontConfig.semiBold, ...globalStyles.mB2}}
+              style={{ ...theme.fontConfig.semiBold, ...globalStyles.mB2 }}
               className="pn-header__left__text comms-font-size-regular"
             >
               {title}
@@ -255,7 +281,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14,  ...globalStyles.mR4}}
+                style={{ height: 16, width: 14, ...globalStyles.mR4 }}
               />
               <div
                 style={{
@@ -289,6 +315,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
         )}
         {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
       </div>
+
       <div
         className="thread-summary-container"
         style={{
@@ -359,6 +386,32 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadOrderItem(
               order,
+              theme,
+              'auto',
+              0,
+              isShowhr,
+              50,
+              SelectedTabEnum.DETAILS,
+              false
+            );
+          })}
+        </div>
+      )}
+      {!_.isEmpty(latestPayments) && (
+        <div className="thread-summary-container">
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#808285',
+              ...globalStyles.font12,
+              ...globalStyles.mL14,
+            }}
+          >{`0${latestPayments?.length} Active Payments`}</div>
+          {latestPayments.map((payment: PaymentList, index) => {
+            const isShowhr = latestOrders?.length - 1 === index ? false : true;
+            return getThreadPaymentItem(
+              payment,
               theme,
               'auto',
               0,
