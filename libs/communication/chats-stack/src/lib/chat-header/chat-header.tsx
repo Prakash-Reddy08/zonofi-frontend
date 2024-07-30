@@ -57,6 +57,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
   const [searchText, setSearchText] = React.useState('');
+  const [assigne, setAssigne] = useState({ assign: 0, removed: 0 });
   const [selectedMember, setSelectedMember] = useState<{
     firstMember: string;
     memberLength: number;
@@ -85,7 +86,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
       : false
     : true;
 
-  console.log('selectedCustomer', selectedCustomer?.data)
 
   const namesString = customers
     ?.map((obj, index, array) =>
@@ -128,6 +128,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
 
   useEffect(() => {
     setShowDropDown(false);
+    setAssigne({assign:0, removed:0});
+    setSearchText('')
     fetchTeamMembers({
       workspaceId: workspaceId,
       includeInactive: true,
@@ -210,6 +212,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
       (item) => item.id === id
     )[0].isClicked;
     setChannelData(data);
+
+    let assigneCount = 0;
+    let removeCount = 0;
+
+    for (let i = 0; i < searchMemberData.length; i++) {
+      const { isPreviouslyAssign, isClicked } = searchMemberData[i];
+      if (isPreviouslyAssign && !isClicked) {
+        removeCount++;
+      }
+      if (!isPreviouslyAssign && isClicked) {
+        assigneCount++;
+      }
+    }
+
+    setAssigne({
+      assign: assigneCount,
+      removed: removeCount,
+    });
   };
 
   const onAssignClick = () => {
@@ -244,12 +264,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
     if (isPreviouslyAssigned && !isClicked) {
       return {
         fontColor: 'red',
-        text: 'Removing...',
+        text: 'Remove',
       };
     } else if (!isPreviouslyAssigned && isClicked) {
       return {
         fontColor: 'green',
-        text: 'Assining...',
+        text: 'Assign',
       };
     }
     return null;
@@ -262,22 +282,34 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
       setSearchMemberData(data);
     } else {
       setSearchMemberData(channelData);
-      console.log('🚀 ~ searchTeamMember ~ channelData:', channelData);
     }
   };
+
+  const getButtonText = () => {
+    if(assigne.assign !== 0 && assigne.removed !== 0) {
+      return `Assign ${assigne.assign} & Remove ${assigne.removed}`
+    } else if (assigne.assign !== 0) {
+      return `Assign ${assigne.assign}`
+    } else if(assigne.removed !== 0) {
+      return `Remove ${assigne.removed}`
+    }
+    return 'Assign';
+  }
   return (
-    <div className="pn-header" onClick={() => {}}>
-      <div className="pn-header__left">
+    <div className="pn-header">
+      <div
+        className="pn-header__left"
+        onClick={() => {
+          setDetailsDrawer();
+        }}
+      >
         <Avatar
           size="small"
           title={title}
           id={id}
           emoji={emojiId}
           imgUrl={
-            isActive ||
-            selectedCustomer?.isLoading
-              ? ''
-              : SHARED_SVGS.LockIcon
+            isActive || selectedCustomer?.isLoading ? '' : SHARED_SVGS.LockIcon
           }
         />
         <div>
@@ -323,6 +355,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
                 className="header-drop-down-main-con"
                 onClick={() => {
                   setShowDropDown(!showDropDown);
+                  setAssigne({assign:0, removed:0});
+                  setSearchText('')
                 }}
               >
                 <Avatar
@@ -479,7 +513,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
                     className="header-drop-down-button"
                     onClick={() => onAssignClick()}
                   >
-                    Assign
+                    {getButtonText()}
                   </button>
                 </div>
               )}
@@ -488,7 +522,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"
-            onClick={() => setDetailsDrawer(true)}
+            onClick={() => setDetailsDrawer()}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />

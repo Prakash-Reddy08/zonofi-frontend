@@ -6,12 +6,15 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   useGetCustomerPaymentsMutation,
+  PrincipalWorkspaceDetails,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   SHARED_SVGS,
   SelectedTabEnum,
   ThemeContext,
   globalStyles,
+  Theme,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect } from 'react';
@@ -28,6 +31,142 @@ interface ThreadPaymentProps {
   goBack: () => void;
 }
 
+export const getPaymentListPyload = (
+  selectedPrincipal: PrincipalWorkspaceDetails,
+  channel: ChannelDetails
+) => {
+  const requestObject = {
+    startDate: moment(new Date(moment().subtract(365, 'days').format()))
+      .format()
+      .toString(),
+    endDate: moment(new Date(moment().format())).format().toString(),
+    pageNo: 1,
+    pageSize: 100,
+    sellerWorkspaceId: selectedPrincipal.sellerId,
+    inviteId: channel?.customerId,
+    includeSettlement: true,
+  };
+  return requestObject;
+};
+
+export const getThreadPaymentItem = (
+  payment: PaymentList,
+  theme: Theme,
+  width: string,
+  tab: number,
+  showHr: boolean,
+  height: number,
+  subType: SelectedTabEnum,
+  showRight?: boolean
+) => {
+  return (
+    <>
+      <li
+        className="thread-orders-items-ul-item"
+        style={{ width, height }}
+        onClick={() => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.VIEW_PAYMENT,
+              entityId: payment?.id,
+              customerId: payment?.inviteId,
+              onClickNavigation: () => {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.DETAILS,
+                    subType: subType,
+                    tab,
+                    suggestions: [],
+                    entityId: '',
+                    customerId: '',
+                    timetoken: '',
+                  })
+                );
+              },
+            })
+          );
+        }}
+      >
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.OrderIcon}
+            alt=""
+            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <div
+              className="comms-font-size-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: '#676769',
+              }}
+            >{`Payment ID: ${
+              payment?.paymentRefCode ?? '<Not Available>'
+            }`}</div>
+            <div
+              className="comms-font-size-semi-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#676769',
+              }}
+            >{`${moment(payment?.paymentDate).format('Do MMM')} • 	
+      Type Of Payment: ${payment?.paymentType}`}</div>
+          </div>
+        </div>
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumnAlFlexEnd,
+            }}
+          >
+            <div
+              className="comms-font-size-regular thread-orders-items-font"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: '#676769',
+              }}
+            >
+              {getFormattedAmount(Number(payment?.amountPaid))}
+            </div>
+            <PaymentStatusTags paymentStatus={payment?.status} fontSize={10} />
+          </div>
+          {showRight && (
+            <div className="arrow right" style={{ ...globalStyles.mL10 }}>
+              <Icon
+                type="entypo"
+                name="chevron-thin-right"
+                size={24}
+                color={'#808285'}
+              />
+            </div>
+          )}
+        </div>
+      </li>
+      {showHr && (
+        <div className={showRight ? 'hr-line' : 'thread-order-hr-line'} />
+      )}
+    </>
+  );
+};
+
 export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
   const { theme } = React.useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -36,18 +175,7 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
   const channel = useAppSelector(getCurrentChannel);
   useEffect(() => {
     if (channel?.customerId) {
-      const requestObject = {
-        startDate: moment(new Date(moment().subtract(365, 'days').format()))
-          .format()
-          .toString(),
-        endDate: moment(new Date(moment().format())).format().toString(),
-        pageNo: 1,
-        pageSize: 100,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        inviteId: channel?.customerId,
-        includeSettlement: true,
-      };
-      fetchPayments(requestObject);
+      fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
   }, [channel]);
 
@@ -144,108 +272,22 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
                 >
                   {x ?? ''}
                 </p>
-                {paymentData?.[x]?.map((payment: PaymentList) => (
-                  <li
-                    className="thread-orders-items-ul-item"
-                    onClick={() => {
-                      dispatch(
-                        updateChatActionDrawer({
-                          open: true,
-                          type: ChatActionType.VIEW_PAYMENT,
-                          entityId: payment?.id,
-                          customerId: payment?.inviteId,
-                          onClickNavigation: () => {
-                            dispatch(
-                              updateChatActionDrawer({
-                                open: false,
-                                type: ChatActionType.DETAILS,
-                                subType: SelectedTabEnum.PAYMENTS,
-                                tab: 1,
-                                suggestions: [],
-                                entityId: '',
-                                customerId: '',
-                                timetoken: '',
-                              })
-                            );
-                          },
-                        })
-                      );
-                    }}
-                  >
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenterJcCenter,
-                      }}
-                    >
-                      <img
-                        src={SHARED_SVGS.OrderIcon}
-                        alt=""
-                        style={{ height: 24, width: 24, ...globalStyles.mR8 }}
-                      />
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumn,
-                        }}
-                      >
-                        <div
-                          className="comms-font-size-regular thread-orders-items-font"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            color: '#676769',
-                          }}
-                        >{`Payment ID: ${
-                          payment?.paymentRefCode ?? '<Not Available>'
-                        }`}</div>
-                        <div
-                          className="comms-font-size-semi-regular thread-orders-items-font"
-                          style={{
-                            ...theme.fontConfig.regular,
-                            color: '#676769',
-                          }}
-                        >{`${moment(payment?.paymentDate).format('Do MMM')} • 	
-                      Type Of Payment: ${payment?.paymentType}`}</div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
-                      }}
-                    >
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumnAlFlexEnd,
-                        }}
-                      >
-                        <div
-                          className="comms-font-size-regular thread-orders-items-font"
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            color: '#676769',
-                          }}
-                        >
-                          {getFormattedAmount(Number(payment?.amountPaid))}
-                        </div>
-                        <PaymentStatusTags paymentStatus={payment?.status} />
-                      </div>
-
-                      <div
-                        className="arrow right"
-                        style={{ ...globalStyles.mL10 }}
-                      >
-                        <Icon
-                          type="entypo"
-                          name="chevron-thin-right"
-                          size={24}
-                          color={'#808285'}
-                        />
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                {paymentData?.[x]?.map(
+                  (payment: PaymentList, index: number) => {
+                    const isShowhr =
+                      paymentData?.[x]?.length - 1 === index ? false : true;
+                    return getThreadPaymentItem(
+                      payment,
+                      theme,
+                      'auto',
+                      1,
+                      isShowhr,
+                      48,
+                      SelectedTabEnum.PAYMENTS,
+                      true
+                    );
+                  }
+                )}
               </ul>
             </div>
           ))

@@ -9,6 +9,18 @@ export const useERPDataSyncPreview = (
   erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse
 ) => {
   enum MasterEnum {
+    'BATCH_MASTER' = 'BATCH_MASTER',
+    'CFA_MASTER' = 'CFA_MASTER',
+    'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
+    'DIVISION_MASTER' = 'DIVISION_MASTER',
+    'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
+    'PRODUCT_MASTER' = 'PRODUCT_MASTER',
+    'LEDGER_DETAILS' = 'LEDGER_DETAILS',
+    'ORDER_INBOUND' = 'ORDER_INBOUND',
+    'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
+    'INVOICE_INBOUND' = 'INVOICE_INBOUND',
+  }
+  enum MasterToStepperEnum {
     'BATCH_MASTER' = 'Batchs',
     'CFA_MASTER' = 'CFAs',
     'CUSTOMER_MASTER' = 'Customers',
@@ -71,6 +83,11 @@ export const useERPDataSyncPreview = (
             updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.CUSTOMER_MASTER
+              )?.[0]?.id
+            }
           />
         );
       case 'Products':
@@ -80,12 +97,38 @@ export const useERPDataSyncPreview = (
             updateErpData={updateErpData}
             onSkipStep={onSkipStep}
             onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.PRODUCT_MASTER
+              )?.[0]?.id
+            }
           />
         );
       case 'Invoices':
-        return <Invoices erpData={erpData} />;
+        return (
+          <Invoices
+            erpData={erpData}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.INVOICE_INBOUND
+              )?.[0]?.id
+            }
+          />
+        );
       default:
-        return <div></div>;
+        return (
+          <Products
+            erpData={erpData}
+            updateErpData={updateErpData}
+            onSkipStep={onSkipStep}
+            onContinue={onContinue}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.records?.filter(
+                (item) => item?.entity === MasterEnum.PRODUCT_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
     }
   };
 
@@ -93,14 +136,14 @@ export const useERPDataSyncPreview = (
     if (erpBatchDetailsAPIResponse?.records?.length !== 0) {
       setSteps(
         erpBatchDetailsAPIResponse?.records?.map((item) => {
-          if (MasterEnum[item?.entity]) {
-            return MasterEnum[item?.entity];
+          if (MasterToStepperEnum[item?.entity]) {
+            return MasterToStepperEnum[item?.entity];
           }
           return 'Invalid Step';
         })
       );
       setActiveStep(
-        MasterEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
+        MasterToStepperEnum[erpBatchDetailsAPIResponse?.records?.[0]?.entity]
       );
     }
   }, [erpBatchDetailsAPIResponse]);

@@ -89,6 +89,7 @@ export const DisplayMessage: React.FC<Props> = ({
     sType,
     text: msgText = '',
     fileUrl,
+    source,
   } = getModifiedMessage() || {};
   const fname = user?.fName || '';
   const isOwn = isOwnMessage(sId, currentChannel);
@@ -134,6 +135,11 @@ export const DisplayMessage: React.FC<Props> = ({
   const msgTemplate = getMessageTemplate(message);
 
   const getMessageContents = () => {
+    if (source === 'whatsapp')
+      if (messageType === MessageType.MEDIA)
+        return MessageTemplates['nonEditableMedia'];
+      else if (!isOwn) return MessageTemplates['actionText'];
+      else return MessageTemplates['nonEditableText'];
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
     } else if (!isEmpty(msgTemplate)) return MessageTemplates['msgTemplate'];
@@ -187,8 +193,6 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    msgText: editedText || text || '',
-    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(

@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import Parser from 'html-react-parser';
+import DOMPurify from 'dompurify';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
 import { ThemeContext } from '@zonofi/shared';
@@ -73,7 +74,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
       className={(!isReply ? className : '') + ' comms-message-bubble-text'}
       style={{ ...theme.fontConfig.regular, ...customStyle }}
     >
-      {Parser(formattedText)}
+      {Parser(DOMPurify.sanitize(formattedText))}
       {!isReply && action && (
         <ActionButton
           action={action}

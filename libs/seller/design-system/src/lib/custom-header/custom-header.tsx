@@ -67,7 +67,7 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
-  subHeading?: { text: string; fontSize?: number };
+  subHeading?: { text: string; fontSize?: number, textColor?: string };
   subHeaderRight?: boolean;
   customHeight?: number;
   tabs?: {
@@ -259,7 +259,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 styles.subHeading,
                 theme.fontConfig.regular,
                 {
-                  color: theme.text.primary,
+                  color: subHeading.textColor || theme.text.primary,
                   fontSize: 14,
                 },
               ]}
