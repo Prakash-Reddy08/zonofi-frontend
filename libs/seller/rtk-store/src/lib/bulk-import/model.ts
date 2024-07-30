@@ -183,7 +183,7 @@ export enum ListErpUploadsStatus {
 }
 
 export interface ErpUploadBatchDetailsRequest {
-  uploadBatchId: string;
+  erpBatchId: string;
   params: {
     pageSize: number;
     pageNo: number;

@@ -27,7 +27,6 @@ import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
-import { useSearchParams } from 'react-router-dom';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 
 interface ProductsProps {
@@ -35,6 +34,7 @@ interface ProductsProps {
   updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
+  uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
@@ -42,9 +42,8 @@ export const Products: React.FC<ProductsProps> = ({
   updateErpData,
   onSkipStep,
   onContinue,
+  uploadBatchId,
 }) => {
-  const [params] = useSearchParams();
-  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 

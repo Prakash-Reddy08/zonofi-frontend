@@ -16,7 +16,7 @@ export const ERPDataSyncPreview: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { theme } = useContext(ThemeContext);
-  const uploadBatchId = params?.get('batchId');
+  const erpBatchId = params?.get('batchId');
 
   const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
     useErpUploadBatchDetailsMutation();
@@ -26,9 +26,9 @@ export const ERPDataSyncPreview: React.FC = () => {
   );
 
   useEffect(() => {
-    if (uploadBatchId) {
+    if (erpBatchId) {
       erpBatchDetailsAPI({
-        uploadBatchId,
+        erpBatchId,
         params: {
           pageNo: 1,
           pageSize: 20,
