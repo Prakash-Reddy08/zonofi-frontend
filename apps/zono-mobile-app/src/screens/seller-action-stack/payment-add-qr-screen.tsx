@@ -1,5 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Platform, Alert } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Platform,
+  Alert,
+  NativeModules,
+} from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -46,12 +53,23 @@ import DocumentPicker, { types } from 'react-native-document-picker';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+const { QRCodeDecoder } = NativeModules;
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
   height: ACTUAL_WIDTH * 0.5,
   cropping: false,
   freeStyleCropEnabled: true,
+};
+
+const decodeQRCode = (base64Image: any) => {
+  return new Promise((resolve, reject) => {
+    QRCodeDecoder.decodeQRCodeFromBase64(
+      base64Image,
+      (result: any) => resolve(result),
+      (error: any) => reject(error)
+    );
+  });
 };
 
 export const PaymentAddQRScreen: React.FC<
@@ -131,103 +149,6 @@ export const PaymentAddQRScreen: React.FC<
       });
   };
 
-  const onUploadPic = async (media: CropRectImage) => {
-    uploadPaymentModalRef.current?.close();
-    const fileData = await ReactNativeBlobUtil.fs.readFile(
-      media?.path,
-      Encoding.BASE_64
-    );
-    onUpdateUploadedFiles({
-      type: media?.mime,
-      path: media?.path,
-      name: media?.filename,
-      size: media?.size,
-      file: fileData,
-    });
-  };
-
-  const onUpdateUploadedFiles = (newFile: UploadFile) => {
-    const fileSize = getFileSize(newFile?.size);
-    if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.FILE_SIZE_EXCEEDED_ERROR,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-      return;
-    }
-
-    if (
-      !newFile?.type?.startsWith('image') &&
-      !Object.values(DocumentMimeTypes).includes(
-        newFile?.type as DocumentMimeTypes
-      )
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.INVALID_FILE_FORMAT_ERROR,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-      return;
-    }
-    setUploadedFiles(newFile);
-  };
-
-  const requestCameraPermission = () => {
-    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
-      switch (result) {
-        case RESULTS.GRANTED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.LIMITED:
-          ImagePicker.openCamera(pickerProps).then(
-            onUploadPic,
-            onCloseUploadModal
-          );
-          break;
-        case RESULTS.BLOCKED:
-          showAlert('Camera');
-          break;
-        default:
-          uploadPaymentModalRef.current?.dismiss();
-          break;
-      }
-    });
-  };
-
-  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
-    Alert.alert(
-      Strings.X_PERMISSION.replace('X', type),
-      Strings.X_OPEN_SETTINGS.replace('X', type),
-      [
-        {
-          text: Strings.OPEN_SETTINGS,
-          style: 'cancel',
-          onPress: () => {
-            openSettings().catch(() => {});
-          },
-        },
-
-        {
-          text: Strings.OK,
-          onPress: () => {
-            uploadPaymentModalRef.current?.dismiss();
-          },
-        },
-      ],
-      { cancelable: false }
-    );
-  };
-
   const onGalleryOpen = () => {
     check(
       Platform.OS === 'android'
@@ -265,6 +186,62 @@ export const PaymentAddQRScreen: React.FC<
       });
   };
 
+  const onDocumentOpen = () => {
+    check(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    )
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            Alert.alert('Feature is unavailable');
+            uploadPaymentModalRef.current?.dismiss();
+            break;
+          case RESULTS.DENIED:
+            requestDocumentPermission();
+            break;
+          case RESULTS.LIMITED:
+            onUploadDoc();
+            break;
+          case RESULTS.GRANTED:
+            onUploadDoc();
+            break;
+          case RESULTS.BLOCKED:
+            showAlert('Document');
+            break;
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const requestCameraPermission = () => {
+    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          ImagePicker.openCamera(pickerProps).then(
+            onUploadPic,
+            onCloseUploadModal
+          );
+          break;
+        case RESULTS.LIMITED:
+          ImagePicker.openCamera(pickerProps).then(
+            onUploadPic,
+            onCloseUploadModal
+          );
+          break;
+        case RESULTS.BLOCKED:
+          showAlert('Camera');
+          break;
+        default:
+          uploadPaymentModalRef.current?.dismiss();
+          break;
+      }
+    });
+  };
+
   const requestGalleryPermission = () => {
     request(
       Platform.OS === 'android'
@@ -298,57 +275,6 @@ export const PaymentAddQRScreen: React.FC<
     });
   };
 
-  const onDocumentOpen = () => {
-    check(
-      Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-        : PERMISSIONS.IOS.PHOTO_LIBRARY
-    )
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            Alert.alert('Feature is unavailable');
-            uploadPaymentModalRef.current?.dismiss();
-            break;
-          case RESULTS.DENIED:
-            requestDocumentPermission();
-            break;
-          case RESULTS.LIMITED:
-            onUploadDoc();
-            break;
-          case RESULTS.GRANTED:
-            onUploadDoc();
-            break;
-          case RESULTS.BLOCKED:
-            showAlert('Document');
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const onUploadDoc = async () => {
-    uploadPaymentModalRef.current?.close();
-
-    const response = await DocumentPicker.pick({
-      presentationStyle: 'fullScreen',
-      type: [types.images],
-    });
-    const fileData = await ReactNativeBlobUtil.fs.readFile(
-      response?.[0]?.uri,
-      Encoding.BASE_64
-    );
-    onUpdateUploadedFiles({
-      type: response?.[0]?.type,
-      path: response?.[0]?.uri,
-      size: response?.[0]?.size,
-      name: response?.[0]?.name,
-      file: fileData,
-    });
-  };
-
   const requestDocumentPermission = () => {
     request(
       Platform.OS === 'android'
@@ -371,6 +297,131 @@ export const PaymentAddQRScreen: React.FC<
           break;
       }
     });
+  };
+
+  const onUploadPic = async (media: CropRectImage) => {
+    uploadPaymentModalRef.current?.close();
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      media?.path,
+      Encoding.BASE_64
+    );
+
+    decodeQRCode(fileData)
+      .then((response) => {
+        if (response) {
+          onUpdateUploadedFiles({
+            type: media?.mime,
+            path: media?.path,
+            name: media?.filename,
+            size: media?.size,
+            file: fileData,
+          });
+        }
+      })
+      .catch((error) => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: String(error),
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      });
+  };
+
+  const onUploadDoc = async () => {
+    uploadPaymentModalRef.current?.close();
+
+    const media = await DocumentPicker.pick({
+      presentationStyle: 'fullScreen',
+      type: [types.images],
+    });
+
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      media?.[0]?.uri,
+      Encoding.BASE_64
+    );
+
+    decodeQRCode(fileData)
+      .then((response) => {
+        if (response) {
+          onUpdateUploadedFiles({
+            type: media?.[0]?.type,
+            path: media?.[0]?.uri,
+            size: media?.[0]?.size,
+            name: media?.[0]?.name,
+            file: fileData,
+          });
+        }
+      })
+      .catch((error) => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: String(error),
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      });
+  };
+
+  const onUpdateUploadedFiles = (newFile: UploadFile) => {
+    const fileSize = getFileSize(newFile?.size);
+    if (fileSize?.size > 5 && fileSize?.unit === 'mb') {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.FILE_SIZE_EXCEEDED_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      return;
+    }
+
+    if (
+      !newFile?.type?.startsWith('image') &&
+      !Object.values(DocumentMimeTypes).includes(
+        newFile?.type as DocumentMimeTypes
+      )
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.INVALID_FILE_FORMAT_ERROR,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      return;
+    }
+    setUploadedFiles(newFile);
+  };
+
+  const showAlert = (type: 'Gallery' | 'Camera' | 'Document') => {
+    Alert.alert(
+      Strings.X_PERMISSION.replace('X', type),
+      Strings.X_OPEN_SETTINGS.replace('X', type),
+      [
+        {
+          text: Strings.OPEN_SETTINGS,
+          style: 'cancel',
+          onPress: () => {
+            openSettings().catch(() => {});
+          },
+        },
+
+        {
+          text: Strings.OK,
+          onPress: () => {
+            uploadPaymentModalRef.current?.dismiss();
+          },
+        },
+      ],
+      { cancelable: false }
+    );
   };
 
   const onAddQrPress = () => {
