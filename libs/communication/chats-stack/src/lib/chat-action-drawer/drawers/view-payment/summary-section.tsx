@@ -57,7 +57,6 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
     {
       header: 'Payment Mode',
       value: data?.paymentMode ?? '-',
-      color: '#EA0500',
     },
   ];
 
