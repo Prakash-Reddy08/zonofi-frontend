@@ -27,17 +27,20 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
             return {
               circle: 'screen-stepper-step-circle-active',
               text: 'screen-stepper-step-text-active',
+              divider: 'screen-stepper-step-divider-active',
             };
           }
           if (index < steps?.map((i) => i)?.indexOf(activeStep)) {
             return {
               circle: 'screen-stepper-step-circle-completed',
               text: 'screen-stepper-step-text-completed',
+              divider: 'screen-stepper-step-divider-completed',
             };
           }
           return {
             circle: 'screen-stepper-step-circle-inactive',
             text: 'screen-stepper-step-text-inactive',
+            divider: 'screen-stepper-step-divider-inactive',
           };
         };
         return (
@@ -55,7 +58,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
               {step}
             </span>
             {steps?.length !== index + 1 && (
-              <div className="screen-stepper-step-divider" />
+              <div className= {getClasses().divider} />
             )}
           </>
         );

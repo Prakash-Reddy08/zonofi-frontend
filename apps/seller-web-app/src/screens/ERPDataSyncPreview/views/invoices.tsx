@@ -16,6 +16,7 @@ import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { useSearchParams } from 'react-router-dom';
 import './views.scss';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoicesProps {
   erpData: ERPData;
@@ -46,8 +47,8 @@ export const Invoices: React.FC<InvoicesProps> = ({ erpData }) => {
         coNumber: item.coNumber,
         customerName: item.customerName,
         dueDate: item.dueDate,
-        invoiceAmt: item.invoiceAmt,
-        amountPaid: item.amountPaid,
+        invoiceAmt: getFormattedAmount(item.invoiceAmt),
+        amountPaid: getFormattedAmount(item.amountPaid),
         paymentID: item.paymentID,
         mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };

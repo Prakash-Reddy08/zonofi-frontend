@@ -22,11 +22,11 @@
 }
 
 .screen-stepper-step-circle-active {
-  background-color: black;
+  background-color: #091E42;
 }
 
 .screen-stepper-step-circle-completed {
-  background-color: #6bbe4d;
+  background-color: #2ABB7F;
 }
 
 .screen-stepper-step-text-inactive {
@@ -34,15 +34,30 @@
 }
 
 .screen-stepper-step-text-active {
-  color: black;
+  color: #091E42;
 }
 
 .screen-stepper-step-text-completed {
-  color: #6bbe4d;
+  color: #2ABB7F;
 }
 
-.screen-stepper-step-divider {
-  width: 40px;
-  height: 1px;
+.screen-stepper-step-divider-active {
+  width: 60px;
+  height: 2px;
+  border-radius: 10px;
+  background-color: #091E42;
+}
+
+.screen-stepper-step-divider-inactive {
+  width: 60px;
+  height: 2px;
+  border-radius: 10px;
   background-color: #9295a5;
+}
+
+.screen-stepper-step-divider-completed {
+  width: 60px;
+  height: 2px;
+  border-radius: 10px;
+  background-color: #2ABB7F;
 }
