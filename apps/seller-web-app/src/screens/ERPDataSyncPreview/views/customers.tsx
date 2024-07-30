@@ -9,7 +9,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
-import { ERPData } from '../model';
+import { ERPData, MappingStatusTagType } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
@@ -17,6 +17,7 @@ import { confirmModalDummyData, recommendedCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import {
+  BulkImportDataRecord,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBulkImportDataQuery,
@@ -43,6 +44,7 @@ export const Customers: React.FC<CustomersProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState(false);
+  const [customersData, setCustomerData] = useState<BulkImportDataRecord[]>([]);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -82,52 +84,56 @@ export const Customers: React.FC<CustomersProps> = ({
     );
   };
 
-  const renderCheckbox = (value, disabled, toggleSelection) => {
+  const renderCheckbox = (value, disabled, index) => {
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
         src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={toggleSelection}
+        onClick={() => toggleSelection(index)}
         style={{ padding: '0px 32px' }}
       />
     );
   };
 
-  const getData = () => {
-    return erpData?.customers?.map((item, index) => {
-      const toggleSelection = () => {
-        updateErpData({
-          ...erpData,
-          customers: erpData?.customers?.map((val, i) => {
-            if (index === i) {
-              return {
-                ...val,
-                updateData: !val?.updateData,
-              };
-            }
-            return val;
-          }),
-        });
+  const toggleSelection = (index: number) => {
+    setCustomerData((prevData) => {
+      const newData = [...prevData];
+      newData[index] = {
+        ...newData[index],
+        toBeProcessed: !newData[index].toBeProcessed,
       };
+      return newData;
+    });
+  };
+
+  const getData = () => {
+    return customersData?.map((item, index) => {
       return {
         sNo: index + 1,
-        updateData: renderCheckbox(item?.updateData, false, toggleSelection),
-        firmName: getFirmNameWithDropdown(item.uploadedFirmName),
+        updateData: renderCheckbox(item?.toBeProcessed, false, index),
+        firmName: getFirmNameWithDropdown(item.customerDetails_companyName),
         customerId: (
           <TextPair
-            firstText={item?.uploadedCustomerId}
-            secondText={item?.customerId}
+            firstText={
+              item?.distributorCode || item.customerDetails_distributorCode
+            }
+            secondText={'N/A'}
           />
         ),
         phone: (
-          <TextPair firstText={item?.uploadedPhone} secondText={item?.phone} />
+          <TextPair
+            firstText={item?.phone}
+            secondText={item?.phone2 || 'N/A'}
+          />
         ),
-        name: (
-          <TextPair firstText={item?.uploadedName} secondText={item?.name} />
+        name: <TextPair firstText={item?.customerDetails_name} />,
+        gst: <TextPair firstText={item?.customerDetails_gstin || 'N/A'} />,
+        mappingStatus: (
+          <MappingStatusTag
+            status={item?.mapping_status as MappingStatusTagType}
+          />
         ),
-        gst: <TextPair firstText={item?.uploadedGst} secondText={item?.gst} />,
-        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
@@ -171,6 +177,12 @@ export const Customers: React.FC<CustomersProps> = ({
       },
     });
   }, []);
+
+  useEffect(() => {
+    if (getCustomersListAPIResponse.isSuccess) {
+      setCustomerData(getCustomersListAPIResponse?.data?.records);
+    }
+  }, [getCustomersListAPIResponse]);
 
   console.log('openCustomerListDrawer: ', openCustomerListDrawer);
 
