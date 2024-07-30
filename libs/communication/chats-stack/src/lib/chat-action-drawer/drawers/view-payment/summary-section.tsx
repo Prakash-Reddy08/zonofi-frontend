@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   OfflinePaymentDetails,
@@ -40,7 +40,6 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
 
-
   const summaryData = [
     {
       header: 'Clearing Date',
@@ -52,9 +51,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
     },
     {
       header: 'Amount Paid',
-      value: getFormattedAmount(
-        Number(data?.amountPaid ?? 0) 
-      ),
+      value: getFormattedAmount(Number(data?.amountPaid ?? 0)),
       color: '#6BBE4E',
     },
     {
@@ -65,7 +62,13 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
   ];
 
   return (
-    <section className="summary-section">
+    <section
+      className="summary-section"
+      style={{
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexRowAlCenterJcCenter,
+      }}
+    >
       {summaryData.map(({ header, value, color }, index) => (
         <div style={{ display: 'flex', flex: 1 }} key={index}>
           <div className="item">
@@ -92,16 +95,6 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
               {value}
             </span>
           </div>
-          {index !== summaryData.length - 1 && (
-            <div
-              style={{
-                width: '2px',
-                backgroundColor: colors.gray.opacity20,
-                marginLeft: 5,
-                marginRight: 5,
-              }}
-            />
-          )}
         </div>
       ))}
     </section>

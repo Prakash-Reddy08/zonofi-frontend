@@ -40,10 +40,10 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
             color={
               color
                 ? modal
-                  ? '#4481B4'
+                  ? '#33A7E8'
                   : '#ca3530'
                 : modal
-                ? '#4481B4'
+                ? '#33A7E8'
                 : colors.manatee.color
             }
           />

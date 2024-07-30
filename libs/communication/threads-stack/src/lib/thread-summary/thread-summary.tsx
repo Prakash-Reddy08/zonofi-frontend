@@ -17,6 +17,7 @@ import {
   TogglePopUp,
   colors,
   globalStyles,
+  formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -80,7 +81,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
 
   const summaryData = summaryResponse?.data?.customers?.[0];
 
-  let cards = [
+  const cards = [
     {
       heading: 'Total Outstanding',
       value: summaryData?.outStandingBalance ?? 0,
@@ -114,14 +115,15 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     name: string,
     icon: any,
     marginLeft: number,
-    marginRight: number
+    marginRight: number,
+    marginBottom: number
   ) => {
     return (
       <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRowAlCenter,
-          ...globalStyles.mB3,
+          marginBottom,
         }}
       >
         <img src={icon} style={{ marginRight, marginLeft }} alt="" />
@@ -188,9 +190,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     name: isCustomerLoading
       ? '-----'
       : customers?.[0]?.name ?? '<Not Available>',
-    mobile: isCustomerLoading
-      ? '-----'
-      : customers?.[0]?.mobile ?? '<Not Available>',
+    mobile: isCustomerLoading ? '-----' : customers?.[0]?.mobile,
     email: isCustomerLoading
       ? '-----'
       : customers?.[0]?.email ?? '<Not Available>',
@@ -240,7 +240,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           />
           <div>
             <div
-              style={theme.fontConfig.semiBold}
+              style={{...theme.fontConfig.semiBold, ...globalStyles.mB2}}
               className="pn-header__left__text comms-font-size-regular"
             >
               {title}
@@ -255,7 +255,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14 }}
+                style={{ height: 16, width: 14,  ...globalStyles.mR4}}
               />
               <div
                 style={{
@@ -275,9 +275,19 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       </div>
 
       <div className="thread-summary-customer-details-container">
-        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5)}
-        {renderDetailItem(customerDetails?.mobile, SHARED_SVGS.PhoneIcon, 0, 4)}
-        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 6.6)}
+        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
+        {renderDetailItem(
+          isCustomerLoading
+            ? '-----'
+            : customerDetails?.mobile
+            ? formatPhoneNumber(customerDetails?.mobile)
+            : '<Not Available>',
+          SHARED_SVGS.PhoneIcon,
+          0,
+          4,
+          8
+        )}
+        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
       </div>
       <div
         className="thread-summary-container"

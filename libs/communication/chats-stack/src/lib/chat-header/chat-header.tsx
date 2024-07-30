@@ -296,8 +296,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
     return 'Assign';
   }
   return (
-    <div className="pn-header" onClick={() => {}}>
-      <div className="pn-header__left">
+    <div className="pn-header">
+      <div
+        className="pn-header__left"
+        onClick={() => {
+          setDetailsDrawer();
+        }}
+      >
         <Avatar
           size="small"
           title={title}
@@ -517,7 +522,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ setDetailsDrawer }) => {
           <span
             style={{ cursor: 'pointer' }}
             className="pn-header__right__button"
-            onClick={() => setDetailsDrawer(true)}
+            onClick={() => setDetailsDrawer()}
           >
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
