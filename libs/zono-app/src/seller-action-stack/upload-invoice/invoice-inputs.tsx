@@ -176,6 +176,18 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         onValueChange={(itemValue, itemIndex) => {
                           onUpdateOrderNumber(Number(itemValue));
                         }}
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
+                        itemStyle={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: colors['lightTheme'].primaryTextBlack,
+                          },
+                        ]}
                         placeholder="Order Number"
                       >
                         {orderList.map((item) => (
@@ -183,10 +195,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                             label={item.refOrderNumber}
                             value={item.orderId}
                             style={[
-                              globalStyles.ttHovesRegular16,
+                              globalStyles.ttHovesMedium16,
                               {
-                                backgroundColor:
-                                  colors['lightTheme'].primaryTextBlack,
+                                color: colors['lightTheme'].primaryTextBlack,
+                                backgroundColor: colors['lightTheme'].white,
                               },
                             ]}
                           />
