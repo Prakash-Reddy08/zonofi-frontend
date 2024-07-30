@@ -7,6 +7,7 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   showToast,
   useAppSelector,
@@ -102,6 +103,7 @@ export const UploadInvoiceScreen: React.FC<
   }, []);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const subHeaderText = useAppSelector(getUserData)?.firstName;
   const isDisableSubmit = React.useMemo(
     () =>
       isEmpty(invoiceDetails.invoiceNumber) ||
@@ -110,7 +112,6 @@ export const UploadInvoiceScreen: React.FC<
       isEmpty(uploadedFiles),
     [uploadedFiles, invoiceDetails]
   );
-
   const customerId = React.useMemo(
     () =>
       route.params?.customerId ||
@@ -192,6 +193,13 @@ export const UploadInvoiceScreen: React.FC<
       return;
     }
     setUploadedFiles((prev) => [...prev, newFile]);
+  };
+
+  const onRemoveUploadFile = (fileIndex: number) => {
+    const filteredFiles = uploadedFiles?.filter(
+      (_, index) => index !== fileIndex
+    );
+    setUploadedFiles(filteredFiles);
   };
 
   const onOpenUploadInvoiceModal = () => {
@@ -688,7 +696,11 @@ export const UploadInvoiceScreen: React.FC<
         </Text>
       </TouchableOpacity>
       {uploadedFiles.map((item, index) => (
-        <DocumentView item={item} key={index} onCrossPress={() => {}} />
+        <DocumentView
+          item={item}
+          key={index}
+          onCrossPress={() => onRemoveUploadFile(index)}
+        />
       ))}
     </View>
   );
@@ -733,6 +745,7 @@ export const UploadInvoiceScreen: React.FC<
       <TopHeader
         onGoBack={navigation.canGoBack && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
+        subHeaderText={`Threads / ${subHeaderText}`}
       />
       <ScrollView
         style={globalStyles.mH16}
