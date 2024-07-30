@@ -98,10 +98,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
             screen={screen}
           />
         ) : screen === 'Products' ? (
-          <BulkUploadProduct
-            convertedData={convertedData}
-            fileName={fileName}
-          />
+          <BulkUploadProduct fileData={convertedData} fileName={fileName} />
         ) : screen === 'Customers' ? (
           <BulkUploadCustomer
             convertedData={convertedData}
