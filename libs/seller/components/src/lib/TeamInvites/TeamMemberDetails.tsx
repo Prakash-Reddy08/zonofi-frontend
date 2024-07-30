@@ -10,6 +10,7 @@ import {
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
   getUserData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -106,6 +107,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   // const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
+  const loggedInUserType = useGetLoggedInUserType();
+  if (loggedInUserType !== 'distributor') {
+    userRoleOptions.push('Catalogue Manager');
+        userRoleOptions.push('Order Manager');
+
+        userRoleOptions.push('Order Operator');
+
+  }
   const pickImage = async () => {
     const media = await imagePicker();
   };
