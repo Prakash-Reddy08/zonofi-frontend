@@ -16,7 +16,6 @@ import {
   UploadMediaModal,
   ZONOAPPROUTES,
   colors,
-  commonTextInputProps,
   getFileSize,
   globalStyles,
   valueRequired,
@@ -431,11 +430,14 @@ export const PaymentAddQRScreen: React.FC<
         headerText={Strings.ADD_NEW_QR}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.PAYMENT_REQUEST} / ${Strings.THREADS} / ${channelName}`}
+        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+        truncateText={false}
       />
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
+        showsVerticalScrollIndicator={false}
       >
         <View style={[globalStyles.p16]}>
           <PaymentDetailSection
@@ -470,7 +472,7 @@ export const PaymentAddQRScreen: React.FC<
                   item={uploadedFiles}
                   onCrossPress={() => setUploadedFiles(null)}
                   needViewComponent={false}
-                  imageWidth={ACTUAL_WIDTH * 0.5}
+                  imageWidth={ACTUAL_WIDTH * 0.55}
                   imageHeight={ACTUAL_HEIGHT * 0.25}
                 />
               ) : (
@@ -513,19 +515,20 @@ export const PaymentAddQRScreen: React.FC<
               textInputheight={50}
               validationRules={validationRules}
               requireCount
-              {...commonTextInputProps}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
             />
             {qrNameErrorMessage && (
-              <View style={[globalStyles.pH20]}>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].danger },
-                    globalStyles.ttHovesMedium14,
-                  ]}
-                >
-                  {qrNameErrorMessage}
-                </Text>
-              </View>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].danger },
+                  globalStyles.ttHovesMedium14,
+                ]}
+              >
+                {qrNameErrorMessage}
+              </Text>
             )}
 
             <TouchableOpacity

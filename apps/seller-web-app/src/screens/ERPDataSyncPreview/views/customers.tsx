@@ -13,7 +13,7 @@ import { ERPData } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
-import { confirmModalDummyData, dummyCustomers } from '../dummydata';
+import { confirmModalDummyData, recommendedCustomers } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import {
@@ -21,13 +21,14 @@ import {
   useAppSelector,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 
 interface CustomersProps {
   erpData: ERPData;
   updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
+  uploadBatchId: string;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
@@ -35,12 +36,12 @@ export const Customers: React.FC<CustomersProps> = ({
   updateErpData,
   onSkipStep,
   onContinue,
+  uploadBatchId,
 }) => {
-  const [params] = useSearchParams();
-  const uploadBatchId = params?.get('batchId');
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -60,13 +61,21 @@ export const Customers: React.FC<CustomersProps> = ({
           {text}
         </span>
         <DropDown
-          selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
-          options={dummyCustomers.map((option, index) => ({
-            id: index.toString(),
-            text1: option.name,
-            text2: option.phone,
-          }))}
           master="Customers"
+          selectedValue={'Waghmare Masale'}
+          onSelectOption={(option) => {
+            console.log('selected val: ', option);
+          }}
+          showViewAll={true}
+          onClickViewAll={() => {
+            console.log('clicked');
+            setOpenCustomerListDrawer(true);
+          }}
+          options={recommendedCustomers?.map((option, index) => ({
+            id: index.toString(),
+            text1: option?.name,
+            text2: option?.phone,
+          }))}
         />
       </div>
     );
@@ -162,6 +171,8 @@ export const Customers: React.FC<CustomersProps> = ({
     });
   }, []);
 
+  console.log('openCustomerListDrawer: ', openCustomerListDrawer);
+
   return (
     <>
       <div className="erp-sync-preview-custom-header">
@@ -207,6 +218,11 @@ export const Customers: React.FC<CustomersProps> = ({
           </div>
         </div>
       </div>
+      <CustomerListDrawer
+        open={openCustomerListDrawer}
+        onClose={() => setOpenCustomerListDrawer(false)}
+        headingText="View All Customers"
+      />
       <Modal
         open={openConfirmationModal}
         onClickClose={() => setOpenConfirmationModal(false)}

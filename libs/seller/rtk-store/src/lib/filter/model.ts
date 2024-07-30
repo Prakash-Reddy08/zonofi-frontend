@@ -54,7 +54,8 @@ export enum ListInputItemOptions {
   principal = 'Principal',
   ledgerAmount = 'Amount',
   adminImportSource="Import Source",
-  mappingStatus="Mapping Status"
+  mappingStatus="Mapping Status",
+  adminOrderStatus="Orders Status"
 
 }
 

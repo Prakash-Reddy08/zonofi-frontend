@@ -168,17 +168,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
     });
   };
 
-  const tabData: Record<string, JSX.Element> = {
-    invoicedItems: (
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData ?? []) ?? []}
-        minHeight={'72vh'}
-        maxHeight={'72vh'}
-      />
-    ),
-  };
-
   useEffect(() => {
     if (searchKey.length > 0) {
       const matches = filteredData.filter(
@@ -199,10 +188,14 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   const tabs = ['invoicedItems'];
 
   return data?.length === 0 ? (
-    <section className="main-section">
+    <section className="main-section" style={{ justifyContent: 'center' }}>
       <span
         className="comms-font-size-medium"
-        style={{ ...theme.fontConfig.regular, padding: 16 }}
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 16,
+          alignSelf: 'center',
+        }}
       >
         Items are not available in this Invoice.
       </span>
@@ -210,29 +203,14 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   ) : (
     <section className="main-section">
       <div className="order-header">
-        <div className="tab-navigator">
-          {tabs.map((tab, index) => (
-            <span
-              key={index}
-              className={`tab ${
-                selectedTab === tab ? 'selected' : ''
-              } comms-font-size-regular`}
-              onClick={() => setSelectedTab(tab)}
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...(selectedTab === tab
-                  ? {
-                      color: theme.secondary,
-                      borderColor: theme.secondary,
-                    }
-                  : { color: '#808285', borderColor: 'transparent' }),
-              }}
-            >
-              {_.startCase(_.camelCase(tab))}
-            </span>
-          ))}
-        </div>
-
+        <span
+          className={`tab comms-font-size-regular`}
+          style={{
+            borderColor: 'transparent',
+          }}
+        >
+          Payment Transactions
+        </span>
         <div className="search-container">
           <div className="search_bar">
             <COMMS_SVGS.Search className="icon" />
@@ -257,7 +235,13 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           </div>
         </div>
       </div>
-      {tabData[selectedTab]}
+
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(filteredData ?? []) ?? []}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
+      />
     </section>
   );
 };

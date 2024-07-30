@@ -123,9 +123,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
   };
 
   return (
-    <div
-      style={{ cursor: 'pointer' }}
-    >
+    <div style={{ cursor: 'pointer' }}>
       <CustomPopUp
         icon={
           <div
@@ -187,11 +185,12 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
             {fromDetails ? (
               <>
                 <div
+                  className="comms-font-size-regular"
                   style={{
+                    ...theme.fontConfig.regular,
+                    letterSpacing: 2,
                     color: '#808285',
                     ...globalStyles.mB10,
-                    letterSpacing: 2,
-                    ...theme.fontConfig.regular,
                   }}
                 >
                   Download
@@ -259,14 +258,12 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                     alignSelf: 'flex-start',
                     marginLeft: 5,
                   }}
-                  textStyle={
-                    {
-                      ...globalStyles.font12,
-                      textAlign: 'center',
-                      ...theme.fontConfig.semiBold,
-                      color: colors.white.color,
-                    }
-                  }
+                  textStyle={{
+                    ...globalStyles.font12,
+                    textAlign: 'center',
+                    ...theme.fontConfig.semiBold,
+                    color: colors.white.color,
+                  }}
                 />
               </>
             )}

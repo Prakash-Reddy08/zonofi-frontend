@@ -251,7 +251,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (cfaResponse) {
+    if (cfaResponse && isOpenDrawer.type === 'edit') {
       setStateOptions([
         {
           value: cfaResponse?.state?.stateCode ?? '',

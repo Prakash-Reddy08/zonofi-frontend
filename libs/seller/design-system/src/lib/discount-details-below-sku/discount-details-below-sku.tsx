@@ -40,7 +40,7 @@ export default function DiscountDetailsBelowSKU(
   const id = open ? 'simple-popover' : undefined;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserAllowedToEditDiscount =
-    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
 
   const discountValue = () => {

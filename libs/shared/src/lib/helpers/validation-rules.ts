@@ -231,3 +231,14 @@ export const textInputValidate: ValidationRule = (
   }
   return { success: true };
 };
+
+
+export const formatPhoneNumber = (phoneNumber : string)  => {
+  phoneNumber = phoneNumber.toString();
+  phoneNumber = phoneNumber.replace(/^0+/, '');
+
+  const countryCode = phoneNumber.slice(0, 2);
+  const restOfNumber = phoneNumber.slice(2);
+
+  return `+${countryCode} ${restOfNumber}`;
+}
