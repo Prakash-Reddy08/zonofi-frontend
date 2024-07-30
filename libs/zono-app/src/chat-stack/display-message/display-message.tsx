@@ -194,8 +194,6 @@ export const DisplayMessage: React.FC<Props> = ({
     messageEnvelope,
     onHideTooltip,
     onMessageActionPress,
-    msgText: editedText || text || '',
-    fileSource: fileUrl || media[0]?.path || media[0]?.cUrl || '',
   });
 
   const actionItems = Object.fromEntries(
