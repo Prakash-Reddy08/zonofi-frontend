@@ -17,7 +17,6 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 
@@ -29,13 +28,6 @@ export const InvoicesListScreen: FC<
 
   const [allItems, setAllItems] = useState<Invoice[]>([]);
   const [totalInvoices, setTotalInvoices] = useState<number>(0);
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
-  });
 
   const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
     setAllItems(updatedItems);
@@ -44,7 +36,7 @@ export const InvoicesListScreen: FC<
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
       data: allItems,
-      channelName: channelName,
+      channel: channel,
     });
   };
 
@@ -89,8 +81,7 @@ export const InvoicesListScreen: FC<
       </View>
 
       <PaymentInvoiceView
-        dateRange={dateRange}
-        screen={'payment'}
+        screen={'invoice'}
         onAllItemsUpdate={handleAllItemsUpdate}
         onTotalInvoicesUpdate={(val) => setTotalInvoices(val)}
         requiredThirdSection={<></>}

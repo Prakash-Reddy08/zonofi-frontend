@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
-  getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -24,7 +23,7 @@ import {
 } from '@zonofi/zono-app';
 
 interface PaymentInvoiceViewProps {
-  dateRange: DateRange;
+  dateRange?: DateRange;
   paddingTop?: number;
   screen?: string;
   onAllItemsUpdate: (items: Invoice[]) => void;
@@ -53,8 +52,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -69,25 +66,19 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const fetchInvoiceList = useCallback(() => {
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: sortField?.field || 'createdDate',
-      sortDirection: 'DESC',
-      inviteId: channel.customerId,
+      sortBy: screen === 'payment' ? 'createdDate' : 'dueDate',
+      sortDirection: screen === 'payment' ? 'DESC' : 'ASC',
+      inviteId: channel?.customerId,
+      ...(screen === 'payment' && {
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      }),
     }).finally(() => {
       setLoading(false);
     });
-  }, [
-    dateRange,
-    pageNo,
-    sortField,
-    selectedPrincipal,
-    workspaceId,
-    channel,
-    fetchInvoice,
-  ]);
+  }, [screen, pageNo, selectedPrincipal, workspaceId, channel, fetchInvoice]);
 
   useEffect(() => {
     setLoading(true);
@@ -106,7 +97,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, appliedFilters, searchKey.length === 0]);
+  }, [dateRange, searchKey.length === 0]);
 
   useEffect(() => {
     paginate(
@@ -150,7 +141,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       }
       onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
     }
-  }, [fetchInvoiceResponse, appliedFilters, config, searchKey, allItems]);
+  }, [fetchInvoiceResponse, config, searchKey, allItems]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
@@ -190,7 +181,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           <InvoiceInfoCard
             key={item.id}
             item={item}
-            screen={screen}
+            screen={'payment'}
             onPaymentInvoicePress={onPaymentInvoicePress}
             requiredThirdSection={requiredThirdSection}
           />
