@@ -166,9 +166,9 @@ export const InvoicePreviewScreen: FC<
             { color: colors['lightTheme'].black },
           ]}
         >
-          {`${invoiceData.length} Invoice${
+          {`${invoiceData.length} ${Strings.INVOICE}${
             invoiceData.length > 1 ? 's' : ''
-          } selected`}
+          } ${Strings.SELELCTED}`}
         </Text>
       </View>
 
@@ -192,7 +192,7 @@ export const InvoicePreviewScreen: FC<
       >
         <GradientButton
           onPress={handleSentPress}
-          text={`Send ${invoiceData.length} Invoice${
+          text={`${Strings.SEND} ${invoiceData.length} ${Strings.INVOICE}${
             invoiceData.length > 1 ? 's' : ''
           }`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
