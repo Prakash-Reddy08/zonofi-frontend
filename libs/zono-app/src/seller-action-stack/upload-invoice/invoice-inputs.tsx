@@ -137,7 +137,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         borderColor: colors['lightTheme'].textSecondary,
                       },
                     ]}
-                    calendarIcon="calendar-month"
+                    calendarIcon="calendar-month-outline"
+                    underlineColor={'transparent'}
+                    activeUnderlineColor={colors['lightTheme'].textSecondary}
+                    underlineColorAndroid="transparent"
                     // withDateFormatInLabel={false}
                   />
                 );
