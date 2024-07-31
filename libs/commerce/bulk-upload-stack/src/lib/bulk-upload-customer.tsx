@@ -48,12 +48,13 @@ import { getConfigValue } from '@zonofi/common';
 import moment from 'moment';
 
 interface BulkCustomerProps {
-  convertedData: any;
+  fileData: customerUpload[];
   fileName: string;
   screen: string;
 }
 
 interface customerUpload {
+  id: number;
   firmName: string;
   customerName: string;
   customerCode: string;
@@ -82,7 +83,7 @@ interface customerUpload {
 }
 
 export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
-  convertedData,
+  fileData,
   fileName,
   screen,
 }) => {
@@ -101,15 +102,14 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(1);
   const [endRecord, setEndRecord] = useState(pageSize);
-  const [totalRecords, setTotalRecords] = useState(convertedData?.length);
-
+  const [totalRecords, setTotalRecords] = useState(fileData?.length);
+  const [convertedData, setConvertedData] = useState<customerUpload[]>([]);
   const [sortBy, setSortBy] = useState('');
-
   const [editableData, setEditableData] = useState<customerUpload[]>([]);
-
   const [sortDirection, setSortDirection] = useState('ASC');
-
-  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
+  const [currentEditId, setCurrentEditId] = useState<number>();
+  const [editedRecords, setEditedRecords] = useState<customerUpload[]>([]);
+  const [deletedProductsIds, setDeletedProductsIds] = useState<number[]>([]);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -188,6 +188,11 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const handleNavigate = () => {
     // navigate(-1);
   };
+
+  useEffect(() => {
+    setConvertedData(fileData);
+    setTotalRecords(fileData?.length);
+  }, [fileData]);
 
   const parseData = async (
     data: customerUpload[],
@@ -295,23 +300,45 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   };
 
   const handleEdit = (data: customerUpload) => {
-    const newData = convertedData?.map((item: any) => {
-      if (item?.id === currentEditIndex) {
+    const ModifiedData = convertedData
+      ?.map((i: any) => {
+        const obj = editedRecords?.find((obj) => obj.id === i.id);
+        return obj ? obj : i;
+      })
+      ?.filter(
+        (i: customerUpload) => !deletedProductsIds?.includes(Number(i?.id))
+      );
+
+    const newData = ModifiedData?.map((item: any) => {
+      if (item?.id === currentEditId) {
         return data;
       } else {
         return item;
       }
     });
+
+    const index = editedRecords.findIndex((obj) => obj.id === data.id);
+    const arr = [...editedRecords];
+    if (index !== -1) {
+      arr[index] = data;
+    } else {
+      arr.push(data);
+    }
+    setEditedRecords(arr);
+    setConvertedData(newData);
     parseData(newData, startRecord, endRecord)?.then((res) =>
       setEditableData(res)
     );
   };
 
   const handleDelete = (ind: number) => {
-    const newData = editableData?.filter(
-      (i: customerUpload, index: number) => index !== ind
+    const newData = convertedData?.filter(
+      (customer: customerUpload, index: number) => customer?.id !== ind
     );
-    setEditableData(newData);
+    setConvertedData(newData);
+    parseData(newData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
   };
 
   useEffect(() => {
@@ -409,9 +436,17 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         });
 
       if (filteredDivs) {
-        filteredData = filteredData?.filter((i: any) =>
-          filteredDivs?.includes(i?.division[0]?.value?.toLowerCase())
-        );
+        filteredData = filteredData?.filter((i: any) => {
+          if (i?.cfa?.[0]?.divisions?.length > 0) {
+            return i?.cfa?.[0]?.divisions
+              ?.map((i) => i?.code?.toLowerCase())
+              ?.some((item: any) => filteredDivs?.includes(item));
+          } else {
+            return filteredDivs?.includes(
+              i?.division?.toString()?.toLowerCase()
+            );
+          }
+        });
       }
     }
 
@@ -439,7 +474,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     searchText,
     Object.keys(appliedFilters)?.length && appliedFilters,
     appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
-
     stateOptions?.length,
     shippingStateOptions?.length,
     divisionDropdownOptions?.length,
@@ -593,7 +627,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               ]}
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
-                setCurrentEditIndex(item?.id);
+                setCurrentEditId(item?.id);
                 setCurrentEdit({
                   name: item?.customerName,
                   code: item?.customerCode,
@@ -667,7 +701,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   backgroundColor: 'inherit',
                 },
               ]}
-              onPress={() => handleDelete(index)}
+              onPress={() => handleDelete(item?.id)}
             >
               <Icon
                 type={'antdesign'}
