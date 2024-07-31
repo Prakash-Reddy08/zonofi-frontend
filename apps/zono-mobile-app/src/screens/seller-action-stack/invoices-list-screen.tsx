@@ -93,7 +93,7 @@ export const InvoicesListScreen: FC<
         screen={'payment'}
         onAllItemsUpdate={handleAllItemsUpdate}
         onTotalInvoicesUpdate={(val) => setTotalInvoices(val)}
-        requiredThirdSection={false}
+        requiredThirdSection={<></>}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
       />
       <View

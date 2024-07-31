@@ -29,7 +29,7 @@ interface PaymentInvoiceViewProps {
   screen?: string;
   onAllItemsUpdate: (items: Invoice[]) => void;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;
-  requiredThirdSection?: boolean;
+  requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
 }

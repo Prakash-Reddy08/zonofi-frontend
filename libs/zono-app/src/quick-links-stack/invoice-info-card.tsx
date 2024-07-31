@@ -22,7 +22,7 @@ interface InvoiceInfoCardProps {
   isShowCustomerName?: boolean;
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
-  requiredThirdSection?: boolean;
+  requiredThirdSection?: React.ReactNode;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -30,7 +30,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   isShowCustomerName,
   screen = '',
   onPaymentInvoicePress,
-  requiredThirdSection = true,
+  requiredThirdSection,
 }) => {
   const navigation = useNavigation();
   const invoiceStatus = {
@@ -177,6 +177,8 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         }
         thirdSection={
           requiredThirdSection ? (
+            requiredThirdSection
+          ) : (
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -203,8 +205,6 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 containerStyle={globalStyles.flex1}
               />
             </View>
-          ) : (
-            <></>
           )
         }
       />

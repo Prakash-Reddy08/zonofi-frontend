@@ -1,5 +1,5 @@
-import { FC, useEffect, useState } from 'react';
-import { FlatList, View, Text } from 'react-native';
+import React, { FC, useEffect, useState } from 'react';
+import { FlatList, View, Text, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
   GradientButton,
@@ -12,29 +12,62 @@ import {
 import { SellerActionStackNavProps } from '../../navigation';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
+import { isEmpty } from 'lodash';
+
+interface ThirdSectionProps {
+  onRemovePress: (item: Invoice) => void;
+  item: Invoice;
+}
+
+const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
+  <View style={[globalStyles.alignSelfFlexEnd, globalStyles.pT16]}>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      hitSlop={{ top: 10, right: 10, left: 10, bottom: 10 }}
+      onPress={() => onRemovePress(item)}
+    >
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          { color: colors['lightTheme'].red70Opacity },
+        ]}
+      >
+        {Strings.REMOVE}
+      </Text>
+    </TouchableOpacity>
+  </View>
+);
 
 export const InvoicePreviewScreen: FC<
   SellerActionStackNavProps<'InvoicePreviewScreen'>
 > = ({ navigation, route }) => {
-  const { data, channelName } = route?.params;
-  const [invoiceData, setInvoiceData] = useState<Invoice[]>([]);
+  const { data, channelName } = route.params;
+  const [invoiceData, setInvoiceData] = useState<Invoice[]>(data || []);
 
   useEffect(() => {
     setInvoiceData(data);
   }, [data]);
 
-  const renderItem = ({ item }) => {
-    return (
-      <InvoiceInfoCard
-        key={item.id}
-        item={item}
-        screen={'preview'}
-        requiredThirdSection={false}
-      />
+  const handleRemovePress = (item: Invoice) => {
+    setInvoiceData((prevData) =>
+      prevData.filter((invoice) => invoice.id !== item.id)
     );
   };
 
-  const handleContinuePress = () => {};
+  const renderInvoiceItem = ({ item }: { item: Invoice }) => (
+    <InvoiceInfoCard
+      key={item.id}
+      item={item}
+      screen="preview"
+      requiredThirdSection={
+        <ThirdSection onRemovePress={handleRemovePress} item={item} />
+      }
+    />
+  );
+
+  const handleContinuePress = () => {
+    // Handle the continue button press logic here
+  };
 
   return (
     <View
@@ -46,7 +79,7 @@ export const InvoicePreviewScreen: FC<
     >
       <TopHeader
         headerText={Strings.PREVIEW}
-        onGoBack={navigation.canGoBack && navigation.goBack}
+        onGoBack={navigation.canGoBack ? navigation.goBack : undefined}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
@@ -56,21 +89,19 @@ export const InvoicePreviewScreen: FC<
         style={[
           globalStyles.pV13,
           globalStyles.mB10,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         <Text
           style={[
             globalStyles.ttHovesMedium14,
             globalStyles.pH16,
-            {
-              color: colors['lightTheme'].black,
-            },
+            { color: colors['lightTheme'].black },
           ]}
         >
-          {`${invoiceData.length} Invoice selected`}
+          {`${invoiceData.length} Invoice${
+            invoiceData.length > 1 ? 's' : ''
+          } selected`}
         </Text>
       </View>
 
@@ -78,9 +109,9 @@ export const InvoicePreviewScreen: FC<
         <FlatList
           data={invoiceData}
           showsVerticalScrollIndicator={false}
-          renderItem={renderItem}
-          contentContainerStyle={[globalStyles.pB80]}
-          keyExtractor={(item: Invoice) => item.id.toString()}
+          renderItem={renderInvoiceItem}
+          contentContainerStyle={globalStyles.pB80}
+          keyExtractor={(item) => item.id.toString()}
         />
       </View>
 
@@ -94,8 +125,11 @@ export const InvoicePreviewScreen: FC<
       >
         <GradientButton
           onPress={handleContinuePress}
-          text={`Send ${invoiceData.length} Invoice`}
+          text={`Send ${invoiceData.length} Invoice${
+            invoiceData.length > 1 ? 's' : ''
+          }`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isEmpty(invoiceData)}
         />
       </View>
     </View>
