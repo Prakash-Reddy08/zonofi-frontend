@@ -164,6 +164,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
     }
 
     if (screen === 'invoiceview' && allItems.length !== 0) {
+      //@ts-ignore
       sortedPaymentRequestPayload.invoice = allItems.map(
         ({ id, docNumber, invoiceAmount, invoiceDate, inviteId }) => ({
           id,

@@ -23,7 +23,7 @@ import { isEmpty } from 'lodash';
 
 export const InvoicesListScreen: FC<
   SellerActionStackNavProps<'InvoicesListScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
