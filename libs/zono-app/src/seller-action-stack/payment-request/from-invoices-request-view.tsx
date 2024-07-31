@@ -21,6 +21,7 @@ interface FromInvoicesRequestViewProps {
 export const FromInvoicesRequestView: React.FC<
   FromInvoicesRequestViewProps
 > = ({ navigation, channelName }) => {
+  const [allItems, setAllItems] = React.useState<Invoice[]>([]);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
@@ -28,8 +29,6 @@ export const FromInvoicesRequestView: React.FC<
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
-
-  const [allItems, setAllItems] = React.useState<Invoice[]>([]);
 
   const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
     setAllItems(updatedItems);
