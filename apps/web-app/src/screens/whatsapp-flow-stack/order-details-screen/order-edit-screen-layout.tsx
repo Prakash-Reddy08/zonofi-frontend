@@ -476,7 +476,7 @@ const OrderEditScreenLayout = (props: Props) => {
           )}
 
           <SwipeableDrawer
-            anchor="top"
+            anchor="bottom"
             open={open}
             onClose={toggleDrawer(false)}
             onOpen={toggleDrawer(true)}
@@ -489,7 +489,7 @@ const OrderEditScreenLayout = (props: Props) => {
             <StyledBox
               sx={{
                 position: 'absolute',
-                bottom: '-0px',
+                top: '-100px',
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
                 visibility: 'visible',
@@ -1078,7 +1078,7 @@ const OrderEditScreenLayout = (props: Props) => {
         style={{
           position: 'fixed',
           bottom: 0,
-          zIndex: 9,
+          zIndex: 1,
           width: '100%',
           height: '52px',
           padding: '0px',
