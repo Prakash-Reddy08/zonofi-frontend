@@ -4,9 +4,11 @@ import { SellerActionStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  GradientButton,
   PaymentInvoiceView,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -17,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
+import { isEmpty } from 'lodash';
 
 export const InvoicesListScreen: FC<
   SellerActionStackNavProps<'InvoicesListScreen'>
@@ -36,6 +39,13 @@ export const InvoicesListScreen: FC<
 
   const handleAllItemsUpdate = (updatedItems: Invoice[]) => {
     setAllItems(updatedItems);
+  };
+
+  const handleContinuePress = () => {
+    navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
+      data: allItems,
+      channelName: channelName,
+    });
   };
 
   return (
@@ -86,6 +96,21 @@ export const InvoicesListScreen: FC<
         requiredThirdSection={false}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
       />
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft10,
+          globalStyles.posRight10,
+        ]}
+      >
+        <GradientButton
+          onPress={handleContinuePress}
+          text={Strings.CONTINUE}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isEmpty(allItems)}
+        />
+      </View>
     </View>
   );
 };

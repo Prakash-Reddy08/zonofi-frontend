@@ -46,6 +46,18 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 }) => {
   const [refreshing, setRefreshing] = useState(false);
   const channel = useAppSelector(getCurrentChannel);
+  const [loading, setLoading] = useState(false);
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+  const [allItems, setAllItems] = useState<Invoice[]>([]);
+
+  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
+  const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = appliedFilters?.sortField;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -53,35 +65,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       setRefreshing(false);
     }, 2000);
   }, []);
-
-  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [loading, setLoading] = useState(false);
-  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-
-  const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
-
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchKey = useAppSelector(getSearchKey);
-  const [allItems, setAllItems] = useState<Invoice[]>([]);
-
-  useEffect(() => {
-    setLoading(true);
-    if (searchKey?.length > 2) {
-      fetchInvoice({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        inviteId: channel.customerId,
-        searchKey: searchKey,
-      }).finally(() => {
-        setLoading(false);
-      });
-    } else {
-      fetchInvoiceList();
-    }
-  }, [dateRange, pageNo, searchKey]);
 
   const fetchInvoiceList = useCallback(() => {
     fetchInvoice({
@@ -105,6 +88,21 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     channel,
     fetchInvoice,
   ]);
+
+  useEffect(() => {
+    setLoading(true);
+    if (searchKey?.length > 2) {
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        inviteId: channel.customerId,
+        searchKey: searchKey,
+      }).finally(() => {
+        setLoading(false);
+      });
+    } else {
+      fetchInvoiceList();
+    }
+  }, [dateRange, pageNo, searchKey]);
 
   useEffect(() => {
     resetPageNo();
@@ -137,7 +135,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         !fetchInvoiceResponse.isFetching
       ) {
         const currentPageNo = fetchInvoiceResponse?.originalArgs?.pageNo;
-
         setInvoiceList((prevData) => {
           if (currentPageNo === 1) {
             return newInvoices;
@@ -153,13 +150,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
       }
       onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
     }
-  }, [
-    fetchInvoiceResponse,
-    appliedFilters,
-    config,
-    searchKey,
-    allItems,
-  ]);
+  }, [fetchInvoiceResponse, appliedFilters, config, searchKey, allItems]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

@@ -80,4 +80,5 @@ export const ZONOAPPROUTES = {
   PAYMENT_ADD_QR_SCREEN: 'PaymentAddQRScreen',
   PAYMENT_FROM_INVOICES_SCREEN: 'PaymentFromInvoicesScreen',
   INVOICE_LIST_SCREEN: 'InvoicesListScreen',
+  INVOICE_PREVIEW_SCREEN: 'InvoicePreviewScreen',
 } as const;
