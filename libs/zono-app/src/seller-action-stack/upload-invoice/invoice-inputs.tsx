@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  formatToIndianCurrency,
-  valueRequired,
-} from '../../helpers';
+import { formatToIndianCurrency, valueRequired } from '../../helpers';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
 import { ActivityIndicator, View } from 'react-native';
@@ -82,7 +79,6 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
     ];
     return items;
   }, [invoiceDetails, isDisableOrderSelection]);
-
   return (
     <View
       style={[
@@ -141,6 +137,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         borderColor: colors['lightTheme'].textSecondary,
                       },
                     ]}
+                    calendarIcon="calendar-month"
                     // withDateFormatInLabel={false}
                   />
                 );
