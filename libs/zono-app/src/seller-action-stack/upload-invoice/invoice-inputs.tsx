@@ -1,5 +1,8 @@
 import React from 'react';
-import { onlyDigits, valueRequired } from '../../helpers';
+import {
+  formatToIndianCurrency,
+  valueRequired,
+} from '../../helpers';
 import { OrderNumbers, UploadInvoiceInputs } from './interface';
 import { InputKeyboardType } from '../../types';
 import { ActivityIndicator, View } from 'react-native';
@@ -53,7 +56,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         label: 'Invoice Amount*',
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
-        validationRules: [valueRequired, onlyDigits],
+        validationRules: [valueRequired],
       },
       {
         type: 'date',
@@ -107,9 +110,13 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                   <AnimatedTextInput
                     {...inputProps}
                     value={invoiceDetails?.[inputProps.key]}
-                    onChangeText={(text) =>
-                      onUpdateInvoiceDetails(inputProps.key, text)
-                    }
+                    onChangeText={(text) => {
+                      const changedText =
+                        inputProps?.key === 'invoiceAmount'
+                          ? formatToIndianCurrency(text)
+                          : text;
+                      onUpdateInvoiceDetails(inputProps.key, changedText);
+                    }}
                     labelText={globalStyles.ttHovesMedium14.fontFamily}
                     bordercolor={colors['lightTheme'].textSecondary}
                     labeltextColor={colors['lightTheme'].textSecondary}

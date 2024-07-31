@@ -465,7 +465,7 @@ export const UploadInvoiceScreen: React.FC<
     setUploadButtonLoading(true);
     createInvoice({
       workspaceId: workspaceId,
-      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
@@ -511,7 +511,7 @@ export const UploadInvoiceScreen: React.FC<
     createInvoice2({
       workspaceId: workspaceId,
       docs: presignedUrls?.join(','),
-      invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+      invoiceAmount: Number(invoiceDetails?.invoiceAmount.replace(/,/g, '')),
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
