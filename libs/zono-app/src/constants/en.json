@@ -872,5 +872,6 @@
   "REMOVE_QR": "Remove QR",
   "MANAGE_QR": "Manage QR",
   "MARK_AS_DEFAULT_QR": "Mark these as default QR Code",
-  "RUPEE_SIGN": "\u20B9"
+  "RUPEE_SIGN": "\u20B9",
+  "SEND_INVOICE": "Send Invoice"
 }

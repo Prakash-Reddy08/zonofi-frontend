@@ -8,6 +8,7 @@ import {
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { SellerActionStackParamList } from './stack-param-list';
+import { InvoicesListScreen } from '../screens/seller-action-stack/invoices-list-screen';
 
 const Stack = createNativeStackNavigator();
 
@@ -32,6 +33,11 @@ export const SellerActionStack: React.FC<SellerActionStackParamList> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN}
         component={PaymentFromInvoicesScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.INVOICE_LIST_SCREEN}
+        component={InvoicesListScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
