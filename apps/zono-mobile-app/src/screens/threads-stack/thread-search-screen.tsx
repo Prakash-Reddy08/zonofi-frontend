@@ -22,7 +22,7 @@ import { ThreadsStackNavProps } from '../../navigation';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
-> = ({ searchType, navigation }) => {
+> = ({ navigation }) => {
   const addCustomerModalRef = React.useRef<BottomSheetModal>();
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();

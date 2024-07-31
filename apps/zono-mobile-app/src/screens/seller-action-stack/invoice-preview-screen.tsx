@@ -10,7 +10,6 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  useFetchChannelDetails,
 } from '@zonofi/zono-app';
 import { SellerActionStackNavProps } from '../../navigation';
 import {
@@ -148,8 +147,8 @@ export const InvoicePreviewScreen: FC<
       <TopHeader
         headerText={Strings.PREVIEW}
         onGoBack={navigation.canGoBack ? navigation.goBack : undefined}
-        subHeaderText={`${Strings.THREADS} / ${channel?.channelName}`}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
+        subHeaderText={`${Strings.SEND_INVOICE} / ${Strings.THREADS} / ${channel?.channelName}`}
+        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
       <Divider style={[globalStyles.divider]} />

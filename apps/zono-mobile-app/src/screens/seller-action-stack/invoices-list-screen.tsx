@@ -40,6 +40,11 @@ export const InvoicesListScreen: FC<
     });
   };
 
+  const handleSearchModalPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN);
+  };
+
   return (
     <View
       style={[
@@ -55,7 +60,7 @@ export const InvoicesListScreen: FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
         showActions
-        onSearchClick={() => {}}
+        onSearchClick={handleSearchModalPress}
       />
       <Divider style={[globalStyles.divider]} />
       <View
@@ -76,7 +81,7 @@ export const InvoicesListScreen: FC<
             },
           ]}
         >
-          {`${allItems.length}/${totalInvoices} Invoices selected`}
+          {`${allItems.length}/${totalInvoices} ${Strings.INVOICE_SELECTED}`}
         </Text>
       </View>
 

@@ -723,6 +723,7 @@ export type SellerActionStackParamList = {
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
   InvoicesListScreen: undefined;
   InvoicePreviewScreen: { data: any[]; channel: any };
+  InvoiceListSearchScreen: undefined;
 };
 
 /**
