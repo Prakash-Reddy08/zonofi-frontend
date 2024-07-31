@@ -69,6 +69,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         type: 'text',
         key: 'note',
         label: 'Note(if any)',
+        textInputheight: 100,
         multiline: true,
       },
       {
@@ -109,6 +110,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     onChangeText={(text) =>
                       onUpdateInvoiceDetails(inputProps.key, text)
                     }
+                    labelText={globalStyles.ttHovesMedium14.fontFamily}
+                    bordercolor={colors['lightTheme'].textSecondary}
+                    labeltextColor={colors['lightTheme'].textSecondary}
+                    textFontStyle={globalStyles.ttHovesMedium16}
+                    checkFocus={false}
                   />
                 );
               case 'date':
@@ -125,6 +131,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                       globalStyles.borderWidth1,
                       {
                         backgroundColor: colors['lightTheme'].white,
+                        borderColor: colors['lightTheme'].textSecondary,
                       },
                     ]}
                     // withDateFormatInLabel={false}
@@ -156,7 +163,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         globalStyles.borderWidth1,
                         globalStyles.borderRd12,
                         {
-                          borderColor: colors['lightTheme'].black,
+                          borderColor: colors['lightTheme'].textSecondary,
                         },
                       ]}
                     >

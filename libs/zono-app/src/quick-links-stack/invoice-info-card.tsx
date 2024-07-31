@@ -92,7 +92,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return (
       <ThreeVerticalSectionsCard
         onPress={onPress}
-        containerStyles={[globalStyles.mV5]}
+        containerStyles={[globalStyles.flex1, globalStyles.mV5]}
         disabled={screen === 'payment'}
         firstSection={
           <>
@@ -223,7 +223,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
         >
           <Icon
             type={'material-community'}
-            name={item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            name={
+              item.isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'
+            }
             color={
               item.isSelected
                 ? colors['lightTheme'].brandiesBlue

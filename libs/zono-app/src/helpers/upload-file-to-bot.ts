@@ -6,7 +6,8 @@ export const UploadFileToBotApi = async (
   sellerWorkspaceId: string,
   file: { fileSource: string; contentType: string },
   activityPayload: Record<string, unknown>,
-  onSuccess: (value?: any) => void
+  onSuccess: (value?: any) => void,
+  onError?: () => void
 ) => {
   const accessToken = getToken(store.getState());
   const apiUrl = `${getConfigValue(
@@ -49,8 +50,12 @@ export const UploadFileToBotApi = async (
       .then((result) => {
         onSuccess(result);
       })
-      .catch((error) => console.error(error));
+      .catch((error) => {
+        onError?.();
+        console.error(error);
+      });
   } catch (error) {
+    onError?.();
     console.error(error);
   }
 };
