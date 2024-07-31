@@ -608,7 +608,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={isUserAllowedToAcceptOrder}
+        disabled={!isUserAllowedToAcceptOrder}
       />
     );
   };
