@@ -1,6 +1,5 @@
 import {
   checkRouteType,
-  LinearGradientCard,
   LoadingSpinner,
   Strings,
   ThemeContext,
@@ -22,9 +21,6 @@ import {
   PaymentDetailsHeader,
   PaymentDetailsSummary,
 } from '@zonofi/commerce-payments-stack';
-
-import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -102,37 +98,32 @@ export const PaymentDetailsScreen: React.FC = () => {
   }, [sortBy]);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+    <div
+      style={{
+        flex: 1,
+        padding: '8px 12px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
-      <View style={{ marginHorizontal: 10 }}>
-        <PaymentDetailsHeader
-          title={Strings.PAYMENT_DETAIL}
-          goBack={() => {
-            navigate(goBackPath, { state: location.state });
-          }}
-          status={
-            location?.state?.paymentId
-              ? response?.data?.status ?? ''
-              : undefined
-          }
-          totalRecords={
-            String(response?.data?.paymentInvoiceMap?.length) ?? '0'
-          }
-        />
-        <PaymentDetailsSummary paymentDetails={response?.data} />
-      </View>
+      <PaymentDetailsHeader
+        title={Strings.PAYMENT_DETAIL}
+        goBack={() => {
+          navigate(goBackPath, { state: location.state });
+        }}
+        status={
+          location?.state?.paymentId ? response?.data?.status ?? '' : undefined
+        }
+        totalRecords={String(response?.data?.paymentInvoiceMap?.length) ?? '0'}
+      />
+      <PaymentDetailsSummary paymentDetails={response?.data} />
 
-      <LinearGradientCard
-        cardStyle={{
+      <div
+        style={{
           flex: 1,
-          justifyContent: 'space-between',
-          width: '99%',
-          height: '98%',
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginTop: checkSales ? 20 : 10,
+          borderRadius: '10px',
+          marginTop: checkSales ? '20px' : '10px',
+          backgroundColor: 'white',
         }}
       >
         {response?.isLoading ? (
@@ -146,7 +137,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             columnConfig={columnConfig}
           />
         )}
-      </LinearGradientCard>
-    </LinearGradient>
+      </div>
+    </div>
   );
 };
