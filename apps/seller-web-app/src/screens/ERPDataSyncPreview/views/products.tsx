@@ -51,7 +51,7 @@ export const Products: React.FC<ProductsProps> = ({
 
   const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
+  // const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
 
   const [getProductsListAPI, getProductsListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -98,7 +98,7 @@ export const Products: React.FC<ProductsProps> = ({
         alt="checkbox"
         className="erp-sync-checkbox"
         src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={() => toggleSelection(index)}
+        onClick={() => {}} // toggleSelection(index)
         style={{ padding: '0px 32px' }}
       />
     );
@@ -113,32 +113,32 @@ export const Products: React.FC<ProductsProps> = ({
     );
   };
 
-  const toggleSelection = (index) => {
-    setProductsData((prevData) => {
-      const newData = [...prevData];
-      newData[index] = {
-        ...newData[index],
-        toBeProcessed: !newData[index].toBeProcessed,
-      };
-      return newData;
-    });
-  };
+  // const toggleSelection = (index) => {
+  //   setProductsData((prevData) => {
+  //     const newData = [...prevData];
+  //     newData[index] = {
+  //       ...newData[index],
+  //       toBeProcessed: !newData[index].toBeProcessed,
+  //     };
+  //     return newData;
+  //   });
+  // };
 
   const getColumnData = () => {
-    return productsData?.map((item, index) => {
+    return getProductsListAPIResponse?.data?.records?.map((item, index) => {
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
         productName: getProductDetails(item.name),
         sku: (
           <TextPair
-            firstText={item.parentSku}
-            secondText={item.productVariants_sku || 'N/A'}
+            firstText={item.productVariants_sku}
+            secondText={'N/A'}
           />
         ),
-        buyingPrice: getPrice(item.productVariants_MRP),
-        sellingPrice: getPrice(Number(item.productVariants_PTR)),
-        margin: getPrice(25),
+        buyingPrice: getPrice(item.productVariants_MRP, 1),
+        sellingPrice: getPrice(Number(item.productVariants_PTR),1),
+        margin: getPrice(25,1),
         packSize: item.productVariants_packSize,
         mappingStatus: (
           <MappingStatusTag
@@ -191,7 +191,7 @@ export const Products: React.FC<ProductsProps> = ({
 
   useEffect(() => {
     if (getProductsListAPIResponse.isSuccess) {
-      setProductsData(getProductsListAPIResponse.data.records);
+      // setProductsData(getProductsListAPIResponse.data.records);
     }
   }, [getProductsListAPIResponse]);
 

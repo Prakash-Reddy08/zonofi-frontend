@@ -44,7 +44,7 @@ export const Customers: React.FC<CustomersProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState(false);
-  const [customersData, setCustomerData] = useState<BulkImportDataRecord[]>([]);
+  // const [customersData, setCustomerData] = useState<BulkImportDataRecord[]>([]);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [getCustomersListAPI, getCustomersListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -90,25 +90,25 @@ export const Customers: React.FC<CustomersProps> = ({
         alt="checkbox"
         className="erp-sync-checkbox"
         src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={() => toggleSelection(index)}
+        onClick={() => {}} //toggleSelection(index)
         style={{ padding: '0px 32px' }}
       />
     );
   };
 
-  const toggleSelection = (index: number) => {
-    setCustomerData((prevData) => {
-      const newData = [...prevData];
-      newData[index] = {
-        ...newData[index],
-        toBeProcessed: !newData[index].toBeProcessed,
-      };
-      return newData;
-    });
-  };
+  // const toggleSelection = (index: number) => {
+  //   setCustomerData((prevData) => {
+  //     const newData = [...prevData];
+  //     newData[index] = {
+  //       ...newData[index],
+  //       toBeProcessed: !newData[index].toBeProcessed,
+  //     };
+  //     return newData;
+  //   });
+  // };
 
   const getData = () => {
-    return customersData?.map((item, index) => {
+    return getCustomersListAPIResponse?.data?.records?.map((item, index) => {
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
@@ -180,7 +180,7 @@ export const Customers: React.FC<CustomersProps> = ({
 
   useEffect(() => {
     if (getCustomersListAPIResponse.isSuccess) {
-      setCustomerData(getCustomersListAPIResponse?.data?.records);
+      // setCustomerData(getCustomersListAPIResponse?.data?.records);
     }
   }, [getCustomersListAPIResponse]);
 
