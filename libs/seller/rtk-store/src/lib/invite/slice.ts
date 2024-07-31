@@ -62,11 +62,11 @@ export const inviteSlice = createSlice({
       (state, action) =>
         inviteSlice.caseReducers.updateTeamInvites(state, action)
     );
-    builder.addMatcher(
-      inviteApi.endpoints.getPrincipalInvite.matchFulfilled,
-      (state, action) =>
-        inviteSlice.caseReducers.updatePrincipalInvite(state, action)
-    );
+    // builder.addMatcher(
+    //   inviteApi.endpoints.getPrincipalInvite.matchFulfilled,
+    //   (state, action) =>
+    //     inviteSlice.caseReducers.updatePrincipalInvite(state, action)
+    // );
     builder.addMatcher(
       inviteApi.endpoints.sendPrincipalInvite.matchFulfilled,
       (state, action) =>
@@ -91,6 +91,7 @@ export const {
   updateTeamInvites,
   updateCustomerInviteDetails,
   updateChannelMemberInvite,
+  updatePrincipalInvite,
 } = inviteSlice.actions;
 
 export const getInviteSliceState = (rootState: RootState): InviteState =>

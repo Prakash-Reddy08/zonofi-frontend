@@ -1,0 +1,16 @@
+.head-divison {
+  &-option-list {
+    display: flex;
+    flex-direction: column;
+  };
+
+  &-divider {
+    height: 1px;
+    background-color:  #DCDFE4;
+    margin: 12px 0px;
+  }
+}
+
+.divisionMenuItem:hover {
+  background-color:  #E8F4FA !important
+}

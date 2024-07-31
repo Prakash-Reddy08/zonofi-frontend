@@ -1,0 +1,237 @@
+main.invoice-container {
+  background-color: #fff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 12px;
+
+  section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: 16px;
+
+    &.header-section {
+      margin-block: 4px;
+
+      .header-content {
+        display: flex;
+        flex-direction: column;
+
+        .title {
+          font-size: 12px;
+          line-height: 20px;
+          letter-spacing: -0.12px;
+          color: #676769;
+          display: flex;
+          align-items: center;
+
+          .customer {
+            display: flex;
+            align-items: center;
+            margin-left: 4px;
+            font-size: 12px;
+            line-height: 20px;
+          }
+        }
+
+        .sub-title {
+          font-size: 16px;
+          line-height: 25px;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+
+          .sub-title-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+
+          .tag {
+            background: #64e6ba1a;
+            border-radius: 4px;
+            padding: 2px 8px;
+            color: #00c17f;
+            letter-spacing: 1.2px;
+            font-size: 12px;
+            line-height: 16px;
+            text-transform: uppercase;
+          }
+        }
+      }
+
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
+    }
+
+    &.summary-section {
+      background: #ecf0f4 0% 0% no-repeat padding-box;
+      border: 1px solid #dfe0e0;
+      border-radius: 8px;
+      padding: 8px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+
+      .item {
+        display: grid;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        font-size: 14px;
+        justify-content: center;
+        line-height: 16px;
+      }
+    }
+
+    .search-container {
+      display: flex;
+      flex-direction: column;
+      flex: 0.8;
+      margin: 6px 12px;
+      margin-right: 0px;
+      position: relative;
+
+      .search_bar {
+        display: flex;
+        background: #ffffff;
+        border: 1px solid #d5dae3;
+        border-radius: 4px;
+        padding: 4px 10px;
+        align-items: center;
+        min-width: 330px;
+        .search-replace-text-container {
+          border: 1px solid #efefef;
+          margin-right: 4px;
+        }
+
+        .search-replace-text {
+          font-size: 12px;
+          padding: 3px;
+          color: #808285;
+        }
+
+        .icon {
+          margin-right: 8px;
+        }
+
+        .close-icon {
+          width: 15px;
+          height: 15px;
+          opacity: 0.5;
+          cursor: pointer;
+        }
+
+        input {
+          font-size: 14px;
+          padding-block: 4px;
+          border: none;
+          flex: 1;
+
+          &::placeholder {
+            color: '#BFC0C2';
+            font-size: 14px;
+          }
+        }
+      }
+    }
+
+    &.main-section {
+      background: #ffffff;
+      border: 1px solid #dfe0e0;
+      border-radius: 8px;
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      overflow: hidden;
+      margin-bottom: 10px;
+
+      .order-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+
+        .tab-navigator {
+          display: flex;
+          flex-direction: row;
+
+          .tab {
+            padding: 16px;
+            font-size: 14px;
+            line-height: 19px;
+            cursor: pointer;
+
+            &.selected {
+              border-bottom-style: solid;
+              border-bottom-width: 2px;
+            }
+          }
+        }
+        .action-section {
+          display: flex;
+          gap: 12px;
+          margin-block: 8px;
+
+          .button {
+            padding: 4px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #808285;
+          }
+
+          button {
+            border-style: solid;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+          }
+        }
+      }
+
+      .invoice-data {
+        overflow: scroll;
+        flex: 1;
+
+        .row {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-start;
+          gap: 42px;
+          padding: 16px;
+        }
+
+        .column {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
+          img {
+            border: 1px solid #bfc0c2;
+            border-radius: 8px;
+            width: 175px;
+            object-fit: contain;
+          }
+        }
+
+        .heading {
+          font-size: 12px;
+          color: #676769;
+          line-height: 20px;
+          letter-spacing: -0.12px;
+        }
+      }
+    }
+  }
+}

@@ -16,9 +16,9 @@ import {
   SettlementAddInfo,
   Event,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, titleTruncate, ALL_ROUTES } from '@zonofi/shared';
+import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { currencyFormat } from '@zonofi/common';
+import { currencyFormat, titleTruncate } from '@zonofi/common';
 
 interface PaymentTimelineItemProps {
   item: Event;

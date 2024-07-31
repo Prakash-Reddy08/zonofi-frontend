@@ -27,6 +27,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
 import { formatAddress } from '../helpers';
+import { InviteUserType } from '../types';
 
 interface Props {
   index?: number;
@@ -50,12 +51,13 @@ export const CustomerCard: React.FC<Props> = ({
   const { workspaceId } = getUserData(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
-  const [getCustomerDetails, getCustomerDetailsResponse] =
-    useLazySearchCustomerQuery();
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
 
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL ||
+    loggedInUserType === InviteUserType.CFA_LOWER;
 
   const getLatestOrderMessage = (date: string) => {
     const value = moment().diff(moment(date), 'days');
@@ -71,18 +73,18 @@ export const CustomerCard: React.FC<Props> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         customerName: startCase(
-          camelCase(isPrincipal ? data?.companyName : data?.name)
+          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name)
         ),
         inviteId: data?.id,
         principalWorkspaceId: workspaceId,
         spaceName: startCase(
-          camelCase(isPrincipal ? data?.companyName : data?.name)
+          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name)
         ),
         workspaceId: workspaceId,
         referenceNumber: 0,
         profilePic: '',
         customerCode: '',
-        address: isPrincipal
+        address: isPrincipalOrIsCfa
           ? //@ts-ignore
             formatAddress(JSON.parse(data?.physicalAddress), data.cityName)
           : formatAddress(data?.physicalAddress),
@@ -102,10 +104,7 @@ export const CustomerCard: React.FC<Props> = ({
   };
 
   const onCardPress = () => {
-    if (
-      (isPrincipal && data?.status === 'A' && Boolean(data.isActive)) ||
-      isSales
-    ) {
+    if ((isPrincipalOrIsCfa && Boolean(data.isActive)) || isSales) {
       handleUpdateAndNavigate();
     } else {
       getCustomerDetails({
@@ -161,7 +160,7 @@ export const CustomerCard: React.FC<Props> = ({
         <View>
           <Avatar
             profileUrl=""
-            title={isPrincipal ? data?.companyName : data?.name}
+            title={isPrincipalOrIsCfa ? data?.companyName : data?.name}
             styles={[globalStyles.mR12]}
           />
           {!Boolean(data?.isActive) && (
@@ -191,17 +190,17 @@ export const CustomerCard: React.FC<Props> = ({
                 if (isSales && !isEmpty(data?.name)) {
                   return startCase(camelCase(data?.name));
                 }
-                if (isPrincipal && !isEmpty(data?.companyName)) {
+                if (isPrincipalOrIsCfa && !isEmpty(data?.companyName)) {
                   return startCase(camelCase(data?.companyName));
                 }
                 return 'NA';
               })()}
             </Text>
 
-            {isPrincipal && <CustomerStatus />}
+            {isPrincipalOrIsCfa && <CustomerStatus />}
           </View>
 
-          {isPrincipal && (
+          {isPrincipalOrIsCfa && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -214,7 +213,7 @@ export const CustomerCard: React.FC<Props> = ({
             </Text>
           )}
 
-          {isPrincipal &&
+          {isPrincipalOrIsCfa &&
             !isEmpty(data?.physicalAddress) &&
             (() => {
               //@ts-ignore
@@ -233,7 +232,7 @@ export const CustomerCard: React.FC<Props> = ({
                   style={[
                     globalStyles.ttHovesMedium12,
                     {
-                      color: isPrincipal
+                      color: isPrincipalOrIsCfa
                         ? colors['lightTheme'].textPrimaryGrey
                         : colors['lightTheme'].deepIndigo,
                       maxWidth: ACTUAL_WIDTH * 0.6,
@@ -305,7 +304,7 @@ export const CustomerCard: React.FC<Props> = ({
         name="chevron-thin-right"
         size={20}
         color={
-          isPrincipal
+          isPrincipalOrIsCfa
             ? colors['lightTheme'].textPrimaryGrey
             : colors['lightTheme'].textFour
         }

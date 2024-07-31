@@ -1,16 +1,13 @@
 import React, { useContext, useState } from 'react';
-
 import {
   ThemeContext,
   AllInclusiveTable,
-  colors,
-  PaymentStatusCode,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { PaymentStatusTags } from '@zonofi/commerce-common';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -48,63 +45,6 @@ const getTag = (mainText: string, background: string, color: string) => (
   </div>
 );
 
-const getStatusName = (status: string) => {
-  switch (status) {
-    case PaymentStatusCode.PAID:
-      return 'PAID';
-    case PaymentStatusCode.Settled:
-      return 'SETTLED';
-    case PaymentStatusCode.CONFIRMED:
-      return 'CONFIRMED';
-    default:
-      return '';
-  }
-};
-
-export const getPaymentStatus = (status: string, theme: any) => {
-  switch (status) {
-    case PaymentStatusCode.CREATED:
-      return getTag(
-        'Created',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
-      );
-    case PaymentStatusCode.SENT:
-      return getTag(
-        'SENT',
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
-      );
-    case PaymentStatusCode.Cancelled:
-      return getTag(
-        'CANCELLED',
-        theme.orderStatusTags.cancelled.backgroundColor,
-        theme.orderStatusTags.cancelled.text
-      );
-    case PaymentStatusCode.Settlment_Initiated:
-      return getTag(
-        'Settlment Initiated',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
-      );
-    case PaymentStatusCode.PAID:
-    case PaymentStatusCode.Settled:
-    case PaymentStatusCode.CONFIRMED:
-      return getTag(
-        getStatusName(status),
-        theme.orderStatusTags.submitted.backgroundColor,
-        theme.orderStatusTags.submitted.text
-      );
-    case PaymentStatusCode.FAILED:
-      return getTag(
-        'FAILED',
-        theme.orderStatusTags.waiting.backgroundColor,
-        theme.orderStatusTags.waiting.text
-      );
-    default:
-      return null;
-  }
-};
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
   paymentsList,
@@ -140,7 +80,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
-          companyName: item?.customerName,
+          companyName: item?.customerName? item.customerName : "-",
           profilePic: '',
           status: '',
           isHyperLink: false,
@@ -149,7 +89,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         typeOfPayment: item?.paymentType ?? '-',
         amount: item?.amountPaid,
-        status: getPaymentStatus(item?.status, theme),
+        status: <PaymentStatusTags paymentStatus={item?.status} /> ,
       };
     });
   };

@@ -19,6 +19,7 @@ import { Tag } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { AddToOrder } from './add-to-order';
+import { useGetIsUserPermitted } from '../../hooks';
 
 interface Props {
   // data
@@ -47,16 +48,13 @@ export const ProductEditCard: React.FC<Props> = ({
   const priceTextInputRef = React.useRef(null);
   const addToOrderRef = React.useRef(null);
   const loggedInUser = useGetLoggedInUserType();
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
 
-  const isPriceEdit =
-    isEditable &&
-    !['sales', 'distributor'].includes(loggedInUser) &&
-    Boolean(data.productVariantId);
+  const isPriceOrDiscountEdit =
+    isUserPermittedToEditPrice && Boolean(data.productVariantId);
 
-  const isDiscountEdit =
-    isEditable &&
-    ['principal'].includes(loggedInUser) &&
-    Boolean(data.productVariantId);
   const isDiscountApplied = Boolean(data?.lineDiscount?.discount);
   const onChangePrice = (price: string) => {
     setPrice(price);
@@ -146,7 +144,7 @@ export const ProductEditCard: React.FC<Props> = ({
               <View style={[globalStyles.flexRow, globalStyles.gap8]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium16,
+                    globalStyles.ttHovesDemiBold16,
                     {
                       color: data.productVariantId
                         ? colors['lightTheme'].primaryTextBlack
@@ -182,7 +180,7 @@ export const ProductEditCard: React.FC<Props> = ({
               {data?.productVariantId && data?.lineDiscount?.discount && (
                 <LineDiscountDetails
                   data={data}
-                  isEdit={isDiscountEdit}
+                  isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
                     onSave({
                       ...data,
@@ -218,7 +216,9 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View
+              style={[globalStyles.flex1, isEditable && globalStyles.gap10]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -237,7 +237,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium14,
+                    globalStyles.ttHovesDemiBold16,
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
@@ -252,7 +252,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               </TouchableOpacity>
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -261,7 +261,7 @@ export const ProductEditCard: React.FC<Props> = ({
               >
                 {Strings.PTS}
               </Text>
-              {isPriceEdit ? (
+              {isPriceOrDiscountEdit ? (
                 <TextInput
                   ref={priceTextInputRef}
                   style={[
@@ -298,7 +298,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
               )}
             </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap6]}>
+            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -334,9 +334,9 @@ export const ProductEditCard: React.FC<Props> = ({
         }
         thirdSection={
           Boolean(data.productVariantId) &&
-          isDiscountEdit &&
+          isPriceOrDiscountEdit &&
           !isDiscountApplied && (
-            <View style={globalStyles.alignSelfFlexEnd}>
+            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
               <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
                 <Text
                   style={[

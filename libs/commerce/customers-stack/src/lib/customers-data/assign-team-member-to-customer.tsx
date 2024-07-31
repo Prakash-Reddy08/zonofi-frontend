@@ -7,7 +7,6 @@ import {
   LinearGradientCard,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   TeamMember,
@@ -18,7 +17,6 @@ import {
 import {
   AddMemberButton,
   CustomHeader,
-  EmptyView,
   HeaderFeatures,
   Z_PNGS,
 } from '@zonofi/seller-design-system';
@@ -26,6 +24,8 @@ import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
+import { titleTruncate } from '@zonofi/common';
+import { EmptyView } from '@zonofi/commerce-design-system';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';

@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   colors,
   ThemeContext,
-  titleTruncate,
   AllInclusiveTable,
   CustomPopUp,
   Tag,
@@ -38,7 +37,7 @@ import {
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import Checkbox from '@mui/material/Checkbox';
 import './product-list.scss';
 export interface ProductsListProps {
@@ -809,6 +808,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           fromAddProduct: true,
           addingProductToOrder: addingProductToOrder,
         },
+        select: (
+          <div
+            style={{
+              cursor: 'pointer',
+              color: '#32A7E8',
+              fontSize: 13,
+            }}
+          >
+            <span style={theme.fontConfig.semiBold}>Select</span>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={12}
+              style={{
+                marginLeft: 6,
+              }}
+              color={'#32A7E8'}
+            />
+          </div>
+        ),
         action: (
           <div className="product-list-flex-row product-list-justify-felx-end">
             <Popup

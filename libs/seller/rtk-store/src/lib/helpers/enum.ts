@@ -93,6 +93,17 @@ export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.SUBMITTED_2,
 ];
 
+
+export enum PaymentCodes {
+  All_Payments = '',
+  Pending = 'P',
+  PartiallyPaid = 'PP',
+  Paid = 'PD',
+  Cancelled = 'C',
+  OverDue = 'OD',
+  UnPaid = 'UD',
+}
+
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',

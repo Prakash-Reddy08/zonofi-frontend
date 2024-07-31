@@ -18,14 +18,12 @@ import {
   ThemeContext,
   colors,
   fontConfig,
-  hash,
-  titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import CheckCircleIcon from '../assets/svgs/CheckCircleIcon';
 import CircleIcon from '../assets/svgs/CircleIcon';
-import { isWeb } from '@zonofi/common';
+import { hash, isWeb, titleTruncate } from '@zonofi/common';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;

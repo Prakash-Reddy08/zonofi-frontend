@@ -93,6 +93,8 @@ export const PendingDraftOrders: React.FC<any> = () => {
               onClick={() => {
                 setSelectedEntityId(item?.id);
 
+
+                
                 dispatch(
                   updateChatActionDrawer({
                     open: true,

@@ -5,6 +5,7 @@ import { colors, DetailsItem } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import moment from 'moment';
 
 export interface CustomerDetailsProps {
   customerDetails: CustomerDetailsData;
@@ -23,7 +24,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <View style={styles.row}>
             <DetailsItem
               heading={'Customer Name'}
-              value={customerDetails?.customerName}
+              value={customerDetails?.name}
             />
             <View style={styles.width}>
               <DetailsItem
@@ -104,10 +105,22 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             </View>
             <DetailsItem
               heading={'DL Expiry Date'}
-              value={customerDetails?.dlExpiryDate}
+              value={
+                customerDetails?.dlExpiryDate
+                  ? moment(customerDetails?.dlExpiryDate).format('Do MMM, YYYY')
+                  : '-'
+              }
             />
           </View>
-          <DetailsItem heading={'Group'} value={customerDetails?.group} />
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <DetailsItem heading={'Group'} value={customerDetails?.group} />
+            </View>
+            <DetailsItem
+              heading={'Credit Days'}
+              value={customerDetails?.creditLimitPeriod || '-'}
+            />
+          </View>
         </View>
       ),
       divider: true,

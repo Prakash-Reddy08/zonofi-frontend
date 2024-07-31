@@ -35,6 +35,8 @@ import {
   usePublishMessage,
 } from '@zonofi/pubnub-common';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { Buffer } from 'buffer';
+import axios from 'axios';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -134,8 +136,38 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const onParseFile = async () => {
     try {
-      const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
-      const data = (await getBufferFromFile(fileSource)) as any;
+      let data;
+      if (media[0]?.path) {
+        const checkText = 'base64,';
+        const index = media[0]?.path.indexOf(checkText);
+        const mediaData = media[0]?.path.slice(index + checkText.length);
+        const byteCharacters = Buffer.from(mediaData, 'base64').toString(
+          'binary'
+        );
+        const byteArrays = [];
+        const sliceSize = 1024;
+        for (
+          let offset = 0;
+          offset < byteCharacters.length;
+          offset += sliceSize
+        ) {
+          const slice = byteCharacters.slice(offset, offset + sliceSize);
+          const byteNumbers = new Array(slice.length);
+          for (let i = 0; i < slice.length; i++) {
+            byteNumbers[i] = slice.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          byteArrays.push(byteArray);
+        }
+        data = new Blob(byteArrays, { type: media[0].cntType });
+      } else {
+        const fileSource = fileUrl || media[0]?.cUrl || '';
+        const response = await axios.get(fileSource, {
+          method: 'GET',
+          responseType: 'blob',
+        });
+        data = response.data;
+      }
       const formData = new FormData();
       formData.append('file', data);
       parseFile({
@@ -143,7 +175,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         body: formData,
       });
     } catch (e) {
-      console.error('toastsInfoList', e);
+      console.error(e);
     }
   };
 

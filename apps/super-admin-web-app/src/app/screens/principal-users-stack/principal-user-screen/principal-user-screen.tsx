@@ -32,7 +32,7 @@ export const PrincipalUserScreen: React.FC = () => {
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
-  >([]);
+  >([]);principalsRes
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -40,7 +40,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-
+ console.log(principalsRes,"return the principalsREsponse")
   const payloadParams = {
     pageNo,
     pageSize,

@@ -9,6 +9,7 @@ export interface OrderStatusTagsProps {
   inList: boolean;
   outerStyle?: ViewStyle;
   fontSize?: number;
+  isBold?: boolean;
 }
 
 export const getOrderStatusText = (
@@ -101,6 +102,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   inList,
   outerStyle,
   fontSize = 12,
+  isBold
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,6 +116,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         letterSpacing={true}
         truncate={inList ? 25 : undefined}
         fontSize={fontSize}
+        isBold={isBold ?? false}
       />
     </View>
   );

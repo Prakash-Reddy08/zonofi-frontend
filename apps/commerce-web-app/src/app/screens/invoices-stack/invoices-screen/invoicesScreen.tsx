@@ -32,6 +32,7 @@ import {
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
+  InvoiceRequest,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -137,7 +138,7 @@ export const InvoicesScreen: React.FC = () => {
   )[0];
 
   const fetchInvoices = () => {
-    let requestObject: PaymentInvoicesPayloadProps = {
+    let requestObject: InvoiceRequest = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
             'YYYY-MM-DD'
@@ -158,6 +159,7 @@ export const InvoicesScreen: React.FC = () => {
       ...(loggedInUserType === 'distributor'
         ? { inviteId: selectedPrincipal.inviteId }
         : []),
+      dispatchFilter: _.isEmpty(inviteId) && _.isEmpty(invoiceStatus),
     };
 
     if (invoiceStatus?.length > 0) {

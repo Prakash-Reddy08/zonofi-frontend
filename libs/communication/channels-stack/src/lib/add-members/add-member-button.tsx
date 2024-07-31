@@ -53,6 +53,24 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
             onClick={() => onRemoveMember(memberId)}
           />
         </span>
+      ) : isDisabled ? (
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: 14,
+            color: 'orange',
+            alignItems: 'center',
+            justifyContent: 'center',
+            display: 'flex',
+          }}
+        >
+          {/* <img
+            alt=""
+            src={SHARED_SVGS.Verified}
+            style={{ marginRight: 4, height: 16 }}
+          /> */}
+          Adding
+        </span>
       ) : (
         <span
           style={{

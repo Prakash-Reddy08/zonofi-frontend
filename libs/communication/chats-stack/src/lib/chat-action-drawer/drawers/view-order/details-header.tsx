@@ -50,12 +50,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             <span className="customer">
               <Avatar
                 id={data?.customerId}
-                size={'x_mini'}
+                size={'below_medium'}
                 title={currentChannel?.channelName}
               />
               <span
                 style={{
-                  ...theme.fontConfig.bold,
+                  ...theme.fontConfig.semiBold,
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}
@@ -94,6 +94,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             <OrderStatusTags
               orderStatus={getStatus(data.status)}
               inList={false}
+              isBold={true}
             />
           )}
         </div>

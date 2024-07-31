@@ -10,6 +10,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { InviteUserType } from '../types';
 
 interface AvatarProps {
   onPress?: () => void;
@@ -32,7 +33,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
   const profilePicTag = React.useMemo(() => {
     let tag = userData?.workspaceRoles?.[0];
 
-    if (userData?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
+    if (userData?.workspaceRoles?.length > 1 && loggedInUserType === InviteUserType.CFA_LOWER) {
       if (userData.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${userData.workspaceRoles[1]}`;
       } else {

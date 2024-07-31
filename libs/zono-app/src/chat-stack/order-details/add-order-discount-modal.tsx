@@ -13,12 +13,13 @@ import {
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper } from '../../common';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
 import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { amountValidate } from '../../helpers';
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
@@ -157,16 +158,15 @@ export const AddOrderDiscountModal = React.forwardRef(
         } Discount`,
         value: `${
           discountType === 'percent' && discountValue
-            ? `₹${
-                ((orderDiscountType === OrderDiscountLevel.ITEM
+            ? `₹${(
+                (orderDiscountType === OrderDiscountLevel.ITEM
                   ? Number(data?.price)
-                  : Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
-                  Number(discountValue)) /
-                100
-              }`
+                  : (Number(orderSummary?.total || 0) +
+                      Number(orderSummary?.discount || 0)) *
+                    Number(discountValue)) / 100
+              ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
-            ? `₹${discountPerQnty}`
+            ? `₹${discountPerQnty.toFixed(2)}`
             : `₹${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
@@ -176,7 +176,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.NEW_PRICE,
-        value: `₹${newPrice}`,
+        value: `₹${newPrice.toFixed(2)}`,
         sign: '= ',
       },
       {
@@ -188,7 +188,9 @@ export const AddOrderDiscountModal = React.forwardRef(
       },
       {
         text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas((data?.newQty || 0) * newPrice)}`,
+        value: `₹${formatNumberWithCommas(
+          Number(((data?.newQty || 0) * newPrice).toFixed(2))
+        )}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
         level: 'item',
@@ -273,7 +275,9 @@ export const AddOrderDiscountModal = React.forwardRef(
     };
 
     React.useEffect(() => {
-      if (discountType === DiscountType.PERCENT) {
+      if (amountValidate(discountValue).error) {
+        setError(amountValidate(discountValue).error);
+      } else if (discountType === DiscountType.PERCENT) {
         if (Number(discountValue) > 100) {
           setError('percent discount should not be greater than 100');
         } else {
@@ -297,6 +301,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         snapPoints={snapPoints}
         topInset={insets.top}
         onDismiss={handleClosePress}
+        handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
       >
         <View
           style={[
@@ -309,6 +314,7 @@ export const AddOrderDiscountModal = React.forwardRef(
           <Text
             style={[
               globalStyles.ttHovesDemiBold18,
+              globalStyles.mT8,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -440,25 +446,6 @@ export const AddOrderDiscountModal = React.forwardRef(
                       value={discountValue}
                       onChangeText={(text) => {
                         setDiscountValue(text);
-                        // if (discountType === 'percent') {
-                        //   if (Number(text) <= 100) {
-                        //     setDiscountValue(text);
-                        //   }
-                        // } else {
-                        //   if (
-                        //     orderDiscountType === OrderDiscountLevel.ITEM &&
-                        //     Number(text) < data.price * data.newQty
-                        //   ) {
-                        //     setDiscountValue(text);
-                        //   }
-                        //   if (
-                        //     orderDiscountType === OrderDiscountLevel.ORDER &&
-                        //     Number(text) <
-                        //       Number(orderSummary.discount) +
-                        //         Number(orderSummary.total)
-                        //   )
-                        //     setDiscountValue(text);
-                        // }
                       }}
                     />
                   </View>
@@ -472,31 +459,29 @@ export const AddOrderDiscountModal = React.forwardRef(
               {orderEstimate()}
             </View>
           </View>
-          {!isKeyboardVisible && (
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.gap16,
-              ]}
-            >
-              {actions.map((button) => (
-                <TouchableOpacity
-                  style={[styles.button, { backgroundColor: button.bgColor }]}
-                  onPress={button.onPress}
-                  disabled={button.disabled}
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.gap16,
+            ]}
+          >
+            {actions.map((button) => (
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: button.bgColor }]}
+                onPress={button.onPress}
+                disabled={button.disabled}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: button.textColor },
+                  ]}
                 >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: button.textColor },
-                    ]}
-                  >
-                    {button.text}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+                  {button.text}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </BottomSheetModalWrapper>
     );

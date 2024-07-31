@@ -6,9 +6,10 @@ import {
   updateReplyingToMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 export const ReplyingToMessage: React.FC = () => {
   const theme = useContext(ThemeContext).theme;

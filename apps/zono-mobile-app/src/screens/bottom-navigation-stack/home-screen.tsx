@@ -47,6 +47,7 @@ import {
   updateCategoriesChipList,
   updateIsDistributorFlow,
   updateSelectedChipCategory,
+  updateSelectedPrincipal,
   updateSellerCustomerDetails,
   updateSubCategoriesChipList,
   useAppSelector,
@@ -67,9 +68,13 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
+
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === 'sales';
-  const isPrincipal = loggedInUserType === 'principal';
+  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const isPrincipalOrIsCfa =
+    loggedInUserType === InviteUserType.PRINCIPAL || InviteUserType.CFA_LOWER;
+  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -98,8 +103,8 @@ export const HomeScreen: React.FC<
     () =>
       allCampaigns.filter(
         (campaign) =>
-          campaign.principalWorkspaceId ===
-          selectedPrincipalAccount.principalWorkspaceId
+          campaign?.principalWorkspaceId ===
+          selectedPrincipalAccount?.principalWorkspaceId
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
@@ -112,7 +117,7 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
-    if (isSales || isPrincipal) {
+    if (!isDistributor) {
       dispatch(updateIsDistributorFlow(true));
     }
   }, []);
@@ -171,16 +176,11 @@ export const HomeScreen: React.FC<
     });
   };
 
-  const navigateToOrderDetails = (
-    orderId: number,
-    poFileId?: string,
-    importSource?: string,
-    customerId?: string
-  ) => {
+  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { orderId, poFileId, importSource, customerId },
+      params: { orderId, customerId },
     });
   };
   const navigateToReturnDetails = (id: number) => {
@@ -232,21 +232,22 @@ export const HomeScreen: React.FC<
           },
         ]}
       >
-        {selectedPrincipalAccount.customerCode}
+        {selectedPrincipalAccount?.customerCode}
       </Text>
     </View>
   );
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isPrincipal) {
-      return selectedPrincipalAccount.address;
-    } else if (isSales) {
+    if (isSales) {
       return selectedAssignedCustomer?.physicalAddress?.address1;
-    } else {
+    } else if (isDistributor) {
       return SubHeader;
+    } else {
+      return selectedPrincipalAccount.address;
     }
   };
+
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
   const onClickInfo = () => {
@@ -277,7 +278,7 @@ export const HomeScreen: React.FC<
   };
 
   const onGoBack = () => {
-    if (isSales || isPrincipal) {
+    if (!isDistributor) {
       dispatch(updateIsDistributorFlow(false));
     }
     navigation?.canGoBack && navigation?.goBack();
@@ -295,10 +296,10 @@ export const HomeScreen: React.FC<
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
         onGoBack={onGoBack}
-        onCartClick={!isPrincipal && navigateToCart}
-        onWhatsAppClick={!(isSales || isPrincipal) && onWhatsAppClick}
-        onClikInfoIcon={isPrincipal && onClickInfo}
-        onshowCallClick={isPrincipal && onshowCallClick}
+        onCartClick={!isPrincipalOrIsCfa && navigateToCart}
+        onWhatsAppClick={isDistributor && onWhatsAppClick}
+        onClikInfoIcon={isPrincipalOrIsCfa && onClickInfo}
+        onshowCallClick={isPrincipalOrIsCfa && onshowCallClick}
       />
       <ScrollView>
         <View
