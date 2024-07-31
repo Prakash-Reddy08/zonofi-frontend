@@ -137,8 +137,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         bouncedAmt: '-',
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
-          companyName: item?.customerFirmName||item?.customerName||"-" ,
+          companyName: item?.customerFirmName||"-" ,
           profilePic: '',
+          name:item?.customerName||"-",
           status: '',
           onClick: () => {},
           textOverflowLimit: 100,
