@@ -269,9 +269,8 @@ export const PaymentsScreen: React.FC = () => {
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
-        height: '100vh',
-        padding:'8px 12px 0px 12px'
+        flex: 1,
+        padding: '8px 12px',
       }}
     >
       <div
@@ -293,105 +292,91 @@ export const PaymentsScreen: React.FC = () => {
       </div>
       <div
         style={{
-          height: '100%',
+          position: 'relative',
+          zIndex: '1',
+          backgroundColor: 'white',
           borderRadius: '4px',
+          marginTop: '8px',
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            zIndex: '1',
-            backgroundColor: 'white',
-            borderRadius: '4px',
+        <CustomHeader
+          left={[]}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.paymentStatus],
+            stringInputItemOptions: [],
           }}
-        >
-          <CustomHeader
-            left={[]}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions: [ListInputItemOptions.paymentStatus],
-              stringInputItemOptions: [],
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: searchPaymentsResponse?.data?.payments ?? [],
-              isLoading: searchPaymentsResponse?.isLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
-            }}
-            columnsFilter={{
-              columns: additionalColumns,
-              setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: `${loginType}Payments`,
-                    toggleColumn: val.key,
-                  })
-                );
-              },
-            }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
+            searchData: searchPaymentsResponse?.data?.payments ?? [],
+            isLoading: searchPaymentsResponse?.isLoading,
+            onCancelSearch: () => dispatch(updateSearchKey('')),
+            placeholderText: 'Search by customer name, Invoice Number',
+          }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: `${loginType}Payments`,
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
+        />
+        <AppliedSmartFilterView />
+      </div>
+      <div style={{ overflow: 'auto', flex: 1 }}>
+        {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
+          <div style={{ height: '100vh', display: 'flex' }}>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
+          </div>
+        ) : paymentsResponse?.data?.payments?.length > 0 ? (
+          <PaymentsList
+            paymentsList={listData}
+            columnConfig={columnConfig}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            handleNavigate={navigateDetailPage}
           />
-          <AppliedSmartFilterView />
-        </div>
-
-        <div
-          style={{
-            borderRadius: '4px',
-            zIndex: -2,
-            height: '80%',
-             backgroundColor:'white'
-          }}
-        >
-          {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
-            <div style={{ height: '100vh', display: 'flex', }}>
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </div>
-          ) : paymentsResponse?.data?.payments?.length > 0 ? (
-            <PaymentsList
-              paymentsList={listData}
-              columnConfig={columnConfig}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              handleNavigate={navigateDetailPage}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No Payments available.'}
-              subHeader={''}
-              minHeight={'75vh'}
-            />
-          )}
-        </div>
+        ) : (
+          <EmptyView
+            image={SVGS.NoSchemeIcon}
+            header={'No Payments available.'}
+            subHeader={''}
+            minHeight={'75vh'}
+          />
+        )}
       </div>
     </div>
   );
