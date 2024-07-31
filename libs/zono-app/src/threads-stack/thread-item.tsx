@@ -37,20 +37,22 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     data.sellerWorkspaceId ||
     workspaceId;
 
+  const handleChannelResponse = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+    setIsloading(false);
+  };
+
   const onPress = useCallback(async () => {
     setIsloading(true);
     await fetchChannelDetails(
       data.id,
       workspaceId,
       sellerWorkspaceId,
-      () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-        setIsloading(false);
-      },
-      () => setIsloading(false)
+      () => handleChannelResponse(),
+      () => handleChannelResponse()
     );
   }, [
     data.id,

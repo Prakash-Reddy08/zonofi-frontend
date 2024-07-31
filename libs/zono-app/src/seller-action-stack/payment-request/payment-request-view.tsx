@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text } from 'react-native';
 import {
   Invoice,
+  TrackEventType,
   dispatch,
   getCurrentChannel,
   getWorkspaceId,
@@ -10,6 +11,7 @@ import {
   useLazyDeleteDocumentQuery,
   useLazyGetSignedUrlListQuery,
   usePublishToBotMutation,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
@@ -74,16 +76,18 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   const [fetchPaymentQRList, fetchPaymentQRListResponse] =
     useLazyGetSignedUrlListQuery();
   const [QRcodeData, setQRcodeData] = useState([]);
-  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const validationRules = [valueRequired, amountValidate];
 
+  const [invoiceErrorMessage, setInvoiceErrorMessage] = React.useState('');
   const [invoiceState, setInvoiceState] = useState<string>('');
   const [noteState, setNoteState] = useState<string>('');
   const [loader, setLoader] = useState(false);
+  const [qrSelectedItem, setQrSelectedItem] = useState(null);
+
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const [deleteQrFile, deleteQrFileResponse] = useLazyDeleteDocumentQuery();
   const { fetchChannelDetails } = useFetchChannelDetails();
-  const [qrSelectedItem, setQrSelectedItem] = useState(null);
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (!isEmpty(allItems)) {
@@ -203,6 +207,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
 
   useEffect(() => {
     if (postBotMessageAPIResponse.isSuccess) {
+      trackEventAPI({ eventType: TrackEventType.SEND_PAYMENT_REQUEST });
       fetchChannelDetailsApi();
     }
     if (postBotMessageAPIResponse.isError) {
