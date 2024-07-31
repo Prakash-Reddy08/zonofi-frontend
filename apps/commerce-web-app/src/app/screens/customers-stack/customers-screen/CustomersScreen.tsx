@@ -337,7 +337,7 @@ const Customers: React.FC = () => {
   const customerCode =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-  
+
   const mobileNumber =
     appliedFilters?.stringInputItem &&
     appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
@@ -531,7 +531,7 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     setUpdatedColumnConfig(selectedConfig);
-  }, []);
+  }, [selectedConfig]);
 
   useEffect(() => {
     if (

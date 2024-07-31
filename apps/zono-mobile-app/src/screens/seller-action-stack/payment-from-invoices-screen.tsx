@@ -31,7 +31,7 @@ export const PaymentFromInvoicesScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.BACK}
+        headerText={Strings.PAYMENT_REQUEST}
         onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
       />

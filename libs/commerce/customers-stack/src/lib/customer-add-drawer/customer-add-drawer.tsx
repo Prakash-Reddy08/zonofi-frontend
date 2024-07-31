@@ -569,7 +569,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (customerDetailsResponse) {
+    if (customerDetailsResponse && isOpenDrawer.type === 'edit') {
       const details: CustomerSearchResponse = customerDetailsResponse;
 
       const divisions: { label: string; value: string }[] = [];
@@ -714,6 +714,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       setDivisionDropdownOptions(divisionList);
     }
   }, [divisionsAPIResponse]);
+
+  useEffect(()=>{
+    if(isOpenDrawer.open && isOpenDrawer.type === 'new') {
+      setCustomerDetails(detailsInitialState);
+    }
+  },[isOpenDrawer])
 
   return (
     <div>

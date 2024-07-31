@@ -31,6 +31,17 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
+    mappingDownload:builder.mutation<any, any>({
+      query(body) {
+        return {
+          url: `reports/api/v2/mapping-report/download`,
+          method: 'POST',
+          body: body,
+          responseHandler: (response) => response.arrayBuffer(),
+
+        };
+      },
+    }),
     getWorkspaceRolesList: builder.query<GetWorkspaceRolesResponse, any>({
       query: (args) => {
         return {
@@ -55,5 +66,6 @@ export const {
   useRenameRoleMutation,
   useLazyGetWorkspaceRolesListQuery,
   useLazyGetUserSupportListQuery,
-  useMappingReportMutation
+  useMappingReportMutation,
+useMappingDownloadMutation
 } = superAdminApi;

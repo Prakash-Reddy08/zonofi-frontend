@@ -1,16 +1,36 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import './views.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import './drop-down.scss';
 
+interface Option {
+  id: string;
+  text1: string;
+  text2?: string;
+}
 interface DropDownProps {
   selectedValue: string;
   master: string;
-  options?: { id: string; text1: string; text2?: string }[];
+  onSelectOption: (selectedOption: Option) => void;
+  options?: Option[];
   hideAvatar?: boolean;
+  showViewAll?: boolean;
+  onClickViewAll?: () => void;
+  showCreateCutomer?: boolean;
+  onClickCreateCustomer?: () => void;
 }
 
-export const DropDown = (props: DropDownProps) => {
-  const { selectedValue, master, options, hideAvatar = false } = props;
+export const DropDown: React.FC<DropDownProps> = (props) => {
+  const {
+    selectedValue,
+    master,
+    onSelectOption,
+    options,
+    hideAvatar = false,
+    showViewAll,
+    onClickViewAll,
+    showCreateCutomer,
+    onClickCreateCustomer,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [showOption, setShowOption] = useState(false);
@@ -21,7 +41,13 @@ export const DropDown = (props: DropDownProps) => {
 
   const handleClickOutside = (event) => {
     if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-      setShowOption(false);
+      if (
+        optionListRef.current &&
+        !optionListRef.current.contains(event.target)
+      ) {
+        console.log('handle click outside');
+        setShowOption(false);
+      }
     }
   };
 
@@ -54,11 +80,12 @@ export const DropDown = (props: DropDownProps) => {
   }, [showOption]);
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div className="erp-sync-dropdown">
       <div
         className="drop-down-main-con"
         ref={wrapperRef}
         onClick={() => {
+          console.log('on dropdown click');
           setShowOption(!showOption);
           updateDropdownPosition();
         }}
@@ -87,25 +114,49 @@ export const DropDown = (props: DropDownProps) => {
           }`}
           ref={optionListRef}
         >
+          {showCreateCutomer && (
+            <div
+              className="drop-down-create-customer-con"
+              onClick={() => onClickCreateCustomer && onClickCreateCustomer()}
+            >
+              <div className="drop-down-add-circle">
+                <img
+                  alt="plus"
+                  src={SHARED_SVGS.Plus}
+                  width="8px"
+                  height="8px"
+                />
+              </div>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '14px',
+                  color: '#414854',
+                }}
+              >
+                Create as New Customer
+              </span>
+            </div>
+          )}
           <span
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
               color: '#8590A2',
-              padding: '12px 12px 8px 12px',
+              padding: '0px 12px',
             }}
           >
             Recommended {master}
           </span>
-          <div
-            style={{
-              maxHeight: '294px',
-              minWidth: '350px',
-              overflow: 'scroll',
-            }}
-          >
+          <div>
             {options.map((option) => (
-              <div className="drop-down-option-item">
+              <div
+                className="drop-down-option-item"
+                onClick={() => {
+                  onSelectOption(option);
+                  setShowOption(false);
+                }}
+              >
                 {!hideAvatar && (
                   <Avatar cfa={true} title={option.text1} size={24} />
                 )}
@@ -132,6 +183,15 @@ export const DropDown = (props: DropDownProps) => {
               </div>
             ))}
           </div>
+          {showViewAll && (
+            <span
+              className="drop-down-view-all"
+              style={theme.fontConfig.semiBold}
+              onClick={onClickViewAll}
+            >
+              View All {master}
+            </span>
+          )}
         </div>
       )}
     </div>

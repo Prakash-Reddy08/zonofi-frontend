@@ -269,3 +269,18 @@ export const confirmModalDummyDataProducts = [
     text2: 'These product records will not be created.',
   },
 ];
+
+export const recommendedCustomers = [
+  {
+    name: 'Waghmare Foods',
+    phone: '+91 4545454545',
+  },
+  {
+    name: 'Dabur',
+    phone: '+91-7029910885',
+  },
+  {
+    name: 'Agri Foods',
+    phone: '+91-9814192182',
+  },
+];

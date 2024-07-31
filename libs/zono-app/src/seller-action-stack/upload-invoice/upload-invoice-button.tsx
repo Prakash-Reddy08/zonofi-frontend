@@ -21,6 +21,7 @@ export const UploadInvoiceButton: React.FC<UploadInvoiceButtonProps> = ({
       onPress={onPress}
       style={[
         globalStyles.pV16,
+        globalStyles.mB12,
         globalStyles.mH16,
         globalStyles.borderRd12,
         {
