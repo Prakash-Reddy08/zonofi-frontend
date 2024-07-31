@@ -83,3 +83,34 @@ export const getChartDateLabel = (
 export const checkIfDateIsOfCurrentYear = (date: string) => {
   return moment().year() === moment(date, 'DD-MM-YYYY').year();
 };
+
+const dateFormats = [
+  'DD/MM/YYYY',
+  'MM/DD/YY',
+  'DD/MMM/YY',
+  'DD/MMM/YYYY',
+  'DD MMM, YYYY',
+  'DD MMM YYYY',
+  'DD MMM YY',
+  'DD MMM, YY',
+  'YYYY MMM DD',
+  'YYYY-MM-DD',
+  'YYYY-MMM-DD',
+  'DD-MM-YY',
+  'DD-MM-YYYY',
+  'DD-MMM-YY',
+  'DD-MMM-YYYY',
+  'DD.MM.YYYY',
+  'MMM YYYY',
+  'YYYY MMM',
+];
+
+export const parseDate = (dateString: string) => {
+  for (const format of dateFormats) {
+    const date = moment(dateString, format, true);
+    if (date.isValid()) {
+      return date;
+    }
+  }
+  return moment(dateString);
+};

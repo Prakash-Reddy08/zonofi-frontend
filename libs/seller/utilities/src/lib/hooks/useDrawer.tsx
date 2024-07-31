@@ -805,6 +805,92 @@ export const useDrawer = ({
               ) : null}
             </FormControl>
           );
+        case 'dropDonwWithCustomOption':
+          return (
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
+            >
+              <InputLabel id="select-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]?.value}
+                onOpen={() =>
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
+                }
+                onChange={(e) =>
+                  onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                      maxHeight:'22rem',
+                      paddingTop:'8px'
+                    },
+                  },
+                }}
+                renderValue={() => formDetails[drawerInput?.name]?.label}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+                style={{
+                  borderRadius: '10px',
+                }}
+              >
+                {dropdownLoading && dropdownLoading[drawerInput?.name] ? (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                ): (customDropdown && customDropdown[drawerInput?.name])}
+              </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
+            </FormControl>
+          );
+
         default:
           return null;
       }

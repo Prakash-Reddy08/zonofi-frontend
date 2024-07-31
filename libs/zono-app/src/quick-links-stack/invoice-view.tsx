@@ -95,8 +95,15 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
     );
-
-    fetchInvoiceList(selectedInvoiceStatus.id, inviteIdFilter);
+    const invoiceStatusFilterId = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoiceStatus
+    )?.[0];
+    
+    fetchInvoiceList(
+      selectedInvoiceStatus.id || invoiceStatusFilterId,
+      inviteIdFilter
+    );
   }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
   const fetchInvoiceList = (
@@ -114,6 +121,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       sortBy: sortField?.field ? sortField?.field : 'createdDate',
       sortDirection:
         sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
+      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
     }).then(() => {
       setLoading(false);
     });
@@ -166,62 +174,67 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   }, []);
 
   return (
-    <ScrollView>
-      <View style={[{ height: 'auto' }]}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            globalStyles.flexRow,
-            globalStyles.pH10,
-            globalStyles.mV10,
-          ]}
-        >
-          {invoiceStatusTypes?.map((i) => (
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  resetPageNo();
-                  dispatch(updateSelectedInvoiceStatus(i));
-                }}
-                style={[
-                  globalStyles.borderRd20,
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.p6,
-                  globalStyles.pH14,
-                  globalStyles.mH2,
-                  {
-                    borderWidth: 1,
-                    borderColor:
-                      selectedInvoiceStatus?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].darkGrey,
-                    backgroundColor:
-                      selectedInvoiceStatus?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].transparent,
-                    opacity: 1,
-                  },
-                ]}
-              >
-                <Text
+    <>
+      {screen != 'Daybook' ? (
+        <View style={[{ height: 'auto' }]}>
+          <ScrollView
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              globalStyles.flexRow,
+              globalStyles.pH10,
+              globalStyles.mV10,
+            ]}
+          >
+            {invoiceStatusTypes?.map((i) => (
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    resetPageNo();
+                    dispatch(updateSelectedInvoiceStatus(i));
+                  }}
                   style={[
-                    globalStyles.ttHovesDemiBold14,
+                    globalStyles.borderRd20,
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.p6,
+                    globalStyles.pH14,
+                    globalStyles.mH2,
                     {
-                      color:
+                      borderWidth: 1,
+                      borderColor:
                         selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].white
+                          ? colors['lightTheme'].black
                           : colors['lightTheme'].darkGrey,
+                      backgroundColor:
+                        selectedInvoiceStatus?.value === i?.value
+                          ? colors['lightTheme'].black
+                          : colors['lightTheme'].transparent,
+                      opacity: 1,
                     },
                   ]}
                 >
-                  {i?.value}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold14,
+                      {
+                        color:
+                          selectedInvoiceStatus?.value === i?.value
+                            ? colors['lightTheme'].white
+                            : colors['lightTheme'].darkGrey,
+                      },
+                    ]}
+                  >
+                    {i?.value}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      ) : (
+        <></>
+      )}
+
       {pageNo === 1 && loading ? (
         <ListShimmerLoader paddingTop={paddingTop} />
       ) : (
@@ -238,7 +251,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           contentContainerStyle={{
             paddingTop: paddingTop,
             ...globalStyles.pH12,
-            ...globalStyles.pB20,
+            paddingBottom: screen === 'payment' ? 200 : 20,
           }}
           ListEmptyComponent={() => (
             <EmptyStateView
@@ -251,6 +264,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           }
         />
       )}
-    </ScrollView>
+    </>
   );
 };

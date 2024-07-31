@@ -189,8 +189,11 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
 
   const isUserAllowedToEditDiscount =
-    useGetIsUserPermitted(['order_write', 'sales_order_write']) &&
+    useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
+  ]);
 
   return (
     <footer>
@@ -316,7 +319,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
-        {isUserAllowedToEditDiscount && (
+        {isUserAllowedToAcceptOrder && (
           <button
             style={{
               backgroundColor: 'white',

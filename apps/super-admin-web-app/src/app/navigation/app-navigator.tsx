@@ -7,6 +7,7 @@ import {
   SupportUserManageAccessScreen,
 } from '../screens';
 import { PrincipalUserScreen } from '../screens/principal-users-stack';
+import { MappingReportScreen } from '../screens/mappingl-report-stack/mapping-report-screen';
 
 export const AppNavigator: React.FC = () => {
   return (
@@ -21,6 +22,11 @@ export const AppNavigator: React.FC = () => {
         path={USERS_LIST.PRINCIPAL_USERS}
         element={<PrincipalUserScreen />}
       />
+      <Route
+        path={USERS_LIST.MAPPING_REPORT}
+        element={<MappingReportScreen />}
+      />
+
     </Routes>
   );
 };

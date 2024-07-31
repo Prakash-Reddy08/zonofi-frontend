@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -16,35 +16,61 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
+
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'UploadInvoiceScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
-  const firmList = [
-    { key: 'first', title: 'Request' },
-    { key: 'second', title: 'From Invoices' },
-  ];
+  //@ts-ignore
+  const initialPage = route?.params?.initialPage ?? 0;
 
-  const FirstRoute = () => {
-    return <PaymentRequestView />;
-  };
-  const SecondRoute = () => {
-    return <FromInvoicesRequestView />;
-  };
+  const firmList = useMemo(
+    () => [
+      { key: 'first', title: 'Request' },
+      { key: 'second', title: 'From Invoices' },
+    ],
+    []
+  );
 
-  const renderFirm = (route: { key: any }) => {
-    switch (route.key) {
-      case 'first':
-        return <FirstRoute />;
-      case 'second':
-        return <SecondRoute />;
-      default:
-        return null;
-    }
-  };
+  const FirstRoute = useCallback(() => {
+    return (
+      <PaymentRequestView
+        navigation={navigation}
+        onAddNewQRPress={() =>
+          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN, {
+            channelName: channelName,
+          })
+        }
+        screen={'paymentview'}
+      />
+    );
+  }, [navigation, channelName]);
+
+  const SecondRoute = useCallback(() => {
+    return (
+      <FromInvoicesRequestView
+        navigation={navigation}
+        channelName={channelName}
+      />
+    );
+  }, [navigation, channelName]);
+
+  const renderFirm = useCallback(
+    (route: { key: string }) => {
+      switch (route.key) {
+        case 'first':
+          return <FirstRoute />;
+        case 'second':
+          return <SecondRoute />;
+        default:
+          return null;
+      }
+    },
+    [FirstRoute, SecondRoute]
+  );
 
   return (
     <View
@@ -85,6 +111,7 @@ export const PaymentRequestScreen: React.FC<
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         scrollEnabled={false}
+        initialPagePosition={initialPage}
       />
     </View>
   );

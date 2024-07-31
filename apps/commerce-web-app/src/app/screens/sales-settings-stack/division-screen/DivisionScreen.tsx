@@ -244,7 +244,7 @@ export const DivisionScreen: React.FC = () => {
   const goToUploadDivision = () => {
     return navigateFunctions.navigateToUploadDivisions();
   };
-
+  
   const headDivisionOptions: DropDownProps[] = [
     {
       name: 'Add Head Division',
@@ -264,7 +264,7 @@ export const DivisionScreen: React.FC = () => {
         svg: SVGS.UploadIcon,
       },
       onClick: () => {
-        goToUploadDivision();
+        goToUploadHeadDivisions();
       },
     },
   ];

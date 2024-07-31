@@ -21,9 +21,11 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   },
   invoiceAmt: {
     name: 'Invoice Amt.',
+    alignment: 'flex-end',
   },
   amountPaid: {
     name: 'Amount Paid',
+    alignment: 'flex-end',
   },
   paymentID: {
     name: 'Payment ID',

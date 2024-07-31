@@ -3,14 +3,18 @@ import { UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
+  InvoiceParsedDataResponse,
+  OrderStatusEnum,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   showToast,
   useAppSelector,
   useCreateInvoiceMutation,
   useLazyGetInvoiceParsedDataQuery,
+  useListOrdersMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -18,15 +22,18 @@ import {
   DocumentView,
   Encoding,
   InvoiceInputs,
+  OrderNumbers,
   Strings,
   TopHeader,
   UploadFile,
+  UploadFileToBotApi,
   UploadInvoiceButton,
   UploadInvoiceInputs,
-  UploadInvoiceModal,
+  UploadMediaModal,
   colors,
   getFileSize,
   globalStyles,
+  parseDate,
 } from '@zonofi/zono-app';
 import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
@@ -53,6 +60,7 @@ import {
 } from 'react-native-permissions';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '../../navigation';
+import moment from 'moment';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -62,7 +70,12 @@ const pickerProps = {
 };
 
 const initialInvoiceDetails: UploadInvoiceInputs = {
-  orderNumber: '',
+  orderNumbers: {
+    refOrderNumber: 'Select Order',
+    orderId: 0,
+    orderValue: '',
+    orderDate: '',
+  },
   invoiceNumber: '',
   invoiceAmount: undefined,
   invoiceDate: new Date(),
@@ -76,6 +89,7 @@ export const UploadInvoiceScreen: React.FC<
   const [uploadedFiles, setUploadedFiles] = React.useState<UploadFile[]>([]);
   const [isUploadButtonLoading, setUploadButtonLoading] =
     React.useState<boolean>(false);
+  const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [invoiceDetails, setInvoiceDetails] =
     React.useState<UploadInvoiceInputs>(initialInvoiceDetails);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
@@ -84,12 +98,16 @@ export const UploadInvoiceScreen: React.FC<
   const [createInvoice2, createInvoiceResponse2] = useCreateInvoiceMutation();
   const currentChannel = useAppSelector(getCurrentChannel);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
+  const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
+  const [orderlistOptions, setOrderlistOptions] = React.useState<
+    OrderNumbers[]
+  >([]);
   const onUpdateInvoiceDetails = React.useCallback((key, value) => {
     setInvoiceDetails((prev) => ({ ...prev, [key]: value }));
   }, []);
-  console.log('invoice-details => ', invoiceDetails);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const subHeaderText = useAppSelector(getUserData)?.firstName;
   const isDisableSubmit = React.useMemo(
     () =>
       isEmpty(invoiceDetails.invoiceNumber) ||
@@ -98,6 +116,58 @@ export const UploadInvoiceScreen: React.FC<
       isEmpty(uploadedFiles),
     [uploadedFiles, invoiceDetails]
   );
+  const customerId = React.useMemo(
+    () =>
+      route.params?.customerId ||
+      selectedPrincipal?.inviteId ||
+      currentChannel?.customerId,
+    [route.params, selectedPrincipal, currentChannel]
+  );
+  const onUploadError = () => {
+    setIsFileParsing(false);
+  };
+
+  const getOrders = () => {
+    fetchOrders({
+      params: {
+        workspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        customerId: '',
+        pageNo: 1,
+        pageSize: 20,
+        searchKeyword: '',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
+        skip: 1,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: moment()
+          .subtract(1, 'year')
+          .startOf('year')
+          .format()
+          .toString(),
+        endDate: moment().endOf('day').format().toString(),
+        filterModel: {
+          headDivisionIds: [],
+          divisionIds: [],
+          cfaIds: [],
+          status: [
+            OrderStatusEnum.APPROVED,
+            OrderStatusEnum.CONFIRMED,
+            OrderStatusEnum.WAITING_FOR_CONFIRMATION,
+            OrderStatusEnum.APPROVED_BY_CFA,
+          ],
+          customerIds: [customerId],
+        },
+      },
+    });
+  };
 
   const onUpdateUploadedFiles = (newFile: UploadFile) => {
     const fileSize = getFileSize(newFile?.size);
@@ -130,6 +200,13 @@ export const UploadInvoiceScreen: React.FC<
       return;
     }
     setUploadedFiles((prev) => [...prev, newFile]);
+  };
+
+  const onRemoveUploadFile = (fileIndex: number) => {
+    const filteredFiles = uploadedFiles?.filter(
+      (_, index) => index !== fileIndex
+    );
+    setUploadedFiles(filteredFiles);
   };
 
   const onOpenUploadInvoiceModal = () => {
@@ -392,12 +469,9 @@ export const UploadInvoiceScreen: React.FC<
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
-      inviteId:
-        selectedPrincipal?.inviteId ||
-        route.params?.customerId ||
-        currentChannel?.customerId,
+      inviteId: customerId,
       description: invoiceDetails?.note,
-      orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
+      orderIds: [invoiceDetails?.orderNumbers?.orderId],
       dontPublishEvent: true,
       docs: '',
     });
@@ -426,7 +500,7 @@ export const UploadInvoiceScreen: React.FC<
             type: item?.type,
           });
         } catch (e) {
-          console.log('error', e);
+          console.error(e);
           errorOccured = true;
         }
       }
@@ -441,7 +515,7 @@ export const UploadInvoiceScreen: React.FC<
       invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
       dueDate: invoiceDetails?.dueDate?.toISOString(),
       docNumber: invoiceDetails?.invoiceNumber,
-      inviteId: selectedPrincipal?.inviteId || route.params?.customerId,
+      inviteId: customerId,
       description: invoiceDetails?.note,
       orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
     });
@@ -459,51 +533,113 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   React.useEffect(() => {
+    if (fetchOrdersResponse?.isSuccess) {
+      const orders = fetchOrdersResponse?.data?.order?.filter(
+        (order) => order?.id !== Number(route.params?.orderId)
+      );
+
+      setOrderlistOptions([
+        initialInvoiceDetails.orderNumbers,
+        ...(orders?.map((item) => {
+          return {
+            refOrderNumber: item?.orderMetaData?.refOrderNumber,
+            orderId: item?.id,
+            orderDate: item?.documentDate,
+            orderValue: item?.totalWithTax,
+          };
+        }) || []),
+      ]);
+    }
+  }, [fetchOrdersResponse]);
+
+  const uploadSuccess = (response: InvoiceParsedDataResponse) => {
+    console.log('uploadSuccess', response);
+    setIsFileParsing(false);
+    setInvoiceDetails((prev) => ({
+      ...prev,
+      invoiceNumber: response?.invoiceNumber ?? prev.invoiceNumber,
+      invoiceAmount: response?.invoiceAmount ?? prev.invoiceAmount,
+      invoiceDate: response?.invoiceDate
+        ? parseDate(response?.invoiceDate)?.toDate()
+        : prev?.invoiceDate,
+      dueDate: response?.dueDate
+        ? parseDate(response?.dueDate)?.toDate()
+        : prev?.dueDate,
+      note: !isUndefined(response?.note) ? response?.note : '',
+    }));
+  };
+
+  React.useEffect(() => {
     if (!isEmpty(uploadedFiles)) {
-      const formData = new FormData();
+      setIsFileParsing(true);
+      // onFileUpload();
       const activity = {
         type: 'upload',
         intent: 'invoice',
         conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
-        inviteId: currentChannel?.customerId,
+        inviteId: customerId,
         workspaceId: workspaceId,
         text: 'Upload Invoice',
       };
-      formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFiles.at(-1)?.file);
 
-      fetchInvoiceParsedData({
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: formData,
-      });
+      const currentFile = uploadedFiles.at(-1);
+      const file = {
+        fileSource: currentFile?.path,
+        contentType: currentFile?.type,
+      };
+
+      UploadFileToBotApi(
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
+        file,
+        activity,
+        uploadSuccess,
+        onUploadError
+      );
+      // const formData = new FormData();
+      // const activity = {
+      //   type: 'upload',
+      //   intent: 'invoice',
+      //   conversation: { id: uuidv4() },
+      //   channelId: currentChannel?.id,
+      //   inviteId: customerId,
+      //   workspaceId: workspaceId,
+      //   text: 'Upload Invoice',
+      // };
+      // formData.append('activity', JSON.stringify(activity));
+      // formData.append('file', uploadedFiles.at(-1)?.file);
+
+      // fetchInvoiceParsedData({
+      //   sellerWorkspaceId:
+      //     selectedPrincipal?.principalWorkspaceId || workspaceId,
+      //   body: formData,
+      // });
     }
   }, [uploadedFiles]);
 
-  React.useEffect(() => {
-    if (
-      invoiceParsedDataResponse?.isSuccess &&
-      invoiceParsedDataResponse?.data
-    ) {
-      setInvoiceDetails((prev) => ({
-        ...prev,
-        invoiceNumber:
-          invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
-        invoiceAmount:
-          invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
-        invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
-          ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
-          : prev?.invoiceDate,
-        dueDate: invoiceParsedDataResponse?.data?.dueDate
-          ? new Date(invoiceParsedDataResponse?.data?.dueDate)
-          : prev?.dueDate,
-        note: !isUndefined(invoiceParsedDataResponse?.data?.note)
-          ? invoiceParsedDataResponse?.data?.note
-          : '',
-      }));
-    }
-  }, [invoiceParsedDataResponse]);
+  // React.useEffect(() => {
+  //   if (
+  //     invoiceParsedDataResponse?.isSuccess &&
+  //     invoiceParsedDataResponse?.data
+  //   ) {
+  //     setInvoiceDetails((prev) => ({
+  //       ...prev,
+  //       invoiceNumber:
+  //         invoiceParsedDataResponse?.data?.invoiceNumber ?? prev.invoiceNumber,
+  //       invoiceAmount:
+  //         invoiceParsedDataResponse?.data?.invoiceAmount ?? prev.invoiceAmount,
+  //       invoiceDate: invoiceParsedDataResponse?.data?.invoiceDate
+  //         ? new Date(invoiceParsedDataResponse?.data?.invoiceDate)
+  //         : prev?.invoiceDate,
+  //       dueDate: invoiceParsedDataResponse?.data?.dueDate
+  //         ? new Date(invoiceParsedDataResponse?.data?.dueDate)
+  //         : prev?.dueDate,
+  //       note: !isUndefined(invoiceParsedDataResponse?.data?.note)
+  //         ? invoiceParsedDataResponse?.data?.note
+  //         : '',
+  //     }));
+  //   }
+  // }, [invoiceParsedDataResponse]);
 
   React.useEffect(() => {
     if (createInvoiceResponse?.isSuccess && uploadedFiles?.length > 0) {
@@ -550,11 +686,21 @@ export const UploadInvoiceScreen: React.FC<
   }, [createInvoiceResponse2]);
 
   React.useEffect(() => {
-    if (route.params?.orderNumber) {
+    if (route.params?.orderNumber && route.params?.orderId) {
+      const orderNumbers = {
+        refOrderNumber: route.params?.orderNumber,
+        orderId: Number(route.params?.orderId),
+        orderValue: '',
+        orderDate: '',
+      };
       setInvoiceDetails((prev) => ({
         ...prev,
-        orderNumber: route.params?.orderNumber,
+        orderNumbers: orderNumbers,
       }));
+
+      setOrderlistOptions([initialInvoiceDetails.orderNumbers, orderNumbers]);
+    } else {
+      getOrders();
     }
   }, [route?.params]);
 
@@ -599,7 +745,11 @@ export const UploadInvoiceScreen: React.FC<
         </Text>
       </TouchableOpacity>
       {uploadedFiles.map((item, index) => (
-        <DocumentView item={item} key={index} />
+        <DocumentView
+          item={item}
+          key={index}
+          onCrossPress={() => onRemoveUploadFile(index)}
+        />
       ))}
     </View>
   );
@@ -614,13 +764,11 @@ export const UploadInvoiceScreen: React.FC<
         name: Strings.INVOICE_DETAILS.toUpperCase(),
         element: (
           <InvoiceInputs
+            orderList={orderlistOptions}
             invoiceDetails={invoiceDetails}
             onUpdateInvoiceDetails={onUpdateInvoiceDetails}
-            isLoading={
-              invoiceParsedDataResponse?.isFetching ||
-              invoiceParsedDataResponse?.isLoading
-            }
-            isShowOrderInput={
+            isLoading={isFileParsing}
+            isDisableOrderSelection={
               Boolean(route.params?.orderNumber) &&
               Boolean(route.params?.orderId)
             }
@@ -628,7 +776,13 @@ export const UploadInvoiceScreen: React.FC<
         ),
       },
     ],
-    [invoiceDetails, uploadedFiles, invoiceParsedDataResponse]
+    [
+      invoiceDetails,
+      uploadedFiles,
+      invoiceParsedDataResponse,
+      orderlistOptions,
+      isFileParsing,
+    ]
   );
 
   return (
@@ -643,6 +797,7 @@ export const UploadInvoiceScreen: React.FC<
       <TopHeader
         onGoBack={navigation.canGoBack && navigation.goBack}
         headerText={Strings.UPLOAD_INVOICE}
+        subHeaderText={`Threads / ${subHeaderText}`}
       />
       <ScrollView
         style={globalStyles.mH16}
@@ -669,7 +824,7 @@ export const UploadInvoiceScreen: React.FC<
         isLoading={isUploadButtonLoading}
         onPress={onUploadInvoicePress}
       />
-      <UploadInvoiceModal
+      <UploadMediaModal
         ref={uploadInvoiceModalRef}
         onDocumentOpen={onDocumentOpen}
         onCameraOpen={onCameraOpen}

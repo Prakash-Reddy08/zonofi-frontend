@@ -47,33 +47,33 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const CHAT_ACTION_BUTTONS: Record<string, ChatActionOptions> = {
     image: {
       title: 'Photos',
-      icon: 'Photos',
+      icon: 'GalleryBlue',
       onPress: () => {},
-      color: colors['lightTheme'].gainsboro,
+      color: colors['lightTheme'].aquaMist,
     },
     camera: {
       title: 'Camera',
-      icon: 'Camera',
+      icon: 'CamerIphone',
       onPress: () => {},
-      color: colors['lightTheme'].gainsboro,
+      color: colors['lightTheme'].cloudedPearl,
     },
     file: {
       title: 'Files',
-      icon: 'Attachment',
+      icon: 'FileBlue',
       onPress: () => {},
-      color: colors['lightTheme'].gainsboro,
+      color: colors['lightTheme'].cerulean,
     },
     order: {
       title: 'Create Order',
-      icon: 'CreateOrder',
+      icon: 'PlusGreen',
       onPress: () => {},
-      color: colors['lightTheme'].gainsboro,
+      color: colors['lightTheme'].green10,
     },
     createInvoice: {
       title: 'Upload Invoice',
-      icon: 'CreateOrder',
+      icon: 'Upload',
       onPress: onUploadInvoicePress,
-      color: colors['lightTheme'].gainsboro,
+      color: colors['lightTheme'].sereneBlue,
     },
     price: {
       title: 'Send Prices',
@@ -110,9 +110,13 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       title: 'Send Payment Request',
       icon: 'Payment',
       onPress: () => {
+        onHandleShowAction(false);
         //@ts-ignore
-        navigationRef.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN,
+          params: {
+            customerId: currentChannel?.customerId,
+          },
         });
       },
       color: '#FFF8C6',

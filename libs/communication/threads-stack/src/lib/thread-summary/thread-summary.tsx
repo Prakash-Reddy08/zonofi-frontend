@@ -8,14 +8,18 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
+  useGetCustomerPaymentsMutation,
+  PaymentList,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
   SHARED_SVGS,
+  SelectedTabEnum,
   ThemeContext,
   TogglePopUp,
   colors,
   globalStyles,
+  formatPhoneNumber,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -28,6 +32,10 @@ import {
   getInvoicePayload,
   getThreadInvoiceItem,
 } from '../thread-invoices/thread-invoices';
+import {
+  getThreadPaymentItem,
+  getPaymentListPyload,
+} from '../thread-payments/thread-payments';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -52,6 +60,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
   const [fetchLatestInvoices, latestInvoicesResponse] =
     useLazyGetInvoiceListQuery();
+  const [fetchPayments, latestPaymentsResponse] =
+    useGetCustomerPaymentsMutation();
 
   const channel = useAppSelector(getCurrentChannel);
 
@@ -74,12 +84,13 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       fetchSummary(ledgerSummaryData);
       fetchLatestOrders(getOrderListPyload(selectedPrincipal, channel));
       fetchLatestInvoices(getInvoicePayload(selectedPrincipal, channel));
+      fetchPayments(getPaymentListPyload(selectedPrincipal, channel));
     }
   }, [channel]);
 
   const summaryData = summaryResponse?.data?.customers?.[0];
 
-  let cards = [
+  const cards = [
     {
       heading: 'Total Outstanding',
       value: summaryData?.outStandingBalance ?? 0,
@@ -113,14 +124,15 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     name: string,
     icon: any,
     marginLeft: number,
-    marginRight: number
+    marginRight: number,
+    marginBottom: number
   ) => {
     return (
       <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRowAlCenter,
-          ...globalStyles.mB3,
+          marginBottom,
         }}
       >
         <img src={icon} style={{ marginRight, marginLeft }} alt="" />
@@ -187,15 +199,14 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
     name: isCustomerLoading
       ? '-----'
       : customers?.[0]?.name ?? '<Not Available>',
-    mobile: isCustomerLoading
-      ? '-----'
-      : customers?.[0]?.mobile ?? '<Not Available>',
+    mobile: isCustomerLoading ? '-----' : customers?.[0]?.mobile,
     email: isCustomerLoading
       ? '-----'
       : customers?.[0]?.email ?? '<Not Available>',
   };
   const orders_ = latestOrdersResponse?.data?.order?.slice();
   const invoices_ = latestInvoicesResponse?.data?.invoices?.slice();
+  const payments_ = latestPaymentsResponse?.data?.payments?.slice();
   const latestOrders =
     orders_
       ?.sort(
@@ -217,9 +228,25 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
             parseInt(a?.invoiceDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
-
+  const latestPayments =
+    payments_
+      ?.sort(
+        (a, b) =>
+          new Date(b?.paymentDate).getTime() -
+            new Date(a?.paymentDate).getTime() ||
+          parseInt(b?.paymentDate?.slice(-3)) -
+            parseInt(a?.paymentDate?.slice(-3))
+      )
+      ?.slice(0, 2) ?? [];
   return (
-    <div style={globalStyles.flexColumn}>
+    <div
+      style={{
+        overflowY: 'scroll',
+        height: '90.5vh',
+        marginRight: -3,
+        ...globalStyles.flexColumn,
+      }}
+    >
       <div className="pn-header" style={{ borderBottom: 'none', padding: 16 }}>
         <div className="pn-header__left">
           <Avatar
@@ -230,6 +257,8 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               customers?.[0]
                 ? customers?.[0]?.isActive === 1
                   ? ''
+                  : isCustomerLoading
+                  ? ''
                   : SHARED_SVGS.LockIcon
                 : ''
             }
@@ -237,7 +266,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           />
           <div>
             <div
-              style={theme.fontConfig.semiBold}
+              style={{ ...theme.fontConfig.semiBold, ...globalStyles.mB2 }}
               className="pn-header__left__text comms-font-size-regular"
             >
               {title}
@@ -252,7 +281,7 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14 }}
+                style={{ height: 16, width: 14, ...globalStyles.mR4 }}
               />
               <div
                 style={{
@@ -272,10 +301,21 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
       </div>
 
       <div className="thread-summary-customer-details-container">
-        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5)}
-        {renderDetailItem(customerDetails?.mobile, SHARED_SVGS.PhoneIcon, 0, 4)}
-        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 6.6)}
+        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
+        {renderDetailItem(
+          isCustomerLoading
+            ? '-----'
+            : customerDetails?.mobile
+            ? formatPhoneNumber(customerDetails?.mobile)
+            : '<Not Available>',
+          SHARED_SVGS.PhoneIcon,
+          0,
+          4,
+          8
+        )}
+        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
       </div>
+
       <div
         className="thread-summary-container"
         style={{
@@ -322,7 +362,9 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
                   '100%',
                   0,
                   isShowhr,
-                  50
+                  50,
+                  SelectedTabEnum.DETAILS,
+                  false
                 );
               })}
             </div>
@@ -342,7 +384,42 @@ export const ThreadSummary: React.FC<ThreadPaymentProps> = ({
           >{`0${latestOrders?.length} Active Orders`}</div>
           {latestOrders.map((order: OrderData, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
-            return getThreadOrderItem(order, theme, 'auto', 0, isShowhr, 50);
+            return getThreadOrderItem(
+              order,
+              theme,
+              'auto',
+              0,
+              isShowhr,
+              50,
+              SelectedTabEnum.DETAILS,
+              false
+            );
+          })}
+        </div>
+      )}
+      {!_.isEmpty(latestPayments) && (
+        <div className="thread-summary-container">
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: '#808285',
+              ...globalStyles.font12,
+              ...globalStyles.mL14,
+            }}
+          >{`0${latestPayments?.length} Active Payments`}</div>
+          {latestPayments.map((payment: PaymentList, index) => {
+            const isShowhr = latestOrders?.length - 1 === index ? false : true;
+            return getThreadPaymentItem(
+              payment,
+              theme,
+              'auto',
+              0,
+              isShowhr,
+              50,
+              SelectedTabEnum.DETAILS,
+              false
+            );
           })}
         </div>
       )}

@@ -1,30 +1,40 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
-  useGetProductsListMutation,
+  useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  Modal,
+  ModalType,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { optionsArray } from '../dummydata';
+import { confirmModalDummyDataProducts, optionsArray } from '../dummydata';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
+import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 
 interface ProductsProps {
   erpData: ERPData;
   updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
+  uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
@@ -32,11 +42,16 @@ export const Products: React.FC<ProductsProps> = ({
   updateErpData,
   onSkipStep,
   onContinue,
+  uploadBatchId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [listProducts, listProductsResponse] = useGetProductsListMutation();
+  const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+
+  const [getProductsListAPI, getProductsListAPIResponse] =
+    useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
     ERPDataSyncProductConfig,
@@ -46,53 +61,51 @@ export const Products: React.FC<ProductsProps> = ({
     ''
   );
 
-  const productOptions = useMemo(() => {
-    if (listProductsResponse?.isSuccess) {
-      return listProductsResponse?.data?.products?.map((product, index) => ({
-        id: product?.id?.toString(),
-        text1: product?.productVariants?.[0]?.name,
-        text2: 'sku: ' + product?.productVariants?.[0]?.sku,
-      }));
-    }
-    return optionsArray.map((option, index) => ({
-      id: index?.toString(),
-      text1: option.name,
-      text2: option.phone,
-    }));
-  }, [listProductsResponse]);
-
   const getProductDetails = (text) => {
     return (
-      <div className="products-column-pair">
+      <div className="erp-title-with-dropdown">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
           {text}
         </span>
         <DropDown
           selectedValue={'Bb Royal Toor Dal - Desi, 1 Kg'}
           hideAvatar={true}
-          options={productOptions}
+          onSelectOption={(option) => {
+            console.log('selected val: ', option);
+          }}
+          options={optionsArray.map((option, index) => ({
+            id: index.toString(),
+            text1: option.name,
+            text2: option.phone,
+          }))}
+          master="Products"
+          showViewAll={true}
+          onClickViewAll={() => {
+            console.log('clicked');
+            setOpenProductListDrawer(true);
+          }}
         />
       </div>
     );
   };
 
   const renderCheckbox = (value, disabled, toggleSelection) => {
-    if (value) {
-      return (
-        <img
-          alt="checkbox"
-          className="erp-sync-checkbox"
-          src={SHARED_SVGS.CheckBoxBlueSVG}
-          onClick={toggleSelection}
-        />
-      );
-    }
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
-        src={SHARED_SVGS.CheckBoxDefault}
+        src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
         onClick={toggleSelection}
+        style={{ padding: '0px 32px' }}
+      />
+    );
+  };
+
+  const getPrice = (text1: number, text2?: number) => {
+    return (
+      <TextPair
+        firstText={getFormattedAmount(text1)}
+        secondText={text2 && getFormattedAmount(text2)}
       />
     );
   };
@@ -123,30 +136,55 @@ export const Products: React.FC<ProductsProps> = ({
             secondText={item.sku.secondSku}
           />
         ),
-        buyingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.buyingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.buyingPrice.secondPrice)}
-          />
+        buyingPrice: getPrice(
+          item.buyingPrice.firstPrice,
+          item.buyingPrice.secondPrice
         ),
-        sellingPrice: (
-          <TextPair
-            firstText={getFormattedAmount(item.sellingPrice.firstPrice)}
-            secondText={getFormattedAmount(item.sellingPrice.secondPrice)}
-          />
+        sellingPrice: getPrice(
+          item.sellingPrice.firstPrice,
+          item.sellingPrice.secondPrice
         ),
-        margin: <TextPair firstText={getFormattedAmount(item.margin)} />,
+        margin: getPrice(item.margin),
         packSize: item.packSize,
         mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
 
+  const ConfirmModalContent = () => {
+    return (
+      <div className="erp-confirmation-modal-sections">
+        {confirmModalDummyDataProducts.map((item) => (
+          <div className="erp-confirmation-modal-section">
+            <img
+              alt="img"
+              src={item.img}
+              width={18}
+              height={18}
+              style={{
+                padding: '6px',
+                borderRadius: '50%',
+                backgroundColor: item.bgColor,
+              }}
+            />
+            <TextPair
+              style={{ gap: '4px' }}
+              firstText={item.text1}
+              textStyle1={{ fontWeight: 600, color: '#414854' }}
+              secondText={item.text2}
+              textStyle2={{ color: '#758195' }}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   useEffect(() => {
-    listProducts({
-      workspaceId,
-      body: {},
+    getProductsListAPI({
+      uploadBatchId: uploadBatchId,
       params: {
+        entity: 'PRODUCT_MASTER',
         pageNo: 1,
         pageSize: 20,
       },
@@ -188,13 +226,18 @@ export const Products: React.FC<ProductsProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        <AllInclusiveTable
-          headerPaddingLeft={32}
-          rowPaddingLeft={32}
-          columns={columns}
-          data={getColumnData() || []}
-          wrapperClassName={'fixActionColumn'}
-        />
+        {getProductsListAPIResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            headerPaddingLeft={32}
+            rowPaddingLeft={32}
+            columns={columns}
+            data={getColumnData() || []}
+            wrapperClassName={'fixActionColumn'}
+            showFixedColumnShadow={true}
+          />
+        )}
       </div>
       <div className="erp-sync-preview-footer">
         <div></div>
@@ -205,11 +248,57 @@ export const Products: React.FC<ProductsProps> = ({
           <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
             Skip
           </div>
-          <div className="erp-footer-btn-primary" onClick={onContinue}>
+          <div
+            className="erp-footer-btn-primary"
+            onClick={() => setOpenConfirmationModal(true)}
+          >
             Confirm & Continue
           </div>
         </div>
       </div>
+      <ProductListDrawer
+        open={openProductListDrawer}
+        onClose={() => setOpenProductListDrawer(false)}
+        headingText="View All Products"
+      />
+      <Modal
+        open={openConfirmationModal}
+        onClickClose={() => setOpenConfirmationModal(false)}
+        type={ModalType.MUI}
+        customModalStyle={{
+          paddingVertical: 40,
+          paddingHorizontal: 50,
+        }}
+        customModalCloseButtonStyle={{ display: 'none' }}
+        modalContent={
+          <div className="erp-confirmation-modal">
+            <div>
+              <img src={Z_SVGS.InfoIcon2} />
+            </div>
+            <span
+              className="erp-confirmation-modal-title"
+              style={theme.fontConfig.semiBold}
+            >
+              Product sync confirmation!
+            </span>
+            <ConfirmModalContent />
+            <div
+              className="erp-confirmation-modal-btns"
+              style={theme.fontConfig.semiBold}
+            >
+              <div
+                className="erp-footer-btn-secondary"
+                onClick={() => setOpenConfirmationModal(false)}
+              >
+                Cancel
+              </div>
+              <div className="erp-footer-btn-primary" onClick={onContinue}>
+                Confirm
+              </div>
+            </div>
+          </div>
+        }
+      />
     </>
   );
 };

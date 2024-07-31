@@ -1,15 +1,15 @@
 import React, { useContext } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { useERPDataSyncSetup } from '../hooks/use-erp-data-sync-setup';
 import { isEmpty } from 'lodash';
 
 interface ERPDataSyncSetupProps {
-  onClickUploadSync: () => any;
+  goToList: () => any;
 }
 
 export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
-  onClickUploadSync,
+  goToList,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -19,23 +19,20 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
     selectedType,
     setSelectedErp,
     setSelectedType,
-    fileUploaded,
+    isFileUploaded,
     uploadedFile,
-    setFileUploaded,
     openFileSelector,
     fileError,
     fileSize,
-  } = useERPDataSyncSetup();
+    onFileUpload,
+    cancelUpload,
+    uploadFileResponse,
+  } = useERPDataSyncSetup(goToList);
 
   return (
     <div className="erp-data-sync-setup">
       <div className="erp-data-sync-setup-title-section">
-        <span
-          className="erp-setup-heading"
-          style={{ ...theme.fontConfig.semiBold }}
-        >
-          ERP Data Sync
-        </span>
+        <span style={{ ...theme.fontConfig.semiBold }}>ERP Data Sync</span>
         <span
           className="erp-setup-sub-heading"
           style={{ ...theme.fontConfig.regular }}
@@ -132,50 +129,76 @@ export const ERPDataSyncSetup: React.FC<ERPDataSyncSetupProps> = ({
           <div className="erp-data-sync-upload-container">
             <div className="erp-data-sync-upload">
               <span style={theme.fontConfig.semiBold}>Upload file</span>
-              <div
-                className="erp-data-sync-upload-box"
-                onClick={openFileSelector}
-              >
-                {fileUploaded ? (
-                  <>
-                    <span style={theme.fontConfig.regular}>
-                      {uploadedFile?.name}
-                    </span>
-                    <span style={theme.fontConfig.italic}>
-                      {`${fileSize.size} ${fileSize.unit} - `}
+              <div className="divider" />
+              <div className="erp-data-sync-upload-box-container">
+                <div
+                  className="erp-data-sync-upload-box"
+                  onClick={!isEmpty(fileError) ? null : openFileSelector}
+                >
+                  {isFileUploaded ? (
+                    <>
+                      <span
+                        style={theme.fontConfig.semiBold}
+                        className="erp-data-sync-upload-box-title"
+                      >
+                        {uploadedFile?.name}
+                      </span>
+                      <div
+                        style={theme.fontConfig.italic}
+                        className="erp-data-sync-upload-box-subtitle"
+                      >
+                        <span>{`${fileSize.size} ${fileSize.unit} - `}</span>
+                        <span
+                          style={{
+                            color: !isEmpty(fileError)
+                              ? theme.status.danger
+                              : theme.status.success,
+                          }}
+                        >
+                          {!isEmpty(fileError) ? fileError : `Uploaded`}
+                        </span>
+                      </div>
                       <span
                         style={{
-                          ...theme.fontConfig.italic,
-                          fontSize: 12,
-                          color: !isEmpty(fileError)
-                            ? theme.status.danger
-                            : theme.status.success,
+                          ...theme.fontConfig.semiBold,
+                          color: colors.persianRed.color,
+                          fontSize: 13,
                         }}
+                        onClick={cancelUpload}
                       >
-                        {!isEmpty(fileError) ? fileError : `Uploaded`}
+                        Cancel Upload
                       </span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span style={theme.fontConfig.semiBold}>Upload file</span>
-                    <span style={theme.fontConfig.italic}>
-                      Xml file of maximum 5 mb size is supported.
-                    </span>
-                  </>
-                )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="erp-data-sync-upload-box-title">
+                        <img src={SHARED_SVGS.UploadFileIcon} />
+                        <span style={theme.fontConfig.semiBold}>
+                          Upload file
+                        </span>
+                      </div>
+                      <span
+                        style={theme.fontConfig.italic}
+                        className="erp-data-sync-upload-box-subtitle"
+                      >
+                        {selectedErp === 'tally' ? 'XML' : 'CSV'} file of
+                        maximum 5 mb size is supported.
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         )}
-        {fileUploaded && (
+        {isFileUploaded && isEmpty(fileError) && (
           <div className="erp-data-sync-footer">
             <div
               className="erp-data-sync-footer-btn"
               style={theme.fontConfig.semiBold}
-              onClick={onClickUploadSync}
+              onClick={onFileUpload}
             >
-              Next
+              {uploadFileResponse?.isLoading ? 'Please wait...' : `Next`}
             </div>
           </div>
         )}

@@ -37,7 +37,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
   return (
     <ListMessageWrapper<PriceListMessageItem | ProductListForSelectedDivision>
       isOwn={isOwn}
-      headerText={`Sent ${data.length} Products Price List`}
+      headerText={`Sent ${data?.length} Products Price List`}
       title={'₹ Price List for:'}
       note={text}
       data={data}

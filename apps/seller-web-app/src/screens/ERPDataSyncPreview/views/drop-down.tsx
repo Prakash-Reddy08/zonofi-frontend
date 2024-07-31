@@ -1,15 +1,32 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import './views.scss';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import './drop-down.scss';
 
+interface Option {
+  id: string;
+  text1: string;
+  text2?: string;
+}
 interface DropDownProps {
   selectedValue: string;
-  options?: { id: string; text1: string; text2?: string }[];
+  master: string;
+  onSelectOption: (selectedOption: Option) => any;
+  options?: Option[];
   hideAvatar?: boolean;
+  showViewAll?: boolean;
+  onClickViewAll?: () => any;
 }
 
-export const DropDown = (props: DropDownProps) => {
-  const { selectedValue, options, hideAvatar = false } = props;
+export const DropDown: React.FC<DropDownProps> = (props) => {
+  const {
+    selectedValue,
+    master,
+    onSelectOption,
+    options,
+    hideAvatar = false,
+    showViewAll,
+    onClickViewAll,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [showOption, setShowOption] = useState(false);
@@ -20,7 +37,13 @@ export const DropDown = (props: DropDownProps) => {
 
   const handleClickOutside = (event) => {
     if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-      setShowOption(false);
+      if (
+        optionListRef.current &&
+        !optionListRef.current.contains(event.target)
+      ) {
+        console.log('handle click outside');
+        setShowOption(false);
+      }
     }
   };
 
@@ -53,11 +76,12 @@ export const DropDown = (props: DropDownProps) => {
   }, [showOption]);
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div className="erp-sync-dropdown">
       <div
         className="drop-down-main-con"
         ref={wrapperRef}
         onClick={() => {
+          console.log('on dropdown click');
           setShowOption(!showOption);
           updateDropdownPosition();
         }}
@@ -72,6 +96,12 @@ export const DropDown = (props: DropDownProps) => {
         >
           {selectedValue}
         </span>
+        <img
+          alt="icon"
+          src={showOption ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
+          width="12px"
+          height="7px"
+        />
       </div>
       {showOption && (
         <div
@@ -88,17 +118,17 @@ export const DropDown = (props: DropDownProps) => {
               padding: '12px 12px 8px 12px',
             }}
           >
-            Recommended Customers
+            Recommended {master}
           </span>
-          <div
-            style={{
-              maxHeight: '294px',
-              minWidth: '350px',
-              overflow: 'scroll',
-            }}
-          >
+          <div>
             {options.map((option) => (
-              <div className="drop-down-option-item">
+              <div
+                className="drop-down-option-item"
+                onClick={() => {
+                  onSelectOption(option);
+                  setShowOption(false);
+                }}
+              >
                 {!hideAvatar && (
                   <Avatar cfa={true} title={option.text1} size={24} />
                 )}
@@ -125,6 +155,15 @@ export const DropDown = (props: DropDownProps) => {
               </div>
             ))}
           </div>
+          {showViewAll && (
+            <span
+              className="drop-down-view-all"
+              style={theme.fontConfig.semiBold}
+              onClick={onClickViewAll}
+            >
+              View All {master}
+            </span>
+          )}
         </div>
       )}
     </div>

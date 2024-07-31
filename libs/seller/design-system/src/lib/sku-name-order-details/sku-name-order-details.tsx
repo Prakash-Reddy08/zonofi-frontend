@@ -74,12 +74,10 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
 
   const isUserAllowedToEditDiscount = useGetIsUserPermitted([
-    'order_write',
-    'sales_order_write',
+    'sales_order_price_edit',
   ]);
 
   const { theme } = currentTheme;
-  console.log(discountDetails, 'discountDetails wer is discount');
   const productName = () => {
     return text?.length > textOverflowLimit ? (
       <CustomPopUp

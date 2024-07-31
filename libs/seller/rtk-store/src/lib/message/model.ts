@@ -378,6 +378,7 @@ export interface ActionDrawer {
   entityId?: string;
   customerId?: string;
   isRedirectFromZoAI?: boolean;
+  animations?: boolean;
   tab?: number;
   onClickNavigation?: () => void;
 }
@@ -413,4 +414,5 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  NONE = 'None'
 }

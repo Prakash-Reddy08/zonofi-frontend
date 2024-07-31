@@ -1,15 +1,12 @@
 import {
   AllInclusiveTable,
   SHARED_SVGS,
+  TexWithTruncate,
   ThemeContext,
   getLedgerDocType,
   globalStyles,
 } from '@zonofi/shared';
-import React, {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -17,9 +14,7 @@ import {
   useAppSelector,
   PaymentInvoiceMap,
 } from '@zonofi/seller-rtk-store';
-import {
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { currencyFormat } from '@zonofi/common';
 
 interface PaymentDetailsProps {
@@ -45,7 +40,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  data
+  data,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const searchInputRef = useRef(null);
@@ -80,33 +75,97 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
     () => {}
   );
 
-
   const getRowCellDataMap = (paymentLineData: PaymentInvoiceMap[]) => {
     return paymentLineData.map((item: PaymentInvoiceMap) => {
       return {
-        invoiceDate: formatDate(item?.invoice?.invoiceDate),
-        dueDate: formatDate(item?.invoice?.dueDate),
-        invoiceNumber: item?.invoice?.docNumber,
-        transactionType: getLedgerDocType(item?.invoice.docType),
-        invoiceAmount: currencyFormat.format(item?.invoice?.invoiceAmount),
-        amountCleared: currencyFormat.format(item?.amountCleared),
-        totalSettled: currencyFormat.format(item?.invoice?.paidAmount),
-        totalPending: currencyFormat.format(
-          item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
+        invoiceDate: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {formatDate(item?.invoice?.invoiceDate)}
+          </div>
+        ),
+        dueDate: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {formatDate(item?.invoice?.dueDate)}
+          </div>
+        ),
+        invoiceNumber: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            <TexWithTruncate
+              title={item?.invoice?.docNumber ?? '-'}
+              fontSize={14}
+              truncateValue={20}
+            />
+          </div>
+        ),
+        transactionType: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {getLedgerDocType(item?.invoice.docType)}
+          </div>
+        ),
+        invoiceAmount: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {currencyFormat.format(item?.invoice?.invoiceAmount)}
+          </div>
+        ),
+        amountCleared: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {currencyFormat.format(item?.amountCleared)}
+          </div>
+        ),
+        totalSettled: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {currencyFormat.format(item?.invoice?.paidAmount)}
+          </div>
+        ),
+        totalPending: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {currencyFormat.format(
+              item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
+            )}
+          </div>
         ),
       };
     });
-  };
-
-  const tabData: Record<string, JSX.Element> = {
-    invoicedItems: (
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData ?? []) ?? []}
-        minHeight={'72vh'}
-        maxHeight={'72vh'}
-      />
-    ),
   };
 
   useEffect(() => {
@@ -117,10 +176,10 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
             ?.toLowerCase()
             .replace(' ', '')
             .includes(searchKey.toLowerCase().replace(' ', ''))
-          // item?.name
-          //   ?.toLowerCase()
-          //   .replace(' ', '')
-          //   .includes(searchKey.toLowerCase().replace(' ', ''))
+        // item?.name
+        //   ?.toLowerCase()
+        //   .replace(' ', '')
+        //   .includes(searchKey.toLowerCase().replace(' ', ''))
       );
       setFilteredData(matches);
     } else setFilteredData(data);
@@ -129,40 +188,29 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   const tabs = ['invoicedItems'];
 
   return data?.length === 0 ? (
-    <section className="main-section">
+    <section className="main-section" style={{ justifyContent: 'center' }}>
       <span
         className="comms-font-size-medium"
-        style={{ ...theme.fontConfig.regular, padding: 16 }}
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 16,
+          alignSelf: 'center',
+        }}
       >
-         Items are not available in this Invoice.
+        Items are not available in this Invoice.
       </span>
     </section>
   ) : (
     <section className="main-section">
       <div className="order-header">
-        <div className="tab-navigator">
-          {tabs.map((tab, index) => (
-            <span
-              key={index}
-              className={`tab ${
-                selectedTab === tab ? 'selected' : ''
-              } comms-font-size-regular`}
-              onClick={() => setSelectedTab(tab)}
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...(selectedTab === tab
-                  ? {
-                      color: theme.secondary,
-                      borderColor: theme.secondary,
-                    }
-                  : { color: '#808285', borderColor: 'transparent' }),
-              }}
-            >
-              {_.startCase(_.camelCase(tab))}
-            </span>
-          ))}
-        </div>
-
+        <span
+          className={`tab comms-font-size-regular`}
+          style={{
+            borderColor: 'transparent',
+          }}
+        >
+          Payment Transactions
+        </span>
         <div className="search-container">
           <div className="search_bar">
             <COMMS_SVGS.Search className="icon" />
@@ -187,7 +235,13 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           </div>
         </div>
       </div>
-      {tabData[selectedTab]}
+
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(filteredData ?? []) ?? []}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
+      />
     </section>
   );
 };

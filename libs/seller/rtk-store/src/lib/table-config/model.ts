@@ -295,6 +295,26 @@ export type PrincipalUserColumnKey =
   | 'email'
   | 'gst'
   | 'action';
+export type MappingReportColumnKey =
+  | 'sellername'
+  | 'sellercode'
+  | 'buyercode'
+  | 'buyername'
+  | 'importsource'
+  | 'uploadedproductname'
+  | 'uploadedproductqty'
+  | 'mappedproductname'
+  | 'mappedproductqty'
+  | 'skucode'
+  | 'packing'
+  | 'mappingstatus'
+  | 'errormessage'
+  | 'orderstatus'
+  | 'orderid'
+  | 'ordernumber'
+  | 'uuid'
+  | 'mappingendtime'
+  | 'mappingstarttime';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -1043,7 +1063,8 @@ export type TableKey =
   | 'zoeyPOList'
   | 'paymentRequest'
   | 'category'
-  | 'principalAddProductToOrder';
+  | 'principalAddProductToOrder'
+  | 'mappingReport';
 
 export type BankAccountColumnKey =
   | 'bankName'

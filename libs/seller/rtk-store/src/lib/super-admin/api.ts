@@ -22,6 +22,26 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
+    mappingReport:builder.mutation<any, any>({
+      query(body) {
+        return {
+          url: `reports/api/v2/mapping-report`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    mappingDownload:builder.mutation<any, any>({
+      query(body) {
+        return {
+          url: `reports/api/v2/mapping-report/download`,
+          method: 'POST',
+          body: body,
+          responseHandler: (response) => response.arrayBuffer(),
+
+        };
+      },
+    }),
     getWorkspaceRolesList: builder.query<GetWorkspaceRolesResponse, any>({
       query: (args) => {
         return {
@@ -46,4 +66,6 @@ export const {
   useRenameRoleMutation,
   useLazyGetWorkspaceRolesListQuery,
   useLazyGetUserSupportListQuery,
+  useMappingReportMutation,
+useMappingDownloadMutation
 } = superAdminApi;

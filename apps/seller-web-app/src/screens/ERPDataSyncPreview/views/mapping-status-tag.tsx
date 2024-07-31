@@ -27,6 +27,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
     };
     let tagStyle: React.CSSProperties = {
       display: 'flex',
+      alignItems: 'center',
       gap: 3,
       borderRadius: 4,
       padding: '2px 6px',
@@ -41,7 +42,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.TickBlueRound} />
+            <img alt="tick-blue" src={Z_SVGS.TickBlueRound} />
             <span style={tagStyleText}>EXISTING</span>
           </div>
         );
@@ -53,8 +54,8 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.WarningRoundYellowSmall} />
-            <span style={tagStyleText}>PARTIALLY MAPPED</span>
+            <img alt="warning-yellow" src={Z_SVGS.WarningRoundYellowSmall} />
+            <span style={tagStyleText}>PARTIAL DATA FOUND</span>
           </div>
         );
       case 'MANUALLY_MAPPED':
@@ -65,8 +66,8 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.TickGreenRound} />
-            <span style={tagStyleText}>MAPPING FOUND</span>
+            <img alt="tick-green" src={Z_SVGS.TickGreenRound} />
+            <span style={tagStyleText}>SIMILAR DATA FOUND</span>
           </div>
         );
       case 'UNMAPPED':
@@ -77,8 +78,8 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         };
         return (
           <div style={tagStyle}>
-            <img src={Z_SVGS.WarningRoundRedSmall} />
-            <span style={tagStyleText}>MAPPING ERROR</span>
+            <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
+            <span style={tagStyleText}>DATA NOT FOUND</span>
           </div>
         );
       default:

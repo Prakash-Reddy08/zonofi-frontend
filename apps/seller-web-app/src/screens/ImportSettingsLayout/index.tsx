@@ -1,20 +1,23 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
-import { ERPDataSyncPreview } from '../ERPDataSyncPreview/erp-data-sync-preview';
-import { useImportSettingsLayout } from './use-import-settings-layout';
 import './index.scss';
+import { useLocation } from 'react-router-dom';
 
 export const ImportSettingsLayout: React.FC = () => {
+  const location = useLocation();
   const { theme } = useContext(ThemeContext);
+  const [selectedTab, setSelectedTab] = useState(0);
 
-  const { selectedTab, setSelectedTab, onClickUploadSync } =
-    useImportSettingsLayout();
-
-  if (selectedTab === 2) {
-    return <ERPDataSyncPreview onBack={() => setSelectedTab(1)} />;
-  }
+  useEffect(() => {
+    const value = location?.state;
+    if (value === 'erp') {
+      setSelectedTab(1);
+    } else {
+      setSelectedTab(0);
+    }
+  }, []);
 
   return (
     <div className="import-setting">
@@ -35,11 +38,7 @@ export const ImportSettingsLayout: React.FC = () => {
           ERP Data Sync
         </span>
       </div>
-      {selectedTab === 0 ? (
-        <BulkImports />
-      ) : (
-        <ERPDataSync onClickUploadSync={onClickUploadSync} />
-      )}
+      {selectedTab === 0 ? <BulkImports /> : <ERPDataSync />}
     </div>
   );
 };
