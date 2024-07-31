@@ -535,7 +535,11 @@ export interface EditOrderResponse {
 
 export interface EditOrderRequest {
   workspaceId: string;
-  body: {
+  orderId?: string;
+  customerId?: string;
+  poFileId?: string;
+  lines?: any;
+  body?: {
     orderId?: string;
     customerId: string;
     lines?: UpdatedLine[];

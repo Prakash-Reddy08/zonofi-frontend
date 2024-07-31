@@ -32,6 +32,10 @@ type Props = {
   productsData: ProductsData;
   onIncrement: (id: any) => void;
   onDecrement: (id: any) => void;
+  onConfirm: () => void;
+  handleAddProductFromSearch: (id) => void;
+  handleReplaceProductFromSearch: (id) => void;
+  setSelectedOrderLineId: (id) => void;
 };
 
 // Drawer Find Product start
@@ -67,7 +71,6 @@ const OrderEditScreenLayout = (props: Props) => {
   const [open, setOpen] = React.useState(false);
   const [isSearchDrawer, setIsSearchDrawer] = React.useState(false);
 
-
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
     setIsSearchDrawer(false);
@@ -83,9 +86,7 @@ const OrderEditScreenLayout = (props: Props) => {
 
   // find product addtocart button
   const [quantity, setQuantity] = useState(0);
-  const handleAddToCart = () => {
-    setQuantity(1);
-  };
+
   const handleIncrease = () => {
     setQuantity((prevQuantity) => prevQuantity + 1);
   };
@@ -362,7 +363,13 @@ const OrderEditScreenLayout = (props: Props) => {
                       <Tooltip title="Replace" arrow>
                         <Button
                           style={{ width: '16px', minWidth: '16px' }}
-                          onClick={toggleDrawer(true)}
+                          onClick={() => {
+                            toggleDrawer(true);
+                            setOpen(true);
+                            props?.setSelectedOrderLineId(
+                              lineItem?.orderLineId
+                            );
+                          }}
                         >
                           <img height={16} width={16} src={SVGS.Replace} />
                         </Button>
@@ -374,6 +381,9 @@ const OrderEditScreenLayout = (props: Props) => {
                       border: '1px solid #000',
                       borderRadius: '16px',
                       display: 'flex',
+                      visibility: lineItem?.productVariantId
+                        ? 'visible'
+                        : 'hidden',
                       justifyContent: 'center',
                       alignItems: 'center',
                       gap: '5px',
@@ -418,7 +428,7 @@ const OrderEditScreenLayout = (props: Props) => {
                         textAlign: 'center',
                       }}
                     >
-                      10
+                      {lineItem?.quantity}
                     </span>
                     <Button
                       disableRipple
@@ -466,20 +476,20 @@ const OrderEditScreenLayout = (props: Props) => {
           )}
 
           <SwipeableDrawer
-            anchor="bottom"
+            anchor="top"
             open={open}
             onClose={toggleDrawer(false)}
             onOpen={toggleDrawer(true)}
             swipeAreaWidth={drawerBleeding}
             disableSwipeToOpen={false}
             ModalProps={{
-              keepMounted: true,
+              keepMounted: false,
             }}
           >
             <StyledBox
               sx={{
                 position: 'absolute',
-                top: '-100px',
+                bottom: '-0px',
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
                 visibility: 'visible',
@@ -711,9 +721,19 @@ const OrderEditScreenLayout = (props: Props) => {
                             padding: '0px',
                             margin: '0px',
                           }}
-                          onClick={handleAddToCart}
+                          onClick={() => {
+                            isSearchDrawer &&
+                              props.handleAddProductFromSearch(
+                                product?.productVariantId
+                              );
+                            !isSearchDrawer &&
+                              props.handleReplaceProductFromSearch(
+                                product?.productVariantId
+                              );
+                            setOpen(false);
+                          }}
                         >
-                          ADD
+                          {isSearchDrawer ? 'ADD' : 'Replace'}
                         </Button>
                       ) : (
                         <div
@@ -964,7 +984,7 @@ const OrderEditScreenLayout = (props: Props) => {
           </div>
         </div>
 
-        <div
+        {/* <div
           id="order_summary"
           style={{
             background: '#fff',
@@ -1011,7 +1031,7 @@ const OrderEditScreenLayout = (props: Props) => {
                 {props?.orderData?.orderNumber || '-'}
               </li>
             </ul>
-            {/* <ul
+            <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 10px',
@@ -1029,8 +1049,8 @@ const OrderEditScreenLayout = (props: Props) => {
               >
                 INVB5283126
               </li>
-            </ul> */}
-            {/* <ul
+            </ul>
+            <ul
               style={{
                 listStyle: 'none',
                 padding: '0px 0 10px',
@@ -1048,9 +1068,9 @@ const OrderEditScreenLayout = (props: Props) => {
               >
                 765038728503717436
               </li>
-            </ul> */}
+            </ul>
           </div>
-        </div>
+        </div> */}
       </div>
 
       <div
@@ -1064,6 +1084,7 @@ const OrderEditScreenLayout = (props: Props) => {
           padding: '0px',
           margin: '0px',
         }}
+        onClick={props?.onConfirm}
       >
         <Button
           disableRipple
