@@ -15,6 +15,7 @@
     }
 
     &-option-list {
+      padding: 12px 0px;
       display: flex;
       flex-direction: column;
       background-color: white;
@@ -56,5 +57,23 @@
         text-wrap: nowrap;
       }
     }
+
+    &-create-customer-con {
+      display: flex;
+      gap: 12px;
+      padding: 8px 12px;
+      background-color: #E8F4FA;
+    }
+
+    &-add-circle {
+      width: 18px;
+      height: 18px;
+      background-color: #eaeaea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
   }
 }
