@@ -717,6 +717,7 @@ export type SellerActionStackParamList = {
     customerId?: string;
     orderNumber?: string;
     orderId?: string;
+    isFromSharedIntent?: string;
   };
   PaymentRequestScreen: { customerId?: string; initialPage?: number };
   PaymentAddQRScreen: { channelName: string; data?: any };
