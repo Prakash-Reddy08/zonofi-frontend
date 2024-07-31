@@ -42,7 +42,10 @@ export const InvoicesListScreen: FC<
 
   const handleSearchModalPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
+      allItems,
+      handleAllItemsUpdate,
+    });
   };
 
   return (

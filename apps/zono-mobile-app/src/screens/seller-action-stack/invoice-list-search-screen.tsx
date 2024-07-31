@@ -2,6 +2,7 @@ import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { SellerActionStackNavProps } from '../../navigation';
 import {
   AnimatedSearchBar,
+  InvoiceSearchView,
   Strings,
   colors,
   globalStyles,
@@ -15,8 +16,9 @@ import {
 
 export const InvoiceListSearchScreen: React.FC<
   SellerActionStackNavProps<'InvoiceListSearchScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
+  const { allItems, handleAllItemsUpdate } = route.params;
 
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();
@@ -46,7 +48,12 @@ export const InvoiceListSearchScreen: React.FC<
           placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           searchBarBackGroundColor={colors['lightTheme'].white}
         />
-        
+        <InvoiceSearchView
+          screen={'payment'}
+          requiredThirdSection={<></>}
+          allItems={allItems}
+          handleAllItemsUpdate={handleAllItemsUpdate}
+        />
       </Animated.View>
     </>
   );
