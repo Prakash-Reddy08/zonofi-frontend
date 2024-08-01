@@ -166,6 +166,7 @@ export const OrderDetailsScreen: React.FC = () => {
             sortBy: 'sequence',
             sortDirection: 'ASC',
             customerId: inviteId,
+            includePromotionData: true,
           },
         });
       } else {
@@ -178,6 +179,7 @@ export const OrderDetailsScreen: React.FC = () => {
             includeCustomer: true,
             includePromotions: true,
             customerId: inviteId,
+            includePromotionData: true,
           },
         });
       }
