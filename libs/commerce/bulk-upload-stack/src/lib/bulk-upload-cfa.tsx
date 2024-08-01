@@ -4,18 +4,17 @@ import {
   getConfigByTableKey,
   useAppSelector,
   useBulkUploadMutation,
-  getWorkspaceId,
   getWorkspace,
   getSearchKey,
   showToast,
   useLazyGetAllStatesQuery,
   CfaFormDetails,
   isOpenDrawerProps,
-  addListInputItems,
   getAppliedFilters,
   getSelectedFilterIds,
   ListInputItemOptions,
   ErrorVariants,
+  getPaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -24,7 +23,6 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
-  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -52,6 +50,7 @@ interface stateOption {
 }
 
 interface CfaUpload {
+  id: number;
   cfaName: string;
   cfaCode: string;
   mobileNumber: string;
@@ -63,29 +62,42 @@ interface CfaUpload {
   stateCode?: string;
 }
 
-export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
+export const BulkUploadCfa = ({ fileData, fileName }: any) => {
   const currentTheme = useContext(ThemeContext);
+  const navigate = useNavigate();
   const { theme } = currentTheme;
 
   const [postCfaBulk, cfasResponse] = useBulkUploadMutation();
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkCfaUpload'));
   const selectedConfig = columnConfig;
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchText = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const pagination = useAppSelector(getPaginationKey);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const [sortBy, setSortBy] = useState('');
-
-  const searchText = useAppSelector(getSearchKey);
-  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [isSearchShow, setIsSearchShow] = useState(false);
   const [editableData, setEditableData] = useState<CfaUpload[]>([]);
-
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
-  const [searchedData, setSearchedData] = useState<CfaUpload[]>([]);
-
+  const [convertedData, setConvertedData] = useState<CfaUpload[]>([]);
+  const [totalRecords, setTotalRecords] = useState(fileData?.length);
+  const [pageSize, setPageSize] = useState(pagination || 0);
+  const [pageNo, setPageNo] = useState(1);
+  const [startRecord, setStartRecord] = useState(1);
+  const [endRecord, setEndRecord] = useState(pageSize);
+  const [editedRecords, setEditedRecords] = useState<CfaUpload[]>([]);
+  const [deletedProductsIds, setDeletedProductsIds] = useState<number[]>([]);
+  const [currentEditId, setCurrentEditId] = useState<number>();
+  const [proceedModal, setProceedModal] = useState<boolean>(false);
+  const [successModal, setSuccessModal] = useState<boolean>(false);
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
   const [currentEdit, setCurrentEdit] = useState<CfaFormDetails>({
     name: '',
     code: '',
@@ -104,34 +116,12 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     businessPan: '',
     gstNumber: '',
   });
-
-  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
-
-  const [proceedModal, setProceedModal] = useState<boolean>(false);
-
-  const [successModal, setSuccessModal] = useState<boolean>(false);
-
-  const [stateOptions, setStateOptions] = useState<
-    {
-      value: string;
-      label: string;
-    }[]
-  >([]);
-
   const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
 
-  const [isSearchShow, setIsSearchShow] = useState(false);
-
-  const workspaceDetails = useAppSelector(getWorkspace);
   const companyCode = workspaceDetails?.code;
-
-  const navigate = useNavigate();
-
-  const [sortDirection, setSortDirection] = useState('ASC');
-
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const handleNavigate = () => {
@@ -150,8 +140,15 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     handleNavigate
   );
 
-  const parseData = async (data: CfaUpload[]) => {
-    const temp = data?.map((item: any) => {
+  const parseData = async (
+    data: CfaUpload[],
+    startRecord?: number,
+    endRecord?: number
+  ) => {
+    if (startRecord && endRecord) {
+      data = data?.slice(startRecord - 1, endRecord);
+    }
+    return data?.map((item: any) => {
       const selectedState = isObject(item?.state)
         ? item?.state
         : stateOptions?.find((state) => {
@@ -173,36 +170,25 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         country: 'IN',
       };
     });
-    setEditableData(temp);
   };
 
   useEffect(() => {
-    parseData(convertedData);
-  }, [convertedData, stateOptions?.length]);
+    getStatesAPI();
+  }, []);
 
   useEffect(() => {
-    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
-      data?.map((x: any) => ({
-        id: x[idKey],
-        value: x[valueKey],
-        selected: false,
-      }));
-
-    const stateInputItems = mapDataToInputItems(
-      getStatesAPIResponse?.data,
-      'id',
-      'name'
-    );
-    dispatch(
-      addListInputItems({
-        inputItems: stateInputItems,
-        key: ListInputItemOptions?.states,
-      })
-    );
-  }, [getStatesAPIResponse?.data]);
+    setConvertedData(fileData);
+    setTotalRecords(fileData?.length);
+  }, [fileData]);
 
   useEffect(() => {
-    let filteredData = [...editableData];
+    parseData(convertedData, startRecord, endRecord).then((res) =>
+      setEditableData(res)
+    );
+  }, [convertedData, stateOptions]);
+
+  useEffect(() => {
+    let filteredData = [...convertedData];
 
     const statesFilter = getSelectedIds(ListInputItemOptions?.states);
 
@@ -222,7 +208,8 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       }
     }
 
-    if (searchText) {
+    if (searchText?.length !== 0) {
+      onChangePageSize(20);
       filteredData = filteredData.filter(
         (data) =>
           data?.mobileNumber
@@ -232,19 +219,14 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           data?.cfaName?.toLowerCase()?.includes(searchText?.toLowerCase())
       );
     }
-    if (
-      (searchText?.length || statesFilter?.length) &&
-      filteredData?.length === 0
-    ) {
-      setFilterEmpty(true);
-    } else {
-      setFilterEmpty(false);
-      setSearchedData(filteredData);
-    }
+    parseData(filteredData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
   }, [
-    editableData,
+    convertedData,
     searchText,
-    mobileNumber,
+    pageNo,
+    pageSize,
     appliedFilters?.listInputItem?.[ListInputItemOptions?.states],
   ]);
 
@@ -265,26 +247,66 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     return;
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerSearchList('searchTerm');
   }, [searchText]);
 
   const handleEdit = (data: CfaUpload) => {
-    const newData = editableData?.map((i: any, index: any) => {
-      if (index === currentEditIndex) {
+    const ModifiedData = convertedData
+      ?.map((i: any) => {
+        const obj = editedRecords?.find((obj) => obj.id === i.id);
+        return obj ? obj : i;
+      })
+      ?.filter((i: CfaUpload) => !deletedProductsIds?.includes(Number(i?.id)));
+
+    const newData = ModifiedData?.map((i: any) => {
+      if (i?.id === currentEditId) {
         return data;
       } else {
         return i;
       }
     });
-    parseData(newData);
+
+    const index = editedRecords.findIndex((obj) => obj.id === data.id);
+    const arr = [...editedRecords];
+    if (index !== -1) {
+      arr[index] = data;
+    } else {
+      arr.push(data);
+    }
+    setEditedRecords(arr);
+    setConvertedData(newData);
+    parseData(newData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
   };
 
-  const handleDelete = (ind: number) => {
-    const newData = editableData?.filter(
-      (i: CfaUpload, index: number) => index !== ind
+  const handleDelete = (id: number) => {
+    const newData = convertedData?.filter(
+      (i: CfaUpload, index: number) => i?.id !== id
     );
-    setEditableData(newData);
+    setConvertedData(newData);
+    parseData(newData, startRecord, endRecord)?.then((res) =>
+      setEditableData(res)
+    );
+  };
+
+  const onChangePageNo = (newPageNo: number) => {
+    if (newPageNo > pageNo) {
+      setStartRecord(startRecord + pageSize);
+      setEndRecord(endRecord + pageSize);
+    } else {
+      setStartRecord(startRecord - pageSize);
+      setEndRecord(endRecord - pageSize);
+    }
+    setPageNo(newPageNo);
+  };
+
+  const onChangePageSize = (newPageSize: number) => {
+    setPageNo(1);
+    setStartRecord(1);
+    setEndRecord(newPageSize);
+    setPageSize(newPageSize);
   };
 
   const getRowCellDataMap = (data: CfaUpload[]) => {
@@ -321,8 +343,9 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
               ]}
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
-                setCurrentEditIndex(index);
+                setCurrentEditId(item?.id);
                 setCurrentEdit({
+                  id: item?.id,
                   name: item?.cfaName,
                   code: item?.cfaCode,
                   phone: item?.mobileNumber,
@@ -374,7 +397,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
                   backgroundColor: 'inherit',
                 },
               ]}
-              onPress={() => handleDelete(index)}
+              onPress={() => handleDelete(item?.id)}
             >
               <Icon
                 type={'antdesign'}
@@ -407,33 +430,34 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   };
 
   const postCfas = () => {
-    const cfas = editableData?.map((item: CfaUpload) => {
-      return {
+    parseData(convertedData)?.then((res) => {
+      const cfas = res?.map((item: CfaUpload) => {
+        return {
+          companyCode: companyCode,
+          fulfillmentLocationCode: item?.cfaCode ? item?.cfaCode : '',
+          GSTNumber: '',
+          supplierName: item?.cfaName ? item?.cfaName : '',
+          isActive: true,
+          stateCode: item?.state?.value,
+          cityName: item?.city ?? '',
+          email: item?.email ?? '',
+          fulfillmentAddress: '',
+          businessPan: '',
+          postalCode: item?.pinCode ? item?.pinCode : '',
+          country: item?.country ?? '',
+          phone: item?.mobileNumber ? item?.mobileNumber : '',
+        };
+      });
+
+      const payload = {
+        entity: 'CFA_MASTER',
+        records: cfas?.length > 0 ? cfas : [],
         companyCode: companyCode,
-        fulfillmentLocationCode: item?.cfaCode ? item?.cfaCode : '',
-        GSTNumber: '',
-        supplierName: item?.cfaName ? item?.cfaName : '',
-        isActive: true,
-        stateCode: item?.state?.value,
-        cityName: item?.city ?? '',
-        email: item?.email ?? '',
-        fulfillmentAddress: '',
-        businessPan: '',
-        postalCode: item?.pinCode ? item?.pinCode : '',
-        country: item?.country ?? '',
-        phone: item?.mobileNumber ? item?.mobileNumber : '',
+        fileName: fileName ?? '',
+        workspaceId: workspaceDetails?.id ?? '',
       };
+      postCfaBulk(payload);
     });
-
-    const payload = {
-      entity: 'CFA_MASTER',
-      records: cfas?.length > 0 ? cfas : [],
-      companyCode: companyCode,
-      fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.id ?? '',
-    };
-
-    postCfaBulk(payload);
   };
 
   useEffect(() => {
@@ -451,10 +475,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       }, 1500);
     }
   }, [cfasResponse]);
-
-  useEffect(() => {
-    getStatesAPI();
-  }, []);
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
@@ -485,50 +505,48 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter']}
+          right={['search', 'pagination']}
           heading={{
-            text: `Imported ${convertedData?.length} ${
-              convertedData?.length > 1 ? 'CFAs' : 'CFA'
+            text: `Imported ${totalRecords} ${
+              totalRecords > 1 ? 'CFAs' : 'CFA'
             }`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions?.states],
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: onChangePageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onChangePageSize,
           }}
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: searchedData ?? [],
+            searchData: [],
             placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
             showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
-      {getStatesAPIResponse?.isLoading ? (
-        <TableSkeleton columnCount={5} />
-      ) : filterEmpty ? (
+      {editableData?.length === 0 ? (
         <EmptyView
-          minHeight={'85.5vh'}
+          minHeight={'0'}
           image={SVGS.NoProducts}
           header={'No Cfas available.'}
           subHeader={''}
         />
       ) : (
-        <View
-          // @ts-ignore
-          style={{ height: '100%', maxHeight: '78vh' }}
-        >
+        <View style={{ flex: 1 }}>
           <AllInclusiveTable
             columns={columns}
-            data={
-              getRowCellDataMap(
-                searchedData?.length > 0 ? searchedData : editableData ?? []
-              ) ?? []
-            }
+            data={getRowCellDataMap(editableData ?? [])}
             wrapperClassName="fixActionColumn"
           />
           <View
@@ -540,18 +558,22 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           >
             <Button
               variant={'gradient'}
-              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
-                editableData?.length
-              } ${
-                editableData?.length > 1 || editableData?.length === 0
-                  ? 'CFAs'
-                  : 'CFA'
-              }`}
+              text={
+                cfasResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
+                      convertedData?.length
+                    } ${
+                      convertedData?.length > 1 || convertedData?.length === 0
+                        ? 'CFAs'
+                        : 'CFA'
+                    }`
+              }
               onPress={() => postCfas()}
               outerStyle={{ width: 180 }}
-              disabled={editableData?.length === 0}
+              disabled={convertedData?.length === 0}
               gradientColors={
-                editableData?.length === 0
+                convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }
