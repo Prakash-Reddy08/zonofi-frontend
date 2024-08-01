@@ -5,7 +5,7 @@ import { BulkRecordMappingStatus } from '@zonofi/seller-rtk-store';
 
 interface MappingStatusTagProps {
   status: BulkRecordMappingStatus;
-  subText?: string;
+  subText?: string | JSX.Element;
   entity?: string;
 }
 
@@ -71,24 +71,35 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
         return (
           <div style={tagStyle}>
             <img alt="tick-green" src={Z_SVGS.TickGreenRound} />
-            <span style={tagStyleText}>SIMILAR DATA FOUND</span>
+            <span style={tagStyleText}>
+              {entity === 'INVOICE' ? 'PROCESSED' : 'SIMILAR DATA FOUND'}
+            </span>
           </div>
         );
       case 'MAPPING_NOT_FOUND':
-        tagStyle = { ...tagStyle, backgroundColor: '#E8D8FF' };
+        tagStyle = {
+          ...tagStyle,
+          backgroundColor: entity === 'INVOICE' ? '#FDE0D9' : '#E8D8FF',
+        };
         tagStyleText = {
           ...tagStyleText,
-          color: '#8C3CFF',
+          color: entity === 'INVOICE' ? '#DD360C' : '#8C3CFF',
         };
         return (
           <div style={tagStyle}>
             <img
               alt="warning-red"
               src={
-                entity === 'CUSTOMER' ? Z_SVGS.NewCustomer : Z_SVGS.NewProduct
+                entity === 'INVOICE'
+                  ? Z_SVGS.WarningRoundRedSmall
+                  : entity === 'CUSTOMER'
+                  ? Z_SVGS.NewCustomer
+                  : Z_SVGS.NewProduct
               }
             />
-            <span style={tagStyleText}>NEW {entity ?? ''}</span>
+            <span style={tagStyleText}>
+              {entity === 'INVOICE' ? 'NOT PROCESSED' : `NEW ${entity ?? ''}`}
+            </span>
           </div>
         );
       // case 'MAPPING_NOT_FOUND':
@@ -111,7 +122,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
   return (
     <div style={mappingStatusTagStyle}>
       {getTag()}
-      {subText && <span>{subText}</span>}
+      {subText && <>{subText}</>}
     </div>
   );
 };

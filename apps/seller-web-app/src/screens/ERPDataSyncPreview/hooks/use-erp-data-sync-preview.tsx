@@ -1,20 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ColumnMapping, Customers, Invoices } from '../views';
-import { ActiveStep, ERPData, MasterEnum, MasterToStepperEnum } from '../model';
-import { dummyInvoices } from '../dummydata';
-import Products from '../views/products';
+import { ColumnMapping, Customers, Invoices, Products } from '../views';
+import { MasterEnum, MasterToStepperEnum } from '../model';
 import { ErpUploadBatchDetailsResponse } from '@zonofi/seller-rtk-store';
 
 export const useERPDataSyncPreview = (
   erpBatchDetailsAPIResponse: ErpUploadBatchDetailsResponse,
   erpBatchDetailsSuccess: boolean
 ) => {
-  const [erpData, setErpData] = useState<ERPData>({
-    customers: [],
-    products: [],
-    invoices: [...dummyInvoices],
-  });
-
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
 
@@ -28,10 +20,6 @@ export const useERPDataSyncPreview = (
 
   const onMapColumns = () => {
     setActiveStep(steps[steps?.indexOf(activeStep) + 1]);
-  };
-
-  const updateErpData = (updatedData: ERPData) => {
-    setErpData(updatedData);
   };
 
   const isMapColumnDisable = useMemo(() => {
@@ -74,7 +62,6 @@ export const useERPDataSyncPreview = (
       case 'Invoices':
         return (
           <Invoices
-            erpData={erpData}
             uploadBatchId={
               erpBatchDetailsAPIResponse?.records?.filter(
                 (item) => item?.entity === MasterEnum.INVOICE_INBOUND
@@ -136,7 +123,6 @@ export const useERPDataSyncPreview = (
     activeStep,
     setActiveStep,
     getActiveStep,
-    setErpData,
     onSkipStep,
     onContinue,
   };
