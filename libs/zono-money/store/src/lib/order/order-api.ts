@@ -157,9 +157,9 @@ export const OrderApi = zonoApi.injectEndpoints({
     }),
     editOrder: builder.mutation<EditOrderResponse, EditOrderRequest>({
       query: (args) => {
-        const { workspaceId, ...body } = args;
+        const { workspaceId, body } = args;
         return {
-          url: `hub/commerce-v2/orders/update/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/commerce-v2/orders/edit/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: body,
         };
