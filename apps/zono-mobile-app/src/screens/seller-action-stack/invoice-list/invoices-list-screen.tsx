@@ -12,14 +12,11 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
-  Invoice,
-  TrackEventType,
   dispatch,
   getAllSelectedItems,
   getCurrentChannel,
   updateAllSelectedItem,
   useAppSelector,
-  useSendInvoices,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
@@ -40,30 +37,16 @@ export const InvoicesListScreen: FC<
     }
   }, [screenName]);
 
-  const { handleSentPress } = useSendInvoices({
-    allSelectedItems,
-    navigation,
-    successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    trackeventType: TrackEventType.SEND_INVOICES,
-  });
-
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
       data: allSelectedItems,
       channel: channel,
-      handleSentPress,
     });
   };
 
   const handleSearchModalPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
-      handlePaymentInvoicePress,
-    });
-  };
-
-  const handlePaymentInvoicePress = (item: Invoice) => {
-    dispatch(updateAllSelectedItem(item));
+    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN);
   };
 
   return (
@@ -111,7 +94,6 @@ export const InvoicesListScreen: FC<
         onTotalInvoicesUpdate={(val) => setTotalItems(val)}
         requiredThirdSection={<></>}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
-        onPaymentInvoicePress={handlePaymentInvoicePress}
       />
       <View
         style={[

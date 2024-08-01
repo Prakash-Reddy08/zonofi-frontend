@@ -6,13 +6,17 @@ import {
   InvoiceInfoCard,
   Strings,
   TopHeader,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
   Invoice,
+  TrackEventType,
+  getAllSelectedItems,
   getLoaderState,
   useAppSelector,
+  useSendAction,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
@@ -45,9 +49,17 @@ const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
 export const InvoicePreviewScreen: FC<
   SellerActionStackNavProps<'InvoicePreviewScreen'>
 > = ({ navigation, route }) => {
-  const { data, channel, handleSentPress } = route.params;
+  const { data, channel } = route.params;
   const [invoiceData, setInvoiceData] = useState<Invoice[]>(data || []);
   const loader = useAppSelector(getLoaderState);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+
+  const { handleSentPress } = useSendAction({
+    allSelectedItems,
+    navigation,
+    successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    trackeventType: TrackEventType.SEND_INVOICES,
+  });
 
   useEffect(() => {
     setInvoiceData(data);

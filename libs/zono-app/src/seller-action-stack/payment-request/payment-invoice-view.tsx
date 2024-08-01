@@ -2,11 +2,13 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
+  dispatch,
   getAllSelectedItems,
   getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateAllSelectedItem,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -28,7 +30,6 @@ interface PaymentInvoiceViewProps {
   paddingTop?: number;
   screen?: string;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;
-  onPaymentInvoicePress: (item: Invoice) => void;
   requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
@@ -39,7 +40,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   dateRange,
   screen = '',
   onTotalInvoicesUpdate = () => {},
-  onPaymentInvoicePress,
   requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
@@ -158,11 +158,13 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
             key={item.id}
             item={item}
             screen={'payment'}
-            onPaymentInvoicePress={onPaymentInvoicePress}
+            onPaymentInvoicePress={(item: Invoice) => {
+              dispatch(updateAllSelectedItem(item));
+            }}
             requiredThirdSection={requiredThirdSection}
           />
         ),
-    [screen, onPaymentInvoicePress]
+    [screen]
   );
 
   return (

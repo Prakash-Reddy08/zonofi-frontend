@@ -19,19 +19,19 @@ import {
 import { useTrackEventMutation } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
 
-interface UseSendInvoicesParams {
+interface UseSendActionParams {
   allSelectedItems: any[];
   navigation: NavigationProp<any>;
   successScreen?: string;
   trackeventType?: TrackEventType;
 }
 
-export const useSendInvoices = ({
+export const useSendAction = ({
   allSelectedItems,
   navigation,
   successScreen = '',
   trackeventType,
-}: UseSendInvoicesParams) => {
+}: UseSendActionParams) => {
   const dispatch = useDispatch();
   const { publishMessage } = usePublishMessage();
   const [trackEventAPI] = useTrackEventMutation();

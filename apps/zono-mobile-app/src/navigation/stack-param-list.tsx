@@ -725,12 +725,8 @@ export type SellerActionStackParamList = {
   InvoicePreviewScreen: {
     data: any[];
     channel: any;
-    handleSentPress: () => void;
   };
-  InvoiceListSearchScreen: {
-    handleAllItemsUpdate?: (items: Invoice[]) => void;
-    handlePaymentInvoicePress: (item: Invoice) => void;
-  };
+  InvoiceListSearchScreen: undefined;
 };
 
 /**

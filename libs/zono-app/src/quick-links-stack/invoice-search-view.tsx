@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Invoice,
   RecentSearchTypes,
+  dispatch,
   getAllSelectedItems,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateAllSelectedItem,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -17,14 +19,12 @@ interface InvoiceSearchViewProps {
   dateRange?: DateRange;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
-  onPaymentInvoicePress: (item: Invoice) => void;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
   screen = '',
   requiredThirdSection,
-  onPaymentInvoicePress,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -67,12 +67,14 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         item={item}
         screen={screen}
         onPaymentInvoicePress={
-          screen === 'payment' ? () => onPaymentInvoicePress(item) : undefined
+          screen === 'payment'
+            ? (item: Invoice) => dispatch(updateAllSelectedItem(item))
+            : undefined
         }
         requiredThirdSection={requiredThirdSection}
       />
     ),
-    [screen, onPaymentInvoicePress, requiredThirdSection]
+    [screen, requiredThirdSection]
   );
 
   return (

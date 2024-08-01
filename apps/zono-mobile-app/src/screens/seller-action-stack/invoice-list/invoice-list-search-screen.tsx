@@ -16,9 +16,8 @@ import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 export const InvoiceListSearchScreen: React.FC<
   SellerActionStackNavProps<'InvoiceListSearchScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { handlePaymentInvoicePress } = route.params;
 
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();
@@ -49,11 +48,7 @@ export const InvoiceListSearchScreen: React.FC<
           placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           searchBarBackGroundColor={colors['lightTheme'].white}
         />
-        <InvoiceSearchView
-          screen={'payment'}
-          requiredThirdSection={<></>}
-          onPaymentInvoicePress={handlePaymentInvoicePress}
-        />
+        <InvoiceSearchView screen={'payment'} requiredThirdSection={<></>} />
       </Animated.View>
     </>
   );
