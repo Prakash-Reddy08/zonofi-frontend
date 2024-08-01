@@ -117,7 +117,10 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
           {showCreateCutomer && (
             <div
               className="drop-down-create-customer-con"
-              onClick={() => onClickCreateCustomer && onClickCreateCustomer()}
+              onClick={() => {
+                onClickCreateCustomer && onClickCreateCustomer();
+                setShowOption(false);
+              }}
             >
               <div className="drop-down-add-circle">
                 <img
@@ -143,7 +146,7 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
               color: '#8590A2',
-              padding: '0px 12px',
+              padding: '8px 12px',
             }}
           >
             Recommended {master}

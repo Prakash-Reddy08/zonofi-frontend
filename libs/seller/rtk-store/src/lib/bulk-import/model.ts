@@ -87,7 +87,35 @@ export interface BulkImportDataRecord {
   phone2: string;
   customerDetails_gstin: string;
   customerDetails_name: string;
-  mapping_status: string;
+  mapping_status: BulkRecordMappingStatus;
+
+  isActive: boolean;
+  customerDetails: any;
+  customerGroupCodes: any;
+  status: any;
+  cfa: any;
+  upload_status: string;
+  mapping_criteria: any;
+  mapping_suggested: any;
+  mapping_selected: any;
+  customerDetails_telephone: any;
+  customerDetails_email: any;
+  customerDetails_CSTNumber: any;
+  customerDetails_dlNumber: any;
+  customerDetails_dlExpiry: any;
+  customerDetails_distributorChannel: any;
+  customerDetails_grossCreditLimit: any;
+  customerDetails_creditLimitPeriod: any;
+  customerDetails_shippingAddress_shippingAddress1: any;
+  customerDetails_shippingAddress_shippingAddress2: any;
+
+  customerDetails_physicalAddress_address1: any;
+  customerDetails_physicalAddress_address2: any;
+  customerDetails_postalCode: any;
+  customerDetails_stateCode: any;
+  customerDetails_countryCode: string;
+  customerDetails_cityName: any;
+  customerDetails_creditLimitDetails: any;
 }
 
 export interface BulkImportDataMdmerror {
@@ -307,3 +335,10 @@ export interface ErpUploadBatchDetailsShippingAddress {
   shippingAddress1: string;
   shippingAddress2: string;
 }
+
+export type BulkRecordMappingStatus =
+  | 'MANUALLY_MAPPED'
+  | 'EXISTING'
+  | 'MAPPING_FOUND'
+  | 'MAPPED_PARTIALLY'
+  | 'MAPPING_NOT_FOUND';
