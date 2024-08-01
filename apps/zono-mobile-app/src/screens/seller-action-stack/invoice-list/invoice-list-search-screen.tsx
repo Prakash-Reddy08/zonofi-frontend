@@ -18,7 +18,7 @@ export const InvoiceListSearchScreen: React.FC<
   SellerActionStackNavProps<'InvoiceListSearchScreen'>
 > = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
-  const { allItems, handlePaymentInvoicePress } = route.params;
+  const { handlePaymentInvoicePress } = route.params;
 
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();
@@ -52,7 +52,6 @@ export const InvoiceListSearchScreen: React.FC<
         <InvoiceSearchView
           screen={'payment'}
           requiredThirdSection={<></>}
-          allItems={allItems}
           onPaymentInvoicePress={handlePaymentInvoicePress}
         />
       </Animated.View>

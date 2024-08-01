@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
-import { Invoice } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  dispatch,
+  getAllSelectedItems,
+  updateAllSelectedItem,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import {
   AnimatedSearchBar,
@@ -21,7 +27,11 @@ interface FromInvoicesRequestViewProps {
 export const FromInvoicesRequestView: React.FC<
   FromInvoicesRequestViewProps
 > = ({ navigation, channelName }) => {
-  const [allItems, setAllItems] = React.useState<Invoice[]>([]);
+  
+  useEffect(() => {
+    dispatch(updateAllSelectedItem({}));
+  }, []);
+
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
@@ -29,6 +39,7 @@ export const FromInvoicesRequestView: React.FC<
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
+  const allItems = useAppSelector(getAllSelectedItems);
 
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
@@ -38,15 +49,7 @@ export const FromInvoicesRequestView: React.FC<
   };
 
   const handlePaymentInvoicePress = (item: Invoice) => {
-    setAllItems((prevItems) => {
-      const itemExists = prevItems.some(
-        (existingItem) => existingItem.id === item.id
-      );
-      const updatedItems = itemExists
-        ? prevItems.filter((existingItem) => existingItem.id !== item.id)
-        : [...prevItems, item];
-      return updatedItems;
-    });
+    dispatch(updateAllSelectedItem(item));
   };
 
   return (
@@ -82,7 +85,6 @@ export const FromInvoicesRequestView: React.FC<
         dateRange={dateRange}
         screen={'payment'}
         onPaymentInvoicePress={handlePaymentInvoicePress}
-        allItems={allItems}
       />
       <View
         style={[

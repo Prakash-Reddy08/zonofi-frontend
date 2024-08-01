@@ -34,6 +34,7 @@ import { drawerConfigSlice } from '../drawer-config';
 import { zoeySlice } from '../zoey';
 import { homeSlice } from '../home/slice';
 import { visitSlice } from '../visits';
+import { sellerActionSlice } from '../seller-action';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -76,6 +77,7 @@ const appReducer = combineReducers({
   [zoeySlice.name]: zoeySlice.reducer,
   [homeSlice.name]: homeSlice.reducer,
   [visitSlice.name]: visitSlice.reducer,
+  [sellerActionSlice.name]: sellerActionSlice.reducer,
 });
 
 export default appReducer;

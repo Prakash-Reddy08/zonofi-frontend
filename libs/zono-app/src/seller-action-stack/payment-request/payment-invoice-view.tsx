@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
+  getAllSelectedItems,
   getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -28,7 +29,6 @@ interface PaymentInvoiceViewProps {
   screen?: string;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;
   onPaymentInvoicePress: (item: Invoice) => void;
-  allItems: Invoice[];
   requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
@@ -40,7 +40,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   screen = '',
   onTotalInvoicesUpdate = () => {},
   onPaymentInvoicePress,
-  allItems,
   requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
@@ -50,6 +49,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+  const allItems = useAppSelector(getAllSelectedItems);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();

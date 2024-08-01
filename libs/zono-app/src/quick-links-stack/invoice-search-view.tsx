@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Invoice,
   RecentSearchTypes,
+  getAllSelectedItems,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -16,7 +17,6 @@ interface InvoiceSearchViewProps {
   dateRange?: DateRange;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
-  allItems?: Invoice[];
   onPaymentInvoicePress: (item: Invoice) => void;
 }
 
@@ -24,7 +24,6 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
   screen = '',
   requiredThirdSection,
-  allItems = [],
   onPaymentInvoicePress,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -32,6 +31,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+  const allItems = useAppSelector(getAllSelectedItems);
 
   React.useEffect(() => {
     if (searchKey?.length > 2) {

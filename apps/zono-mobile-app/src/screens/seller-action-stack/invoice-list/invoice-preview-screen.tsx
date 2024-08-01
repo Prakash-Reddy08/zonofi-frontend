@@ -2,31 +2,20 @@ import React, { FC, useEffect, useState } from 'react';
 import { FlatList, View, Text, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
-  ErrorVariants,
   GradientButton,
   InvoiceInfoCard,
   Strings,
   TopHeader,
-  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
   Invoice,
-  MessagePayload,
-  MessageType,
-  TrackEventType,
-  dispatch,
-  getUserData,
-  showToast,
+  getLoaderState,
   useAppSelector,
-  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
-import { usePublishMessage } from '@zonofi/pubnub-common';
-import uuid from 'react-native-uuid';
-import moment from 'moment';
 import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 interface ThirdSectionProps {
@@ -56,13 +45,10 @@ const ThirdSection: FC<ThirdSectionProps> = ({ onRemovePress, item }) => (
 export const InvoicePreviewScreen: FC<
   SellerActionStackNavProps<'InvoicePreviewScreen'>
 > = ({ navigation, route }) => {
-  const { data, channel } = route.params;
+  const { data, channel, handleSentPress } = route.params;
   const [invoiceData, setInvoiceData] = useState<Invoice[]>(data || []);
-  const { publishMessage } = usePublishMessage();
-  const userDetails = useAppSelector(getUserData);
-  const [trackEventAPI] = useTrackEventMutation();
+  const loader = useAppSelector(getLoaderState);
 
-  const [loader, setloader] = useState<boolean>(false);
   useEffect(() => {
     setInvoiceData(data);
   }, [data]);
@@ -83,58 +69,6 @@ export const InvoicePreviewScreen: FC<
       }
     />
   );
-
-  const handleSentPress = async () => {
-    setloader(true);
-    const messageId = uuid.v4() as string;
-    const messageData = invoiceData.map((invoice) => {
-      const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
-      return {
-        id,
-        docNumber,
-        dueDate,
-        invoiceAmount,
-        docs,
-      };
-    });
-
-    const message: MessagePayload = {
-      cId: channel?.id,
-      sId: userDetails?.id,
-      type: MessageType.INVOICE_LIST,
-      _id: messageId,
-      cAt: moment().valueOf(),
-      user: {
-        lName: userDetails?.lastName,
-        fName: userDetails?.firstName,
-        mbl: userDetails?.mobile,
-        email: userDetails?.email,
-        id: userDetails?.id,
-      },
-      chnType: channel?.channelType,
-      _v: 2,
-      data: messageData,
-    };
-
-    await publishMessage(channel?.id, message, userDetails?.id)
-      .then(() => {
-        trackEventAPI({ eventType: TrackEventType.SEND_INVOICES });
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        setloader(false);
-      })
-      .catch(() => {
-        setloader(false);
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Something went wrong',
-            responseStatus: 'Warning',
-            type: ErrorVariants.WARNING,
-          })
-        );
-      });
-  };
 
   return (
     <View
