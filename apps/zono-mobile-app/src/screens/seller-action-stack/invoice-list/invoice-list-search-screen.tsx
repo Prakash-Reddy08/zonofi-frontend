@@ -23,6 +23,7 @@ export const InvoiceListSearchScreen: React.FC<
   const onClose = () => {
     navigation.canGoBack && navigation.goBack();
   };
+
   return (
     <>
       <Animated.View
