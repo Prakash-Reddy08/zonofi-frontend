@@ -24,7 +24,7 @@ import {
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import './views.scss';
-import { confirmModalDummyDataProducts } from '../dummydata';
+import { confirmModalDummyDataProducts } from './modalData';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
 import { MappingStatusTag } from './mapping-status-tag';
