@@ -192,8 +192,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
     }
   }, [uploadedFiles]);
 
-
-
   useEffect(() => {
     if (
       invoiceParsedDataResponse?.isSuccess &&
@@ -203,15 +201,18 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         invoiceParsedDataResponse?.data?.invoiceDate ?? new Date()?.toString();
 
       const invoiceDate = parseDate(parsedInvoiceDate)
-      //@ts-ignore
-        ? parseDate(parsedInvoiceDate).toISOString()
+        ? //@ts-ignore
+          parseDate(parsedInvoiceDate).toISOString()
         : '';
 
       const parsedDueDate: string =
         invoiceParsedDataResponse?.data?.dueDate ?? parsedInvoiceDate;
       const dueDate = parseDate(parsedDueDate)
-       //@ts-ignore
-        ? parseDate(parsedDueDate).toISOString()
+        ? //@ts-ignore
+          parseDate(parsedDueDate).toISOString()
+        : '';
+      const amount = invoiceParsedDataResponse?.data?.invoiceAmount
+        ? invoiceParsedDataResponse?.data?.invoiceAmount?.replace(/[, ]/g, '')
         : '';
 
       setInvoiceDetails({
@@ -221,11 +222,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
           : '',
-        invoiceAmount: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.invoiceAmount
-        )
-          ? invoiceParsedDataResponse?.data?.invoiceAmount
-          : '',
+        invoiceAmount: amount,
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
