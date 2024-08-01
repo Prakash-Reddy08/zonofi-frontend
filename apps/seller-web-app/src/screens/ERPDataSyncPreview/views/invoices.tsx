@@ -12,23 +12,18 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ERPDataSyncInvoiceConfig } from '../configs/invoices';
-import { ERPData } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import './views.scss';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoicesProps {
-  erpData: ERPData;
   uploadBatchId: string;
 }
 
-export const Invoices: React.FC<InvoicesProps> = ({
-  erpData,
-  uploadBatchId,
-}) => {
+export const Invoices: React.FC<InvoicesProps> = ({ uploadBatchId }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getInvoicesListAPI, getInvoicesListAPIResponse] =
+  const [getInvoicesPreviewAPI, getInvoicesPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
 
   const columns = useReactTableCell(
@@ -40,24 +35,26 @@ export const Invoices: React.FC<InvoicesProps> = ({
   );
 
   const getColumnData = () => {
-    return erpData?.invoices?.map((item) => {
+    return getInvoicesPreviewAPIResponse?.data?.records?.map((item, index) => {
       return {
-        sNo: item.sNo,
-        invoiceNumber: item.invoiceNumber,
-        invoiceDate: item.invoiceDate,
-        coNumber: item.coNumber,
-        customerName: item.customerName,
-        dueDate: item.dueDate,
-        invoiceAmt: getFormattedAmount(item.invoiceAmt),
-        amountPaid: getFormattedAmount(item.amountPaid),
-        paymentID: item.paymentID,
-        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
+        sNo: index + 1,
+        invoiceNumber: item?.docNumber || '-',
+        invoiceDate: item?.invoiceDate || '-',
+        coNumber: '-',
+        customerName: item?.distributorCode || '-',
+        dueDate: item?.dueDate || '-',
+        invoiceAmt: getFormattedAmount(item?.invoiceAmount),
+        amountPaid: getFormattedAmount(0),
+        paymentID: '-',
+        mappingStatus: (
+          <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
+        ),
       };
     });
   };
 
   useEffect(() => {
-    getInvoicesListAPI({
+    getInvoicesPreviewAPI({
       uploadBatchId: uploadBatchId,
       params: {
         entity: 'INVOICE_INBOUND',
@@ -75,7 +72,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
           heading={{ text: 'Invoices', fontSize: 16 }}
           subHeading={{
             text: 'Below are the invoices from the file.',
-            textColor:'#44546F',
+            textColor: '#44546F',
             fontSize: 16,
           }}
           left={['heading']}
@@ -103,7 +100,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div className="invoice-table">
-        {getInvoicesListAPIResponse?.isFetching ? (
+        {getInvoicesPreviewAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable

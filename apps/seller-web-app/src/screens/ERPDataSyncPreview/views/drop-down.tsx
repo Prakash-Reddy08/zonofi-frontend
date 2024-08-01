@@ -15,8 +15,8 @@ interface DropDownProps {
   hideAvatar?: boolean;
   showViewAll?: boolean;
   onClickViewAll?: () => void;
-  showCreateCutomer?: boolean;
-  onClickCreateCustomer?: () => void;
+  showCreateNew?: boolean;
+  onClickCreateNew?: () => void;
 }
 
 export const DropDown: React.FC<DropDownProps> = (props) => {
@@ -28,8 +28,8 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
     hideAvatar = false,
     showViewAll,
     onClickViewAll,
-    showCreateCutomer,
-    onClickCreateCustomer,
+    showCreateNew,
+    onClickCreateNew,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,11 +114,11 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
           }`}
           ref={optionListRef}
         >
-          {showCreateCutomer && (
+          {showCreateNew && (
             <div
               className="drop-down-create-customer-con"
               onClick={() => {
-                onClickCreateCustomer && onClickCreateCustomer();
+                onClickCreateNew && onClickCreateNew();
                 setShowOption(false);
               }}
             >
@@ -135,57 +135,62 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
                   ...theme.fontConfig.regular,
                   fontSize: '14px',
                   color: '#414854',
+                  textWrap: 'nowrap',
                 }}
               >
-                Create as New Customer
+                Create as New {master?.substring(0, master?.length - 1)}
               </span>
             </div>
           )}
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '12px',
-              color: '#8590A2',
-              padding: '8px 12px',
-            }}
-          >
-            Recommended {master}
-          </span>
-          <div>
-            {options.map((option) => (
-              <div
-                className="drop-down-option-item"
-                onClick={() => {
-                  onSelectOption(option);
-                  setShowOption(false);
+          {options?.length !== 0 && (
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '12px',
+                  color: '#8590A2',
+                  padding: '8px 12px',
                 }}
               >
-                {!hideAvatar && (
-                  <Avatar cfa={true} title={option.text1} size={24} />
-                )}
-                <span
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: '14px',
-                    color: '#414854',
-                  }}
-                >
-                  {option.text1}
-                </span>
-                {option.text2 && (
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: '12px',
-                      color: '#8590A2',
+                Recommended {master}
+              </span>
+              <div>
+                {options.map((option) => (
+                  <div
+                    className="drop-down-option-item"
+                    onClick={() => {
+                      onSelectOption(option);
+                      setShowOption(false);
                     }}
                   >
-                    {option.text2}
-                  </span>
-                )}
+                    {!hideAvatar && (
+                      <Avatar cfa={true} title={option.text1} size={24} />
+                    )}
+                    <span
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: '14px',
+                        color: '#414854',
+                      }}
+                    >
+                      {option.text1}
+                    </span>
+                    {option.text2 && (
+                      <span
+                        style={{
+                          ...theme.fontConfig.regular,
+                          fontSize: '12px',
+                          color: '#8590A2',
+                        }}
+                      >
+                        {option.text2}
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          )}
           {showViewAll && (
             <span
               className="drop-down-view-all"

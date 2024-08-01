@@ -96,7 +96,7 @@ export interface BulkImportDataRecord {
   cfa: any;
   upload_status: string;
   mapping_criteria: { criteria: string };
-  mapping_suggested: ERPMappingSuggested[];
+  mapping_suggested: ERPMappingSuggested[] | null;
   mapping_selected: string;
   customerDetails_telephone: any;
   customerDetails_email: any;
@@ -116,6 +116,55 @@ export interface BulkImportDataRecord {
   customerDetails_countryCode: string;
   customerDetails_cityName: any;
   customerDetails_creditLimitDetails: any;
+
+  referenceInvoiceNumber: string;
+  refOrderNumber: any;
+  docNumber: string;
+  narration: any;
+  invoiceStatus: any;
+  cfaCode: string;
+  discountRate: any;
+  paymentTerms: any;
+  invoiceDate: string;
+  dueDate: any;
+  invoiceAmount: number;
+  invoiceAmountBase: any;
+  invoiceAmountWithAdjustment: any;
+  disc: any;
+  cgst: any;
+  sgst: any;
+  igst: any;
+  cess: any;
+  irn: any;
+  irnStatus: any;
+  lrDate: any;
+  lrNumber: any;
+  destination: any;
+  numCases: any;
+  TDSRate: any;
+  TDSAmount: any;
+  TCSRate: any;
+  TCSAmount: any;
+  transporterName: any;
+  calculationMethod: any;
+  discountAmount: any;
+  ptrDiscAmt: any;
+  spclDiscAmtPts: any;
+  utgst: any;
+  educationCess: any;
+  debitNoteNumber: any;
+  debitNoteAmt: any;
+  creditNoteOneNumber: any;
+  creditNoteOneAmtPts: any;
+  creditNoteTwoNumber: any;
+  creditNoteTwoAmtPts: any;
+  creditNoteThreeNumber: any;
+  creditNoteThreeAmtPts: any;
+  roundOff: any;
+  PONumber: any;
+  orderDate: any;
+  divisionCode: any;
+  itemList: any;
 }
 
 export interface ERPMappingSuggested {
@@ -125,6 +174,9 @@ export interface ERPMappingSuggested {
   firmName: string;
   inviteId: string;
   distributorCode: string;
+
+  productVariantId: string;
+  sku: string;
 }
 
 export interface BulkImportDataMdmerror {

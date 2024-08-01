@@ -12,7 +12,7 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
-import { confirmModalDummyData, recommendedCustomers } from '../dummydata';
+import { confirmModalDummyData } from '../dummydata';
 import './views.scss';
 import TextPair from './text-pair';
 import {
@@ -56,7 +56,11 @@ export const Customers: React.FC<CustomersProps> = ({
     ''
   );
 
-  const getFirmNameWithDropdown = (item: BulkImportDataRecord) => {
+  const getFirmNameWithDropdown = (
+    item: BulkImportDataRecord,
+    isMapped: boolean,
+    mappedTo: ERPMappingSuggested
+  ) => {
     return (
       <div className="erp-title-with-dropdown">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
@@ -65,24 +69,28 @@ export const Customers: React.FC<CustomersProps> = ({
         <DropDown
           master="Customers"
           selectedValue={
-            item?.mapping_status === 'MAPPING_NOT_FOUND'
-              ? 'Create as New Customer'
-              : item?.customerDetails_companyName
+            isMapped ? mappedTo?.firmName : 'Create as New Customer'
           }
           onSelectOption={(option) => {
             console.log('selected val: ', option);
           }}
           showViewAll={true}
-          showCreateCutomer={true}
+          showCreateNew={true}
           onClickViewAll={() => {
             console.log('clicked');
             setOpenCustomerListDrawer(true);
           }}
-          options={recommendedCustomers?.map((option, index) => ({
-            id: index.toString(),
-            text1: option?.name,
-            text2: option?.phone,
-          }))}
+          options={
+            (item?.mapping_suggested &&
+              item?.mapping_suggested
+                ?.filter((i) => i?.inviteId !== item?.mapping_selected)
+                ?.map((option, index) => ({
+                  id: option?.inviteId,
+                  text1: option?.firmName,
+                  text2: option?.phone,
+                }))) ||
+            []
+          }
         />
       </div>
     );
@@ -98,6 +106,26 @@ export const Customers: React.FC<CustomersProps> = ({
         style={{ padding: '0px 32px' }}
       />
     );
+  };
+
+  const getMappingBasedOnText = (key: string) => {
+    switch (key) {
+      case 'PHONE_NUMBER':
+        return (
+          <span
+            style={{
+              color: '#414854',
+              fontSize: 12,
+              ...theme.fontConfig.italic,
+            }}
+          >
+            Mapping based on{' '}
+            <span style={theme.fontConfig.semiBoldItalic}>Phone Number</span>
+          </span>
+        );
+      default:
+        return null;
+    }
   };
 
   // const toggleSelection = (index: number) => {
@@ -126,7 +154,7 @@ export const Customers: React.FC<CustomersProps> = ({
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
-        firmName: getFirmNameWithDropdown(item),
+        firmName: getFirmNameWithDropdown(item, isMapped, mappedTo),
         customerId: (
           <TextPair
             firstText={
@@ -158,7 +186,15 @@ export const Customers: React.FC<CustomersProps> = ({
           />
         ),
         mappingStatus: (
-          <MappingStatusTag status={item?.mapping_status} entity="CUSTOMER" />
+          <MappingStatusTag
+            status={item?.mapping_status}
+            entity="CUSTOMER"
+            subText={
+              isMapped
+                ? getMappingBasedOnText(item?.mapping_criteria?.criteria)
+                : ''
+            }
+          />
         ),
       };
     });
@@ -244,8 +280,12 @@ export const Customers: React.FC<CustomersProps> = ({
           />
           <Footer
             progressBar={{
-              totalValue: 20,
-              mappedValue: 10,
+              totalValue: getCustomersPreviewAPIResponse?.data?.records?.length,
+              mappedValue:
+                getCustomersPreviewAPIResponse?.data?.records?.filter(
+                  (i) =>
+                    i?.mapping_selected && i?.mapping_selected?.length !== 0
+                )?.length,
             }}
             firstButtonText="Skip"
             onClickFirstButton={() => onSkipStep()}
