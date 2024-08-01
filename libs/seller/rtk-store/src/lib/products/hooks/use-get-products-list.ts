@@ -13,7 +13,6 @@ import {
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
-import { getUserData } from '../../auth';
 import { getSelectedChipCategory } from '../slice';
 import { useGetLoggedInUserType } from '../../helpers';
 import { getWorkspaceId } from '../../workspace';
@@ -39,13 +38,9 @@ export const useGetProductsList = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  // const isSalesRoleEnabled =
-  //   useAppSelector(getUserData).inviteUserType === 'Sales';
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPrincipal = loggedInUserType !== 'distributor';
-  const isSales = loggedInUserType === 'sales';
   const Categories = useAppSelector(getFilters)?.listInputItem?.['Categories'];
-
   const selectedCategory = useAppSelector(getSelectedChipCategory);
 
   const getData = (

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -32,6 +32,7 @@ interface ProductsInfoCardProps {
   onRemapProduct?: (product: ProductVariants) => void;
   isRemap?: boolean;
   isHideAddToCartOrOrder?: boolean;
+  screen?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -45,6 +46,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemapProduct,
   isRemap,
   isHideAddToCartOrOrder = false,
+  screen = '',
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const cfaId = item?.cfas ? item?.cfas[0]?.cfaId : '';
@@ -52,175 +54,217 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     ? item?.isActiveForOrderCfaIds?.includes(cfaId)
     : true;
   const isCfa = useGetLoggedInUserType() == 'cfa';
-  
-  return (
-    <ThreeVerticalSectionsCard
-      border={true}
-      onPress={() => onPress(item?.id)}
-      containerStyles={[
-        globalStyles.pV12,
-        globalStyles.mV6,
-        index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
-      ]}
-      firstSection={
-        <View style={[globalStyles.flexColumn]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-            <Text
-              style={[
-                globalStyles.textSecondaryGreyHmedium14,
-                { fontSize: 12 },
-              ]}
-            >
-              {Strings.SKU_X.replace('X', '')}
+
+  const ProductsInfoCardData = () => {
+    return (
+      <ThreeVerticalSectionsCard
+        border={true}
+        onPress={() => onPress(item?.id)}
+        containerStyles={[
+          globalStyles.pV12,
+          globalStyles.mV6,
+          index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
+        ]}
+        disabled={screen === 'product'}
+        firstSection={
+          <View style={[globalStyles.flexColumn]}>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
               <Text
                 style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
+                  globalStyles.textSecondaryGreyHmedium14,
+                  { fontSize: 12 },
                 ]}
               >
-                {item?.sku?.toString()}
+                {Strings.SKU_X.replace('X', '')}
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textPrimaryGrey },
+                  ]}
+                >
+                  {item?.sku?.toString()}
+                </Text>
               </Text>
-            </Text>
-            {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-              <NewTag
-                containerStyle={globalStyles.mL12}
-                textFontStyle={globalStyles.segoeUIBold8}
-              />
-            )}
-            {item?.promotions?.map((item) => (
-              <PromotionTag
-                promotionType={item?.promotionType}
-                baseQty={item?.minQtyASC}
-                freeQty={item?.freeQtyASC}
-                discount={Number(item?.discount)}
-                containerStyle={[globalStyles.mL4]}
-              />
-            ))}
-          </View>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                globalStyles.lineHeight14,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {_.startCase(_.camelCase(item.name))}
-            </Text>
-            {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
-          </View>
-        </View>
-      }
-      secondSection={
-        <View
-          style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT4]}
-        >
-          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-              {`${Strings.PTR}: `}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
-            >
-              {`${getFormattedAmount(item?.PTR / 100)}`}
-            </Text>
-          </View>
-          <Icon
-            name="dot-single"
-            type="entypo"
-            color="black"
-            style={[globalStyles.mH2]}
-          />
-          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-              {Strings.MARGIN}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-              <View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    { color: colors['lightTheme'].lightPurple },
-                  ]}
-                >
-                  {getFormattedAmount((item?.PTR - item?.price) / 100)}
-                </Text>
-              </View>
-              <View style={[globalStyles.mT4]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    styles.percentText,
-                    { color: colors['lightTheme'].lightPurple },
-                  ]}
-                >
-                  {item?.margin ? `  (${item?.margin})` : ``}
-                </Text>
-              </View>
+              {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
+                <NewTag
+                  containerStyle={globalStyles.mL12}
+                  textFontStyle={globalStyles.segoeUIBold8}
+                />
+              )}
+              {item?.promotions?.map((item) => (
+                <PromotionTag
+                  promotionType={item?.promotionType}
+                  baseQty={item?.minQtyASC}
+                  freeQty={item?.freeQtyASC}
+                  discount={Number(item?.discount)}
+                  containerStyle={[globalStyles.mL4]}
+                />
+              ))}
+            </View>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {_.startCase(_.camelCase(item.name))}
+              </Text>
+              {isCfa && !isActiveForOrder && <SVGS.LockIcon />}
             </View>
           </View>
-          <Icon
-            name="dot-single"
-            type="entypo"
-            color="black"
-            style={[globalStyles.mH2]}
-          />
-          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-              {Strings.MOQ}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {item.minOrderQty}
-            </Text>
-          </View>
-        </View>
-      }
-      thirdSection={
-        <>
-          <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+        }
+        secondSection={
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+            style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT5]}
           >
             <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                {Strings.PTS}
+                {`${Strings.PTR}: `}
               </Text>
               <Text
                 style={[
-                  globalStyles.ttHovesDemiBold18,
-                  globalStyles.mL4,
-                  { color: colors['lightTheme'].textPrimary },
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {getFormattedAmount((item.price ?? 0) / 100)}
+                {`${getFormattedAmount(item?.PTR / 100)}`}
               </Text>
             </View>
-            {!isHideAddToCartOrOrder && type === ProductCardType.PRODUCT && (
-              <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
-            )}
-            {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
-              <AddToOrder
-                data={orderLine}
-                product={item}
-                isRemap={isRemap}
-                onSave={onSave}
-                onDelete={onDelete}
-                onAddNewProduct={onAddNewProduct}
-                onRemapProduct={onRemapProduct}
-              />
-            )}
+            <Icon
+              name="dot-single"
+              type="entypo"
+              color="black"
+              style={[globalStyles.mH2]}
+            />
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                {Strings.MARGIN}
+              </Text>
+              <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      { color: colors['lightTheme'].lightPurple },
+                    ]}
+                  >
+                    {getFormattedAmount((item?.PTR - item?.price) / 100)}
+                  </Text>
+                </View>
+                <View style={[globalStyles.mT4]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      styles.percentText,
+                      { color: colors['lightTheme'].lightPurple },
+                    ]}
+                  >
+                    {item?.margin ? `  (${item?.margin})` : ``}
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <Icon
+              name="dot-single"
+              type="entypo"
+              color="black"
+              style={[globalStyles.mH2]}
+            />
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                {Strings.MOQ}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {item.minOrderQty}
+              </Text>
+            </View>
           </View>
-        </>
-      }
-    />
+        }
+        thirdSection={
+          <>
+            <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mT12,
+              ]}
+            >
+              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                  {Strings.PTS}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold18,
+                    globalStyles.mL4,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {getFormattedAmount((item.price ?? 0) / 100)}
+                </Text>
+              </View>
+              {!isHideAddToCartOrOrder && type === ProductCardType.PRODUCT && (
+                <AddToCart
+                  selectedOrder={item}
+                  variant={AddToCartVariant.LIST}
+                />
+              )}
+              {!isHideAddToCartOrOrder && type === ProductCardType.ORDER && (
+                <AddToOrder
+                  data={orderLine}
+                  product={item}
+                  isRemap={isRemap}
+                  onSave={onSave}
+                  onDelete={onDelete}
+                  onAddNewProduct={onAddNewProduct}
+                  onRemapProduct={onRemapProduct}
+                />
+              )}
+            </View>
+          </>
+        }
+      />
+    );
+  };
+
+  return screen === 'product' ? (
+    <TouchableOpacity
+      onPress={() => {}}
+      activeOpacity={0.7}
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.mV4,
+        globalStyles.pL10,
+        globalStyles.flexRow,
+        // item.isSelected && globalStyles.borderWidth2,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          // borderColor: item.isSelected ? colors['lightTheme'].brandiesBlue : '',
+        },
+      ]}
+    >
+      <Icon
+        type={'material-community'}
+        name={'checkbox-blank-outline'}
+        color={
+          // item.isSelected
+          //   ? colors['lightTheme'].brandiesBlue
+          //   :
+          colors['lightTheme'].textSecondaryGRey
+        }
+        size={16}
+        style={[globalStyles.mT32]}
+      />
+      <ProductsInfoCardData />
+    </TouchableOpacity>
+  ) : (
+    <ProductsInfoCardData />
   );
 };
 

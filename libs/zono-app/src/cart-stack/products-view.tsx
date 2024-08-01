@@ -4,7 +4,7 @@ import {
   RefreshControl,
   Animated as RNAnimated,
 } from 'react-native';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
@@ -41,20 +41,35 @@ interface ProductsViewProps {
   route?: any;
   headerTransparentOnScroll?: RNAnimated.Value;
   absoluteHeaderHeight?: number;
+  paddingbottom?: number;
+  paddingTop?: number;
+  shimmerWidth?: number;
+  shimmerHeight?: number;
+  screen?: string;
+  onTotalProductUpdate?: (totalProduct: number) => void;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+
 export const ProductsView: React.FC<ProductsViewProps> = ({
   navigation,
   route,
   headerTransparentOnScroll,
   absoluteHeaderHeight,
+  paddingbottom,
+  paddingTop = 0,
+  shimmerWidth,
+  shimmerHeight,
+  screen = '',
+  onTotalProductUpdate = () => {},
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
-    getCartList();
+    if (screen !== 'product') {
+      getCartList();
+    }
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
@@ -97,7 +112,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       ? productsByTeamMemberResponse
       : fetchProductsResponse;
 
-  const { productsData } = useGetProductsList({
+  const { productsData, totalProducts } = useGetProductsList({
     fetchProducts: FetchProducts,
     fetchProductsResponse: FetchProductsResponse,
     pageNo: pageNo,
@@ -167,10 +182,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   };
 
   useEffect(() => {
-    collectionList({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    });
-  }, []);
+    if (screen !== 'product') {
+      collectionList({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      });
+    }
+  }, [screen]);
 
   useEffect(() => {
     if (refreshing) {
@@ -190,6 +207,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !config.paginatedLoading &&
       FetchProductsResponse?.data
     ) {
+      onTotalProductUpdate(totalProducts);
       if (pageNo === 1) {
         setProductsList(productsData);
       } else {
@@ -218,6 +236,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
         item={item}
         index={index}
+        screen={screen}
       />
     ),
     []
@@ -231,12 +250,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     }, [])
   );
 
-  return config.loading ? (
-    <ActivityIndicator size={'large'} style={{ flex: 1 }} />
+  return pageNo === 1 && config.loading ? (
+    <ListShimmerLoader
+      paddingTop={paddingTop}
+      height={shimmerHeight}
+      width={shimmerWidth}
+    />
   ) : (
     <>
       <StatusBar translucent backgroundColor={'transparent'} />
-
       <AnimatedFlashList
         data={productsList}
         onScroll={RNAnimated.event(
@@ -258,7 +280,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           paddingBottom:
-            totalManualSkuCounts > 0
+            paddingbottom !== undefined
+              ? paddingbottom
+              : totalManualSkuCounts > 0
               ? globalStyles.pB70.paddingBottom
               : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,

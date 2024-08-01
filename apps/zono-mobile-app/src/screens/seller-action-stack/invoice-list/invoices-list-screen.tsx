@@ -1,10 +1,11 @@
 import React, { FC, useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   GradientButton,
   PaymentInvoiceView,
+  ProductsView,
   Strings,
   TopHeader,
   ZONOAPPROUTES,
@@ -29,7 +30,7 @@ export const InvoicesListScreen: FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-  const { screenName } = route.params;
+  const { screenName, type } = route.params;
 
   useEffect(() => {
     if (screenName === ZONOAPPROUTES.CONVERSATION_SCREEN) {
@@ -46,8 +47,12 @@ export const InvoicesListScreen: FC<
 
   const handleSearchModalPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.INVOICE_LIST_SEARCH_SCREEN, {
+      type,
+    });
   };
+
+  const forceRender = new RNAnimated.Value(0);
 
   return (
     <View
@@ -58,7 +63,9 @@ export const InvoicesListScreen: FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.SEND_INVOICE}
+        headerText={
+          type === Strings.INVOICE ? Strings.SEND_INVOICE : Strings.SEND_PRICE
+        }
         onGoBack={navigation.canGoBack && navigation.goBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -85,16 +92,31 @@ export const InvoicesListScreen: FC<
             },
           ]}
         >
-          {`${allSelectedItems.length}/${totalItems} ${Strings.INVOICE_SELECTED}`}
+          {`${allSelectedItems.length}/${totalItems} ${
+            type === Strings.INVOICE
+              ? Strings.INVOICE_SELECTED
+              : Strings.PRODUCT_SELECTED
+          }`}
         </Text>
       </View>
-
-      <PaymentInvoiceView
-        screen={'invoice'}
-        onTotalInvoicesUpdate={(val) => setTotalItems(val)}
-        requiredThirdSection={<></>}
-        shimmerHeight={ACTUAL_HEIGHT * 0.2}
-      />
+      {type === Strings.INVOICE ? (
+        <PaymentInvoiceView
+          screen={'invoice'}
+          onTotalInvoicesUpdate={(val) => setTotalItems(val)}
+          requiredThirdSection={<></>}
+          shimmerHeight={ACTUAL_HEIGHT * 0.2}
+        />
+      ) : (
+        <ProductsView
+          screen={'product'}
+          navigation={navigation}
+          route={route}
+          headerTransparentOnScroll={forceRender}
+          paddingbottom={globalStyles.pB80.paddingBottom}
+          shimmerHeight={ACTUAL_HEIGHT * 0.2}
+          onTotalProductUpdate={(val) => setTotalItems(val)}
+        />
+      )}
       <View
         style={[
           globalStyles.posAbsolute,
