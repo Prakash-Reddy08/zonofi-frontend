@@ -25,6 +25,9 @@ import {
   BulkImportDataRecord,
   CustomerData,
   ERPMappingSuggested,
+  ErrorVariants,
+  dispatch,
+  showToast,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -431,6 +434,15 @@ export const Customers: React.FC<CustomersProps> = ({
     if (updateRecordAPIResponse?.isSuccess) {
       setOpenConfirmationModal(false);
       onContinue();
+    } else if (updateRecordAPIResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Something went wrong!',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [updateRecordAPIResponse]);
 
