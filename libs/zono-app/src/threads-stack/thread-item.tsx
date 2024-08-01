@@ -37,20 +37,22 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     data.sellerWorkspaceId ||
     workspaceId;
 
+  const handleChannelResponse = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+    setIsloading(false);
+  };
+
   const onPress = useCallback(async () => {
     setIsloading(true);
     await fetchChannelDetails(
       data.id,
       workspaceId,
       sellerWorkspaceId,
-      () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-        setIsloading(false);
-      },
-      () => setIsloading(false)
+      () => handleChannelResponse(),
+      () => handleChannelResponse()
     );
   }, [
     data.id,
@@ -91,34 +93,52 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           title={data?.channelName || data?.description}
           profileUrl={data.profilePic}
         />
-        <View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].primaryTextBlack },
-            ]}
-          >
-            {titleTruncate(
-              startCase(
-                camelCase(data?.channelName || data?.description || '')
-              ),
-              20
+        <View style={[globalStyles.flex1]}>
+          <View style={[globalStyles.flexRowJcSpaceBetn]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {titleTruncate(
+                startCase(
+                  camelCase(data?.channelName || data?.description || '')
+                ),
+                20
+              )}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
+            </Text>
+          </View>
+          <View style={[globalStyles.flexRowJcSpaceBetn]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.lineHeight24,
+                {
+                  color: colors['lightTheme'].darkGrey,
+                  overflow: 'hidden',
+                  maxWidth: ACTUAL_WIDTH * 0.66,
+                },
+              ]}
+            >
+              {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
+            </Text>
+            {data?.unreadCount > 0 && (
+              <MessageCounter
+                number={data?.unreadCount}
+                containerStyle={globalStyles.alignSelfFlexEnd}
+              />
             )}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.lineHeight24,
-              {
-                color: colors['lightTheme'].darkGrey,
-                overflow: 'hidden',
-                maxWidth: ACTUAL_WIDTH * 0.66,
-              },
-            ]}
-          >
-            {data?.latestMessage || Strings.NO_MSG_AVAILABLE || ''}
-          </Text>
+          </View>
           <View
             style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.mT2]}
           >
@@ -147,23 +167,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
             )}
           </View>
         </View>
-      </View>
-      <View>
-        <Text
-          style={[
-            globalStyles.ttHovesRegular12,
-            globalStyles.lineHeight24,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-        >
-          {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
-        </Text>
-        {data?.unreadCount > 0 && (
-          <MessageCounter
-            number={data?.unreadCount}
-            containerStyle={globalStyles.alignSelfFlexEnd}
-          />
-        )}
       </View>
     </Pressable>
   );

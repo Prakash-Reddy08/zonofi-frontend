@@ -128,33 +128,17 @@ export const OrderDetailsEditScreen: React.FC<
     React.useState<OrderDiscountLevel>(OrderDiscountLevel.ITEM);
   const [selectedLine, setSelectedLine] = React.useState<ComOrderDataLine>();
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
-    'order_write',
-  ]);
-  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
-    'sales_order_write',
+  const isUserAllowedToEditOrder = useGetIsUserPermitted(['order_write']);
+  const isUserAllowedToAcceptOrder = useGetIsUserPermitted([
+    'sales_order_accept',
   ]);
 
   const allowEdit = React.useMemo(() => {
-    if (
-      includeArray.includes(loggedInUser) &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    ) {
-      return isCustomerPermittedToCreateOrder;
-    }
-    if (
-      !includeArray.includes(loggedInUser) &&
-      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
-    ) {
-      return isCFAPermittedToCreateOrder;
+    if ([OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)) {
+      return isUserAllowedToEditOrder;
     }
     return false;
-  }, [
-    loggedInUser,
-    data?.status,
-    isCustomerPermittedToCreateOrder,
-    isCFAPermittedToCreateOrder,
-  ]);
+  }, [loggedInUser, data?.status, isUserAllowedToEditOrder]);
 
   const isLoading = React.useMemo(() => {
     if (!isPOFile) {
@@ -624,7 +608,7 @@ export const OrderDetailsEditScreen: React.FC<
         )}
         onOpenDiscountModal={onOpenDiscountModal}
         onAcceptOrder={onAcceptOrder}
-        disabled={includeArray.includes(loggedInUser)}
+        disabled={!isUserAllowedToAcceptOrder}
       />
     );
   };

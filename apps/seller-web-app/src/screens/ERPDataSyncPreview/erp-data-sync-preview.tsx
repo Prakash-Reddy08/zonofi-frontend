@@ -22,7 +22,8 @@ export const ERPDataSyncPreview: React.FC = () => {
     useErpUploadBatchDetailsMutation();
 
   const { steps, activeStep, getActiveStep } = useERPDataSyncPreview(
-    erpBatchDetailsAPIResponse?.data
+    erpBatchDetailsAPIResponse?.data,
+    erpBatchDetailsAPIResponse?.isSuccess
   );
 
   useEffect(() => {

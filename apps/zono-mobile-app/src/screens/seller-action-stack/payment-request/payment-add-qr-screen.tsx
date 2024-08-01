@@ -28,7 +28,6 @@ import {
   valueRequired,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { SellerActionStackNavProps } from '../../navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   PERMISSIONS,
@@ -52,6 +51,7 @@ import {
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 const { QRCodeDecoder } = NativeModules;
 
 const pickerProps = {
