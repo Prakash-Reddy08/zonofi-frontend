@@ -20,12 +20,13 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     uploadedproductname: {
       name: 'Uploaded Product',
     },
-    uploadedproductqty: {
-      name: 'Uploaded Product Qty',
-    },
     mappedproductname: {
       name: 'Mapped Product',
     },
+    uploadedproductqty: {
+      name: 'Uploaded Product Qty',
+    },
+  
     mappedproductqty: {
       name: 'Mapped Product Qty',
     },
