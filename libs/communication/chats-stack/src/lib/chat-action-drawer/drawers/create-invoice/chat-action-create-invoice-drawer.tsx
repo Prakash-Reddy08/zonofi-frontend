@@ -210,6 +210,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         ? //@ts-ignore
           parseDate(parsedDueDate).toISOString()
         : '';
+      const amount = invoiceParsedDataResponse?.data?.invoiceAmount
+        ? invoiceParsedDataResponse?.data?.invoiceAmount?.replace(/[, ]/g, '')
+        : '';
 
       setInvoiceDetails({
         ...invoiceDetails,
@@ -218,11 +221,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{}> = () => {
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
           : '',
-        invoiceAmount: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.invoiceAmount
-        )
-          ? invoiceParsedDataResponse?.data?.invoiceAmount
-          : '',
+        invoiceAmount: amount,
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
         note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)

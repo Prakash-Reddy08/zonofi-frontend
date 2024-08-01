@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
+  BulkImportDataRecord,
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
@@ -25,9 +26,10 @@ import './views.scss';
 import { confirmModalDummyDataProducts, optionsArray } from '../dummydata';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
-import { ERPData } from '../model';
+import { ERPData, MappingStatusTagType } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
+import Footer from './footer';
 
 interface ProductsProps {
   erpData: ERPData;
@@ -49,6 +51,7 @@ export const Products: React.FC<ProductsProps> = ({
 
   const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  // const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
 
   const [getProductsListAPI, getProductsListAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -89,13 +92,13 @@ export const Products: React.FC<ProductsProps> = ({
     );
   };
 
-  const renderCheckbox = (value, disabled, toggleSelection) => {
+  const renderCheckbox = (value, disabled, index) => {
     return (
       <img
         alt="checkbox"
         className="erp-sync-checkbox"
         src={value ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault}
-        onClick={toggleSelection}
+        onClick={() => {}} // toggleSelection(index)
         style={{ padding: '0px 32px' }}
       />
     );
@@ -110,43 +113,38 @@ export const Products: React.FC<ProductsProps> = ({
     );
   };
 
+  // const toggleSelection = (index) => {
+  //   setProductsData((prevData) => {
+  //     const newData = [...prevData];
+  //     newData[index] = {
+  //       ...newData[index],
+  //       toBeProcessed: !newData[index].toBeProcessed,
+  //     };
+  //     return newData;
+  //   });
+  // };
+
   const getColumnData = () => {
-    return erpData?.products?.map((item, index) => {
-      const toggleSelection = () => {
-        updateErpData({
-          ...erpData,
-          products: erpData?.products?.map((val, i) => {
-            if (index === i) {
-              return {
-                ...val,
-                updateData: !val?.updateData,
-              };
-            }
-            return val;
-          }),
-        });
-      };
+    return getProductsListAPIResponse?.data?.records?.map((item, index) => {
       return {
-        sNo: item.sNo,
-        updateData: renderCheckbox(item?.updateData, false, toggleSelection),
-        productName: getProductDetails(item.productName),
+        sNo: index + 1,
+        updateData: renderCheckbox(item?.toBeProcessed, false, index),
+        productName: getProductDetails(item.name),
         sku: (
           <TextPair
-            firstText={item.sku.firstSku}
-            secondText={item.sku.secondSku}
+            firstText={item.productVariants_sku}
+            secondText={'N/A'}
           />
         ),
-        buyingPrice: getPrice(
-          item.buyingPrice.firstPrice,
-          item.buyingPrice.secondPrice
+        buyingPrice: getPrice(item.productVariants_MRP, 1),
+        sellingPrice: getPrice(Number(item.productVariants_PTR),1),
+        margin: getPrice(25,1),
+        packSize: item.productVariants_packSize,
+        mappingStatus: (
+          <MappingStatusTag
+            status={item?.mapping_status as MappingStatusTagType}
+          />
         ),
-        sellingPrice: getPrice(
-          item.sellingPrice.firstPrice,
-          item.sellingPrice.secondPrice
-        ),
-        margin: getPrice(item.margin),
-        packSize: item.packSize,
-        mappingStatus: <MappingStatusTag status={item?.mappingStatus} />,
       };
     });
   };
@@ -190,6 +188,12 @@ export const Products: React.FC<ProductsProps> = ({
       },
     });
   }, []);
+
+  useEffect(() => {
+    if (getProductsListAPIResponse.isSuccess) {
+      // setProductsData(getProductsListAPIResponse.data.records);
+    }
+  }, [getProductsListAPIResponse]);
 
   return (
     <>
@@ -239,23 +243,17 @@ export const Products: React.FC<ProductsProps> = ({
           />
         )}
       </div>
-      <div className="erp-sync-preview-footer">
-        <div></div>
-        <div
-          className="erp-sync-preview-footer-btns"
-          style={theme.fontConfig.semiBold}
-        >
-          <div className="erp-footer-btn-secondary" onClick={onSkipStep}>
-            Skip
-          </div>
-          <div
-            className="erp-footer-btn-primary"
-            onClick={() => setOpenConfirmationModal(true)}
-          >
-            Confirm & Continue
-          </div>
-        </div>
-      </div>
+      <Footer
+        progressBar={{
+          percentage: 50,
+          totalValue: 20,
+          mappedValue: 10,
+        }}
+        firstButtonText="Skip"
+        onClickFirstButton={() => onSkipStep()}
+        secondButtonText={'Confirm & Continue'}
+        onClickSecondButton={() => setOpenConfirmationModal(true)}
+      />
       <ProductListDrawer
         open={openProductListDrawer}
         onClose={() => setOpenProductListDrawer(false)}

@@ -532,6 +532,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     // }
 
     const newObj = {
+      id: bulkEditRow?.id,
       customerName: bulkEditRow?.name,
       customerCode: bulkEditRow?.code,
       mobileNumber: bulkEditRow?.mobile,
@@ -715,11 +716,11 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
   }, [divisionsAPIResponse]);
 
-  useEffect(()=>{
-    if(isOpenDrawer.open && isOpenDrawer.type === 'new') {
+  useEffect(() => {
+    if (isOpenDrawer.open && isOpenDrawer.type === 'new') {
       setCustomerDetails(detailsInitialState);
     }
-  },[isOpenDrawer])
+  }, [isOpenDrawer]);
 
   return (
     <div>
