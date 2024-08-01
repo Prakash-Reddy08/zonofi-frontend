@@ -14,21 +14,16 @@ interface SharedIntentViewProps {
   onClose: () => void;
   sharedIntent: SharedIntent;
   onPressItem: () => void;
-  onUpdateHeight: (h: number) => void;
 }
 
 export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
   onClose,
   sharedIntent,
   onPressItem,
-  onUpdateHeight,
 }) => {
   const fileIcon = getDocTypeIcon(getFileExtension(sharedIntent?.type));
   const isImage = sharedIntent?.uri?.includes('image');
-  const onLayoutChange = (e: LayoutChangeEvent) => {
-    onUpdateHeight(e.nativeEvent.layout.height);
-  };
-  
+
   const actions = [
     {
       icon: <SVGS.CreateOrderSmall />,
@@ -45,10 +40,7 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
   ];
 
   return (
-    <View
-      style={[globalStyles.flex1, globalStyles.pH20]}
-      onLayout={onLayoutChange}
-    >
+    <View style={[globalStyles.flex1, globalStyles.pH20]}>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
         <TouchableOpacity onPress={onClose} style={globalStyles.flex1}>
           <Text

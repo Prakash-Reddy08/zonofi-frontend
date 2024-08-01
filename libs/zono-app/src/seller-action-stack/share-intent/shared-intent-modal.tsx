@@ -56,18 +56,13 @@ export const SharedIntentModal = forwardRef(
     const sharedIntent = useAppSelector(getSharedIntent);
     const [selectedTab, setSelectedTab] = React.useState(0);
     const snapPoints = useMemo(
-      () => [selectedTab == 0 ? '62%' : '80%'],
+      () => [selectedTab == 0 ? '62%' : '90%'],
       [selectedTab]
     );
-    const workSpaceId = useAppSelector(getWorkspaceId);
+    const activeOffsetY = [-300, 300];
+    const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const onClose = () => {
       ref.current?.close();
@@ -77,43 +72,12 @@ export const SharedIntentModal = forwardRef(
     const allThreads = Object.values(useAppSelector(getAllThreads));
     const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
     const searchTerm = useAppSelector(getSearchKey);
-    const [sharedViewHeight, setSharedViewHeight] = React.useState(
-      ACTUAL_HEIGHT * 0.4
-    );
-    const onUpdateSharedViewHeight = (h: number) => {
-      setSharedViewHeight(h);
-    };
-    const { fetchChannelDetails } = useFetchChannelDetails();
-    const onThreadPress = ({ id }) => {
+
+    const { fetchChannelDetails, getChannelDetailsResponse } =
+      useFetchChannelDetails();
+    const onThreadPress = (id: string) => {
       // setLoadingUserId(id);
       // setLoader(true);
-      const sellerWorkspaceID =
-        selectedPrincipal.principalWorkspaceId || workSpaceId;
-      fetchChannelDetails(
-        id,
-        workSpaceId,
-        sellerWorkspaceID,
-        () => {
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
-            params: {
-              customerId: id,
-              isFromSharedIntent: true,
-            },
-          });
-        },
-        () => {
-          dispatch(
-            showToast({
-              message: 'Failed To fetch channel info',
-              type: ErrorVariants.DANGER,
-              canDisplay: true,
-              responseStatus: '',
-            })
-          );
-        }
-      );
     };
     const customerThread = React.useMemo(
       () =>
@@ -199,6 +163,7 @@ export const SharedIntentModal = forwardRef(
           showSpace={list.length - 1}
           list={list}
           onListEnd={handleListEnd}
+          listBackgroundColor={colors['lightTheme'].white}
         />
       );
     };
@@ -208,36 +173,49 @@ export const SharedIntentModal = forwardRef(
         const selectedThread = customerThread?.find(
           (thread) => thread.id === selectedIds?.[0]
         );
+        const sellerworkspaceId =
+          selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+        const navigateToUploadInvoice = () => {
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+            params: {
+              customerId: getChannelDetailsResponse?.data?.customerId,
+              isFromSharedIntent: true,
+            },
+          });
+          onClose?.();
+        };
+        fetchChannelDetails(
+          selectedThread?.id,
+          workspaceId,
+          sellerworkspaceId,
+          navigateToUploadInvoice,
+          navigateToUploadInvoice
+        );
       }
     };
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        // handleHeight={animatedHandleHeight}
-        // contentHeight={animatedContentHeight}
         topInset={statusBarHeight}
         onDismiss={onClose}
         onBackdropPress={onClose}
+        activeOffsetY={activeOffsetY}
         backgroundStyle={{
-          backgroundColor: colors['lightTheme'].background,
+          backgroundColor:
+            selectedTab === 0
+              ? colors['lightTheme'].background
+              : colors['lightTheme'].white,
         }}
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView style={[globalStyles.flex1]}>
           <PagerView
             initialPage={0}
             ref={pagerViewRef}
-            scrollEnabled={true}
-            // onLayout={}
-            // style={[
-            //   {
-            //     height:
-            //       selectedTab === 0 ? sharedViewHeight : ACTUAL_HEIGHT * 0.8,
-            //   },
-            // ]}
             style={globalStyles.flex1}
             useNext={false}
             onPageSelected={(e) => {
@@ -248,7 +226,6 @@ export const SharedIntentModal = forwardRef(
               key={1}
               onClose={onClose}
               sharedIntent={sharedIntent}
-              onUpdateHeight={onUpdateSharedViewHeight}
               onPressItem={() => {
                 pagerViewRef?.current?.setPage(1);
               }}
@@ -256,8 +233,10 @@ export const SharedIntentModal = forwardRef(
             <ThreadSelectionView
               key={2}
               title={Strings.UPLOAD_INVOICE}
-              leftText={Strings.CLOSE}
+              leftText={Strings.BACK}
               rightText={Strings.NEXT}
+              isEnableRightPress={Boolean(selectedIds.length)}
+              loading={getChannelDetailsResponse.isLoading}
               onLeftPress={() => {
                 setSelectedIds([]);
                 pagerViewRef.current?.setPage(0);

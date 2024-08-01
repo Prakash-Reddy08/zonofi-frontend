@@ -876,5 +876,6 @@
   "REMOVE_QR": "Remove QR",
   "MANAGE_QR": "Manage QR",
   "MARK_AS_DEFAULT_QR": "Mark these as default QR Code",
-  "RUPEE_SIGN": "\u20B9"
+  "RUPEE_SIGN": "\u20B9",
+  "CUSTOMER_THREAD_SELECT_TEXT_X": "Select the customer thread to whom you want to X"
 }

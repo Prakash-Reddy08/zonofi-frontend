@@ -21,6 +21,7 @@ interface ThreadSelectionViewProps {
   loading?: boolean;
   onCrossIconPress?: () => void;
   recentSearchTypes?: RecentSearchTypes;
+  isEnableRightPress?: boolean;
 }
 
 export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
@@ -34,6 +35,7 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
   loading,
   onCrossIconPress,
   recentSearchTypes,
+  isEnableRightPress,
 }) => {
   return (
     <>
@@ -71,11 +73,18 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
                   style={[globalStyles.mR10]}
                 />
               ) : (
-                <TouchableOpacity onPress={onRightPress}>
+                <TouchableOpacity
+                  onPress={onRightPress}
+                  disabled={!isEnableRightPress}
+                >
                   <Text
                     style={[
                       globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].brandiesBlue },
+                      {
+                        color: isEnableRightPress
+                          ? colors['lightTheme'].brandiesBlue
+                          : colors['lightTheme'].darkGrey,
+                      },
                     ]}
                   >
                     {rightText}
@@ -95,12 +104,17 @@ export const ThreadSelectionView: React.FC<ThreadSelectionViewProps> = ({
         />
       </View>
       <Divider style={[globalStyles.dividerGray]} />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.flex1]}
+      <Text
+        style={[
+          globalStyles.pH16,
+          globalStyles.pT16,
+          globalStyles.ttHovesRegular14,
+          { color: colors['lightTheme'].darkGrey },
+        ]}
       >
-        {content}
-      </ScrollView>
+        {Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace('X', 'upload invoice')}
+      </Text>
+      <View style={[globalStyles.flex1]}>{content}</View>
     </>
   );
 };
