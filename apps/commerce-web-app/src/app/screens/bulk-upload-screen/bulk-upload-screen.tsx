@@ -82,15 +82,9 @@ export const BulkUploadScreen: React.FC<any> = () => {
           </View>
         ) : screen === 'Cfas' ? (
           <BulkUploadCfa fileData={convertedData} fileName={fileName} />
-        ) : screen === 'Divisions' ? (
+        ) : screen === 'Divisions' || screen === 'Head Divisions' ? (
           <BulkUploadDivision
-            convertedData={convertedData}
-            fileName={fileName}
-            screen={screen}
-          />
-        ) : screen === 'Head Divisions' ? (
-          <BulkUploadDivision
-            convertedData={convertedData}
+            fileData={convertedData}
             fileName={fileName}
             screen={screen}
           />
