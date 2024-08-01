@@ -156,6 +156,10 @@ export const SellerCustomerDetailScreen: React.FC<
     Linking.openURL(`tel:${getSellerCustomer?.telephone?.slice(3) || ''}`);
   };
 
+  const onPressMessage = () => {
+    Linking.openURL(`sms:${getSellerCustomer?.telephone?.slice(3) || ''}`);
+  };
+
   return (
     <View
       style={[
@@ -196,7 +200,7 @@ export const SellerCustomerDetailScreen: React.FC<
               //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
-              onPressMessage={() => {}}
+              onPressMessage={onPressMessage}
             />
             <ThreadDetailSection items={FirmDetailsObj} />
             {!isEmpty(mappedCfsDivisions) && (

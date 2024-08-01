@@ -79,6 +79,15 @@ export interface BulkImportDataRecord {
   productVariants_minRemShelfLife: number;
   productVariants_totShelfLife: any;
   mdmerror?: BulkImportDataMdmerror;
+  toBeProcessed: boolean;
+  customerDetails_companyName: string;
+  distributorCode: string;
+  customerDetails_distributorCode: string;
+  phone: string;
+  phone2: string;
+  customerDetails_gstin: string;
+  customerDetails_name: string;
+  mapping_status: string;
 }
 
 export interface BulkImportDataMdmerror {

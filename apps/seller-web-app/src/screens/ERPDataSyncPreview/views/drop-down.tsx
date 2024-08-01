@@ -10,11 +10,13 @@ interface Option {
 interface DropDownProps {
   selectedValue: string;
   master: string;
-  onSelectOption: (selectedOption: Option) => any;
+  onSelectOption: (selectedOption: Option) => void;
   options?: Option[];
   hideAvatar?: boolean;
   showViewAll?: boolean;
-  onClickViewAll?: () => any;
+  onClickViewAll?: () => void;
+  showCreateCutomer?: boolean;
+  onClickCreateCustomer?: () => void;
 }
 
 export const DropDown: React.FC<DropDownProps> = (props) => {
@@ -26,6 +28,8 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
     hideAvatar = false,
     showViewAll,
     onClickViewAll,
+    showCreateCutomer,
+    onClickCreateCustomer,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -110,12 +114,36 @@ export const DropDown: React.FC<DropDownProps> = (props) => {
           }`}
           ref={optionListRef}
         >
+          {showCreateCutomer && (
+            <div
+              className="drop-down-create-customer-con"
+              onClick={() => onClickCreateCustomer && onClickCreateCustomer()}
+            >
+              <div className="drop-down-add-circle">
+                <img
+                  alt="plus"
+                  src={SHARED_SVGS.Plus}
+                  width="8px"
+                  height="8px"
+                />
+              </div>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '14px',
+                  color: '#414854',
+                }}
+              >
+                Create as New Customer
+              </span>
+            </div>
+          )}
           <span
             style={{
               ...theme.fontConfig.semiBold,
               fontSize: '12px',
               color: '#8590A2',
-              padding: '12px 12px 8px 12px',
+              padding: '0px 12px',
             }}
           >
             Recommended {master}
