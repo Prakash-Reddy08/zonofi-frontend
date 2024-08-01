@@ -9,7 +9,6 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { ERPDataSyncCustomersConfig } from '../configs/customers';
-import { ERPData, MappingStatusTagType } from '../model';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { MappingStatusTag } from './mapping-status-tag';
 import { DropDown } from './drop-down';
@@ -18,24 +17,22 @@ import './views.scss';
 import TextPair from './text-pair';
 import {
   BulkImportDataRecord,
+  ERPMappingSuggested,
   getWorkspaceId,
   useAppSelector,
+  useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 
 interface CustomersProps {
-  erpData: ERPData;
-  updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Customers: React.FC<CustomersProps> = ({
-  erpData,
-  updateErpData,
   onSkipStep,
   onContinue,
   uploadBatchId,
@@ -46,8 +43,10 @@ export const Customers: React.FC<CustomersProps> = ({
   const [openCustomerListDrawer, setOpenCustomerListDrawer] = useState(false);
   // const [customersData, setCustomerData] = useState<BulkImportDataRecord[]>([]);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [getCustomersListAPI, getCustomersListAPIResponse] =
+  const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
 
   const columns = useReactTableCell(
     ERPDataSyncCustomersConfig,
@@ -57,19 +56,24 @@ export const Customers: React.FC<CustomersProps> = ({
     ''
   );
 
-  const getFirmNameWithDropdown = (text) => {
+  const getFirmNameWithDropdown = (item: BulkImportDataRecord) => {
     return (
       <div className="erp-title-with-dropdown">
         <span style={{ ...theme.fontConfig.semiBold, fontSize: '14px' }}>
-          {text}
+          {item?.customerDetails_companyName}
         </span>
         <DropDown
           master="Customers"
-          selectedValue={'Waghmare Masale'}
+          selectedValue={
+            item?.mapping_status === 'MAPPING_NOT_FOUND'
+              ? 'Create as New Customer'
+              : item?.customerDetails_companyName
+          }
           onSelectOption={(option) => {
             console.log('selected val: ', option);
           }}
           showViewAll={true}
+          showCreateCutomer={true}
           onClickViewAll={() => {
             console.log('clicked');
             setOpenCustomerListDrawer(true);
@@ -108,31 +112,53 @@ export const Customers: React.FC<CustomersProps> = ({
   // };
 
   const getData = () => {
-    return getCustomersListAPIResponse?.data?.records?.map((item, index) => {
+    return getCustomersPreviewAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.inviteId === item?.mapping_selected
+        )?.[0];
+      }
+      console.log('isMapped: ', index, isMapped);
+      console.log('mappedTo: ', index, mappedTo);
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
-        firmName: getFirmNameWithDropdown(item.customerDetails_companyName),
+        firmName: getFirmNameWithDropdown(item),
         customerId: (
           <TextPair
             firstText={
               item?.distributorCode || item.customerDetails_distributorCode
             }
-            secondText={'N/A'}
+            secondText={isMapped ? mappedTo?.distributorCode : 'N/A'}
           />
         ),
         phone: (
           <TextPair
-            firstText={item?.phone}
-            secondText={item?.phone2 || 'N/A'}
+            firstText={item?.phone || 'N/A'}
+            secondText={
+              isMapped
+                ? '+91 ' + mappedTo?.phone?.slice(3, mappedTo?.phone?.length)
+                : 'N/A'
+            }
           />
         ),
-        name: <TextPair firstText={item?.customerDetails_name} />,
-        gst: <TextPair firstText={item?.customerDetails_gstin || 'N/A'} />,
-        mappingStatus: (
-          <MappingStatusTag
-            status={item?.mapping_status as MappingStatusTagType}
+        name: (
+          <TextPair
+            firstText={item?.customerDetails_name || 'N/A'}
+            secondText={isMapped ? mappedTo?.name : 'N/A'}
           />
+        ),
+        gst: (
+          <TextPair
+            firstText={item?.customerDetails_gstin || 'N/A'}
+            secondText={isMapped ? mappedTo?.gstin : 'N/A'}
+          />
+        ),
+        mappingStatus: (
+          <MappingStatusTag status={item?.mapping_status} entity="CUSTOMER" />
         ),
       };
     });
@@ -168,21 +194,23 @@ export const Customers: React.FC<CustomersProps> = ({
   };
 
   useEffect(() => {
-    getCustomersListAPI({
-      uploadBatchId: uploadBatchId,
-      params: {
-        entity: 'CUSTOMER_MASTER',
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
+    if (uploadBatchId) {
+      getCustomersPreviewAPI({
+        uploadBatchId: uploadBatchId,
+        params: {
+          entity: 'CUSTOMER_MASTER',
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
   }, []);
 
   useEffect(() => {
-    if (getCustomersListAPIResponse.isSuccess) {
-      // setCustomerData(getCustomersListAPIResponse?.data?.records);
+    if (getCustomersPreviewAPIResponse.isSuccess) {
+      // setCustomerData(getCustomersPreviewAPIResponse?.data?.records);
     }
-  }, [getCustomersListAPIResponse]);
+  }, [getCustomersPreviewAPIResponse]);
 
   console.log('openCustomerListDrawer: ', openCustomerListDrawer);
 
@@ -201,30 +229,33 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {getCustomersListAPIResponse?.isFetching ? (
+      {getCustomersPreviewAPIResponse?.isFetching ? (
         <TableSkeleton columnCount={5} />
+      ) : getCustomersPreviewAPIResponse?.isSuccess ? (
+        <>
+          <AllInclusiveTable
+            headerPaddingLeft={32}
+            rowPaddingLeft={32}
+            overrideCellWidth={true}
+            columns={columns}
+            data={getData() || []}
+            wrapperClassName={'fixActionColumn'}
+            showFixedColumnShadow={true}
+          />
+          <Footer
+            progressBar={{
+              totalValue: 20,
+              mappedValue: 10,
+            }}
+            firstButtonText="Skip"
+            onClickFirstButton={() => onSkipStep()}
+            secondButtonText={'Confirm & Continue'}
+            onClickSecondButton={() => setOpenConfirmationModal(true)}
+          />
+        </>
       ) : (
-        <AllInclusiveTable
-          headerPaddingLeft={32}
-          rowPaddingLeft={32}
-          overrideCellWidth={true}
-          columns={columns}
-          data={getData() || []}
-          wrapperClassName={'fixActionColumn'}
-          showFixedColumnShadow={true}
-        />
+        <span>Something went wrong!</span>
       )}
-      <Footer
-        progressBar={{
-          percentage: 50,
-          totalValue: 20,
-          mappedValue: 10,
-        }}
-        firstButtonText="Skip"
-        onClickFirstButton={() => onSkipStep()}
-        secondButtonText={'Confirm & Continue'}
-        onClickSecondButton={() => setOpenConfirmationModal(true)}
-      />
       <CustomerListDrawer
         open={openCustomerListDrawer}
         onClose={() => setOpenCustomerListDrawer(false)}

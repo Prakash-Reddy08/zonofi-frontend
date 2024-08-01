@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
 import {
-  BulkImportDataRecord,
+  ERPMappingSuggested,
   ListInputItemOptions,
   getWorkspaceId,
   useAppSelector,
@@ -26,22 +26,17 @@ import './views.scss';
 import { confirmModalDummyDataProducts, optionsArray } from '../dummydata';
 import { DropDown } from './drop-down';
 import TextPair from './text-pair';
-import { ERPData, MappingStatusTagType } from '../model';
 import { MappingStatusTag } from './mapping-status-tag';
 import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 
 interface ProductsProps {
-  erpData: ERPData;
-  updateErpData: (updatedData: ERPData) => void;
   onSkipStep: () => any;
   onContinue: () => any;
   uploadBatchId: string;
 }
 
 export const Products: React.FC<ProductsProps> = ({
-  erpData,
-  updateErpData,
   onSkipStep,
   onContinue,
   uploadBatchId,
@@ -49,7 +44,7 @@ export const Products: React.FC<ProductsProps> = ({
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [openProductListDrawer, setOpenProductListDrawer] = useState(true);
+  const [openProductListDrawer, setOpenProductListDrawer] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   // const [productsData, setProductsData] = useState<BulkImportDataRecord[]>([]);
 
@@ -108,7 +103,7 @@ export const Products: React.FC<ProductsProps> = ({
     return (
       <TextPair
         firstText={getFormattedAmount(text1)}
-        secondText={text2 && getFormattedAmount(text2)}
+        secondText={(text2 && getFormattedAmount(text2)) || ''}
       />
     );
   };
@@ -126,24 +121,29 @@ export const Products: React.FC<ProductsProps> = ({
 
   const getColumnData = () => {
     return getProductsListAPIResponse?.data?.records?.map((item, index) => {
+      let isMapped = false;
+      let mappedTo: ERPMappingSuggested = null;
+      if (item?.mapping_selected && item?.mapping_selected?.length !== 0) {
+        isMapped = true;
+        mappedTo = item?.mapping_suggested?.filter(
+          (i) => i?.inviteId === item?.mapping_selected
+        )?.[0];
+      }
+      console.log('isMapped: ', index, isMapped);
+      console.log('mappedTo: ', index, mappedTo);
       return {
         sNo: index + 1,
         updateData: renderCheckbox(item?.toBeProcessed, false, index),
         productName: getProductDetails(item.name),
         sku: (
-          <TextPair
-            firstText={item.productVariants_sku}
-            secondText={'N/A'}
-          />
+          <TextPair firstText={item.productVariants_sku} secondText={'N/A'} />
         ),
-        buyingPrice: getPrice(item.productVariants_MRP, 1),
-        sellingPrice: getPrice(Number(item.productVariants_PTR),1),
-        margin: getPrice(25,1),
+        buyingPrice: getPrice(item.productVariants_MRP, 0),
+        sellingPrice: getPrice(Number(item.productVariants_PTR), 0),
+        margin: getPrice(25, 0),
         packSize: item.productVariants_packSize,
         mappingStatus: (
-          <MappingStatusTag
-            status={item?.mapping_status as MappingStatusTagType}
-          />
+          <MappingStatusTag status={item?.mapping_status} entity="PRODUCT" />
         ),
       };
     });
@@ -245,7 +245,6 @@ export const Products: React.FC<ProductsProps> = ({
       </div>
       <Footer
         progressBar={{
-          percentage: 50,
           totalValue: 20,
           mappedValue: 10,
         }}

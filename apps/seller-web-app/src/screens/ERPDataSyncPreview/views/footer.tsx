@@ -1,10 +1,9 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { LinearProgress, linearProgressClasses, styled } from '@mui/material';
 
 interface FooterProps {
   progressBar: {
-    percentage: number;
     totalValue: number;
     mappedValue: number;
   };
@@ -22,8 +21,9 @@ export const Footer = (props: FooterProps) => {
     onClickFirstButton,
     onClickSecondButton,
   } = props;
-  const { percentage, totalValue, mappedValue } = progressBar || {};
+  const { totalValue, mappedValue } = progressBar || {};
   const { theme } = useContext(ThemeContext);
+
   const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
     height: '12px',
     borderRadius: '30px',
@@ -36,6 +36,11 @@ export const Footer = (props: FooterProps) => {
       backgroundColor: '#32A7E8',
     },
   }));
+
+  const percentage = useMemo(() => {
+    return (mappedValue / totalValue) * 100;
+  }, [mappedValue, totalValue]);
+
   return (
     <div className="erp-sync-preview-footer">
       {progressBar && (

@@ -194,6 +194,8 @@ import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
+import NewCustomer from './svgs/newCustomer.svg';
+import NewProduct from './svgs/fileOk.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -380,6 +382,8 @@ export const Z_SVGS = {
   TickGreenRound,
   TickBlueRound,
   InfoIcon2,
+  NewCustomer,
+  NewProduct,
 };
 
 export const Z_PNGS = {

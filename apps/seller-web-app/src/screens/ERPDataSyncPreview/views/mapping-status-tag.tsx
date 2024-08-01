@@ -1,16 +1,18 @@
 import React, { useContext } from 'react';
-import { MappingStatusTagType } from '../model';
 import { ThemeContext } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { BulkRecordMappingStatus } from '@zonofi/seller-rtk-store';
 
 interface MappingStatusTagProps {
-  status: MappingStatusTagType;
+  status: BulkRecordMappingStatus;
   subText?: string;
+  entity?: string;
 }
 
 export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
   status,
   subText,
+  entity,
 }) => {
   const { theme } = useContext(ThemeContext);
   const mappingStatusTagStyle: React.CSSProperties = {
@@ -25,6 +27,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
       color: '',
       ...theme.fontConfig.semiBold,
     };
+
     let tagStyle: React.CSSProperties = {
       display: 'flex',
       alignItems: 'center',
@@ -33,8 +36,9 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
       padding: '2px 6px',
       backgroundColor: '',
     };
+
     switch (status) {
-      case 'MAPPED':
+      case 'EXISTING':
         tagStyle = { ...tagStyle, backgroundColor: '#DBE9FF' };
         tagStyleText = {
           ...tagStyleText,
@@ -46,7 +50,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
             <span style={tagStyleText}>EXISTING</span>
           </div>
         );
-      case 'PARTIALLY_MAPPED':
+      case 'MAPPED_PARTIALLY':
         tagStyle = { ...tagStyle, backgroundColor: '#FFF3DC' };
         tagStyleText = {
           ...tagStyleText,
@@ -58,7 +62,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
             <span style={tagStyleText}>PARTIAL DATA FOUND</span>
           </div>
         );
-      case 'MANUALLY_MAPPED':
+      case 'MAPPING_FOUND':
         tagStyle = { ...tagStyle, backgroundColor: '#DEF8ED' };
         tagStyleText = {
           ...tagStyleText,
@@ -70,18 +74,35 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
             <span style={tagStyleText}>SIMILAR DATA FOUND</span>
           </div>
         );
-      case 'UNMAPPED':
-        tagStyle = { ...tagStyle, backgroundColor: '#FDE0D9' };
+      case 'MAPPING_NOT_FOUND':
+        tagStyle = { ...tagStyle, backgroundColor: '#E8D8FF' };
         tagStyleText = {
           ...tagStyleText,
-          color: '#DD360C',
+          color: '#8C3CFF',
         };
         return (
           <div style={tagStyle}>
-            <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
-            <span style={tagStyleText}>DATA NOT FOUND</span>
+            <img
+              alt="warning-red"
+              src={
+                entity === 'CUSTOMER' ? Z_SVGS.NewCustomer : Z_SVGS.NewProduct
+              }
+            />
+            <span style={tagStyleText}>NEW {entity ?? ''}</span>
           </div>
         );
+      // case 'MAPPING_NOT_FOUND':
+      //   tagStyle = { ...tagStyle, backgroundColor: '#FDE0D9' };
+      //   tagStyleText = {
+      //     ...tagStyleText,
+      //     color: '#DD360C',
+      //   };
+      //   return (
+      //     <div style={tagStyle}>
+      //       <img alt="warning-red" src={Z_SVGS.WarningRoundRedSmall} />
+      //       <span style={tagStyleText}>DATA NOT FOUND</span>
+      //     </div>
+      //   );
       default:
         return null;
     }
