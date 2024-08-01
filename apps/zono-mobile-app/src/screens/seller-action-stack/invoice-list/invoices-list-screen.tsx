@@ -44,15 +44,15 @@ export const InvoicesListScreen: FC<
     dispatch(updateAllSelectedItem({}));
   }, []);
 
-  const [totalInvoices, setTotalInvoices] = useState<number>(0);
-  const allItems = useAppSelector(getAllSelectedItems);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
   const { publishMessage } = usePublishMessage();
   const userDetails = useAppSelector(getUserData);
   const [trackEventAPI] = useTrackEventMutation();
 
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.INVOICE_PREVIEW_SCREEN, {
-      data: allItems,
+      data: allSelectedItems,
       channel: channel,
       handleSentPress,
     });
@@ -72,7 +72,7 @@ export const InvoicesListScreen: FC<
   const handleSentPress = async () => {
     dispatch(updateLoaderState(true));
     const messageId = uuid.v4() as string;
-    const messageData = allItems.map((invoice) => {
+    const messageData = allSelectedItems.map((invoice) => {
       const { id, docNumber, dueDate, invoiceAmount, docs } = invoice;
       return {
         id,
@@ -157,13 +157,13 @@ export const InvoicesListScreen: FC<
             },
           ]}
         >
-          {`${allItems.length}/${totalInvoices} ${Strings.INVOICE_SELECTED}`}
+          {`${allSelectedItems.length}/${totalItems} ${Strings.INVOICE_SELECTED}`}
         </Text>
       </View>
 
       <PaymentInvoiceView
         screen={'invoice'}
-        onTotalInvoicesUpdate={(val) => setTotalInvoices(val)}
+        onTotalInvoicesUpdate={(val) => setTotalItems(val)}
         requiredThirdSection={<></>}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
         onPaymentInvoicePress={handlePaymentInvoicePress}
@@ -180,7 +180,7 @@ export const InvoicesListScreen: FC<
           onPress={handleContinuePress}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isEmpty(allItems)}
+          disabled={isEmpty(allSelectedItems)}
         />
       </View>
     </View>

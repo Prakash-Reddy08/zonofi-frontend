@@ -49,7 +49,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const allItems = useAppSelector(getAllSelectedItems);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -115,7 +115,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     ) {
       const newInvoices = fetchInvoiceResponse.data.invoices.map((invoice) => ({
         ...invoice,
-        isSelected: allItems.some(
+        isSelected: allSelectedItems.some(
           (existingItem) => existingItem.id === invoice.id
         ),
       }));
@@ -142,7 +142,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [fetchInvoiceResponse, config, searchKey, allItems]);
+  }, [fetchInvoiceResponse, config, searchKey, allSelectedItems]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

@@ -31,7 +31,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const allItems = useAppSelector(getAllSelectedItems);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   React.useEffect(() => {
     if (searchKey?.length > 2) {
@@ -48,7 +48,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         const newInvoices = fetchInvoiceResponse.data.invoices.map(
           (invoice) => ({
             ...invoice,
-            isSelected: allItems.some(
+            isSelected: allSelectedItems.some(
               (existingItem) => existingItem.id === invoice.id
             ),
           })
@@ -58,7 +58,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
         setInvoiceList(fetchInvoiceResponse.data.invoices);
       }
     }
-  }, [fetchInvoiceResponse, allItems, dateRange]);
+  }, [fetchInvoiceResponse, allSelectedItems, dateRange]);
 
   const renderInvoiceInfoCard = useCallback(
     (item: Invoice) => (

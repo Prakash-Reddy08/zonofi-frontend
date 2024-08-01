@@ -39,11 +39,11 @@ export const FromInvoicesRequestView: React.FC<
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
-  const allItems = useAppSelector(getAllSelectedItems);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const handleContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
-      data: allItems,
+      data: allSelectedItems,
       channelName: channelName,
     });
   };
@@ -98,7 +98,7 @@ export const FromInvoicesRequestView: React.FC<
           onPress={handleContinuePress}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isEmpty(allItems)}
+          disabled={isEmpty(allSelectedItems)}
         />
       </View>
     </View>
