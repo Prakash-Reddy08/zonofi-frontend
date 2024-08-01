@@ -568,12 +568,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           })
         )}
       </View>
-      {middleText  &&<View style={{width:600,
+      {middleText?
+      <View style={{width:600,
 
            
             ...theme.fontConfig.semiBold}}>
          {middleText}
-      </View>}
+      </View>:<View/>}
       <View style={styles.right}>
         {right?.map((x, i) => {
           return (

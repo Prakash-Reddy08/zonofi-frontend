@@ -181,7 +181,7 @@ export const MappingReportScreen: React.FC = () => {
         dispatch(updateAppliedFilters());
       },
     },
-    // firstCardConfig,
+   
   ];
   const commonPayload = useMemo(() => {
     const status = getSelectedIds(ListInputItemOptions.adminOrderStatus);
