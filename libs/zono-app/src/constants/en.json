@@ -816,6 +816,7 @@
   "NOT_INVITED": "Not Invited",
   "USER_LOCK": "User Locked",
   "SEND_THREAD": "Send Thread",
+  "SEND_MESSAGE": "Send Message",
   "LOCK_USER": "Lock User",
   "SUMMARY": "Summary",
   "ASSIGNED_CFA": "ASSIGNED CFA'S",
