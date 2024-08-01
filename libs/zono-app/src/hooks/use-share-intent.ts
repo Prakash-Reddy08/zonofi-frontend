@@ -26,7 +26,7 @@ export const useShareIntent = ({ onUpdateIntent }: props) => {
       handleShareFile
     );
 
-    ShareIntent.getIntent().then((intent) => {
+    ShareIntent?.getIntent().then((intent) => {
       if (intent) {
         handleShareFile(intent);
       }
