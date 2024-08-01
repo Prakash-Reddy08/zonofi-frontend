@@ -89,7 +89,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const [convertedData, setConvertedData] = useState<ProductUpload[]>([]);
   const [editableData, setEditableData] = useState<ProductUpload[]>([]);
   const [editedRecords, setEditedRecords] = useState<ProductUpload[]>([]);
-  const [deletedProductsIds, setDeletedProductsIds] = useState<number[]>([]);
   const [selectedProductToEdit, setSelectedProductToEdit] = useState<any>();
   const [selectedProductToEditIndex, setSelectedProductToEditIndex] =
     useState<number>();
@@ -205,14 +204,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   };
 
   const handleEdit = (data: ProductUpload) => {
-    const ModifiedData = convertedData
-      ?.map((i: any) => {
-        const obj = editedRecords?.find((obj) => obj.id === i.id);
-        return obj ? obj : i;
-      })
-      ?.filter(
-        (i: ProductUpload) => !deletedProductsIds?.includes(Number(i?.id))
-      );
+    const ModifiedData = convertedData?.map((i: any) => {
+      const obj = editedRecords?.find((obj) => obj.id === i.id);
+      return obj ? obj : i;
+    });
 
     const newData = ModifiedData?.map((i: any) => {
       if (i?.id === selectedProductToEditIndex) {
@@ -259,6 +254,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     setConvertedData(fileData);
     setTotalRecords(fileData?.length);
   }, [fileData]);
+
+  useEffect(() => {
+    setTotalRecords(convertedData?.length);
+  }, [convertedData]);
 
   useEffect(() => {
     let filteredData = [...convertedData];
@@ -809,8 +808,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter', 'pagination']}
           heading={{
-            text: `Imported ${totalRecords} ${
-              totalRecords > 1 ? 'Products' : 'Product'
+            text: `Imported ${fileData?.length} ${
+              fileData?.length > 1 ? 'Products' : 'Product'
             }`,
           }}
           headingStyle={{
@@ -866,17 +865,21 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               text={
                 bulkProductsResponse?.isLoading
                   ? 'Please Wait...'
-                  : `${totalRecords > 0 ? 'Upload' : ''} ${totalRecords} ${
-                      totalRecords > 1 || totalRecords === 0
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
+                      convertedData?.length
+                    } ${
+                      convertedData?.length > 1 || convertedData?.length === 0
                         ? 'Products'
                         : 'Product'
                     }`
               }
               onPress={uploadProducts}
-              disabled={bulkProductsResponse?.isLoading || totalRecords === 0}
+              disabled={
+                bulkProductsResponse?.isLoading || convertedData?.length === 0
+              }
               outerStyle={{ width: 180 }}
               gradientColors={
-                bulkProductsResponse?.isLoading || totalRecords === 0
+                bulkProductsResponse?.isLoading || convertedData?.length === 0
                   ? [colors.grey.color, colors.grey.color]
                   : Object?.values(theme.gradientButton)
               }
