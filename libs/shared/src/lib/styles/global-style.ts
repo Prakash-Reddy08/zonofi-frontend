@@ -728,6 +728,9 @@ export const globalStyles = StyleSheet.create({
 
 
   /* --- font ---- */
+  font10: {
+    fontSize: 10,
+  },
   font12: {
     fontSize: 12,
   },

@@ -175,6 +175,9 @@ import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
+import LeftArrow from './svgs/left-arrow.svg';
+import MinusIcon from './svgs/minus-icon.svg';
+import IconPlus from './svgs/plus-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -327,6 +330,7 @@ export const SHARED_SVGS = {
   Info,
   ArrowRight,
   ArrowLeft,
+  LeftArrow,
   ArrowUp,
   ArrowDown,
   ZotokCircle,
@@ -350,4 +354,6 @@ export const SHARED_SVGS = {
   UserIcon,
   LockIcon,
   UploadFileIcon,
+  MinusIcon,
+  IconPlus 
 };
