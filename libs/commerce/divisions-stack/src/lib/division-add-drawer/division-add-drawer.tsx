@@ -302,7 +302,10 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitBulkEdit = () => {
-    const validation = divisiondrawer?.inputValidator();
+    const validation =
+      selectedTab === 1
+        ? divisiondrawer?.inputValidator()
+        : headDivisiondrawer?.inputValidator();
     if (!validation?.isValid) {
       setErrorModal({
         show: true,
@@ -313,11 +316,13 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
     const obj =
       selectedTab === 1
         ? {
+            id: bulkDivisionRow?.id,
             divisionName: bulkDivisionRow?.name,
             divisionCode: bulkDivisionRow?.code,
             headDivisionName: bulkDivisionRow?.headDivision,
           }
         : {
+            id: bulkDivisionRow?.id,
             headDivisionName: bulkDivisionRow?.name
               ? bulkDivisionRow?.name
               : '',
