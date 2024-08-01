@@ -1,8 +1,10 @@
 import {
   getAllChannelsAndThreads,
+  getAllMessages,
   getAllThreads,
   getUserData,
   store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   MessageEnvelope,
@@ -74,6 +76,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken = 0,
   } = envelope || {};
   const {
+    _id: msgId,
+    rFor = '',
     user,
     source,
     type = MessageType.TEXT,
@@ -82,6 +86,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   } = message || {};
 
   const loggedInUserId = getUserData(store.getState()).id;
+  const repliedForMessage = useAppSelector(getAllMessages)?.[
+    channel || ''
+  ]?.find((x) => x.message._id === rFor) as MessageEnvelope;
 
   const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
 
@@ -132,7 +139,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     isIssue,
     msgActions: Object.values(msgActions).filter((x) => x.condition),
     actionsLoading,
-    // issueThread,
     connectedThread,
+    msgId,
+    repliedForMessage,
   };
 };

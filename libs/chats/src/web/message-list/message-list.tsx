@@ -41,7 +41,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   //   fetchMoreHistory();
   // }, [initMessagesLoaded, channelId, loadMore]);
 
-  const groupedMessages = groupMessagesByDay(messages);
+  // const groupedMessages = groupMessagesByDay(messages);
 
   const handleScroll = () => {
     if (listRef.current) {
@@ -62,6 +62,13 @@ export const MessageList: React.FC<MessageListProps> = ({
     listRef.current.scroll({ top: -1 });
   };
 
+  const scrollToItem = (key: string) => {
+    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="pn-msg-list">
       <UnreadCountBubble
@@ -76,9 +83,9 @@ export const MessageList: React.FC<MessageListProps> = ({
           className="pn-msg-list-scroller"
           onScroll={handleScroll}
         >
-          {Object.keys(groupedMessages).map((date) => (
+          {Object.entries(messages).map(([date, msgList]) => (
             <React.Fragment key={date}>
-              {groupedMessages[date]
+              {msgList
                 .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
                 .map((message, index) => (
                   <React.Fragment key={message.timetoken}>
@@ -86,8 +93,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                       envelope={message}
                       isAppChannel={isAppChannel}
                       navigateToIssueThread={navigateToIssueThread}
+                      scrollToItem={scrollToItem}
                     />
-                    {index === groupedMessages[date].length - 1 && (
+                    {index === msgList.length - 1 && (
                       <div className="dateSeparator">
                         <div
                           className="dateSeparator__line"

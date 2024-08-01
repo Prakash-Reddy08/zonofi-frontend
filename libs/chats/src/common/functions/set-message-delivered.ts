@@ -17,9 +17,9 @@ export const setMessageDelivered = (
         messageTimetoken: message.timetoken as string,
         action: { type: 'status', value: 'delivered' },
       },
-      (status, response) => {
+      (status) => {
         if (status.error) {
-          console.error(response);
+          console.error(status.errorData);
         }
       }
     );

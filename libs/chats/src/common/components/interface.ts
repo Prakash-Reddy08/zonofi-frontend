@@ -44,6 +44,7 @@ export interface MessageItemProps {
   isAppChannel: boolean;
   envelope: MessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
+  scrollToItem: (msgId: string) => void;
 }
 
 // MESSAGE TEMPLATE
@@ -51,6 +52,7 @@ export type MessageVariant = 'sender' | 'receiver';
 
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
+  scrollToItem?: (msgId: string) => void;
 }
 
 export interface FileParams {

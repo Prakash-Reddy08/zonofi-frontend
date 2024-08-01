@@ -15,6 +15,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
+import { ReplyView } from './reply-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -23,6 +24,7 @@ interface MessageTemplateNativeProps extends MessageTemplateProps {
 const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   envelope,
   onLongPress,
+  scrollToItem = () => {},
 }) => {
   const {
     chat: { message: msgTheme },
@@ -38,6 +40,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     buttons,
     template,
     isForwarded,
+    repliedForMessage,
   } = useGetMessageData(envelope);
 
   return (
@@ -49,13 +52,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       ]}
     >
       {variant === 'receiver' && (
-        <Text
-          style={[
-            chatStyles.fontSemiBold12,
-            styles.userName,
-            { color: userNameColor },
-          ]}
-        >
+        <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
           {userName}
         </Text>
       )}
@@ -72,8 +69,11 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           </Text>
         </View>
       )}
+      {repliedForMessage && (
+        <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
+      )}
       {renderComponent(template, TemplateComponents(variant, onLongPress))}
-      <View style={[conversationStyles.flexRowAlCenter, styles.footer]}>
+      <View style={[conversationStyles.flexRowAlCenter]}>
         {variant === 'sender' && (
           <>
             <ChatSVGS.Eye
@@ -206,6 +206,7 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 4,
     maxWidth: 250,
+    gap: 4,
   },
   sender: {
     borderBottomRightRadius: 0,
@@ -213,19 +214,9 @@ export const styles = StyleSheet.create({
   receiver: {
     borderBottomLeftRadius: 0,
   },
-  image: {
-    width: '100%',
-    height: 100,
-    borderRadius: 12,
-  },
   body: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    lineHeight: 24,
-  },
-  userName: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 4,
+    lineHeight: 20,
   },
   header: {
     backgroundColor: '#0000001a',
@@ -234,10 +225,6 @@ export const styles = StyleSheet.create({
   },
   senderHeader: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
   receiverHeader: { borderRadius: 0 },
-  footer: {
-    paddingHorizontal: 12,
-    marginBottom: 4,
-  },
   actionButton: {
     borderTopWidth: 1,
     borderTopColor: '#00000029',

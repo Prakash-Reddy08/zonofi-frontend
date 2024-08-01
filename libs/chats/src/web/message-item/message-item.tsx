@@ -13,10 +13,13 @@ import './message-item.scss';
 import { displayDateTime, theme } from '@zonofi/common';
 import { isUndefined } from 'lodash';
 
+const ACTION_ITEM_HEIGHT = 36;
+
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
   isAppChannel,
   navigateToIssueThread,
+  scrollToItem,
 }) => {
   const {
     chat: { message: msgTheme },
@@ -34,7 +37,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     avatarVariant,
     actionsLoading,
     connectedThread,
+    msgId,
   } = useGetMessageData(envelope);
+
+  const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
   useEffect(() => {
     if (connectedThread) {
@@ -50,6 +56,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       className={`message-item chat-${
         variant === 'sender' ? 'flexColumnAlEnd' : 'flexColumnAlStart'
       }`}
+      data-key={msgId}
     >
       <div className={`chat-flexRowAlEnd template-root ${variant}`}>
         {isIssue && (
@@ -66,8 +73,18 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             size="mini"
           />
         )}
-        <div className="chat-flexRowAlStart">
-          <MessageTemplate ref={ref} envelope={envelope} />
+        <div
+          className={
+            ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
+              ? 'chat-flexRowAlStart'
+              : 'chat-flexRowAlEnd'
+          }
+        >
+          <MessageTemplate
+            ref={ref}
+            envelope={envelope}
+            scrollToItem={scrollToItem}
+          />
           {!isAppChannel && !isIssue && (
             <MessageActions
               posX={

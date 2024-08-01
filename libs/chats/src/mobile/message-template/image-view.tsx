@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
 
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
@@ -26,6 +27,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   return (
     <TouchableOpacity
       style={[styles.imageWrapper]}
+      disabled={isEmpty(filename)}
       onPress={() => Linking.openURL(link)}
       onLongPress={onLongPress}
     >
@@ -66,7 +68,6 @@ const ImageWithAlt: React.FC<ImageProps> = (props) => {
 
   const onImageError = (error: NativeSyntheticEvent<ImageErrorEventData>) => {
     setShowAltText(true);
-    console.log(error);
     onError(error);
   };
 
@@ -74,12 +75,7 @@ const ImageWithAlt: React.FC<ImageProps> = (props) => {
     <Image {...props} onError={onImageError} />
   ) : (
     <Text style={[chatStyles.fontRegular14Primary]}>
-      <Icon
-        name="hide-image"
-        type="material"
-        size={16}
-        color={theme.text.primary}
-      />
+      <Icon name="broken-image" type="material" color={theme.text.primary} />
       {alt}
     </Text>
   );
@@ -89,7 +85,7 @@ export const styles = StyleSheet.create({
   imageWrapper: { position: 'relative' },
   image: {
     width: '100%',
-    aspectRatio: 1.5,
+    aspectRatio: 1.75,
     borderRadius: 12,
   },
   download: {

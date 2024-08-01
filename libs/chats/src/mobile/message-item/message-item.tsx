@@ -30,6 +30,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
   isAppChannel,
   navigateToIssueThread,
+  scrollToItem,
 }) => {
   const {
     chat: { message: msgTheme },
@@ -117,7 +118,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             size="mini"
           />
         )}
-        <MessageTemplate envelope={envelope} onLongPress={onLongPress} />
+        <MessageTemplate
+          envelope={envelope}
+          onLongPress={onLongPress}
+          scrollToItem={scrollToItem}
+        />
       </View>
       {!isUndefined(connectedThread) && (
         <TouchableOpacity

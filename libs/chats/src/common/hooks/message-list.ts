@@ -15,7 +15,11 @@ import { isUndefined } from 'lodash';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useState } from 'react';
-import { getPresignedUrl, setMessageDelivered } from '../functions';
+import {
+  getPresignedUrl,
+  groupMessagesByDay,
+  setMessageDelivered,
+} from '../functions';
 import { usePrevious } from './previous';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
@@ -160,7 +164,7 @@ export const useMessageListCore = ({
     setScrolledBottom,
     setUnreadMessages,
     unreadMessages,
-    messages,
+    messages: groupMessagesByDay(messages),
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,

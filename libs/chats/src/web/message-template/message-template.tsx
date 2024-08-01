@@ -15,10 +15,11 @@ import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
 import { ImageView } from './image-view';
 import './message-template.scss';
+import { ReplyView } from './reply-view';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope } = props;
+    const { envelope, scrollToItem = () => {} } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
@@ -33,6 +34,7 @@ const MessageTemplateView = forwardRef(
       buttons,
       template,
       isForwarded,
+      repliedForMessage,
     } = useGetMessageData(envelope);
 
     return (
@@ -61,6 +63,9 @@ const MessageTemplateView = forwardRef(
             />
             Forwarded
           </div>
+        )}
+        {repliedForMessage && (
+          <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
         {renderComponent(template, TemplateComponents(variant))}
         <span

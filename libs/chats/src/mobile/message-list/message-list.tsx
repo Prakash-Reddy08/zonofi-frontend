@@ -2,15 +2,10 @@ import React, { useState } from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import { UnreadCountBubble } from './unread-count-bubble';
 import { isEmpty } from 'lodash';
-import {
-  chatStyles,
-  groupMessagesByDay,
-  MessageListProps,
-  useMessageListCore,
-} from '../../common';
+import { chatStyles, MessageListProps, useMessageListCore } from '../../common';
 import { FlashList } from '@shopify/flash-list/src';
 import { displayDateTime, MessageEnvelope } from '@zonofi/common';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { conversationStyles } from '../styles';
 import { msgListStyles } from './styles';
 import { MessageItem } from '../message-item';
@@ -37,12 +32,22 @@ export const MessageList: React.FC<MessageListProps> = ({
   const showLoader = useAppSelector(getShowLoader);
 
   const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
-    groupMessagesByDay(messages)
+    messages
   ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
     acc.push(...v);
     acc.push(k);
     return acc;
   }, []);
+
+  const scrollToItem = (msgId: string) => {
+    const index = groupedMessages.findIndex(
+      (item) => typeof item !== 'string' && item.message._id === msgId
+    );
+    console.log('scrollToItem', msgId, index);
+    if (index !== -1) {
+      flatlistRef.current?.scrollToIndex({ animated: true, index });
+    }
+  };
 
   const renderItem = ({ item }: { item: MessageEnvelope | string }) => {
     if (typeof item === 'string') {
@@ -71,6 +76,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           isAppChannel={isAppChannel}
           envelope={item}
           navigateToIssueThread={navigateToIssueThread}
+          scrollToItem={scrollToItem}
         />
       );
     }
@@ -98,10 +104,9 @@ export const MessageList: React.FC<MessageListProps> = ({
             data={groupedMessages}
             renderItem={renderItem}
             getItemType={(item) => {
-              // To achieve better performance, specify the type based on the item
               return typeof item === 'string' ? 'sectionHeader' : 'row';
             }}
-            contentContainerStyle={{ paddingHorizontal: 4 }}
+            contentContainerStyle={styles.list}
             inverted={fetchingMessages || isEmpty(messages) ? false : true}
             estimatedItemSize={300}
             keyExtractor={(_, index) => index.toString()}
@@ -138,3 +143,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  list: { paddingHorizontal: 4 },
+});
