@@ -629,6 +629,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                 setIsOpenDrawer({ open: true, type: 'edit' });
                 setCurrentEditId(item?.id);
                 setCurrentEdit({
+                  id: item?.id,
                   name: item?.customerName,
                   code: item?.customerCode,
                   mobile: item?.mobileNumber,
