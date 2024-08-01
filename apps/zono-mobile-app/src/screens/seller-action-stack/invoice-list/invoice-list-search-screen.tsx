@@ -1,5 +1,4 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
-import { SellerActionStackNavProps } from '../../navigation';
 import {
   AnimatedSearchBar,
   InvoiceSearchView,
@@ -13,6 +12,7 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 export const InvoiceListSearchScreen: React.FC<
   SellerActionStackNavProps<'InvoiceListSearchScreen'>

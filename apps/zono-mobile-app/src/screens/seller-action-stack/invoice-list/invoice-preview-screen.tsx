@@ -11,7 +11,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SellerActionStackNavProps } from '../../navigation';
 import {
   Invoice,
   MessagePayload,
@@ -28,6 +27,7 @@ import { isEmpty } from 'lodash';
 import { usePublishMessage } from '@zonofi/pubnub-common';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 interface ThirdSectionProps {
   onRemovePress: (item: Invoice) => void;

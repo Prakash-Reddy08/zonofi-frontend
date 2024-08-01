@@ -1,6 +1,5 @@
 import React, { FC, useState } from 'react';
 import { View, Text } from 'react-native';
-import { SellerActionStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -19,6 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
+import { SellerActionStackNavProps } from 'apps/zono-mobile-app/src/navigation';
 
 export const InvoicesListScreen: FC<
   SellerActionStackNavProps<'InvoicesListScreen'>
