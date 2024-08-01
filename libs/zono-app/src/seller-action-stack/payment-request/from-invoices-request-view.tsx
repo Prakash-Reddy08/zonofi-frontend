@@ -27,7 +27,6 @@ interface FromInvoicesRequestViewProps {
 export const FromInvoicesRequestView: React.FC<
   FromInvoicesRequestViewProps
 > = ({ navigation, channelName }) => {
-  
   useEffect(() => {
     dispatch(updateAllSelectedItem({}));
   }, []);

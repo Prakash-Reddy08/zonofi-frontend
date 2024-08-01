@@ -721,7 +721,7 @@ export type SellerActionStackParamList = {
   PaymentRequestScreen: { initialPage?: number };
   PaymentAddQRScreen: { channelName: string; data?: any };
   PaymentFromInvoicesScreen: { data: any[]; channelName: string };
-  InvoicesListScreen: undefined;
+  InvoicesListScreen: { screenName: string };
   InvoicePreviewScreen: {
     data: any[];
     channel: any;
