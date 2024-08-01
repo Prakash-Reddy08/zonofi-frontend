@@ -54,8 +54,11 @@ export const SharedIntentModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const sharedIntent = useAppSelector(getSharedIntent);
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], [sharedIntent?.uri]);
     const [selectedTab, setSelectedTab] = React.useState(0);
+    const snapPoints = useMemo(
+      () => [selectedTab == 0 ? '62%' : '80%'],
+      [selectedTab]
+    );
     const workSpaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const navigation = useNavigation();
@@ -123,7 +126,7 @@ export const SharedIntentModal = forwardRef(
           ),
       [allThreads]
     );
-  
+
     const list: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
         const filteredThreads = searchTerm
@@ -210,9 +213,9 @@ export const SharedIntentModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        snapPoints={snapPoints}
+        // handleHeight={animatedHandleHeight}
+        // contentHeight={animatedContentHeight}
         topInset={statusBarHeight}
         onDismiss={onClose}
         onBackdropPress={onClose}
@@ -229,13 +232,13 @@ export const SharedIntentModal = forwardRef(
             ref={pagerViewRef}
             scrollEnabled={true}
             // onLayout={}
-            style={[
-              {
-                height:
-                  selectedTab === 0 ? sharedViewHeight : ACTUAL_HEIGHT * 0.8,
-              },
-            ]}
-            // style={globalStyles.flex1}
+            // style={[
+            //   {
+            //     height:
+            //       selectedTab === 0 ? sharedViewHeight : ACTUAL_HEIGHT * 0.8,
+            //   },
+            // ]}
+            style={globalStyles.flex1}
             useNext={false}
             onPageSelected={(e) => {
               setSelectedTab(e.nativeEvent.position);

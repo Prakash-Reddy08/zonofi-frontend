@@ -1,15 +1,20 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
+  useGetAllChannelsMetaData,
   useGetUnreadMessageCount,
   usePubnubListener,
 } from '@zonofi/pubnub-common';
 import {
+  ChannelTypeEnum,
   dispatch,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   store,
   updateUnreadMessageCount,
+  upsertChannel,
   useGetLoggedInUserType,
+  ChannelMetadata,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -31,7 +36,12 @@ export const SideDrawerStack: React.FC = () => {
 
   const pubnub = usePubNub();
   const userId = getUserData(store.getState()).id;
+  const workspace = getWorkspace(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
+  const principalWorkspaceIds =
+    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+
+  usePubnubListener(pubnub);
 
   React.useEffect(() => {
     if (pubnub) {
@@ -52,13 +62,35 @@ export const SideDrawerStack: React.FC = () => {
   const { unreadMessages } = useGetUnreadMessageCount(
     !isDistributor ? workspaceId : ''
   );
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    isDistributor ? principalWorkspaceIds : workspaceId
+  );
 
   React.useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
 
-  usePubnubListener(pubnub);
-
+  React.useEffect(() => {
+    if (!isDistributor) {
+      dispatch(upsertChannel(channelMetadata));
+    } else {
+      const updatedChannelMetaData: Record<string, ChannelMetadata> = {};
+      for (const channel in channelMetadata) {
+        const currentChannel = channelMetadata[channel];
+        if (currentChannel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+          const principal = workspace?.principal?.find(
+            (x) => x.principalWorkspaceId === currentChannel.sellerWorkspaceId
+          );
+          currentChannel.channelName =
+            principal?.spaceName || currentChannel.channelName;
+          currentChannel.profilePic = principal?.profilePic;
+        }
+        updatedChannelMetaData[channel] = currentChannel;
+      }
+      dispatch(upsertChannel(updatedChannelMetaData));
+    }
+  }, []);
+  
   return (
     <Drawer.Navigator
       screenOptions={{
